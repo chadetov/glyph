@@ -21,7 +21,7 @@
 //! Paths in tool arguments are relative to the project root (or absolute); paths
 //! in results are reported relative to the root when possible.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -497,7 +497,7 @@ const REFERENCES_MANUAL: &str = "Every edge into a symbol across the whole proje
 
 const VARIANTS_MANUAL: &str = "Every match site in the project over one tagged union, and which variants each site's arms name. Use it before adding or removing a variant: it is the list of places that have to change. The answer names its relation, `MATCH_SITES`, on the envelope and on every site it keyed, so an entry lifted out of the reply still says what put it there; a site under `unkeyed` carries `relation` null and `relation_absent` instead, because this project never joined it to the type and an edge it never made must not be claimed. Each site carries the declaration it sits in (as `module::name`), the scrutinee as written in the source, its line, and the arm ordinals with the variant each one names, so you can go to it after the lines around it have moved. `state` says what the compiler concluded, and the four states are not equally safe. `exhaustive`: every variant is named and no arm was skipped, so adding a variant breaks this site and the compiler will point you at it. `has_catch_all`: one of the arms absorbs everything the earlier arms did not name, so adding a variant leaves this site compiling and silently routes the new variant to the catch-all, which is more dangerous than a site that fails to compile because nothing tells you it is now wrong. `declined`: the checker either read an arm it does not model or found variants no arm names, and `missing` lists those. `scrutinee_unresolved`: the scrutinee's type never resolved, so nothing about the site is checked today. A site that reaches this type through a payload rather than as its own scrutinee (`Ok(Some(n))` reaching `Option` inside a match on `Result`) is filed under the type it matches on, so it is listed under `nested` instead, with the depth on each arm and the type it does match on. Those sites break the same way when a variant is added, so read both lists. A union with no declaration in this project (a prelude or stdlib one) is reported under its name with no declaration to go to, and a site whose type this project cannot key is listed under `unkeyed` rather than left out of the answer. The `type` block carries the union's own `variants` in declaration order, or an explicit `null` with `variants_unavailable` saying why they could not be read. A name that turns out not to be a tagged union at all, a record for instance, is refused rather than answered with an empty site list, because an empty list means a union nothing matches on. Send `proposed_variant` to ask what your edit does rather than what is there. Each site then carries a `consequence`: `WILL_FAIL`, the site stops compiling once the variant exists and the compiler points at it; `ABSORBS`, the site keeps compiling and an arm silently takes the new variant, which is the one nothing will tell you about; `UNDETERMINED`, the compiler concluded nothing about this site, either an arm it read nothing from or a scrutinee whose type never resolved, so it cannot say; `NOT_INDEXED`, a site under `unkeyed`, which this project never joined to the type. A proposed name the union already has is refused, since that is not the change it looks like. `summary` is the arithmetic over that list, so two callers reading one answer reach the same figures: `sites` and `files` are the totals, `consequences` (or `states`, without `proposed_variant`) is the breakdown, and `lines` renders them as the sentences a reader wants, counts aligned. Every total states what it could not count, in `not_counted` and in `lines` both, and `not_counted` is present and empty rather than absent when a total covers everything: sites that reach the type through a payload (`nested`), sites this project could not key to it (`unkeyed`), sites filed under a module the project's file list no longer holds, and files the sweep never read, whose site count is `null` because it is unknown rather than zero. A count reads as authoritative in a way a list does not, so a total that silently left any of those out would be a partial list with a figure in front of it. `unindexed` names those files one by one, since a project file that does not parse or does not resolve holds match sites this answer cannot see. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it. A union whose node is `opaque-ts` or `extern` has no variant list here, so a site over it is `scrutinee_unresolved` and never `exhaustive`: whether its arms are the whole union is not a question this project can answer.";
 
-const IMPACT_MANUAL: &str = "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a record field. `change` is required, because a verdict is a fact about an edit: with no edit named there is nothing for `WILL_FAIL`, `ABSORBS` or `SAFE` to be true of and every entry would come back a bare reference. The kinds are closed: `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type`, `remove`. `rename` takes no new name, since every site naming the old one stops resolving whatever you rename it to. Each kind travels along one carrier relation and no other, and the carrier is exact at hop 1 and empty at hop 2: Glyph never infers a declaration's type from its body, so a callee's type cannot reach a caller's signature and a change to X can only invalidate expressions that name X. Adding or removing a variant carries along `MATCH_SITES` over the union (and, when a name goes away, `CALLS` and `REFERENCES` over the variant); renaming or removing a declaration and changing its arity or a signature type carry along `CALLS` and `REFERENCES`; renaming or removing a field carries along `FIELD_ACCESS`. `CALLS` and `REFERENCES` cover the tests the example gate runs as well as the program: a name used in an `@example` (the property form included) or in a `@doc` fence tagged `glyph @run` is a site, read off the file as the gate compiles it, with each test appended as a function. Such an entry's `entity` is the declaration the annotation is written above, its position is where the name is written in the annotation, and its `context` is `example` or `doc_run`; every other entry's `context` is null. A site in the entity's own `@example` is a use of the name and not the declaration's own name, so it is a site rather than `excluded`. Under `rename` and `remove` such a site is `WILL_FAIL` with the code the gate's build raises there once the rest of the project compiles: `E0103` for a bare name and `E0105` for a namespace-qualified one, which `glyph check` prints as they are and files under `E0403` (\"examples did not compile\") in `--json`. Under `change_arity` and `change_signature_type` a call in a test is decided as any call is, per argument against the checker's own types for the test. A test whose text the analysis could not read (an `@example` that does not parse, which the gate reports as malformed) is named under the search's `not_indexed`, one by one. A field access or a `match` inside a test is not in `FIELD_ACCESS` or `MATCH_SITES`, which are written by the checker pass over the program, and those searches name that class. The answer is `{ entity, entity_kind, change, depth_requested, depth_answered, searches, impact }`. `impact` is one entry per site, each with `entity` (the declaration it sits in, so an entry lifted out of the reply still says what it is about), `context` on a `CALLS` or `REFERENCES` entry, `relation`, `verdict`, `because` (the reason that verdict and no other), `diagnostic` (the code the compiler raises, or null with `diagnostic_absent` when more than one is possible or none is), and `searches`, the searches that produced it. The verdicts are closed and each means one thing. `WILL_FAIL`: the compiler has enough to prove this site stops compiling. `ABSORBS`: it can prove the change is absorbed here silently, which is the dangerous one, because the site keeps compiling and stops being right. `SAFE`: it can prove this site is still correct. `UNDETERMINED`: it indexed the relationship, looked at this site, and cannot establish the consequence. `NOT_INDEXED`: it does not index the semantic class the question needs, so no site of this shape can be decided at all. The last two are different claims and must not be read as two shades of the same one: the first says looking harder at this site is what is missing, the second says the question was never askable. `change_signature_type` means a parameter's declared type is replaced by one the argument at a site does not satisfy, and a call site is decided per argument against the checker's own comparison rules, the pairing being the argument's type against the parameter as declared today. The change names no replacement type, so every `WILL_FAIL` under it is a statement about the argument: the checker compares an argument of that type against the classes of parameter its `because` names, and a replacement outside those classes is the `UNDETERMINED` cell of the same table, not a caught one. `WILL_FAIL` with E0211 where the checker compares the pairing: a primitive against a primitive, a declared type against a declared type (compared by the declaration each name resolves to, across a module boundary as well: G226), a tagged union or record against a `string`, `number`, `bigint` or `bool`, whether declared in the calling module (the rule G201 added) or read through another module's exports (G215), a `string`, `number`, `bigint` or `bool` against a tagged union or a record with at least one field, declared in the calling module or imported (the reverse of both), a prelude container (`Option`, `Result`, `Array`, `Record`, `Nullable`) against a `string`, `number`, `bigint` or `bool`, reading the container and never its arguments (G216), and a `string`, `number`, `bigint` or `bool` against `Option`, `Result`, `Array` or `Record`; a `string`, `number`, `bigint` or `bool` against `Nullable<T>` is decided one level in, against `T`, since `Nullable<T>` emits as `T | null` and a bare `T` is one of the two. Five pairings are decided by running the relation rather than by a sentence written here, because their rules recurse and no sentence about two kinds is true of them: a prelude container against a prelude container, a structural record against a structural record, a structural record against a declared record (local, imported, generic or a second name for one, compared field by field through the whole relation, and refused when the record's fields are all optional and the value shares none of them, which is TypeScript's TS2559), a string-literal union on either side, and a `string`, `number`, `bool` or `Array` against an interface this module declares, or that interface against one of them (compared through the value's apparent members as TypeScript's library declares them, G502, and refused the other way round because an interface's value is an object, G460), and an application of an interface the module declares on either side (`Cmp<number>`), whose members are the interface's with each type parameter replaced by its argument (G461). Running it, the relation either reads the pairing or does not, and reading it is `WILL_FAIL` whichever way it came out, since an accepted pairing is a pairing a replacement can be refused at. Only a pairing it declines is `UNDETERMINED`. `glyph_assignable` is the same call and reports the acceptance as `COMPATIBLE`, which is what it is called when the question is about two types rather than about an edit. `UNDETERMINED` where the checker has no rule for the pairing, and `because` names which: an argument whose type the checker does not hold, a primitive against the zero-field record `type T = { }` wherever it is declared (excluded because TypeScript lets a `string` satisfy the empty object type), a primitive against a declared type whose body is neither a union nor a record (an alias, an `extern_ts` or `typeof` body), an imported declaration whose chain of names ends at an `extern_ts` or `typeof` body or at an interface (one that ends at a primitive, a string-literal union, a union or a record, generic or not, is read through to that end and decided, G548), a generic application against a bare declared name, a prelude container against a `void` parameter or a `void` argument against a prelude container (the container rule is stated over `string`, `number`, `bigint` and `bool` only, as every shape rule in the checker is), or an imported declaration against a parameter that is neither a primitive nor a declared name (an application of a prelude type, say). A site is the weakest of its arguments, and a call entry carries `arguments`, one per argument paired with a parameter, each with its own verdict and reason. A function read as a value rather than applied is `NOT_INDEXED`, under this kind and under `change_arity` alike. The checker does compare a function value against the type its use context expects (by kind, arity, each parameter and the return, G491), but impact does not decide those sites: it would have to follow the value to the slot it lands in, which this relation does not hold. A JSX element is decided as the call it lowers to, `createElement(Button, { label: \"go\" })`: one argument, the props record the element builds from its written attributes (`key` aside, which is React's own), against the component's one parameter, through the cell a call argument gets, so an element and the call written with that record answer alike. Its entry carries that argument under `arguments` and each written attribute under `attributes`, paired with the field of the props record the checker compares it against and decided by the relation on that pairing. An element that spreads an object into its props is `UNDETERMINED`, since the checker does not ask which props a spread supplies. Under `change_arity` an element of a component that takes one props record is `ABSORBS` when it passes anything (a prop, a spread, a child) and `SAFE` when it passes nothing: the edit that keeps the declaration legal removes the parameter, the checker compares an element of a parameterless component against nothing and `tsc` accepts it, and a second parameter is E0214 at the declaration. An element of a component with no parameter is `NOT_INDEXED`, since the record the edit adds is not named and E0211 at the element turns on its required fields, and so is an element of a `fn`, which no parameter bound applies to. The `import` line that names the declaration is `SAFE` under both kinds: an import resolves the name against the module's exports, which hold a declaration's name when it is `pub` and nothing else of it, and both edits keep the name and the `pub`. The `CALLS` search names the one class the relation does not hold, a return-type change reaching the typed position a call's result flows into. **Coverage is stated per search and never per answer.** One search is one relation run once from one subject, identified as `RELATION:subject`, and it carries its own `guarantee` (what it is exact about), `unindexed` (project files it could not read, named one by one, since a file that does not parse holds sites this answer cannot see), `not_indexed` (classes of site the relation does not hold at all) and `excluded` (the declaration's own name, which is where the edit is made rather than a site it breaks). An entry's guarantee is the conjunction along the searches it names, which is why there is no single coverage sentence over the whole list: two relations read different tables and fail to reach different things. `relations` optionally narrows the answer to some of the carrier's relations; a name outside the closed vocabulary is an error, and so is a relation this change does not carry along. `depth` counts hops and defaults to 1. A request for 2 or more is answered rather than refused: the answer is the exact hop-1 answer plus `next_query`, naming the question that would be exact, because what a second hop is about is a different edit (the repair one of these sites gets) and that edit does not exist until somebody makes it. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it.";
+const IMPACT_MANUAL: &str = "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a record field. `change` is required, because a verdict is a fact about an edit: with no edit named there is nothing for `WILL_FAIL`, `ABSORBS` or `SAFE` to be true of and every entry would come back a bare reference. The kinds are closed: `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type`, `remove`, `change_behavior`. `rename` takes no new name, since every site naming the old one stops resolving whatever you rename it to. Each kind but `change_behavior` travels along one carrier relation and no other, and the carrier is exact at hop 1 and empty at hop 2: Glyph never infers a declaration's type from its body, so a callee's type cannot reach a caller's signature and a change to X can only invalidate expressions that name X. Adding or removing a variant carries along `MATCH_SITES` over the union (and, when a name goes away, `CALLS` and `REFERENCES` over the variant); renaming or removing a declaration and changing its arity or a signature type carry along `CALLS` and `REFERENCES`; renaming or removing a field carries along `FIELD_ACCESS`. `CALLS` and `REFERENCES` cover the tests the example gate runs as well as the program: a name used in an `@example` (the property form included) or in a `@doc` fence tagged `glyph @run` is a site, read off the file as the gate compiles it, with each test appended as a function. Such an entry's `entity` is the declaration the annotation is written above, its position is where the name is written in the annotation, and its `context` is `example` or `doc_run`; every other entry's `context` is null. A site in the entity's own `@example` is a use of the name and not the declaration's own name, so it is a site rather than `excluded`. Under `rename` and `remove` such a site is `WILL_FAIL` with the code the gate's build raises there once the rest of the project compiles: `E0103` for a bare name and `E0105` for a namespace-qualified one, which `glyph check` prints as they are and files under `E0403` (\"examples did not compile\") in `--json`. Under `change_arity` and `change_signature_type` a call in a test is decided as any call is, per argument against the checker's own types for the test. A test whose text the analysis could not read (an `@example` that does not parse, which the gate reports as malformed) is named under the search's `not_indexed`, one by one. A field access or a `match` inside a test is not in `FIELD_ACCESS` or `MATCH_SITES`, which are written by the checker pass over the program, and those searches name that class. The answer is `{ entity, entity_kind, change, depth_requested, depth_answered, searches, impact }`. `impact` is one entry per site, each with `entity` (the declaration it sits in, so an entry lifted out of the reply still says what it is about), `context` on a `CALLS` or `REFERENCES` entry, `relation`, `verdict`, `because` (the reason that verdict and no other), `diagnostic` (the code the compiler raises, or null with `diagnostic_absent` when more than one is possible or none is), and `searches`, the searches that produced it. The verdicts are closed and each means one thing. `WILL_FAIL`: the compiler has enough to prove this site stops compiling. `ABSORBS`: it can prove the change is absorbed here silently, which is the dangerous one, because the site keeps compiling and stops being right. `SAFE`: it can prove this site is still correct. `UNDETERMINED`: it indexed the relationship, looked at this site, and cannot establish the consequence. `NOT_INDEXED`: it does not index the semantic class the question needs, so no site of this shape can be decided at all. The last two are different claims and must not be read as two shades of the same one: the first says looking harder at this site is what is missing, the second says the question was never askable. `change_signature_type` means a parameter's declared type is replaced by one the argument at a site does not satisfy, and a call site is decided per argument against the checker's own comparison rules, the pairing being the argument's type against the parameter as declared today. The change names no replacement type, so every `WILL_FAIL` under it is a statement about the argument: the checker compares an argument of that type against the classes of parameter its `because` names, and a replacement outside those classes is the `UNDETERMINED` cell of the same table, not a caught one. `WILL_FAIL` with E0211 where the checker compares the pairing: a primitive against a primitive, a declared type against a declared type (compared by the declaration each name resolves to, across a module boundary as well: G226), a tagged union or record against a `string`, `number`, `bigint` or `bool`, whether declared in the calling module (the rule G201 added) or read through another module's exports (G215), a `string`, `number`, `bigint` or `bool` against a tagged union or a record with at least one field, declared in the calling module or imported (the reverse of both), a prelude container (`Option`, `Result`, `Array`, `Record`, `Nullable`) against a `string`, `number`, `bigint` or `bool`, reading the container and never its arguments (G216), and a `string`, `number`, `bigint` or `bool` against `Option`, `Result`, `Array` or `Record`; a `string`, `number`, `bigint` or `bool` against `Nullable<T>` is decided one level in, against `T`, since `Nullable<T>` emits as `T | null` and a bare `T` is one of the two. Five pairings are decided by running the relation rather than by a sentence written here, because their rules recurse and no sentence about two kinds is true of them: a prelude container against a prelude container, a structural record against a structural record, a structural record against a declared record (local, imported, generic or a second name for one, compared field by field through the whole relation, and refused when the record's fields are all optional and the value shares none of them, which is TypeScript's TS2559), a string-literal union on either side, and a `string`, `number`, `bool` or `Array` against an interface this module declares, or that interface against one of them (compared through the value's apparent members as TypeScript's library declares them, G502, and refused the other way round because an interface's value is an object, G460), and an application of an interface the module declares on either side (`Cmp<number>`), whose members are the interface's with each type parameter replaced by its argument (G461). Running it, the relation either reads the pairing or does not, and reading it is `WILL_FAIL` whichever way it came out, since an accepted pairing is a pairing a replacement can be refused at. Only a pairing it declines is `UNDETERMINED`. `glyph_assignable` is the same call and reports the acceptance as `COMPATIBLE`, which is what it is called when the question is about two types rather than about an edit. `UNDETERMINED` where the checker has no rule for the pairing, and `because` names which: an argument whose type the checker does not hold, a primitive against the zero-field record `type T = { }` wherever it is declared (excluded because TypeScript lets a `string` satisfy the empty object type), a primitive against a declared type whose body is neither a union nor a record (an alias, an `extern_ts` or `typeof` body), an imported declaration whose chain of names ends at an `extern_ts` or `typeof` body or at an interface (one that ends at a primitive, a string-literal union, a union or a record, generic or not, is read through to that end and decided, G548), a generic application against a bare declared name, a prelude container against a `void` parameter or a `void` argument against a prelude container (the container rule is stated over `string`, `number`, `bigint` and `bool` only, as every shape rule in the checker is), or an imported declaration against a parameter that is neither a primitive nor a declared name (an application of a prelude type, say). A site is the weakest of its arguments, and a call entry carries `arguments`, one per argument paired with a parameter, each with its own verdict and reason. A function read as a value rather than applied is `NOT_INDEXED`, under this kind and under `change_arity` alike. The checker does compare a function value against the type its use context expects (by kind, arity, each parameter and the return, G491), but impact does not decide those sites: it would have to follow the value to the slot it lands in, which this relation does not hold. A JSX element is decided as the call it lowers to, `createElement(Button, { label: \"go\" })`: one argument, the props record the element builds from its written attributes (`key` aside, which is React's own), against the component's one parameter, through the cell a call argument gets, so an element and the call written with that record answer alike. Its entry carries that argument under `arguments` and each written attribute under `attributes`, paired with the field of the props record the checker compares it against and decided by the relation on that pairing. An element that spreads an object into its props is `UNDETERMINED`, since the checker does not ask which props a spread supplies. Under `change_arity` an element of a component that takes one props record is `ABSORBS` when it passes anything (a prop, a spread, a child) and `SAFE` when it passes nothing: the edit that keeps the declaration legal removes the parameter, the checker compares an element of a parameterless component against nothing and `tsc` accepts it, and a second parameter is E0214 at the declaration. An element of a component with no parameter is `NOT_INDEXED`, since the record the edit adds is not named and E0211 at the element turns on its required fields, and so is an element of a `fn`, which no parameter bound applies to. The `import` line that names the declaration is `SAFE` under both kinds: an import resolves the name against the module's exports, which hold a declaration's name when it is `pub` and nothing else of it, and both edits keep the name and the `pub`. The `CALLS` search names the one class the relation does not hold, a return-type change reaching the typed position a call's result flows into. **Coverage is stated per search and never per answer.** One search is one relation run once from one subject, identified as `RELATION:subject`, and it carries its own `guarantee` (what it is exact about), `unindexed` (project files it could not read, named one by one, since a file that does not parse holds sites this answer cannot see), `not_indexed` (classes of site the relation does not hold at all) and `excluded` (the declaration's own name, which is where the edit is made rather than a site it breaks). An entry's guarantee is the conjunction along the searches it names, which is why there is no single coverage sentence over the whole list: two relations read different tables and fail to reach different things. `relations` optionally narrows the answer to some of the carrier's relations; a name outside the closed vocabulary is an error, and so is a relation this change does not carry along. `depth` counts hops and defaults to 1 (under `change_behavior`, to the whole caller closure). Under every other kind a request for 2 or more is answered rather than refused: the answer is the exact hop-1 answer plus `next_query`, naming the question that would be exact, because what a second hop is about is a different edit (the repair one of these sites gets) and that edit does not exist until somebody makes it. Every node an answer names carries `origin`, which says what the thing is rather than how the edge into it was checked. `glyph`: declared in Glyph source the compiler read, a `.glyph` module of this project or the stdlib surface the compiler carries. `extern`: a Glyph declaration of this project whose definition is an `extern_ts` escape, so it is keyed and addressable and there is raw TypeScript behind the name that no Glyph pass reads. `opaque-ts`: no Glyph module declares it and a `.d.ts` this project carries or an installed package asserts it. A node that is none of the three carries `origin` null with `origin_absent` saying what was checked, rather than being rounded to the nearest of them. `origin_detail` names the file or the escape it was read from. It is never part of the identity: `payments::PaymentResult` is spelled that way whether it came out of Glyph source or out of a generated boundary, so an answer can be joined to another answer by the key alone. Read it beside `provenance`, which is a different fact: an `extern_ts` type alias is `PROVED`, because the resolver did read the declaration, and `extern`, because there is no shape behind it.\n\n`change_behavior` is the one kind whose carrier is not empty at hop 2. It is the edit that keeps a function's or a component's signature and changes what it does, so nothing stops compiling, and the effect flows through every transitive caller: a type never flows out of a body, and behaviour always does. It applies to a `fn` or a `component`; any other entity is refused, naming the kinds it does take. The walk is breadth first from the entity over its callers, along `CALLS`, along JSX elements (a component runs when its element renders) and along `REFERENCES` value reads (the function passed as a value), with each declaration walked once so recursion ends. A `const` reached is walked too, since every reader of it reads what its initializer computed; a type is not, since `typeof f` runs nothing. With no `depth` the walk runs to the closure; `depth_requested` is null or the number asked for, `depth_answered` is the largest hop reached, and `complete` is false only when the depth cut off callers still unwalked. There is no `next_query`. Each `impact` entry is one site, with the fields above plus `hop` (1 for a direct caller) and `via` (the declaration one hop nearer the entity, the one the site names). The verdict is the weakest along the path: `ABSORBS` for a site reached by calls and elements alone, since it keeps compiling and may stop being right, and `UNDETERMINED` for a site whose path crosses a value read anywhere, since whether a function passed as a value is ever called depends on what receives it, and this index does not follow it. The walk continues past such a site, labelled, because a caller left out reads as a caller that does not exist. An `import` line is `SAFE`: it binds the name and runs nothing. `diagnostic` is null, with `diagnostic_absent` saying a change that keeps the signature raises nothing at a call. A site in a test is not a caller, and goes to `examples` instead: one entry per `@example` or `@doc` `glyph @run` fence and declaration it names in the closure, with `owner`, `text` (verbatim), `path`, `line`, `range`, `context`, `chain` (the declarations from the one it names down to the entity) and `reach`, `CALLED` when the chain is calls the compiler resolved and `UNDETERMINED` when it crosses a value read. A chain is a static path, so `CALLED` says the example reaches the entity by resolved calls, not that the branch you change runs. The entity's own examples are listed with the chain holding the entity alone. `uncovered` lists every declaration of the closure, the entity aside, that no listed chain passes through: the callers whose new behaviour nothing exercises. `searches` holds one `CALLS` and one `REFERENCES` search per declaration walked, and each names under `not_indexed` the callers no edge reaches: a call through a function-typed record field, a function-typed parameter or an interface method, npm or TypeScript code calling back into Glyph, and `main` called by the runtime. `relations` is not taken under this kind, since narrowing the walk to one relation would drop every caller past it.";
 
 const SYMBOL_MANUAL: &str = "Everything the compiler holds about one symbol, in one call: what it is, how it is written, and what a `match` over it must do. Address it by its `module::name` identity, the same one a diagnostic, `glyph_references` and `glyph_impact` report, or by a position (`path`, `line`, `character`). Ask this before writing a call, a record literal or a `match` over a type you did not declare; it is the answer grep cannot give, because the compiler resolved the name to emit the program.\n\nThe answer is one object. `kind` is the vocabulary the rest of it is read by: `record`, `union`, `string-literal-union`, `alias`, `function-type`, `extern-ts`, `typeof`, `function`, `component`, `const`, `interface`, `variant`. An `interface` is never reported as a `type`, because its members are a different fact from a record's fields. `entity`, `module` and `name` are the identity; `pub` is whether the symbol is exported from its module; `generics` are the type parameters it takes, in order; `path` and `range` are where it is declared; `origin` is what kind of declaration the compiler read, exactly as the other tools define it.\n\n`type` is the whole symbol lowered and rendered by the compiler. `fields` carries a record's fields with their types and whether each is optional. `variants` carries a tagged union's variants, each with its `payload` and the `construct` string that writes one (`Paid({ transaction_id: string })`, `Pending`), so a caller never has to guess the constructor's shape. `literals` carries a string-literal union's values. `parameters` and `returns` carry a callable's signature, each parameter with its ordinal, name, type, `owned` and `optional`. `members` carries an interface's members, each marked `method` or `property`. `owner` names the union a variant belongs to. `construct` is the syntax that builds a value: a variant has one, a record does not (a record is a bare object literal typed by its annotation, and the reason says so). `exhaustive_match` is whether a `match` whose scrutinee has this type must name every case. `examples` are the `@example` expressions written above the declaration, verbatim: each one is compiled and run by `glyph check`, so it is a use of this symbol known to work.\n\nEvery fact is a pair. A key is always present, and beside it `<key>_absent` says why it is null: `fields` is null on a union, `variants` is null on a record, and each says which. Absent is never omission and never a guess. `exhaustive_match` has three answers rather than two: `true` and `false` are what the exhaustiveness check does, and `null` is where the answer belongs to a declaration this one only names (an alias, an `extern_ts` body), where `false` would be a caller dropping an arm believing nothing stops it.\n\nWhat it refuses. A name the module does not declare is refused rather than answered with an empty shape. An import binding is refused, with the instruction to ask under the module that declares it. `module::Record.field` is refused: a field is read out of `fields`, and `glyph_references` and `glyph_impact` are the two that take the field form. A position on a file-private binding is refused, because it has no identity; `glyph_hover` answers there instead.";
 
@@ -574,13 +574,13 @@ pub fn tool_specs() -> Value {
     let change = json!({
         "type": "object",
         "properties": {
-            "kind": { "type": "string", "enum": CHANGE_KINDS.to_vec(), "description": "The edit. `add_variant` and `remove_variant` take `variant` beside them; the rest take `kind` alone." },
+            "kind": { "type": "string", "enum": CHANGE_KINDS.to_vec(), "description": "The edit. `add_variant` and `remove_variant` take `variant` beside them; the rest take `kind` alone. `change_behavior` is a change that keeps the signature of a `fn` or `component` and alters what it does." },
             "variant": { "type": "string", "description": "The variant being added or removed. Required by `add_variant` and `remove_variant`, and taken by no other kind." }
         },
         "required": ["kind"],
         "description": "The edit this answer is about. Required: a verdict is a fact about an edit, and with none named every entry would be a reference rather than a consequence. A field the kind does not take is an error rather than an ignored key, because an argument read and dropped answers a question the caller did not ask."
     });
-    let depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Every carrier here is exact at hop 1 and empty at hop 2, so 2 or more is answered rather than refused: the hop-1 answer comes back with `next_query` naming the question that would be exact." });
+    let depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Every carrier here but `change_behavior`'s is exact at hop 1 and empty at hop 2, so 2 or more is answered rather than refused: the hop-1 answer comes back with `next_query` naming the question that would be exact. Under `change_behavior` it bounds the caller walk, which otherwise runs to the closure, and `complete` says whether it cut anything off." });
     let impact_path = json!({ "type": "string", "description": "Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself." });
     let proposed_variant = json!({ "type": "string", "description": "Optional. The name of a variant you are about to add to this union. Sending it makes the answer about that edit: every site carries a `consequence` beside its state, and a name the union already has is refused rather than answered." });
     let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." });
@@ -622,7 +622,7 @@ pub fn tool_specs() -> Value {
         },
         {
             "name": "glyph_impact",
-            "description": "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a field. `change` is required, because a verdict is a fact about an edit: the kinds are `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type` and `remove`. Each kind travels along one carrier relation and no other, exact at hop 1 and empty at hop 2. Each site carries a verdict, and the five are closed: `WILL_FAIL` (proved to stop compiling), `ABSORBS` (proved to be taken silently, which is the one nothing will tell you about), `SAFE` (proved still correct), `UNDETERMINED` (indexed, looked, could not decide) and `NOT_INDEXED` (the semantic class is not indexed, so no site of this shape can be decided). The last two are different claims. Beside each verdict are `because`, the reason that one and no other, and `diagnostic`, the code the compiler raises. Coverage is stated per search and never per answer. The full field-by-field text is the `tools` section of `glyph llms --json`.",
+            "description": "What breaks if you make one named change to one declaration. Address the entity by its `module::name` identity, the same one a diagnostic and `glyph_references` report, or `module::Record.field` for a field. `change` is required, because a verdict is a fact about an edit: the kinds are `add_variant` and `remove_variant` (each with `change.variant`), `rename`, `change_arity`, `change_signature_type`, `remove` and `change_behavior`. Each kind but the last travels along one carrier relation and no other, exact at hop 1 and empty at hop 2. `change_behavior` keeps the signature and changes what a `fn` or `component` does, so it walks every transitive caller (calls, elements and value reads), with `hop` and `via` per site, and lists the `@example`s that reach the change and the callers none of them does. Each site carries a verdict, and the five are closed: `WILL_FAIL` (proved to stop compiling), `ABSORBS` (proved to be taken silently, which is the one nothing will tell you about), `SAFE` (proved still correct), `UNDETERMINED` (indexed, looked, could not decide) and `NOT_INDEXED` (the semantic class is not indexed, so no site of this shape can be decided). The last two are different claims. Beside each verdict are `because`, the reason that one and no other, and `diagnostic`, the code the compiler raises. Coverage is stated per search and never per answer. The full field-by-field text is the `tools` section of `glyph llms --json`.",
             "inputSchema": { "type": "object", "properties": { "entity": entity, "change": change, "relations": impact_relations, "depth": depth, "path": impact_path }, "required": ["entity", "change"] }
         },
         {
@@ -4671,6 +4671,10 @@ enum Change {
     /// The wire name is `change_signature_type`.
     SignatureType,
     Remove,
+    /// The wire name is `change_behavior`: the signature stays and what the
+    /// function computes changes. The one kind whose carrier is not empty at
+    /// hop 2, since behaviour flows through calls where types do not.
+    Behavior,
 }
 
 impl Change {
@@ -4682,6 +4686,7 @@ impl Change {
             Change::Arity => "change_arity",
             Change::SignatureType => "change_signature_type",
             Change::Remove => "remove",
+            Change::Behavior => "change_behavior",
         }
     }
 
@@ -4704,6 +4709,7 @@ const CHANGE_KINDS: &[&str] = &[
     "change_arity",
     "change_signature_type",
     "remove",
+    "change_behavior",
 ];
 
 /// Read the `change` argument.
@@ -4786,6 +4792,7 @@ fn read_change(args: &Value) -> Result<Change, String> {
         "rename" => Change::Rename,
         "change_arity" => Change::Arity,
         "change_signature_type" => Change::SignatureType,
+        "change_behavior" => Change::Behavior,
         _ => Change::Remove,
     })
 }
@@ -4798,11 +4805,15 @@ fn read_change(args: &Value) -> Result<Change, String> {
 /// caller's signature and a change to X can only invalidate expressions that
 /// name X. A request past hop 1 is still a well-formed question, so it gets the
 /// exact hop-1 answer and the question that would be exact, as a field.
-fn read_depth(args: &Value) -> Result<u32, String> {
+///
+/// `None` is a request that named no depth. Every kind but one reads it as 1;
+/// `change_behavior` reads it as the whole caller closure, since its carrier
+/// is the one that does not stop at hop 1.
+fn read_depth(args: &Value) -> Result<Option<u32>, String> {
     match args.get("depth") {
-        None | Some(Value::Null) => Ok(1),
+        None | Some(Value::Null) => Ok(None),
         Some(Value::Number(n)) => match n.as_u64() {
-            Some(d) if d >= 1 => Ok(d.min(u32::MAX as u64) as u32),
+            Some(d) if d >= 1 => Ok(Some(d.min(u32::MAX as u64) as u32)),
             _ => Err(format!(
                 "`depth` counts hops from the entity and starts at 1, got `{n}`."
             )),
@@ -5010,6 +5021,11 @@ fn stdlib_entity_refusal(module: &str, name: &str, change: Option<&Change>) -> O
              stdlib signature tables hold whatever type it types a call against, and \
              `glyph_symbol --entity {entity}` reports that signature or says the tables \
              hold none."
+        ),
+        Some(Change::Behavior) => format!(
+            "{what}, so what it does is not something this project can change: its \
+             implementation is not Glyph source of this project. `glyph_references` on the \
+             name in a file that uses it lists the sites here."
         ),
         None => format!(
             "{what}, so it has no Glyph source whose own names could be read as \
@@ -5368,6 +5384,33 @@ fn plan_for(project: &Project, change: &Change, subject: &Subject) -> Result<Pla
                 field: None,
             }),
         },
+        Change::Behavior => {
+            if !matches!(subject.kind, EntityKind::Function | EntityKind::Component) {
+                let kinds = match subject.kind {
+                    EntityKind::Type
+                        if union_variants_of(project, &subject.module, &subject.name).is_ok() =>
+                    {
+                        "`rename`, `remove`, `add_variant`, `remove_variant`".to_string()
+                    }
+                    EntityKind::Variant => format!(
+                        "`rename`, and `remove_variant` on `{}::{}`",
+                        subject.module,
+                        subject.owner.as_deref().unwrap_or("<union>")
+                    ),
+                    _ => "`rename`, `remove`".to_string(),
+                };
+                return Err(format!(
+                    "`change_behavior` is about what a function or component does; `{entity}` \
+                     is a {}, whose change kinds are {kinds}",
+                    subject.kind.wire()
+                ));
+            }
+            Ok(Plan {
+                match_sites: None,
+                occurrences: Some(occurrences(subject)),
+                field: None,
+            })
+        }
         Change::Arity | Change::SignatureType => {
             if !matches!(subject.kind, EntityKind::Function | EntityKind::Component) {
                 return Err(format!(
@@ -5843,7 +5886,7 @@ fn impact_occurrences(
     plan: &OccurrencePlan,
     change: &Change,
     wanted: &[Relation],
-) -> (Vec<SearchRun>, Vec<Value>) {
+) -> (Vec<SearchRun>, Vec<Value>, Vec<SiteFact>) {
     let db = &project.db;
     let subject = format!("{}::{}", plan.module, plan.name);
     let mut searches: Vec<SearchRun> = Vec::new();
@@ -5899,6 +5942,9 @@ fn impact_occurrences(
                     .to_string(),
             );
         }
+        if matches!(change, Change::Behavior) {
+            search.not_indexed.extend(BEHAVIOR_NOT_INDEXED.iter().map(|s| s.to_string()));
+        }
         if matches!(change, Change::Arity) && relation == Relation::References {
             search.not_indexed.push(
                 "whether a function value still fits the type its use context expects. \
@@ -5923,6 +5969,7 @@ fn impact_occurrences(
     }
 
     let mut entries: Vec<Value> = Vec::new();
+    let mut facts: Vec<SiteFact> = Vec::new();
     // The occurrence that **is** the edit rather than a consequence of it. The
     // declaration's own name is inside its own span and comes first there,
     // because a declaration's name precedes its body in every form the grammar
@@ -6151,6 +6198,38 @@ fn impact_occurrences(
                     }
                 }
             };
+            let line_text = ftext
+                .get(..at.0 as usize)
+                .and_then(|before| {
+                    let from = before.rfind('\n').map_or(0, |n| n + 1);
+                    let rest = &ftext[from..];
+                    rest.lines().next()
+                })
+                .unwrap_or_default()
+                .trim()
+                .to_string();
+            facts.push(SiteFact {
+                read: (span.relation != Relation::Calls)
+                    .then(|| ReadSite::of(fmodule, &tags, &span)),
+                test: test.map(|region| {
+                    let (start, end) = region.map(region.body.0, region.body.1).unwrap_or(at);
+                    let text = vtext
+                        .get(region.body.0 as usize..region.body.1 as usize)
+                        .unwrap_or_default()
+                        .to_string();
+                    let (line, _) = index.position(ftext, start as usize);
+                    TestSite {
+                        owner: format!("{}::{}", entry.module_path, region.decl),
+                        context: region.context.wire(),
+                        nth: region.nth,
+                        text,
+                        path: display_path(root, fpath),
+                        line,
+                        range: range_json(&index, ftext, start, end),
+                    }
+                }),
+                line_text,
+            });
             entries.push(impact_entry(
                 out,
                 span.relation,
@@ -6167,8 +6246,49 @@ fn impact_occurrences(
             search.excluded.push(held);
         }
     }
-    (searches, entries)
+    (searches, entries, facts)
 }
+
+/// What the `change_behavior` walk needs from one site beyond its entry, one
+/// per entry and in the same order.
+struct SiteFact {
+    /// What a non-applying occurrence is; `None` for a site that applies the
+    /// name.
+    read: Option<ReadSite>,
+    /// The test the site sits in, or `None` for a site of the program.
+    test: Option<TestSite>,
+    /// The source line the site is on, trimmed, for a reason that quotes it.
+    line_text: String,
+}
+
+/// One `@example` or `@doc` `glyph @run` fence, as the `examples` list of a
+/// `change_behavior` answer names it.
+struct TestSite {
+    owner: String,
+    context: &'static str,
+    nth: usize,
+    /// The test's own text, verbatim.
+    text: String,
+    path: String,
+    line: u32,
+    range: Value,
+}
+
+/// The classes of caller a `change_behavior` walk cannot reach, named on every
+/// search it runs. Each one calls the function through something other than
+/// its name, so no `CALLS` or `REFERENCES` edge leads to it: a caller reached
+/// only that way is absent from the answer, and this is where it is accounted
+/// for.
+const BEHAVIOR_NOT_INDEXED: &[&str] = &[
+    "a call through a function-typed record field, a function-typed parameter or an interface \
+     method (dynamic dispatch). The value is read by name where it is stored or passed, which \
+     is listed as `UNDETERMINED`; the call that later runs it names the field, the parameter \
+     or the method, never the function, so the caller making it is not reached",
+    "npm or TypeScript code calling back into Glyph (an express handler, a React callback). \
+     No Glyph pass reads that code, so a caller on that side is not reached",
+    "`main` being called by the runtime. Nothing in the project calls it, so the walk stops \
+     there",
+];
 
 /// A test the example gate runs that the analysis could not read, as a
 /// `not_indexed` line. Named one by one, because a site missing from the list
@@ -6318,6 +6438,15 @@ const IMPORT_ABSENT: &str = "nothing is raised at this line: an `import` raises 
      about the declaration only when the name is gone or no longer `pub` (`E0105`), and this \
      edit does neither";
 
+/// Why no code is named at a site under `change_behavior`.
+const BEHAVIOR_ABSENT: &str = "a change that keeps the signature raises nothing at a call";
+
+/// The import line under `change_behavior`: it names the function and runs
+/// none of it.
+const BEHAVIOR_IMPORT: &str = "this occurrence is the `import` that brings the name into the \
+     module. An import binds the name and runs nothing, so no behaviour flows through it; the \
+     sites that call the binding are listed on their own";
+
 /// What one occurrence does under one change.
 ///
 /// Every arm was run against the compiler rather than reasoned about. A name
@@ -6382,6 +6511,25 @@ fn occurrence_verdict(
                 None,
                 "E0204 or E0211 where the value lands if it no longer fits there; impact \
                  does not follow the value, so it cannot say which or whether",
+            ),
+        },
+        // The walk in `impact_behavior` composes the verdict a site gets from
+        // the path that reached it; this is the verdict of the one edge.
+        Change::Behavior => match (relation, site) {
+            (Relation::Calls, _) | (_, ReadSite::Element) => (
+                Verdict::Absorbs,
+                "this site calls the name, and a change that keeps the signature keeps it \
+                 compiling while what it computes changes",
+                None,
+                BEHAVIOR_ABSENT,
+            ),
+            (_, ReadSite::ImportBinding) => (Verdict::Safe, BEHAVIOR_IMPORT, None, BEHAVIOR_ABSENT),
+            _ => (
+                Verdict::Undetermined,
+                "this site reads the name as a value rather than calling it, and whether the \
+                 value is called is not something this index follows",
+                None,
+                BEHAVIOR_ABSENT,
             ),
         },
         Change::SignatureType if site == ReadSite::Element => {
@@ -8229,11 +8377,43 @@ fn tool_impact(args: &Value, server: &mut Server) -> Result<String, String> {
     let subject = resolve_subject(project, &module, &name, field.as_deref())?;
     let plan = plan_for(project, &change, &subject)?;
     let wanted = read_relations_under(args, "relations", &plan.relations())?;
+    let subject_origin = symbol_origin(project, &root, &module, &name);
+    let (origin_wire, origin_absent) = Origin::pair(subject_origin.as_ref());
+
+    if matches!(change, Change::Behavior) {
+        if wanted.len() != plan.relations().len() {
+            return Err(
+                "`change_behavior` walks `CALLS` and `REFERENCES` together and takes no \
+                 `relations`: a caller reached through a value read is reached through \
+                 `REFERENCES`, and narrowing the walk to one relation would drop every \
+                 caller past it while the answer still looked whole."
+                    .to_string(),
+            );
+        }
+        let walk = impact_behavior(project, &root, &subject, depth);
+        let answer = json!({
+            "entity": subject.entity(),
+            "entity_kind": subject.kind.wire(),
+            "origin": origin_wire,
+            "origin_absent": origin_absent,
+            "origin_detail": subject_origin.as_ref().map(Origin::detail),
+            "change": change.value(),
+            "depth_requested": depth,
+            "depth_answered": walk.depth_answered,
+            "complete": walk.complete,
+            "searches": walk.searches,
+            "impact": walk.impact,
+            "examples": walk.examples,
+            "uncovered": walk.uncovered,
+        });
+        return Ok(to_json(&answer));
+    }
+    let depth = depth.unwrap_or(1);
 
     let mut searches: Vec<Value> = Vec::new();
     let mut impact: Vec<Value> = Vec::new();
     if let Some(occurrences) = &plan.occurrences {
-        let (runs, entries) =
+        let (runs, entries, _) =
             impact_occurrences(project, &root, occurrences, &change, &wanted);
         searches.extend(runs.iter().map(SearchRun::value));
         impact.extend(entries);
@@ -8258,8 +8438,6 @@ fn tool_impact(args: &Value, server: &mut Server) -> Result<String, String> {
     // module this project holds can declare the name as an `extern_ts` escape,
     // and a verdict list about a declaration with no readable shape is exactly
     // what a caller needs told.
-    let subject_origin = symbol_origin(project, &root, &module, &name);
-    let (origin_wire, origin_absent) = Origin::pair(subject_origin.as_ref());
     let mut answer = json!({
         "entity": subject.entity(),
         "entity_kind": subject.kind.wire(),
@@ -8276,6 +8454,275 @@ fn tool_impact(args: &Value, server: &mut Server) -> Result<String, String> {
         answer["next_query"] = next_query(&answer, &change);
     }
     Ok(to_json(&answer))
+}
+
+/// What a `change_behavior` walk found.
+struct BehaviorWalk {
+    searches: Vec<Value>,
+    impact: Vec<Value>,
+    examples: Vec<Value>,
+    uncovered: Vec<String>,
+    depth_answered: u32,
+    complete: bool,
+}
+
+/// One caller edge the walk crossed: `caller` names `via` at a site, and
+/// `applied` is whether the site calls it (a call or a JSX element) rather
+/// than reading it as a value.
+struct BehaviorEdge {
+    caller: String,
+    via: String,
+    applied: bool,
+}
+
+/// The occurrence plan a node of the caller closure is walked from, or `None`
+/// for a node behaviour does not flow out of.
+///
+/// A `fn`, a `component` and a `const` are walked: calling the first two runs
+/// the changed code, and a `const` holds what its initializer computed, which
+/// every reader of it reads. A type is not: a `typeof f` names the function
+/// and runs none of it.
+fn behavior_node(project: &Project, entity: &str) -> Option<OccurrencePlan> {
+    let (module, name) = entity.rsplit_once("::")?;
+    let s = resolve_subject(project, module, name, None).ok()?;
+    matches!(
+        s.kind,
+        EntityKind::Function | EntityKind::Component | EntityKind::Const
+    )
+    .then(|| OccurrencePlan {
+        module: s.module.clone(),
+        name: s.name.clone(),
+        decl_span: s.decl_span,
+        kind: s.kind,
+    })
+}
+
+/// `change_behavior`: every caller the changed code reaches, breadth first.
+///
+/// **The one kind whose carrier is not empty at hop 2.** Every other kind
+/// stops at hop 1 because a type never flows out of a body. Behaviour does:
+/// a function that calls `f` computes something different when `f` does, and
+/// so does every function calling that one. Nothing stops compiling, so the
+/// verdicts are `ABSORBS`, for a site reached by calls the compiler resolved
+/// all the way down, and `UNDETERMINED`, for a site whose path crosses a value
+/// read: a function passed as a value may or may not be called by whatever
+/// receives it, and this index does not follow it. The walk continues past
+/// such a site, labelled, because a caller left out reads as a caller that
+/// does not exist.
+///
+/// Each node is walked once (the visited set is what makes recursion end), so
+/// a site's `hop` is one more than the hop of the node it names, which is the
+/// node's distance from `f`. A node reached by calls along any path is
+/// `ABSORBS` there, whichever path found it first, since that path is a fact.
+fn impact_behavior(
+    project: &Project,
+    root: &Path,
+    subject: &Subject,
+    depth: Option<u32>,
+) -> BehaviorWalk {
+    let start = subject.entity();
+    let both = [Relation::Calls, Relation::References];
+    let mut hops: BTreeMap<String, u32> = BTreeMap::new();
+    let mut order: Vec<String> = vec![start.clone()];
+    let mut parent: BTreeMap<String, String> = BTreeMap::new();
+    hops.insert(start.clone(), 0);
+    let mut queue: VecDeque<(String, OccurrencePlan, u32)> = VecDeque::new();
+    queue.push_back((
+        start.clone(),
+        OccurrencePlan {
+            module: subject.module.clone(),
+            name: subject.name.clone(),
+            decl_span: subject.decl_span,
+            kind: subject.kind,
+        },
+        0,
+    ));
+    let mut searches: Vec<Value> = Vec::new();
+    let mut sites: Vec<(Value, SiteFact, u32, String)> = Vec::new();
+    let mut tests: Vec<(TestSite, String, bool)> = Vec::new();
+    let mut edges: Vec<BehaviorEdge> = Vec::new();
+    let mut complete = true;
+    while let Some((node, plan, hop)) = queue.pop_front() {
+        let (runs, entries, facts) =
+            impact_occurrences(project, root, &plan, &Change::Behavior, &both);
+        if depth.is_some_and(|d| hop >= d) {
+            // The node is in the answer, as the caller of the site that
+            // reached it; what calls it is past the depth asked for.
+            if facts
+                .iter()
+                .any(|f| f.test.is_some() || f.read != Some(ReadSite::ImportBinding))
+            {
+                complete = false;
+            }
+            continue;
+        }
+        searches.extend(runs.iter().map(SearchRun::value));
+        for (entry, fact) in entries.into_iter().zip(facts) {
+            let applied = matches!(fact.read, None | Some(ReadSite::Element));
+            if let Some(test) = fact.test {
+                tests.push((test, node.clone(), applied));
+                continue;
+            }
+            if fact.read != Some(ReadSite::ImportBinding) {
+                if let Some(caller) = entry["entity"].as_str() {
+                    if !hops.contains_key(caller) {
+                        hops.insert(caller.to_string(), hop + 1);
+                        parent.insert(caller.to_string(), node.clone());
+                        order.push(caller.to_string());
+                        if let Some(next) = behavior_node(project, caller) {
+                            queue.push_back((caller.to_string(), next, hop + 1));
+                        }
+                    }
+                    edges.push(BehaviorEdge {
+                        caller: caller.to_string(),
+                        via: node.clone(),
+                        applied,
+                    });
+                }
+            }
+            sites.push((entry, fact, hop + 1, node.clone()));
+        }
+    }
+
+    // The nodes reached by calls alone, each with the node it calls on the
+    // way down. Read in discovery order, so the chain an answer prints is the
+    // shortest such path.
+    let mut called: BTreeMap<String, Option<String>> = BTreeMap::new();
+    called.insert(start.clone(), None);
+    let mut frontier = VecDeque::from([start.clone()]);
+    while let Some(node) = frontier.pop_front() {
+        for e in edges.iter().filter(|e| e.applied && e.via == node) {
+            if !called.contains_key(&e.caller) {
+                called.insert(e.caller.clone(), Some(node.clone()));
+                frontier.push_back(e.caller.clone());
+            }
+        }
+    }
+    let chain = |from: &str| -> Vec<String> {
+        let mut out = vec![from.to_string()];
+        let mut at = from.to_string();
+        let step = |n: &str| -> Option<String> {
+            match called.get(n) {
+                Some(p) => p.clone(),
+                None => parent.get(n).cloned(),
+            }
+        };
+        while let Some(next) = step(&at) {
+            if out.contains(&next) {
+                break;
+            }
+            out.push(next.clone());
+            at = next;
+        }
+        out
+    };
+
+    let mut impact = Vec::new();
+    let mut depth_answered = 0u32;
+    for (entry, fact, hop, via) in sites {
+        let Value::Object(mut out) = entry else {
+            continue;
+        };
+        depth_answered = depth_answered.max(hop);
+        let caller = out
+            .get("entity")
+            .and_then(Value::as_str)
+            .unwrap_or("this site")
+            .to_string();
+        let (verdict, because) = match fact.read {
+            Some(ReadSite::ImportBinding) => (Verdict::Safe, BEHAVIOR_IMPORT.to_string()),
+            Some(ReadSite::Value) => (
+                Verdict::Undetermined,
+                format!(
+                    "`{}` passes `{via}` as a value rather than calling it; whether `{caller}` \
+                     calls it depends on what is done with that value, which this index does \
+                     not follow",
+                    fact.line_text
+                ),
+            ),
+            read => {
+                let verb = match read {
+                    Some(ReadSite::Element) => "renders",
+                    _ => "calls",
+                };
+                if via == start {
+                    (
+                        Verdict::Absorbs,
+                        format!(
+                            "this site {verb} `{start}` directly; a change that keeps the \
+                             signature keeps it compiling, and what it computes changes with \
+                             `{start}`"
+                        ),
+                    )
+                } else if called.contains_key(&via) {
+                    (
+                        Verdict::Absorbs,
+                        format!(
+                            "this site {verb} `{via}`, which reaches `{start}` by calls the \
+                             compiler resolved ({}); a change to `{start}` that keeps the \
+                             signature keeps this site compiling, and what it computes can \
+                             change with it",
+                            chain(&via).join(" -> ")
+                        ),
+                    )
+                } else {
+                    (
+                        Verdict::Undetermined,
+                        format!(
+                            "this site {verb} `{via}`, which reaches `{start}` only through a \
+                             value read ({}); whether that value is called is not something \
+                             this index follows, so whether this site runs the changed code \
+                             is not determined",
+                            chain(&via).join(" -> ")
+                        ),
+                    )
+                }
+            }
+        };
+        out.insert("verdict".to_string(), json!(verdict.wire()));
+        out.insert("because".to_string(), json!(because));
+        out.insert("hop".to_string(), json!(hop));
+        out.insert("via".to_string(), json!(via));
+        impact.push(Value::Object(out));
+    }
+
+    let mut examples = Vec::new();
+    let mut seen: BTreeSet<(String, &'static str, usize, String)> = BTreeSet::new();
+    let mut covered: BTreeSet<String> = BTreeSet::new();
+    for (test, reached, applied) in tests {
+        if !seen.insert((test.owner.clone(), test.context, test.nth, reached.clone())) {
+            continue;
+        }
+        let path = chain(&reached);
+        let reach = if applied && called.contains_key(&reached) {
+            "CALLED"
+        } else {
+            "UNDETERMINED"
+        };
+        covered.extend(path.iter().cloned());
+        examples.push(json!({
+            "owner": test.owner,
+            "text": test.text,
+            "path": test.path,
+            "line": test.line,
+            "range": test.range,
+            "context": test.context,
+            "chain": path,
+            "reach": reach,
+        }));
+    }
+    let uncovered = order
+        .into_iter()
+        .filter(|n| *n != start && !covered.contains(n))
+        .collect();
+    BehaviorWalk {
+        searches,
+        impact,
+        examples,
+        uncovered,
+        depth_answered,
+        complete,
+    }
 }
 
 /// The question a hop past the first would have to ask to be exact.
@@ -8372,7 +8819,7 @@ fn tool_dependencies(args: &Value, server: &mut Server) -> Result<String, String
              read the field's type out of the record."
         ));
     }
-    let depth = read_depth(args)?;
+    let depth = read_depth(args)?.unwrap_or(1);
     let wanted = read_relations(args, DEPENDENCY_RELATIONS)?;
     let (project_root, target) = match args.get("path") {
         None | Some(Value::Null) => {
@@ -20004,5 +20451,319 @@ pub fn f() -> number {
         );
         let field = value["relations"]["FIELD_ACCESS"]["not_indexed"].to_string();
         assert!(field.contains("@example"), "{value}");
+    }
+
+    // ---------------------------------------------------------------------
+    // change_behavior: the caller closure and the tests that reach it
+    // ---------------------------------------------------------------------
+
+    /// Record 196 section 10's fixture. `normalize`, `shout`, `greet` and
+    /// `indirect` each carry an `@example`; `shout` calls `normalize`, `greet`
+    /// calls `shout`, `indirect` passes `normalize` to `apply` as a value, and
+    /// `main` calls `greet` and `indirect`. `Mode` is the type the entity
+    /// refusal is probed with.
+    const BEHAVIOR_MAIN: &str = "module main\n\n\
+        @example normalize(\"  Hi \") == \"hi\"\n\
+        pub fn normalize(s: string) -> string {\n  return s.trim().toLowerCase()\n}\n\n\
+        @example shout(\"a\") == \"A!\"\n\
+        pub fn shout(s: string) -> string {\n  return normalize(s).toUpperCase() + \"!\"\n}\n\n\
+        @example greet(\"a\") == \"Hello A!\"\n\
+        pub fn greet(s: string) -> string {\n  return \"Hello \" + shout(s)\n}\n\n\
+        pub fn apply(f: fn(string) -> string, s: string) -> string {\n  return f(s)\n}\n\n\
+        @example indirect(\" X\") == \"x\"\n\
+        pub fn indirect(s: string) -> string {\n  return apply(normalize, s)\n}\n\n\
+        pub type Mode =\n  | Loud\n  | Quiet\n\n\
+        pub const LIMIT: number = 3\n\n\
+        pub fn main() -> string {\n  return greet(\"x\") + indirect(\"y\")\n}\n";
+
+    fn behavior_root(text: &str) -> PathBuf {
+        let root = tmp_root();
+        std::fs::write(root.join("package.json"), "{\"name\":\"i\",\"glyph\":{}}").unwrap();
+        write(&root, "main.glyph", text);
+        root
+    }
+
+    /// The impact list as `(entity, hop, via, verdict, relation)`, in order.
+    fn behavior_sites(answer: &Value) -> Vec<(String, u64, String, String, String)> {
+        answer["impact"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no `impact` in {answer}"))
+            .iter()
+            .map(|e| {
+                (
+                    e["entity"].as_str().unwrap_or("<none>").to_string(),
+                    e["hop"].as_u64().unwrap_or(0),
+                    e["via"].as_str().unwrap_or_default().to_string(),
+                    e["verdict"].as_str().unwrap_or_default().to_string(),
+                    e["relation"].as_str().unwrap_or_default().to_string(),
+                )
+            })
+            .collect()
+    }
+
+    fn site(e: &str, hop: u64, via: &str, v: &str, r: &str) -> (String, u64, String, String, String) {
+        (e.to_string(), hop, via.to_string(), v.to_string(), r.to_string())
+    }
+
+    /// The walk over record 196's fixture: every caller, its hop, the node it
+    /// was reached through, and the weakest verdict along its path. `main` is
+    /// reached twice, through `indirect` at hop 2 (the value read on that path
+    /// makes it `UNDETERMINED`) and through `greet` at hop 3 (calls all the
+    /// way down, so `ABSORBS`).
+    #[test]
+    fn change_behavior_walks_the_caller_closure() {
+        let root = behavior_root(BEHAVIOR_MAIN);
+        let mut server = Server::new(root.clone());
+        let answer = impact(
+            &mut server,
+            json!({ "entity": "main::normalize", "change": { "kind": "change_behavior" } }),
+        );
+        assert_eq!(
+            behavior_sites(&answer),
+            vec![
+                site("main::shout", 1, "main::normalize", "ABSORBS", "CALLS"),
+                site("main::indirect", 1, "main::normalize", "UNDETERMINED", "REFERENCES"),
+                site("main::greet", 2, "main::shout", "ABSORBS", "CALLS"),
+                site("main::main", 2, "main::indirect", "UNDETERMINED", "CALLS"),
+                site("main::main", 3, "main::greet", "ABSORBS", "CALLS"),
+            ],
+            "{answer}"
+        );
+        for e in answer["impact"].as_array().unwrap() {
+            assert!(e["diagnostic"].is_null(), "{e}");
+            assert_eq!(
+                e["diagnostic_absent"], "a change that keeps the signature raises nothing at a call",
+                "{e}"
+            );
+            assert!(e["context"].is_null(), "{e}");
+        }
+        let indirect = &answer["impact"][1]["because"];
+        assert!(
+            indirect.as_str().unwrap().contains("apply(normalize, s)"),
+            "the value read is quoted: {indirect}"
+        );
+        assert_eq!(answer["depth_requested"], Value::Null, "{answer}");
+        assert_eq!(answer["depth_answered"], 3, "{answer}");
+        assert_eq!(answer["complete"], true, "{answer}");
+        assert!(answer.get("next_query").is_none(), "{answer}");
+
+        let examples: Vec<(String, Value, String, String)> = answer["examples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                (
+                    e["owner"].as_str().unwrap().to_string(),
+                    e["chain"].clone(),
+                    e["reach"].as_str().unwrap().to_string(),
+                    e["context"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect();
+        let ex = |o: &str, chain: Value, reach: &str| {
+            (o.to_string(), chain, reach.to_string(), "example".to_string())
+        };
+        assert_eq!(
+            examples,
+            vec![
+                ex("main::normalize", json!(["main::normalize"]), "CALLED"),
+                ex("main::shout", json!(["main::shout", "main::normalize"]), "CALLED"),
+                ex("main::indirect", json!(["main::indirect", "main::normalize"]), "UNDETERMINED"),
+                ex(
+                    "main::greet",
+                    json!(["main::greet", "main::shout", "main::normalize"]),
+                    "CALLED"
+                ),
+            ],
+            "{answer}"
+        );
+        assert_eq!(answer["examples"][0]["text"], "normalize(\"  Hi \") == \"hi\"", "{answer}");
+        assert_eq!(answer["examples"][0]["line"], 2, "{answer}");
+        assert_eq!(answer["examples"][0]["path"], "main.glyph", "{answer}");
+        assert_eq!(answer["uncovered"], json!(["main::main"]), "{answer}");
+
+        // One search per relation per node walked, each naming the classes of
+        // caller the walk cannot reach.
+        let searches = answer["searches"].as_array().unwrap();
+        let ids: Vec<&str> = searches.iter().map(|s| s["id"].as_str().unwrap()).collect();
+        assert_eq!(
+            ids,
+            vec![
+                "CALLS:main::normalize",
+                "REFERENCES:main::normalize",
+                "CALLS:main::shout",
+                "REFERENCES:main::shout",
+                "CALLS:main::indirect",
+                "REFERENCES:main::indirect",
+                "CALLS:main::greet",
+                "REFERENCES:main::greet",
+                "CALLS:main::main",
+                "REFERENCES:main::main",
+            ],
+            "{answer}"
+        );
+        for s in searches {
+            let classes = s["not_indexed"].to_string();
+            for class in ["function-typed record field", "npm or TypeScript", "`main` being called"] {
+                assert!(classes.contains(class), "{class} missing from {s}");
+            }
+        }
+    }
+
+    /// `--depth 1` stops after the direct callers and says the answer is not
+    /// the whole closure.
+    #[test]
+    fn change_behavior_depth_cuts_and_says_so() {
+        let root = behavior_root(BEHAVIOR_MAIN);
+        let mut server = Server::new(root.clone());
+        let answer = impact(
+            &mut server,
+            json!({
+                "entity": "main::normalize",
+                "change": { "kind": "change_behavior" },
+                "depth": 1
+            }),
+        );
+        assert_eq!(
+            behavior_sites(&answer),
+            vec![
+                site("main::shout", 1, "main::normalize", "ABSORBS", "CALLS"),
+                site("main::indirect", 1, "main::normalize", "UNDETERMINED", "REFERENCES"),
+            ],
+            "{answer}"
+        );
+        assert_eq!(answer["complete"], false, "{answer}");
+        assert_eq!(answer["depth_requested"], 1, "{answer}");
+        assert_eq!(answer["depth_answered"], 1, "{answer}");
+        assert_eq!(answer["uncovered"], json!(["main::shout", "main::indirect"]), "{answer}");
+        assert_eq!(answer["examples"].as_array().unwrap().len(), 1, "{answer}");
+
+        // A depth that reaches the whole closure is complete.
+        let deep = impact(
+            &mut server,
+            json!({
+                "entity": "main::normalize",
+                "change": { "kind": "change_behavior" },
+                "depth": 3
+            }),
+        );
+        assert_eq!(deep["complete"], true, "{deep}");
+        assert_eq!(deep["impact"].as_array().unwrap().len(), 5, "{deep}");
+    }
+
+    /// Only a function or a component has a behaviour to change, and the
+    /// refusal names the kinds the entity does take.
+    #[test]
+    fn change_behavior_refuses_what_is_not_a_function() {
+        let root = behavior_root(BEHAVIOR_MAIN);
+        let mut server = Server::new(root.clone());
+        let ask = |server: &mut Server, entity: &str| {
+            impact_refused(
+                server,
+                json!({ "entity": entity, "change": { "kind": "change_behavior" } }),
+            )
+        };
+        assert_eq!(
+            ask(&mut server, "main::Mode"),
+            "`change_behavior` is about what a function or component does; `main::Mode` is \
+             a type, whose change kinds are `rename`, `remove`, `add_variant`, `remove_variant`"
+        );
+        let c = ask(&mut server, "main::LIMIT");
+        assert!(c.contains("is a const, whose change kinds are `rename`, `remove`"), "{c}");
+        let v = ask(&mut server, "main::Loud");
+        assert!(v.contains("`remove_variant` on `main::Mode`"), "{v}");
+        let narrowed = impact_refused(
+            &mut server,
+            json!({
+                "entity": "main::normalize",
+                "change": { "kind": "change_behavior" },
+                "relations": "CALLS"
+            }),
+        );
+        assert!(narrowed.contains("takes no `relations`"), "{narrowed}");
+    }
+
+    /// Recursion ends: each node is walked once, and the site that closes the
+    /// cycle is listed without walking its caller a second time.
+    #[test]
+    fn change_behavior_terminates_on_recursion() {
+        let root = behavior_root(
+            "module main\n\n\
+             pub fn ping(n: number) -> number {\n  return pong(n)\n}\n\n\
+             pub fn pong(n: number) -> number {\n  return ping(n)\n}\n",
+        );
+        let mut server = Server::new(root.clone());
+        let answer = impact(
+            &mut server,
+            json!({ "entity": "main::ping", "change": { "kind": "change_behavior" } }),
+        );
+        assert_eq!(
+            behavior_sites(&answer),
+            vec![
+                site("main::pong", 1, "main::ping", "ABSORBS", "CALLS"),
+                site("main::ping", 2, "main::pong", "ABSORBS", "CALLS"),
+            ],
+            "{answer}"
+        );
+        assert_eq!(answer["uncovered"], json!(["main::pong"]), "{answer}");
+    }
+
+    /// Exact or absent: a caller that reaches the function only through a
+    /// function-typed record field is not in the answer, and every search
+    /// names that class under `not_indexed`. The place the function is stored
+    /// is a value read, listed as `UNDETERMINED`.
+    #[test]
+    fn change_behavior_names_a_call_through_a_field_and_lists_no_caller() {
+        let root = behavior_root(
+            "module main\n\n\
+             @example normalize(\"A\") == \"a\"\n\
+             pub fn normalize(s: string) -> string {\n  return s.toLowerCase()\n}\n\n\
+             pub type Handler = { run: fn(string) -> string, }\n\n\
+             pub fn handler() -> Handler {\n  return { run: normalize, }\n}\n\n\
+             pub fn via_field(h: Handler) -> string {\n  return h.run(\"Q\")\n}\n",
+        );
+        let mut server = Server::new(root.clone());
+        let answer = impact(
+            &mut server,
+            json!({ "entity": "main::normalize", "change": { "kind": "change_behavior" } }),
+        );
+        assert_eq!(
+            behavior_sites(&answer),
+            vec![site("main::handler", 1, "main::normalize", "UNDETERMINED", "REFERENCES")],
+            "{answer}"
+        );
+        assert!(!answer.to_string().contains("via_field"), "{answer}");
+        let calls = answer["searches"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["id"] == "CALLS:main::normalize")
+            .cloned()
+            .unwrap();
+        assert!(
+            calls["not_indexed"].to_string().contains("function-typed record field"),
+            "{calls}"
+        );
+    }
+
+    /// A component is walked through its JSX elements, which call it when
+    /// they render, and an element is `ABSORBS` like a call.
+    #[test]
+    fn change_behavior_walks_a_component_through_its_elements() {
+        let root = behavior_root(
+            "module main\n\n\
+             pub component Badge(props: { label: string, }) {\n  return <span>{props.label}</span>\n}\n\n\
+             pub component Card(props: { title: string, }) {\n  return <div><Badge label={props.title} /></div>\n}\n",
+        );
+        let mut server = Server::new(root.clone());
+        let answer = impact(
+            &mut server,
+            json!({ "entity": "main::Badge", "change": { "kind": "change_behavior" } }),
+        );
+        assert_eq!(
+            behavior_sites(&answer),
+            vec![site("main::Card", 1, "main::Badge", "ABSORBS", "REFERENCES")],
+            "{answer}"
+        );
     }
 }

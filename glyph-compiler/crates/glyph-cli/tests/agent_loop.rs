@@ -1743,3 +1743,76 @@ fn a_refused_query_exits_two_with_the_reason_on_stderr() {
         "the refusal carries no reason: {stderr}"
     );
 }
+
+/// Record 196 section 10 from the command line: `--change change_behavior`
+/// exits 0 with the caller walk, `--depth 1` says the answer is cut, and a
+/// type entity exits 2 with the kinds it takes on stderr.
+#[test]
+fn change_behavior_from_the_command_line() {
+    let root = unique_tmp("change_behavior");
+    std::fs::write(
+        root.join("package.json"),
+        "{\"name\":\"q\",\"private\":true,\"glyph\":{}}",
+    )
+    .expect("write the manifest");
+    std::fs::write(
+        root.join("main.glyph"),
+        "module main\n\n\
+         @example normalize(\"  Hi \") == \"hi\"\n\
+         pub fn normalize(s: string) -> string {\n  return s.trim().toLowerCase()\n}\n\n\
+         pub fn shout(s: string) -> string {\n  return normalize(s).toUpperCase()\n}\n\n\
+         pub fn greet(s: string) -> string {\n  return \"Hello \" + shout(s)\n}\n\n\
+         pub type Mode =\n  | Loud\n  | Quiet\n",
+    )
+    .expect("write the fixture");
+
+    let (code, stdout, stderr) = glyph_query(
+        &root,
+        &["impact", "--entity", "main::normalize", "--change", "change_behavior"],
+    );
+    assert_eq!(code, 0, "stderr: {stderr}");
+    let answer: Value = serde_json::from_str(&stdout).expect("JSON on stdout");
+    let hops: Vec<(String, u64)> = answer["impact"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| (e["entity"].as_str().unwrap().to_string(), e["hop"].as_u64().unwrap()))
+        .collect();
+    assert_eq!(
+        hops,
+        vec![("main::shout".to_string(), 1), ("main::greet".to_string(), 2)],
+        "{answer}"
+    );
+    assert_eq!(answer["complete"], true, "{answer}");
+    assert_eq!(answer["uncovered"], json!(["main::shout", "main::greet"]), "{answer}");
+
+    let (code, stdout, stderr) = glyph_query(
+        &root,
+        &[
+            "impact",
+            "--entity",
+            "main::normalize",
+            "--change",
+            "change_behavior",
+            "--depth",
+            "1",
+        ],
+    );
+    assert_eq!(code, 0, "stderr: {stderr}");
+    let cut: Value = serde_json::from_str(&stdout).expect("JSON on stdout");
+    assert_eq!(cut["complete"], false, "{cut}");
+    assert_eq!(cut["impact"].as_array().unwrap().len(), 1, "{cut}");
+
+    let (code, _, stderr) = glyph_query(
+        &root,
+        &["impact", "--entity", "main::Mode", "--change", "change_behavior"],
+    );
+    assert_eq!(code, 2, "stderr: {stderr}");
+    assert!(
+        stderr.contains(
+            "`change_behavior` is about what a function or component does; `main::Mode` is a \
+             type, whose change kinds are `rename`, `remove`, `add_variant`, `remove_variant`"
+        ),
+        "{stderr}"
+    );
+}

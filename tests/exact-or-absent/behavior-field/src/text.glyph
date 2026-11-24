@@ -1,0 +1,20 @@
+module text
+
+@example normalize("A") == "a"
+pub fn normalize(s: string) -> string {
+  return s.toLowerCase()
+}
+
+pub type Handler = { run: fn(string) -> string, }
+
+// Stores `normalize` in a field: a value read, so a site of the walk.
+pub fn handler() -> Handler {
+  return { run: normalize, }
+}
+
+// Runs `normalize` through the field without naming it. No edge leads here,
+// so a behaviour change to `normalize` must leave this out of `impact` and
+// name the class under `not_indexed`.
+pub fn via_field(h: Handler) -> string {
+  return h.run("Q")
+}

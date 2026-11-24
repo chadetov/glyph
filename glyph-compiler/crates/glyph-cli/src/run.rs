@@ -276,7 +276,14 @@ pub fn run_file(
     // the compiler binary, so any source or compiler change rebuilds. Without a
     // fingerprint (e.g. an unreadable source tree) fall back to a fresh
     // pid-scoped dir, the previous always-rebuild behavior.
-    let fingerprint = crate::build::source_fingerprint(src).ok();
+    //
+    // The key also carries where the sources live. The cached maps name the
+    // `.glyph` files by path (G613), so two copies of one program in different
+    // directories must not share a cache: the second would print the first
+    // one's paths in its stack traces.
+    let fingerprint = crate::build::source_fingerprint(src)
+        .ok()
+        .map(|fp| located_fingerprint(&fp, src));
     let out = match &fingerprint {
         Some(fp) => std::env::temp_dir().join("glyph-run-cache").join(fp),
         None => std::env::temp_dir().join(format!("glyph-run-{stem}-{}", std::process::id())),
@@ -325,6 +332,7 @@ pub fn run_file(
             return Ok(diags.into_result(RunOutcome::BuildFailed(report)));
         }
         module_maps = report.module_maps;
+        inline_cached_maps(&staging, &report.emitted)?;
 
         // Cache the diagnostics beside the output they describe. Written into
         // staging so it moves into place with the rest of the build; a dir that
@@ -411,8 +419,14 @@ pub fn run_file(
 
     // Run from the caller's cwd (program-relative paths resolve there), but
     // point `tsx` at the generated tsconfig so `std/*` resolves.
+    //
+    // `--enable-source-maps` makes Node print each frame of the program at the
+    // `.glyph` position its map chain leads to (G613). Frames from the
+    // entrypoint shim and the runtime have no `.glyph` behind them and print
+    // as they are; nothing here edits stack text.
     let tsconfig = out.join("tsconfig.json");
     match Command::new("tsx")
+        .arg("--enable-source-maps")
         .arg("--tsconfig")
         .arg(&tsconfig)
         .arg(&entry)
@@ -425,6 +439,39 @@ pub fn run_file(
         }
         Err(e) => Err(RunError::Io(e)),
     }
+}
+
+/// The run-cache key: the sources' fingerprint plus the absolute source root.
+fn located_fingerprint(fp: &str, src: &Path) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    fp.hash(&mut hasher);
+    std::path::absolute(src)
+        .unwrap_or_else(|_| src.to_path_buf())
+        .hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
+/// Inline each emitted module's sidecar map into its `.ts` in the run cache,
+/// so `tsx` chains it and Node's frames reach the `.glyph` (G613). Only the
+/// cache is touched: `glyph build` output keeps its sidecar comment. The
+/// staging directory and the cache directory it is renamed to are siblings,
+/// so a `sources` path computed in one resolves the same from the other.
+fn inline_cached_maps(staging: &Path, emitted: &[String]) -> Result<(), RunError> {
+    for rel in emitted {
+        let ts_path = staging.join(rel);
+        let map_path = staging.join(format!("{rel}.map"));
+        let (Ok(ts), Ok(map)) = (
+            std::fs::read_to_string(&ts_path),
+            std::fs::read_to_string(&map_path),
+        ) else {
+            continue;
+        };
+        if let Some(inlined) = crate::sourcemap::inline_sidecar_map(&ts, &map) {
+            std::fs::write(&ts_path, inlined)?;
+        }
+    }
+    Ok(())
 }
 
 /// The generated entrypoint: install the prelude globals (side-effect import),

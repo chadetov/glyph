@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-520 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-124 are open. G144, the D28 boundary cast that never reached the returns a
+523 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+127 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18366,3 +18366,42 @@ and is the owner's to confirm.
   `check`, and runs `xs["push"](4)` through `glyph run`, requiring the
   build to fail and nothing to print. An emitter change that lets an
   index-spelled write run again fails both.
+
+- **G561. Signature search does not compare built-in methods.** `glyph query
+  signatures --type 'fn(string) -> string'` lists project functions and stdlib
+  exports and never `s.trim()` or `s.toUpperCase()`, though a method of
+  `string`, `Array` or `number` is often the helper an agent should reuse. The
+  answer counts them under `not_searched` (the methods of the three receivers
+  the generated tables hold) rather than leaving them out silently. How a
+  method answers a function-type query is its own design: whether the receiver
+  is the first parameter, how an `Array<T>` method's `T` is bound, and how a
+  callback parameter such as `map`'s is read. Filed by the signature-search
+  builder, as record 196 section 11 asks.
+
+  *Reproduced against 0.1.183 (main at cc9eeda41 plus the signature-search
+  branch): the methods count is reported under `not_searched` and no method is
+  a match.*
+
+- **G562. A function value where a non-function type is declared passes.**
+  With `f: fn(number) -> void`, `let a: Array<number> = f` and `let o:
+  Option<number> = f` pass `check --no-tsc`; full `check` reports TS2322 for
+  both (`Type '(a0: number) => void' is not assignable to type 'number[]'`).
+  The relation has no rule between a function type and a container, a record
+  or a primitive, so signature search reports such a pairing as undecided
+  rather than refused, and a query with a callback parameter lists every
+  stdlib function over an `Array` as `UNDETERMINED`. Filed by the
+  signature-search builder.
+
+  *Reproduced against 0.1.183 (main at cc9eeda41): `check --no-tsc` exits 0;
+  full `check` reports TS2322 twice.*
+
+- **G563. A modeled stdlib type where a primitive is declared passes.** With
+  `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
+  reports `TS2322 Type 'Timer' is not assignable to type 'string'`. A stdlib
+  type the checker models by name (`timers.Timer`, `fs.LineReader`) is not
+  compared with a `string`, a `number` or a record, so signature search lists
+  `timers.unref` as `UNDETERMINED` for `fn(string) -> string`. Filed by the
+  signature-search builder.
+
+  *Reproduced against 0.1.183 (main at cc9eeda41): `check --no-tsc` exits 0;
+  full `check` reports TS2322.*

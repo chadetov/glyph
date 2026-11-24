@@ -1,7 +1,7 @@
 ---
 title: React, hook'lar ve Context ile çalışıyor mu? · Glyph
 description: React yerleşik olarak destekleniyor: bir component bir function component'e derlenir, JSX createElement'e indirgenir ve bir reducer'ın action'ları kapsamı tam olarak eşleştirilir.
-source_hash: 2ebbf8778f3ea132
+source_hash: fb8c5c57da4fb027
 prev: /answers/codegen/ | &larr; Önceki | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 next: /answers/react-not-yet/ | Sonraki &rarr; | Glyph React için henüz neyi yapmıyor?
 ---
@@ -87,6 +87,33 @@ useEffect(fn() {
         Effect'i <code>-&gt; void</code> olarak yazın ya da hiçbir şey almayan ve hiçbir şey döndürmeyen bir cleanup döndürün. Aynı kontrol <code>useLayoutEffect</code> ve <code>useInsertionEffect</code>'i, bir değerle biten cleanup'ı ve bildirilen dönüş tipi bir değer olan, adıyla verilmiş effect'i de kapsar. <code>tsc</code> bunların hepsini reddeder, ama mesajı değeri döndüren satırı değil <code>EffectCallback</code>'i gösterir.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Kontrol, tipli hook'lar gibi <code>@types/react</code> 18 ister. <code>let</code> ile bağlanıp sonra <code>useEffect</code>'e adıyla verilen bir lambda <code>tsc</code>'ye bırakılır.</p></div>
+
+      <h2 class="ak-h" id="hook-order">Hook'ların sırası<a class="ak-anchor" href="#hook-order" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React bir hook'un state'ini diğerininkinden hook'ların çağrılma sırasına bakarak ayırır. <code>useState</code>'i bir <code>match</code> kolunda ya da bir döngüde çağırırsanız sıra render'dan render'a değişir. <code>tsc</code> hiçbir şey söylemez, React ise çalışma anında hata fırlatır ya da state'leri karıştırır. Glyph bu çağrıyı <code>E0262</code> ile reddeder.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap">bir <code>match</code> kolunda çağrılan bir Glyph hook'u</span>
+<pre>fn counter() -&gt; number {
+  let [n, _set_n] = useState(0)
+  return n
+}
+
+pub component Page(props: { on: bool, }) {
+  let shown = match props.on {
+    true =&gt; counter(),
+    false =&gt; 0,
+  }
+<span class="add">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,
+//       so it runs on some renders and not others; React matches hook calls by their order</span>
+  return &lt;p&gt;{shown}&lt;/p&gt;
+}</pre>
+      </div>
+      <p>
+        Bir Glyph fonksiyonu, adı ne olursa olsun, gövdesi bir hook çağırıyorsa hook'tur. Bu yüzden yukarıdaki <code>counter</code>, başka bir modülden çağrıldığında da dahil, nerede çağrılırsa çağrılsın kurala tabidir. Aynısı bir <code>for</code>, bir <code>loop</code>, bir lambda, bir <code>defer</code>, <code>&lt;if&gt;</code> ve <code>&lt;for&gt;</code>'un çocukları içindeki ve erken dönebilen bir ifadeden sonraki çağrılar için de geçerlidir.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>&amp;&amp;</code>, <code>||</code> ya da <code>??</code>'ın sağındaki bir hook çağrısı henüz kontrol edilmiyor; hiçbir component'in ulaşmadığı bir fonksiyondan çağrılan hook da öyle.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context ve kütüphaneler<a class="ak-anchor" href="#context-and-libraries" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -215,6 +242,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Adıyla import edilen React'in kendi hook'ları, destructure edilen çiftleri (<code>let [count, set_count] = useState(0)</code>) ve <code>@types/react</code> 18 altında Glyph'in checker'ının tiplerini belirlediği yedi tanesi: sayı tipindeki bir state üzerinde <code>set_count("a")</code>, <code>tsc</code> çalışmadan önce E0211'dir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kapsamı tam tagged union action'larıyla <code>useReducer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hiçbir şey ya da bir cleanup yerine bir değer döndüren effect, o değer üzerinde <code>E0261</code>'dir</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir <code>match</code> kolunda, bir döngüde ya da bir lambda içinde veya erken bir return'den sonra çağrılan hook, React'in hook'ları için de onları çağıran Glyph fonksiyonları için de <code>E0262</code>'dir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Arm pattern'leriyle bir <code>match</code> olarak kontrol edilip indirgenen <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>createContext</code>/<code>useContext</code> ile Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code> (başlık, mount noktası, adres), <code>std/storage</code> ve <code>std/console</code> üzerinden sayfa</span></span></li>

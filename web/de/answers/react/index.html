@@ -556,6 +556,33 @@ useEffect(<span class="k">fn</span>() {
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Die Prüfung braucht wie die typisierten Hooks <code>@types/react</code> 18. Ein Lambda, das mit <code>let</code> gebunden und dann per Namen an <code>useEffect</code> übergeben wird, bleibt <code>tsc</code> überlassen.</p></div>
 
+      <h2 class="ak-h" id="hook-order">Die Reihenfolge der Hooks<a class="ak-anchor" href="#hook-order" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React unterscheidet den State eines Hooks von dem eines anderen an der Reihenfolge, in der die Hooks aufgerufen werden. Ruft man <code>useState</code> in einem <code>match</code>-Arm oder einer Schleife auf, ändert sich die Reihenfolge zwischen zwei Renders. <code>tsc</code> sagt nichts dazu, und React wirft zur Laufzeit einen Fehler oder vertauscht State. Glyph lehnt den Aufruf mit <code>E0262</code> ab.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap">ein Glyph-Hook, aufgerufen in einem <code>match</code>-Arm</span>
+<pre><span class="k">fn</span> counter() <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> [n, _set_n] = useState(<span class="n">0</span>)
+  <span class="k">return</span> n
+}
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Page</span>(props: { on: <span class="t">bool</span>, }) {
+  <span class="k">let</span> shown = <span class="k">match</span> props.on {
+    <span class="k">true</span> <span class="op">=&gt;</span> counter(),
+    <span class="k">false</span> <span class="op">=&gt;</span> <span class="n">0</span>,
+  }
+<span class="add"><span class="c">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,</span>
+<span class="c">//       so it runs on some renders and not others; React matches hook calls by their order</span></span>
+  <span class="k">return</span> &lt;<span class="t">p</span>&gt;<span class="ip">{</span>shown<span class="ip">}</span>&lt;/<span class="t">p</span>&gt;
+}</pre>
+      </div>
+      <p>
+        Eine Glyph-Funktion ist ein Hook, wenn ihr Rumpf einen aufruft, egal wie sie heißt. Deshalb gilt die Regel für <code>counter</code> oben überall, wo es aufgerufen wird, auch aus einem anderen Modul. Dasselbe gilt für einen Aufruf in einem <code>for</code>, einem <code>loop</code>, einem Lambda, einem <code>defer</code>, in den Kindern von <code>&lt;if&gt;</code> und <code>&lt;for&gt;</code> und nach einer Anweisung, die vorzeitig zurückkehren kann.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Ein Hook-Aufruf rechts von <code>&amp;&amp;</code>, <code>||</code> oder <code>??</code> wird noch nicht geprüft, ebenso wenig ein Hook, der aus einer Funktion aufgerufen wird, die keine Komponente erreicht.</p></div>
+
       <h2 class="ak-h" id="context-and-libraries">Context und Bibliotheken<a class="ak-anchor" href="#context-and-libraries" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         React-<strong>Context</strong> funktioniert heute über <code>createContext</code> / <code>useContext</code>, und Elementnamen als Member-Ausdruck (<code>&lt;ThemeContext.Provider&gt;</code>) funktionieren direkt: kein Workaround.
@@ -683,6 +710,7 @@ useEffect(<span class="k">fn</span>() {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Reacts eigene Hooks per Namen importiert, ihre Paare destrukturiert (<code>let [count, set_count] = useState(0)</code>), und sieben davon unter <code>@types/react</code> 18 von Glyphs Checker typisiert: <code>set_count("a")</code> auf einem Zahlen-State ist E0211, bevor <code>tsc</code> läuft</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> mit erschöpfenden Tagged-Union-Actions</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein Effect, der statt nichts oder einem Cleanup einen Wert zurückgibt, ist <code>E0261</code> bei diesem Wert</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein Hook, der in einem <code>match</code>-Arm, einer Schleife oder einem Lambda oder nach einem vorzeitigen Return aufgerufen wird, ist <code>E0262</code>, für Reacts Hooks und für Glyph-Funktionen, die sie aufrufen</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> geprüft und als <code>match</code> mit den Patterns des Arms übersetzt</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context über <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Die Seite über <code>std/dom</code> (Titel, Mount-Punkt, Adresse), <code>std/storage</code> und <code>std/console</code></span></span></li>

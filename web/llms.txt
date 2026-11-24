@@ -1985,6 +1985,38 @@ pub component Clock() {
 
 A cleanup is checked the same way: it takes nothing and returns nothing.
 
+React tells one hook's state from another's by the order the hooks are
+called in, so a component calls the same hooks in the same order on every
+render (D84). A hook call inside a `match` arm, a `for`, a `loop`, a lambda,
+a `defer` or the children of `<if>`, `<else>`, `<case>` and `<for>`, or after
+a statement that can return early (a `return` under a `match` arm, or a
+`?`), is E0262. `tsc` does not check this, so the rule is Glyph's own. A
+Glyph function whose body calls a hook is a hook too, whatever it is
+called, and is held to the same rule where it is called and in its own body:
+
+```glyph needs-react
+module counter
+
+import react { useState }
+
+fn counter(start: number) -> number {
+  let [n, _set_n] = useState(start)
+  return n
+}
+
+pub component Badge(props: { on: bool, }) {
+  let n = counter(0)
+  let shown = match props.on {
+    true => n,
+    false => 0,
+  }
+  return <span>{shown}</span>
+}
+```
+
+Calling `counter(0)` inside the `match` arm instead would be E0262. For a
+list, move the item into a component of its own and call the hook there.
+
 `main.glyph` finds the mount point through `std/dom` and hands it to
 react-dom's `createRoot`. It imports `App` from the sibling module by its bare
 name:
@@ -2318,6 +2350,7 @@ written. The full catalogue:
 | E0251 | A written type argument does not satisfy the bound of the type parameter it fills (D72): `label<Other>(o)` on `fn label<T: HasName>`, or `Box<Other>` on `type Box<T: HasName>` in any type position (a parameter, a return, a field, an annotation, an alias body, a bound, nested). A bound naming the declaration's own parameters is checked with the arguments put in (`Ranked<Ord>` under `T: Cmp<T>` checks `Ord` against `Cmp<Ord>`). Inside a generic declaration, its own `U` is read through its bound, so `Box<U>` is accepted with `U: HasName` and refused with an unbounded `U`. A binding the arguments infer is E0211 at the argument instead. Not judged: an `extern_ts` or `typeof` bound and a stdlib function's type parameters. A sibling module's `interface` bound is judged by its members, as a local one is (G541). TypeScript's TS2344 | Write a type that has every member the bound requires; on a call, or leave the type argument out so the arguments decide it; on a type, or loosen the declaration's bound |
 | E0258 | An arithmetic, bitwise or shift operator with a `bigint` on one side and a `number` (or `int`) on the other, or `>>>` on a `bigint` (G500, D38). JavaScript throws a TypeError for both and `tsc` refuses both (TS2365). A comparison between the two is legal and is not refused. An operand the checker cannot type is not judged | Give both operands the same type. A number literal beside a `bigint` takes the `n` suffix (`id + 1n`); use `>>` for a `bigint`'s right shift. To convert one operand, `import std/bigint`: `bigint.from_number(n)` and `bigint.to_number(b)` each return a `Result` |
 | E0261 | The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses, not the `void` its signature lowers to. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by its declared return. A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged | Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }` |
+| E0262 | A call of a React hook, or of a Glyph function that calls one, that may not run exactly once per render (G596, D84): inside a `match` arm, a `for`, a `loop`, a lambda, a `defer` or the children of `<if>`, `<else>`, `<case>` or `<for>`, or after a statement in the same body that can return early (a `match` or a loop holding a `return`, or a `?`), in a `component` or a hook. React matches hook calls by their order. A Glyph function is a hook when its body calls one, at any depth and across modules; names decide nothing. A Glyph-only rule: `tsc` does not check it | Call the hook at the top of the component and use its value inside the arm or the lambda; for a list, move the item into a component of its own that calls the hook |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

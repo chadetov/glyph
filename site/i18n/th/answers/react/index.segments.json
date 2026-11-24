@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "th",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "การตรวจนี้ต้องใช้ <code>@types/react</code> 18 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ"
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "ลำดับของ hook"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React แยก state ของ hook หนึ่งออกจากอีกตัวด้วยลำดับที่ hook ถูกเรียก ถ้าเรียก <code>useState</code> ใน arm ของ <code>match</code> หรือในลูป ลำดับจะเปลี่ยนระหว่างการ render แต่ละครั้ง <code>tsc</code> ไม่บอกอะไร และ React จะโยนข้อผิดพลาดหรือสลับ state กันตอนทำงาน Glyph ปฏิเสธการเรียกนี้ด้วย <code>E0262</code>"
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "hook ของ Glyph ที่ถูกเรียกใน arm ของ <code>match</code>"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "ฟังก์ชันของ Glyph เป็น hook เมื่อ body ของมันเรียก hook ไม่ว่าจะชื่ออะไร ดังนั้น <code>counter</code> ข้างบนจึงอยู่ใต้กฎนี้ทุกที่ที่ถูกเรียก รวมถึงจากโมดูลอื่น เช่นเดียวกับการเรียกใน <code>for</code>, <code>loop</code>, lambda, <code>defer</code>, ลูกของ <code>&lt;if&gt;</code> และ <code>&lt;for&gt;</code> และหลังคำสั่งที่อาจ return ก่อน"
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "การเรียก hook ทางขวาของ <code>&amp;&amp;</code>, <code>||</code> หรือ <code>??</code> ยังไม่ถูกตรวจ และ hook ที่ถูกเรียกจากฟังก์ชันที่ไม่มี component ใดไปถึงก็เช่นกัน"
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "effect ที่คืนค่าแทนที่จะไม่คืนอะไรหรือคืน cleanup เป็น <code>E0261</code> ที่ค่านั้น"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "hook ที่ถูกเรียกใน arm ของ <code>match</code> ในลูป หรือใน lambda หรือหลัง return ก่อนกำหนด เป็น <code>E0262</code> ทั้ง hook ของ React และฟังก์ชันของ Glyph ที่เรียกมัน"
     },
     {
       "id": "h-38943cc7",

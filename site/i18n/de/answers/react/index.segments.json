@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "de",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "Die Prüfung braucht wie die typisierten Hooks <code>@types/react</code> 18. Ein Lambda, das mit <code>let</code> gebunden und dann per Namen an <code>useEffect</code> übergeben wird, bleibt <code>tsc</code> überlassen."
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "Die Reihenfolge der Hooks"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React unterscheidet den State eines Hooks von dem eines anderen an der Reihenfolge, in der die Hooks aufgerufen werden. Ruft man <code>useState</code> in einem <code>match</code>-Arm oder einer Schleife auf, ändert sich die Reihenfolge zwischen zwei Renders. <code>tsc</code> sagt nichts dazu, und React wirft zur Laufzeit einen Fehler oder vertauscht State. Glyph lehnt den Aufruf mit <code>E0262</code> ab."
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "ein Glyph-Hook, aufgerufen in einem <code>match</code>-Arm"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "Eine Glyph-Funktion ist ein Hook, wenn ihr Rumpf einen aufruft, egal wie sie heißt. Deshalb gilt die Regel für <code>counter</code> oben überall, wo es aufgerufen wird, auch aus einem anderen Modul. Dasselbe gilt für einen Aufruf in einem <code>for</code>, einem <code>loop</code>, einem Lambda, einem <code>defer</code>, in den Kindern von <code>&lt;if&gt;</code> und <code>&lt;for&gt;</code> und nach einer Anweisung, die vorzeitig zurückkehren kann."
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "Ein Hook-Aufruf rechts von <code>&amp;&amp;</code>, <code>||</code> oder <code>??</code> wird noch nicht geprüft, ebenso wenig ein Hook, der aus einer Funktion aufgerufen wird, die keine Komponente erreicht."
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "Ein Effect, der statt nichts oder einem Cleanup einen Wert zurückgibt, ist <code>E0261</code> bei diesem Wert"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "Ein Hook, der in einem <code>match</code>-Arm, einer Schleife oder einem Lambda oder nach einem vorzeitigen Return aufgerufen wird, ist <code>E0262</code>, für Reacts Hooks und für Glyph-Funktionen, die sie aufrufen"
     },
     {
       "id": "h-38943cc7",

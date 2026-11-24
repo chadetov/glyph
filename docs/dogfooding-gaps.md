@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-534 entries, 377 are fixed, 11 are partly fixed, 14 are decided or resolved, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+537 entries, 378 are fixed, 11 are partly fixed, 14 are decided or resolved, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18846,4 +18846,45 @@ and is the owner's to confirm.
   *Reproduced against 0.1.207 (the release build, 2026-12-07), with
   `@types/react` 18.3.31: `check --no-tsc` exits 0 under both the published
   0.1.203 and this build; full `check` reports TS2345 at 8:13 under both.*
+
+- **G596. [FIXED] A hook called inside a `match` arm or a loop passes.**
+  `useState` in a `match` arm, a hook inside a `for`, and a hook after a
+  `match` whose arm returns all exit 0 under `check --no-tsc` and under full
+  `check`: `tsc` does not check the order of hook calls. React throws, or
+  hands one hook another's state, when the order changes between renders.
+  Filed by record 208 (R3).
+
+  *Reproduced against 0.1.183 (the published release): `check --no-tsc` and
+  full `check` both exit 0.*
+
+  Fixed on its branch (decision record 208, R3; D84): a hook call that may
+  not run once per render is E0262 at the call, in a component and in a
+  hook's own body. A Glyph function is a hook when its body calls one, read
+  as a fixpoint over the calls each function makes, across modules.
+
+- **G597. A hook call that a short-circuit operator can skip is not
+  refused.** `let n = props.on && use_flag()` and `x ?? use_default()` call
+  the hook on some renders and not others, as a `match` arm does, and pass
+  `check --no-tsc`. D84 judges the places record 208 named (`match` arms,
+  loops, lambdas, `defer`, the JSX directives, after an early return); the
+  right operand of `&&`, `||` and `??`, and an argument of a call in an
+  optional chain, were not named, so the rule leaves them alone. Filed by
+  the R3 builder.
+
+  *Reproduced against 0.1.183 (the published release) and the R3 branch
+  build: `check --no-tsc` exits 0 under both.*
+
+- **G598. A hook called from a function no component reaches is not
+  refused.** Record 208's third case: a hook called from a function that is
+  neither a component nor a hook, outside render. Under D84's fixpoint any
+  function that calls a hook is a hook, so such a function is a hook nothing
+  calls, and that cannot be told apart from a library's `pub fn` hook its
+  consumers call from their components. `pub fn main() { let [n, _s] =
+  useState(0) }` passes `check --no-tsc` and throws at run time. Telling
+  them apart needs the program's entry points (what is rendered and what
+  runs outside render), which the checker does not know. Filed by the R3
+  builder.
+
+  *Reproduced against 0.1.183 (the published release) and the R3 branch
+  build: `check --no-tsc` exits 0 under both.*
 

@@ -1,7 +1,7 @@
 ---
 title: Funciona com React, hooks e Context? · Glyph
 description: React vem de fábrica: um component compila para um function component, o JSX vira createElement, e as actions de um reducer passam por match exaustivo.
-source_hash: 2ebbf8778f3ea132
+source_hash: fb8c5c57da4fb027
 prev: /answers/codegen/ | &larr; Anterior | Consigo gerar um cliente e um servidor tipados a partir da spec da minha API?
 next: /answers/react-not-yet/ | Próxima &rarr; | O que o Glyph ainda não faz com React?
 ---
@@ -87,6 +87,33 @@ useEffect(fn() {
         Escreva o effect com <code>-&gt; void</code>, ou retorne um cleanup que não recebe nada e não retorna nada. A mesma verificação cobre <code>useLayoutEffect</code> e <code>useInsertionEffect</code>, um cleanup que termina num valor e um effect passado pelo nome cujo retorno declarado é um valor. O <code>tsc</code> também recusa tudo isso, mas a mensagem dele aponta para <code>EffectCallback</code>, não para a linha que retornou o valor.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A verificação precisa de <code>@types/react</code> 18, como os hooks tipados. Uma lambda ligada com <code>let</code> e depois passada pelo nome para <code>useEffect</code> fica a cargo do <code>tsc</code>.</p></div>
+
+      <h2 class="ak-h" id="hook-order">A ordem dos hooks<a class="ak-anchor" href="#hook-order" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        O React distingue o state de um hook do de outro pela ordem em que os hooks são chamados. Chame <code>useState</code> dentro de um braço de <code>match</code> ou de um loop e a ordem muda entre renders. O <code>tsc</code> não diz nada, e o React lança um erro ou mistura o state em tempo de execução. O Glyph recusa a chamada com <code>E0262</code>.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap">um hook do Glyph chamado num braço de <code>match</code></span>
+<pre>fn counter() -&gt; number {
+  let [n, _set_n] = useState(0)
+  return n
+}
+
+pub component Page(props: { on: bool, }) {
+  let shown = match props.on {
+    true =&gt; counter(),
+    false =&gt; 0,
+  }
+<span class="add">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,
+//       so it runs on some renders and not others; React matches hook calls by their order</span>
+  return &lt;p&gt;{shown}&lt;/p&gt;
+}</pre>
+      </div>
+      <p>
+        Uma função do Glyph é um hook quando o corpo dela chama um, qualquer que seja o nome, então <code>counter</code> acima segue a regra onde quer que seja chamado, inclusive a partir de outro módulo. O mesmo vale para uma chamada num <code>for</code>, num <code>loop</code>, numa lambda, num <code>defer</code>, nos filhos de <code>&lt;if&gt;</code> e <code>&lt;for&gt;</code>, e depois de uma instrução que pode retornar antes.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Uma chamada de hook à direita de <code>&amp;&amp;</code>, <code>||</code> ou <code>??</code> ainda não é verificada, nem um hook chamado a partir de uma função que nenhum componente alcança.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context e bibliotecas<a class="ak-anchor" href="#context-and-libraries" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -215,6 +242,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Os hooks do próprio React importados pelo nome, seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>), e sete deles tipados pelo checker do Glyph com <code>@types/react</code> 18: <code>set_count("a")</code> num state numérico é E0211 antes de o <code>tsc</code> rodar</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> com actions exaustivas em union etiquetada</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um effect que retorna um valor em vez de nada ou de um cleanup é <code>E0261</code> nesse valor</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um hook chamado dentro de um braço de <code>match</code>, de um loop ou de uma lambda, ou depois de um retorno antecipado, é <code>E0262</code>, para os hooks do React e para funções do Glyph que os chamam</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> verificado e compilado como um <code>match</code> com os patterns do braço</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context via <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A página via <code>std/dom</code> (título, ponto de montagem, endereço), <code>std/storage</code> e <code>std/console</code></span></span></li>

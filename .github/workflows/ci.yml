@@ -122,6 +122,13 @@ jobs:
       - name: Check the array and string members follow TypeScript
         run: python3 scripts/check_builtin_members.py
 
+      # The checker types React's hooks from its own table when a project has
+      # `@types/react` 18 (G257, D82). This reads the pinned `@types/react`
+      # 18.3 through the TypeScript API and fails when a row's overload, a
+      # modeled type or a hook name disagrees with the declarations.
+      - name: Check the React hook table follows @types/react
+        run: python3 scripts/check_react_model.py
+
       # Lints before tests: a clippy finding is usually cheaper to read than a
       # test failure, and this is a compiler, so the lints that matter are the
       # ones about correctness rather than style. Turning this on found a test

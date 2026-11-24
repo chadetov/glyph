@@ -18060,17 +18060,43 @@ and is the owner's to confirm.
   bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`".*
 
 - **G576. An index read refuses under `tsc` a key the same write accepts.**
-  `rs[1]` on `rs: Record<string, unknown>` and `v["0"]` on `v:
-  Array<string>` pass `check --no-tsc`, and full `check` reports TS2345 at
-  each: the emitter writes a read as `__glyph_index(c, k)`, declared
-  `<C, K extends keyof C>`, and `tsc` infers `K` from the key, so a number
-  meets `string` and `"0"` meets `keyof string[]`. The write `mut rs[1] = x`
-  and `mut v["0"] = x` emits as `c[k] = x`, which `tsc` accepts. G511 (D79)
-  leaves both spellings unjudged so no write is refused that `tsc` accepts.
-  Either Glyph refuses these keys on a read only, which makes a key's
-  verdict depend on whether it is read or written, or the helper's
-  declaration changes so a read agrees with the write; that is a decision.
-  Filed by the G511 builder.
+  `rs[1]` on `rs: Record<string, unknown>`, `v["0"]` on `v: Array<string>`
+  and `rn["1"]` on `rn: Record<number, unknown>` pass `check --no-tsc`, and
+  full `check` reports TS2345 at each: the emitter writes a read as
+  `__glyph_index(c, k)`, declared `<C, K extends keyof C>`, and `tsc` infers
+  `K` from the key. `keyof Record<string, V>` is `string`, not `string |
+  number`, and `keyof E[]` and `keyof Record<number, V>` hold no numeric
+  strings, so all three keys are refused. `tsc` accepts each as a direct
+  `c[k]` read, and the write `mut rs[1] = x` (and the others) emits as
+  `c[k] = x`, which it accepts too. The `Record<number, V>` read surfaces
+  wherever E0224 lets it through (`V = unknown`). G511 (D79) leaves the keys
+  unjudged so no write is refused that `tsc` accepts. Filed by the G511
+  builder, widened by record 210.
+
+  Decided by record 210 (Option B): the helper changes; Glyph never refuses
+  these keys on a read only, which would give one key on one container one
+  verdict read and another written, and would be a refusal neither `tsc`
+  nor any record names. The declaration in `glyph-prelude.d.ts` claims to
+  preserve exactly what `c[k]` would have, and that claim is the defect.
+  The fix must meet four conditions:
+
+  1. The emitted read accepts exactly the keys `c[k]` accepts under
+     `--strict`, and has `c[k]`'s type.
+  2. `c` and `k` are each evaluated once, in source order.
+  3. The G30 bounds check still runs.
+  4. A gate test runs a container by key table through `tsc` twice, as a
+     direct `c[k]` and as the emitted read, and requires identical verdicts
+     and types. The table holds `Array<E>`, `Record<string, V>`,
+     `Record<number, V>`, `Record<Mode, V>`, a record type, and every key
+     record 210 lists, including `"exec"` on `Record<Mode, V>`, which must
+     stay refused.
+
+  Overloads qualify only if the table proves they do not widen
+  `Record<Mode, V>` (an implicit-index-signature overload would accept
+  `"exec"`); emitting the key through the check (`c[__glyph_key(c, k)]`
+  with `K extends PropertyKey`, `c` hoisted when it is not a plain path) is
+  the other candidate, and the table picks between them. Scheduled as its
+  own release right after G511; breaking only if the measurement says so.
 
   *Reproduced against 0.1.183 (the G511 branch build, next-g511): `check --no-tsc`
   exits 0; full `check` exits 1 with TS2345 twice.*

@@ -2133,6 +2133,12 @@ included, appears in Vite's error overlay at its `.glyph` file and line, and the
 page keeps its last good code until the next clean build clears the overlay.
 `npx vite build` runs one `glyph build` first and fails when it does.
 
+The plugin refuses to start, under `vite` and `vite build`, when the installed
+`@glyphlang/glyph` is not its own version, because it reads the compiler's
+output and only the pair released together is tested. It warns once at startup
+when Fast Refresh cannot work: `@vitejs/plugin-react` is missing, listed before
+`glyph()`, or not 4.x. Every edit then reloads the page.
+
 Fast Refresh keeps state only for a module whose exported values are all
 components: every `pub fn`, `pub const` and `pub component` it exports is a
 `pub component`, and `pub type` and `pub interface` do not count. Editing a

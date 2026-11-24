@@ -6,7 +6,7 @@ Refresh, and shows a Glyph error in Vite's overlay at its `.glyph` line.
 
 ```sh
 npm install -D --save-exact @glyphlang/glyph @glyphlang/vite-plugin
-npm install -D vite@5 @vitejs/plugin-react typescript
+npm install -D vite@5 @vitejs/plugin-react@4 typescript
 ```
 
 ```js
@@ -48,7 +48,11 @@ a production `--sourcemap` build point at the `.glyph` source.
 
 The compiler is your project's `@glyphlang/glyph`, never a global one. The two
 packages are released together and the plugin pins the compiler exactly as a
-peer dependency, so upgrade both at once. `GLYPH_BINARY` overrides the binary,
+peer dependency, so upgrade both at once. The plugin reads the compiler's build
+reports and export listings, and only the pair released together is tested, so
+when the installed `@glyphlang/glyph` is another version the plugin stops `vite`
+and `vite build` with an error naming both versions. The check runs even where
+the package manager skipped the peer pin (pnpm, `--legacy-peer-deps`). `GLYPH_BINARY` overrides the binary,
 the same as for `npx glyph`. `tsc` comes from `PATH`, which `npx vite` sets to
 include your project's `node_modules/.bin`.
 
@@ -85,8 +89,22 @@ which export is in the way:
 Changing the shape of an exported type also reloads the page, because modules
 that imported the type keep the validator they loaded first.
 
-Fast Refresh needs `@vitejs/plugin-react`. The plugin was tested with 4.3.4 on
-Vite 5.4.
+Fast Refresh needs `@vitejs/plugin-react` 4.x, after `glyph()` in `plugins`.
+The plugin depends on two of its internals: plugin-react gives a `.ts` module
+Fast Refresh only when the code mentions `react/jsx-runtime`, so the plugin
+appends that import to each dev-served module that exports a component; and the
+runtime companions of exported types are named through plugin-react's
+`window.__getReactRefreshIgnoredExports` hook, so they do not stop a module
+being a boundary. When plugin-react is missing, comes first, or is another
+major, the dev server says so once at startup:
+
+```
+[glyph] Fast Refresh unavailable: @vitejs/plugin-react 5.0.0 is installed, and only 4.x is supported; every edit reloads the page
+```
+
+CI runs the acceptance test with plugin-react 4.3.4 on Vite 5.4, and nightly
+against the newest 4.x and the latest release. The `vite` peer range is
+`^5.4.0` for the same reason: 5.4 is the line CI runs.
 
 ## Publishing (maintainers)
 

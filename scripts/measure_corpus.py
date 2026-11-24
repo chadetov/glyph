@@ -16,6 +16,10 @@ written into the tree and a single file never sees its neighbours. Both binaries
 run `check --no-tsc --no-test --json` and `build --no-tsc --no-test --json` on
 the copy. The report lists, per unit whose output differs, the exit codes and
 the diagnostics each binary added or dropped, with scratch paths normalised.
+It also totals the bytes of TypeScript each build emits (the modules only, not
+the bundled runtime, and without the source-map comment), and lists every unit
+whose emitted bytes changed, so a change to emission is measured as well as a
+change to what is refused.
 The unit list is written to the output directory so two runs can be compared.
 Exit status is 0 whether or not units differ; read the report.
 """
@@ -112,6 +116,20 @@ def diagnostics(stdout, scratch):
     return sorted(out)
 
 
+def emitted_bytes(out):
+    """Bytes of the module TypeScript a build wrote, without its runtime."""
+    total = 0
+    if not out.is_dir():
+        return 0
+    for f in out.rglob("*.ts"):
+        rel = f.relative_to(out)
+        if f.name.endswith(".d.ts") or any(part.startswith(".") for part in rel.parts):
+            continue
+        text = f.read_text(errors="replace")
+        total += len("\n".join(l for l in text.splitlines() if not l.startswith("//# sourceMappingURL")).encode())
+    return total
+
+
 def measure(binary, unit):
     with tempfile.TemporaryDirectory(prefix="measure-") as tmp:
         scratch = Path(tmp)
@@ -123,6 +141,7 @@ def measure(binary, unit):
             "build": b_code,
             "check_diags": diagnostics(c_out, scratch),
             "build_diags": diagnostics(b_out, scratch),
+            "bytes": emitted_bytes(scratch / "out"),
         }
 
 
@@ -153,10 +172,17 @@ def main():
 
     report = []
     pairs = {}
+    sizes = []
+    bytes_old = bytes_new = 0
     for i, u in enumerate(us, 1):
         old = measure(a.old, u)
         new = measure(a.new, u)
         pairs[(old["check"], new["check"])] = pairs.get((old["check"], new["check"]), 0) + 1
+        ob, nb = old.pop("bytes"), new.pop("bytes")
+        bytes_old += ob
+        bytes_new += nb
+        if ob != nb:
+            sizes.append({"unit": u["id"], "bytes": [ob, nb]})
         if old != new:
             entry = {"unit": u["id"], "kind": u["kind"],
                      "check_exit": [old["check"], new["check"]],
@@ -169,8 +195,11 @@ def main():
     print(file=sys.stderr)
 
     (out / "report.json").write_text(json.dumps(report, indent=2))
+    (out / "bytes.json").write_text(json.dumps({"total": [bytes_old, bytes_new], "changed": sizes}, indent=2))
     print(f"{len(us)} units; {len(report)} differ. Unit list and report in {out}")
     print("check exit pairs (old, new): " + ", ".join(f"{k}: {v}" for k, v in sorted(pairs.items())))
+    print(f"emitted TypeScript bytes (old, new): {bytes_old} -> {bytes_new}; "
+          f"{len(sizes)} units changed (listed in bytes.json)")
     for e in report:
         print(f'\n{e["unit"]} ({e["kind"]}) check {e["check_exit"][0]} -> {e["check_exit"][1]}, build {e["build_exit"][0]} -> {e["build_exit"][1]}')
         for key in ("check_diags", "build_diags"):

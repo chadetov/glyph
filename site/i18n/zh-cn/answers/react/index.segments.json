@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "zh-cn",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "和有类型的 hooks 一样，这项检查需要 <code>@types/react</code> 18。用 <code>let</code> 绑定、再按名字传给 <code>useEffect</code> 的 lambda 交给 <code>tsc</code> 检查。"
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "hooks 的调用顺序"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React 靠 hooks 的调用顺序来区分一个 hook 的状态和另一个 hook 的状态。在 <code>match</code> 分支或循环里调用 <code>useState</code>，两次渲染之间的顺序就会变。<code>tsc</code> 什么也不说，React 会在运行时抛错或把状态弄混。Glyph 用 <code>E0262</code> 拒绝这个调用。"
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "在 <code>match</code> 分支里调用的 Glyph hook"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "一个 Glyph 函数只要函数体调用了 hook，不管叫什么名字，它本身就是 hook，所以上面的 <code>counter</code> 无论在哪里被调用都受这条规则约束，包括从别的模块调用。在 <code>for</code>、<code>loop</code>、lambda、<code>defer</code>、<code>&lt;if&gt;</code> 和 <code>&lt;for&gt;</code> 的子元素里，以及在可能提前返回的语句之后调用，也是一样。"
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "在 <code>&amp;&amp;</code>、<code>||</code> 或 <code>??</code> 右侧调用 hook 暂时还不检查，从没有任何组件会调用到的函数里调用 hook 也不检查。"
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "effect 返回一个值，而不是什么都不返回或返回清理函数时，在那个值处报 <code>E0261</code>"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "在 <code>match</code> 分支、循环或 lambda 里，或在提前返回之后调用的 hook 会报 <code>E0262</code>，React 的 hooks 和调用它们的 Glyph 函数都一样"
     },
     {
       "id": "h-38943cc7",

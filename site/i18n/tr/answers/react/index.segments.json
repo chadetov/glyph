@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "tr",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "Kontrol, tipli hook'lar gibi <code>@types/react</code> 18 ister. <code>let</code> ile bağlanıp sonra <code>useEffect</code>'e adıyla verilen bir lambda <code>tsc</code>'ye bırakılır."
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "Hook'ların sırası"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React bir hook'un state'ini diğerininkinden hook'ların çağrılma sırasına bakarak ayırır. <code>useState</code>'i bir <code>match</code> kolunda ya da bir döngüde çağırırsanız sıra render'dan render'a değişir. <code>tsc</code> hiçbir şey söylemez, React ise çalışma anında hata fırlatır ya da state'leri karıştırır. Glyph bu çağrıyı <code>E0262</code> ile reddeder."
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "bir <code>match</code> kolunda çağrılan bir Glyph hook'u"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "Bir Glyph fonksiyonu, adı ne olursa olsun, gövdesi bir hook çağırıyorsa hook'tur. Bu yüzden yukarıdaki <code>counter</code>, başka bir modülden çağrıldığında da dahil, nerede çağrılırsa çağrılsın kurala tabidir. Aynısı bir <code>for</code>, bir <code>loop</code>, bir lambda, bir <code>defer</code>, <code>&lt;if&gt;</code> ve <code>&lt;for&gt;</code>'un çocukları içindeki ve erken dönebilen bir ifadeden sonraki çağrılar için de geçerlidir."
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "<code>&amp;&amp;</code>, <code>||</code> ya da <code>??</code>'ın sağındaki bir hook çağrısı henüz kontrol edilmiyor; hiçbir component'in ulaşmadığı bir fonksiyondan çağrılan hook da öyle."
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "Hiçbir şey ya da bir cleanup yerine bir değer döndüren effect, o değer üzerinde <code>E0261</code>'dir"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "Bir <code>match</code> kolunda, bir döngüde ya da bir lambda içinde veya erken bir return'den sonra çağrılan hook, React'in hook'ları için de onları çağıran Glyph fonksiyonları için de <code>E0262</code>'dir"
     },
     {
       "id": "h-38943cc7",

@@ -1,7 +1,7 @@
 ---
 title: 能和 React 一起用吗：组件、hooks 和 Context？ · Glyph
 description: React 是内置支持的：component 编译成函数组件，JSX 转换为 createElement，reducer 的 action 会被穷尽匹配。
-source_hash: 2ebbf8778f3ea132
+source_hash: fb8c5c57da4fb027
 prev: /answers/codegen/ | &larr; 上一篇 | 能根据 API 规范生成类型化的客户端和服务端吗？
 next: /answers/react-not-yet/ | 下一篇 &rarr; | Glyph 在 React 上还有哪些做不到？
 ---
@@ -87,6 +87,33 @@ useEffect(fn() {
         把 effect 写成 <code>-&gt; void</code>，或者返回一个不接收参数、也不返回任何东西的清理函数。同样的检查也覆盖 <code>useLayoutEffect</code> 和 <code>useInsertionEffect</code>、以一个值结尾的清理函数，以及按名字传入、声明的返回类型是值的 effect。<code>tsc</code> 也会拒绝这些，但它的消息指向 <code>EffectCallback</code>，而不是返回那个值的那一行。
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>和有类型的 hooks 一样，这项检查需要 <code>@types/react</code> 18。用 <code>let</code> 绑定、再按名字传给 <code>useEffect</code> 的 lambda 交给 <code>tsc</code> 检查。</p></div>
+
+      <h2 class="ak-h" id="hook-order">hooks 的调用顺序<a class="ak-anchor" href="#hook-order" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React 靠 hooks 的调用顺序来区分一个 hook 的状态和另一个 hook 的状态。在 <code>match</code> 分支或循环里调用 <code>useState</code>，两次渲染之间的顺序就会变。<code>tsc</code> 什么也不说，React 会在运行时抛错或把状态弄混。Glyph 用 <code>E0262</code> 拒绝这个调用。
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap">在 <code>match</code> 分支里调用的 Glyph hook</span>
+<pre>fn counter() -&gt; number {
+  let [n, _set_n] = useState(0)
+  return n
+}
+
+pub component Page(props: { on: bool, }) {
+  let shown = match props.on {
+    true =&gt; counter(),
+    false =&gt; 0,
+  }
+<span class="add">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,
+//       so it runs on some renders and not others; React matches hook calls by their order</span>
+  return &lt;p&gt;{shown}&lt;/p&gt;
+}</pre>
+      </div>
+      <p>
+        一个 Glyph 函数只要函数体调用了 hook，不管叫什么名字，它本身就是 hook，所以上面的 <code>counter</code> 无论在哪里被调用都受这条规则约束，包括从别的模块调用。在 <code>for</code>、<code>loop</code>、lambda、<code>defer</code>、<code>&lt;if&gt;</code> 和 <code>&lt;for&gt;</code> 的子元素里，以及在可能提前返回的语句之后调用，也是一样。
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>在 <code>&amp;&amp;</code>、<code>||</code> 或 <code>??</code> 右侧调用 hook 暂时还不检查，从没有任何组件会调用到的函数里调用 hook 也不检查。</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context 与库<a class="ak-anchor" href="#context-and-libraries" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -215,6 +242,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">按名字导入的 React 自己的 hooks，解构它们的二元组（<code>let [count, set_count] = useState(0)</code>），其中七个在 <code>@types/react</code> 18 下由 Glyph 的检查器推断类型：对数字状态调用 <code>set_count("a")</code> 在 <code>tsc</code> 运行之前就是 E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">带有穷尽标签联合 action 的 <code>useReducer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">effect 返回一个值，而不是什么都不返回或返回清理函数时，在那个值处报 <code>E0261</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在 <code>match</code> 分支、循环或 lambda 里，或在提前返回之后调用的 hook 会报 <code>E0262</code>，React 的 hooks 和调用它们的 Glyph 函数都一样</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">作为 <code>match</code> 检查和转换并使用分支模式的 <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">通过 <code>createContext</code>/<code>useContext</code> 使用的 Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">通过 <code>std/dom</code>（标题、挂载点、地址）、<code>std/storage</code> 和 <code>std/console</code> 访问的页面</span></span></li>

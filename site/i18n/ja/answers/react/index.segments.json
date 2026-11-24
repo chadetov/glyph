@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "ja",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "このチェックには、型付きフックと同じく <code>@types/react</code> 18 が必要です。<code>let</code> で束縛してから名前で <code>useEffect</code> に渡したラムダは <code>tsc</code> に任されます。"
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "フックの呼び出し順"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React は、フックが呼ばれる順番で、あるフックの state と別のフックの state を区別します。<code>match</code> のアームやループの中で <code>useState</code> を呼ぶと、レンダーごとに順番が変わります。<code>tsc</code> は何も言わず、React は実行時に例外を投げるか state を取り違えます。Glyph はこの呼び出しを <code>E0262</code> として拒否します。"
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "<code>match</code> のアームで呼ばれる Glyph のフック"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "Glyph の関数は、名前に関係なく、本体がフックを呼んでいればフックです。そのため上の <code>counter</code> は、別のモジュールから呼ばれる場合も含め、どこで呼ばれてもこのルールに従います。<code>for</code>、<code>loop</code>、ラムダ、<code>defer</code>、<code>&lt;if&gt;</code> と <code>&lt;for&gt;</code> の子、そして途中で return しうる文の後での呼び出しも同じです。"
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "<code>&amp;&amp;</code>、<code>||</code>、<code>??</code> の右辺でのフック呼び出しはまだチェックされません。どのコンポーネントからも呼ばれない関数から呼ばれるフックも同様です。"
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "何も返さないかクリーンアップを返す代わりに値を返すエフェクトは、その値の位置で <code>E0261</code> になります"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "<code>match</code> のアーム、ループ、ラムダの中、または早期 return の後で呼ばれるフックは、React のフックでもそれを呼ぶ Glyph の関数でも <code>E0262</code> になります"
     },
     {
       "id": "h-38943cc7",

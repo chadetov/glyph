@@ -1,7 +1,7 @@
 ---
 title: ใช้กับ React, hook และ Context ได้ไหม? · Glyph
 description: React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี
-source_hash: 2ebbf8778f3ea132
+source_hash: fb8c5c57da4fb027
 prev: /answers/codegen/ | &larr; ก่อนหน้า | generate client และ server ที่มี type จากสเปก API ได้ไหม?
 next: /answers/react-not-yet/ | ถัดไป &rarr; | Glyph ยังทำอะไรกับ React ไม่ได้บ้าง?
 ---
@@ -87,6 +87,33 @@ useEffect(fn() {
         เขียน effect เป็น <code>-&gt; void</code> หรือคืน cleanup ที่ไม่รับอะไรและไม่คืนอะไร การตรวจเดียวกันนี้ครอบคลุม <code>useLayoutEffect</code> และ <code>useInsertionEffect</code> cleanup ที่จบด้วยค่า และ effect ที่ส่งตามชื่อซึ่งประกาศค่าคืนเป็นค่า <code>tsc</code> ก็ปฏิเสธทั้งหมดนี้เช่นกัน แต่ข้อความของมันชี้ไปที่ <code>EffectCallback</code> ไม่ใช่บรรทัดที่คืนค่านั้น
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>การตรวจนี้ต้องใช้ <code>@types/react</code> 18 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ</p></div>
+
+      <h2 class="ak-h" id="hook-order">ลำดับของ hook<a class="ak-anchor" href="#hook-order" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React แยก state ของ hook หนึ่งออกจากอีกตัวด้วยลำดับที่ hook ถูกเรียก ถ้าเรียก <code>useState</code> ใน arm ของ <code>match</code> หรือในลูป ลำดับจะเปลี่ยนระหว่างการ render แต่ละครั้ง <code>tsc</code> ไม่บอกอะไร และ React จะโยนข้อผิดพลาดหรือสลับ state กันตอนทำงาน Glyph ปฏิเสธการเรียกนี้ด้วย <code>E0262</code>
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap">hook ของ Glyph ที่ถูกเรียกใน arm ของ <code>match</code></span>
+<pre>fn counter() -&gt; number {
+  let [n, _set_n] = useState(0)
+  return n
+}
+
+pub component Page(props: { on: bool, }) {
+  let shown = match props.on {
+    true =&gt; counter(),
+    false =&gt; 0,
+  }
+<span class="add">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,
+//       so it runs on some renders and not others; React matches hook calls by their order</span>
+  return &lt;p&gt;{shown}&lt;/p&gt;
+}</pre>
+      </div>
+      <p>
+        ฟังก์ชันของ Glyph เป็น hook เมื่อ body ของมันเรียก hook ไม่ว่าจะชื่ออะไร ดังนั้น <code>counter</code> ข้างบนจึงอยู่ใต้กฎนี้ทุกที่ที่ถูกเรียก รวมถึงจากโมดูลอื่น เช่นเดียวกับการเรียกใน <code>for</code>, <code>loop</code>, lambda, <code>defer</code>, ลูกของ <code>&lt;if&gt;</code> และ <code>&lt;for&gt;</code> และหลังคำสั่งที่อาจ return ก่อน
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>การเรียก hook ทางขวาของ <code>&amp;&amp;</code>, <code>||</code> หรือ <code>??</code> ยังไม่ถูกตรวจ และ hook ที่ถูกเรียกจากฟังก์ชันที่ไม่มี component ใดไปถึงก็เช่นกัน</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context และไลบรารี<a class="ak-anchor" href="#context-and-libraries" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -215,6 +242,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hook ของ React เอง import ตามชื่อ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>) และเจ็ดตัวในนั้นได้ชนิดจากตัวตรวจของ Glyph ภายใต้ <code>@types/react</code> 18: <code>set_count("a")</code> บน state ที่เป็นตัวเลขเป็น E0211 ก่อนที่ <code>tsc</code> จะทำงาน</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> ที่มี action เป็น tagged union แบบครบทุกกรณี</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">effect ที่คืนค่าแทนที่จะไม่คืนอะไรหรือคืน cleanup เป็น <code>E0261</code> ที่ค่านั้น</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hook ที่ถูกเรียกใน arm ของ <code>match</code> ในลูป หรือใน lambda หรือหลัง return ก่อนกำหนด เป็น <code>E0262</code> ทั้ง hook ของ React และฟังก์ชันของ Glyph ที่เรียกมัน</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> ที่ถูกตรวจและแปลงเป็น <code>match</code> ด้วย pattern ของ arm</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context ผ่าน <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">หน้าเว็บผ่าน <code>std/dom</code> (title, จุด mount, ที่อยู่), <code>std/storage</code> และ <code>std/console</code></span></span></li>

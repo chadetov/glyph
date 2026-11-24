@@ -558,6 +558,33 @@ useEffect(<span class="k">fn</span>() {
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>이 검사는 타입이 붙은 훅과 마찬가지로 <code>@types/react</code> 18이 필요합니다. <code>let</code>으로 바인딩한 뒤 이름으로 <code>useEffect</code>에 넘긴 람다는 <code>tsc</code>에 맡겨집니다.</p></div>
 
+      <h2 class="ak-h" id="hook-order">훅의 호출 순서<a class="ak-anchor" href="#hook-order" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React는 훅이 호출되는 순서로 한 훅의 state와 다른 훅의 state를 구분합니다. <code>match</code> 갈래나 루프 안에서 <code>useState</code>를 호출하면 렌더마다 순서가 바뀝니다. <code>tsc</code>는 아무 말도 하지 않고, React는 실행 중에 예외를 던지거나 state를 뒤섞습니다. Glyph는 이 호출을 <code>E0262</code>로 거부합니다.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0262</span></div>
+      <div class="code">
+        <span class="cap"><code>match</code> 갈래에서 호출되는 Glyph 훅</span>
+<pre><span class="k">fn</span> counter() <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> [n, _set_n] = useState(<span class="n">0</span>)
+  <span class="k">return</span> n
+}
+
+<span class="k">pub</span> <span class="k">component</span> <span class="t">Page</span>(props: { on: <span class="t">bool</span>, }) {
+  <span class="k">let</span> shown = <span class="k">match</span> props.on {
+    <span class="k">true</span> <span class="op">=&gt;</span> counter(),
+    <span class="k">false</span> <span class="op">=&gt;</span> <span class="n">0</span>,
+  }
+<span class="add"><span class="c">// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,</span>
+<span class="c">//       so it runs on some renders and not others; React matches hook calls by their order</span></span>
+  <span class="k">return</span> &lt;<span class="t">p</span>&gt;<span class="ip">{</span>shown<span class="ip">}</span>&lt;/<span class="t">p</span>&gt;
+}</pre>
+      </div>
+      <p>
+        Glyph 함수는 이름과 상관없이 본문에서 훅을 호출하면 훅입니다. 그래서 위의 <code>counter</code>는 다른 모듈에서 호출되는 경우를 포함해 어디서 호출되든 이 규칙을 따릅니다. <code>for</code>, <code>loop</code>, 람다, <code>defer</code>, <code>&lt;if&gt;</code>와 <code>&lt;for&gt;</code>의 자식, 그리고 일찍 반환할 수 있는 문 다음의 호출도 마찬가지입니다.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>&amp;&amp;</code>, <code>||</code>, <code>??</code>의 오른쪽에서 하는 훅 호출은 아직 검사하지 않으며, 어떤 컴포넌트도 닿지 않는 함수에서 호출하는 훅도 마찬가지입니다.</p></div>
+
       <h2 class="ak-h" id="context-and-libraries">Context와 라이브러리<a class="ak-anchor" href="#context-and-libraries" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         React <strong>Context</strong>는 지금 <code>createContext</code> / <code>useContext</code>로 동작하고, 멤버 표현식 요소 이름(<code>&lt;ThemeContext.Provider&gt;</code>)도 우회 없이 바로 동작합니다.
@@ -685,6 +712,7 @@ useEffect(<span class="k">fn</span>() {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 자체 훅을 이름으로 import하고 쌍을 구조 분해로 받으며(<code>let [count, set_count] = useState(0)</code>), 그중 일곱 개는 <code>@types/react</code> 18에서 Glyph 체커가 타입을 정합니다. 숫자 state에 대한 <code>set_count("a")</code>는 <code>tsc</code>가 돌기 전에 E0211입니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">망라적인 태그 유니언 액션을 쓰는 <code>useReducer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">아무것도 반환하지 않거나 cleanup을 반환하는 대신 값을 반환하는 이펙트는 그 값 위치에서 <code>E0261</code>입니다</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> 갈래, 루프, 람다 안에서 또는 이른 반환 뒤에 호출되는 훅은 React의 훅이든 그것을 호출하는 Glyph 함수든 <code>E0262</code>입니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">arm의 패턴으로 <code>match</code>처럼 검사되고 변환되는 <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>createContext</code>/<code>useContext</code>를 통한 Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code>(제목, 마운트 지점, 주소), <code>std/storage</code>, <code>std/console</code>로 다루는 페이지</span></span></li>

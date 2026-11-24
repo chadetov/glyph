@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "ru",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "Для проверки нужен <code>@types/react</code> 18, как и для типизированных хуков. Лямбда, привязанная через <code>let</code> и затем переданная в <code>useEffect</code> по имени, остаётся на <code>tsc</code>."
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "Порядок хуков"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React отличает состояние одного хука от состояния другого по порядку, в котором вызываются хуки. Если вызвать <code>useState</code> внутри ветви <code>match</code> или цикла, порядок меняется от рендера к рендеру. <code>tsc</code> ничего не сообщает, а React во время выполнения бросает ошибку или путает состояние. Glyph отклоняет такой вызов с <code>E0262</code>."
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "хук Glyph, вызванный в ветви <code>match</code>"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "Функция Glyph является хуком, если её тело вызывает хук, как бы она ни называлась, поэтому <code>counter</code> выше подчиняется правилу везде, где его вызывают, в том числе из другого модуля. То же касается вызова в <code>for</code>, <code>loop</code>, лямбде, <code>defer</code>, дочерних элементах <code>&lt;if&gt;</code> и <code>&lt;for&gt;</code>, а также после оператора, который может досрочно вернуть управление."
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "Вызов хука справа от <code>&amp;&amp;</code>, <code>||</code> или <code>??</code> пока не проверяется, как и хук, вызванный из функции, до которой не доходит ни один компонент."
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "Эффект, который возвращает значение вместо ничего или функции очистки, даёт <code>E0261</code> на этом значении"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "Хук, вызванный внутри ветви <code>match</code>, цикла или лямбды либо после досрочного возврата, даёт <code>E0262</code>, и для хуков React, и для функций Glyph, которые их вызывают"
     },
     {
       "id": "h-38943cc7",

@@ -71,6 +71,35 @@ Write the effect `-> void`, or return a cleanup that takes nothing and returns n
 
 The check needs `@types/react` 18, like the typed hooks. A lambda bound with `let` and then passed to `useEffect` by name is left to `tsc`.
 
+## The order of hooks
+
+React tells one hook's state from another's by the order the hooks are called in. Call `useState` inside a `match` arm or a loop and the order changes between renders. `tsc` says nothing, and React throws or mixes up state at run time. Glyph refuses the call with `E0262`.
+
+E0262
+
+a Glyph hook called in a `match` arm
+
+```
+fn counter() -> number {
+  let [n, _set_n] = useState(0)
+  return n
+}
+
+pub component Page(props: { on: bool, }) {
+  let shown = match props.on {
+    true => counter(),
+    false => 0,
+  }
+// E0262 `counter` calls the hook `useState` and is called inside a `match` arm,
+//       so it runs on some renders and not others; React matches hook calls by their order
+  return <p>{shown}</p>
+}
+```
+
+A Glyph function is a hook when its body calls one, whatever its name, so `counter` above is held to the rule wherever it is called, including from another module. The same goes for a call in a `for`, a `loop`, a lambda, a `defer`, the children of `<if>` and `<for>`, and after a statement that can return early.
+
+A hook call on the right of `&&`, `||` or `??` is not checked yet, and neither is a hook called from a function no component reaches.
+
 ## Context and libraries
 
 React **Context** works today through `createContext` / `useContext`, and member-expression element names (`<ThemeContext.Provider>`) work directly: no workaround.
@@ -203,6 +232,7 @@ index.html, next to the two modules
 - React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18: `set_count("a")` on a number state is E0211 before `tsc` runs
 - `useReducer` with exhaustive tagged-union actions
 - An effect that returns a value instead of nothing or a cleanup is `E0261` at that value
+- A hook called inside a `match` arm, a loop or a lambda, or after an early return, is `E0262`, for React's hooks and for Glyph functions that call them
 - `<match>`/`<case>` checked and lowered as a `match` with the arm's patterns
 - Context via `createContext`/`useContext`
 - The page through `std/dom` (title, mount point, address), `std/storage` and `std/console`

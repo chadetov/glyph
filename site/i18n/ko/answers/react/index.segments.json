@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "ko",
-  "source_hash": "2ebbf8778f3ea132",
+  "source_hash": "fb8c5c57da4fb027",
   "segments": [
     {
       "id": "title",
@@ -209,6 +209,36 @@
       "tr": "이 검사는 타입이 붙은 훅과 마찬가지로 <code>@types/react</code> 18이 필요합니다. <code>let</code>으로 바인딩한 뒤 이름으로 <code>useEffect</code>에 넘긴 람다는 <code>tsc</code>에 맡겨집니다."
     },
     {
+      "id": "h-f30028d7",
+      "kind": "html",
+      "en": "The order of hooks",
+      "tr": "훅의 호출 순서"
+    },
+    {
+      "id": "h-b0df0d34",
+      "kind": "html",
+      "en": "React tells one hook's state from another's by the order the hooks are called in. Call <code>useState</code> inside a <code>match</code> arm or a loop and the order changes between renders. <code>tsc</code> says nothing, and React throws or mixes up state at run time. Glyph refuses the call with <code>E0262</code>.",
+      "tr": "React는 훅이 호출되는 순서로 한 훅의 state와 다른 훅의 state를 구분합니다. <code>match</code> 갈래나 루프 안에서 <code>useState</code>를 호출하면 렌더마다 순서가 바뀝니다. <code>tsc</code>는 아무 말도 하지 않고, React는 실행 중에 예외를 던지거나 state를 뒤섞습니다. Glyph는 이 호출을 <code>E0262</code>로 거부합니다."
+    },
+    {
+      "id": "h-9fe614fe",
+      "kind": "html",
+      "en": "a Glyph hook called in a <code>match</code> arm",
+      "tr": "<code>match</code> 갈래에서 호출되는 Glyph 훅"
+    },
+    {
+      "id": "h-910da985",
+      "kind": "html",
+      "en": "A Glyph function is a hook when its body calls one, whatever its name, so <code>counter</code> above is held to the rule wherever it is called, including from another module. The same goes for a call in a <code>for</code>, a <code>loop</code>, a lambda, a <code>defer</code>, the children of <code>&lt;if&gt;</code> and <code>&lt;for&gt;</code>, and after a statement that can return early.",
+      "tr": "Glyph 함수는 이름과 상관없이 본문에서 훅을 호출하면 훅입니다. 그래서 위의 <code>counter</code>는 다른 모듈에서 호출되는 경우를 포함해 어디서 호출되든 이 규칙을 따릅니다. <code>for</code>, <code>loop</code>, 람다, <code>defer</code>, <code>&lt;if&gt;</code>와 <code>&lt;for&gt;</code>의 자식, 그리고 일찍 반환할 수 있는 문 다음의 호출도 마찬가지입니다."
+    },
+    {
+      "id": "h-50aa7ca9",
+      "kind": "html",
+      "en": "A hook call on the right of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> is not checked yet, and neither is a hook called from a function no component reaches.",
+      "tr": "<code>&amp;&amp;</code>, <code>||</code>, <code>??</code>의 오른쪽에서 하는 훅 호출은 아직 검사하지 않으며, 어떤 컴포넌트도 닿지 않는 함수에서 호출하는 훅도 마찬가지입니다."
+    },
+    {
       "id": "h-c0563444",
       "kind": "html",
       "en": "Context and libraries",
@@ -393,6 +423,12 @@
       "kind": "html",
       "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
       "tr": "아무것도 반환하지 않거나 cleanup을 반환하는 대신 값을 반환하는 이펙트는 그 값 위치에서 <code>E0261</code>입니다"
+    },
+    {
+      "id": "h-d668cdde",
+      "kind": "html",
+      "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
+      "tr": "<code>match</code> 갈래, 루프, 람다 안에서 또는 이른 반환 뒤에 호출되는 훅은 React의 훅이든 그것을 호출하는 Glyph 함수든 <code>E0262</code>입니다"
     },
     {
       "id": "h-38943cc7",

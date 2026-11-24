@@ -84,7 +84,14 @@ type Nullable<T>
 to_option(n: Nullable<T>) -> Option<T>          // null becomes None, a value becomes Some(value)
 from_option(o: Option<T>) -> Nullable<T>        // None becomes null, Some(value) becomes value
 is_null(n: Nullable<T>) -> bool                 // true for null
+none<T>() -> Nullable<T>                        // null
+of<T>(value: T) -> Nullable<T>                  // value, as a Nullable
 ```
+
+`none` and `of` build a `Nullable` directly, where the value is not coming
+from an `Option`. `nullable.none()` emits as `null` itself, and
+`nullable.none<string>()` as `(null as string | null)`. The usual place for
+it is the initial value of a React element ref (see `std/dom`).
 
 ## std/array
 
@@ -1512,6 +1519,7 @@ event listeners or focus calls here.
 
 ```
 type Element                                    // opaque; hand it to a library
+type HtmlElement<Tag>                           // the element an HTML tag makes
 
 dom.title() -> string                           // the tab's title
 dom.set_title(text: string) -> void
@@ -1523,6 +1531,40 @@ dom.location() -> url.Url                       // std/url's record
 `createRoot(el)` from `react-dom/client` type-checks against React's own
 declarations. In Glyph it is opaque: reading any member of one is E0210, and an
 object literal is not one. Pass it to a library or back to this module.
+
+`HtmlElement<Tag>` is the element an HTML tag makes: `HtmlElement<"input">` is
+the host's `HTMLInputElement`, and it emits as `HTMLElementTagNameMap["input"]`.
+`Tag` is a tag name or a union of them (`HtmlElement<"input" | "textarea">`),
+from TypeScript's `HTMLElementTagNameMap`; the list is generated from it and
+checked in CI. Glyph does not type its members yet, so `el.value` is checked by
+`tsc` alone, and Glyph refuses no pair of two element types, because `tsc`
+compares the host interfaces by shape. A tag outside the map is left to `tsc`,
+which refuses it.
+
+Its use is a React element ref. The ref starts empty and React sets it to the
+element on mount and back to `null` on unmount, so its type is a `Nullable`:
+
+```glyph needs-react
+module field
+
+import react { useRef }
+import std/dom
+import std/nullable
+
+pub component Field() {
+  let input = useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())
+  let label = match nullable.to_option(input.current) {
+    Some(el) => "mounted",
+    None => "not mounted",
+  }
+  return <input ref={input} placeholder={label} />
+}
+```
+
+That emits `useRef<HTMLElementTagNameMap["input"] | null>(null)`, which React
+18's types accept as the `ref` of an `<input>`. Glyph does not check the `ref`
+attribute itself yet: `<div ref={input}>` compiles, and `tsc` accepts it on
+the `React.createElement` call Glyph emits.
 
 The title is set with a call, `dom.set_title(s)`, rather than an assignment, so
 `grep "dom\.set_"` finds every write a program makes to the page.

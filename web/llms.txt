@@ -1475,6 +1475,7 @@ renders, so there are no element setters or event listeners here.
 
 ```
 type Element                                     // opaque: hand it to a library
+type HtmlElement<Tag>                            // HtmlElement<"input"> is HTMLInputElement
 dom.title() -> string
 dom.set_title(text: string) -> void
 dom.element_by_id(id: string) -> Option<Element>
@@ -2037,6 +2038,14 @@ pub component Badge(props: { on: bool, }) {
 
 Calling `counter(0)` inside the `match` arm instead would be E0262. For a
 list, move the item into a component of its own and call the hook there.
+An element ref names the element's tag and starts empty (D85):
+`let input = useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`,
+then `<input ref={input}>`. It emits as
+`useRef<HTMLElementTagNameMap["input"] | null>(null)`. Read the element with
+`match nullable.to_option(input.current) { Some(el) => .., None => .. }`.
+Glyph does not type an element's members (`el.value` is checked by `tsc`), and
+does not check the `ref` attribute: `<div ref={input}>` compiles, and so does
+`tsc` on the emitted `createElement` call.
 
 `main.glyph` finds the mount point through `std/dom` and hands it to
 react-dom's `createRoot`. It imports `App` from the sibling module by its bare

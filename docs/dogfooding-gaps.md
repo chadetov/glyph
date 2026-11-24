@@ -19280,3 +19280,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.209 (the release build): hover on `ui` and on `Props` in `pub component App(p: ui.Props)` answers `null` through both surfaces; the published 0.1.208 answers the same.*
 
+- **G599. A `dom.HtmlElement` tag outside `HTMLElementTagNameMap` is not
+  refused by Glyph.** `fn f(x: dom.HtmlElement<"inptu">)` passes `check
+  --no-tsc`: the checker reads the type as undecided, since it names no
+  element, and only `tsc` refuses the emitted
+  `HTMLElementTagNameMap["inptu"]` (TS2339). The tag list is generated and
+  held to TypeScript in CI, so the check is a lookup; what is missing is a
+  diagnostic for a type argument outside its parameter's set, which is the
+  instantiation-site bound check G264 builds. Filed by the record 208 R4
+  builder.
+
+  *Reproduced against 0.1.183 (the next-r4-refs branch build): `check --no-tsc` exits
+  0; full `check` reports TS2339.*

@@ -55,7 +55,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-516 entries, 368 are fixed, 10 are partly fixed, 13 are decided or resolved, and
+517 entries, 369 are fixed, 10 are partly fixed, 13 are decided or resolved, and
 125 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -17189,7 +17189,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.196 (the release build) by record 196's probe `boolm.glyph`: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
 
-- **G511. An index expression's key is not compared with the key type.**
+- **G511. [FIXED] An index expression's key is not compared with the key type.**
   On reads and writes, for maps and arrays. With `type Mode = "read" |
   "write"`, `mut m["exec"] = 2` on `m: Record<Mode, number>`, the read
   `u["exec"]` on `u: Record<Mode, unknown>` and `mut v["a"] = "x"` on `v:
@@ -17213,6 +17213,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.191 (the release build) with record 201's `key.glyph`: `check --no-tsc` exits 0, and full `check` exits 1 with TS7053, TS2345 and TS7015.*
 
   *Reproduced against 0.1.197 (the release build) with record 201's `key.glyph`: `check --no-tsc` exits 0, and full `check` exits 1 with TS7053, TS2345 and TS7015.*
+
+  Fixed in the next batch (D79): the key of every index, read or written by
+  `mut`, is held to `K` on a `Record<K, V>` and to `number` on an
+  `Array<E>`, as E0204 at the key with the note record 201 specifies. All
+  three lines of `key.glyph` are E0204 under `check --no-tsc`. A string map
+  takes a number too, and a string literal spelling a number (`v["0"]`) or
+  naming an array's member (`v["length"]`) is not judged, since `tsc`
+  accepts those writes. A map keyed by a refined type or a type parameter
+  is not judged. An element read by index (`g[0]["exec"]`) is judged once
+  G439 types it.
 
 - **G512. [FIXED] A `let` over an unannotated `const` holds the `const`'s
   literal type.** With `const DIR = "out"`, `let d = DIR` held `"out"`,
@@ -18046,3 +18056,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.196 (the release build; E0251 is new there):
   record 215's `p2l/` prints "type argument `CBad` does not satisfy the
   bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`".*
+
+- **G576. An index read refuses under `tsc` a key the same write accepts.**
+  `rs[1]` on `rs: Record<string, unknown>` and `v["0"]` on `v:
+  Array<string>` pass `check --no-tsc`, and full `check` reports TS2345 at
+  each: the emitter writes a read as `__glyph_index(c, k)`, declared
+  `<C, K extends keyof C>`, and `tsc` infers `K` from the key, so a number
+  meets `string` and `"0"` meets `keyof string[]`. The write `mut rs[1] = x`
+  and `mut v["0"] = x` emits as `c[k] = x`, which `tsc` accepts. G511 (D79)
+  leaves both spellings unjudged so no write is refused that `tsc` accepts.
+  Either Glyph refuses these keys on a read only, which makes a key's
+  verdict depend on whether it is read or written, or the helper's
+  declaration changes so a read agrees with the write; that is a decision.
+  Filed by the G511 builder.
+
+  *Reproduced against 0.1.183 (the G511 branch build, next-g511): `check --no-tsc`
+  exits 0; full `check` exits 1 with TS2345 twice.*

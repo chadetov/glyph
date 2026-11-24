@@ -81,11 +81,17 @@ MCP over stdio and exposes eleven tools over the project:
   declare.
 - `glyph_impact` — what breaks if you make one named change to one declaration
   (`add_variant`, `remove_variant`, `rename`, `change_arity`,
-  `change_signature_type`, `remove`), per site, with the diagnostic each will
-  raise. Call it before changing a declaration, not after. A name used in an
-  `@example` or a `@doc` `glyph @run` fence is a site too: its entry carries
-  `context` (`example` or `doc_run`, null for a site in the program) and names
-  the declaration the annotation sits above.
+  `change_signature_type`, `remove`, `change_behavior`), per site, with the
+  diagnostic each will raise. Call it before changing a declaration, not after.
+  A name used in an `@example` or a `@doc` `glyph @run` fence is a site too:
+  its entry carries `context` (`example` or `doc_run`, null for a site in the
+  program) and names the declaration the annotation sits above.
+  `change_behavior` is the edit
+  that keeps a function's or component's signature and changes what it does:
+  nothing stops compiling, so it walks every transitive caller instead (calls,
+  JSX elements, and value reads, which make a site `UNDETERMINED`), gives each
+  site its `hop` and `via`, lists the `@example`s whose call chain reaches the
+  change, and names the callers no example reaches under `uncovered`.
 - `glyph_variants` — every `match` site in the project over one tagged union and
   which variants each site's arms name, with the union's own variants and their
   construction syntax.

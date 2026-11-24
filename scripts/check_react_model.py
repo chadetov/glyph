@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""The checker's React hook table must be React's own declarations.
+
+`glyph-typechecker/src/react_model.rs` types React's hooks for a project whose
+installed `@types/react` has major version 18 (G257, D82). The table was read
+off `@types/react` once, and a table read once is a snapshot: a `@types/react`
+18.3 release that changes `useMemo`'s parameters would leave Glyph checking a
+call against a signature React no longer declares, and the Rust suite cannot
+notice, because it has no TypeScript to ask.
+
+So this asks it. It loads the TypeScript and the `@types/react` 18.3.x pinned in
+`.github/ci-tools`, reads every export of `react` through the TypeScript API,
+and holds the table to it:
+
+- each modeled hook (`HOOK_ROWS`) is declared, and exactly one of its overloads
+  prints, under `checker.signatureToString`, as the row's `ts` text: the same
+  parameters, the same type parameters and the same return;
+- that overload's parameter count is the row's `arity`, a trailing parameter
+  whose type is `undefined` not counted (Glyph cannot pass one), and its
+  generic parameter count is the row's when the row binds written type
+  arguments;
+- the overload returns a tuple exactly when the row's Glyph signature returns a
+  hook result pair, of the same length;
+- each modeled type (`TYPE_ROWS`) is declared with the row's text;
+- each hook hover names as unmodeled (`UNMODELED_HOOKS`) is exported, so the
+  note never names a hook React does not have;
+- the pinned version's major is `MODELED_MAJOR`.
+
+The Rust side of each row (that its `glyph` text is the signature the checker
+builds, and its `arity` that signature's) is asserted by the tests in
+`react_model.rs`. Together they tie the declaration to the checker through the
+row.
+
+`GLYPH_REACT_TYPES_DIR` points the check at another copy of `@types/react`,
+which is how it is broken by hand to show it fails.
+
+Hard-fails (exit 1) on any difference, printing each one.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TABLE = ROOT / "glyph-compiler/crates/glyph-typechecker/src/react_model.rs"
+CI_TOOLS = ROOT / ".github/ci-tools/node_modules"
+
+PROBE = r"""
+const ts = require(process.argv[1]);
+const typesDir = process.argv[2];
+const file = "/__glyph_probe__/probe.ts";
+const text = 'import * as R from "react";\nexport {};\n';
+const options = {
+  lib: ["lib.esnext.d.ts", "lib.dom.d.ts"], strict: true, noEmit: true, types: [],
+  baseUrl: "/", paths: { react: [typesDir + "/index.d.ts"] },
+  moduleResolution: ts.ModuleResolutionKind.Node10,
+};
+const host = ts.createCompilerHost(options);
+const read = host.getSourceFile.bind(host);
+host.getSourceFile = (name, lang) =>
+  name === file ? ts.createSourceFile(file, text, ts.ScriptTarget.ESNext) : read(name, lang);
+const program = ts.createProgram([file], options, host);
+const checker = program.getTypeChecker();
+const binding = program.getSourceFile(file).statements[0].importClause.namedBindings.name;
+const mod = checker.getAliasedSymbol(checker.getSymbolAtLocation(binding));
+const out = { version: require(typesDir + "/package.json").version, hooks: {}, types: {}, exports: [] };
+const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.WriteArrowStyleSignature;
+for (const s of checker.getExportsOfModule(mod)) {
+  out.exports.push(s.name);
+  const decl = (s.declarations || [])[0];
+  if (decl && (ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl))) {
+    out.types[s.name] = decl.getText().replace(/\s+/g, " ");
+    continue;
+  }
+  if (!/^use[A-Z]/.test(s.name)) continue;
+  out.hooks[s.name] = checker.getTypeOfSymbol(s).getCallSignatures().map((sig) => {
+    const params = sig.getParameters().map((p) => {
+      const d = p.valueDeclaration;
+      const t = checker.getTypeOfSymbolAtLocation(p, d);
+      return {
+        optional: !!(d.questionToken || d.initializer),
+        undefinedOnly: !!(t.flags & ts.TypeFlags.Undefined),
+      };
+    });
+    const ret = checker.getReturnTypeOfSignature(sig);
+    return {
+      text: checker.signatureToString(sig, undefined, flags),
+      params,
+      generics: (sig.typeParameters || []).length,
+      tuple: checker.isTupleType(ret) ? checker.getTypeArguments(ret).length : null,
+    };
+  });
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], int]:
+    """The rows `react_model.rs` holds, read off its source."""
+    hooks = []
+    block = re.search(r"pub const HOOK_ROWS: &\[HookRow\] = &\[(.*?)\n\];", src, re.S)
+    for body in re.findall(r"HookRow \{(.*?)\n    \}", block.group(1), re.S):
+        row = {
+            "name": re.search(r'name: "([^"]+)"', body).group(1),
+            "generics": re.findall(r'"([^"]+)"', re.search(r"generics: &\[(.*?)\]", body).group(1)),
+            "arity": tuple(int(x) for x in re.search(r"arity: \((\d+), (\d+)\)", body).groups()),
+            "glyph": re.search(r'glyph: "([^"]+)"', body).group(1),
+            "ts": re.search(r'ts: "([^"]+)"', body).group(1),
+        }
+        hooks.append(row)
+    types = []
+    block = re.search(r"pub const TYPE_ROWS: &\[TypeRow\] = &\[(.*?)\n\];", src, re.S)
+    for body in re.findall(r"TypeRow \{(.*?)\n    \}", block.group(1), re.S):
+        types.append({
+            "name": re.search(r'name: "([^"]+)"', body).group(1),
+            "ts": re.search(r'ts: "([^"]+)"', body).group(1),
+        })
+    block = re.search(r"pub const UNMODELED_HOOKS: &\[&str\] = &\[(.*?)\];", src, re.S)
+    unmodeled = re.findall(r'"([^"]+)"', block.group(1))
+    major = int(re.search(r"pub const MODELED_MAJOR: u32 = (\d+);", src).group(1))
+    return hooks, types, unmodeled, major
+
+
+def glyph_tuple_len(glyph: str) -> int | None:
+    """How many elements the row's Glyph signature returns as a hook result
+    pair, or None when it returns something else."""
+    ret = glyph.rsplit(") -> ", 1)[1]
+    if not ret.startswith("["):
+        return None
+    depth, count = 0, 1
+    for ch in ret[1:-1]:
+        if ch in "<([":
+            depth += 1
+        elif ch in ">)]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            count += 1
+    return count
+
+
+def counted_params(params: list[dict]) -> tuple[int, int]:
+    """(required, total) for an overload, a trailing `undefined`-only
+    parameter not counted: no Glyph value is one."""
+    kept = list(params)
+    while kept and kept[-1]["undefinedOnly"] and kept[-1]["optional"]:
+        kept.pop()
+    return sum(1 for p in kept if not p["optional"]), len(kept)
+
+
+def main() -> int:
+    node = shutil.which("node")
+    if node is None:
+        print("check_react_model: node is required", file=sys.stderr)
+        return 1
+    tsc = CI_TOOLS / "typescript"
+    types_dir = pathlib.Path(os.environ.get("GLYPH_REACT_TYPES_DIR") or CI_TOOLS / "types-react18")
+    if not tsc.exists() or not (types_dir / "index.d.ts").exists():
+        print(
+            "check_react_model: run `npm ci` in .github/ci-tools first "
+            f"(need {tsc} and {types_dir}/index.d.ts)",
+            file=sys.stderr,
+        )
+        return 1
+    res = subprocess.run(
+        [node, "-e", PROBE, str(tsc), str(types_dir)], capture_output=True, text=True, check=False
+    )
+    if res.returncode != 0:
+        print(res.stderr, file=sys.stderr)
+        return 1
+    declared = json.loads(res.stdout)
+    hooks, types, unmodeled, major = rust_rows(TABLE.read_text())
+
+    problems: list[str] = []
+    version = declared["version"]
+    if not version.startswith(f"{major}."):
+        problems.append(f"the pinned @types/react is {version}, and the table models major {major}")
+
+    for row in hooks:
+        sigs = declared["hooks"].get(row["name"])
+        if sigs is None:
+            problems.append(f"`{row['name']}` is modeled and @types/react {version} does not declare it")
+            continue
+        matching = [s for s in sigs if s["text"] == row["ts"]]
+        if len(matching) != 1:
+            listed = "\n      ".join(s["text"] for s in sigs)
+            problems.append(
+                f"`{row['name']}`: {len(matching)} overloads print as the row's\n"
+                f"      {row['ts']}\n    and the declared overloads are\n      {listed}"
+            )
+            continue
+        sig = matching[0]
+        if counted_params(sig["params"]) != row["arity"]:
+            problems.append(
+                f"`{row['name']}` takes {counted_params(sig['params'])} (required, total) parameters, "
+                f"and the row says {row['arity']}"
+            )
+        if row["generics"] and sig["generics"] != len(row["generics"]):
+            problems.append(
+                f"`{row['name']}` has {sig['generics']} type parameters, and the row binds {len(row['generics'])}"
+            )
+        if sig["tuple"] != glyph_tuple_len(row["glyph"]):
+            problems.append(
+                f"`{row['name']}` returns a tuple of {sig['tuple']}, and the row's Glyph signature "
+                f"returns {glyph_tuple_len(row['glyph'])}"
+            )
+
+    for row in types:
+        text = declared["types"].get(row["name"])
+        if text is None:
+            problems.append(f"`{row['name']}` is modeled and @types/react {version} does not declare it")
+        elif text.replace("export ", "", 1) != row["ts"]:
+            problems.append(f"`{row['name']}` is declared as\n      {text}\n    and the row holds\n      {row['ts']}")
+
+    for name in unmodeled:
+        if name not in declared["exports"]:
+            problems.append(f"hover names `{name}` as an unmodeled hook and @types/react {version} does not export it")
+
+    if problems:
+        print(f"check_react_model: the React table disagrees with @types/react {version}:")
+        for p in problems:
+            print(f"  - {p}")
+        return 1
+    print(
+        f"check_react_model: {len(hooks)} hooks and {len(types)} types match @types/react {version}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

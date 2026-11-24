@@ -683,6 +683,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::QuestionOnNonResult { .. }
         | T::QuestionErrorTypeMismatch { .. }
         | T::TypeMismatch { .. }
+        | T::IndexKeyMismatch { .. }
         | T::OwnedRequiresResourceType { .. }
         | T::MutAcrossAwait { .. }
         | T::OwnedNotConsumed { .. }

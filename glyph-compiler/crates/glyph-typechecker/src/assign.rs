@@ -26,6 +26,7 @@ use glyph_resolver::{
 };
 
 mod coalesce;
+mod index_key;
 mod sql_query;
 mod text;
 
@@ -2857,6 +2858,9 @@ impl Assigner<'_> {
                         Expr::Index { object, index, span } => {
                             self.walk_expr(object);
                             self.walk_expr(index);
+                            // The key is held to the key type on a write as
+                            // on a read (G511, D79).
+                            self.judge_index_key(object, index);
                             // The node still needs a type: every expression
                             // carries one, and the lvalue is an expression.
                             // Only the E0224 judgement is skipped.
@@ -3600,6 +3604,7 @@ impl Assigner<'_> {
                     self.null_chains.open(*span, c);
                 }
                 self.walk_expr(index);
+                self.judge_index_key(object, index);
                 let obj_ty = self.read_through_bound(self.tm.get(object.span()));
                 let ty = match self.indexed_element_ty(&obj_ty) {
                     Some((elem, IndexedContainer::Array)) => elem,

@@ -609,6 +609,24 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// The key of an index expression, read or written, is not of the
+    /// container's key type (G511, D79): `K` on a `Record<K, V>` map,
+    /// `number` on an `Array<E>`. E0204, because a key against `K` is a value
+    /// against a declared type; not E0224, which says a read may be absent.
+    /// Underlined at the key.
+    #[error("type mismatch: expected `{expected}`, found `{found}`")]
+    IndexKeyMismatch {
+        expected: String,
+        found: String,
+        /// The keys a string-literal union key type accepts. Same rule as
+        /// `TypeMismatch::accepted`.
+        accepted: Option<Accepted>,
+        /// The map as written (`m`, `cfg.modes`) whose key type `expected`
+        /// is; `None` on an array, which is indexed by a number.
+        map: Option<String>,
+        span: Span,
+    },
+
     /// `let owned x: T = ...` where `T` is not a type declared with the
     /// `resource` marker (D25). The `owned` modifier is the narrow carve-out
     /// for resource handles only; binding a non-resource value with `owned`
@@ -1858,6 +1876,7 @@ impl TypeError {
             TypeError::QuestionOnNonResult { span, .. } => *span,
             TypeError::QuestionErrorTypeMismatch { span, .. } => *span,
             TypeError::TypeMismatch { span, .. } => *span,
+            TypeError::IndexKeyMismatch { span, .. } => *span,
             TypeError::OwnedRequiresResourceType { span, .. } => *span,
             TypeError::TypeParameterPattern { span, .. } => *span,
             TypeError::MutAcrossAwait { span, .. } => *span,
@@ -1918,6 +1937,7 @@ impl TypeError {
             TypeError::QuestionOnNonResult { .. } => "E0202",
             TypeError::QuestionErrorTypeMismatch { .. } => "E0203",
             TypeError::TypeMismatch { .. } => "E0204",
+            TypeError::IndexKeyMismatch { .. } => "E0204",
             TypeError::OwnedRequiresResourceType { .. } => "E0205",
             TypeError::TypeParameterPattern { .. } => "E0304",
             TypeError::MutAcrossAwait { .. } => "E0225",
@@ -2222,6 +2242,12 @@ impl TypeError {
             TypeError::TypeMismatch { .. } => {
                 "Change the value, or the declared type, so the two agree."
             }
+            TypeError::IndexKeyMismatch { map: Some(_), .. } => {
+                "Index with one of the map's keys, or change the map's key type if it should hold this one."
+            }
+            TypeError::IndexKeyMismatch { map: None, .. } => {
+                "Index an array with a number. To look a value up by a string, keep it in a `Record` map."
+            }
             TypeError::MapFieldAccess { .. } => {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
@@ -2377,6 +2403,12 @@ impl TypeError {
     pub fn note(&self) -> Option<Cow<'static, str>> {
         if let TypeError::ArgumentTypeMismatch { bound: Some(b), .. } = self {
             return Some(Cow::Owned(b.note()));
+        }
+        if let TypeError::IndexKeyMismatch { map, expected, .. } = self {
+            return Some(match map {
+                Some(m) => Cow::Owned(format!("`{m}`'s keys are `{expected}`")),
+                None => Cow::Borrowed("an array is indexed by a number"),
+            });
         }
         if let TypeError::TypeMismatch { record_key: Some(k), .. }
         | TypeError::ArgumentTypeMismatch { record_key: Some(k), .. } = self
@@ -2557,7 +2589,8 @@ impl TypeError {
     pub fn expected(&self) -> Option<&str> {
         match self {
             TypeError::TypeMismatch { expected, .. }
-            | TypeError::ArgumentTypeMismatch { expected, .. } => Some(expected),
+            | TypeError::ArgumentTypeMismatch { expected, .. }
+            | TypeError::IndexKeyMismatch { expected, .. } => Some(expected),
             TypeError::TypeArgumentBound { bound, .. } => Some(bound),
             // `?` propagates an `E` to the enclosing function's `Result<_, E>`;
             // the expected side is that `E`.
@@ -2576,6 +2609,7 @@ impl TypeError {
         match self {
             TypeError::TypeMismatch { found, .. }
             | TypeError::ArgumentTypeMismatch { found, .. }
+            | TypeError::IndexKeyMismatch { found, .. }
             | TypeError::QuestionErrorTypeMismatch { found, .. }
             | TypeError::QuestionOnNonResult { found, .. } => Some(found),
             TypeError::TypeArgumentBound { arg, .. } => Some(arg),
@@ -2624,7 +2658,8 @@ impl TypeError {
                 Some(fields.clone())
             }
             TypeError::TypeMismatch { accepted, .. }
-            | TypeError::ArgumentTypeMismatch { accepted, .. } => {
+            | TypeError::ArgumentTypeMismatch { accepted, .. }
+            | TypeError::IndexKeyMismatch { accepted, .. } => {
                 accepted.as_ref().map(|a| a.values.clone())
             }
             TypeError::UnknownVariantPattern { suggestion, .. }
@@ -2658,7 +2693,8 @@ impl TypeError {
                 Some(AlternativesKind::Fields)
             }
             TypeError::TypeMismatch { accepted, .. }
-            | TypeError::ArgumentTypeMismatch { accepted, .. } => {
+            | TypeError::ArgumentTypeMismatch { accepted, .. }
+            | TypeError::IndexKeyMismatch { accepted, .. } => {
                 accepted.as_ref().map(|a| a.kind)
             }
             TypeError::UnknownVariantPattern { suggestion, .. } => {

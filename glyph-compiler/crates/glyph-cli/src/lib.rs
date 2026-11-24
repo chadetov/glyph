@@ -17,6 +17,7 @@ pub mod fix;
 pub mod init;
 pub mod explain;
 pub mod llms;
+pub mod outfile;
 pub mod fmt;
 pub mod gen;
 pub mod publish;

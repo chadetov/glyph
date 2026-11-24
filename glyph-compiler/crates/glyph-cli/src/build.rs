@@ -930,12 +930,12 @@ fn build_project_inner_with(
                     &ts_basename,
                     &output.source_map,
                 );
-                std::fs::write(out.join(&map_rel), &map_json).map_err(|e| BuildError::Io {
+                crate::outfile::write_if_changed(&out.join(&map_rel), &map_json).map_err(|e| BuildError::Io {
                     path: out.join(&map_rel),
                     source: e,
                 })?;
                 let ts_with_map = format!("{}\n//# sourceMappingURL={}\n", output.ts, map_basename);
-                std::fs::write(&ts_path, ts_with_map).map_err(|e| BuildError::Io {
+                crate::outfile::write_if_changed(&ts_path, ts_with_map).map_err(|e| BuildError::Io {
                     path: ts_path.clone(),
                     source: e,
                 })?;

@@ -581,7 +581,9 @@ fn reachable_std_modules(
 /// just wrote (`BuildReport::emitted`), used together with the `<src>/extern/`
 /// shims staged below to compute which `std/*` modules this build actually
 /// reaches (G115) — everything outside `std/` (the bootstrap, the two `.d.ts`
-/// files) is written unconditionally. `resolve_from` is where the project's
+/// files) is always written. Every file goes through
+/// `outfile::write_if_changed`, so one whose bytes are already on disk keeps
+/// its mtime and a dev server watching `out` sees no change (D87). `resolve_from` is where the project's
 /// `node_modules` is looked up from: `src` for a real build, the original
 /// source root for the `@example` gate's staged copy.
 pub fn write_build_support(
@@ -607,7 +609,7 @@ pub fn write_build_support(
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(path, contents)?;
+        crate::outfile::write_if_changed(&path, contents)?;
     }
     let node_modules = find_project_node_modules(resolve_from);
     let types_node = has_types_node(node_modules.as_deref());
@@ -627,11 +629,11 @@ pub fn write_build_support(
         if let Some(parent) = shim_path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(&shim_path, NODE_SHIMS.1)?;
+        crate::outfile::write_if_changed(&shim_path, NODE_SHIMS.1)?;
     }
 
-    std::fs::write(
-        out.join("tsconfig.json"),
+    crate::outfile::write_if_changed(
+        &out.join("tsconfig.json"),
         tsconfig_json(node_modules.as_deref(), types_node, nested_out_dirs),
     )?;
 
@@ -759,7 +761,8 @@ pub fn check_tree_with_tsc(
     }
 }
 
-/// Recursively copy every file under `from` into `to`.
+/// Recursively copy every file under `from` into `to`, leaving a file that
+/// already holds the same bytes untouched (D87).
 fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
@@ -768,7 +771,7 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
         if entry.file_type()?.is_dir() {
             copy_dir(&entry.path(), &dest)?;
         } else {
-            std::fs::copy(entry.path(), &dest)?;
+            crate::outfile::copy_if_changed(&entry.path(), &dest)?;
         }
     }
     Ok(())

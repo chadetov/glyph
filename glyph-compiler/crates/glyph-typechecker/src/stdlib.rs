@@ -45,14 +45,20 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
             name: Ident::from("T"),
             owner: ParamOwner::std_callable(module_key, field),
         };
-        let (param, ret) = match field {
-            "to_option" => (nullable_ty(prelude, t())?, option_ty(prelude, t())?),
-            "from_option" => (option_ty(prelude, t())?, nullable_ty(prelude, t())?),
-            "is_null" => (nullable_ty(prelude, t())?, Ty::Prim(Primitive::Bool)),
+        // `none` and `of` are the constructors (G599): before them the only
+        // way to write a `Nullable` was `from_option`, which says nothing
+        // about where the value came from. `none`'s `T` appears in no
+        // argument, so it is the written type argument or undecided.
+        let (params, ret) = match field {
+            "to_option" => (vec![nullable_ty(prelude, t())?], option_ty(prelude, t())?),
+            "from_option" => (vec![option_ty(prelude, t())?], nullable_ty(prelude, t())?),
+            "is_null" => (vec![nullable_ty(prelude, t())?], Ty::Prim(Primitive::Bool)),
+            "none" => (Vec::new(), nullable_ty(prelude, t())?),
+            "of" => (vec![t()], nullable_ty(prelude, t())?),
             _ => return None,
         };
         return Some(Ty::Fn {
-            params: vec![required(param)],
+            params: params.into_iter().map(required).collect(),
             return_ty: Arc::new(ret),
             is_async: false,
             type_params: None,
@@ -1752,6 +1758,12 @@ pub(crate) fn issues_ty(prelude: &Prelude) -> Option<Ty> {
     )
 }
 
+/// Whether `name` is an HTML tag: a key of TypeScript's
+/// `HTMLElementTagNameMap`, which `html_elements.rs` holds (G600, D85).
+pub(crate) fn is_html_tag(name: &str) -> bool {
+    crate::html_elements::HTML_TAGS.binary_search(&name).is_ok()
+}
+
 /// What a type parameter listed by [`explicit_type_params`] is when no type
 /// argument is written and no argument bound it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1798,6 +1810,10 @@ pub(crate) fn explicit_type_params(
         ("std/set", "create" | "unique")
         | ("std/store", "create")
         | ("std/collections", "deque") => &[("T", Unwritten::Undecided)],
+        // G599. `nullable.none<string>()` names its `T`; with none written
+        // it is undecided, so the null fits wherever a `Nullable` is
+        // declared, as `null` does under `tsc`.
+        ("std/nullable", "none" | "of") => &[("T", Unwritten::Undecided)],
         _ => &[],
     }
 }

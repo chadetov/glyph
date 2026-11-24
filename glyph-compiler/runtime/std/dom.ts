@@ -30,6 +30,19 @@ import { type Url, parse } from "./url";
  */
 export type Element = HTMLElement;
 
+/**
+ * The element the HTML tag `Tag` makes: `HtmlElement<"input">` is the host's
+ * `HTMLInputElement`. `Tag` is one of the names in `HTMLElementTagNameMap`, or
+ * a union of them.
+ *
+ * It is the element type a React element ref holds:
+ * `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`, handed to
+ * `<input ref={...}>`. The emitter writes it as `HTMLElementTagNameMap[Tag]`,
+ * so this alias exists for the runtime's own signatures. Glyph's checker does
+ * not type its members yet; `tsc` checks them.
+ */
+export type HtmlElement<Tag extends keyof HTMLElementTagNameMap> = HTMLElementTagNameMap[Tag];
+
 type HostDocument = {
   title: string;
   getElementById(id: string): HTMLElement | null;

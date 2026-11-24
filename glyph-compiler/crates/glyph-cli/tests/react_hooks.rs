@@ -1,0 +1,317 @@
+//! React's hooks are typed from the checker's modeled table when the project
+//! installs `@types/react` 18 (G257, D82).
+//!
+//! Each test writes a project with a `node_modules/@types/react/package.json`
+//! naming a version, and runs `check --no-tsc` through the binary. The
+//! declarations themselves are not needed: the checker reads the version and
+//! nothing else, and `scripts/check_react_model.py` holds the table to the
+//! real declarations.
+
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+fn project(prefix: &str, react_types: Option<&str>, src: &str) -> PathBuf {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("glyph_react_{prefix}_{}_{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
+    if let Some(version) = react_types {
+        let types = dir.join("node_modules/@types/react");
+        std::fs::create_dir_all(&types).expect("create types dir");
+        std::fs::write(
+            types.join("package.json"),
+            format!("{{\n  \"name\": \"@types/react\",\n  \"version\": \"{version}\",\n  \"typesVersions\": {{ \"<=5.0\": {{ \"*\": [\"ts5.0/*\"] }} }}\n}}\n"),
+        )
+        .expect("write manifest");
+    }
+    std::fs::write(dir.join("src/main.glyph"), src).expect("write module");
+    dir
+}
+
+fn glyph(dir: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .expect("run glyph")
+}
+
+/// `check --no-tsc --json`: the exit code and every diagnostic but the
+/// unused-name lint, as `(code, line, message)`; the JSON's line is
+/// 1-based.
+fn check(dir: &Path) -> (Option<i32>, Vec<(String, u64, String)>) {
+    let out = glyph(dir, &["check", "--no-test", "--no-tsc", "--json", "src"]);
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    let v: Value = serde_json::from_str(&text).unwrap_or_else(|e| {
+        panic!("check did not print JSON ({e}):\n{text}\n{}", String::from_utf8_lossy(&out.stderr))
+    });
+    let diags = v["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["severity"] == "error")
+        .map(|d| {
+            (
+                d["code"].as_str().unwrap_or("").to_string(),
+                d["range"]["start"]["line"].as_u64().unwrap_or(0),
+                d["message"].as_str().unwrap_or("").to_string(),
+            )
+        })
+        .collect();
+    (out.status.code(), diags)
+}
+
+const PROBE: &str = r#"module main
+
+import react { useState, useReducer, useMemo, useCallback, useRef }
+
+type Act = | Inc | Dec
+
+fn reduce(s: number, a: Act) -> number {
+  return match a {
+    Inc => s + 1,
+    Dec => s - 1,
+  }
+}
+
+pub component Counter() {
+  let [count, set_count] = useState(0)
+  let n1: string = count
+  let l = count.lenght
+  set_count("a")
+  let [st, dispatch] = useReducer(reduce, 0)
+  let n2: string = st
+  dispatch(5)
+  let n3: string = useMemo(fn() -> number { return count + 1 }, [count])
+  let n4: string = useRef(0).current
+  let n5: string = useCallback(fn(x: number) -> number { return x + 1 }, [])(1)
+  return <div>{n1}{l}{n2}{n3}{n4}{n5}</div>
+}
+"#;
+
+/// The record's probe: the eight lines `tsc` refuses are eight errors, at
+/// those lines, under `--no-tsc`.
+#[test]
+fn the_eight_lines_tsc_refuses_are_refused_without_tsc() {
+    let dir = project("probe", Some("18.3.31"), PROBE);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1), "{diags:?}");
+    let at: Vec<(&str, u64)> = diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect();
+    assert_eq!(
+        at,
+        vec![
+            ("E0204", 16),
+            ("E0210", 17),
+            ("E0211", 18),
+            ("E0204", 20),
+            ("E0211", 21),
+            ("E0204", 22),
+            ("E0204", 23),
+            ("E0204", 24),
+        ],
+        "{diags:?}"
+    );
+    let setter = &diags[2].2;
+    assert!(setter.contains("expected `SetStateAction<number>`, found `string`"), "{setter}");
+    assert!(setter.contains("a `string` is neither a `number` nor a `fn(number) -> number`"), "{setter}");
+    assert!(diags[4].2.contains("expected `Act`, found `number`"), "{}", diags[4].2);
+}
+
+/// The same program is checked as before under any other `@types/react`,
+/// and with none installed: every hook is `tsc`'s alone.
+#[test]
+fn another_react_version_or_none_types_nothing() {
+    for version in [Some("19.0.1"), None] {
+        let dir = project("other", version, PROBE);
+        let (code, diags) = check(&dir);
+        assert_eq!(code, Some(0), "{version:?}: {diags:?}");
+    }
+}
+
+/// The calls the record lists as accepted are accepted.
+#[test]
+fn an_updater_a_setter_passed_on_and_a_ref_write_are_accepted() {
+    let src = r#"module main
+
+import react { useState, useReducer, useRef, useEffect, Dispatch, SetStateAction }
+
+type Act = | Inc | Dec
+
+fn reduce(s: number, a: Act) -> number {
+  return match a {
+    Inc => s + 1,
+    Dec => s - 1,
+  }
+}
+
+fn takes_num_setter(f: fn(number) -> void) -> void {
+  f(1)
+}
+
+fn takes_act(f: fn(Act) -> void) -> void {
+  f(Inc)
+}
+
+fn takes_dispatch(f: Dispatch<SetStateAction<number>>) -> void {
+  f(2)
+}
+
+pub component Counter() {
+  let [count, set_count] = useState(0)
+  set_count(fn(c: number) -> number { return c + 1 })
+  takes_num_setter(set_count)
+  takes_dispatch(set_count)
+  let [st, dispatch] = useReducer(reduce, 0)
+  takes_act(dispatch)
+  let r = useRef(0)
+  mut r.current = 3
+  let [name, set_name] = useState("")
+  set_name("x")
+  let [later, set_later] = useState(fn() -> number { return 4 })
+  set_later(later + 1)
+  useEffect(fn() -> void { set_count(count + 1) })
+  useEffect(fn() -> void { set_count(count + 1) }, [count])
+  return <div>{count}{st}{r.current}{name}</div>
+}
+"#;
+    let dir = project("accepted", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!((code, diags.clone()), (Some(0), Vec::new()), "{diags:?}");
+}
+
+/// A write to a ref's `current` is compared with the ref's type (G501).
+#[test]
+fn a_ref_write_of_another_type_is_refused() {
+    let src = r#"module main
+
+import react { useRef }
+
+pub component C() {
+  let r = useRef(0)
+  mut r.current = "x"
+  return <div>{r.current}</div>
+}
+"#;
+    let dir = project("refwrite", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1));
+    assert_eq!(diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(), vec![("E0204", 7)], "{diags:?}");
+}
+
+/// The namespace spelling reaches the same table: `react.useState` and a
+/// written `react.Dispatch` are the named imports' types.
+#[test]
+fn the_namespace_spelling_is_typed_the_same() {
+    let src = r#"module main
+
+import react
+
+fn takes(f: react.Dispatch<react.SetStateAction<number>>) -> void {
+  f(1)
+}
+
+pub component C() {
+  let [count, set_count] = react.useState(0)
+  let n: string = count
+  set_count("a")
+  takes(set_count)
+  return <div>{n}</div>
+}
+"#;
+    let dir = project("namespace", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1));
+    assert_eq!(
+        diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(),
+        vec![("E0204", 11), ("E0211", 12)],
+        "{diags:?}"
+    );
+}
+
+/// A written type argument wins, the lazy form binds the function's return,
+/// and the forms the table leaves to `tsc` refuse nothing.
+#[test]
+fn written_type_arguments_lazy_state_and_undecided_forms() {
+    let src = r#"module main
+
+import react { useState, useReducer, useRef }
+import std/option { Option, Some, None }
+
+fn bump(s: number) -> number {
+  return s + 1
+}
+
+pub component C() {
+  let [o, set_o] = useState<Option<string>>(None)
+  set_o(Some("a"))
+  set_o(5)
+  let [lazy, _] = useState(fn() -> number { return 1 })
+  let a: string = lazy
+  let [u, set_u] = useState()
+  set_u(5)
+  let [one, tick] = useReducer(bump, 0)
+  tick()
+  let empty = useRef()
+  return <div>{u}{one}{a}</div>
+}
+"#;
+    let dir = project("forms", Some("18.3.31"), src);
+    let (_, diags) = check(&dir);
+    assert_eq!(
+        diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(),
+        vec![("E0211", 13), ("E0204", 15)],
+        "{diags:?}"
+    );
+}
+
+/// A pattern of another length is refused, as `tsc` refuses the emitted
+/// `satisfies readonly [unknown, unknown, unknown]` (TS1360).
+#[test]
+fn a_pattern_of_another_length_is_refused() {
+    let src = r#"module main
+
+import react { useState }
+
+pub component C() {
+  let [a, b, c] = useState(0)
+  return <div>{a}</div>
+}
+"#;
+    let dir = project("length", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1));
+    assert_eq!(diags.iter().map(|d| d.0.as_str()).collect::<Vec<_>>(), vec!["E0230"], "{diags:?}");
+}
+
+/// Hover answers the hook result's types, and says why a hook is not typed.
+#[test]
+fn hover_answers_the_hook_results_and_names_untyped_hooks() {
+    let src = r#"module main
+
+import react { useState, useContext }
+
+pub component C() {
+  let [count, set_count] = useState(0)
+  return <div>{count}</div>
+}
+"#;
+    let hover = |dir: &Path, line: u32, ch: u32| {
+        let out = glyph(
+            dir,
+            &["query", "hover", "--path", "src/main.glyph", "--line", &line.to_string(), "--character", &ch.to_string()],
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    let dir = project("hover", Some("18.3.31"), src);
+    assert_eq!(hover(&dir, 5, 8), "\"number\"");
+    assert_eq!(hover(&dir, 5, 16), "\"Dispatch<SetStateAction<number>>\"");
+    assert!(hover(&dir, 2, 26).contains("`useContext` is typed by `tsc` only"), "{}", hover(&dir, 2, 26));
+    let old = project("hover19", Some("19.0.1"), src);
+    assert_eq!(
+        hover(&old, 5, 28),
+        "\"`useState` is typed by `tsc` only: Glyph models `@types/react` 18 and this project has 19\""
+    );
+}

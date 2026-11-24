@@ -272,6 +272,13 @@ pub trait DeclTyResolver {
     fn module_exports_name(&self, _module_path: &str, _name: &str) -> Option<bool> {
         None
     }
+
+    /// The `@types/react` the project has installed, which decides whether
+    /// React's hooks are typed by the modeled table (G257, D82). A db-less
+    /// caller has no project and answers `Absent`, which types nothing.
+    fn react_types(&self) -> crate::react_model::ReactTypes {
+        crate::react_model::ReactTypes::Absent
+    }
 }
 
 /// Default `DeclTyResolver` for callers that don't have a salsa `Db`. Owns
@@ -3156,6 +3163,36 @@ impl Assigner<'_> {
         if ty.is_unknown() {
             return;
         }
+        // A React hook's result pair (D82): its length is the table's, so the
+        // pattern is counted against it, and each name takes its element's
+        // type. `tsc` refuses a pattern of another length (TS1360) through the
+        // emitted `satisfies`, and so does this.
+        if let Some(items) = crate::react_model::hook_result_items(ty) {
+            let fits = match rest {
+                Some(_) => items.len() >= elements.len(),
+                None => items.len() == elements.len(),
+            };
+            if !fits {
+                self.errors.push(TypeError::DestructureUnproven {
+                    why: DestructureRefusal::Count {
+                        pattern: elements.len(),
+                        at_least: rest.is_some(),
+                        literal: items.len(),
+                    },
+                    span: value.span(),
+                });
+                return;
+            }
+            for (sub, item) in elements.iter().zip(items.iter()) {
+                if let Pattern::Ident { span, .. } = sub {
+                    if !item.is_unknown() {
+                        self.tm.insert(*span, item.clone());
+                        self.local_tys.insert(span.start, item.clone());
+                    }
+                }
+            }
+            return;
+        }
         let canonical = self.canonicalize_aliases(ty);
         // Shown as a `let` would hold it: `"ab"` is a `string` there.
         let shown = ty_display(&self.widen_fresh_literals(value, ty.clone()));
@@ -3656,6 +3693,16 @@ impl Assigner<'_> {
                 if let Some(c) = self.null_chains.take(callee.span()) {
                     self.null_chains.open(*span, c);
                 }
+                // A `Dispatch<A>` is called as the `fn(A) -> void` it names
+                // (G257, D82), so the call is checked like any other.
+                if self.react_modeled() {
+                    let held = self.tm.get(callee.span()).clone();
+                    if !matches!(held, Ty::Fn { .. }) {
+                        if let callable @ Ty::Fn { .. } = self.expand_transparent(&held) {
+                            self.tm.insert(callee.span(), callable);
+                        }
+                    }
+                }
                 // An argument that needs a contextual type (a lambda with an
                 // omitted annotation, or a record literal holding one) is
                 // walked after the others have bound the callee's type
@@ -3702,6 +3749,15 @@ impl Assigner<'_> {
                 // Clone the callee's signature so the borrow of `self.tm` ends
                 // before the per-argument checks (which read `self.tm` and push
                 // to `self.errors`).
+                // A modeled React hook is checked against the form of it
+                // this call writes (G257, D82): the lazy `useState`, or
+                // `Ty::Unknown` for a form the table leaves to `tsc`.
+                if let Some(hook) = self.react_hook_callee(callee) {
+                    let arg_tys: Vec<Ty> = args.iter().map(|a| self.tm.get(a.span()).clone()).collect();
+                    let sig = self.tm.get(callee.span()).clone();
+                    let call_sig = crate::react_model::specialize(hook, sig, &arg_tys, type_args.len());
+                    self.tm.insert(callee.span(), call_sig);
+                }
                 // A built-in method with a rest parameter takes as many
                 // arguments as the call passes (G492).
                 let callee_ty = match self.rest_callees.get(&callee.span()) {
@@ -3760,9 +3816,12 @@ impl Assigner<'_> {
                     // widened type, which is TypeScript's inference for the
                     // same call: `store.create("a")` holds a `string`, and a
                     // later `s.set("b")` is not a mismatch.
+                    // A React hook's state is the widened type too:
+                    // `useState("")` holds a `string` under `tsc`.
                     let widens = self
                         .stdlib_callee(callee)
-                        .is_some_and(|(key, field)| crate::stdlib::widens_literal_bindings(&key, &field));
+                        .is_some_and(|(key, field)| crate::stdlib::widens_literal_bindings(&key, &field))
+                        || self.react_hook_callee(callee).is_some();
                     // What each argument binds on its own, in argument order,
                     // so a bound the binding does not satisfy is reported at
                     // the argument that puts it outside the bound (G264). Two
@@ -5667,7 +5726,53 @@ impl Assigner<'_> {
     }
 
     fn stdlib_fn_ty(&self, module_key: &str, field: &str) -> Option<Ty> {
+        if module_key == crate::react_model::REACT {
+            return self.react_hook_ty(field);
+        }
         crate::stdlib::fn_ty(self.lowerer.prelude, module_key, field)
+    }
+
+    /// Whether React's hooks are typed by the modeled table in this project
+    /// (G257, D82): its installed `@types/react` has the modeled major.
+    fn react_modeled(&self) -> bool {
+        self.decl_ty_resolver.react_types().modeled()
+    }
+
+    /// The modeled signature of the React hook `field`, under either import
+    /// spelling, or `None` where the table does not apply or does not hold it.
+    fn react_hook_ty(&self, field: &str) -> Option<Ty> {
+        if !self.react_modeled() {
+            return None;
+        }
+        crate::react_model::hook_ty(field, self.stdlib_array_ty(Ty::UnknownTop)?)
+    }
+
+    /// The modeled hook `callee` names, under either import spelling, when
+    /// the table applies to this project.
+    fn react_hook_callee(&self, callee: &Expr) -> Option<&'static str> {
+        let (span, field) = match callee {
+            Expr::Member { object, field, optional: false, .. } => match object.as_ref() {
+                Expr::Ident { span, .. } => (*span, Some(field)),
+                _ => return None,
+            },
+            Expr::Ident { span, .. } => (*span, None),
+            _ => return None,
+        };
+        let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(span) else {
+            return None;
+        };
+        let sym = self.resolved.symbols.table.get(id)?;
+        let (path, name) = match (&sym.kind, field) {
+            (SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. }, Some(f)) => {
+                (path, f.as_ref())
+            }
+            (SymbolKind::ImportNamed { path, original }, None) => (path, original.as_ref()),
+            _ => return None,
+        };
+        if crate::lower::module_key(path).as_str() != crate::react_model::REACT || !self.react_modeled() {
+            return None;
+        }
+        crate::react_model::hook_row(name).map(|r| r.name)
     }
 
     fn stdlib_result_ty(&self, ok: Ty, err: Ty) -> Option<Ty> {
@@ -7565,6 +7670,13 @@ impl Assigner<'_> {
     /// name, a named import and a namespace import of a sibling's all reach
     /// it, so the expansion cannot depend on how a site wrote the type.
     fn transparent_body(&self, ty: &Ty) -> Option<Ty> {
+        // React's `Dispatch<A>` and `MutableRefObject<T>` (D82) are second
+        // names for a function type and a record, under any spelling.
+        if self.react_modeled() {
+            if let Some(body) = crate::react_model::transparent_body(ty) {
+                return Some(body);
+            }
+        }
         let (base, args) = split_type_app(ty);
         let (key, owner, body, generics) = self.transparent_decl(base)?;
         if self.is_recursive_transparent(&key, &body) {
@@ -8691,6 +8803,12 @@ impl Assigner<'_> {
             },
             fields,
         };
+        // React's `MutableRefObject<T>` (D82): the one field `current`.
+        if self.react_modeled() {
+            if let Some(Ty::Record { fields }) = crate::react_model::transparent_body(ty) {
+                return Some(undeclared(fields));
+            }
+        }
         match ty {
             // A structural record: an inline `{ a: string }` annotation or a
             // variant's record payload. It has a field set and no name, so
@@ -9195,6 +9313,22 @@ impl Assigner<'_> {
     fn interface_reason(&self, found: &Ty, expected: &Ty, shown: &str, declared: &str) -> Option<String> {
         let found_x = self.expand_transparent(found);
         let expected_x = self.expand_transparent(expected);
+        // React's `SetStateAction<S>` (D82) takes an `S` or an updater, and
+        // the reason names both, since the value was compared with each.
+        if self.react_modeled() {
+            if let Some(s) = crate::react_model::set_state_action_arg(&expected_x) {
+                let s = ty_display(&self.named_params(s));
+                let article = |t: &str| match t.starts_with(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U']) {
+                    true => "an",
+                    false => "a",
+                };
+                return Some(format!(
+                    "{} `{shown}` is neither {} `{s}` nor a `fn({s}) -> {s}`",
+                    article(shown),
+                    article(&s)
+                ));
+            }
+        }
         if let Some(members) = self.interface_member_fields(&expected_x) {
             let iface = declared;
             return match self.apparent_gap(&found_x, &members)? {
@@ -11044,6 +11178,9 @@ impl Assigner<'_> {
         if position == Position::RecordKey {
             return self.record_keys_differ(found, expected);
         }
+        if let Some(verdict) = self.react_verdict(found, expected) {
+            return verdict;
+        }
         // G325 (records 89 and 182). A value of `unknown` stands only where
         // `unknown` is declared. Read before every other rule, at every depth
         // the relation recurses into, so `Array<unknown>` where
@@ -11567,6 +11704,34 @@ impl Assigner<'_> {
                 )
             }
         })
+    }
+
+    /// The relation's answer for React's modeled `SetStateAction<S>` and a
+    /// hook's result pair (D82), or `None` when neither side is one.
+    ///
+    /// `SetStateAction<S>` is `S | fn(S) -> S`. A value stands where it is
+    /// declared when it stands where `S` or `fn(S) -> S` is declared, and one
+    /// stands elsewhere only when both of those do, which is how `tsc` reads
+    /// the union in each direction. A hook's result pair is read only by a
+    /// destructuring `let`; any other pairing with it is undecided.
+    fn react_verdict(&self, found: &Ty, expected: &Ty) -> Option<bool> {
+        if !self.react_modeled() {
+            return None;
+        }
+        use crate::react_model::{hook_result_items, set_state_action_arg, updater};
+        if hook_result_items(found).is_some() || hook_result_items(expected).is_some() {
+            return Some(false);
+        }
+        if let Some(s) = set_state_action_arg(expected) {
+            if let Some(f) = set_state_action_arg(found) {
+                return Some(self.assign_incompatible(f, s) || self.assign_incompatible(&updater(f), &updater(s)));
+            }
+            return Some(self.assign_incompatible(found, s) && self.assign_incompatible(found, &updater(s)));
+        }
+        if let Some(s) = set_state_action_arg(found) {
+            return Some(self.assign_incompatible(s, expected) || self.assign_incompatible(&updater(s), expected));
+        }
+        None
     }
 
     /// Whether `ty` is a stdlib type the checker models as opaque: a name with

@@ -167,6 +167,10 @@ impl ProjectDb {
             }
             None => CompilerDb::new(build_prelude(), graph),
         };
+        // React's hooks are typed only against the `@types/react` the
+        // project installs (G257, D82).
+        let mut db = db;
+        db.set_react_types_from(&root);
         ProjectDb {
             root,
             db,

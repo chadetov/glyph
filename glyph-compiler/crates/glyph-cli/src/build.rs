@@ -564,8 +564,11 @@ fn build_project_inner_with(
         })?;
     }
 
-    // Build the db and register every file.
+    // Build the db and register every file. The installed `@types/react` is
+    // read from where packages are resolved, and decides whether React's
+    // hooks are typed by the checker's modeled table (G257, D82).
     let mut db = CompilerDb::with_default_stdlib();
+    db.set_react_types_from(resolve_from);
     let mut entries: Vec<(String, SourceFile)> = Vec::with_capacity(files.len());
     for path in &files {
         let text = std::fs::read_to_string(path).map_err(|e| BuildError::Io {

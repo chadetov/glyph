@@ -47,12 +47,12 @@ pub mod type_map;
 
 pub use assign::{
     alias_target, assign_types, assign_types_with_coverage, assign_types_with_relations,
-    assign_types_with_resolver, assignability, const_binding_ty, decl_signature_ty,
+    assign_types_with_resolver, assignability, call_fit, const_binding_ty, decl_signature_ty,
     direct_type_decl, imported_decl_chain_end, imported_interface_chain_end, unannotated_const_ty,
     imported_string_literal_union_values,
     prelude_app, prelude_container, declared_record_fields, expand_transparent, resolve_alias_chain,
     split_type_app,
-    unowned_params_at_relation, Assignability,
+    signatures_identical, unowned_params_at_relation, Assignability, CallFit, PairFit,
     CoverageCatchAll, CoverageDecline, CoverageGap, CoverageMention, CoverageSite,
     CoverageSiteRef, CoverageState, CoverageTypeName, DeclTyResolver, FieldAccess, FieldOwner,
     FieldSite, FileFieldUses, FileMatchCoverage, LocalDeclTy,

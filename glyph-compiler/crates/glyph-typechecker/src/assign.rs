@@ -27,8 +27,11 @@ use glyph_resolver::{
 
 mod coalesce;
 mod index_key;
+mod signature;
 mod sql_query;
 mod text;
+
+pub use signature::{call_fit, signatures_identical, CallFit, PairFit};
 
 use crate::lower::Lowerer;
 use crate::tail::{returns_tail, Callable};

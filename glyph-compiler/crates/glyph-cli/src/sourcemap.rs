@@ -101,6 +101,51 @@ pub fn source_path_relative_to_map(map_path: &Path, glyph_path: &Path) -> String
     parts.join("/")
 }
 
+/// Standard base64 with padding, for a `data:` URL.
+fn base64_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(BASE64[((n >> (18 - 6 * i)) & 0b11_1111) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// Replace the trailing `//# sourceMappingURL=<file>` comment of an emitted
+/// `.ts` with the same map inlined as a `data:` URL. `None` when `ts` does not
+/// end in a sidecar comment.
+///
+/// `glyph run` needs this and `glyph build` does not. `tsx` compiles each
+/// `.ts` with esbuild's transform API, which chains an input map only when it
+/// is inline; a sidecar is never read, so the map it hands Node stops at the
+/// `.ts` and every frame names the run cache. Inlined, Node's
+/// `--enable-source-maps` follows the chain back to the `.glyph`. The map's
+/// `sources` entry is relative to the map file, which sits beside the `.ts`, so
+/// it resolves the same inline as it does from the sidecar.
+pub fn inline_sidecar_map(ts: &str, map_json: &str) -> Option<String> {
+    let body = ts.strip_suffix('\n').unwrap_or(ts);
+    let cut = body.rfind("//# sourceMappingURL=")?;
+    if body[cut..].contains('\n') || !(cut == 0 || body[..cut].ends_with('\n')) {
+        return None;
+    }
+    Some(format!(
+        "{}//# sourceMappingURL=data:application/json;charset=utf-8;base64,{}\n",
+        &body[..cut],
+        base64_encode(map_json.as_bytes())
+    ))
+}
+
 /// Build the v3 source map JSON mapping `ts` back to `glyph_source`.
 /// `ts_basename` is the generated file name (`main.ts`); `glyph_rel` is the
 /// source path recorded in the map, relative to the map file
@@ -288,5 +333,25 @@ mod tests {
             ),
             "../../../../../Users/me/p/src/main.glyph"
         );
+    }
+
+    #[test]
+    fn base64_matches_the_standard_alphabet_and_padding() {
+        assert_eq!(base64_encode(b""), "");
+        assert_eq!(base64_encode(b"f"), "Zg==");
+        assert_eq!(base64_encode(b"fo"), "Zm8=");
+        assert_eq!(base64_encode(b"foo"), "Zm9v");
+        assert_eq!(base64_encode(b"foobar"), "Zm9vYmFy");
+    }
+
+    #[test]
+    fn a_sidecar_comment_is_replaced_by_the_inlined_map() {
+        let ts = "export const a = 1;\n\n//# sourceMappingURL=main.ts.map\n";
+        let got = inline_sidecar_map(ts, "{}").expect("has a sidecar comment");
+        assert_eq!(
+            got,
+            "export const a = 1;\n\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,e30=\n"
+        );
+        assert_eq!(inline_sidecar_map("export const a = 1;\n", "{}"), None);
     }
 }

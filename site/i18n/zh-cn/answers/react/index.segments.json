@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "zh-cn",
-  "source_hash": "1f4b646d763dd6f1",
+  "source_hash": "2ebbf8778f3ea132",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "能和 React 一起用吗：组件、hooks 和 Context？"
     },
     {
-      "id": "h-cf0fbc83",
+      "id": "h-28a21cc2",
       "kind": "html",
-      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>. The gap worth knowing first: Glyph's own checker does not type what a hook returns, so <code>tsc</code> checks those values.",
-      "tr": "能。<code>component</code> 编译成 React 函数组件，JSX 转换为 <code>createElement</code>，React 自己的 hooks 按名字导入并解构它们返回的二元组，reducer 的状态还能得到普通 TypeScript 没有的穷尽性检查。页面本身（标题、挂载点、保存的状态）通过 <code>std/dom</code> 和 <code>std/storage</code> 访问。首先值得了解的 gap：Glyph 自己的检查器不会推断 hook 返回值的类型，这些值由 <code>tsc</code> 检查。"
+      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
+      "tr": "能。<code>component</code> 编译成 React 函数组件，JSX 转换为 <code>createElement</code>，React 自己的 hooks 按名字导入并解构它们返回的二元组，reducer 的状态还能得到普通 TypeScript 没有的穷尽性检查。装了 <code>@types/react</code> 18 时，Glyph 自己的检查器会推断常用 hooks 的类型，所以对数字状态调用 <code>set_count(\"a\")</code> 在编辑器里就是错误，而不只在构建时。页面本身（标题、挂载点、保存的状态）通过 <code>std/dom</code> 和 <code>std/storage</code> 访问。"
     },
     {
       "id": "h-a1d8437d",
@@ -143,10 +143,10 @@
       "tr": "智能体写的代码有很大一部分是 React。Glyph 把它当作一等目标，而不是外挂：<code>component</code> 是独立的关键字（所以 <code>grep \"^component \"</code> 就能审查整个 UI）。"
     },
     {
-      "id": "h-2bd4923e",
+      "id": "h-1f83873c",
       "kind": "html",
-      "en": "React's hooks are imported from <code>react</code> and called with their real names and types, checked by <code>tsc</code> against React's own declarations.",
-      "tr": "React 的 hooks 从 <code>react</code> 导入，用它们真实的名字和类型调用，由 <code>tsc</code> 对照 React 自己的类型声明检查。"
+      "en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
+      "tr": "React 的 hooks 从 <code>react</code> 导入，用它们真实的名字调用。<code>useState</code>、<code>useReducer</code>、<code>useMemo</code>、<code>useCallback</code>、<code>useRef</code>、<code>useEffect</code> 和 <code>useLayoutEffect</code> 的类型由 Glyph 的检查器从一张表里得到，CI 会让这张表与 <code>@types/react</code> 18.3 保持一致；React 的其他部分由 <code>tsc</code> 对照 React 自己的类型声明检查。"
     },
     {
       "id": "h-74654c54",
@@ -161,10 +161,10 @@
       "tr": "加一个 <code>Double</code> action，reducer 就会编译失败，报 <code>E0200</code> 并指出它的名字，而普通 TypeScript 的 <code>switch</code> 会让它直接上线。"
     },
     {
-      "id": "h-ac3a0fb5",
+      "id": "h-1bdf322b",
       "kind": "html",
-      "en": "Glyph's own checker does not type values that come from React, so a wrong argument to <code>dispatch</code> or a state setter is reported by <code>tsc</code> in the build, not by the editor or <code>--no-tsc</code>.",
-      "tr": "Glyph 自己的检查器不推断来自 React 的值的类型，所以传给 <code>dispatch</code> 或状态 setter 的错误参数，是在构建时由 <code>tsc</code> 报告的，而不是在编辑器里或 <code>--no-tsc</code> 时报告。"
+      "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
+      "tr": "装了 <code>@types/react</code> 18 时，hook 返回的二元组由 Glyph 的检查器推断类型：在 <code>let [count, set_count] = useState(0)</code> 之后，<code>set_count(\"a\")</code> 以及在基于 <code>Act</code> 的 reducer 上调用 <code>dispatch(5)</code>，在编辑器里和 <code>--no-tsc</code> 下都是 E0211。用 React 19 的类型或没有类型时，它们只在构建时由 <code>tsc</code> 报告，hook 上的悬停提示会说明这一点。"
     },
     {
       "id": "h-1e8f4517",
@@ -173,10 +173,40 @@
       "tr": "详情 <span class=\"hint\">hook 返回的二元组如何解构</span>"
     },
     {
-      "id": "h-6f333972",
+      "id": "h-c167aab1",
       "kind": "html",
-      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>, so <code>tsc</code> proves the hook returned a pair and still infers each element's type.",
-      "tr": "二元组用 <code>let [count, dispatch]</code> 解构，生成的 TypeScript 会加上 <code>satisfies readonly [unknown, unknown]</code>，所以 <code>tsc</code> 会证明 hook 返回的是二元组，同时仍然推断每个元素的类型。"
+      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
+      "tr": "二元组用 <code>let [count, dispatch]</code> 解构，生成的 TypeScript 会加上 <code>satisfies readonly [unknown, unknown]</code>。Glyph 按 hook 自己的二元组核对模式的长度，<code>tsc</code> 再根据 React 的类型声明证明一次。"
+    },
+    {
+      "id": "h-358511c8",
+      "kind": "html",
+      "en": "Effects",
+      "tr": "Effects"
+    },
+    {
+      "id": "h-16e20693",
+      "kind": "html",
+      "en": "React calls whatever an effect returns as its cleanup. A Glyph lambda with no written return type returns its last expression, so <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> hands React a <code>Result</code>. Glyph refuses that with <code>E0261</code> at <code>storage.set(\"k\", v)</code>, in the editor and under <code>--no-tsc</code>.",
+      "tr": "React 会把 effect 返回的任何东西当作它的清理函数来调用。没有写返回类型的 Glyph lambda 会返回它的最后一个表达式，所以 <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> 交给 React 的是一个 <code>Result</code>。Glyph 在编辑器里和 <code>--no-tsc</code> 下都会在 <code>storage.set(\"k\", v)</code> 处用 <code>E0261</code> 拒绝它。"
+    },
+    {
+      "id": "h-fe24a579",
+      "kind": "html",
+      "en": "two effects, one refused",
+      "tr": "两个 effect，其中一个被拒绝"
+    },
+    {
+      "id": "h-55fa2687",
+      "kind": "html",
+      "en": "Write the effect <code>-&gt; void</code>, or return a cleanup that takes nothing and returns nothing. The same check covers <code>useLayoutEffect</code> and <code>useInsertionEffect</code>, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. <code>tsc</code> refuses all of these too, but its message points at <code>EffectCallback</code>, not at the line that returned the value.",
+      "tr": "把 effect 写成 <code>-&gt; void</code>，或者返回一个不接收参数、也不返回任何东西的清理函数。同样的检查也覆盖 <code>useLayoutEffect</code> 和 <code>useInsertionEffect</code>、以一个值结尾的清理函数，以及按名字传入、声明的返回类型是值的 effect。<code>tsc</code> 也会拒绝这些，但它的消息指向 <code>EffectCallback</code>，而不是返回那个值的那一行。"
+    },
+    {
+      "id": "h-f334874f",
+      "kind": "html",
+      "en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
+      "tr": "和有类型的 hooks 一样，这项检查需要 <code>@types/react</code> 18。用 <code>let</code> 绑定、再按名字传给 <code>useEffect</code> 的 lambda 交给 <code>tsc</code> 检查。"
     },
     {
       "id": "h-c0563444",
@@ -347,16 +377,22 @@
       "tr": "在任何导入写法下都会在 <code>tsc</code> 之前对照组件检查的 props"
     },
     {
-      "id": "h-2f64f838",
+      "id": "h-235b2533",
       "kind": "html",
-      "en": "React's own hooks imported by name (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) with tsc checking their types and their pairs destructured (<code>let [count, set_count] = useState(0)</code>)",
-      "tr": "按名字导入的 React 自己的 hooks（<code>useState</code>、<code>useReducer</code>、<code>useEffect</code>），由 tsc 检查类型并解构二元组（<code>let [count, set_count] = useState(0)</code>）"
+      "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
+      "tr": "按名字导入的 React 自己的 hooks，解构它们的二元组（<code>let [count, set_count] = useState(0)</code>），其中七个在 <code>@types/react</code> 18 下由 Glyph 的检查器推断类型：对数字状态调用 <code>set_count(\"a\")</code> 在 <code>tsc</code> 运行之前就是 E0211"
     },
     {
       "id": "h-ea8d7fbb",
       "kind": "html",
       "en": "<code>useReducer</code> with exhaustive tagged-union actions",
       "tr": "带有穷尽标签联合 action 的 <code>useReducer</code>"
+    },
+    {
+      "id": "h-eb33b6e3",
+      "kind": "html",
+      "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
+      "tr": "effect 返回一个值，而不是什么都不返回或返回清理函数时，在那个值处报 <code>E0261</code>"
     },
     {
       "id": "h-38943cc7",
@@ -407,22 +443,16 @@
       "tr": "Glyph 还不支持的每个 React 写法，连同 gap 编号和在此之前的写法，都列在 <a href=\"/answers/react-not-yet/\">Glyph 在 React 上还有哪些做不到？</a> 中。"
     },
     {
-      "id": "h-c06f1ed9",
+      "id": "h-1a6299ab",
       "kind": "html",
-      "en": "Glyph's checker does not type a hook's result, so <code>set_count(\"x\")</code> on a number state is a <code>tsc</code> error in the build rather than a Glyph one in the editor.",
-      "tr": "Glyph 的检查器不推断 hook 结果的类型，所以对数字状态调用 <code>set_count(\"x\")</code> 是构建中的 <code>tsc</code> 错误，而不是编辑器里的 Glyph 错误。"
+      "en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
+      "tr": "<code>useContext</code>、<code>useId</code>、<code>useTransition</code> 等表外的 hooks、不带参数的 <code>useState()</code>，以及按下标读取 hook 的二元组，仍然只由 <code>tsc</code> 检查。"
     },
     {
       "id": "h-4e5f4ea5",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
       "tr": "<code>std/dom</code> 只能读取页面和设置标题：React 掌管它渲染的 DOM，所以没有元素 setter，也没有事件监听器。"
-    },
-    {
-      "id": "h-b03a0096",
-      "kind": "html",
-      "en": "An effect has to be written <code>fn() -&gt; void { ... }</code>, because a lambda returns its last expression and React would call it as a cleanup.",
-      "tr": "effect 必须写成 <code>fn() -&gt; void { ... }</code>，因为 lambda 会返回它的最后一个表达式，React 会把它当作清理函数调用。"
     },
     {
       "id": "h-b8bf0f07",

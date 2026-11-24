@@ -1,7 +1,7 @@
 ---
 title: React、フック、Context で使えるか？ · Glyph
 description: React は組み込みでサポートされています。コンポーネントは関数コンポーネントにコンパイルされ、JSX は createElement に変換され、reducer のアクションは網羅的に match されます。
-source_hash: 1f4b646d763dd6f1
+source_hash: 2ebbf8778f3ea132
 prev: /answers/codegen/ | &larr; 前へ | API の仕様から型付きのクライアントとサーバーを生成できるか
 next: /answers/react-not-yet/ | 次へ &rarr; | React で Glyph がまだできないことは？
 ---
@@ -9,7 +9,7 @@ next: /answers/react-not-yet/ | 次へ &rarr; | React で Glyph がまだでき�
       <h1 class="q-title">React で使えるか。コンポーネント、フック、Context は？</h1>
 
       <p class="short-answer">
-        使えます。<code>component</code> は React の関数コンポーネントにコンパイルされ、JSX は <code>createElement</code> に変換されます。React 自身のフックは名前で import し、ペアは分割代入で受け取れます。reducer の状態には、素の TypeScript にはない網羅性の検査が付きます。ページそのもの（タイトル、マウント先、保存した状態）には <code>std/dom</code> と <code>std/storage</code> からアクセスします。最初に知っておくべき穴：Glyph 自身の型検査はフックの戻り値を型付けしないので、それらの値は <code>tsc</code> が検査します。
+        はい。<code>component</code> は React の関数コンポーネントにコンパイルされ、JSX は <code>createElement</code> に変換されます。React 自身のフックは名前で import し、返されるペアは分割代入で受け取れます。reducer の state には素の TypeScript にはない網羅性チェックが付きます。<code>@types/react</code> 18 がインストールされていれば、Glyph 自身のチェッカーがよく使うフックに型を付けるので、数値の state への <code>set_count("a")</code> はビルドだけでなくエディタでもエラーになります。ページそのもの（タイトル、マウント先、保存した state）には <code>std/dom</code> と <code>std/storage</code> からアクセスします。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -53,19 +53,40 @@ pub component Counter() {
       <p class="ak-lede">
         エージェントが書くコードの多くは React です。Glyph は React を後付けではなく正式なターゲットとして扱います。<code>component</code> は独立したキーワードです（なので <code>grep "^component "</code> で UI 全体を確認できます）。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React のフックは <code>react</code> から import して本来の名前と型で呼び出し、<code>tsc</code> が React 自身の型宣言に対して検査します。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React のフックは <code>react</code> から import し、本来の名前で呼び出します。<code>useState</code>、<code>useReducer</code>、<code>useMemo</code>、<code>useCallback</code>、<code>useRef</code>、<code>useEffect</code>、<code>useLayoutEffect</code> は、CI が <code>@types/react</code> 18.3 と照合しているテーブルから Glyph のチェッカーが型を付けます。React のそれ以外の部分は <code>tsc</code> が React 自身の宣言に対してチェックします。</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">reducer とフック<a class="ak-anchor" href="#reducers-and-hooks" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>Double</code> アクションを追加すると、reducer はそれを名指しする <code>E0200</code> でコンパイルできなくなります。素の TypeScript の <code>switch</code> なら、そのままリリースされてしまうところです。
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 自身の型検査は React から来る値を型付けしないので、<code>dispatch</code> や state のセッターへの誤った引数は、エディタや <code>--no-tsc</code> ではなく、ビルド中の <code>tsc</code> が報告します。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>@types/react</code> 18 がインストールされていれば、フックのペアには Glyph のチェッカーが型を付けます。<code>let [count, set_count] = useState(0)</code> の後では、<code>set_count("a")</code> や <code>Act</code> を扱う reducer での <code>dispatch(5)</code> は、エディタでも <code>--no-tsc</code> でも E0211 です。React 19 の型を使う場合や型がない場合は、ビルド時に <code>tsc</code> だけが報告し、フックのホバーにその旨が表示されます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">フックが返すペアの分割代入</span></summary><div class="body">
         <p>
-          ペアは <code>let [count, dispatch]</code> で分割代入され、出力される TypeScript には <code>satisfies readonly [unknown, unknown]</code> が付くので、<code>tsc</code> はフックがペアを返したことを証明しつつ、各要素の型を推論します。
+          ペアは <code>let [count, dispatch]</code> で分割代入し、生成される TypeScript には <code>satisfies readonly [unknown, unknown]</code> が付きます。Glyph はパターンの要素数をフック自身のペアと照合し、<code>tsc</code> も React の宣言からもう一度証明します。
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">エフェクト<a class="ak-anchor" href="#effects" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React は、エフェクトが返したものをそのクリーンアップとして呼び出します。戻り値の型を書いていない Glyph のラムダは最後の式を返すので、<code>useEffect(fn() { storage.set("k", v) }, [v])</code> は React に <code>Result</code> を渡すことになります。Glyph はこれを、エディタでも <code>--no-tsc</code> でも <code>storage.set("k", v)</code> の位置で <code>E0261</code> として拒否します。
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">2 つのエフェクト、片方は拒否</span>
+<pre>useEffect(fn() { storage.set("k", v) }, [v])
+<span class="add">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda
+//       returns it, and React calls what an effect returns as its cleanup</span>
+
+useEffect(fn() {
+  io.println("subscribed")
+  return fn() -&gt; void { io.println("unsubscribed") }
+}, [])</pre>
+      </div>
+      <p>
+        エフェクトを <code>-&gt; void</code> と書くか、何も受け取らず何も返さないクリーンアップを返してください。同じチェックは <code>useLayoutEffect</code> と <code>useInsertionEffect</code>、値で終わるクリーンアップ、宣言された戻り値が値である名前渡しのエフェクトにも適用されます。<code>tsc</code> もこれらをすべて拒否しますが、そのメッセージが指すのは値を返した行ではなく <code>EffectCallback</code> です。
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>このチェックには、型付きフックと同じく <code>@types/react</code> 18 が必要です。<code>let</code> で束縛してから名前で <code>useEffect</code> に渡したラムダは <code>tsc</code> に任されます。</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context とライブラリ<a class="ak-anchor" href="#context-and-libraries" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -191,8 +212,9 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">メンバー式の要素名（<code>&lt;Ctx.Provider&gt;</code>）</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX の props スプレッド（<code>{...register()}</code>）</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">どの import の書き方でも <code>tsc</code> より前にコンポーネントに対して検査される props</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">名前で import する React 自身のフック（<code>useState</code>、<code>useReducer</code>、<code>useEffect</code>。型は tsc が検査し、ペアは分割代入できます：<code>let [count, set_count] = useState(0)</code>）</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 自身のフックを名前で import し、ペアを分割代入で受け取れます（<code>let [count, set_count] = useState(0)</code>）。そのうち 7 つは <code>@types/react</code> 18 のもとで Glyph のチェッカーが型を付けます。数値の state への <code>set_count("a")</code> は <code>tsc</code> の実行前に E0211 になります</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">網羅的なタグ付きユニオンのアクションを持つ <code>useReducer</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">何も返さないかクリーンアップを返す代わりに値を返すエフェクトは、その値の位置で <code>E0261</code> になります</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">アームのパターンを使う <code>match</code> として検査・変換される <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>createContext</code>/<code>useContext</code> による Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code>（タイトル、マウント先、アドレス）、<code>std/storage</code>、<code>std/console</code> を通したページの操作</span></span></li>
@@ -206,9 +228,8 @@ pub fn main() -&gt; void {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 予定</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph がまだ扱えない React のパターンは、gap 番号とそれまでの書き方とともに <a href="/answers/react-not-yet/">React で Glyph がまだできないことは？</a> にまとめています。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph の型検査はフックの戻り値を型付けしないので、数値の state に対する <code>set_count("x")</code> は、エディタでの Glyph のエラーではなく、ビルド中の <code>tsc</code> のエラーになります。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>、<code>useId</code>、<code>useTransition</code> などテーブル外のフック、引数なしの <code>useState()</code>、フックのペアのインデックスによる読み取りは、引き続き <code>tsc</code> だけがチェックします。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> にできるのはページの読み取りとタイトルの設定までです。React がレンダリングする DOM は React のものなので、要素のセッターやイベントリスナーはありません。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">エフェクトは <code>fn() -&gt; void { ... }</code> と書く必要があります。ラムダは最後の式を返すので、React がそれをクリーンアップとして呼んでしまうからです。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">インラインで書いた props の型は、これらのメッセージでは今も <code>record</code> と表示されます。名前付きの型ならその名前が表示されます。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">UI を TypeScript で書いた既存の Vite アプリに Glyph の出力を組み込む方法は、<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">デプロイのガイド</a>にあります。</span></span></li>
           </ul>

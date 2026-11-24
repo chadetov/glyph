@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "pt-br",
-  "source_hash": "1f4b646d763dd6f1",
+  "source_hash": "2ebbf8778f3ea132",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Funciona com React: componentes, hooks e Context?"
     },
     {
-      "id": "h-cf0fbc83",
+      "id": "h-28a21cc2",
       "kind": "html",
-      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>. The gap worth knowing first: Glyph's own checker does not type what a hook returns, so <code>tsc</code> checks those values.",
-      "tr": "Sim. Um <code>component</code> compila para um function component do React, o JSX vira <code>createElement</code>, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o estado de um reducer ganha uma exaustividade que TypeScript puro não tem. A página em si (o título, o ponto de montagem, o estado salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>. A limitação que vale conhecer primeiro: o checker do próprio Glyph não tipa o que um hook retorna, então quem confere esses valores é o <code>tsc</code>."
+      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
+      "tr": "Sim. Um <code>component</code> compila para um componente de função do React, JSX vira <code>createElement</code>, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o state de um reducer ganha uma verificação de exaustividade que o TypeScript puro não tem. Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa os hooks comuns, então <code>set_count(\"a\")</code> num state numérico é erro no editor, não só no build. A página em si (título, ponto de montagem, state salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>."
     },
     {
       "id": "h-a1d8437d",
@@ -143,10 +143,10 @@
       "tr": "Boa parte do código que agentes escrevem é React. O Glyph o trata como alvo de primeira classe, não como um acessório: <code>component</code> é uma palavra-chave própria (então <code>grep \"^component \"</code> audita sua UI inteira)."
     },
     {
-      "id": "h-2bd4923e",
+      "id": "h-1f83873c",
       "kind": "html",
-      "en": "React's hooks are imported from <code>react</code> and called with their real names and types, checked by <code>tsc</code> against React's own declarations.",
-      "tr": "Os hooks do React são importados de <code>react</code> e chamados com seus nomes e tipos reais, verificados pelo <code>tsc</code> contra as declarações do próprio React."
+      "en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
+      "tr": "Os hooks do React são importados de <code>react</code> e chamados pelos nomes reais. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> e <code>useLayoutEffect</code> são tipados pelo checker do Glyph a partir de uma tabela que o CI confere contra <code>@types/react</code> 18.3; o resto do React é verificado pelo <code>tsc</code> contra as declarações do próprio React."
     },
     {
       "id": "h-74654c54",
@@ -161,10 +161,10 @@
       "tr": "Adicione uma action <code>Double</code> e o reducer para de compilar com um <code>E0200</code> que a nomeia, algo que um <code>switch</code> em TypeScript puro deixaria ir para produção."
     },
     {
-      "id": "h-ac3a0fb5",
+      "id": "h-1bdf322b",
       "kind": "html",
-      "en": "Glyph's own checker does not type values that come from React, so a wrong argument to <code>dispatch</code> or a state setter is reported by <code>tsc</code> in the build, not by the editor or <code>--no-tsc</code>.",
-      "tr": "O checker do próprio Glyph não tipa valores que vêm do React, então um argumento errado para <code>dispatch</code> ou para um setter de estado é reportado pelo <code>tsc</code> no build, não pelo editor nem com <code>--no-tsc</code>."
+      "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
+      "tr": "Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa o par de um hook: depois de <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> e <code>dispatch(5)</code> num reducer sobre <code>Act</code> são E0211 no editor e com <code>--no-tsc</code>. Com os tipos do React 19, ou sem tipos, só o <code>tsc</code> os reporta no build, e o hover no hook diz isso."
     },
     {
       "id": "h-1e8f4517",
@@ -173,10 +173,40 @@
       "tr": "Detalhes <span class=\"hint\">como o par do hook é desestruturado</span>"
     },
     {
-      "id": "h-6f333972",
+      "id": "h-c167aab1",
       "kind": "html",
-      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>, so <code>tsc</code> proves the hook returned a pair and still infers each element's type.",
-      "tr": "O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript emitido adiciona <code>satisfies readonly [unknown, unknown]</code>, então o <code>tsc</code> prova que o hook retornou um par e ainda infere o tipo de cada elemento."
+      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
+      "tr": "O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript gerado acrescenta <code>satisfies readonly [unknown, unknown]</code>. O Glyph confere o tamanho do padrão contra o par do próprio hook, e o <code>tsc</code> prova de novo a partir das declarações do React."
+    },
+    {
+      "id": "h-358511c8",
+      "kind": "html",
+      "en": "Effects",
+      "tr": "Effects"
+    },
+    {
+      "id": "h-16e20693",
+      "kind": "html",
+      "en": "React calls whatever an effect returns as its cleanup. A Glyph lambda with no written return type returns its last expression, so <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> hands React a <code>Result</code>. Glyph refuses that with <code>E0261</code> at <code>storage.set(\"k\", v)</code>, in the editor and under <code>--no-tsc</code>.",
+      "tr": "O React chama o que um effect retorna como o cleanup dele. Uma lambda do Glyph sem tipo de retorno escrito retorna sua última expressão, então <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> entrega ao React um <code>Result</code>. O Glyph recusa isso com <code>E0261</code> em <code>storage.set(\"k\", v)</code>, no editor e com <code>--no-tsc</code>."
+    },
+    {
+      "id": "h-fe24a579",
+      "kind": "html",
+      "en": "two effects, one refused",
+      "tr": "dois effects, um recusado"
+    },
+    {
+      "id": "h-55fa2687",
+      "kind": "html",
+      "en": "Write the effect <code>-&gt; void</code>, or return a cleanup that takes nothing and returns nothing. The same check covers <code>useLayoutEffect</code> and <code>useInsertionEffect</code>, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. <code>tsc</code> refuses all of these too, but its message points at <code>EffectCallback</code>, not at the line that returned the value.",
+      "tr": "Escreva o effect com <code>-&gt; void</code>, ou retorne um cleanup que não recebe nada e não retorna nada. A mesma verificação cobre <code>useLayoutEffect</code> e <code>useInsertionEffect</code>, um cleanup que termina num valor e um effect passado pelo nome cujo retorno declarado é um valor. O <code>tsc</code> também recusa tudo isso, mas a mensagem dele aponta para <code>EffectCallback</code>, não para a linha que retornou o valor."
+    },
+    {
+      "id": "h-f334874f",
+      "kind": "html",
+      "en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
+      "tr": "A verificação precisa de <code>@types/react</code> 18, como os hooks tipados. Uma lambda ligada com <code>let</code> e depois passada pelo nome para <code>useEffect</code> fica a cargo do <code>tsc</code>."
     },
     {
       "id": "h-c0563444",
@@ -347,16 +377,22 @@
       "tr": "Props verificadas contra o component antes do <code>tsc</code> em qualquer forma de import"
     },
     {
-      "id": "h-2f64f838",
+      "id": "h-235b2533",
       "kind": "html",
-      "en": "React's own hooks imported by name (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) with tsc checking their types and their pairs destructured (<code>let [count, set_count] = useState(0)</code>)",
-      "tr": "Hooks do próprio React importados pelo nome (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) com o tsc conferindo seus tipos e seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>)"
+      "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
+      "tr": "Os hooks do próprio React importados pelo nome, seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>), e sete deles tipados pelo checker do Glyph com <code>@types/react</code> 18: <code>set_count(\"a\")</code> num state numérico é E0211 antes de o <code>tsc</code> rodar"
     },
     {
       "id": "h-ea8d7fbb",
       "kind": "html",
       "en": "<code>useReducer</code> with exhaustive tagged-union actions",
       "tr": "<code>useReducer</code> com actions exaustivas em union etiquetada"
+    },
+    {
+      "id": "h-eb33b6e3",
+      "kind": "html",
+      "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
+      "tr": "Um effect que retorna um valor em vez de nada ou de um cleanup é <code>E0261</code> nesse valor"
     },
     {
       "id": "h-38943cc7",
@@ -407,22 +443,16 @@
       "tr": "Cada padrão de React que o Glyph ainda não cobre, com o número do gap e o que escrever enquanto isso, está em <a href=\"/answers/react-not-yet/\">O que o Glyph ainda não faz com React?</a>"
     },
     {
-      "id": "h-c06f1ed9",
+      "id": "h-1a6299ab",
       "kind": "html",
-      "en": "Glyph's checker does not type a hook's result, so <code>set_count(\"x\")</code> on a number state is a <code>tsc</code> error in the build rather than a Glyph one in the editor.",
-      "tr": "O checker do Glyph não tipa o resultado de um hook, então <code>set_count(\"x\")</code> num estado numérico é um erro do <code>tsc</code> no build e não um erro do Glyph no editor."
+      "en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
+      "tr": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> e os outros hooks fora da tabela, <code>useState()</code> sem argumento e a leitura do par de um hook por índice continuam verificados só pelo <code>tsc</code>."
     },
     {
       "id": "h-4e5f4ea5",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
       "tr": "O <code>std/dom</code> se limita a ler a página e definir o título: o React é dono do DOM que renderiza, então não há setters de elementos nem event listeners."
-    },
-    {
-      "id": "h-b03a0096",
-      "kind": "html",
-      "en": "An effect has to be written <code>fn() -&gt; void { ... }</code>, because a lambda returns its last expression and React would call it as a cleanup.",
-      "tr": "Um effect precisa ser escrito como <code>fn() -&gt; void { ... }</code>, porque uma lambda retorna sua última expressão e o React a chamaria como cleanup."
     },
     {
       "id": "h-b8bf0f07",

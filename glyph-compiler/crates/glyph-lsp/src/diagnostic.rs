@@ -710,6 +710,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::AbsentBuiltinResult { .. }
         | T::TextOrderSort { .. }
         | T::BigIntOperator { .. }
+        | T::EffectReturnsValue { .. }
         | T::DeprecatedBuiltinMember { .. }
         | T::NoTextForm { .. }
         | T::TypeNameAsValue { .. }

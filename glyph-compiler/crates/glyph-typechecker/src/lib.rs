@@ -1121,6 +1121,22 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G594, D83: the effect passed to React's `useEffect`,
+    /// `useLayoutEffect` or `useInsertionEffect` hands back something other
+    /// than nothing or a cleanup `fn() -> void`. React calls what an effect
+    /// returns as its cleanup, and `tsc` refuses it (TS2345 against
+    /// `EffectCallback`). The value judged is the one the emitter returns:
+    /// an unannotated lambda's last expression, read through the tail rule
+    /// G457 shares with the emitter, not the `void` its signature lowers to
+    /// (G406). A cleanup that returns a value is refused the same way. A
+    /// value the checker cannot type is not judged.
+    #[error("{message}")]
+    EffectReturnsValue {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G380, D5: `mut` before a call Glyph knows changes nothing: a method
     /// the generated rows mark non-mutating on an `Array<T>`, a `string` or a
     /// `number` (`mut xs.concat(ys)`, whose result is discarded), or a
@@ -1952,6 +1968,7 @@ impl TypeError {
             TypeError::MutOnNonMutatingCall { span, .. } => *span,
             TypeError::TextOrderSort { span, .. } => *span,
             TypeError::BigIntOperator { span, .. } => *span,
+            TypeError::EffectReturnsValue { span, .. } => *span,
             TypeError::AbsentBuiltinResult { span, .. } => *span,
             TypeError::DeprecatedBuiltinMember { span, .. } => *span,
             TypeError::NoTextForm { span, .. } => *span,
@@ -2013,6 +2030,7 @@ impl TypeError {
             TypeError::AbsentBuiltinResult { .. } => "E0242",
             TypeError::TextOrderSort { .. } => "E0243",
             TypeError::BigIntOperator { .. } => "E0258",
+            TypeError::EffectReturnsValue { .. } => "E0261",
             TypeError::DeprecatedBuiltinMember { .. } => "E0244",
             TypeError::NoTextForm { .. } => "E0237",
             TypeError::TypeNameAsValue { .. } => "E0228",
@@ -2082,6 +2100,7 @@ impl TypeError {
         | TypeError::AbsentBuiltinResult { help, .. }
         | TypeError::TextOrderSort { help, .. }
         | TypeError::BigIntOperator { help, .. }
+        | TypeError::EffectReturnsValue { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
             return Some(Cow::Owned(help.clone()));
@@ -2450,6 +2469,7 @@ impl TypeError {
             TypeError::AbsentBuiltinResult { .. } => unreachable!("answered above with its computed help"),
             TypeError::TextOrderSort { .. } => unreachable!("answered above with its computed help"),
             TypeError::BigIntOperator { .. } => unreachable!("answered above with its computed help"),
+            TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
         }))
     }

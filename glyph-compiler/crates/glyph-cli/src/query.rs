@@ -1,6 +1,6 @@
 //! `glyph query <tool> ...` — one CLI verb per MCP tool.
 //!
-//! The MCP server answers eleven questions about a project, and until this verb
+//! The MCP server answers twelve questions about a project, and until this verb
 //! existed reaching any of them meant speaking JSON-RPC over a pipe. An agent
 //! without an MCP client had grep and the diagnostics, which is the surface
 //! Glyph exists to improve on.
@@ -128,6 +128,23 @@ pub enum QueryCommand {
         #[arg(long, default_value = "")]
         query: String,
     },
+    /// Find the functions whose signature fits a function type: the project's
+    /// `fn`s and function-typed `const`s and the stdlib's typed exports, in
+    /// the tiers EXACT, ASSIGNABLE and UNDETERMINED.
+    Signatures {
+        /// A Glyph function type, written as an annotation would be:
+        /// `fn(string) -> string`.
+        #[arg(long = "type", value_name = "FN_TYPE")]
+        type_: String,
+        /// The file whose scope the type is written in. Needed for a type the
+        /// project declares; with it each match says whether it is
+        /// importable from there.
+        #[arg(long, value_name = "PATH")]
+        path: Option<String>,
+        /// The most matches to list. Defaults to 50.
+        #[arg(long)]
+        limit: Option<u64>,
+    },
     /// What one declaration depends on: every declaration its own source
     /// names, split by relation.
     Dependencies {
@@ -188,6 +205,7 @@ impl QueryCommand {
             QueryCommand::Variants { .. } => "glyph_variants",
             QueryCommand::Impact { .. } => "glyph_impact",
             QueryCommand::Symbols { .. } => "glyph_symbols",
+            QueryCommand::Signatures { .. } => "glyph_signatures",
             QueryCommand::Assignable { .. } => "glyph_assignable",
             QueryCommand::Dependencies { .. } => "glyph_dependencies",
             QueryCommand::Exports { .. } => "glyph_exports",
@@ -271,6 +289,11 @@ impl QueryCommand {
             }
             QueryCommand::Symbols { query } => {
                 out.insert("query".to_string(), json!(query));
+            }
+            QueryCommand::Signatures { type_, path, limit } => {
+                out.insert("type".to_string(), json!(type_));
+                put(&mut out, "path", path.clone());
+                put(&mut out, "limit", *limit);
             }
             QueryCommand::Assignable { path, from, to } => {
                 out.insert("path".to_string(), json!(path));

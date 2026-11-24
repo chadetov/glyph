@@ -1,7 +1,7 @@
 ---
 title: React, hook'lar ve Context ile çalışıyor mu? · Glyph
 description: React yerleşik olarak destekleniyor: bir component bir function component'e derlenir, JSX createElement'e indirgenir ve bir reducer'ın action'ları kapsamı tam olarak eşleştirilir.
-source_hash: 74277aa2d86ec441
+source_hash: 1f4b646d763dd6f1
 prev: /answers/codegen/ | &larr; Önceki | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 next: /answers/react-not-yet/ | Sonraki &rarr; | Glyph React için henüz neyi yapmıyor?
 ---
@@ -171,14 +171,14 @@ pub fn main() -&gt; void {
         <span class="cap">index.html, iki modülün yanında</span>
 <pre>&lt;div id="root"&gt;&lt;/div&gt;
 &lt;script type="module"&gt;
-  import { main } from "./dist/gen/main.ts";
+  import { main } from "./gen/main.ts";
   main();
 &lt;/script&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="Modüllerden bir bundle'a"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="Modüllerden bir bundle'a"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">build, bu main'in neden hiçbir şey almadığı ve adım adım anlatım</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code> modülleri kontrol eder, React'in tanımlarına karşı <code>tsc --strict</code> çalıştırır ve TypeScript'i <code>dist/gen</code>'e yazar. Ardından <code>npx vite build --outDir dist/web</code>, <code>index.html</code>'i okur, import'u takip eder ve onu React ile paketler. Bu <code>main</code> hiçbir şey almaz ve hiçbir şey döndürmez, çünkü script onu argümansız çağırır; <code>glyph init</code>'in yazdığı <code>main(argv) -&gt; number</code>, <code>glyph run</code>'ın node altında çağırdığıdır. <code>package.json</code> ve kurulum satırıyla birlikte tam adım adım anlatım, <code>glyph llms</code>'in yazdırdığı referanstaki <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">Glyph'i bir tarayıcı sayfasında çalıştırmak</a> bölümünde. CI, <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>'yu aynı şekilde build eder ve headless Chromium'da render eder.
+          <code>npx glyph build . --out gen</code> modülleri kontrol eder, React'in tanımlarına karşı <code>tsc --strict</code> çalıştırır ve TypeScript'i <code>gen</code>'e yazar. Ardından <code>npx vite build</code>, <code>index.html</code>'i okur, import'u takip eder ve onu React ile paketler. Bu <code>main</code> hiçbir şey almaz ve hiçbir şey döndürmez, çünkü script onu argümansız çağırır; <code>glyph init</code>'in yazdığı <code>main(argv) -&gt; number</code>, <code>glyph run</code>'ın node altında çağırdığıdır. <code>package.json</code> ve kurulum satırıyla birlikte tam adım adım anlatım, <code>glyph llms</code>'in yazdırdığı referanstaki <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">Glyph'i bir tarayıcı sayfasında çalıştırmak</a> bölümünde. CI, <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>'yu aynı şekilde build eder ve headless Chromium'da render eder.
         </p>
       </div></details>
 

@@ -103,13 +103,13 @@ node, and a page calls whatever its module script imports, with no arguments:
 ```html
 <div id="root"></div>
 <script type="module">
-  import { main } from "./dist/gen/main.ts";
+  import { main } from "./gen/main.ts";
   main();
 </script>
 ```
 
 ```sh
-glyph build . --out dist/gen && vite build --outDir dist/web
+glyph build . --out gen && vite build
 ```
 
 Vite compiles the emitted TypeScript and bundles it with React. The whole

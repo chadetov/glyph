@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 13 · Frontend
 
@@ -156,18 +156,18 @@ index.html, next to the two modules
 ```
 <div id="root"></div>
 <script type="module">
-  import { main } from "./dist/gen/main.ts";
+  import { main } from "./gen/main.ts";
   main();
 </script>
 ```
 
-1. `npx glyph build . --out dist/gen`
+1. `npx glyph build . --out gen`
 2. `tsc --strict`
-3. `npx vite build --outDir dist/web`
+3. `npx vite build`
 
 **Details the build, why this main takes nothing, the walkthrough **
 
-`npx glyph build . --out dist/gen` checks the modules, runs `tsc --strict` against React's declarations and writes TypeScript to `dist/gen`. `npx vite build --outDir dist/web` then reads `index.html`, follows the import and bundles it with React. This `main` takes nothing and returns nothing, because the script calls it with no arguments; the `main(argv) -> number` that `glyph init` writes is the one `glyph run` calls under node. The full walkthrough, with the `package.json` and the install line, is [running Glyph in a browser page](https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page) in the reference `glyph llms` prints. CI builds [examples/apps/todo](https://github.com/chadetov/glyph/tree/main/examples/apps/todo) the same way and renders it in headless Chromium.
+`npx glyph build . --out gen` checks the modules, runs `tsc --strict` against React's declarations and writes TypeScript to `gen`. `npx vite build` then reads `index.html`, follows the import and bundles it with React. This `main` takes nothing and returns nothing, because the script calls it with no arguments; the `main(argv) -> number` that `glyph init` writes is the one `glyph run` calls under node. The full walkthrough, with the `package.json` and the install line, is [running Glyph in a browser page](https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page) in the reference `glyph llms` prints. CI builds [examples/apps/todo](https://github.com/chadetov/glyph/tree/main/examples/apps/todo) the same way and renders it in headless Chromium.
 
 ## Where it stands
 
@@ -195,4 +195,4 @@ index.html, next to the two modules
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 
-Code examples on this page are checked against Glyph 0.1.203 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.203 on every build. Last changed 7 Dec 2026.

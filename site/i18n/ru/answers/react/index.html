@@ -1,7 +1,7 @@
 ---
 title: Работает ли он с React, хуками и Context? · Glyph
 description: React встроен: компонент компилируется в функциональный компонент, JSX понижается в createElement, а действия редьюсера сопоставляются исчерпывающе.
-source_hash: 74277aa2d86ec441
+source_hash: 1f4b646d763dd6f1
 prev: /answers/codegen/ | &larr; Назад | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 next: /answers/react-not-yet/ | Далее &rarr; | Чего Glyph пока не умеет с React?
 ---
@@ -171,14 +171,14 @@ pub fn main() -&gt; void {
         <span class="cap">index.html рядом с двумя модулями</span>
 <pre>&lt;div id="root"&gt;&lt;/div&gt;
 &lt;script type="module"&gt;
-  import { main } from "./dist/gen/main.ts";
+  import { main } from "./gen/main.ts";
   main();
 &lt;/script&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="От модулей к бандлу"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="От модулей к бандлу"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">сборка, почему этот main ничего не принимает, разбор по шагам</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code> проверяет модули, запускает <code>tsc --strict</code> по объявлениям React и пишет TypeScript в <code>dist/gen</code>. Затем <code>npx vite build --outDir dist/web</code> читает <code>index.html</code>, идёт по импорту и собирает бандл вместе с React. Этот <code>main</code> ничего не принимает и ничего не возвращает, потому что скрипт вызывает его без аргументов; <code>main(argv) -&gt; number</code>, который пишет <code>glyph init</code>, это тот, что вызывает <code>glyph run</code> под node. Полный разбор с <code>package.json</code> и строкой установки находится в разделе <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">запуск Glyph на странице в браузере</a> справочника, который печатает <code>glyph llms</code>. CI собирает <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> так же и отрисовывает его в headless Chromium.
+          <code>npx glyph build . --out gen</code> проверяет модули, запускает <code>tsc --strict</code> по объявлениям React и пишет TypeScript в <code>gen</code>. Затем <code>npx vite build</code> читает <code>index.html</code>, идёт по импорту и собирает бандл вместе с React. Этот <code>main</code> ничего не принимает и ничего не возвращает, потому что скрипт вызывает его без аргументов; <code>main(argv) -&gt; number</code>, который пишет <code>glyph init</code>, это тот, что вызывает <code>glyph run</code> под node. Полный разбор с <code>package.json</code> и строкой установки находится в разделе <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">запуск Glyph на странице в браузере</a> справочника, который печатает <code>glyph llms</code>. CI собирает <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> так же и отрисовывает его в headless Chromium.
         </p>
       </div></details>
 

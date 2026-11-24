@@ -17,9 +17,13 @@ done.
 ```sh
 cd examples/apps/todo
 npm install
-npm run bundle              # glyph build into dist/gen, then vite build into dist/web
-npx vite preview --outDir dist/web
+npm run bundle              # glyph build into gen, then vite build into dist
+npx vite preview
 ```
+
+To work on it with Vite's dev server, run `npx glyph build . --out gen --watch`
+and `npx vite` side by side. The output sits in `gen/` rather than under
+`dist/` because Vite's dev server does not watch its own build directory.
 
 `glyph check` from this directory type-checks it against React's own
 declarations with `tsc --strict`. `python3 scripts/check_todo_renders.py` from

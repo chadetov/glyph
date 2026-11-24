@@ -9,9 +9,9 @@ release review found the committed source showing "2left", because the space
 before `left` had been lost between that run and the commit (G276 was the
 formatter bug that lost it). Nothing had looked at the text on the page.
 
-This gate builds the app from a clean `dist/` with the compiler under test,
-bundles it with Vite, serves it with `vite preview`, and drives it with
-Playwright (`scripts/todo_render.mjs`): the counter, adding and toggling items,
+This gate builds the app from a clean `gen/` and `dist/` with the compiler
+under test, bundles it with Vite, serves it with `vite preview`, and drives it
+with Playwright (`scripts/todo_render.mjs`): the counter, adding and toggling items,
 the "N left" line and the title that follows it, the saved list, a reload that
 keeps which items are done, a list saved in 0.1.128's text-only format, and no
 console error or warning.
@@ -59,14 +59,15 @@ def main() -> int:
         print("todo render FAIL: examples/apps/todo has no playwright; run `npm ci` there first")
         return 1
     glyph = glyph_bin.resolve()
+    shutil.rmtree(APP / "gen", ignore_errors=True)
     shutil.rmtree(APP / "dist", ignore_errors=True)
-    if not run([str(glyph), "build", ".", "--out", "dist/gen"]):
+    if not run([str(glyph), "build", ".", "--out", "gen"]):
         return 1
-    if not run(["npx", "vite", "build", "--outDir", "dist/web", "--logLevel", "error"]):
+    if not run(["npx", "vite", "build", "--logLevel", "error"]):
         return 1
     port = free_port()
     server = subprocess.Popen(
-        ["npx", "vite", "preview", "--outDir", "dist/web", "--host", "127.0.0.1", "--port", str(port), "--strictPort"],
+        ["npx", "vite", "preview", "--host", "127.0.0.1", "--port", str(port), "--strictPort"],
         cwd=APP,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

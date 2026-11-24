@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "tr",
-  "source_hash": "1fb08f4f1824ead4",
+  "source_hash": "fab0d5495e4ecc0c",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Derleyici bir değişikliğin neyi bozacağını ben yapmadan önce söyleyebilir mi?"
     },
     {
-      "id": "h-808fe0e8",
+      "id": "h-c7f64b5d",
       "kind": "html",
-      "en": "For six kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Altı düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur."
+      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Yedi düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur."
     },
     {
       "id": "h-86ba488a",
@@ -233,6 +233,30 @@
       "tr": "glyph query impact --entity main::normalize --change rename, üçüncü kayıt"
     },
     {
+      "id": "h-faf06eaf",
+      "kind": "html",
+      "en": "When the signature stays the same",
+      "tr": "İmza aynı kaldığında"
+    },
+    {
+      "id": "h-d11edb89",
+      "kind": "html",
+      "en": "The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. <code>change_behavior</code> walks that whole chain. Each site gets a <code>hop</code> and the <code>via</code> it was reached through, and its verdict is <code>ABSORBS</code> when resolved calls reach it all the way down, or <code>UNDETERMINED</code> when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.",
+      "tr": "Diğer altı tür, tanımın adını yazan yerlerde durur, çünkü bir Glyph tipi bir fonksiyon gövdesinden dışarı akmaz. İmzaya dokunmadan bir fonksiyonun ne yaptığını değiştirmek tam tersi durumdur: derlenmeyi bırakan bir şey yoktur ve bir çağıranın her çağıranı farklı bir şey hesaplar. <code>change_behavior</code> bu zincirin tamamını yürür. Her yer bir <code>hop</code> ve ulaşıldığı <code>via</code> alır; çözümlenmiş çağrılar onu sonuna kadar ulaşıyorsa hükmü <code>ABSORBS</code>, yol fonksiyonun değer olarak geçirildiği bir yerden geçiyorsa <code>UNDETERMINED</code> olur, çünkü o değerin çağrılıp çağrılmadığı indeksin izlemediği koda bağlıdır."
+    },
+    {
+      "id": "h-88c9d041",
+      "kind": "html",
+      "en": "glyph query impact --entity main::normalize --change change_behavior, abridged",
+      "tr": "glyph query impact --entity main::normalize --change change_behavior, kısaltılmış"
+    },
+    {
+      "id": "h-ba21eb76",
+      "kind": "html",
+      "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
+      "tr": "<code>examples</code> listesi, çağrıları değişikliğe ulaşan her <code>@example</code>'ı oraya giden zincirle birlikte verir; <code>uncovered</code> ise hiçbirinin ulaşmadığı çağıranlardır. Bir fonksiyonun döndürdüğünü değiştirmeden önce okunacak liste budur: <code>main</code> iki kez ulaşılıyor ve hiçbir şey onu denemiyor. <code>CALLED</code>, örneğin <code>normalize</code>'a derleyicinin çözümlediği çağrılarla ulaştığı anlamına gelir, değiştirdiğiniz satırı çalıştırdığı anlamına gelmez. <code>--depth N</code> yürüyüşü erken durdurur ve yanıt <code>complete: false</code> der."
+    },
+    {
       "id": "h-ed0c982f",
       "kind": "html",
       "en": "On a real application",
@@ -269,10 +293,10 @@
       "tr": "Bugün yayında"
     },
     {
-      "id": "h-0d0ff806",
+      "id": "h-e4d51034",
       "kind": "html",
-      "en": "Six closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
-      "tr": "Altı kapalı değişiklik türü (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) ve beş kapalı hüküm; etkilenen her yer için gerekçesi ve diagnostic koduyla bir kayıt."
+      "en": "Seven closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
+      "tr": "Yedi kapalı değişiklik türü (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) ve beş kapalı hüküm; etkilenen her yer için gerekçesi ve diagnostic koduyla bir kayıt."
     },
     {
       "id": "h-d3ea45aa",
@@ -309,6 +333,12 @@
       "kind": "html",
       "en": "Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an <code>extern_ts</code> escape, or an opaque <code>.d.ts</code>.",
       "tr": "Kapsam (bir aramanın neyi okuyup neyi okuyamadığı) tüm yanıt için bir kez değil, arama başına belirtilir ve her düğüm Glyph kaynağından mı, bir <code>extern_ts</code> kaçışından mı yoksa opak bir <code>.d.ts</code>'ten mi geldiğini taşır."
+    },
+    {
+      "id": "h-8047e090",
+      "kind": "html",
+      "en": "<code>change_behavior</code> lists every transitive caller of a function or component, with the <code>@example</code>s that reach it and the callers no example reaches.",
+      "tr": "<code>change_behavior</code>, bir fonksiyonun ya da bileşenin bütün dolaylı çağıranlarını, ona ulaşan <code>@example</code>'larla ve hiçbir örneğin ulaşmadığı çağıranlarla birlikte listeler."
     },
     {
       "id": "h-e3f9447c",
@@ -357,6 +387,12 @@
       "kind": "html",
       "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
       "tr": "<code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); çağrılmak yerine bir değer olarak okunan bir fonksiyon <code>NOT_INDEXED</code>'dır (soru orada hiç sorulamazdı)."
+    },
+    {
+      "id": "h-52ae89b8",
+      "kind": "html",
+      "en": "<code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.",
+      "tr": "<code>change_behavior</code>, bir record alanında saklanan bir fonksiyon, fonksiyon tipli bir parametre ya da bir interface metodu üzerinden yapılan çağrıyı ve npm kodundan gelen bir callback'i göremez. Her arama bunları <code>not_indexed</code> altında adlandırır ve yalnızca bu yolla ulaşılan bir çağıran listeye girmez."
     },
     {
       "id": "h-3074b99c",

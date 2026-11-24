@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Может ли компилятор сказать, что сломает изменение?","item":"https://glyphlang.io/ru/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/impact/#article","headline":"Может ли компилятор сказать, что сломает изменение?","description":"glyph_impact принимает объявление, которое вы собираетесь изменить, и саму правку, и отвечает вердиктом с причиной для каждого места, ещё до того, как вы тронете файл.","url":"https://glyphlang.io/ru/answers/impact/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Может ли компилятор сказать, что сломает изменение?","item":"https://glyphlang.io/ru/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/impact/#article","headline":"Может ли компилятор сказать, что сломает изменение?","description":"glyph_impact принимает объявление, которое вы собираетесь изменить, и саму правку, и отвечает вердиктом с причиной для каждого места, ещё до того, как вы тронете файл.","url":"https://glyphlang.io/ru/answers/impact/","inLanguage":"ru","dateModified":"2026-12-06","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -478,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Для шести видов правок да. <code>glyph_impact</code> принимает объявление, которое вы собираетесь изменить, и само изменение (переименовать, удалить вариант, сменить тип параметра, сменить арность, удалить объявление) и отвечает <strong>одним вердиктом на каждое место</strong> из закрытого списка, у каждого есть причина, почему вердикт именно такой, а не другой.
+        Для семи видов правок да. <code>glyph_impact</code> принимает объявление, которое вы собираетесь изменить, и само изменение (переименовать, удалить вариант, сменить тип параметра, сменить арность, удалить объявление, изменить то, что оно делает) и отвечает <strong>одним вердиктом на каждое место</strong> из закрытого списка, у каждого есть причина, почему вердикт именно такой, а не другой.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -622,6 +622,58 @@
         </div>
       </div>
 
+      <h2 class="ak-h" id="same-signature">Когда сигнатура не меняется<a class="ak-anchor" href="#same-signature" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Остальные шесть видов останавливаются на местах, где написано имя объявления, потому что тип в Glyph никогда не вытекает из тела функции. Изменить то, что функция делает, не трогая сигнатуру, это обратный случай: ничего не перестаёт компилироваться, а каждый вызывающий вызывающего вычисляет уже другое. <code>change_behavior</code> проходит всю эту цепочку. Каждое место получает <code>hop</code> и <code>via</code>, через которое до него дошли, а вердикт равен <code>ABSORBS</code>, когда до него до самого низа доходят разрешённые вызовы, или <code>UNDETERMINED</code>, когда путь проходит через место, где функция передаётся как значение: будет ли это значение вызвано, зависит от кода, за которым индекс не следит.
+      </p>
+      <div class="two-up stack">
+        <div class="code">
+          <span class="cap">main.glyph</span>
+<pre><span class="k">@example</span> normalize(<span class="s">"  Hi "</span>) == <span class="s">"hi"</span>
+<span class="k">pub</span> <span class="k">fn</span> normalize(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> s.trim().toLowerCase()
+}
+
+<span class="k">@example</span> shout(<span class="s">"a"</span>) == <span class="s">"A!"</span>
+<span class="k">pub</span> <span class="k">fn</span> shout(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> normalize(s).toUpperCase() + <span class="s">"!"</span>
+}
+
+<span class="k">@example</span> greet(<span class="s">"a"</span>) == <span class="s">"Hello A!"</span>
+<span class="k">pub</span> <span class="k">fn</span> greet(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> <span class="s">"Hello "</span> + shout(s)
+}
+
+<span class="k">@example</span> indirect(<span class="s">" X"</span>) == <span class="s">"x"</span>
+<span class="k">pub</span> <span class="k">fn</span> indirect(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> apply(normalize, s)
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> greet(<span class="s">"x"</span>) + indirect(<span class="s">"y"</span>)
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">glyph query impact --entity main::normalize --change change_behavior, сокращённо</span>
+<pre>impact:
+  main::shout     hop 1  via normalize  ABSORBS
+  main::indirect  hop 1  via normalize  UNDETERMINED
+  main::greet     hop 2  via shout      ABSORBS
+  main::main      hop 2  via indirect   UNDETERMINED
+  main::main      hop 3  via greet      ABSORBS
+examples:
+  main::normalize  [normalize]                CALLED
+  main::shout      [shout, normalize]         CALLED
+  main::indirect   [indirect, normalize]      UNDETERMINED
+  main::greet      [greet, shout, normalize]  CALLED
+uncovered: ["main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        Список <code>examples</code> содержит каждый <code>@example</code>, чьи вызовы доходят до изменения, с цепочкой до него, а <code>uncovered</code> это вызывающие, до которых не доходит ни один. Этот список стоит прочитать перед тем, как менять то, что функция возвращает: до <code>main</code> доходят дважды, и ничто его не проверяет. <code>CALLED</code> значит, что пример доходит до <code>normalize</code> через вызовы, которые разрешил компилятор, а не что он выполняет изменённую строку. <code>--depth N</code> останавливает обход раньше, и ответ говорит <code>complete: false</code>.
+      </p>
+
       <h2 class="ak-h" id="on-a-real-application">На реальном приложении<a class="ak-anchor" href="#on-a-real-application" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         В <code>examples/apps/csvql</code>, движке запросов к CSV из одиннадцати файлов в этом репозитории, есть одно размеченное объединение <code>Value</code>, сейчас с четырьмя вариантами. Если спросить <code>glyph_impact</code>, что сделает добавление пятого (<code>Blob</code>), он находит 10 мест match в 4 файлах: в 8 компиляция упадёт, а в 2 есть ветка catch-all, которая молча поглотит новый вариант.
@@ -636,7 +688,7 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Шесть видов изменений из закрытого списка (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) и пять вердиктов из закрытого списка, одна запись на каждое затронутое место с причиной и кодом диагностики.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Семь закрытых видов изменений (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) и пять закрытых вердиктов, по одной записи на каждое затронутое место с причиной и кодом диагностики.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_signature_type</code> решается для каждого аргумента вызова по собственным правилам сравнения проверки типов, и место получает самый слабый вердикт из своих аргументов.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX-элемент оценивается как вызов, в который он понижается</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
@@ -648,6 +700,7 @@
                 <p>Покрытие (что поиск смог и не смог прочитать) указывается для каждого поиска, а не один раз на весь ответ, и каждый узел сообщает, пришёл ли он из исходника на Glyph, из лазейки <code>extern_ts</code> или из непрозрачного <code>.d.ts</code>.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_behavior</code> перечисляет всех транзитивных вызывающих функции или компонента, с <code>@example</code>, которые до неё доходят, и вызывающими, до которых не доходит ни один пример.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Вызовы и имена внутри <code>@example</code> или блока <code>@doc</code> <code>glyph @run</code> перечисляются с <code>context</code>, и <code>glyph_references</code> и <code>glyph_dependencies</code> перечисляют их так же.</span></span></li>
           </ul>
         </section>
@@ -670,12 +723,13 @@
                 <p><code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); функция, прочитанная как значение, а не вызванная, это <code>NOT_INDEXED</code> (там вопрос вообще нельзя было задать).</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> не видит вызов через функцию, сохранённую в поле записи, через параметр функционального типа или метод интерфейса, а также колбэк из кода npm. Каждый поиск называет их в <code>not_indexed</code>, а вызывающий, до которого можно дойти только так, в список не попадает.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Переименование в редакторе пока не доходит до тестов и оставляет в <code>@example</code> старое имя (G546). Обращение к полю или <code>match</code> внутри теста не перечисляются; эти поиски называют такой случай в <code>not_indexed</code> (G547).</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Следить стоит за <code>ABSORBS</code>: место продолжает компилироваться и при этом доказуемо неправильно, а зелёная сборка этого никогда не покажет.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.200 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.200 при каждой сборке. Последнее изменение: <time datetime="2026-12-06">6 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/binary/">
           <span class="dir">&larr; Назад</span>

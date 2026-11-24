@@ -1,7 +1,7 @@
 ---
 title: Может ли компилятор сказать, что сломает изменение? · Glyph
 description: glyph_impact принимает объявление, которое вы собираетесь изменить, и саму правку, и отвечает вердиктом с причиной для каждого места, ещё до того, как вы тронете файл.
-source_hash: 1fb08f4f1824ead4
+source_hash: fab0d5495e4ecc0c
 prev: /answers/binary/ | &larr; Назад | Можно ли работать с бинарными данными, или всё строка?
 next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли агент спросить у компилятора, что такое символ, до того как писать код?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли аген�
       <h1 class="q-title">Может ли компилятор сказать, что сломает изменение, до того как я его сделаю?</h1>
 
       <p class="short-answer">
-        Для шести видов правок да. <code>glyph_impact</code> принимает объявление, которое вы собираетесь изменить, и само изменение (переименовать, удалить вариант, сменить тип параметра, сменить арность, удалить объявление) и отвечает <strong>одним вердиктом на каждое место</strong> из закрытого списка, у каждого есть причина, почему вердикт именно такой, а не другой.
+        Для семи видов правок да. <code>glyph_impact</code> принимает объявление, которое вы собираетесь изменить, и само изменение (переименовать, удалить вариант, сменить тип параметра, сменить арность, удалить объявление, изменить то, что оно делает) и отвечает <strong>одним вердиктом на каждое место</strong> из закрытого списка, у каждого есть причина, почему вердикт именно такой, а не другой.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -153,6 +153,58 @@ pub fn twice(s: string) -> string {
         </div>
       </div>
 
+      <h2 class="ak-h" id="same-signature">Когда сигнатура не меняется<a class="ak-anchor" href="#same-signature" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Остальные шесть видов останавливаются на местах, где написано имя объявления, потому что тип в Glyph никогда не вытекает из тела функции. Изменить то, что функция делает, не трогая сигнатуру, это обратный случай: ничего не перестаёт компилироваться, а каждый вызывающий вызывающего вычисляет уже другое. <code>change_behavior</code> проходит всю эту цепочку. Каждое место получает <code>hop</code> и <code>via</code>, через которое до него дошли, а вердикт равен <code>ABSORBS</code>, когда до него до самого низа доходят разрешённые вызовы, или <code>UNDETERMINED</code>, когда путь проходит через место, где функция передаётся как значение: будет ли это значение вызвано, зависит от кода, за которым индекс не следит.
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">main.glyph</span>
+<pre>@example normalize("  Hi ") == "hi"
+pub fn normalize(s: string) -> string {
+  return s.trim().toLowerCase()
+}
+
+@example shout("a") == "A!"
+pub fn shout(s: string) -> string {
+  return normalize(s).toUpperCase() + "!"
+}
+
+@example greet("a") == "Hello A!"
+pub fn greet(s: string) -> string {
+  return "Hello " + shout(s)
+}
+
+@example indirect(" X") == "x"
+pub fn indirect(s: string) -> string {
+  return apply(normalize, s)
+}
+
+pub fn main() -> string {
+  return greet("x") + indirect("y")
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">glyph query impact --entity main::normalize --change change_behavior, сокращённо</span>
+<pre>impact:
+  main::shout     hop 1  via normalize  ABSORBS
+  main::indirect  hop 1  via normalize  UNDETERMINED
+  main::greet     hop 2  via shout      ABSORBS
+  main::main      hop 2  via indirect   UNDETERMINED
+  main::main      hop 3  via greet      ABSORBS
+examples:
+  main::normalize  [normalize]                CALLED
+  main::shout      [shout, normalize]         CALLED
+  main::indirect   [indirect, normalize]      UNDETERMINED
+  main::greet      [greet, shout, normalize]  CALLED
+uncovered: ["main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        Список <code>examples</code> содержит каждый <code>@example</code>, чьи вызовы доходят до изменения, с цепочкой до него, а <code>uncovered</code> это вызывающие, до которых не доходит ни один. Этот список стоит прочитать перед тем, как менять то, что функция возвращает: до <code>main</code> доходят дважды, и ничто его не проверяет. <code>CALLED</code> значит, что пример доходит до <code>normalize</code> через вызовы, которые разрешил компилятор, а не что он выполняет изменённую строку. <code>--depth N</code> останавливает обход раньше, и ответ говорит <code>complete: false</code>.
+      </p>
+
       <h2 class="ak-h" id="on-a-real-application">На реальном приложении<a class="ak-anchor" href="#on-a-real-application" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         В <code>examples/apps/csvql</code>, движке запросов к CSV из одиннадцати файлов в этом репозитории, есть одно размеченное объединение <code>Value</code>, сейчас с четырьмя вариантами. Если спросить <code>glyph_impact</code>, что сделает добавление пятого (<code>Blob</code>), он находит 10 мест match в 4 файлах: в 8 компиляция упадёт, а в 2 есть ветка catch-all, которая молча поглотит новый вариант.
@@ -167,7 +219,7 @@ pub fn twice(s: string) -> string {
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Шесть видов изменений из закрытого списка (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) и пять вердиктов из закрытого списка, одна запись на каждое затронутое место с причиной и кодом диагностики.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Семь закрытых видов изменений (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) и пять закрытых вердиктов, по одной записи на каждое затронутое место с причиной и кодом диагностики.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_signature_type</code> решается для каждого аргумента вызова по собственным правилам сравнения проверки типов, и место получает самый слабый вердикт из своих аргументов.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX-элемент оценивается как вызов, в который он понижается</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
@@ -179,6 +231,7 @@ pub fn twice(s: string) -> string {
                 <p>Покрытие (что поиск смог и не смог прочитать) указывается для каждого поиска, а не один раз на весь ответ, и каждый узел сообщает, пришёл ли он из исходника на Glyph, из лазейки <code>extern_ts</code> или из непрозрачного <code>.d.ts</code>.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_behavior</code> перечисляет всех транзитивных вызывающих функции или компонента, с <code>@example</code>, которые до неё доходят, и вызывающими, до которых не доходит ни один пример.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Вызовы и имена внутри <code>@example</code> или блока <code>@doc</code> <code>glyph @run</code> перечисляются с <code>context</code>, и <code>glyph_references</code> и <code>glyph_dependencies</code> перечисляют их так же.</span></span></li>
           </ul>
         </section>
@@ -201,6 +254,7 @@ pub fn twice(s: string) -> string {
                 <p><code>UNDETERMINED</code> и <code>NOT_INDEXED</code> это разные утверждения: аргумент, для которого у проверки типов нет типа, или сопоставление записи с полем, которое не читает ни одно правило, это <code>UNDETERMINED</code> (посмотрел и не смог решить); функция, прочитанная как значение, а не вызванная, это <code>NOT_INDEXED</code> (там вопрос вообще нельзя было задать).</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> не видит вызов через функцию, сохранённую в поле записи, через параметр функционального типа или метод интерфейса, а также колбэк из кода npm. Каждый поиск называет их в <code>not_indexed</code>, а вызывающий, до которого можно дойти только так, в список не попадает.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Переименование в редакторе пока не доходит до тестов и оставляет в <code>@example</code> старое имя (G546). Обращение к полю или <code>match</code> внутри теста не перечисляются; эти поиски называют такой случай в <code>not_indexed</code> (G547).</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Следить стоит за <code>ABSORBS</code>: место продолжает компилироваться и при этом доказуемо неправильно, а зелёная сборка этого никогда не покажет.</span></span></li>
           </ul>

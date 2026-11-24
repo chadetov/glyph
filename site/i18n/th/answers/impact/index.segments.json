@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "th",
-  "source_hash": "1fb08f4f1824ead4",
+  "source_hash": "fab0d5495e4ecc0c",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "คอมไพเลอร์บอกได้ไหมว่าการเปลี่ยนแปลงจะทำอะไรพัง ก่อนที่ฉันจะแก้?"
     },
     {
-      "id": "h-808fe0e8",
+      "id": "h-c7f64b5d",
       "kind": "html",
-      "en": "For six kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "สำหรับการแก้หกแบบ ได้ <code>glyph_impact</code> รับ declaration ที่คุณกำลังจะเปลี่ยนและตัวการเปลี่ยนแปลง (เปลี่ยนชื่อ ลบ variant เปลี่ยน type ของ parameter เปลี่ยนจำนวน argument ลบทิ้ง) แล้วตอบด้วย<strong>คำตัดสินหนึ่งข้อต่อจุด</strong>จากรายการที่ปิดไว้ แต่ละข้อพร้อมเหตุผลว่าทำไมเป็นคำตัดสินนั้นและไม่ใช่ข้ออื่น"
+      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "สำหรับการแก้เจ็ดแบบ ได้ <code>glyph_impact</code> รับ declaration ที่คุณกำลังจะเปลี่ยนและตัวการเปลี่ยนแปลง (เปลี่ยนชื่อ ลบ variant เปลี่ยน type ของ parameter เปลี่ยนจำนวน argument ลบทิ้ง เปลี่ยนสิ่งที่มันทำ) แล้วตอบด้วย<strong>คำตัดสินหนึ่งข้อต่อจุด</strong>จากรายการที่ปิดไว้ แต่ละข้อพร้อมเหตุผลว่าทำไมเป็นคำตัดสินนั้นและไม่ใช่ข้ออื่น"
     },
     {
       "id": "h-86ba488a",
@@ -233,6 +233,30 @@
       "tr": "glyph query impact --entity main::normalize --change rename รายการที่สาม"
     },
     {
+      "id": "h-faf06eaf",
+      "kind": "html",
+      "en": "When the signature stays the same",
+      "tr": "เมื่อ signature ยังเหมือนเดิม"
+    },
+    {
+      "id": "h-d11edb89",
+      "kind": "html",
+      "en": "The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. <code>change_behavior</code> walks that whole chain. Each site gets a <code>hop</code> and the <code>via</code> it was reached through, and its verdict is <code>ABSORBS</code> when resolved calls reach it all the way down, or <code>UNDETERMINED</code> when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.",
+      "tr": "อีกหกแบบหยุดที่จุดที่เขียนชื่อ declaration เพราะ type ของ Glyph ไม่เคยไหลออกจาก body ของฟังก์ชัน การเปลี่ยนสิ่งที่ฟังก์ชันทำโดยไม่แตะ signature เป็นกรณีตรงข้าม ไม่มีอะไรคอมไพล์ไม่ผ่าน และผู้เรียกของผู้เรียกทุกตัวคำนวณได้ค่าต่างไป <code>change_behavior</code> เดินไปตามสายนั้นทั้งหมด แต่ละจุดได้ <code>hop</code> และ <code>via</code> ที่พามาถึง คำตัดสินเป็น <code>ABSORBS</code> เมื่อการเรียกที่ resolve แล้วไปถึงได้ตลอดทาง หรือ <code>UNDETERMINED</code> เมื่อเส้นทางผ่านจุดที่ส่งฟังก์ชันเป็นค่า เพราะค่านั้นจะถูกเรียกหรือไม่ขึ้นกับโค้ดที่ index ไม่ได้ตามไป"
+    },
+    {
+      "id": "h-88c9d041",
+      "kind": "html",
+      "en": "glyph query impact --entity main::normalize --change change_behavior, abridged",
+      "tr": "glyph query impact --entity main::normalize --change change_behavior แบบย่อ"
+    },
+    {
+      "id": "h-ba21eb76",
+      "kind": "html",
+      "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
+      "tr": "รายการ <code>examples</code> คือทุก <code>@example</code> ที่การเรียกไปถึงจุดที่เปลี่ยน พร้อมสายที่พาไปถึง และ <code>uncovered</code> คือผู้เรียกที่ไม่มีตัวอย่างไหนไปถึง นี่คือรายการที่ควรอ่านก่อนเปลี่ยนสิ่งที่ฟังก์ชันคืนค่า <code>main</code> ถูกไปถึงสองครั้งแต่ไม่มีอะไรทดสอบมันเลย <code>CALLED</code> แปลว่าตัวอย่างไปถึง <code>normalize</code> ผ่านการเรียกที่คอมไพเลอร์ resolve แล้ว ไม่ได้แปลว่ามันรันบรรทัดที่คุณเปลี่ยน <code>--depth N</code> หยุดการเดินก่อน และคำตอบจะบอกว่า <code>complete: false</code>"
+    },
+    {
       "id": "h-ed0c982f",
       "kind": "html",
       "en": "On a real application",
@@ -269,10 +293,10 @@
       "tr": "ใช้ได้วันนี้"
     },
     {
-      "id": "h-0d0ff806",
+      "id": "h-e4d51034",
       "kind": "html",
-      "en": "Six closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
-      "tr": "การเปลี่ยนแปลงหกแบบที่เป็นชุดปิด (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) และคำตัดสินห้าแบบที่เป็นชุดปิด หนึ่งรายการต่อจุดที่ได้รับผลกระทบพร้อมเหตุผลและรหัส diagnostic"
+      "en": "Seven closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
+      "tr": "การเปลี่ยนแปลงเจ็ดแบบที่ปิดไว้ (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) และคำตัดสินห้าแบบที่ปิดไว้ หนึ่งรายการต่อจุดที่ได้รับผลพร้อมเหตุผลและรหัส diagnostic"
     },
     {
       "id": "h-d3ea45aa",
@@ -309,6 +333,12 @@
       "kind": "html",
       "en": "Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an <code>extern_ts</code> escape, or an opaque <code>.d.ts</code>.",
       "tr": "ความครอบคลุม (การค้นหาอ่านอะไรได้และอะไรไม่ได้) ระบุทีละการค้นหา แทนที่จะระบุครั้งเดียวทั้งคำตอบ และทุก node บอกว่ามาจากซอร์ส Glyph, ทางออก <code>extern_ts</code> หรือ <code>.d.ts</code> ที่มองไม่เห็นข้างใน"
+    },
+    {
+      "id": "h-8047e090",
+      "kind": "html",
+      "en": "<code>change_behavior</code> lists every transitive caller of a function or component, with the <code>@example</code>s that reach it and the callers no example reaches.",
+      "tr": "<code>change_behavior</code> แสดงผู้เรียกทางอ้อมทุกตัวของฟังก์ชันหรือ component พร้อม <code>@example</code> ที่ไปถึงมัน และผู้เรียกที่ไม่มีตัวอย่างไหนไปถึง"
     },
     {
       "id": "h-e3f9447c",
@@ -357,6 +387,12 @@
       "kind": "html",
       "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
       "tr": "<code>UNDETERMINED</code> และ <code>NOT_INDEXED</code> เป็นข้อกล่าวอ้างคนละแบบ: argument ที่ตัวตรวจไม่มี type ให้ หรือ record ที่จับคู่กับ field ที่ไม่มีกฎไหนอ่าน คือ <code>UNDETERMINED</code> (ดูแล้วแต่ตัดสินไม่ได้) ฟังก์ชันที่ถูกอ่านเป็นค่าแทนที่จะถูกเรียกคือ <code>NOT_INDEXED</code> (คำถามถามไม่ได้ตรงนั้นตั้งแต่แรก)"
+    },
+    {
+      "id": "h-52ae89b8",
+      "kind": "html",
+      "en": "<code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.",
+      "tr": "<code>change_behavior</code> มองไม่เห็นการเรียกผ่านฟังก์ชันที่เก็บไว้ใน field ของ record ผ่าน parameter ที่เป็น type ฟังก์ชันหรือ method ของ interface และ callback จากโค้ด npm ทุกการค้นหาระบุสิ่งเหล่านี้ไว้ใน <code>not_indexed</code> และผู้เรียกที่ไปถึงได้ทางนั้นเท่านั้นจะไม่อยู่ในรายการ"
     },
     {
       "id": "h-3074b99c",

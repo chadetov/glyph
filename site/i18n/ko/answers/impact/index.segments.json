@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ko",
-  "source_hash": "1fb08f4f1824ead4",
+  "source_hash": "fab0d5495e4ecc0c",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "변경하기 전에 그 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?"
     },
     {
-      "id": "h-808fe0e8",
+      "id": "h-c7f64b5d",
       "kind": "html",
-      "en": "For six kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "여섯 가지 편집에 대해서는 그렇습니다. <code>glyph_impact</code>는 바꾸려는 선언과 변경 자체(이름 바꾸기, variant 제거, 매개변수 타입 변경, 인자 개수 변경, 삭제)를 받아, 정해진 목록에서 고른 <strong>위치마다 하나의 판정</strong>을, 다른 판정이 아니라 그 판정인 이유와 함께 답합니다."
+      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "일곱 가지 편집에 대해서는 그렇습니다. <code>glyph_impact</code>는 바꾸려는 선언과 변경 자체(이름 바꾸기, variant 제거, 매개변수 타입 변경, 인자 개수 변경, 삭제, 동작 변경)를 받아, 정해진 목록에서 고른 <strong>위치마다 하나의 판정</strong>을, 다른 판정이 아니라 그 판정인 이유와 함께 답합니다."
     },
     {
       "id": "h-86ba488a",
@@ -233,6 +233,30 @@
       "tr": "glyph query impact --entity main::normalize --change rename, 세 번째 항목"
     },
     {
+      "id": "h-faf06eaf",
+      "kind": "html",
+      "en": "When the signature stays the same",
+      "tr": "시그니처가 그대로일 때"
+    },
+    {
+      "id": "h-d11edb89",
+      "kind": "html",
+      "en": "The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. <code>change_behavior</code> walks that whole chain. Each site gets a <code>hop</code> and the <code>via</code> it was reached through, and its verdict is <code>ABSORBS</code> when resolved calls reach it all the way down, or <code>UNDETERMINED</code> when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.",
+      "tr": "나머지 여섯 가지는 선언의 이름을 쓰는 위치에서 멈춥니다. Glyph의 타입은 함수 본문 밖으로 흘러 나가지 않기 때문입니다. 시그니처는 그대로 두고 함수가 하는 일을 바꾸는 경우는 반대입니다. 컴파일이 깨지는 곳은 없고, 호출자의 호출자까지 다른 값을 계산합니다. <code>change_behavior</code>는 그 사슬 전체를 따라갑니다. 각 위치에는 <code>hop</code>과 거쳐 온 <code>via</code>가 붙고, 해석된 호출만으로 끝까지 닿으면 <code>ABSORBS</code>, 함수가 값으로 전달되는 곳을 경로가 지나면 <code>UNDETERMINED</code>입니다. 그 값이 호출되는지는 인덱스가 따라가지 않는 코드에 달려 있기 때문입니다."
+    },
+    {
+      "id": "h-88c9d041",
+      "kind": "html",
+      "en": "glyph query impact --entity main::normalize --change change_behavior, abridged",
+      "tr": "glyph query impact --entity main::normalize --change change_behavior, 일부 발췌"
+    },
+    {
+      "id": "h-ba21eb76",
+      "kind": "html",
+      "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
+      "tr": "<code>examples</code> 목록은 호출이 변경에 닿는 모든 <code>@example</code>과 그 사슬이고, <code>uncovered</code>는 어떤 예제도 닿지 않는 호출자입니다. 함수가 반환하는 값을 바꾸기 전에 읽어야 할 목록이 이것입니다. <code>main</code>은 두 번 닿지만 아무것도 그것을 실행해 보지 않습니다. <code>CALLED</code>는 예제가 컴파일러가 해석한 호출로 <code>normalize</code>에 닿는다는 뜻이지, 바꾼 줄을 실행한다는 뜻은 아닙니다. <code>--depth N</code>을 주면 일찍 멈추고 답에 <code>complete: false</code>가 나옵니다."
+    },
+    {
       "id": "h-ed0c982f",
       "kind": "html",
       "en": "On a real application",
@@ -269,10 +293,10 @@
       "tr": "지금 제공되는 것"
     },
     {
-      "id": "h-0d0ff806",
+      "id": "h-e4d51034",
       "kind": "html",
-      "en": "Six closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
-      "tr": "정해진 변경 종류 여섯 가지(<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>)와 정해진 판정 다섯 가지, 그리고 영향받는 위치마다 이유와 진단 코드를 담은 항목 하나."
+      "en": "Seven closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
+      "tr": "정해진 일곱 가지 변경(<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>)과 정해진 다섯 가지 판정이 있고, 영향을 받는 위치마다 이유와 진단 코드가 담긴 항목이 하나씩 나옵니다."
     },
     {
       "id": "h-d3ea45aa",
@@ -309,6 +333,12 @@
       "kind": "html",
       "en": "Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an <code>extern_ts</code> escape, or an opaque <code>.d.ts</code>.",
       "tr": "커버리지(검색이 읽을 수 있었던 것과 없었던 것)는 답 전체에 대해 한 번이 아니라 검색마다 밝히고, 모든 노드에는 Glyph 소스, <code>extern_ts</code> 탈출구, 불투명한 <code>.d.ts</code> 중 어디서 왔는지가 표시됩니다."
+    },
+    {
+      "id": "h-8047e090",
+      "kind": "html",
+      "en": "<code>change_behavior</code> lists every transitive caller of a function or component, with the <code>@example</code>s that reach it and the callers no example reaches.",
+      "tr": "<code>change_behavior</code>는 함수나 컴포넌트의 전이적 호출자를 모두, 거기에 닿는 <code>@example</code>과 어떤 예제도 닿지 않는 호출자와 함께 나열합니다."
     },
     {
       "id": "h-e3f9447c",
@@ -357,6 +387,12 @@
       "kind": "html",
       "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
       "tr": "<code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다. 검사기가 타입을 갖고 있지 않은 인자나, 어떤 규칙도 읽지 않는 필드와 짝지어진 레코드는 <code>UNDETERMINED</code>(살펴봤지만 결정할 수 없음)이고, 호출하지 않고 값으로 읽은 함수는 <code>NOT_INDEXED</code>(거기서는 애초에 물을 수 없는 질문)입니다."
+    },
+    {
+      "id": "h-52ae89b8",
+      "kind": "html",
+      "en": "<code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.",
+      "tr": "<code>change_behavior</code>는 record 필드에 저장된 함수, 함수 타입 매개변수, 인터페이스 메서드를 통한 호출이나 npm 코드에서 오는 콜백을 보지 못합니다. 모든 검색이 이들을 <code>not_indexed</code>에 적고, 그런 방식으로만 닿는 호출자는 목록에서 빠집니다."
     },
     {
       "id": "h-3074b99c",

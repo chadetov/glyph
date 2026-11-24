@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "th",
-  "source_hash": "1f4b646d763dd6f1",
+  "source_hash": "2ebbf8778f3ea132",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "ใช้กับ React ได้ไหม: component, hook และ Context?"
     },
     {
-      "id": "h-cf0fbc83",
+      "id": "h-28a21cc2",
       "kind": "html",
-      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>. The gap worth knowing first: Glyph's own checker does not type what a hook returns, so <code>tsc</code> checks those values.",
-      "tr": "ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>createElement</code>, hook ของ React เองถูก import ด้วยชื่อและ destructure คู่ค่าของมันได้ และ state ของ reducer ได้การตรวจความครบถ้วนที่ TypeScript ธรรมดาไม่มี ตัวหน้าเว็บเอง (title, จุด mount, state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code> ช่องว่างที่ควรรู้ก่อน: ตัวตรวจของ Glyph เองไม่ได้ให้ type กับสิ่งที่ hook คืนมา <code>tsc</code> จึงเป็นคนตรวจค่าเหล่านั้น"
+      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
+      "tr": "ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>createElement</code>, hook ของ React เองถูก import ตามชื่อและ destructure คู่ค่าที่คืนมา และ state ของ reducer ได้การตรวจครบทุกกรณีที่ TypeScript ธรรมดาไม่มี เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph เองจะกำหนดชนิดให้ hook ที่ใช้บ่อย ดังนั้น <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขจึงเป็นข้อผิดพลาดตั้งแต่ใน editor ไม่ใช่แค่ตอน build ส่วนตัวหน้าเว็บ (ชื่อหน้า จุด mount และ state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code>"
     },
     {
       "id": "h-a1d8437d",
@@ -143,10 +143,10 @@
       "tr": "โค้ดที่เอเจนต์เขียนจำนวนมากเป็น React Glyph ถือว่ามันเป็นเป้าหมายหลัก ไม่ใช่ของที่แปะเพิ่ม: <code>component</code> เป็น keyword ของตัวเอง (<code>grep \"^component \"</code> จึงตรวจ UI ทั้งหมดได้)"
     },
     {
-      "id": "h-2bd4923e",
+      "id": "h-1f83873c",
       "kind": "html",
-      "en": "React's hooks are imported from <code>react</code> and called with their real names and types, checked by <code>tsc</code> against React's own declarations.",
-      "tr": "hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อและ type จริง ตรวจโดย <code>tsc</code> เทียบกับ declaration ของ React เอง"
+      "en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
+      "tr": "hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อจริงของมัน <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> และ <code>useLayoutEffect</code> ได้ชนิดจากตัวตรวจของ Glyph ผ่านตารางที่ CI คอยเทียบกับ <code>@types/react</code> 18.3 ส่วนอื่นทั้งหมดของ React ตรวจโดย <code>tsc</code> เทียบกับการประกาศของ React เอง"
     },
     {
       "id": "h-74654c54",
@@ -161,10 +161,10 @@
       "tr": "เพิ่ม action <code>Double</code> แล้ว reducer จะคอมไพล์ไม่ผ่านด้วย <code>E0200</code> ที่ระบุชื่อมัน ซึ่ง <code>switch</code> ของ TypeScript ธรรมดาจะปล่อยให้ออกไป"
     },
     {
-      "id": "h-ac3a0fb5",
+      "id": "h-1bdf322b",
       "kind": "html",
-      "en": "Glyph's own checker does not type values that come from React, so a wrong argument to <code>dispatch</code> or a state setter is reported by <code>tsc</code> in the build, not by the editor or <code>--no-tsc</code>.",
-      "tr": "ตัวตรวจของ Glyph เองไม่ให้ type กับค่าที่มาจาก React argument ที่ผิดสำหรับ <code>dispatch</code> หรือ state setter จึงถูกรายงานโดย <code>tsc</code> ใน build ไม่ใช่โดย editor หรือ <code>--no-tsc</code>"
+      "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
+      "tr": "เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph จะกำหนดชนิดให้คู่ค่าของ hook หลัง <code>let [count, set_count] = useState(0)</code> การเรียก <code>set_count(\"a\")</code> และ <code>dispatch(5)</code> บน reducer ของ <code>Act</code> เป็น E0211 ทั้งใน editor และภายใต้ <code>--no-tsc</code> ถ้าใช้ชนิดของ React 19 หรือไม่มีชนิดเลย จะมีแค่ <code>tsc</code> ที่รายงานตอน build และ hover บน hook จะบอกเรื่องนี้"
     },
     {
       "id": "h-1e8f4517",
@@ -173,10 +173,40 @@
       "tr": "รายละเอียด <span class=\"hint\">คู่ค่าของ hook ถูก destructure อย่างไร</span>"
     },
     {
-      "id": "h-6f333972",
+      "id": "h-c167aab1",
       "kind": "html",
-      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>, so <code>tsc</code> proves the hook returned a pair and still infers each element's type.",
-      "tr": "คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่ emit ออกมาเพิ่ม <code>satisfies readonly [unknown, unknown]</code> <code>tsc</code> จึงพิสูจน์ได้ว่า hook คืนคู่ค่าและยังอนุมาน type ของแต่ละตัวได้"
+      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
+      "tr": "คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่สร้างออกมาจะเติม <code>satisfies readonly [unknown, unknown]</code> Glyph นับความยาวของ pattern เทียบกับคู่ค่าของ hook เอง และ <code>tsc</code> พิสูจน์ซ้ำอีกครั้งจากการประกาศของ React"
+    },
+    {
+      "id": "h-358511c8",
+      "kind": "html",
+      "en": "Effects",
+      "tr": "Effect"
+    },
+    {
+      "id": "h-16e20693",
+      "kind": "html",
+      "en": "React calls whatever an effect returns as its cleanup. A Glyph lambda with no written return type returns its last expression, so <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> hands React a <code>Result</code>. Glyph refuses that with <code>E0261</code> at <code>storage.set(\"k\", v)</code>, in the editor and under <code>--no-tsc</code>.",
+      "tr": "React เรียกสิ่งที่ effect คืนมาเป็น cleanup ของ effect นั้น lambda ของ Glyph ที่ไม่ได้เขียนชนิดค่าคืนจะคืนนิพจน์สุดท้ายของมัน ดังนั้น <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> จึงส่ง <code>Result</code> ให้ React Glyph ปฏิเสธสิ่งนี้ด้วย <code>E0261</code> ที่ <code>storage.set(\"k\", v)</code> ทั้งใน editor และภายใต้ <code>--no-tsc</code>"
+    },
+    {
+      "id": "h-fe24a579",
+      "kind": "html",
+      "en": "two effects, one refused",
+      "tr": "effect สองตัว ถูกปฏิเสธหนึ่งตัว"
+    },
+    {
+      "id": "h-55fa2687",
+      "kind": "html",
+      "en": "Write the effect <code>-&gt; void</code>, or return a cleanup that takes nothing and returns nothing. The same check covers <code>useLayoutEffect</code> and <code>useInsertionEffect</code>, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. <code>tsc</code> refuses all of these too, but its message points at <code>EffectCallback</code>, not at the line that returned the value.",
+      "tr": "เขียน effect เป็น <code>-&gt; void</code> หรือคืน cleanup ที่ไม่รับอะไรและไม่คืนอะไร การตรวจเดียวกันนี้ครอบคลุม <code>useLayoutEffect</code> และ <code>useInsertionEffect</code> cleanup ที่จบด้วยค่า และ effect ที่ส่งตามชื่อซึ่งประกาศค่าคืนเป็นค่า <code>tsc</code> ก็ปฏิเสธทั้งหมดนี้เช่นกัน แต่ข้อความของมันชี้ไปที่ <code>EffectCallback</code> ไม่ใช่บรรทัดที่คืนค่านั้น"
+    },
+    {
+      "id": "h-f334874f",
+      "kind": "html",
+      "en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
+      "tr": "การตรวจนี้ต้องใช้ <code>@types/react</code> 18 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ"
     },
     {
       "id": "h-c0563444",
@@ -347,16 +377,22 @@
       "tr": "props ที่ถูกตรวจเทียบกับ component ก่อน <code>tsc</code> ไม่ว่าจะ import แบบไหน"
     },
     {
-      "id": "h-2f64f838",
+      "id": "h-235b2533",
       "kind": "html",
-      "en": "React's own hooks imported by name (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) with tsc checking their types and their pairs destructured (<code>let [count, set_count] = useState(0)</code>)",
-      "tr": "hook ของ React เองที่ import ด้วยชื่อ (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) โดย tsc ตรวจ type และ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>)"
+      "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
+      "tr": "hook ของ React เอง import ตามชื่อ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>) และเจ็ดตัวในนั้นได้ชนิดจากตัวตรวจของ Glyph ภายใต้ <code>@types/react</code> 18: <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขเป็น E0211 ก่อนที่ <code>tsc</code> จะทำงาน"
     },
     {
       "id": "h-ea8d7fbb",
       "kind": "html",
       "en": "<code>useReducer</code> with exhaustive tagged-union actions",
       "tr": "<code>useReducer</code> ที่มี action เป็น tagged union แบบครบทุกกรณี"
+    },
+    {
+      "id": "h-eb33b6e3",
+      "kind": "html",
+      "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
+      "tr": "effect ที่คืนค่าแทนที่จะไม่คืนอะไรหรือคืน cleanup เป็น <code>E0261</code> ที่ค่านั้น"
     },
     {
       "id": "h-38943cc7",
@@ -407,22 +443,16 @@
       "tr": "รูปแบบของ React ที่ Glyph ยังไม่รองรับ พร้อมหมายเลข gap และสิ่งที่เขียนแทนได้ระหว่างนี้ อยู่ในหน้า <a href=\"/answers/react-not-yet/\">Glyph ยังทำอะไรกับ React ไม่ได้บ้าง?</a>"
     },
     {
-      "id": "h-c06f1ed9",
+      "id": "h-1a6299ab",
       "kind": "html",
-      "en": "Glyph's checker does not type a hook's result, so <code>set_count(\"x\")</code> on a number state is a <code>tsc</code> error in the build rather than a Glyph one in the editor.",
-      "tr": "ตัวตรวจของ Glyph ไม่ให้ type กับผลของ hook <code>set_count(\"x\")</code> บน state ที่เป็นตัวเลขจึงเป็น error ของ <code>tsc</code> ใน build แทนที่จะเป็นของ Glyph ใน editor"
+      "en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
+      "tr": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> และ hook อื่นนอกตาราง <code>useState()</code> ที่ไม่มีอาร์กิวเมนต์ และการอ่านคู่ค่าของ hook ด้วย index ยังคงตรวจโดย <code>tsc</code> เท่านั้น"
     },
     {
       "id": "h-4e5f4ea5",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
       "tr": "<code>std/dom</code> หยุดที่การอ่านหน้าเว็บและตั้ง title: React เป็นเจ้าของ DOM ที่มัน render จึงไม่มี setter ของ element หรือ event listener"
-    },
-    {
-      "id": "h-b03a0096",
-      "kind": "html",
-      "en": "An effect has to be written <code>fn() -&gt; void { ... }</code>, because a lambda returns its last expression and React would call it as a cleanup.",
-      "tr": "effect ต้องเขียนเป็น <code>fn() -&gt; void { ... }</code> เพราะ lambda คืน expression สุดท้าย และ React จะเรียกมันเป็น cleanup"
     },
     {
       "id": "h-b8bf0f07",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "tr",
-  "source_hash": "1f4b646d763dd6f1",
+  "source_hash": "2ebbf8778f3ea132",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "React ile çalışıyor mu: component'ler, hook'lar ve Context?"
     },
     {
-      "id": "h-cf0fbc83",
+      "id": "h-28a21cc2",
       "kind": "html",
-      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>. The gap worth knowing first: Glyph's own checker does not type what a hook returns, so <code>tsc</code> checks those values.",
-      "tr": "Evet. Bir <code>component</code> bir React function component'ine derlenir, JSX <code>createElement</code>'e indirgenir, React'in kendi hook'ları adlarıyla import edilir ve döndürdükleri çiftler destructure edilir; reducer durumu da düz TypeScript'te olmayan bir kapsam kontrolü kazanır. Sayfanın kendisine (başlığı, mount noktası, kaydedilmiş durum) <code>std/dom</code> ve <code>std/storage</code> üzerinden erişilir. İlk bilinmesi gereken eksik: Glyph'in kendi checker'ı bir hook'un döndürdüğü değerin tipini belirlemez, bu yüzden o değerleri <code>tsc</code> kontrol eder."
+      "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
+      "tr": "Evet. Bir <code>component</code> bir React function component'ine derlenir, JSX <code>createElement</code>'e indirgenir, React'in kendi hook'ları adlarıyla import edilir ve döndürdükleri çiftler destructure edilir, reducer state'i de düz TypeScript'in vermediği bir exhaustiveness kontrolü alır. <code>@types/react</code> 18 kuruluysa Glyph'in kendi checker'ı yaygın hook'ların tiplerini belirler, böylece sayı tipindeki bir state üzerinde <code>set_count(\"a\")</code> yalnızca build'de değil editörde de bir hatadır. Sayfanın kendisine (başlığı, mount noktası, kaydedilen state) <code>std/dom</code> ve <code>std/storage</code> üzerinden erişilir."
     },
     {
       "id": "h-a1d8437d",
@@ -143,10 +143,10 @@
       "tr": "Ajanların yazdığı kodun büyük kısmı React. Glyph onu sonradan eklenmiş bir şey olarak değil, birinci sınıf bir hedef olarak ele alır: <code>component</code> kendi anahtar kelimesidir (bu yüzden <code>grep \"^component \"</code> tüm arayüzünüzü denetler)."
     },
     {
-      "id": "h-2bd4923e",
+      "id": "h-1f83873c",
       "kind": "html",
-      "en": "React's hooks are imported from <code>react</code> and called with their real names and types, checked by <code>tsc</code> against React's own declarations.",
-      "tr": "React'in hook'ları <code>react</code>'ten import edilir ve gerçek isimleri ve tipleriyle çağrılır; <code>tsc</code> bunları React'in kendi tanımlarına göre kontrol eder."
+      "en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
+      "tr": "React'in hook'ları <code>react</code>'ten import edilir ve gerçek isimleriyle çağrılır. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> ve <code>useLayoutEffect</code> tiplerini Glyph'in checker'ından alır; bu tabloyu CI <code>@types/react</code> 18.3'e karşı tutar. React'ten gelen diğer her şeyi <code>tsc</code>, React'in kendi tanımlarına göre kontrol eder."
     },
     {
       "id": "h-74654c54",
@@ -161,10 +161,10 @@
       "tr": "Bir <code>Double</code> action'ı ekleyin; reducer, onu adıyla söyleyen <code>E0200</code> ile derlenmeyi bırakır. Düz bir TypeScript <code>switch</code>'i bunun yayına çıkmasına izin verirdi."
     },
     {
-      "id": "h-ac3a0fb5",
+      "id": "h-1bdf322b",
       "kind": "html",
-      "en": "Glyph's own checker does not type values that come from React, so a wrong argument to <code>dispatch</code> or a state setter is reported by <code>tsc</code> in the build, not by the editor or <code>--no-tsc</code>.",
-      "tr": "Glyph'in kendi checker'ı React'ten gelen değerlerin tipini belirlemez, bu yüzden <code>dispatch</code>'e ya da bir state setter'ına verilen yanlış bir argüman editör ya da <code>--no-tsc</code> tarafından değil, build sırasında <code>tsc</code> tarafından bildirilir."
+      "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
+      "tr": "<code>@types/react</code> 18 kuruluysa bir hook'un çiftinin tipini Glyph'in checker'ı belirler: <code>let [count, set_count] = useState(0)</code> sonrasında <code>set_count(\"a\")</code> ve <code>Act</code> üzerindeki bir reducer'da <code>dispatch(5)</code>, editörde ve <code>--no-tsc</code> altında E0211'dir. React 19'un tipleriyle ya da tip olmadan bunları yalnızca build sırasında <code>tsc</code> bildirir ve hook üzerindeki hover bunu söyler."
     },
     {
       "id": "h-1e8f4517",
@@ -173,10 +173,40 @@
       "tr": "Ayrıntılar <span class=\"hint\">hook'un döndürdüğü çiftin nasıl destructure edildiği</span>"
     },
     {
-      "id": "h-6f333972",
+      "id": "h-c167aab1",
       "kind": "html",
-      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>, so <code>tsc</code> proves the hook returned a pair and still infers each element's type.",
-      "tr": "Çift <code>let [count, dispatch]</code> ile destructure edilir ve üretilen TypeScript <code>satisfies readonly [unknown, unknown]</code> ekler; böylece <code>tsc</code> hook'un bir çift döndürdüğünü kanıtlar ve her elemanın tipini yine de çıkarır."
+      "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
+      "tr": "Çift <code>let [count, dispatch]</code> ile destructure edilir ve üretilen TypeScript <code>satisfies readonly [unknown, unknown]</code> ekler. Glyph pattern'i hook'un kendi çiftine göre sayar, <code>tsc</code> da bunu React'in tanımlarından bir kez daha kanıtlar."
+    },
+    {
+      "id": "h-358511c8",
+      "kind": "html",
+      "en": "Effects",
+      "tr": "Effect'ler"
+    },
+    {
+      "id": "h-16e20693",
+      "kind": "html",
+      "en": "React calls whatever an effect returns as its cleanup. A Glyph lambda with no written return type returns its last expression, so <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> hands React a <code>Result</code>. Glyph refuses that with <code>E0261</code> at <code>storage.set(\"k\", v)</code>, in the editor and under <code>--no-tsc</code>.",
+      "tr": "React, bir effect'in döndürdüğü her şeyi onun cleanup'ı olarak çağırır. Dönüş tipi yazılmamış bir Glyph lambda'sı son ifadesini döndürür, yani <code>useEffect(fn() { storage.set(\"k\", v) }, [v])</code> React'e bir <code>Result</code> verir. Glyph bunu editörde ve <code>--no-tsc</code> altında <code>storage.set(\"k\", v)</code> üzerinde <code>E0261</code> ile reddeder."
+    },
+    {
+      "id": "h-fe24a579",
+      "kind": "html",
+      "en": "two effects, one refused",
+      "tr": "iki effect, biri reddedilmiş"
+    },
+    {
+      "id": "h-55fa2687",
+      "kind": "html",
+      "en": "Write the effect <code>-&gt; void</code>, or return a cleanup that takes nothing and returns nothing. The same check covers <code>useLayoutEffect</code> and <code>useInsertionEffect</code>, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. <code>tsc</code> refuses all of these too, but its message points at <code>EffectCallback</code>, not at the line that returned the value.",
+      "tr": "Effect'i <code>-&gt; void</code> olarak yazın ya da hiçbir şey almayan ve hiçbir şey döndürmeyen bir cleanup döndürün. Aynı kontrol <code>useLayoutEffect</code> ve <code>useInsertionEffect</code>'i, bir değerle biten cleanup'ı ve bildirilen dönüş tipi bir değer olan, adıyla verilmiş effect'i de kapsar. <code>tsc</code> bunların hepsini reddeder, ama mesajı değeri döndüren satırı değil <code>EffectCallback</code>'i gösterir."
+    },
+    {
+      "id": "h-f334874f",
+      "kind": "html",
+      "en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
+      "tr": "Kontrol, tipli hook'lar gibi <code>@types/react</code> 18 ister. <code>let</code> ile bağlanıp sonra <code>useEffect</code>'e adıyla verilen bir lambda <code>tsc</code>'ye bırakılır."
     },
     {
       "id": "h-c0563444",
@@ -347,16 +377,22 @@
       "tr": "Her import yazılışında <code>tsc</code>'den önce component'e karşı kontrol edilen props"
     },
     {
-      "id": "h-2f64f838",
+      "id": "h-235b2533",
       "kind": "html",
-      "en": "React's own hooks imported by name (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) with tsc checking their types and their pairs destructured (<code>let [count, set_count] = useState(0)</code>)",
-      "tr": "Adıyla import edilen React'in kendi hook'ları (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>); tiplerini tsc kontrol eder ve çiftleri destructure edilir (<code>let [count, set_count] = useState(0)</code>)"
+      "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
+      "tr": "Adıyla import edilen React'in kendi hook'ları, destructure edilen çiftleri (<code>let [count, set_count] = useState(0)</code>) ve <code>@types/react</code> 18 altında Glyph'in checker'ının tiplerini belirlediği yedi tanesi: sayı tipindeki bir state üzerinde <code>set_count(\"a\")</code>, <code>tsc</code> çalışmadan önce E0211'dir"
     },
     {
       "id": "h-ea8d7fbb",
       "kind": "html",
       "en": "<code>useReducer</code> with exhaustive tagged-union actions",
       "tr": "Kapsamı tam tagged union action'larıyla <code>useReducer</code>"
+    },
+    {
+      "id": "h-eb33b6e3",
+      "kind": "html",
+      "en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
+      "tr": "Hiçbir şey ya da bir cleanup yerine bir değer döndüren effect, o değer üzerinde <code>E0261</code>'dir"
     },
     {
       "id": "h-38943cc7",
@@ -407,22 +443,16 @@
       "tr": "Glyph'in henüz desteklemediği her React kalıbı, gap numarası ve o zamana kadar ne yazılacağıyla birlikte <a href=\"/answers/react-not-yet/\">Glyph React için henüz neyi yapmıyor?</a> sayfasında listeleniyor."
     },
     {
-      "id": "h-c06f1ed9",
+      "id": "h-1a6299ab",
       "kind": "html",
-      "en": "Glyph's checker does not type a hook's result, so <code>set_count(\"x\")</code> on a number state is a <code>tsc</code> error in the build rather than a Glyph one in the editor.",
-      "tr": "Glyph'in checker'ı bir hook'un sonucunun tipini belirlemez, bu yüzden sayı tipindeki bir state üzerinde <code>set_count(\"x\")</code>, editörde bir Glyph hatası değil build sırasında bir <code>tsc</code> hatasıdır."
+      "en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
+      "tr": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> ve tablonun dışındaki diğer hook'lar, argümansız <code>useState()</code> ve bir hook'un çiftini index ile okumak hâlâ yalnızca <code>tsc</code> tarafından kontrol edilir."
     },
     {
       "id": "h-4e5f4ea5",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
       "tr": "<code>std/dom</code> sayfayı okumak ve başlığını ayarlamakla sınırlı: render ettiği DOM'un sahibi React'tir, bu yüzden eleman setter'ları ya da event listener'ları yoktur."
-    },
-    {
-      "id": "h-b03a0096",
-      "kind": "html",
-      "en": "An effect has to be written <code>fn() -&gt; void { ... }</code>, because a lambda returns its last expression and React would call it as a cleanup.",
-      "tr": "Bir effect <code>fn() -&gt; void { ... }</code> olarak yazılmak zorundadır, çünkü bir lambda son ifadesini döndürür ve React onu bir cleanup olarak çağırırdı."
     },
     {
       "id": "h-b8bf0f07",

@@ -1,7 +1,7 @@
 ---
 title: React, hook'lar ve Context ile çalışıyor mu? · Glyph
 description: React yerleşik olarak destekleniyor: bir component bir function component'e derlenir, JSX createElement'e indirgenir ve bir reducer'ın action'ları kapsamı tam olarak eşleştirilir.
-source_hash: 1f4b646d763dd6f1
+source_hash: 2ebbf8778f3ea132
 prev: /answers/codegen/ | &larr; Önceki | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 next: /answers/react-not-yet/ | Sonraki &rarr; | Glyph React için henüz neyi yapmıyor?
 ---
@@ -9,7 +9,7 @@ next: /answers/react-not-yet/ | Sonraki &rarr; | Glyph React için henüz neyi y
       <h1 class="q-title">React ile çalışıyor mu: component'ler, hook'lar ve Context?</h1>
 
       <p class="short-answer">
-        Evet. Bir <code>component</code> bir React function component'ine derlenir, JSX <code>createElement</code>'e indirgenir, React'in kendi hook'ları adlarıyla import edilir ve döndürdükleri çiftler destructure edilir; reducer durumu da düz TypeScript'te olmayan bir kapsam kontrolü kazanır. Sayfanın kendisine (başlığı, mount noktası, kaydedilmiş durum) <code>std/dom</code> ve <code>std/storage</code> üzerinden erişilir. İlk bilinmesi gereken eksik: Glyph'in kendi checker'ı bir hook'un döndürdüğü değerin tipini belirlemez, bu yüzden o değerleri <code>tsc</code> kontrol eder.
+        Evet. Bir <code>component</code> bir React function component'ine derlenir, JSX <code>createElement</code>'e indirgenir, React'in kendi hook'ları adlarıyla import edilir ve döndürdükleri çiftler destructure edilir, reducer state'i de düz TypeScript'in vermediği bir exhaustiveness kontrolü alır. <code>@types/react</code> 18 kuruluysa Glyph'in kendi checker'ı yaygın hook'ların tiplerini belirler, böylece sayı tipindeki bir state üzerinde <code>set_count("a")</code> yalnızca build'de değil editörde de bir hatadır. Sayfanın kendisine (başlığı, mount noktası, kaydedilen state) <code>std/dom</code> ve <code>std/storage</code> üzerinden erişilir.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -53,19 +53,40 @@ pub component Counter() {
       <p class="ak-lede">
         Ajanların yazdığı kodun büyük kısmı React. Glyph onu sonradan eklenmiş bir şey olarak değil, birinci sınıf bir hedef olarak ele alır: <code>component</code> kendi anahtar kelimesidir (bu yüzden <code>grep "^component "</code> tüm arayüzünüzü denetler).
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React'in hook'ları <code>react</code>'ten import edilir ve gerçek isimleri ve tipleriyle çağrılır; <code>tsc</code> bunları React'in kendi tanımlarına göre kontrol eder.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React'in hook'ları <code>react</code>'ten import edilir ve gerçek isimleriyle çağrılır. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> ve <code>useLayoutEffect</code> tiplerini Glyph'in checker'ından alır; bu tabloyu CI <code>@types/react</code> 18.3'e karşı tutar. React'ten gelen diğer her şeyi <code>tsc</code>, React'in kendi tanımlarına göre kontrol eder.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Reducer'lar ve hook'lar<a class="ak-anchor" href="#reducers-and-hooks" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Bir <code>Double</code> action'ı ekleyin; reducer, onu adıyla söyleyen <code>E0200</code> ile derlenmeyi bırakır. Düz bir TypeScript <code>switch</code>'i bunun yayına çıkmasına izin verirdi.
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph'in kendi checker'ı React'ten gelen değerlerin tipini belirlemez, bu yüzden <code>dispatch</code>'e ya da bir state setter'ına verilen yanlış bir argüman editör ya da <code>--no-tsc</code> tarafından değil, build sırasında <code>tsc</code> tarafından bildirilir.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>@types/react</code> 18 kuruluysa bir hook'un çiftinin tipini Glyph'in checker'ı belirler: <code>let [count, set_count] = useState(0)</code> sonrasında <code>set_count("a")</code> ve <code>Act</code> üzerindeki bir reducer'da <code>dispatch(5)</code>, editörde ve <code>--no-tsc</code> altında E0211'dir. React 19'un tipleriyle ya da tip olmadan bunları yalnızca build sırasında <code>tsc</code> bildirir ve hook üzerindeki hover bunu söyler.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">hook'un döndürdüğü çiftin nasıl destructure edildiği</span></summary><div class="body">
         <p>
-          Çift <code>let [count, dispatch]</code> ile destructure edilir ve üretilen TypeScript <code>satisfies readonly [unknown, unknown]</code> ekler; böylece <code>tsc</code> hook'un bir çift döndürdüğünü kanıtlar ve her elemanın tipini yine de çıkarır.
+          Çift <code>let [count, dispatch]</code> ile destructure edilir ve üretilen TypeScript <code>satisfies readonly [unknown, unknown]</code> ekler. Glyph pattern'i hook'un kendi çiftine göre sayar, <code>tsc</code> da bunu React'in tanımlarından bir kez daha kanıtlar.
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">Effect'ler<a class="ak-anchor" href="#effects" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React, bir effect'in döndürdüğü her şeyi onun cleanup'ı olarak çağırır. Dönüş tipi yazılmamış bir Glyph lambda'sı son ifadesini döndürür, yani <code>useEffect(fn() { storage.set("k", v) }, [v])</code> React'e bir <code>Result</code> verir. Glyph bunu editörde ve <code>--no-tsc</code> altında <code>storage.set("k", v)</code> üzerinde <code>E0261</code> ile reddeder.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">iki effect, biri reddedilmiş</span>
+<pre>useEffect(fn() { storage.set("k", v) }, [v])
+<span class="add">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda
+//       returns it, and React calls what an effect returns as its cleanup</span>
+
+useEffect(fn() {
+  io.println("subscribed")
+  return fn() -&gt; void { io.println("unsubscribed") }
+}, [])</pre>
+      </div>
+      <p>
+        Effect'i <code>-&gt; void</code> olarak yazın ya da hiçbir şey almayan ve hiçbir şey döndürmeyen bir cleanup döndürün. Aynı kontrol <code>useLayoutEffect</code> ve <code>useInsertionEffect</code>'i, bir değerle biten cleanup'ı ve bildirilen dönüş tipi bir değer olan, adıyla verilmiş effect'i de kapsar. <code>tsc</code> bunların hepsini reddeder, ama mesajı değeri döndüren satırı değil <code>EffectCallback</code>'i gösterir.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Kontrol, tipli hook'lar gibi <code>@types/react</code> 18 ister. <code>let</code> ile bağlanıp sonra <code>useEffect</code>'e adıyla verilen bir lambda <code>tsc</code>'ye bırakılır.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context ve kütüphaneler<a class="ak-anchor" href="#context-and-libraries" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -191,8 +212,9 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Member-expression eleman isimleri (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX prop spread (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Her import yazılışında <code>tsc</code>'den önce component'e karşı kontrol edilen props</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Adıyla import edilen React'in kendi hook'ları (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>); tiplerini tsc kontrol eder ve çiftleri destructure edilir (<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Adıyla import edilen React'in kendi hook'ları, destructure edilen çiftleri (<code>let [count, set_count] = useState(0)</code>) ve <code>@types/react</code> 18 altında Glyph'in checker'ının tiplerini belirlediği yedi tanesi: sayı tipindeki bir state üzerinde <code>set_count("a")</code>, <code>tsc</code> çalışmadan önce E0211'dir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kapsamı tam tagged union action'larıyla <code>useReducer</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hiçbir şey ya da bir cleanup yerine bir değer döndüren effect, o değer üzerinde <code>E0261</code>'dir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Arm pattern'leriyle bir <code>match</code> olarak kontrol edilip indirgenen <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>createContext</code>/<code>useContext</code> ile Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code> (başlık, mount noktası, adres), <code>std/storage</code> ve <code>std/console</code> üzerinden sayfa</span></span></li>
@@ -206,9 +228,8 @@ pub fn main() -&gt; void {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda olanlar</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph'in henüz desteklemediği her React kalıbı, gap numarası ve o zamana kadar ne yazılacağıyla birlikte <a href="/answers/react-not-yet/">Glyph React için henüz neyi yapmıyor?</a> sayfasında listeleniyor.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph'in checker'ı bir hook'un sonucunun tipini belirlemez, bu yüzden sayı tipindeki bir state üzerinde <code>set_count("x")</code>, editörde bir Glyph hatası değil build sırasında bir <code>tsc</code> hatasıdır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> ve tablonun dışındaki diğer hook'lar, argümansız <code>useState()</code> ve bir hook'un çiftini index ile okumak hâlâ yalnızca <code>tsc</code> tarafından kontrol edilir.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> sayfayı okumak ve başlığını ayarlamakla sınırlı: render ettiği DOM'un sahibi React'tir, bu yüzden eleman setter'ları ya da event listener'ları yoktur.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bir effect <code>fn() -&gt; void { ... }</code> olarak yazılmak zorundadır, çünkü bir lambda son ifadesini döndürür ve React onu bir cleanup olarak çağırırdı.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Satır içi yazılmış bir props tipi bu mesajlarda hâlâ <code>record</code> olarak görünür; adlandırılmış bir tip ise adıyla görünür.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Arayüzü TypeScript'te olan mevcut bir Vite uygulamasına Glyph çıktısını gömmek <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">deployment kılavuzunda</a> anlatılıyor.</span></span></li>
           </ul>

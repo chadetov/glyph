@@ -48,6 +48,29 @@ A hook's pair is typed by Glyph's checker when `@types/react` 18 is installed: a
 
 The pair is destructured with `let [count, dispatch]`, and the emitted TypeScript adds `satisfies readonly [unknown, unknown]`. Glyph counts the pattern against the hook's own pair, and `tsc` proves it again from React's declarations.
 
+## Effects
+
+React calls whatever an effect returns as its cleanup. A Glyph lambda with no written return type returns its last expression, so `useEffect(fn() { storage.set("k", v) }, [v])` hands React a `Result`. Glyph refuses that with `E0261` at `storage.set("k", v)`, in the editor and under `--no-tsc`.
+
+E0261
+
+two effects, one refused
+
+```
+useEffect(fn() { storage.set("k", v) }, [v])
+// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda
+//       returns it, and React calls what an effect returns as its cleanup
+
+useEffect(fn() {
+  io.println("subscribed")
+  return fn() -> void { io.println("unsubscribed") }
+}, [])
+```
+
+Write the effect `-> void`, or return a cleanup that takes nothing and returns nothing. The same check covers `useLayoutEffect` and `useInsertionEffect`, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. `tsc` refuses all of these too, but its message points at `EffectCallback`, not at the line that returned the value.
+
+The check needs `@types/react` 18, like the typed hooks. A lambda bound with `let` and then passed to `useEffect` by name is left to `tsc`.
+
 ## Context and libraries
 
 React **Context** works today through `createContext` / `useContext`, and member-expression element names (`<ThemeContext.Provider>`) work directly: no workaround.
@@ -179,6 +202,7 @@ index.html, next to the two modules
 - Props checked against the component before `tsc` under every import spelling
 - React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18: `set_count("a")` on a number state is E0211 before `tsc` runs
 - `useReducer` with exhaustive tagged-union actions
+- An effect that returns a value instead of nothing or a cleanup is `E0261` at that value
 - `<match>`/`<case>` checked and lowered as a `match` with the arm's patterns
 - Context via `createContext`/`useContext`
 - The page through `std/dom` (title, mount point, address), `std/storage` and `std/console`
@@ -191,7 +215,6 @@ index.html, next to the two modules
 - Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in [What doesn't Glyph do for React yet?](https://glyphlang.io/answers/react-not-yet/)
 - `useContext`, `useId`, `useTransition` and the other hooks outside the table, `useState()` with no argument, and reading a hook's pair by index are still checked by `tsc` alone.
 - `std/dom` stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.
-- An effect has to be written `fn() -> void { ... }`, because a lambda returns its last expression and React would call it as a cleanup.
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 

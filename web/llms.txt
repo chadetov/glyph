@@ -1479,7 +1479,8 @@ mounts by matching on `dom.element_by_id("root")`; the whole page, from the
 An effect is written `fn() -> void { ... }`. Without the annotation a lambda
 returns its last expression, and React calls whatever an effect returns as its
 cleanup, so `useEffect(fn() { storage.set(k, v) }, deps)` hands React a
-`Result` and `tsc` refuses it.
+`Result`. With `@types/react` 18 installed that is E0261 at `storage.set(k, v)`
+(D83), in the editor as well as under `tsc`.
 
 ### std/websocket
 
@@ -1958,6 +1959,32 @@ annotation. The other hooks (`useContext`, `useId`, `useTransition` and the
 rest), `useState()` with no argument, and every hook under another
 `@types/react` major are typed by `tsc` alone, and hover on the hook says so.
 
+React calls what an effect returns as its cleanup, so the effect given to
+`useEffect`, `useLayoutEffect` or `useInsertionEffect` returns nothing or a
+`fn() -> void` (D83). A lambda with no written return type returns its last
+expression, so `useEffect(fn() { storage.set("k", v) }, [v])` hands React a
+`Result`, and Glyph refuses it with E0261 at that expression. Write the effect
+`fn() -> void { ... }`, or return a cleanup:
+
+```glyph needs-react
+module clock
+
+import react { useEffect, useState }
+import std/io
+
+pub component Clock() {
+  let [ticks, set_ticks] = useState(0)
+  useEffect(fn() -> void { io.println("mounted") }, [])
+  useEffect(fn() {
+    io.println("tick ${ticks}")
+    return fn() -> void { io.println("cleared") }
+  }, [ticks])
+  return <button on_click={fn() { set_ticks(ticks + 1) }}>{ticks}</button>
+}
+```
+
+A cleanup is checked the same way: it takes nothing and returns nothing.
+
 `main.glyph` finds the mount point through `std/dom` and hands it to
 react-dom's `createRoot`. It imports `App` from the sibling module by its bare
 name:
@@ -2290,6 +2317,7 @@ written. The full catalogue:
 | E0244 | A built-in member TypeScript's library marks `@deprecated` (G389). A warning rather than an error: the member runs in every engine and `tsc --strict` accepts it. The 16 are string members: `substr`, `trimLeft`, `trimRight` and the 13 HTML methods (`anchor`, `big`, `blink`, `bold`, `fixed`, `fontcolor`, `fontsize`, `italics`, `link`, `small`, `strike`, `sub`, `sup`), read or called, through `?.` included. The list is read from the pinned TypeScript when the member table is generated. A member of a value the checker cannot type (an npm package's, a node builtin's) is not judged | Write the replacement the help names: `s.slice(1, 3)` for `s.substr(1, 2)` (`substr` takes a length, `slice` an end, and they agree when both are whole numbers of zero or more), `s.trimStart()` for `s.trimLeft()`, `s.trimEnd()` for `s.trimRight()`, a template string such as `"<b>${s}</b>"` for `s.bold()`. `glyph fix` does not rewrite these |
 | E0251 | A written type argument does not satisfy the bound of the type parameter it fills (D72): `label<Other>(o)` on `fn label<T: HasName>`, or `Box<Other>` on `type Box<T: HasName>` in any type position (a parameter, a return, a field, an annotation, an alias body, a bound, nested). A bound naming the declaration's own parameters is checked with the arguments put in (`Ranked<Ord>` under `T: Cmp<T>` checks `Ord` against `Cmp<Ord>`). Inside a generic declaration, its own `U` is read through its bound, so `Box<U>` is accepted with `U: HasName` and refused with an unbounded `U`. A binding the arguments infer is E0211 at the argument instead. Not judged: an `extern_ts` or `typeof` bound and a stdlib function's type parameters. A sibling module's `interface` bound is judged by its members, as a local one is (G541). TypeScript's TS2344 | Write a type that has every member the bound requires; on a call, or leave the type argument out so the arguments decide it; on a type, or loosen the declaration's bound |
 | E0258 | An arithmetic, bitwise or shift operator with a `bigint` on one side and a `number` (or `int`) on the other, or `>>>` on a `bigint` (G500, D38). JavaScript throws a TypeError for both and `tsc` refuses both (TS2365). A comparison between the two is legal and is not refused. An operand the checker cannot type is not judged | Give both operands the same type. A number literal beside a `bigint` takes the `n` suffix (`id + 1n`); use `>>` for a `bigint`'s right shift. To convert one operand, `import std/bigint`: `bigint.from_number(n)` and `bigint.to_number(b)` each return a `Result` |
+| E0261 | The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses, not the `void` its signature lowers to. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by its declared return. A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged | Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }` |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

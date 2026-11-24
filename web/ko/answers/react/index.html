@@ -411,7 +411,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Freact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Freact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Freact%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/react/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -480,7 +479,7 @@
       </nav>
 
       <p class="short-answer">
-        네. <code>component</code>는 React 함수 컴포넌트로 컴파일되고, JSX는 <code>createElement</code>로 변환되며, React 자체의 hook은 이름으로 import하고 그 쌍은 구조 분해하며, reducer 상태는 평범한 TypeScript에 없는 망라성 검사를 받습니다. 페이지 자체(제목, 마운트 지점, 저장된 상태)는 <code>std/dom</code>과 <code>std/storage</code>로 다룹니다. 먼저 알아 둘 빈틈은 Glyph 자체 검사기가 hook이 반환하는 값에 타입을 매기지 않는다는 점이며, 그 값들은 <code>tsc</code>가 검사합니다.
+        네. <code>component</code>는 React 함수 컴포넌트로 컴파일되고, JSX는 <code>createElement</code>로 변환되며, React 자체 훅은 이름으로 import하고 반환되는 쌍은 구조 분해로 받습니다. reducer state에는 일반 TypeScript에 없는 완전성 검사가 붙습니다. <code>@types/react</code> 18이 설치되어 있으면 Glyph 자체 체커가 자주 쓰는 훅의 타입을 정하므로, 숫자 state에 대한 <code>set_count("a")</code>는 빌드에서만이 아니라 에디터에서도 오류입니다. 페이지 자체(제목, 마운트 지점, 저장된 state)는 <code>std/dom</code>과 <code>std/storage</code>로 다룹니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -524,19 +523,40 @@
       <p class="ak-lede">
         에이전트가 작성하는 코드의 상당 부분이 React입니다. Glyph는 React를 덧붙인 것이 아니라 일급 대상으로 다룹니다. <code>component</code>는 별도의 키워드이므로 <code>grep "^component "</code>로 UI 전체를 감사할 수 있습니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React의 hook은 <code>react</code>에서 import하고 실제 이름과 타입으로 호출하며, <code>tsc</code>가 React 자체의 선언에 대해 검사합니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React의 훅은 <code>react</code>에서 import하고 실제 이름으로 호출합니다. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>, <code>useLayoutEffect</code>는 CI가 <code>@types/react</code> 18.3과 대조하는 테이블에서 Glyph 체커가 타입을 정합니다. React의 나머지는 <code>tsc</code>가 React 자체 선언에 대해 검사합니다.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">reducer와 hook<a class="ak-anchor" href="#reducers-and-hooks" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>Double</code> 액션을 추가하면 reducer는 그것을 짚는 <code>E0200</code>으로 컴파일을 멈춥니다. 평범한 TypeScript <code>switch</code>라면 그대로 배포되었을 것입니다.
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 자체 검사기는 React에서 온 값에 타입을 매기지 않으므로, <code>dispatch</code>나 상태 setter에 넘긴 잘못된 인자는 에디터나 <code>--no-tsc</code>가 아니라 빌드의 <code>tsc</code>가 보고합니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>@types/react</code> 18이 설치되어 있으면 훅의 쌍은 Glyph 체커가 타입을 정합니다. <code>let [count, set_count] = useState(0)</code> 다음에 <code>set_count("a")</code>와 <code>Act</code>를 다루는 reducer의 <code>dispatch(5)</code>는 에디터와 <code>--no-tsc</code>에서 E0211입니다. React 19의 타입을 쓰거나 타입이 없으면 빌드에서 <code>tsc</code>만 보고하고, 훅 위의 호버가 그렇다고 알려 줍니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">hook이 반환한 쌍을 구조 분해하는 방식</span></summary><div class="body">
         <p>
-          쌍은 <code>let [count, dispatch]</code>로 구조 분해하고, 생성된 TypeScript는 <code>satisfies readonly [unknown, unknown]</code>을 덧붙이므로, <code>tsc</code>가 hook이 쌍을 반환했다는 것을 증명하면서 각 요소의 타입도 추론합니다.
+          쌍은 <code>let [count, dispatch]</code>로 구조 분해하고, 생성된 TypeScript에는 <code>satisfies readonly [unknown, unknown]</code>가 붙습니다. Glyph는 패턴의 길이를 훅 자체의 쌍과 대조하고, <code>tsc</code>가 React 선언으로 한 번 더 증명합니다.
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">이펙트<a class="ak-anchor" href="#effects" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React는 이펙트가 반환한 것을 그 이펙트의 cleanup으로 호출합니다. 반환 타입을 적지 않은 Glyph 람다는 마지막 식을 반환하므로, <code>useEffect(fn() { storage.set("k", v) }, [v])</code>는 React에 <code>Result</code>를 넘깁니다. Glyph는 에디터와 <code>--no-tsc</code>에서 <code>storage.set("k", v)</code> 위치에 <code>E0261</code>로 이를 거부합니다.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">이펙트 두 개, 그중 하나는 거부됨</span>
+<pre>useEffect(<span class="k">fn</span>() { storage.set(<span class="s">"k"</span>, v) }, [v])
+<span class="add"><span class="c">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda</span>
+<span class="c">//       returns it, and React calls what an effect returns as its cleanup</span></span>
+
+useEffect(<span class="k">fn</span>() {
+  io.println(<span class="s">"subscribed"</span>)
+  <span class="k">return</span> <span class="k">fn</span>() <span class="op">-&gt;</span> <span class="k">void</span> { io.println(<span class="s">"unsubscribed"</span>) }
+}, [])</pre>
+      </div>
+      <p>
+        이펙트를 <code>-&gt; void</code>로 쓰거나, 아무것도 받지 않고 아무것도 반환하지 않는 cleanup을 반환하세요. 같은 검사가 <code>useLayoutEffect</code>와 <code>useInsertionEffect</code>, 값으로 끝나는 cleanup, 선언된 반환 타입이 값인 이름으로 넘긴 이펙트에도 적용됩니다. <code>tsc</code>도 이 모두를 거부하지만, 그 메시지는 값을 반환한 줄이 아니라 <code>EffectCallback</code>을 가리킵니다.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>이 검사는 타입이 붙은 훅과 마찬가지로 <code>@types/react</code> 18이 필요합니다. <code>let</code>으로 바인딩한 뒤 이름으로 <code>useEffect</code>에 넘긴 람다는 <code>tsc</code>에 맡겨집니다.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context와 라이브러리<a class="ak-anchor" href="#context-and-libraries" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -662,8 +682,9 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">멤버 표현식 요소 이름(<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX prop spread(<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">모든 import 표기에서 <code>tsc</code> 전에 컴포넌트에 대해 검사되는 props</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">이름으로 import하는 React 자체 hook(<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>)과 tsc의 타입 검사 및 쌍 구조 분해(<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 자체 훅을 이름으로 import하고 쌍을 구조 분해로 받으며(<code>let [count, set_count] = useState(0)</code>), 그중 일곱 개는 <code>@types/react</code> 18에서 Glyph 체커가 타입을 정합니다. 숫자 state에 대한 <code>set_count("a")</code>는 <code>tsc</code>가 돌기 전에 E0211입니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">망라적인 태그 유니언 액션을 쓰는 <code>useReducer</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">아무것도 반환하지 않거나 cleanup을 반환하는 대신 값을 반환하는 이펙트는 그 값 위치에서 <code>E0261</code>입니다</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">arm의 패턴으로 <code>match</code>처럼 검사되고 변환되는 <code>&lt;match&gt;</code>/<code>&lt;case&gt;</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>createContext</code>/<code>useContext</code>를 통한 Context</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code>(제목, 마운트 지점, 주소), <code>std/storage</code>, <code>std/console</code>로 다루는 페이지</span></span></li>
@@ -677,9 +698,8 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 앞으로 할 것</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph가 아직 다루지 못하는 React 패턴은 gap 번호와 그동안 쓸 수 있는 방법과 함께 <a href="/answers/react-not-yet/">Glyph가 React에서 아직 못 하는 것은?</a>에 정리되어 있습니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph 검사기는 hook의 결과에 타입을 매기지 않으므로, 숫자 상태에 대한 <code>set_count("x")</code>는 에디터의 Glyph 오류가 아니라 빌드의 <code>tsc</code> 오류입니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> 등 테이블 밖의 훅, 인자 없는 <code>useState()</code>, 훅의 쌍을 인덱스로 읽는 것은 여전히 <code>tsc</code>만 검사합니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code>은 페이지를 읽고 제목을 설정하는 데서 멈춥니다. React가 자신이 렌더링하는 DOM을 소유하므로 요소 setter나 이벤트 리스너는 없습니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">effect는 <code>fn() -&gt; void { ... }</code>로 써야 합니다. 람다는 마지막 표현식을 반환하고, React는 이를 정리 함수로 호출할 것이기 때문입니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">인라인으로 쓴 props 타입은 이 메시지들에서 여전히 <code>record</code>로 표시되고, 이름 붙은 타입은 이름이 표시됩니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">UI는 TypeScript로 두고 기존 Vite 앱에 Glyph 출력을 넣는 방법은 <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">배포 가이드</a>에 있습니다.</span></span></li>
           </ul>

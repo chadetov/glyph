@@ -1,7 +1,7 @@
 ---
 title: Funciona com React, hooks e Context? · Glyph
 description: React vem de fábrica: um component compila para um function component, o JSX vira createElement, e as actions de um reducer passam por match exaustivo.
-source_hash: 1f4b646d763dd6f1
+source_hash: 2ebbf8778f3ea132
 prev: /answers/codegen/ | &larr; Anterior | Consigo gerar um cliente e um servidor tipados a partir da spec da minha API?
 next: /answers/react-not-yet/ | Próxima &rarr; | O que o Glyph ainda não faz com React?
 ---
@@ -9,7 +9,7 @@ next: /answers/react-not-yet/ | Próxima &rarr; | O que o Glyph ainda não faz c
       <h1 class="q-title">Funciona com React: componentes, hooks e Context?</h1>
 
       <p class="short-answer">
-        Sim. Um <code>component</code> compila para um function component do React, o JSX vira <code>createElement</code>, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o estado de um reducer ganha uma exaustividade que TypeScript puro não tem. A página em si (o título, o ponto de montagem, o estado salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>. A limitação que vale conhecer primeiro: o checker do próprio Glyph não tipa o que um hook retorna, então quem confere esses valores é o <code>tsc</code>.
+        Sim. Um <code>component</code> compila para um componente de função do React, JSX vira <code>createElement</code>, os hooks do próprio React são importados pelo nome e seus pares desestruturados, e o state de um reducer ganha uma verificação de exaustividade que o TypeScript puro não tem. Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa os hooks comuns, então <code>set_count("a")</code> num state numérico é erro no editor, não só no build. A página em si (título, ponto de montagem, state salvo) é acessada por <code>std/dom</code> e <code>std/storage</code>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -53,19 +53,40 @@ pub component Counter() {
       <p class="ak-lede">
         Boa parte do código que agentes escrevem é React. O Glyph o trata como alvo de primeira classe, não como um acessório: <code>component</code> é uma palavra-chave própria (então <code>grep "^component "</code> audita sua UI inteira).
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Os hooks do React são importados de <code>react</code> e chamados com seus nomes e tipos reais, verificados pelo <code>tsc</code> contra as declarações do próprio React.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Os hooks do React são importados de <code>react</code> e chamados pelos nomes reais. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> e <code>useLayoutEffect</code> são tipados pelo checker do Glyph a partir de uma tabela que o CI confere contra <code>@types/react</code> 18.3; o resto do React é verificado pelo <code>tsc</code> contra as declarações do próprio React.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Reducers e hooks<a class="ak-anchor" href="#reducers-and-hooks" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Adicione uma action <code>Double</code> e o reducer para de compilar com um <code>E0200</code> que a nomeia, algo que um <code>switch</code> em TypeScript puro deixaria ir para produção.
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>O checker do próprio Glyph não tipa valores que vêm do React, então um argumento errado para <code>dispatch</code> ou para um setter de estado é reportado pelo <code>tsc</code> no build, não pelo editor nem com <code>--no-tsc</code>.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Com <code>@types/react</code> 18 instalado, o checker do Glyph tipa o par de um hook: depois de <code>let [count, set_count] = useState(0)</code>, <code>set_count("a")</code> e <code>dispatch(5)</code> num reducer sobre <code>Act</code> são E0211 no editor e com <code>--no-tsc</code>. Com os tipos do React 19, ou sem tipos, só o <code>tsc</code> os reporta no build, e o hover no hook diz isso.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">como o par do hook é desestruturado</span></summary><div class="body">
         <p>
-          O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript emitido adiciona <code>satisfies readonly [unknown, unknown]</code>, então o <code>tsc</code> prova que o hook retornou um par e ainda infere o tipo de cada elemento.
+          O par é desestruturado com <code>let [count, dispatch]</code>, e o TypeScript gerado acrescenta <code>satisfies readonly [unknown, unknown]</code>. O Glyph confere o tamanho do padrão contra o par do próprio hook, e o <code>tsc</code> prova de novo a partir das declarações do React.
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">Effects<a class="ak-anchor" href="#effects" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        O React chama o que um effect retorna como o cleanup dele. Uma lambda do Glyph sem tipo de retorno escrito retorna sua última expressão, então <code>useEffect(fn() { storage.set("k", v) }, [v])</code> entrega ao React um <code>Result</code>. O Glyph recusa isso com <code>E0261</code> em <code>storage.set("k", v)</code>, no editor e com <code>--no-tsc</code>.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">dois effects, um recusado</span>
+<pre>useEffect(fn() { storage.set("k", v) }, [v])
+<span class="add">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda
+//       returns it, and React calls what an effect returns as its cleanup</span>
+
+useEffect(fn() {
+  io.println("subscribed")
+  return fn() -&gt; void { io.println("unsubscribed") }
+}, [])</pre>
+      </div>
+      <p>
+        Escreva o effect com <code>-&gt; void</code>, ou retorne um cleanup que não recebe nada e não retorna nada. A mesma verificação cobre <code>useLayoutEffect</code> e <code>useInsertionEffect</code>, um cleanup que termina num valor e um effect passado pelo nome cujo retorno declarado é um valor. O <code>tsc</code> também recusa tudo isso, mas a mensagem dele aponta para <code>EffectCallback</code>, não para a linha que retornou o valor.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A verificação precisa de <code>@types/react</code> 18, como os hooks tipados. Uma lambda ligada com <code>let</code> e depois passada pelo nome para <code>useEffect</code> fica a cargo do <code>tsc</code>.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context e bibliotecas<a class="ak-anchor" href="#context-and-libraries" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -191,8 +212,9 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Nomes de elemento com acesso a membro (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Spread de props em JSX (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Props verificadas contra o component antes do <code>tsc</code> em qualquer forma de import</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hooks do próprio React importados pelo nome (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) com o tsc conferindo seus tipos e seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Os hooks do próprio React importados pelo nome, seus pares desestruturados (<code>let [count, set_count] = useState(0)</code>), e sete deles tipados pelo checker do Glyph com <code>@types/react</code> 18: <code>set_count("a")</code> num state numérico é E0211 antes de o <code>tsc</code> rodar</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> com actions exaustivas em union etiquetada</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um effect que retorna um valor em vez de nada ou de um cleanup é <code>E0261</code> nesse valor</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> verificado e compilado como um <code>match</code> com os patterns do braço</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context via <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A página via <code>std/dom</code> (título, ponto de montagem, endereço), <code>std/storage</code> e <code>std/console</code></span></span></li>
@@ -206,9 +228,8 @@ pub fn main() -&gt; void {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> A caminho</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Cada padrão de React que o Glyph ainda não cobre, com o número do gap e o que escrever enquanto isso, está em <a href="/answers/react-not-yet/">O que o Glyph ainda não faz com React?</a></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O checker do Glyph não tipa o resultado de um hook, então <code>set_count("x")</code> num estado numérico é um erro do <code>tsc</code> no build e não um erro do Glyph no editor.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> e os outros hooks fora da tabela, <code>useState()</code> sem argumento e a leitura do par de um hook por índice continuam verificados só pelo <code>tsc</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>std/dom</code> se limita a ler a página e definir o título: o React é dono do DOM que renderiza, então não há setters de elementos nem event listeners.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um effect precisa ser escrito como <code>fn() -&gt; void { ... }</code>, porque uma lambda retorna sua última expressão e o React a chamaria como cleanup.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um tipo de props escrito inline ainda aparece como <code>record</code> nessas mensagens; um tipo nomeado mostra o nome.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Embutir a saída do Glyph numa app Vite existente, com a UI em TypeScript, está no <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">guia de deploy</a>.</span></span></li>
           </ul>

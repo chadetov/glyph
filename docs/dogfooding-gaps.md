@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-532 entries, 376 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+534 entries, 377 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18769,3 +18769,39 @@ and is the owner's to confirm.
   *Reproduced against 0.1.206 (the release build, 2026-12-07), with
   `@types/react` 18.3.31, using record 223's `arr`: exit 0 under `check
   --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*
+
+- **G594. [FIXED] An effect that returns a value passes Glyph's checker.**
+  `useEffect(fn() { storage.set("k", "v") }, [])` exits 0 under `check
+  --no-tsc` and in the editor; full `check` reports `TS2345 '() =>
+  Result<void, storage.StorageError>' is not assignable to parameter of type
+  'EffectCallback'`. The emitter returns an unannotated lambda's last
+  expression, and the checker lowers that lambda's return to `void` (G406),
+  so nothing but `tsc` saw the value React calls as the cleanup. Filed by
+  record 208 (R2).
+
+  *Reproduced against 0.1.183 (the published release): `check --no-tsc`
+  exits 0; full `check` reports TS2345.*
+
+  Fixed in 0.1.207 (decision record 208, R2; D83): with `@types/react` 18
+  installed, the value an effect given to `useEffect`, `useLayoutEffect` or
+  `useInsertionEffect` returns (its tail through the tail rule G457 shares
+  with the emitter, every `return`, each arm of a returned `match`) is E0261
+  unless it is `void` or a cleanup `fn() -> void`, and a cleanup written as a
+  lambda is read the same way. Every refusal matches a TS2345 `tsc` reports
+  on the same line.
+
+- **G595. A lambda bound by `let` and passed to `useEffect` by name is not
+  judged.** `let effect = fn() { storage.set("k", "v") }` followed by
+  `useEffect(effect, [])` exits 0 under `check --no-tsc`; full `check`
+  reports TS2345 against `EffectCallback`. E0261 reads a lambda written in
+  place off its body, but a name holds only the lambda's signature, whose
+  return G406 lowers to `void`. The same `void` hides the returned tail
+  wherever a lambda travels through a binding. Filed by the R2 builder.
+
+  *Reproduced against 0.1.183 (the published release) and the R2 branch
+  build: `check --no-tsc` exits 0 under both; full `check` reports TS2345.*
+
+  *Reproduced against 0.1.207 (the release build, 2026-12-07), with
+  `@types/react` 18.3.31: `check --no-tsc` exits 0 under both the published
+  0.1.203 and this build; full `check` reports TS2345 at 8:13 under both.*
+

@@ -1,7 +1,7 @@
 ---
 title: Работает ли он с React, хуками и Context? · Glyph
 description: React встроен: компонент компилируется в функциональный компонент, JSX понижается в createElement, а действия редьюсера сопоставляются исчерпывающе.
-source_hash: 1f4b646d763dd6f1
+source_hash: 2ebbf8778f3ea132
 prev: /answers/codegen/ | &larr; Назад | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 next: /answers/react-not-yet/ | Далее &rarr; | Чего Glyph пока не умеет с React?
 ---
@@ -9,7 +9,7 @@ next: /answers/react-not-yet/ | Далее &rarr; | Чего Glyph пока не
       <h1 class="q-title">Работает ли он с React: компоненты, хуки и Context?</h1>
 
       <p class="short-answer">
-        Да. <code>component</code> компилируется в функциональный компонент React, JSX понижается в <code>createElement</code>, собственные хуки React импортируются по имени, а их пары деструктурируются, и состояние редьюсера получает исчерпывающую проверку, которой нет в обычном TypeScript. К самой странице (её заголовку, точке монтирования, сохранённому состоянию) обращаются через <code>std/dom</code> и <code>std/storage</code>. Ограничение, о котором стоит знать сразу: собственная проверка Glyph не типизирует то, что возвращает хук, поэтому эти значения проверяет <code>tsc</code>.
+        Да. <code>component</code> компилируется в функциональный компонент React, JSX превращается в <code>createElement</code>, собственные хуки React импортируются по имени, а их пары деструктурируются, и состояние reducer получает проверку полноты, которой нет в обычном TypeScript. Если установлен <code>@types/react</code> 18, собственный чекер Glyph типизирует распространённые хуки, так что <code>set_count("a")</code> для числового состояния становится ошибкой уже в редакторе, а не только при сборке. До самой страницы (её заголовка, точки монтирования, сохранённого состояния) можно добраться через <code>std/dom</code> и <code>std/storage</code>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -53,19 +53,40 @@ pub component Counter() {
       <p class="ak-lede">
         Большая часть кода, который пишут агенты, это React. Glyph считает его полноценной целью, а не надстройкой: <code>component</code> это отдельное ключевое слово (так что <code>grep "^component "</code> проверяет весь ваш UI).
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Хуки React импортируются из <code>react</code> и вызываются под своими настоящими именами и с настоящими типами, а <code>tsc</code> проверяет их по собственным объявлениям React.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Хуки React импортируются из <code>react</code> и вызываются по своим настоящим именам. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> и <code>useLayoutEffect</code> типизирует чекер Glyph по таблице, которую CI сверяет с <code>@types/react</code> 18.3; всё остальное из React проверяет <code>tsc</code> по собственным объявлениям React.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Редьюсеры и хуки<a class="ak-anchor" href="#reducers-and-hooks" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Добавьте действие <code>Double</code>, и редьюсер перестанет компилироваться с <code>E0200</code>, где оно названо, тогда как обычный <code>switch</code> в TypeScript пропустил бы это в релиз.
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Собственная проверка Glyph не типизирует значения, пришедшие из React, поэтому о неверном аргументе <code>dispatch</code> или сеттера состояния сообщает <code>tsc</code> при сборке, а не редактор или <code>--no-tsc</code>.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Если установлен <code>@types/react</code> 18, пару, которую возвращает хук, типизирует чекер Glyph: после <code>let [count, set_count] = useState(0)</code> вызовы <code>set_count("a")</code> и <code>dispatch(5)</code> для reducer над <code>Act</code> дают E0211 в редакторе и с <code>--no-tsc</code>. С типами React 19 или без типов о них сообщает только <code>tsc</code> при сборке, и подсказка при наведении на хук говорит об этом.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как деструктурируется пара хука</span></summary><div class="body">
         <p>
-          Пара деструктурируется через <code>let [count, dispatch]</code>, а сгенерированный TypeScript добавляет <code>satisfies readonly [unknown, unknown]</code>, так что <code>tsc</code> доказывает, что хук вернул пару, и всё равно выводит тип каждого элемента.
+          Пара деструктурируется через <code>let [count, dispatch]</code>, а в сгенерированный TypeScript добавляется <code>satisfies readonly [unknown, unknown]</code>. Glyph сверяет длину шаблона с парой самого хука, а <code>tsc</code> доказывает это ещё раз по объявлениям React.
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">Эффекты<a class="ak-anchor" href="#effects" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React вызывает то, что возвращает эффект, как его функцию очистки. Лямбда Glyph без явного типа возврата возвращает своё последнее выражение, поэтому <code>useEffect(fn() { storage.set("k", v) }, [v])</code> передаёт React значение <code>Result</code>. Glyph отклоняет это с <code>E0261</code> на <code>storage.set("k", v)</code>, в редакторе и с <code>--no-tsc</code>.
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">два эффекта, один отклонён</span>
+<pre>useEffect(fn() { storage.set("k", v) }, [v])
+<span class="add">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda
+//       returns it, and React calls what an effect returns as its cleanup</span>
+
+useEffect(fn() {
+  io.println("subscribed")
+  return fn() -&gt; void { io.println("unsubscribed") }
+}, [])</pre>
+      </div>
+      <p>
+        Объявите эффект как <code>-&gt; void</code> или верните функцию очистки, которая ничего не принимает и ничего не возвращает. Та же проверка охватывает <code>useLayoutEffect</code> и <code>useInsertionEffect</code>, функцию очистки, которая заканчивается значением, и эффект, переданный по имени, у которого объявленный тип возврата является значением. <code>tsc</code> тоже отклоняет всё это, но его сообщение указывает на <code>EffectCallback</code>, а не на строку, вернувшую значение.
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Для проверки нужен <code>@types/react</code> 18, как и для типизированных хуков. Лямбда, привязанная через <code>let</code> и затем переданная в <code>useEffect</code> по имени, остаётся на <code>tsc</code>.</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context и библиотеки<a class="ak-anchor" href="#context-and-libraries" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -191,8 +212,9 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Имена элементов в виде обращения к члену (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Spread пропсов в JSX (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Пропсы, проверяемые по компоненту до <code>tsc</code> при любом написании импорта</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Собственные хуки React, импортируемые по имени (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>), с проверкой их типов в tsc и деструктуризацией пар (<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Собственные хуки React импортируются по имени, их пары деструктурируются (<code>let [count, set_count] = useState(0)</code>), а семь из них типизирует чекер Glyph при <code>@types/react</code> 18: <code>set_count("a")</code> для числового состояния даёт E0211 ещё до запуска <code>tsc</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> с исчерпывающими действиями на размеченном объединении</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Эффект, который возвращает значение вместо ничего или функции очистки, даёт <code>E0261</code> на этом значении</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code>, которые проверяются и понижаются как <code>match</code> с паттернами веток</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context через <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Страница через <code>std/dom</code> (заголовок, точка монтирования, адрес), <code>std/storage</code> и <code>std/console</code></span></span></li>
@@ -206,9 +228,8 @@ pub fn main() -&gt; void {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> В работе</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Все приёмы React, которые Glyph пока не поддерживает, с номером gap и тем, что писать до исправления, собраны на странице <a href="/answers/react-not-yet/">Чего Glyph пока не умеет с React?</a></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Проверка Glyph не типизирует результат хука, поэтому <code>set_count("x")</code> на числовом состоянии это ошибка <code>tsc</code> при сборке, а не ошибка Glyph в редакторе.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> и другие хуки вне таблицы, <code>useState()</code> без аргумента и чтение пары хука по индексу по-прежнему проверяет только <code>tsc</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> ограничивается чтением страницы и установкой её заголовка: DOM, который рендерит React, принадлежит React, поэтому сеттеров элементов и обработчиков событий там нет.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Эффект нужно писать как <code>fn() -&gt; void { ... }</code>, потому что лямбда возвращает своё последнее выражение, и React вызвал бы его как функцию очистки.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Тип props, записанный inline, в этих сообщениях по-прежнему показывается как <code>record</code>; именованный показывает своё имя.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Как встроить вывод Glyph в существующее приложение на Vite с UI на TypeScript, описано в <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">руководстве по развёртыванию</a>.</span></span></li>
           </ul>

@@ -411,7 +411,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fanswers%2Freact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fanswers%2Freact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Freact%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/answers/react/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -480,7 +479,7 @@
       </nav>
 
       <p class="short-answer">
-        ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>createElement</code>, hook ของ React เองถูก import ด้วยชื่อและ destructure คู่ค่าของมันได้ และ state ของ reducer ได้การตรวจความครบถ้วนที่ TypeScript ธรรมดาไม่มี ตัวหน้าเว็บเอง (title, จุด mount, state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code> ช่องว่างที่ควรรู้ก่อน: ตัวตรวจของ Glyph เองไม่ได้ให้ type กับสิ่งที่ hook คืนมา <code>tsc</code> จึงเป็นคนตรวจค่าเหล่านั้น
+        ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>createElement</code>, hook ของ React เองถูก import ตามชื่อและ destructure คู่ค่าที่คืนมา และ state ของ reducer ได้การตรวจครบทุกกรณีที่ TypeScript ธรรมดาไม่มี เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph เองจะกำหนดชนิดให้ hook ที่ใช้บ่อย ดังนั้น <code>set_count("a")</code> บน state ที่เป็นตัวเลขจึงเป็นข้อผิดพลาดตั้งแต่ใน editor ไม่ใช่แค่ตอน build ส่วนตัวหน้าเว็บ (ชื่อหน้า จุด mount และ state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code>
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -524,19 +523,40 @@
       <p class="ak-lede">
         โค้ดที่เอเจนต์เขียนจำนวนมากเป็น React Glyph ถือว่ามันเป็นเป้าหมายหลัก ไม่ใช่ของที่แปะเพิ่ม: <code>component</code> เป็น keyword ของตัวเอง (<code>grep "^component "</code> จึงตรวจ UI ทั้งหมดได้)
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อและ type จริง ตรวจโดย <code>tsc</code> เทียบกับ declaration ของ React เอง</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อจริงของมัน <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> และ <code>useLayoutEffect</code> ได้ชนิดจากตัวตรวจของ Glyph ผ่านตารางที่ CI คอยเทียบกับ <code>@types/react</code> 18.3 ส่วนอื่นทั้งหมดของ React ตรวจโดย <code>tsc</code> เทียบกับการประกาศของ React เอง</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">reducer และ hook<a class="ak-anchor" href="#reducers-and-hooks" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         เพิ่ม action <code>Double</code> แล้ว reducer จะคอมไพล์ไม่ผ่านด้วย <code>E0200</code> ที่ระบุชื่อมัน ซึ่ง <code>switch</code> ของ TypeScript ธรรมดาจะปล่อยให้ออกไป
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>ตัวตรวจของ Glyph เองไม่ให้ type กับค่าที่มาจาก React argument ที่ผิดสำหรับ <code>dispatch</code> หรือ state setter จึงถูกรายงานโดย <code>tsc</code> ใน build ไม่ใช่โดย editor หรือ <code>--no-tsc</code></p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph จะกำหนดชนิดให้คู่ค่าของ hook หลัง <code>let [count, set_count] = useState(0)</code> การเรียก <code>set_count("a")</code> และ <code>dispatch(5)</code> บน reducer ของ <code>Act</code> เป็น E0211 ทั้งใน editor และภายใต้ <code>--no-tsc</code> ถ้าใช้ชนิดของ React 19 หรือไม่มีชนิดเลย จะมีแค่ <code>tsc</code> ที่รายงานตอน build และ hover บน hook จะบอกเรื่องนี้</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">คู่ค่าของ hook ถูก destructure อย่างไร</span></summary><div class="body">
         <p>
-          คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่ emit ออกมาเพิ่ม <code>satisfies readonly [unknown, unknown]</code> <code>tsc</code> จึงพิสูจน์ได้ว่า hook คืนคู่ค่าและยังอนุมาน type ของแต่ละตัวได้
+          คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่สร้างออกมาจะเติม <code>satisfies readonly [unknown, unknown]</code> Glyph นับความยาวของ pattern เทียบกับคู่ค่าของ hook เอง และ <code>tsc</code> พิสูจน์ซ้ำอีกครั้งจากการประกาศของ React
         </p>
       </div></details>
+
+      <h2 class="ak-h" id="effects">Effect<a class="ak-anchor" href="#effects" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        React เรียกสิ่งที่ effect คืนมาเป็น cleanup ของ effect นั้น lambda ของ Glyph ที่ไม่ได้เขียนชนิดค่าคืนจะคืนนิพจน์สุดท้ายของมัน ดังนั้น <code>useEffect(fn() { storage.set("k", v) }, [v])</code> จึงส่ง <code>Result</code> ให้ React Glyph ปฏิเสธสิ่งนี้ด้วย <code>E0261</code> ที่ <code>storage.set("k", v)</code> ทั้งใน editor และภายใต้ <code>--no-tsc</code>
+      </p>
+      <div class="ak-chips"><span class="chip code">E0261</span></div>
+      <div class="code">
+        <span class="cap">effect สองตัว ถูกปฏิเสธหนึ่งตัว</span>
+<pre>useEffect(<span class="k">fn</span>() { storage.set(<span class="s">"k"</span>, v) }, [v])
+<span class="add"><span class="c">// E0261 `storage.set("k", v)` is the effect's last expression, so the lambda</span>
+<span class="c">//       returns it, and React calls what an effect returns as its cleanup</span></span>
+
+useEffect(<span class="k">fn</span>() {
+  io.println(<span class="s">"subscribed"</span>)
+  <span class="k">return</span> <span class="k">fn</span>() <span class="op">-&gt;</span> <span class="k">void</span> { io.println(<span class="s">"unsubscribed"</span>) }
+}, [])</pre>
+      </div>
+      <p>
+        เขียน effect เป็น <code>-&gt; void</code> หรือคืน cleanup ที่ไม่รับอะไรและไม่คืนอะไร การตรวจเดียวกันนี้ครอบคลุม <code>useLayoutEffect</code> และ <code>useInsertionEffect</code> cleanup ที่จบด้วยค่า และ effect ที่ส่งตามชื่อซึ่งประกาศค่าคืนเป็นค่า <code>tsc</code> ก็ปฏิเสธทั้งหมดนี้เช่นกัน แต่ข้อความของมันชี้ไปที่ <code>EffectCallback</code> ไม่ใช่บรรทัดที่คืนค่านั้น
+      </p>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>การตรวจนี้ต้องใช้ <code>@types/react</code> 18 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ</p></div>
 
       <h2 class="ak-h" id="context-and-libraries">Context และไลบรารี<a class="ak-anchor" href="#context-and-libraries" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -662,8 +682,9 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ชื่อ element แบบ member expression (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX prop spread (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">props ที่ถูกตรวจเทียบกับ component ก่อน <code>tsc</code> ไม่ว่าจะ import แบบไหน</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hook ของ React เองที่ import ด้วยชื่อ (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) โดย tsc ตรวจ type และ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hook ของ React เอง import ตามชื่อ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>) และเจ็ดตัวในนั้นได้ชนิดจากตัวตรวจของ Glyph ภายใต้ <code>@types/react</code> 18: <code>set_count("a")</code> บน state ที่เป็นตัวเลขเป็น E0211 ก่อนที่ <code>tsc</code> จะทำงาน</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> ที่มี action เป็น tagged union แบบครบทุกกรณี</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">effect ที่คืนค่าแทนที่จะไม่คืนอะไรหรือคืน cleanup เป็น <code>E0261</code> ที่ค่านั้น</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> ที่ถูกตรวจและแปลงเป็น <code>match</code> ด้วย pattern ของ arm</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context ผ่าน <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">หน้าเว็บผ่าน <code>std/dom</code> (title, จุด mount, ที่อยู่), <code>std/storage</code> และ <code>std/console</code></span></span></li>
@@ -677,9 +698,8 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> กำลังมา</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">รูปแบบของ React ที่ Glyph ยังไม่รองรับ พร้อมหมายเลข gap และสิ่งที่เขียนแทนได้ระหว่างนี้ อยู่ในหน้า <a href="/answers/react-not-yet/">Glyph ยังทำอะไรกับ React ไม่ได้บ้าง?</a></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ตัวตรวจของ Glyph ไม่ให้ type กับผลของ hook <code>set_count("x")</code> บน state ที่เป็นตัวเลขจึงเป็น error ของ <code>tsc</code> ใน build แทนที่จะเป็นของ Glyph ใน editor</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> และ hook อื่นนอกตาราง <code>useState()</code> ที่ไม่มีอาร์กิวเมนต์ และการอ่านคู่ค่าของ hook ด้วย index ยังคงตรวจโดย <code>tsc</code> เท่านั้น</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> หยุดที่การอ่านหน้าเว็บและตั้ง title: React เป็นเจ้าของ DOM ที่มัน render จึงไม่มี setter ของ element หรือ event listener</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">effect ต้องเขียนเป็น <code>fn() -&gt; void { ... }</code> เพราะ lambda คืน expression สุดท้าย และ React จะเรียกมันเป็น cleanup</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">type ของ props ที่เขียนแบบ inline ยังแสดงเป็น <code>record</code> ในข้อความเหล่านี้ ส่วนที่มีชื่อจะแสดงชื่อ</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">การฝัง output ของ Glyph ในแอป Vite ที่มีอยู่ โดยที่ UI เป็น TypeScript อยู่ใน<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">คู่มือการ deploy</a></span></span></li>
           </ul>

@@ -68,7 +68,7 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes eleven tools over the project:
+MCP over stdio and exposes twelve tools over the project:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's
@@ -111,6 +111,15 @@ MCP over stdio and exposes eleven tools over the project:
 - `glyph_symbols` — search the project's declarations by name substring; each
   entry carries the identity, whether it is exported, its kind and its
   signature.
+- `glyph_signatures` — search by type instead of name: every project `fn`,
+  function-typed `const` and fully typed stdlib export that fits a function
+  type such as `fn(string) -> string`, in three tiers with no score. `EXACT` is
+  the same type; `ASSIGNABLE` means a call with arguments of the query's
+  parameter types type-checks and its result fits the query's return;
+  `UNDETERMINED` means nothing was refused and the checker has no rule for one
+  pairing, named in `because`. With a `path`, each match says whether that
+  file can import it, so a private helper in another module shows up instead
+  of being written a second time. Ask it before writing a helper.
 - `glyph_diagnostics` — check one file inside its project, returning
   `{ diagnostics, unindexed, not_run }` and the file's identity. `diagnostics`
   holds `glyph check --json`'s own coded diagnostics with ranges; `unindexed`
@@ -141,6 +150,7 @@ flags.
 
 ```sh
 glyph query symbol --entity orders::Order
+glyph query signatures --type 'fn(string) -> string' --path src/main.glyph
 glyph query assignable --path src/main.glyph --from 'Nullable<int>' --to int
 glyph query impact --entity orders::Order --change change_signature_type
 glyph query dependencies --entity checkout::announce

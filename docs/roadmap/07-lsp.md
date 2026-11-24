@@ -9,10 +9,10 @@ binding, by `(module path, name)` for a module-level symbol, over an on-demand
 cross-file index) and a **first-party MCP server** (`glyph mcp`) exposing the same
 analysis to an agent. The two servers share the analysis functions and not a
 database: the editor's truth is the buffer it last sent, the agent's is what is
-on disk. The MCP server serves eleven tools: `glyph_symbol`,
+on disk. The MCP server serves twelve tools: `glyph_symbol`,
 `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`,
 `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`,
-`glyph_dependencies` and `glyph_exports`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
+`glyph_signatures`, `glyph_dependencies` and `glyph_exports`, each with a `glyph query <tool>` CLI verb routed through the same `call_tool`
 an MCP client reaches. `glyph_diagnostics` reads the agent server's project
 database, so a file is checked inside its project and answers with the same
 structured diagnostic `glyph check --json` prints, from the same Rust type

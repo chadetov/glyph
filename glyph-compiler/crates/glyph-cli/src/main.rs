@@ -219,11 +219,11 @@ enum Command {
         stdio: bool,
     },
     /// Run the Model Context Protocol server over stdio, exposing the
-    /// compiler's analysis to a coding agent as eleven tools: diagnostics,
+    /// compiler's analysis to a coding agent as twelve tools: diagnostics,
     /// hover, definition, references, variants, impact, symbol, symbols,
-    /// assignable, dependencies, exports. `glyph query` asks the same tools
-    /// from the command line. ROOT is the project to query (default: current
-    /// directory).
+    /// signatures, assignable, dependencies, exports. `glyph query` asks the
+    /// same tools from the command line. ROOT is the project to query
+    /// (default: current directory).
     Mcp {
         #[arg(value_name = "ROOT")]
         root: Option<std::path::PathBuf>,

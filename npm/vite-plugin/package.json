@@ -1,0 +1,47 @@
+{
+  "name": "@glyphlang/vite-plugin",
+  "version": "0.1.183",
+  "description": "Run the Glyph compiler inside Vite: one process, React Fast Refresh for Glyph components, and Glyph diagnostics in the error overlay.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@glyphlang/glyph": "0.1.183",
+    "vite": ">=5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chadetov/glyph.git",
+    "directory": "npm/vite-plugin"
+  },
+  "homepage": "https://glyphlang.io",
+  "bugs": {
+    "url": "https://github.com/chadetov/glyph/issues"
+  },
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "glyph",
+    "glyphlang",
+    "vite",
+    "vite-plugin",
+    "react",
+    "fast-refresh",
+    "typescript"
+  ]
+}

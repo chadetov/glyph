@@ -2104,18 +2104,56 @@ npx vite build
 npx vite preview     # serve the bundle locally
 ```
 
-While you work, run the compiler in watch mode beside Vite's dev server:
+While you work, let Vite run the compiler. `@glyphlang/vite-plugin` starts
+`glyph build . --out gen --watch` with the dev server, and with
+`@vitejs/plugin-react` beside it an edited component is swapped in place by
+React Fast Refresh, keeping its state. Install both, pinning the plugin to the
+compiler's version (the two are released together):
+
+```sh
+npm install -D --save-exact @glyphlang/vite-plugin
+npm install -D @vitejs/plugin-react@4
+```
+
+```js
+// vite.config.js
+import glyph from "@glyphlang/vite-plugin";
+import react from "@vitejs/plugin-react";
+
+export default {
+  plugins: [glyph(), react()],
+};
+```
+
+Then `npx vite` is the whole loop. The plugin reads the source directory from
+`package.json` the way `glyph build` does (`glyph.src`, else `src/`, else the
+directory itself, which is `.` here) and writes to `gen`; pass
+`glyph({ src: "...", out: "..." })` to change either. A Glyph error, `tsc`'s
+included, appears in Vite's error overlay at its `.glyph` file and line, and the
+page keeps its last good code until the next clean build clears the overlay.
+`npx vite build` runs one `glyph build` first and fails when it does.
+
+Fast Refresh keeps state only for a module whose exported values are all
+components: every `pub fn`, `pub const` and `pub component` it exports is a
+`pub component`, and `pub type` and `pub interface` do not count. Editing a
+module that also exports a function reloads the page, and the plugin's first
+warning for it names the export to move into its own module. `main.glyph`
+above exports only `main`, so it has no components to keep and an edit to it
+reloads the page, as it should. A type whose shape changed also reloads the
+page.
+
+Without the plugin, run the compiler in watch mode beside Vite's dev server:
 
 ```sh
 npx glyph build . --out gen --watch
 npx vite             # in a second terminal
 ```
 
-Vite only sees the compiler's output. A build writes a file only when its
+Vite then sees only the compiler's output. A build writes a file only when its
 bytes changed, so saving one `.glyph` file rewrites that module's `.ts` and
 `.ts.map` and nothing else. Vite reloads the page once, for that module, and
 sees no change to the runtime files or to `gen/tsconfig.json`. Component state
-does not survive the reload.
+does not survive the reload, and errors stay in the compiler's terminal.
 
 Keep the output out of `dist/`. Vite's dev server does not watch its own build
 directory, so output written under `dist/` never reaches the page. Both `gen/`

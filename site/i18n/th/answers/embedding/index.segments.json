@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "th",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "fbac7de071748676",
   "segments": [
     {
       "id": "title",
@@ -155,16 +155,16 @@
       "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md\">คู่มือการ deploy</a> อธิบาย layout แบบผสมไว้"
     },
     {
+      "id": "h-a7d46293",
+      "kind": "html",
+      "en": "With <code>@glyphlang/vite-plugin</code>, Vite's dev server runs <code>glyph build --watch</code> itself, shows a Glyph error in its overlay at the <code>.glyph</code> line, and swaps a module of Glyph components in place with their state kept. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
+      "tr": "เมื่อใช้ <code>@glyphlang/vite-plugin</code> dev server ของ Vite จะรัน <code>glyph build --watch</code> เอง แสดงข้อผิดพลาดของ Glyph ใน overlay พร้อมบรรทัดใน <code>.glyph</code> และสลับโมดูลที่มีคอมโพเนนต์ Glyph แบบ hot โดยยังเก็บ state ไว้ ให้วางผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) ซึ่ง dev server ไม่เฝ้าดู"
+    },
+    {
       "id": "h-b63a305d",
       "kind": "html",
       "en": "On the way",
       "tr": "กำลังมา"
-    },
-    {
-      "id": "h-a9a4fcb1",
-      "kind": "html",
-      "en": "<code>glyph build --watch</code> rebuilds on every save of a <code>.glyph</code> file, but beside a Vite dev server a Glyph change reloads the whole page rather than hot-swapping the component. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
-      "tr": "<code>glyph build --watch</code> build ใหม่ทุกครั้งที่บันทึกไฟล์ <code>.glyph</code> แต่เมื่อใช้คู่กับ dev server ของ Vite การแก้ฝั่ง Glyph จะโหลดทั้งหน้าใหม่แทนการสลับคอมโพเนนต์แบบ hot ให้เก็บผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) เพราะ dev server ไม่เฝ้าดูไดเรกทอรีนั้น"
     },
     {
       "id": "h-19a4b124",

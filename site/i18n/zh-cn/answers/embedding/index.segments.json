@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "zh-cn",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "fbac7de071748676",
   "segments": [
     {
       "id": "title",
@@ -155,16 +155,16 @@
       "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md\">部署指南</a>介绍了混合布局。"
     },
     {
+      "id": "h-a7d46293",
+      "kind": "html",
+      "en": "With <code>@glyphlang/vite-plugin</code>, Vite's dev server runs <code>glyph build --watch</code> itself, shows a Glyph error in its overlay at the <code>.glyph</code> line, and swaps a module of Glyph components in place with their state kept. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
+      "tr": "有了 <code>@glyphlang/vite-plugin</code>，Vite 开发服务器会自己运行 <code>glyph build --watch</code>，在错误浮层里按 <code>.glyph</code> 的行显示 Glyph 错误，并原地替换由 Glyph 组件组成的模块，保留组件状态。请把输出放在 Vite 的构建目录（默认是 <code>dist/</code>）之外，它的开发服务器不监视那里。"
+    },
+    {
       "id": "h-b63a305d",
       "kind": "html",
       "en": "On the way",
       "tr": "正在进行"
-    },
-    {
-      "id": "h-a9a4fcb1",
-      "kind": "html",
-      "en": "<code>glyph build --watch</code> rebuilds on every save of a <code>.glyph</code> file, but beside a Vite dev server a Glyph change reloads the whole page rather than hot-swapping the component. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
-      "tr": "<code>glyph build --watch</code> 会在每次保存 <code>.glyph</code> 文件时重新构建，但和 Vite 开发服务器一起用时，Glyph 的改动会让整页刷新，而不是热替换组件。请把输出放在 Vite 的构建目录（默认是 <code>dist/</code>）之外，它的开发服务器不监视那个目录。"
     },
     {
       "id": "h-19a4b124",

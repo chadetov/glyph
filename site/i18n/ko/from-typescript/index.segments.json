@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "ko",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "Glyph 쪽이 더 깁니다. 주로 분기마다 요소가 하나씩 필요하기 때문입니다. <code>&lt;match&gt;</code>은 모든 값을 다뤄야 해서, 여기서 <code>&lt;case else&gt;</code>를 빼면 빌드가 <code>E0218</code>로 멈춥니다. union에서는 모든 variant를 다뤄야 하고(<code>E0200</code>), 늘어난 줄이 값을 하는 곳이 바로 거기입니다. <a href=\"/answers/react/\">React와 함께 쓸 수 있나요?</a>에 hooks와 Context를 쓴 예가 있습니다."
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "에디터 지원과 디버깅은 따로 답이 있습니다. <a href=\"/answers/tooling/\">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href=\"/answers/debugging/\">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>glyph build --watch</code>가 <code>.glyph</code> 파일을 저장할 때마다 TypeScript를 다시 빌드합니다. 그 출력을 import하는 Vite 개발 서버는 다시 빌드할 때마다 컴포넌트를 핫 스왑하지 않고 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 직접 작성한 <code>.tsx</code> 파일에는 Vite의 핫 리로드가 그대로 적용됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다."
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "에디터 지원과 디버깅은 따로 답이 있습니다. <a href=\"/answers/tooling/\">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href=\"/answers/debugging/\">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>@glyphlang/vite-plugin</code>이 Vite 개발 서버 안에서 <code>glyph build --watch</code>를 실행합니다. Glyph 컴포넌트 모듈을 저장하면 React Fast Refresh가 컴포넌트를 그 자리에서 교체하고 state는 유지되며, Glyph 오류는 Vite 오버레이에 <code>.glyph</code> 줄과 함께 표시됩니다. 플러그인 없이도 <code>glyph build --watch</code>는 저장할 때마다 다시 빌드하지만, Vite가 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다."
     },
     {
       "id": "h-40accee4",

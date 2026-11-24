@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "th",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "ฝั่ง Glyph ยาวกว่า ส่วนใหญ่เพราะแต่ละ branch เป็นอิลิเมนต์ของตัวเอง <code>&lt;match&gt;</code> ต้องครอบคลุมทุกค่า: ถ้าเอา <code>&lt;case else&gt;</code> ตรงนี้ออก build จะหยุดด้วย <code>E0218</code> ถ้าเป็น union มันต้องครอบคลุมทุก variant (<code>E0200</code>) และตรงนั้นแหละที่บรรทัดที่เพิ่มขึ้นคุ้มค่า <a href=\"/answers/react/\">ใช้กับ React ได้ไหม?</a> มีตัวอย่างพร้อม hooks และ Context"
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "การรองรับในเอดิเตอร์และการดีบักมีคำตอบแยกไว้แล้ว: <a href=\"/answers/tooling/\">คำตอบเรื่องเครื่องมือ</a> อธิบาย language server และส่วนขยาย VS Code ส่วน <a href=\"/answers/debugging/\">คำตอบเรื่องการดีบัก</a> อธิบาย source map ที่ชี้กลับไปยังไฟล์ <code>.glyph</code> ระหว่างพัฒนา <code>glyph build --watch</code> จะ build TypeScript ใหม่ทุกครั้งที่คุณบันทึกไฟล์ <code>.glyph</code> dev server ของ Vite ที่ import ผลลัพธ์นั้นจะโหลดทั้งหน้าใหม่หลัง build แต่ละครั้งแทนการสลับคอมโพเนนต์แบบ hot ดังนั้น state ของคอมโพเนนต์จะถูกรีเซ็ต ส่วนไฟล์ <code>.tsx</code> ของคุณเองยังได้ hot reload ของ Vite ตามเดิม ให้เขียนผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) เพราะ dev server ไม่เฝ้าดูไดเรกทอรีนั้น"
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "การรองรับในเอดิเตอร์และการดีบักมีคำตอบแยกไว้แล้ว: <a href=\"/answers/tooling/\">คำตอบเรื่องเครื่องมือ</a> อธิบาย language server และส่วนขยาย VS Code ส่วน <a href=\"/answers/debugging/\">คำตอบเรื่องการดีบัก</a> อธิบาย source map ที่ชี้กลับไปยังไฟล์ <code>.glyph</code> ระหว่างพัฒนา <code>@glyphlang/vite-plugin</code> จะรัน <code>glyph build --watch</code> ภายใน dev server ของ Vite เมื่อบันทึกโมดูลที่มีคอมโพเนนต์ Glyph นั้น React Fast Refresh จะสลับคอมโพเนนต์แบบ hot และ state ยังอยู่ครบ ส่วนข้อผิดพลาดของ Glyph จะแสดงใน overlay ของ Vite พร้อมบรรทัดในไฟล์ <code>.glyph</code> หากไม่มีปลั๊กอิน <code>glyph build --watch</code> ก็ยัง build ใหม่ทุกครั้งที่บันทึก แต่ Vite จะโหลดทั้งหน้าใหม่และ state ของคอมโพเนนต์จะถูกรีเซ็ต ให้เขียนผลลัพธ์ไว้นอกไดเรกทอรี build ของ Vite (ค่าเริ่มต้นคือ <code>dist/</code>) เพราะ dev server ไม่เฝ้าดูไดเรกทอรีนั้น"
     },
     {
       "id": "h-40accee4",

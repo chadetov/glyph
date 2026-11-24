@@ -139,12 +139,13 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           Editor support and debugging have their own answers: <a href="/answers/tooling/">the
           tooling answer</a> covers the language server and the VS Code extension, and
           <a href="/answers/debugging/">the debugging answer</a> covers source maps back to the
-          <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the
-          TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports
-          that output reloads the whole page after each rebuild instead of hot-swapping the
-          component, so component state resets, while your own <code>.tsx</code> files keep
-          Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code>
-          by default), because its dev server does not watch that directory.
+          <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs
+          <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph
+          components swaps them in place through React Fast Refresh, with their state kept, and a
+          Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin,
+          <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole
+          page and component state resets. Write the output outside Vite's build directory
+          (<code>dist/</code> by default), because its dev server does not watch that directory.
         </p>
       </div>
 

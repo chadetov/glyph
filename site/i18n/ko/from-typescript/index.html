@@ -1,7 +1,7 @@
 ---
 title: TypeScript 사용자라면 · Glyph에서 바뀌는 것 · Glyph
 description: Glyph는 TypeScript와 거의 똑같이 읽히고 TypeScript로 컴파일됩니다. 바뀌는 것은 몇 가지 문법 차이, any와 as와 !가 없다는 점, grep으로 찾을 수 있는 탈출구 하나, 그리고 npm을 쓰는 방식입니다.
-source_hash: 7953c266df09fb67
+source_hash: 75a7537f244149b3
 next_steps: |
   다음으로 볼 곳
   추천 | /catches/ | catches | TypeScript가 통과시키는 것 보기 | 각 사례를 <code>tsc --strict</code>와 Glyph에서 실행한 결과와 오류. | 사례 보기
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           Glyph 쪽이 더 깁니다. 주로 분기마다 요소가 하나씩 필요하기 때문입니다. <code>&lt;match&gt;</code>은 모든 값을 다뤄야 해서, 여기서 <code>&lt;case else&gt;</code>를 빼면 빌드가 <code>E0218</code>로 멈춥니다. union에서는 모든 variant를 다뤄야 하고(<code>E0200</code>), 늘어난 줄이 값을 하는 곳이 바로 거기입니다. <a href="/answers/react/">React와 함께 쓸 수 있나요?</a>에 hooks와 Context를 쓴 예가 있습니다.
         </p>
         <p>
-          에디터 지원과 디버깅은 따로 답이 있습니다. <a href="/answers/tooling/">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href="/answers/debugging/">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>glyph build --watch</code>가 <code>.glyph</code> 파일을 저장할 때마다 TypeScript를 다시 빌드합니다. 그 출력을 import하는 Vite 개발 서버는 다시 빌드할 때마다 컴포넌트를 핫 스왑하지 않고 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 직접 작성한 <code>.tsx</code> 파일에는 Vite의 핫 리로드가 그대로 적용됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다.
+          에디터 지원과 디버깅은 따로 답이 있습니다. <a href="/answers/tooling/">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href="/answers/debugging/">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>@glyphlang/vite-plugin</code>이 Vite 개발 서버 안에서 <code>glyph build --watch</code>를 실행합니다. Glyph 컴포넌트 모듈을 저장하면 React Fast Refresh가 컴포넌트를 그 자리에서 교체하고 state는 유지되며, Glyph 오류는 Vite 오버레이에 <code>.glyph</code> 줄과 함께 표시됩니다. 플러그인 없이도 <code>glyph build --watch</code>는 저장할 때마다 다시 빌드하지만, Vite가 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다.
         </p>
       </div>
 

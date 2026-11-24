@@ -1,7 +1,7 @@
 ---
 title: Glyph'i mevcut uygulamamın içinde benimseyebilir miyim? · Glyph
 description: Yeniden yazmak yok: uygulamayı TypeScript'te tutun, domain çekirdeğini Glyph'te yazın ve derlenmiş modülleri herhangi bir yerel dosya gibi import edin. Standart Vite ile çalışır.
-source_hash: 44473fdf285d315a
+source_hash: fbac7de071748676
 prev: /answers/imports/ | &larr; Önceki | Mevcut TypeScript, JavaScript ve npm kütüphanelerimi kullanabilir miyim?
 next: /answers/typed-apis/ | Sonraki &rarr; | Her API için elle validator yazmam gerekiyor mu?
 ---
@@ -52,13 +52,13 @@ const parsed = TaskCard.parse(payload);  // Result, not an exception</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Üretilen çıktı bir host projeye değiştirilmeden yerleşir: baştan sona relative belirteçler, kodun kendisinin taşıdığı prelude tipleri.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Standart bir Vite iskeletine, host <code>tsc --strict</code>'e, esbuild'e ve <code>tsx</code>'e karşı doğrulandı.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">Deploy rehberi</a> hibrit düzeni anlatıyor.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>@glyphlang/vite-plugin</code> ile Vite'ın dev sunucusu <code>glyph build --watch</code>'u kendisi çalıştırır, bir Glyph hatasını overlay'inde <code>.glyph</code> satırıyla gösterir ve Glyph bileşenlerinden oluşan bir modülü state'lerini koruyarak yerinde değiştirir. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışında tutun, dev sunucusu orayı izlemez.</span></span></li>
           </ul>
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda olanlar</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph build --watch</code> her <code>.glyph</code> dosyası kaydında yeniden derler, ama bir Vite dev sunucusunun yanında Glyph'teki bir değişiklik bileşeni sıcak değiştirmek yerine sayfanın tamamını yeniden yükler. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışında tutun; dev sunucusu o dizini izlemez.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/fs</code> ya da <code>std/net</code> kullanan modüller, Node'a dokunan her TypeScript gibi, host projede <code>@types/node</code> gerektirir.</span></span></li>
           </ul>
         </section>

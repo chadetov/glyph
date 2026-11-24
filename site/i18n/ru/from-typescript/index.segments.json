@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "ru",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "Половина на Glyph длиннее, в основном потому, что каждая ветка это отдельный элемент. <code>&lt;match&gt;</code> должен покрыть все значения: уберите здесь <code>&lt;case else&gt;</code>, и сборка остановится с <code>E0218</code>. Для union он должен покрыть каждый вариант (<code>E0200</code>), и именно там лишние строки окупаются: <a href=\"/answers/react/\">Работает ли это с React?</a> показывает пример с хуками и Context."
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "Поддержке редакторов и отладке посвящены отдельные ответы: <a href=\"/answers/tooling/\">ответ об инструментах</a> описывает языковой сервер и расширение для VS Code, а <a href=\"/answers/debugging/\">ответ об отладке</a> описывает source map обратно к файлу <code>.glyph</code>. Во время разработки <code>glyph build --watch</code> пересобирает TypeScript при каждом сохранении файла <code>.glyph</code>. Dev-сервер Vite, который импортирует этот вывод, после каждой пересборки перезагружает всю страницу, а не подменяет компонент на лету, поэтому состояние компонента сбрасывается; ваши собственные файлы <code>.tsx</code> сохраняют hot reload Vite. Пишите вывод за пределами каталога сборки Vite (по умолчанию <code>dist/</code>), потому что его dev-сервер этот каталог не отслеживает."
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "Поддержке редакторов и отладке посвящены отдельные ответы: <a href=\"/answers/tooling/\">ответ об инструментах</a> описывает языковой сервер и расширение для VS Code, а <a href=\"/answers/debugging/\">ответ об отладке</a> описывает source map обратно к файлу <code>.glyph</code>. Во время разработки <code>@glyphlang/vite-plugin</code> запускает <code>glyph build --watch</code> внутри dev-сервера Vite. Когда вы сохраняете модуль с компонентами на Glyph, React Fast Refresh подменяет их на лету и их состояние сохраняется, а ошибка Glyph появляется в оверлее Vite со строкой в файле <code>.glyph</code>. Без плагина <code>glyph build --watch</code> по-прежнему пересобирает при каждом сохранении, но Vite перезагружает всю страницу и состояние компонентов сбрасывается. Пишите вывод за пределами каталога сборки Vite (по умолчанию <code>dist/</code>), потому что его dev-сервер этот каталог не отслеживает."
     },
     {
       "id": "h-40accee4",

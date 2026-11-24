@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-556 entries, 394 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+558 entries, 396 are fixed, 11 are partly fixed, 16 are decided or resolved, and
 135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18844,6 +18844,45 @@ and is the owner's to confirm.
   `read_as` both `fn(T) -> T`.*
 
   *Reproduced against 0.1.209 (the release build): `fn(Mode) -> Mode` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`. The entry's premise that hover prints `fn<S>` did not reproduce: `glyph query hover` and the editor's `textDocument/hover` on `ident` (declaration, a value read, a call) print `fn(T) -> T` on 0.1.209 and 0.1.208, so the one-spelling fix has to cover hover as well.*
+
+- **G609. [FIXED] A Glyph component edit under Vite loses the component's
+  state.** With G444 fixed, saving `app.glyph` beside a Vite dev server
+  rewrites `gen/app.ts` alone, and Vite logs `page reload gen/app.ts`: the
+  page reloads and a counter clicked to 2 reads 0. `@vitejs/plugin-react`
+  gives a `.ts` module Fast Refresh only when it imports React's JSX
+  runtime, which an emitted module does not (it calls
+  `React.createElement`), and the module's `pub type Todo` emits a runtime
+  companion that plugin-react reads as a non-component export that changed.
+
+  *Reproduced against the G444 branch build (0.1.183 plus record 208's R7),
+  with a browser: the todo app under Vite 5.4.21 and `@vitejs/plugin-react`
+  4.3.4, beside `glyph build . --out gen --watch`, driven in headless
+  Chromium. After the edit the counter read 0 and the page had fired two
+  `load` events.*
+
+  Fixed by decision record 208, R8 (D88): `@glyphlang/vite-plugin` runs the
+  watch build inside Vite, adds the JSX runtime's import to the dev-served
+  code of a module that exports a component, and names the type companions
+  through plugin-react's ignored-exports hook. The same edit now hot-swaps
+  `Counter` with the count still 2 and no second `load`. Both halves are
+  needed: with either one removed, the acceptance test
+  (`npm/vite-plugin/test/hmr.spec.ts`) fails on the count.
+
+- **G610. [FIXED] A Glyph error during `vite` dev never reaches the page.**
+  Under `glyph build --watch` beside Vite, a type error is printed in the
+  compiler's terminal, the failing module's output is removed, and the page
+  shows nothing at the `.glyph` line.
+
+  *Reproduced against the G444 branch build: `let left: string =
+  remaining(todos)` in the todo app's `app.glyph` prints E0204 at
+  `app.glyph:84:22` in the watch terminal, and `gen/app.ts` is deleted until
+  the next clean build.*
+
+  Fixed by decision record 208, R8 (D88): the plugin reads each build's
+  `--json` report, puts the first error in Vite's overlay with its `.glyph`
+  file, line and column and a code frame, keeps serving the module's last
+  good code while the build fails, and clears the overlay on the next clean
+  build, also when the fix restores bytes Vite already had.
 
 - **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
   in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`

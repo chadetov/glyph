@@ -1643,6 +1643,28 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Not judged: an operand the checker cannot type (an npm value, an \
             unannotated result of another operator).",
 
+        "E0261" => "E0261: a React effect returns a value\n\n\
+            React calls what an effect returns as the effect's cleanup, before \
+            the effect runs again and when the component goes away. So the \
+            effect given to `useEffect`, `useLayoutEffect` or \
+            `useInsertionEffect` may return nothing or a `fn() -> void`, and \
+            `tsc` refuses anything else (TS2345 against `EffectCallback`). A \
+            lambda with no written return type returns its last expression, \
+            so an effect that ends in a call returning a value hands React \
+            that value. Glyph judges the value the emitted lambda returns, \
+            which its signature alone does not show.\n\n\
+            Before:  useEffect(fn() { storage.set(\"k\", v) }, [v])\n\
+            After:   useEffect(fn() -> void { storage.set(\"k\", v) }, [v])\n\n\
+            Before:  useEffect(fn() { return fn() { storage.set(\"k\", \"\") } }, [])\n\
+            After:   useEffect(fn() { return fn() -> void { storage.set(\"k\", \"\") } }, [])\n\n\
+            A cleanup is judged the same way: it takes nothing, is not \
+            `async`, and returns nothing. An effect passed by name is judged \
+            by its declared return.\n\n\
+            Not judged: a value the checker cannot type (an npm value), an \
+            `async` effect (D40 refuses it already), and every effect when the \
+            project's `@types/react` is not version 18, where `tsc` alone \
+            checks it.",
+
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
             `substr`, `trimLeft`, `trimRight`, and the 13 HTML methods \
@@ -2886,6 +2908,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "An arithmetic, bitwise or shift operator with a `bigint` on one side and a `number` (or `int`) on the other, or `>>>` on a `bigint` (G500, D38). JavaScript throws a TypeError for both and `tsc` refuses both (TS2365). A comparison between the two is legal and is not refused. An operand the checker cannot type is not judged",
         fix: "Give both operands the same type. A number literal beside a `bigint` takes the `n` suffix (`id + 1n`); use `>>` for a `bigint`'s right shift. To convert one operand, `import std/bigint`: `bigint.from_number(n)` and `bigint.to_number(b)` each return a `Result`",
+    },
+    CodeEntry {
+        code: "E0261",
+        phase: "typechecker",
+        meaning: "The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses, not the `void` its signature lowers to. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by its declared return. A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged",
+        fix: "Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }`",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

@@ -3738,6 +3738,9 @@ impl Assigner<'_> {
                 // A variant constructor's payload, judged where it is written
                 // (D57).
                 self.judge_constructor_payload(callee, args);
+                // What a React effect returns is called as its cleanup
+                // (G594, D83).
+                self.judge_effect_argument(callee, args);
                 // Synthesize the call's type from the callee's signature.
                 // When the callee resolves to a `Ty::Fn` (a module-level
                 // fn/component reference or a typed lambda binding), the
@@ -5750,6 +5753,13 @@ impl Assigner<'_> {
     /// The modeled hook `callee` names, under either import spelling, when
     /// the table applies to this project.
     fn react_hook_callee(&self, callee: &Expr) -> Option<&'static str> {
+        let name = self.react_callee_name(callee)?;
+        crate::react_model::hook_row(&name).map(|r| r.name)
+    }
+
+    /// The name `callee` reads from `react`, under either import spelling,
+    /// when the table applies to this project, modeled or not.
+    fn react_callee_name(&self, callee: &Expr) -> Option<String> {
         let (span, field) = match callee {
             Expr::Member { object, field, optional: false, .. } => match object.as_ref() {
                 Expr::Ident { span, .. } => (*span, Some(field)),
@@ -5772,7 +5782,177 @@ impl Assigner<'_> {
         if crate::lower::module_key(path).as_str() != crate::react_model::REACT || !self.react_modeled() {
             return None;
         }
-        crate::react_model::hook_row(name).map(|r| r.name)
+        Some(name.to_string())
+    }
+
+    /// G594, D83: the effect a React effect hook (`useEffect`,
+    /// `useLayoutEffect`, `useInsertionEffect`) is given may return nothing
+    /// or a cleanup, a `fn() -> void`, since React calls what it returns
+    /// after the next render. `tsc` refuses anything else (TS2345 against
+    /// `EffectCallback`).
+    ///
+    /// The values judged are the ones the emitter returns. An unannotated
+    /// lambda returns its last expression (the tail rule G457 shares with
+    /// the emitter), though its signature lowers that return to `void`
+    /// (G406), so the tail and every `return` value are read off the body,
+    /// not off the signature. A lambda written `-> void` returns nothing
+    /// and is not judged. A cleanup written as a lambda is read the same
+    /// way, one level down. An effect passed as a value is judged by its
+    /// declared return. A value the checker cannot type is not judged, nor
+    /// is an `async` effect, which D40 refuses already.
+    fn judge_effect_argument(&mut self, callee: &Expr, args: &[Expr]) {
+        let Some(name) = self.react_callee_name(callee) else {
+            return;
+        };
+        if !crate::react_model::EFFECT_HOOKS.contains(&name.as_str()) {
+            return;
+        }
+        let Some(effect) = args.first() else {
+            return;
+        };
+        match effect {
+            Expr::Lambda { is_async: true, .. } => {}
+            Expr::Lambda { .. } => self.judge_lambda_returns(effect, EffectRole::Effect),
+            _ => {
+                let Ty::Fn { return_ty, is_async: false, .. } = self.tm.get(effect.span()).clone() else {
+                    return;
+                };
+                if self.effect_value_refused(&return_ty, EffectRole::Effect) {
+                    let shown = ty_display(&self.named_params(&return_ty));
+                    let message = format!(
+                        "{} returns `{shown}`, and React calls what an effect returns as its cleanup",
+                        effect_shown(effect)
+                    );
+                    self.push_effect_refusal(message, effect.span(), EffectRole::Effect);
+                }
+            }
+        }
+    }
+
+    /// Each value the lambda `f` returns, judged as the effect or the
+    /// cleanup `role` names. See `judge_effect_argument`.
+    fn judge_lambda_returns(&mut self, f: &Expr, role: EffectRole) {
+        let Expr::Lambda { return_ty, body, .. } = f else {
+            return;
+        };
+        let tail_returned = returns_tail(Callable::Lambda, return_ty.as_ref());
+        if return_ty.is_some() && !tail_returned {
+            return;
+        }
+        let tail = tail_span_of(body);
+        for v in lambda_returned_values(body) {
+            let is_tail = Some(v.span()) == tail;
+            let mut leaves = Vec::new();
+            declared_position_values(v, &mut leaves);
+            for leaf in leaves {
+                // A value one arm of a returned `match` produces is returned
+                // as much as the `match` is.
+                let place = match (is_tail, leaf.span() == v.span()) {
+                    (true, true) => ReturnPlace::Tail,
+                    (true, false) => ReturnPlace::TailArm,
+                    (false, true) => ReturnPlace::Return,
+                    (false, false) => ReturnPlace::ReturnArm,
+                };
+                self.judge_effect_return(leaf, place, role);
+            }
+        }
+    }
+
+    /// One value an effect or a cleanup returns. See `judge_effect_argument`.
+    fn judge_effect_return(&mut self, v: &Expr, place: ReturnPlace, role: EffectRole) {
+        let shown = effect_shown(v);
+        let what = match role {
+            EffectRole::Effect => "effect",
+            EffectRole::Cleanup => "cleanup",
+        };
+        let subject = match place {
+            ReturnPlace::Tail => format!("{shown} is the {what}'s last expression, so the lambda returns it"),
+            ReturnPlace::TailArm => format!(
+                "{shown} is what an arm of the {what}'s last expression produces, so the lambda returns it"
+            ),
+            ReturnPlace::Return => format!("the {what} returns {shown}"),
+            ReturnPlace::ReturnArm => format!("the {what} returns {shown} from an arm of a `match`"),
+        };
+        let tail = match role {
+            EffectRole::Effect => "React calls what an effect returns as its cleanup",
+            EffectRole::Cleanup => "React expects a cleanup to return nothing",
+        };
+        if let Expr::Lambda { params, is_async, .. } = v {
+            // A cleanup written in place: it is called with nothing, so it
+            // takes nothing, is not `async` (a promise is not nothing), and
+            // what it returns is judged in turn.
+            let refused = match role {
+                EffectRole::Cleanup => Some("a function is not nothing"),
+                EffectRole::Effect if *is_async => Some("an `async` cleanup returns a promise"),
+                EffectRole::Effect if !params.is_empty() => {
+                    Some("a cleanup is called with no arguments")
+                }
+                EffectRole::Effect => None,
+            };
+            match refused {
+                Some(why) => {
+                    let message = format!("{subject}, and {tail}: {why}");
+                    self.push_effect_refusal(message, v.span(), role);
+                }
+                None => self.judge_lambda_returns(v, EffectRole::Cleanup),
+            }
+            return;
+        }
+        let ty = self.tm.get(v.span()).clone();
+        if self.effect_value_refused(&ty, role) {
+            self.push_effect_refusal(format!("{subject}, and {tail}"), v.span(), role);
+        }
+    }
+
+    /// Whether a value of type `ty` is provably neither nothing nor, for an
+    /// effect, a cleanup `fn() -> void`. `void` and `never` are nothing; a
+    /// type the checker cannot decide, and a pending value (E0238's), are
+    /// not judged.
+    fn effect_value_refused(&self, ty: &Ty, role: EffectRole) -> bool {
+        let ty = self.resolve_alias_chain(&self.expand_transparent(ty));
+        if !ty_is_decidable(&ty) || matches!(ty, Ty::Pending(_) | Ty::Never | Ty::Prim(Primitive::Void)) {
+            return false;
+        }
+        // A declared name is judged by its body: a record or a union is a
+        // value, and a function type (`type Cleanup = fn() -> void`, which
+        // keeps its name in the relation) is read as the function it is. A
+        // generic, refined, `extern_ts` or `typeof` body is not judged.
+        if let Ty::Named { .. } = ty {
+            let Some(td) = self.direct_type_decl(&ty) else {
+                return false;
+            };
+            if !td.generics.is_empty() || td.refinement.is_some() {
+                return false;
+            }
+            return match &td.body {
+                TypeExpr::Record { .. } | TypeExpr::Union { .. } | TypeExpr::StringLiteralUnion { .. } => true,
+                TypeExpr::Fn { .. } => {
+                    let body = self.lowerer.lower(&td.body);
+                    matches!(body, Ty::Fn { .. }) && self.effect_value_refused(&body, role)
+                }
+                _ => false,
+            };
+        }
+        match (role, &ty) {
+            (EffectRole::Effect, Ty::Fn { params, return_ty, is_async, .. }) => {
+                *is_async
+                    || params.iter().any(|p| !p.optional)
+                    || self.effect_value_refused(return_ty, EffectRole::Cleanup)
+            }
+            _ => true,
+        }
+    }
+
+    fn push_effect_refusal(&mut self, message: String, span: Span, role: EffectRole) {
+        let help = match role {
+            EffectRole::Effect => "annotate the lambda `-> void`, or return a cleanup `fn() -> void { … }`",
+            EffectRole::Cleanup => "annotate the cleanup `-> void`, so it runs its last expression for effect",
+        };
+        self.errors.push(TypeError::EffectReturnsValue {
+            message,
+            help: help.to_string(),
+            span,
+        });
     }
 
     fn stdlib_result_ty(&self, ok: Ty, err: Ty) -> Option<Ty> {
@@ -14841,6 +15021,46 @@ fn nearest_name<'c>(name: &str, candidates: impl Iterator<Item = &'c str>) -> Op
         .filter(|(d, _)| *d <= threshold)
         .min_by_key(|(d, _)| *d)
         .map(|(_, v)| v.to_string())
+}
+
+/// Which side of a React effect a returned value is judged as (G594, D83):
+/// the effect itself, whose return React calls as its cleanup, or that
+/// cleanup, whose return React expects to be nothing.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EffectRole {
+    Effect,
+    Cleanup,
+}
+
+/// Where a value an effect or a cleanup returns was written: as the body's
+/// last expression or a `return`'s value, or as an arm of a `match` in one.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ReturnPlace {
+    Tail,
+    TailArm,
+    Return,
+    ReturnArm,
+}
+
+/// How an E0261 message quotes a value: its source when it has a short
+/// spelling, otherwise "this value".
+fn effect_shown(e: &Expr) -> String {
+    let src = crate::pending::expr_source(e);
+    match src.contains("...") || src.len() > 60 {
+        true => match e {
+            Expr::Lambda { .. } => "this lambda".to_string(),
+            _ => "this value".to_string(),
+        },
+        false => format!("`{src}`"),
+    }
+}
+
+/// The span of a block's last statement when it is an expression.
+fn tail_span_of(body: &Block) -> Option<Span> {
+    match body.stmts.last() {
+        Some(Stmt::Expr(e)) => Some(e.span()),
+        _ => None,
+    }
 }
 
 /// The values a lambda body hands back: every `return` value in it, at any

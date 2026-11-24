@@ -143,6 +143,12 @@ pub const HOOK_ROWS: &[HookRow] = &[
     },
 ];
 
+/// The hooks whose first argument is an effect, which React calls after a
+/// render and whose return it calls as the effect's cleanup (G594, D83).
+/// `useInsertionEffect` is not a modeled row, but it takes the same
+/// `EffectCallback`, so what its effect returns is judged the same way.
+pub const EFFECT_HOOKS: &[&str] = &["useEffect", "useLayoutEffect", "useInsertionEffect"];
+
 /// One of React's types the rows above lean on, with its declaration as the
 /// pinned `@types/react` writes it (whitespace collapsed). `importable` types
 /// are the three a program can name; the rest are the shapes the hook

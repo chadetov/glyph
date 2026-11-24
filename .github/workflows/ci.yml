@@ -138,6 +138,14 @@ jobs:
         working-directory: glyph-compiler
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+      # The element-helper test compiles the emitted TypeScript of the JSX
+      # negatives against React's own declarations (record 209), from the todo
+      # app's node_modules, so they are installed before the suite runs. The
+      # examples step below installs them again, which is a no-op.
+      - name: Install the todo app's React for the workspace tests
+        working-directory: examples/apps/todo
+        run: npm ci --no-audit --no-fund --loglevel=error
+
       - name: Workspace tests
         working-directory: glyph-compiler
         # Tee'd because the next step reads the real test count out of the log
@@ -208,6 +216,16 @@ jobs:
         run: |
           (cd examples/apps/todo && npx playwright install --with-deps chromium)
           python3 scripts/check_todo_renders.py
+
+      # Production React prints no warnings, so the step above cannot see a
+      # missing key or any other React warning. This renders the same app with
+      # React's development build and fails on any console warning, beside a
+      # control (a `<for>` with no key) that must draw one (record 209). The
+      # browser is the one the step above installed.
+      - name: Render the todo app under development React
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/check_todo_dev_render.py
 
       # The `needs-npm` fences in the docs import pg, mongodb and zod. This
       # fixture exists only so they can be compiled against each package's

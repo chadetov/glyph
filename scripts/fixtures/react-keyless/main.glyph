@@ -1,0 +1,25 @@
+// The negative control for the development-mode render check: a `<for>` whose
+// items carry no `key`. React in development mode warns about it, and the
+// check must see that warning, or a clean run of the todo app proves nothing.
+
+module main
+
+import react-dom/client { createRoot }
+import std/dom
+import std/console
+import std/option { Some, None }
+
+pub component List(props: { items: Array<string> }) {
+  return <ul>
+    <for item in={props.items}>
+      <li>{item}</li>
+    </for>
+  </ul>
+}
+
+pub fn main() -> void {
+  match dom.element_by_id("root") {
+    Some(root) => createRoot(root).render(<List items={["a", "b", "c"]} />),
+    None => console.error("the page has no #root element"),
+  }
+}

@@ -135,4 +135,5 @@ jobs:
         working-directory: npm/vite-plugin/test
         env:
           GLYPH_BINARY: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
-        run: npx playwright test
+        # sourcemaps.spec.ts shares this harness and runs in sourcemaps.yml.
+        run: npx playwright test hmr.spec.ts

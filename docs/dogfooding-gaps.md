@@ -16590,7 +16590,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.202 (the release build): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is ``[E0003] parse: unexpected token: Slash`` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
 
-- **G444. `glyph build --watch` beside a Vite dev server reloads the page,
+- **G444. [FIXED] `glyph build --watch` beside a Vite dev server reloads the page,
   and the documented layout never reloads.** With a Vite 5.4.11 dev server
   and `@vitejs/plugin-react` importing the output of `glyph build src --out
   gen --watch`, saving a `.glyph` file rebuilds, and Vite logs ``changed
@@ -16626,6 +16626,27 @@ and is the owner's to confirm.
   *Reproduced against 0.1.196 (the release build), without a browser: under `glyph build src --out gen --watch`, editing one string in one of two modules rewrites all 11 files in `gen/` (new mtimes), including `tsconfig.json`, the six `.glyph-runtime` files and the other module's `.ts`/`.ts.map`, all with identical content; only the edited module's `.ts` and `.ts.map` changed. Re-saving the module with identical content triggered no rebuild and changed no mtimes. The Vite dev-server reload and the `--out dist` watcher behaviour were not re-checked.*
 
   *Reproduced against 0.1.202 (the release build), without a browser: under `glyph build src --out gen --watch`, editing one string in one of two modules rewrites all 13 files in `gen/` (new mtimes), including `tsconfig.json`, the eight `.glyph-runtime` files and the other module's `.ts`/`.ts.map`, all with identical content; only the edited module's `.ts` and `.ts.map` changed. Re-saving the module with identical content triggered no rebuild and changed no mtimes. The Vite dev-server reload and the `--out dist` watcher were not re-checked.*
+
+  *Reproduced against 0.1.182 (the published release), with a browser: the
+  todo app under Vite 5.4.21 and `@vitejs/plugin-react` 4.3.4, `index.html`
+  importing `./gen/main.ts`, beside `glyph build . --out gen --watch`, driven
+  in headless Chromium. Editing one string in `app.glyph` rewrote all 19
+  files in `gen/` (new mtimes), and Vite logged ``changed tsconfig file
+  detected: .../gen/tsconfig.json - Clearing cache and forcing full-reload``
+  and 13 `page reload` lines, one per module and runtime file. A counter
+  clicked to 2 was 0 after the edit.*
+
+  Fixed by decision record 208, R7 (D87): every write into a build's output
+  directory compares bytes first and leaves an identical file alone, with or
+  without `--watch`, so the same edit rewrites `gen/app.ts` and
+  `gen/app.ts.map` and nothing else, and Vite logs one `page reload
+  gen/app.ts` and no tsconfig change. The documented layout moved to
+  `--out gen` (AGENTS.md, the deployment guide, the React answer page, the
+  todo app), outside Vite's build directory; with `--out dist/gen` the dev
+  server still never sees a rebuild, which is Vite's behaviour and why the
+  layout moved. The page still reloads, losing component state: a `.ts`
+  module has no Fast Refresh boundary, and hot-swapping one is the Vite
+  plugin's job (record 208, R8).
 
 - **G445. `glyph fmt` puts a JSX element's `{match ...}` children on one
   line.** A `<section>` whose children are two `{match ...}` expressions,

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ja",
-  "source_hash": "074134dc5808375e",
+  "source_hash": "ab95b52a8525afd7",
   "segments": [
     {
       "id": "title",
@@ -101,16 +101,22 @@
       "tr": "<a href=\"#the-second-question-an-agent-asks\">代入できるか</a>"
     },
     {
+      "id": "h-15b91f4f",
+      "kind": "html",
+      "en": "<a href=\"#is-there-already-a-function-for-this\">Signatures</a>",
+      "tr": "<a href=\"#is-there-already-a-function-for-this\">シグネチャ</a>"
+    },
+    {
       "id": "h-df1b183a",
       "kind": "html",
       "en": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">Dependencies and exports</a>",
       "tr": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">依存関係と export</a>"
     },
     {
-      "id": "h-788b5b99",
+      "id": "h-ccb54ae5",
       "kind": "html",
-      "en": "<a href=\"#eleven-tools-and-no-client-required\">Eleven tools</a>",
-      "tr": "<a href=\"#eleven-tools-and-no-client-required\">11 のツール</a>"
+      "en": "<a href=\"#eleven-tools-and-no-client-required\">Twelve tools</a>",
+      "tr": "<a href=\"#eleven-tools-and-no-client-required\">12 のツール</a>"
     },
     {
       "id": "h-f4560333",
@@ -185,10 +191,10 @@
       "tr": "詳細 <span class=\"hint\">型注釈のない const</span>"
     },
     {
-      "id": "h-327f00e8",
+      "id": "h-37e8bf06",
       "kind": "html",
-      "en": "An unannotated <code>const</code> reports no type on that rule: the checker deliberately doesn't infer a declaration's type from its initializer, so printing the initializer's type would tell a caller that uses of the name are checked against something that checks nothing.",
-      "tr": "型注釈のない <code>const</code> は、このルールに従って型を報告しません。チェッカーは宣言の型を初期化式から推論しないようにしています。そこで初期化式の型を出力すると、その名前の使用箇所が何かに対して検査されていると呼び出し側に伝えることになりますが、実際には何も検査していないからです。"
+      "en": "An unannotated <code>const</code> reports the type its initializer has, which is the type every use of the name is checked against. When the checker cannot type the initializer (an npm value, an <code>extern_ts</code> result), the key is null and the reason says so.",
+      "tr": "型注釈のない <code>const</code> は、初期化式の型を報告します。その名前の使用箇所はすべて、この型に対して検査されます。チェッカーが初期化式に型を付けられない場合（npm の値や <code>extern_ts</code> の結果）、キーは null になり、理由にそう書かれます。"
     },
     {
       "id": "h-cc83e6b0",
@@ -245,6 +251,54 @@
       "tr": "語は <code>SAFE</code> ではなく <code>COMPATIBLE</code> です。この違いは一言説明しておく価値があります。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある特定の箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集も含まれません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。2 つの関数型はこの判定になります。根底にある関係は戻り値を比較しますが、引数については何も言わないからです。そこで何も言わないことは受け入れたことを意味せず、ツールもそれを受け入れとして報告しません。"
     },
     {
+      "id": "h-b23684df",
+      "kind": "html",
+      "en": "Is there already a function for this?",
+      "tr": "この処理をする関数はもうあるか？"
+    },
+    {
+      "id": "h-a63ce667",
+      "kind": "html",
+      "en": "Before writing a helper, an agent can ask for the ones that already exist by what they take and return. <code>glyph_symbols</code> searches by name, which only helps when you can guess the name. <code>glyph_signatures</code> searches by type.",
+      "tr": "ヘルパーを書く前に、エージェントは既存のものを、何を受け取り何を返すかで探せます。<code>glyph_symbols</code> は名前で検索するので、名前を推測できるときにしか役に立ちません。<code>glyph_signatures</code> は型で検索します。"
+    },
+    {
+      "id": "h-5eac8084",
+      "kind": "html",
+      "en": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3",
+      "tr": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3"
+    },
+    {
+      "id": "h-a980343b",
+      "kind": "html",
+      "en": "EXACT",
+      "tr": "EXACT"
+    },
+    {
+      "id": "h-cfd9f231",
+      "kind": "html",
+      "en": "ASSIGNABLE",
+      "tr": "ASSIGNABLE"
+    },
+    {
+      "id": "h-a662ab46",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">the three tiers, and what is not searched</span>",
+      "tr": "詳細 <span class=\"hint\">3 つの段階と、検索しないもの</span>"
+    },
+    {
+      "id": "h-2863e5c9",
+      "kind": "html",
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、そしてチェッカーがシグネチャを完全に把握している stdlib 関数すべてです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{\"T\": \"string\"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。"
+    },
+    {
+      "id": "h-79ab7a79",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
+      "tr": "答えは、比較しなかったものを <code>not_searched</code> の下に数えます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。現時点では、2 つの理由で <code>UNDETERMINED</code> が本来より多く出ます。関数値のパラメータはまだ比較しないので、コールバックのパラメータを持つクエリでは配列を扱う stdlib 関数がすべて並びます。また、型パラメータの制約は、呼び出しがそれをインスタンス化する箇所で検査されません。"
+    },
+    {
       "id": "h-5e1d718b",
       "kind": "html",
       "en": "The other direction: what does this depend on, and what does that module give me",
@@ -287,16 +341,16 @@
       "tr": "関係の逆向きを作ったことで、元の実装のバグが見つかりました。各エッジは出自（provenance）を持ち、<code>PROVED</code> はコンパイラが両端を読んだことを意味するはずです。ところが、パースできないモジュールへのエッジに対しても <code>PROVED</code> を返していました。そこでは何も読まれていません。今は理由付きで <code>UNDETERMINED</code> を返します。<code>glyph_references</code> と <code>glyph_impact</code> は同じ関数を呼んでいるので、どちらも同じように間違っていて、どちらも修正されました。"
     },
     {
-      "id": "h-fb980e29",
+      "id": "h-adaf2fac",
       "kind": "html",
-      "en": "Eleven tools, and no client required",
-      "tr": "11 のツール、クライアントは不要"
+      "en": "Twelve tools, and no client required",
+      "tr": "12 のツール、クライアントは不要"
     },
     {
-      "id": "h-0479f586",
+      "id": "h-d9d5c335",
       "kind": "html",
-      "en": "<code>glyph mcp</code> serves eleven: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
-      "tr": "<code>glyph mcp</code> は 11 のツールを提供します。<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> です。"
+      "en": "<code>glyph mcp</code> serves twelve: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
+      "tr": "<code>glyph mcp</code> は 12 のツールを提供します。<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> です。"
     },
     {
       "id": "h-9abd68c7",
@@ -335,10 +389,10 @@
       "tr": "提供中"
     },
     {
-      "id": "h-a4983ea8",
+      "id": "h-efabb3b9",
       "kind": "html",
-      "en": "Eleven read tools over MCP, each with a <code>glyph query</code> verb.",
-      "tr": "MCP 上の読み取り専用ツールが 11 個あり、それぞれに <code>glyph query</code> のサブコマンドがあります。"
+      "en": "Twelve read tools over MCP, each with a <code>glyph query</code> verb.",
+      "tr": "MCP 上の読み取り専用ツールが 12 個あり、それぞれに <code>glyph query</code> のサブコマンドがあります。"
     },
     {
       "id": "h-eaf09bfb",
@@ -377,6 +431,12 @@
       "tr": "hover は、3 モジュールのプロジェクトで監査が調べた 14 か所すべてに答えます。この作業を始める前は 2 か所でした。別のモジュールで宣言された名前は、そのモジュール自身の宣言から答えるので、import の束縛、呼び出し箇所の import した関数、値として使われた import したバリアント、import したレコードから読んだフィールドのどれにも型が付きます。"
     },
     {
+      "id": "h-5835fe0a",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> finds a project or stdlib function by its type, and says when the one it found is private to another module.",
+      "tr": "<code>glyph_signatures</code> はプロジェクトや stdlib の関数を型で見つけ、見つかったものが別のモジュールの private な関数であればそう伝えます。"
+    },
+    {
       "id": "h-21213f2b",
       "kind": "html",
       "en": "<code>glyph_dependencies</code> and <code>glyph_exports</code> close the set G221 asked for.",
@@ -411,6 +471,12 @@
       "kind": "html",
       "en": "No tool here writes: no rename, no applied edit.",
       "tr": "ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。"
+    },
+    {
+      "id": "h-24e42267",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
+      "tr": "<code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを比較せず、代わりにその数を数えます。"
     },
     {
       "id": "h-59d7723c",

@@ -1,13 +1,13 @@
 ---
 title: เชื่อมเอเจนต์ของคุณเข้ากับ Glyph ผ่าน MCP · Glyph
-description: glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบเอ็ดเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย
-source_hash: 9b8dc9db4173cc83
+description: glyph mcp รันเซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ: สัญลักษณ์คืออะไร การเปลี่ยนแปลงทำอะไรพัง diagnostic การอ้างอิง และอื่นๆ แต่ละตัวเป็นคำสั่งย่อยของ glyph query ด้วย
+source_hash: 6c4f1b3964281d83
 ---
       <p class="q-eyebrow">สำหรับเอเจนต์ &middot; Model Context Protocol</p>
       <h1 class="q-title">เชื่อมเอเจนต์ของคุณเข้ากับคอมไพเลอร์ของ Glyph</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> รัน<strong>เซิร์ฟเวอร์ Model Context Protocol</strong> ที่มีสิบเอ็ดเครื่องมือบนโปรเจกต์ของคุณ: สัญลักษณ์คืออะไร ถ้าเปลี่ยนแล้วอะไรพัง ค่าของ type หนึ่งไปอยู่ในที่ที่ประกาศเป็นอีก type ได้ไหม declaration หนึ่งพึ่งพาอะไร module หนึ่ง export อะไร diagnostic ที่ตรวจภายในโปรเจกต์ type ที่ตำแหน่งเคอร์เซอร์ ชื่อหนึ่งถูกนิยามไว้ที่ไหน การอ้างอิงถึงมันทุกจุด ทุกจุดที่ <code>match</code> บน union และการค้นหาสัญลักษณ์ แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย เอเจนต์ที่ไม่มี MCP client จึงถามคำถามเดียวกันและได้ไบต์ชุดเดียวกัน
+        <code>glyph mcp</code> รัน<strong>เซิร์ฟเวอร์ Model Context Protocol</strong> ที่มีสิบสองเครื่องมือบนโปรเจกต์ของคุณ: สัญลักษณ์คืออะไร ถ้าเปลี่ยนแล้วอะไรพัง ค่าของ type หนึ่งไปอยู่ในที่ที่ประกาศเป็นอีก type ได้ไหม declaration หนึ่งพึ่งพาอะไร module หนึ่ง export อะไร diagnostic ที่ตรวจภายในโปรเจกต์ type ที่ตำแหน่งเคอร์เซอร์ ชื่อหนึ่งถูกนิยามไว้ที่ไหน การอ้างอิงถึงมันทุกจุด ทุกจุดที่ <code>match</code> บน union และการค้นหาสัญลักษณ์ แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย เอเจนต์ที่ไม่มี MCP client จึงถามคำถามเดียวกันและได้ไบต์ชุดเดียวกัน
       </p>
 
       <div class="detail">
@@ -36,13 +36,13 @@ source_hash: 9b8dc9db4173cc83
 
       <div class="detail">
         <p>
-          เมื่อเชื่อมต่อครั้งแรก client จะเรียก <code>initialize</code> และ <code>tools/list</code> แล้วเซิร์ฟเวอร์จะรายงานสิบเอ็ดเครื่องมือด้านล่าง ตำแหน่งที่คุณส่งไปใช้ตามแบบของ LSP: <code>line</code> เริ่มจาก 0 และ <code>character</code> เริ่มจาก 0 นับเป็นหน่วย UTF-16 ช่วงของ diagnostic กลับมาแบบเดียวกับที่ <code>glyph check --json</code> พิมพ์ คือ <code>line</code> และ <code>col</code> เริ่มจาก 1 พร้อม <code>offset</code> เป็นไบต์
+          เมื่อเชื่อมต่อครั้งแรก client จะเรียก <code>initialize</code> และ <code>tools/list</code> แล้วเซิร์ฟเวอร์จะรายงานสิบสองเครื่องมือด้านล่าง ตำแหน่งที่คุณส่งไปใช้ตามแบบของ LSP: <code>line</code> เริ่มจาก 0 และ <code>character</code> เริ่มจาก 0 นับเป็นหน่วย UTF-16 ช่วงของ diagnostic กลับมาแบบเดียวกับที่ <code>glyph check --json</code> พิมพ์ คือ <code>line</code> และ <code>col</code> เริ่มจาก 1 พร้อม <code>offset</code> เป็นไบต์
         </p>
         <p>
-          คำอธิบายของแต่ละเครื่องมือมีข้อตกลงที่คุณต้องใช้ตอนเรียก และคู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ตอนนี้เหลือ 8,627 ใน reply ขนาด 20,386 ไบต์ และไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ <a href="/answers/generated-docs/">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ
+          คำอธิบายของแต่ละเครื่องมือมีข้อตกลงที่คุณต้องใช้ตอนเรียก และคู่มือฉบับเต็มอยู่ใน <code>glyph llms --json</code> ใต้ <code>tools</code> โดยใช้ชื่อเครื่องมือเป็น key และมีคำสั่งย่อย <code>glyph query</code> ของแต่ละตัวอยู่ข้างๆ เดิม reply นั้นเคยมีคู่มือทุกตัว: สิบเอ็ดเครื่องมือ คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ เมื่อมีสิบสองเครื่องมือ เหลือ 9,311 ใน reply ขนาด 21,815 ไบต์ และไม่มีอะไรถูกลบทิ้ง ทุก session จ่ายค่า <code>tools/list</code> ตอนเชื่อมต่อ และจ่ายค่าคู่มือเฉพาะเมื่อขอ <a href="/answers/generated-docs/">เอกสารนั้น</a> generate จากตารางของคอมไพเลอร์เอง และมีเทสต์ที่ทำให้ build fail ถ้าเอกสารอ้างถึงเครื่องมือที่เซิร์ฟเวอร์นี้ไม่ได้ให้บริการ
         </p>
 
-        <h2 class="block-label">สิบเอ็ดเครื่องมือ</h2>
+        <h2 class="block-label">สิบสองเครื่องมือ</h2>
       </div>
 
       <div class="code">
@@ -88,6 +88,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -164,7 +169,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">สิบเอ็ดคำถามเดียวกัน โดยไม่ต้องมี client</span>
+        <span class="cap">สิบสองคำถามเดียวกัน โดยไม่ต้องมี client</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -174,6 +179,7 @@ glyph query definition   --path src/main.glyph --line 9 --character 6
 glyph query references   --path src/orders.glyph --name create
 glyph query variants     --path src/orders.glyph --name OrderStatus
 glyph query symbols      --query order
+glyph query signatures   --path src/main.glyph --type 'fn(string) -> string'
 glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
 
@@ -193,11 +199,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">ใช้ได้วันนี้</h3>
-          <p>เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบเอ็ดเครื่องมือ: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib: <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้ และเป็น module ที่ emitter เขียน import มาจาก <code>glyph_symbol</code> บนมันจึงตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น แทนที่จะหายไปเฉยๆ</p>
+          <p>เซิร์ฟเวอร์ <code>glyph mcp [root]</code> ผ่าน stdio ที่มีสิบสองเครื่องมือ: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (ทั้ง workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อย <code>glyph query</code> ที่พิมพ์ JSON เดียวกัน คำตอบมาจากคิวรีของคอมไพเลอร์เอง และทุกข้อเท็จจริงที่เครื่องมือไม่มีจะเป็น null โดยมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล hover ตอบได้ที่ชื่อที่ประกาศไว้ใน module อื่น ฟังก์ชันที่ import มา ณ จุดที่เรียก และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งคู่ ตัวตนของ entity ไปถึง stdlib: <code>Result</code> ใน prelude คือ <code>std/result::Result</code> ซึ่งเป็น module ที่ resolver ลงทะเบียนมันไว้ และเป็น module ที่ emitter เขียน import มาจาก <code>glyph_symbol</code> บนมันจึงตอบด้วย <code>Ok(T)</code> และ <code>Err(E)</code> และ <code>glyph_exports</code> บน <code>std/result</code> แสดงรายการ API ไม่มีซอร์ส Glyph อยู่เบื้องหลัง <code>path</code> และ <code>range</code> จึงเป็น null พร้อมเหตุผลนั้น แทนที่จะหายไปเฉยๆ</p>
         </div>
         <div class="status-card next">
           <h3 class="h">กำลังมา</h3>
-          <p>เครื่องมือทำได้แค่อ่าน: คุณ rename หรือแก้ไขผ่าน MCP ไม่ได้ ฝั่งเขียนอยู่บน command line แทน ในชื่อ <code>glyph fix</code> เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียกแทนที่จะเก็บ index ไว้ใน cache และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 20,386 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
+          <p>เครื่องมือทำได้แค่อ่าน: คุณ rename หรือแก้ไขผ่าน MCP ไม่ได้ ฝั่งเขียนอยู่บน command line แทน ในชื่อ <code>glyph fix</code> เซิร์ฟเวอร์สแกนโปรเจกต์ใหม่ทุกครั้งที่เรียกแทนที่จะเก็บ index ไว้ใน cache และข้ามไฟล์ที่ parse ไม่ผ่าน reply ของ <code>tools/list</code> มีขนาด 21,815 ไบต์ ลดลงจาก 45,509 และนั่นก็ยังเป็น context ที่ทุก session ต้องจ่ายตอนเชื่อมต่อ</p>
         </div>
       </div>
 

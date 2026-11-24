@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","item":"https://glyphlang.io/th/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#article","headline":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","description":"glyph_symbol ตอบในการเรียกครั้งเดียว: variant ของ union, field ของ record, signature ของฟังก์ชัน และ match บนมันต้องครบทุกกรณีหรือไม่","url":"https://glyphlang.io/th/answers/ask-the-compiler/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","item":"https://glyphlang.io/th/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#article","headline":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","description":"glyph_symbol ตอบในการเรียกครั้งเดียว: variant ของ union, field ของ record, signature ของฟังก์ชัน และ match บนมันต้องครบทุกกรณีหรือไม่","url":"https://glyphlang.io/th/answers/ask-the-compiler/","inLanguage":"th","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -519,8 +519,9 @@
           <li><a href="#why-it-matters">ทำไมเรื่องนี้สำคัญ</a></li>
           <li><a href="#absent">ทุก null บอกเหตุผล</a></li>
           <li><a href="#the-second-question-an-agent-asks">Assignable</a></li>
+          <li><a href="#is-there-already-a-function-for-this">Signature</a></li>
           <li><a href="#the-other-direction-what-does-this-depend-on-and-what-does">dependency และ export</a></li>
-          <li><a href="#eleven-tools-and-no-client-required">สิบเอ็ดเครื่องมือ</a></li>
+          <li><a href="#eleven-tools-and-no-client-required">สิบสองเครื่องมือ</a></li>
           <li><a href="#where-it-stands">สถานะตอนนี้</a></li>
         </ol>
       </nav>
@@ -546,7 +547,7 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>key จะเป็น null ก็ต่อเมื่อมีประโยค <code>&lt;key&gt;_absent</code> อยู่ข้างๆ บอกเหตุผล เอเจนต์จึงไม่ต้องเดาว่าคำตอบที่หายไปหมายถึงสัญลักษณ์ไม่มีสิ่งนั้น หรือเครื่องมือไม่ได้ดู</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">const ที่ไม่มี annotation</span></summary><div class="body">
         <p>
-          <code>const</code> ที่ไม่มี annotation จะไม่รายงาน type ตามกฎนี้: ตัวตรวจตั้งใจไม่อนุมาน type ของ declaration จาก initializer การพิมพ์ type ของ initializer จะบอกผู้เรียกว่าการใช้ชื่อนั้นถูกตรวจกับบางอย่าง ทั้งที่ไม่ได้ตรวจอะไรเลย
+          <code>const</code> ที่ไม่มี annotation จะรายงาน type ของ initializer ซึ่งเป็น type ที่ใช้ตรวจการใช้ชื่อนั้นทุกจุด เมื่อตัวตรวจหา type ของ initializer ไม่ได้ (ค่าจาก npm หรือผลลัพธ์ของ <code>extern_ts</code>) key จะเป็น null และเหตุผลจะบอกไว้
         </p>
       </div></details>
 
@@ -604,6 +605,40 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="is-there-already-a-function-for-this">มีฟังก์ชันที่ทำสิ่งนี้อยู่แล้วหรือยัง?<a class="ak-anchor" href="#is-there-already-a-function-for-this" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        ก่อนเขียน helper เอเจนต์ถามหาตัวที่มีอยู่แล้วได้จากสิ่งที่มันรับและคืน <code>glyph_symbols</code> ค้นหาด้วยชื่อ ซึ่งช่วยได้เฉพาะเมื่อเดาชื่อได้ <code>glyph_signatures</code> ค้นหาด้วย type
+      </p>
+      <div class="code term">
+        <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
+<pre>{
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"truncated"</span>: <span class="k">true</span>,
+  <span class="pk">"matches"</span>: [
+    { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
+      <span class="pk">"pub"</span>: <span class="k">true</span>, <span class="pk">"importable_from_scope"</span>: <span class="k">true</span> },
+    { <span class="pk">"entity"</span>: <span class="s">"text::normalize"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"function"</span>,
+      <span class="pk">"examples"</span>: [ <span class="s">"normalize(\"  Hi \") == \"hi\""</span> ],
+      <span class="pk">"location"</span>: { <span class="pk">"path"</span>: <span class="s">"src/text.glyph"</span>, <span class="c">...</span> } },
+    { <span class="pk">"entity"</span>: <span class="s">"text::shout"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"pub"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope_because"</span>: <span class="s">"`text::shout` is private to
+        module `text`, so module `main` cannot import it. It already
+        does what the query asks: making it `pub` reuses it, and
+        writing a second one in `main` duplicates it"</span> }
+  ]
+}</pre>
+      </div>
+      <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สามระดับ และสิ่งที่ไม่ได้ค้น</span></summary><div class="body">
+        <p>
+          มันค้นทุก <code>fn</code> ระดับบนสุดในโปรเจกต์ ไม่ว่าจะเป็น <code>pub</code> หรือไม่ ทุก <code>const</code> ที่ประกาศด้วย function type และทุกฟังก์ชันใน stdlib ที่ตัวตรวจรู้ signature ครบ ไม่มีการให้คะแนน <code>EXACT</code> คือ type เดียวกัน <code>ASSIGNABLE</code> หมายความว่าการเรียกด้วยอาร์กิวเมนต์ที่มี type ตามพารามิเตอร์ของคิวรีผ่านการตรวจ type ตามกฎการเรียกของตัวตรวจเอง และผลลัพธ์เข้ากับ type ที่คิวรีคืน candidate ที่เป็น generic จะอยู่ในกลุ่มนี้พร้อม binding ที่ได้ เช่น <code>{"T": "string"}</code> <code>UNDETERMINED</code> หมายความว่าไม่มีอะไรถูกปฏิเสธ แต่ตัวตรวจไม่มีกฎสำหรับคู่หนึ่ง ซึ่ง <code>because</code> ระบุไว้ candidate ที่รับพารามิเตอร์น้อยกว่าคิวรีจะไม่ match: helper ที่ไม่สนใจ input ของตัวเองไม่ใช่ตัวที่คุณกำลังหา
+        </p>
+        <p>
+          คำตอบนับสิ่งที่ไม่ได้เปรียบเทียบไว้ใต้ <code>not_searched</code>: method ของ <code>string</code>, <code>Array</code> และ <code>number</code> ค่าจาก npm lambda ภายใน export ของ stdlib ที่ไม่มี signature ครบ และไฟล์ที่ parse ไม่ผ่านโดยระบุชื่อ ตอนนี้มีสองเรื่องที่ทำให้ <code>UNDETERMINED</code> รกกว่าที่ควร พารามิเตอร์ของค่าที่เป็นฟังก์ชันยังไม่ถูกเปรียบเทียบ คิวรีที่มีพารามิเตอร์เป็น callback จึงแสดงทุกฟังก์ชันใน stdlib ที่ทำงานกับ array และ bound บน type parameter ยังไม่ถูกตรวจ ณ จุดที่การเรียก instantiate มัน
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">อีกทิศทาง: สิ่งนี้พึ่งพาอะไร และ module นั้นให้อะไรฉันบ้าง<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         เอเจนต์ที่กำลังจะเขียน import ถามได้ว่ามีอะไรอยู่อีกฝั่งแทนที่จะเปิดไฟล์
@@ -619,9 +654,9 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="eleven-tools-and-no-client-required">สิบเอ็ดเครื่องมือ และไม่ต้องมี client<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="eleven-tools-and-no-client-required">สิบสองเครื่องมือ และไม่ต้องมี client<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph mcp</code> ให้บริการสิบเอ็ดตัว: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code>
+        <code>glyph mcp</code> ให้บริการสิบสองตัว: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code> ที่รับ argument เดียวกันเป็น flag และพิมพ์ JSON เดียวกัน วิ่งผ่าน entry point เดียวกับที่ client ใช้ เอเจนต์ที่รันได้แค่คำสั่ง shell จึงถามคำถามเดียวกันได้</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">diagnostic และสิ่งที่ตามมาหลังการแก้</span></summary><div class="body">
@@ -638,7 +673,7 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">เครื่องมืออ่านสิบเอ็ดตัวผ่าน MCP แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">เครื่องมืออ่านสิบสองตัวผ่าน MCP แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> ตอบตามตัวตนหรือตามตำแหน่ง และทุกข้อเท็จจริงที่มันไม่มีเป็น null พร้อมประโยคบอกเหตุผล</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ตัวตนไปถึง stdlib: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
@@ -650,6 +685,7 @@
                 <p>hover ตอบได้ครบทั้งสิบสี่ตำแหน่งที่การตรวจทดสอบบนโปรเจกต์สาม module เทียบกับสองตำแหน่งก่อนเริ่มงานนี้: ชื่อที่ประกาศใน module อื่นตอบจาก declaration ของ module นั้นเอง binding ของ import ฟังก์ชันที่ import มา ณ จุดที่เรียก variant ที่ import มาและใช้เป็นค่า และ field ที่อ่านจาก record ที่ import มา จึงมี type ทั้งหมด</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_signatures</code> หาฟังก์ชันในโปรเจกต์หรือ stdlib จาก type ของมัน และบอกเมื่อตัวที่เจอเป็น private ของ module อื่น</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_dependencies</code> และ <code>glyph_exports</code> ปิดชุดที่ G221 ขอไว้</span><span class="chip gap">G221</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_variants</code> มี payload และ syntax การสร้างของแต่ละตัว <code>glyph_definition</code> และ <code>glyph_symbols</code> มี <code>module::name</code> คำตอบจึงต่อเข้า <code>glyph_impact</code> ได้โดยไม่ต้องหาใหม่</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_impact</code> และ <code>glyph_assignable</code> ใช้การเปรียบเทียบเดียวกัน</span></span>
@@ -664,6 +700,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> หยุดตรงไหน</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ไม่มีเครื่องมือไหนที่นี่เขียน: ไม่มี rename ไม่มีการแก้ที่นำไปใช้</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> ไม่เปรียบเทียบ method ในตัว เช่น <code>s.trim()</code> แต่นับจำนวนไว้แทน</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ฝั่งเขียนคือ <code>glyph fix</code> และมันซ่อมสามอย่าง</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
                 <p>ฝั่งเขียนคือ <code>glyph fix</code> บน command line และมันซ่อมสามอย่าง ไม่ใช่อะไรก็ได้ที่คุณขอ: import ที่ไม่ได้ใช้, หัวของ arm ที่ตัวตรวจมีคำแนะนำเดียวพอดี และชื่อ field ที่ห่างหนึ่งตัวอักษรจาก field ที่ประกาศไว้ตัวเดียวพอดี</p>
@@ -682,7 +719,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.202 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.202 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-07">7 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/impact/">
           <span class="dir">&larr; ก่อนหน้า</span>

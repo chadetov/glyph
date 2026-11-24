@@ -1,6 +1,6 @@
 ---
 title: Wire your agent into Glyph over MCP · Glyph
-description: glyph mcp runs an MCP server with eleven tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.
+description: glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.
 layout: article
 nav: agents
 ---
@@ -8,7 +8,7 @@ nav: agents
       <h1 class="q-title">Wire your agent into Glyph's compiler</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with eleven
+        <code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve
         tools over your project: what a symbol is, what breaks if you change it, whether a value of
         one type can go where another is declared, what a declaration depends on, what a module
         exports, diagnostics checked inside the project, the type at a cursor, where a name is
@@ -53,7 +53,7 @@ nav: agents
       <div class="detail">
         <p>
           On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the
-          server reports the eleven tools below. Positions you send follow the LSP convention: a
+          server reports the twelve tools below. Positions you send follow the LSP convention: a
           0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units.
           Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a
           1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.
@@ -63,13 +63,13 @@ nav: agents
           full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by
           tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to
           carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply.
-          It is 8,627 in a 20,386-byte reply now, and nothing was deleted. Every session pays for
+          With twelve tools it is 9,311 in a 21,815-byte reply, and nothing was deleted. Every session pays for
           <code>tools/list</code> on connect and pays for the manual only when it asks.
           <a href="/answers/generated-docs/">That document</a> is generated from the compiler's own
           tables, and a test fails the build if it names a tool this server does not serve.
         </p>
 
-        <h2 class="block-label">The eleven tools</h2>
+        <h2 class="block-label">The twelve tools</h2>
       </div>
 
       <div class="code">
@@ -115,6 +115,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -209,7 +214,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">the same eleven questions, without a client</span>
+        <span class="cap">the same twelve questions, without a client</span>
 <pre>glyph query symbol       --path src/main.glyph --entity orders::OrderStatus
 glyph query impact       --entity orders::OrderStatus --change add_variant --variant Refunded
 glyph query assignable   --path src/main.glyph --from 'Nullable&lt;int&gt;' --to int
@@ -219,6 +224,7 @@ glyph query definition   --path src/main.glyph --line 9 --character 6
 glyph query references   --path src/orders.glyph --name create
 glyph query variants     --path src/orders.glyph --name OrderStatus
 glyph query symbols      --query order
+glyph query signatures   --path src/main.glyph --type 'fn(string) -> string'
 glyph query dependencies --path src/main.glyph --entity main::build
 glyph query exports      --path src/main.glyph --module orders
 
@@ -247,11 +253,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Shipping today</h3>
-          <p>A <code>glyph mcp [root]</code> server over stdio with eleven tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code> and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.</p>
+          <p>A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code> and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">On the way</h3>
-          <p>The tools only read: you can't rename or apply an edit through MCP. The write side lives on the command line instead, as <code>glyph fix</code>. The server rescans the project on each call instead of keeping a cached index, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 20,386 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
+          <p>The tools only read: you can't rename or apply an edit through MCP. The write side lives on the command line instead, as <code>glyph fix</code>. The server rescans the project on each call instead of keeping a cached index, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.</p>
         </div>
       </div>
 

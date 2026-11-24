@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "mcp/index.html",
   "locale": "ko",
-  "source_hash": "9b8dc9db4173cc83",
+  "source_hash": "6c4f1b3964281d83",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "glyph mcp runs an MCP server with eleven tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.",
-      "tr": "glyph mcp는 도구 열한 개를 갖춘 MCP 서버를 실행합니다. 심볼이 무엇인지, 변경이 무엇을 깨뜨리는지, 진단, 참조 등을 답합니다. 각 도구는 glyph query 동사로도 쓸 수 있습니다."
+      "en": "glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.",
+      "tr": "glyph mcp는 도구 열두 개를 갖춘 MCP 서버를 실행합니다. 심볼이 무엇인지, 변경이 무엇을 깨뜨리는지, 진단, 참조 등을 답합니다. 각 도구는 glyph query 동사로도 쓸 수 있습니다."
     },
     {
       "id": "h-3e836396",
@@ -29,10 +29,10 @@
       "tr": "에이전트를 Glyph 컴파일러에 연결하기"
     },
     {
-      "id": "h-06f85893",
+      "id": "h-afada369",
       "kind": "html",
-      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with eleven tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
-      "tr": "<code>glyph mcp</code>는 프로젝트를 대상으로 도구 열한 개를 제공하는 <strong>Model Context Protocol 서버</strong>를 실행합니다. 심볼이 무엇인지, 바꾸면 무엇이 깨지는지, 한 타입의 값을 다른 타입이 선언된 곳에 넣을 수 있는지, 선언이 무엇에 의존하는지, 모듈이 무엇을 export하는지, 프로젝트 안에서 검사한 진단, 커서 위치의 타입, 이름이 정의된 곳, 그 이름에 대한 모든 참조, 유니언에 대한 모든 <code>match</code> 위치, 그리고 심볼 검색입니다. 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있으므로, MCP 클라이언트가 없는 에이전트도 같은 질문을 하고 바이트 단위로 같은 답을 받습니다."
+      "en": "<code>glyph mcp</code> runs a <strong>Model Context Protocol server</strong> with twelve tools over your project: what a symbol is, what breaks if you change it, whether a value of one type can go where another is declared, what a declaration depends on, what a module exports, diagnostics checked inside the project, the type at a cursor, where a name is defined, every reference to it, every <code>match</code> site over a union, and symbol search. Each one is also a <code>glyph query</code> verb, so an agent with no MCP client asks the same questions and gets the same bytes.",
+      "tr": "<code>glyph mcp</code>는 프로젝트를 대상으로 도구 열두 개를 제공하는 <strong>Model Context Protocol 서버</strong>를 실행합니다. 심볼이 무엇인지, 바꾸면 무엇이 깨지는지, 한 타입의 값을 다른 타입이 선언된 곳에 넣을 수 있는지, 선언이 무엇에 의존하는지, 모듈이 무엇을 export하는지, 프로젝트 안에서 검사한 진단, 커서 위치의 타입, 이름이 정의된 곳, 그 이름에 대한 모든 참조, 유니언에 대한 모든 <code>match</code> 위치, 그리고 심볼 검색입니다. 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있으므로, MCP 클라이언트가 없는 에이전트도 같은 질문을 하고 바이트 단위로 같은 답을 받습니다."
     },
     {
       "id": "h-77095b90",
@@ -65,22 +65,22 @@
       "tr": "MCP 클라이언트 설정 (일반)"
     },
     {
-      "id": "h-14f598ae",
+      "id": "h-b51c01c7",
       "kind": "html",
-      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the eleven tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
-      "tr": "처음 연결할 때 클라이언트는 <code>initialize</code>와 <code>tools/list</code>를 호출하고, 서버는 아래의 도구 열한 개를 알려 줍니다. 보내는 위치는 LSP 규칙을 따릅니다. 0부터 시작하는 <code>line</code>과, UTF-16 코드 단위로 센 0부터 시작하는 <code>character</code>입니다. 진단 범위는 <code>glyph check --json</code>이 출력하는 형식 그대로, 1부터 시작하는 <code>line</code>과 <code>col</code>, 그리고 바이트 <code>offset</code>으로 돌아옵니다."
+      "en": "On first connect the client calls <code>initialize</code> and <code>tools/list</code>; the server reports the twelve tools below. Positions you send follow the LSP convention: a 0-based <code>line</code> and a 0-based <code>character</code> in UTF-16 code units. Diagnostic ranges come back the way <code>glyph check --json</code> prints them, with a 1-based <code>line</code> and <code>col</code> plus the byte <code>offset</code>.",
+      "tr": "처음 연결할 때 클라이언트는 <code>initialize</code>와 <code>tools/list</code>를 호출하고, 서버는 아래의 도구 열두 개를 알려 줍니다. 보내는 위치는 LSP 규칙을 따릅니다. 0부터 시작하는 <code>line</code>과, UTF-16 코드 단위로 센 0부터 시작하는 <code>character</code>입니다. 진단 범위는 <code>glyph check --json</code>이 출력하는 형식 그대로, 1부터 시작하는 <code>line</code>과 <code>col</code>, 그리고 바이트 <code>offset</code>으로 돌아옵니다."
     },
     {
-      "id": "h-d2740b17",
+      "id": "h-d5ecb4c0",
       "kind": "html",
-      "en": "Each tool's description carries the contract you need at the moment of the call, and the full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. It is 8,627 in a 20,386-byte reply now, and nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
-      "tr": "각 도구의 설명에는 호출하는 순간에 필요한 계약이 담겨 있고, 전체 설명서는 <code>glyph llms --json</code>의 <code>tools</code> 아래에 도구 이름을 키로, 각 도구의 <code>glyph query</code> 동사와 함께 들어 있습니다. 예전에는 그 응답에 모든 설명서가 들어 있었습니다. 도구 열한 개, 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 지금은 20,386바이트 응답 중 8,627바이트이고, 삭제한 것은 없습니다. 모든 세션은 연결할 때 <code>tools/list</code> 비용을 치르고, 설명서 비용은 요청할 때만 치릅니다. <a href=\"/answers/generated-docs/\">그 문서</a>는 컴파일러 자체 테이블에서 생성되며, 이 서버가 제공하지 않는 도구를 언급하면 테스트가 빌드를 실패시킵니다."
+      "en": "Each tool's description carries the contract you need at the moment of the call, and the full manual lives in <code>glyph llms --json</code> under <code>tools</code>, keyed by tool name, with each tool's <code>glyph query</code> verb beside it. That reply used to carry every manual: eleven tools, 31,446 bytes of description in a 45,509-byte reply. With twelve tools it is 9,311 in a 21,815-byte reply, and nothing was deleted. Every session pays for <code>tools/list</code> on connect and pays for the manual only when it asks. <a href=\"/answers/generated-docs/\">That document</a> is generated from the compiler's own tables, and a test fails the build if it names a tool this server does not serve.",
+      "tr": "각 도구의 설명에는 호출하는 순간에 필요한 계약이 담겨 있고, 전체 설명서는 <code>glyph llms --json</code>의 <code>tools</code> 아래에 도구 이름을 키로, 각 도구의 <code>glyph query</code> 동사와 함께 들어 있습니다. 예전에는 그 응답에 모든 설명서가 들어 있었습니다. 도구 열한 개, 45,509바이트 응답 중 31,446바이트가 설명이었습니다. 도구 열두 개인 지금은 21,815바이트 응답 중 9,311바이트이고, 삭제한 것은 없습니다. 모든 세션은 연결할 때 <code>tools/list</code> 비용을 치르고, 설명서 비용은 요청할 때만 치릅니다. <a href=\"/answers/generated-docs/\">그 문서</a>는 컴파일러 자체 테이블에서 생성되며, 이 서버가 제공하지 않는 도구를 언급하면 테스트가 빌드를 실패시킵니다."
     },
     {
-      "id": "h-1323cb30",
+      "id": "h-45918ea5",
       "kind": "html",
-      "en": "The eleven tools",
-      "tr": "도구 열한 개"
+      "en": "The twelve tools",
+      "tr": "도구 열두 개"
     },
     {
       "id": "h-65beb4ac",
@@ -137,10 +137,10 @@
       "tr": "모든 도구에는 도구 자체의 인자를 플래그로 받아 도구의 JSON을 stdout으로 출력하는 <code>glyph query</code> 동사가 있습니다. 답한 질문은 0으로 종료하고, 거부한 질문은 이유를 stderr에 쓰고 2로 종료합니다. 동사는 MCP 클라이언트가 닿는 것과 같은 진입점을 거치며, 통합 테스트가 두 경로에 같은 질문을 하고 답을 텍스트로 비교하므로, 형식을 바꾸거나 요약하는 동사는 테스트에 실패합니다."
     },
     {
-      "id": "h-33fc2c51",
+      "id": "h-5615c025",
       "kind": "html",
-      "en": "the same eleven questions, without a client",
-      "tr": "클라이언트 없이 묻는 같은 질문 열한 개"
+      "en": "the same twelve questions, without a client",
+      "tr": "클라이언트 없이 묻는 같은 질문 열두 개"
     },
     {
       "id": "h-4090bfff",
@@ -167,10 +167,10 @@
       "tr": "지금 제공되는 것"
     },
     {
-      "id": "h-4fbc90ec",
+      "id": "h-c69f60e8",
       "kind": "html",
-      "en": "A <code>glyph mcp [root]</code> server over stdio with eleven tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code> and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
-      "tr": "stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열한 개: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나오고, 도구가 갖고 있지 않은 사실은 모두 null이며 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 이어집니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, 이는 resolver가 등록하는 모듈이자 emitter가 import를 쓰는 모듈입니다. 그래서 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 그 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 빠지는 대신 그 이유와 함께 null입니다."
+      "en": "A <code>glyph mcp [root]</code> server over stdio with twelve tools: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (workspace-wide), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>. Each has a <code>glyph query</code> verb printing the same JSON. Answers come from the compiler's own queries, and every fact a tool does not hold is null beside a <code>&lt;key&gt;_absent</code> sentence saying why. Hover answers at a name declared in another module, so an imported function at its call site and a field read off an imported record both have a type. An entity identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph_symbol</code> on it answers with <code>Ok(T)</code> and <code>Err(E)</code> and <code>glyph_exports</code> on <code>std/result</code> lists the surface. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.",
+      "tr": "stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열두 개: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나오고, 도구가 갖고 있지 않은 사실은 모두 null이며 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 이어집니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, 이는 resolver가 등록하는 모듈이자 emitter가 import를 쓰는 모듈입니다. 그래서 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 그 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 빠지는 대신 그 이유와 함께 null입니다."
     },
     {
       "id": "h-b63a305d",
@@ -179,10 +179,10 @@
       "tr": "앞으로 할 것"
     },
     {
-      "id": "h-16a6d6db",
+      "id": "h-2a827b6e",
       "kind": "html",
-      "en": "The tools only read: you can't rename or apply an edit through MCP. The write side lives on the command line instead, as <code>glyph fix</code>. The server rescans the project on each call instead of keeping a cached index, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 20,386 bytes, down from 45,509, and that is still context every session pays for on connect.",
-      "tr": "도구는 읽기만 합니다. MCP를 통해 이름을 바꾸거나 편집을 적용할 수는 없습니다. 쓰기 쪽은 대신 명령줄의 <code>glyph fix</code>에 있습니다. 서버는 캐시된 인덱스를 유지하지 않고 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 20,386바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다."
+      "en": "The tools only read: you can't rename or apply an edit through MCP. The write side lives on the command line instead, as <code>glyph fix</code>. The server rescans the project on each call instead of keeping a cached index, and it skips any file that doesn't parse. The <code>tools/list</code> reply is 21,815 bytes, down from 45,509, and that is still context every session pays for on connect.",
+      "tr": "도구는 읽기만 합니다. MCP를 통해 이름을 바꾸거나 편집을 적용할 수는 없습니다. 쓰기 쪽은 대신 명령줄의 <code>glyph fix</code>에 있습니다. 서버는 캐시된 인덱스를 유지하지 않고 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 21,815바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다."
     },
     {
       "id": "h-51177984",

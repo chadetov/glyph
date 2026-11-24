@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MCP でエージェントを Glyph につなぐ · Glyph</title>
-    <meta name="description" content="glyph mcp は 11 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。" />
+    <meta name="description" content="glyph mcp は 12 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。" />
     <link rel="canonical" href="https://glyphlang.io/ja/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ja/mcp/" />
     <meta property="og:title" content="MCP でエージェントを Glyph につなぐ" />
-    <meta property="og:description" content="glyph mcp は 11 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。" />
+    <meta property="og:description" content="glyph mcp は 12 個のツールを持つ MCP サーバーを起動します。シンボルが何か、変更が何を壊すか、診断、参照などに答えます。どのツールにも対応する glyph query の動詞があります。" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -424,7 +424,7 @@
       <h1 class="q-title">エージェントを Glyph のコンパイラにつなぐ</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> は、プロジェクトを対象に 11 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。
+        <code>glyph mcp</code> は、プロジェクトを対象に 12 個のツールを提供する <strong>Model Context Protocol サーバー</strong>を起動します。シンボルが何か、それを変更すると何が壊れるか、ある型の値を別の型が宣言された場所に置けるか、宣言が何に依存しているか、モジュールが何をエクスポートしているか、プロジェクトの中で検査した診断、カーソル位置の型、名前がどこで定義されているか、その名前へのすべての参照、ユニオンに対するすべての <code>match</code> の箇所、そしてシンボル検索です。どのツールにも対応する <code>glyph query</code> の動詞があるので、MCP クライアントを持たないエージェントも同じ質問をして、同じバイト列を受け取れます。
       </p>
 
       <div class="detail">
@@ -453,13 +453,13 @@
 
       <div class="detail">
         <p>
-          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 11 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
+          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 12 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
         </p>
         <p>
-          各ツールの説明には、呼び出す時点で必要な約束事が書かれています。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。今は 20,386 バイトの応答のうち 8,627 バイトで、削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/ja/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
+          各ツールの説明には、呼び出す時点で必要な約束事が書かれています。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。12 個のツールになった今は、21,815 バイトの応答のうち 9,311 バイトで、削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/ja/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
         </p>
 
-        <h2 class="block-label" id="the-eleven-tools">11 個のツール<a class="h-anchor" href="#the-eleven-tools" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="the-twelve-tools">12 個のツール<a class="h-anchor" href="#the-twelve-tools" aria-label="このセクションへのリンク">#</a></h2>
       </div>
 
       <div class="code">
@@ -505,6 +505,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -581,7 +586,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">同じ 11 個の質問を、クライアントなしで</span>
+        <span class="cap">同じ 12 個の質問を、クライアントなしで</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -591,6 +596,7 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query references   <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> create
 <span class="f">glyph</span> query variants     <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> OrderStatus
 <span class="f">glyph</span> query symbols      <span class="fl">--query</span> order
+<span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
 
@@ -610,11 +616,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">提供中</h3>
-          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 11 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られ、ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えるので、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> で、これはリゾルバが登録するモジュールであり、エミッタがインポートを書くモジュールでもあります。そのため、それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> は欠落するのではなく、その理由とともに null になります。</p>
+          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 12 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られ、ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えるので、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> で、これはリゾルバが登録するモジュールであり、エミッタがインポートを書くモジュールでもあります。そのため、それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> は欠落するのではなく、その理由とともに null になります。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">予定</h3>
-          <p>ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。書き込み側は代わりにコマンドラインの <code>glyph fix</code> にあります。サーバーはキャッシュしたインデックスを持たず、呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 20,386 バイトに減りましたが、どのセッションも接続時にそのコンテキストを支払うことに変わりはありません。</p>
+          <p>ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。書き込み側は代わりにコマンドラインの <code>glyph fix</code> にあります。サーバーはキャッシュしたインデックスを持たず、呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,815 バイトに減りましたが、どのセッションも接続時にそのコンテキストを支払うことに変わりはありません。</p>
         </div>
       </div>
 

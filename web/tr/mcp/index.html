@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ajanınızı MCP üzerinden Glyph'e bağlayın · Glyph</title>
-    <meta name="description" content="glyph mcp, on bir araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic'ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
+    <meta name="description" content="glyph mcp, on iki araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic'ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
     <link rel="canonical" href="https://glyphlang.io/tr/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/tr/mcp/" />
     <meta property="og:title" content="Ajanınızı MCP üzerinden Glyph&#x27;e bağlayın" />
-    <meta property="og:description" content="glyph mcp, on bir araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic&#x27;ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
+    <meta property="og:description" content="glyph mcp, on iki araçlı bir MCP sunucusu çalıştırır: bir sembolün ne olduğu, bir değişikliğin neyi bozacağı, diagnostic&#x27;ler, referanslar ve daha fazlası. Her biri aynı zamanda bir glyph query fiilidir." />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -422,7 +422,7 @@
       <h1 class="q-title">Ajanınızı Glyph derleyicisine bağlayın</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code>, projeniz üzerinde on bir araçlı bir <strong>Model Context Protocol sunucusu</strong> çalıştırır: bir sembolün ne olduğu, onu değiştirirseniz neyin bozulacağı, bir tipteki bir değerin başka bir tipin tanımlandığı yere girip giremeyeceği, bir tanımın neye bağlı olduğu, bir modülün neleri export ettiği, proje içinde kontrol edilen diagnostic'ler, imlecin bulunduğu yerdeki tip, bir ismin nerede tanımlandığı, ona yapılan her referans, bir union üzerindeki her <code>match</code> yeri ve sembol araması. Her biri aynı zamanda bir <code>glyph query</code> fiilidir; böylece MCP istemcisi olmayan bir ajan aynı soruları sorar ve aynı baytları alır.
+        <code>glyph mcp</code>, projeniz üzerinde on iki araçlı bir <strong>Model Context Protocol sunucusu</strong> çalıştırır: bir sembolün ne olduğu, onu değiştirirseniz neyin bozulacağı, bir tipteki bir değerin başka bir tipin tanımlandığı yere girip giremeyeceği, bir tanımın neye bağlı olduğu, bir modülün neleri export ettiği, proje içinde kontrol edilen diagnostic'ler, imlecin bulunduğu yerdeki tip, bir ismin nerede tanımlandığı, ona yapılan her referans, bir union üzerindeki her <code>match</code> yeri ve sembol araması. Her biri aynı zamanda bir <code>glyph query</code> fiilidir; böylece MCP istemcisi olmayan bir ajan aynı soruları sorar ve aynı baytları alır.
       </p>
 
       <div class="detail">
@@ -451,13 +451,13 @@
 
       <div class="detail">
         <p>
-          İlk bağlantıda istemci <code>initialize</code> ve <code>tools/list</code>'i çağırır; sunucu aşağıdaki on bir aracı bildirir. Gönderdiğiniz konumlar LSP kuralını izler: 0 tabanlı bir <code>line</code> ve UTF-16 kod birimleri cinsinden 0 tabanlı bir <code>character</code>. Diagnostic aralıkları, <code>glyph check --json</code>'un yazdırdığı şekilde, 1 tabanlı <code>line</code> ve <code>col</code> artı bayt cinsinden <code>offset</code> ile döner.
+          İlk bağlantıda istemci <code>initialize</code> ve <code>tools/list</code>'i çağırır; sunucu aşağıdaki on iki aracı bildirir. Gönderdiğiniz konumlar LSP kuralını izler: 0 tabanlı bir <code>line</code> ve UTF-16 kod birimleri cinsinden 0 tabanlı bir <code>character</code>. Diagnostic aralıkları, <code>glyph check --json</code>'un yazdırdığı şekilde, 1 tabanlı <code>line</code> ve <code>col</code> artı bayt cinsinden <code>offset</code> ile döner.
         </p>
         <p>
-          Her aracın açıklaması, çağrı anında ihtiyaç duyduğunuz sözleşmeyi taşır; tam kılavuz ise <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. Şimdi 20.386 baytlık bir yanıtta 8.627 bayt ve hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. <a href="/tr/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
+          Her aracın açıklaması, çağrı anında ihtiyaç duyduğunuz sözleşmeyi taşır; tam kılavuz ise <code>glyph llms --json</code> içinde <code>tools</code> altında, araç adına göre anahtarlanmış ve her aracın <code>glyph query</code> fiili yanında olacak şekilde durur. Bu yanıt eskiden tüm kılavuzları taşırdı: on bir araç, 45.509 baytlık bir yanıtta 31.446 bayt açıklama. On iki araçla 21.815 baytlık bir yanıtta 9.311 bayt ve hiçbir şey silinmedi. Her oturum bağlanırken <code>tools/list</code>'in bedelini öder, kılavuzun bedelini ise yalnızca istediğinde. <a href="/tr/answers/generated-docs/">O belge</a> derleyicinin kendi tablolarından üretilir ve bu sunucunun sunmadığı bir aracı adıyla anarsa bir test build'i başarısız kılar.
         </p>
 
-        <h2 class="block-label" id="the-eleven-tools">On bir araç<a class="h-anchor" href="#the-eleven-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <h2 class="block-label" id="the-twelve-tools">On iki araç<a class="h-anchor" href="#the-twelve-tools" aria-label="Bu bölümün bağlantısı">#</a></h2>
       </div>
 
       <div class="code">
@@ -503,6 +503,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -579,7 +584,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">istemci olmadan aynı on bir soru</span>
+        <span class="cap">istemci olmadan aynı on iki soru</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -589,6 +594,7 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query references   <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> create
 <span class="f">glyph</span> query variants     <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> OrderStatus
 <span class="f">glyph</span> query symbols      <span class="fl">--query</span> order
+<span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
 
@@ -608,11 +614,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Bugün yayında</h3>
-          <p>stdio üzerinden on bir araçlı bir <code>glyph mcp [root]</code> sunucusu: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (tüm çalışma alanı), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>. Her birinin aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. Yanıtlar derleyicinin kendi sorgularından gelir ve bir aracın elinde olmayan her bilgi, nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesinin yanında null olarak döner. Hover, başka bir modülde tanımlanmış bir isimde de yanıt verir; böylece çağrı yerindeki import edilmiş bir fonksiyonun da, import edilmiş bir record'dan okunan bir alanın da tipi olur. Varlık kimliği stdlib'e kadar uzanır: prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır; bu, resolver'ın onu kaydettiği ve emitter'ın import'u yazdığı modüldür. Bu yüzden onun üzerinde <code>glyph_symbol</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir, <code>std/result</code> üzerinde <code>glyph_exports</code> da yüzeyi listeler. Arkasında Glyph kaynak kodu olmadığı için <code>path</code> ve <code>range</code> eksik değil, bu nedenle birlikte null döner.</p>
+          <p>stdio üzerinden on iki araçlı bir <code>glyph mcp [root]</code> sunucusu: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (tüm çalışma alanı), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>. Her birinin aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. Yanıtlar derleyicinin kendi sorgularından gelir ve bir aracın elinde olmayan her bilgi, nedenini söyleyen bir <code>&lt;key&gt;_absent</code> cümlesinin yanında null olarak döner. Hover, başka bir modülde tanımlanmış bir isimde de yanıt verir; böylece çağrı yerindeki import edilmiş bir fonksiyonun da, import edilmiş bir record'dan okunan bir alanın da tipi olur. Varlık kimliği stdlib'e kadar uzanır: prelude'daki <code>Result</code>, <code>std/result::Result</code>'tır; bu, resolver'ın onu kaydettiği ve emitter'ın import'u yazdığı modüldür. Bu yüzden onun üzerinde <code>glyph_symbol</code>, <code>Ok(T)</code> ve <code>Err(E)</code> ile yanıt verir, <code>std/result</code> üzerinde <code>glyph_exports</code> da yüzeyi listeler. Arkasında Glyph kaynak kodu olmadığı için <code>path</code> ve <code>range</code> eksik değil, bu nedenle birlikte null döner.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">Yolda olanlar</h3>
-          <p>Araçlar yalnızca okur: MCP üzerinden yeniden adlandırma yapamaz ya da bir düzenleme uygulayamazsınız. Yazma tarafı bunun yerine komut satırında, <code>glyph fix</code> olarak yaşar. Sunucu önbelleğe alınmış bir indeks tutmak yerine her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. <code>tools/list</code> yanıtı 45.509 bayttan 20.386 bayta indi; bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
+          <p>Araçlar yalnızca okur: MCP üzerinden yeniden adlandırma yapamaz ya da bir düzenleme uygulayamazsınız. Yazma tarafı bunun yerine komut satırında, <code>glyph fix</code> olarak yaşar. Sunucu önbelleğe alınmış bir indeks tutmak yerine her çağrıda projeyi yeniden tarar ve parse edilemeyen dosyaları atlar. <code>tools/list</code> yanıtı 45.509 bayttan 21.815 bayta indi; bu yine de her oturumun bağlanırken ödediği bir bağlam maliyeti.</p>
         </div>
       </div>
 

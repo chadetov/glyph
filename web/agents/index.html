@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>For agents and tool builders · Glyph</title>
-    <meta name="description" content="How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build." />
+    <meta name="description" content="How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build." />
     <link rel="canonical" href="https://glyphlang.io/agents/" />
     <link rel="alternate" type="text/markdown" href="/agents/index.md" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/agents/" />
     <meta property="og:title" content="For agents and tool builders" />
-    <meta property="og:description" content="How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build." />
+    <meta property="og:description" content="How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-11-19","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -430,7 +430,7 @@
 
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
-        build failed, and get JSON back. <code>glyph mcp</code> serves eleven tools over stdio,
+        build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio,
         each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the
         language reference offline.
       </p>
@@ -554,7 +554,7 @@
           <code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this
           site is the same document. <code>glyph llms --json</code> is that knowledge as data, read
           from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules
-          with 340 exports, 49 language decisions, and the eleven tools.
+          with 340 exports, 49 language decisions, and the twelve tools.
           <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.
@@ -571,7 +571,7 @@
       <section class="next-steps">
         <h2 class="block-label" id="each-piece-in-depth">Each piece in depth<a class="h-anchor" href="#each-piece-in-depth" aria-label="Link to this section">#</a></h2>
         <a class="ns-primary" href="/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">Start here</span><span class="ns-title">The MCP server</span><span class="ns-desc">Setup, the eleven tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.</span><span class="ns-cta">Set up the server <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">Start here</span><span class="ns-title">The MCP server</span><span class="ns-desc">Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.</span><span class="ns-cta">Set up the server <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 23 · Ask the compiler
 
@@ -112,6 +112,40 @@ Each side is a `module::name` or a Glyph type spelling, read in the scope of the
 
 The word is `COMPATIBLE`, not `SAFE`, and the difference is worth a sentence. `SAFE` is `glyph_impact`'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is `UNDETERMINED`, claimed whenever no rule covers the pairing. A function returning `void` where one returning a value is declared comes back that way, because the relation skips a `void` return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.
 
+## Is there already a function for this?
+
+Before writing a helper, an agent can ask for the ones that already exist by what they take and return. `glyph_symbols` searches by name, which only helps when you can guess the name. `glyph_signatures` searches by type.
+
+glyph query signatures --path src/main.glyph --type 'fn(string) -> string' --limit 3
+
+```
+{
+  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "truncated": true,
+  "matches": [
+    { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
+      "pub": true, "importable_from_scope": true },
+    { "entity": "text::normalize", "tier": "EXACT", "kind": "function",
+      "examples": [ "normalize(\"  Hi \") == \"hi\"" ],
+      "location": { "path": "src/text.glyph", ... } },
+    { "entity": "text::shout", "tier": "EXACT", "pub": false,
+      "importable_from_scope": false,
+      "importable_from_scope_because": "`text::shout` is private to
+        module `text`, so module `main` cannot import it. It already
+        does what the query asks: making it `pub` reuses it, and
+        writing a second one in `main` duplicates it" }
+  ]
+}
+```
+
+EXACT ASSIGNABLE UNDETERMINED
+
+**Details the three tiers, and what is not searched **
+
+It searches every top-level `fn` in the project, `pub` or not, every `const` declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. `EXACT` is the same type. `ASSIGNABLE` means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as `{"T": "string"}`. `UNDETERMINED` means nothing was refused and the checker has no rule for one of the pairings, which `because` names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.
+
+The answer counts what it didn't compare under `not_searched`: the methods of `string`, `Array` and `number`, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make `UNDETERMINED` noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.
+
 ## The other direction: what does this depend on, and what does that module give me
 
 An agent about to write an import can ask what is on the other side instead of opening the file.
@@ -124,9 +158,9 @@ An agent about to write an import can ask what is on the other side instead of o
 
 Building the mirror of a relation is what caught a bug in the original. Every edge carries a provenance, and `PROVED` is meant to say the compiler read both ends. It was answering `PROVED` for an edge into a module that does not parse, where nothing had been read. It answers `UNDETERMINED` with the reason now, and since `glyph_references` and `glyph_impact` call the same function, both were wrong the same way and both are fixed.
 
-## Eleven tools, and no client required
+## Twelve tools, and no client required
 
-`glyph mcp` serves eleven: `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`, `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`, `glyph_dependencies` and `glyph_exports`.
+`glyph mcp` serves twelve: `glyph_symbol`, `glyph_impact`, `glyph_assignable`, `glyph_diagnostics`, `glyph_hover`, `glyph_definition`, `glyph_references`, `glyph_variants`, `glyph_symbols`, `glyph_signatures`, `glyph_dependencies` and `glyph_exports`.
 
 Each has a `glyph query` verb taking the same arguments as flags and printing the same JSON, routed through the same entry point a client reaches, so an agent that only runs shell commands asks the same questions.
 
@@ -140,7 +174,7 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
 ### Shipping today
 
-- Eleven read tools over MCP, each with a `glyph query` verb.
+- Twelve read tools over MCP, each with a `glyph query` verb.
 - `glyph_symbol` answers by identity or by position, and every fact it doesn't hold is null beside the sentence saying why.
 - The identity reaches the stdlib: `std/result::Result`
 
@@ -154,6 +188,7 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   Hover answers all fourteen of the positions an audit probed on a three-module project, against two before this work started: a name declared in another module answers from that module's own declaration, so the import binding, an imported function at a call, an imported variant used as a value and a field read off an imported record all have a type.
 
+- `glyph_signatures` finds a project or stdlib function by its type, and says when the one it found is private to another module.
 - `glyph_dependencies` and `glyph_exports` close the set G221 asked for. G221
 - `glyph_variants` carries each payload and its construction syntax; `glyph_definition` and `glyph_symbols` carry the `module::name`, so an answer chains into `glyph_impact` without re-deriving anything.
 - `glyph_impact` and `glyph_assignable` make the same comparison
@@ -165,6 +200,7 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 ### Where it stops
 
 - No tool here writes: no rename, no applied edit.
+- `glyph_signatures` doesn't compare built-in methods such as `s.trim()`; it counts them instead. G561
 - The write side is `glyph fix`, and it repairs three things
 
   **Details**
@@ -183,4 +219,4 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   `glyph_diagnostics` skips three checks `glyph check` makes: `tsc`, the `E0104` check for an import naming no module, which needs the build's view of `node_modules`, and `E0400` for a failing `@example`, which needs the emitted project run. It names all three in `not_run` instead of answering as though it had.
 
-Code examples on this page are checked against Glyph 0.1.202 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.202 on every build. Last changed 7 Dec 2026.

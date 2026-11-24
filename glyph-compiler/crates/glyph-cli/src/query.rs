@@ -104,7 +104,8 @@ pub enum QueryCommand {
         #[arg(long, value_name = "MODULE::NAME")]
         entity: String,
         /// The change kind: `add_variant`, `remove_variant`, `rename`,
-        /// `change_arity`, `change_signature_type`, `remove`.
+        /// `change_arity`, `change_signature_type`, `remove`,
+        /// `change_behavior`.
         #[arg(long, value_name = "KIND")]
         change: String,
         /// The variant `add_variant` and `remove_variant` are about.
@@ -113,7 +114,8 @@ pub enum QueryCommand {
         /// Narrow to some of the change's carrier relations. Repeatable.
         #[arg(long, value_name = "RELATION")]
         relation: Vec<String>,
-        /// Hops to answer. Defaults to 1.
+        /// Hops to answer. Defaults to 1, and under `change_behavior` to
+        /// every caller the change reaches.
         #[arg(long)]
         depth: Option<u32>,
         /// A file naming which project to count the identity in.

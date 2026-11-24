@@ -2578,6 +2578,32 @@ def case_a_site_in_an_example_is_a_site() -> tuple[bool, str]:
     return True, "the only caller, an @example, is listed with its context"
 
 
+def case_a_caller_through_a_field_is_absent_and_named() -> tuple[bool, str]:
+    """`change_behavior` walks callers along CALLS, elements and value reads.
+
+    A caller that runs the function only through a function-typed record
+    field names the field, never the function, so no edge reaches it. It must
+    be absent from `impact`, not guessed into it, and every search must name
+    that class under `not_indexed`, so the absence reads as a limit of the
+    index rather than as no caller (record 196, section 10).
+    """
+    project = CORPUS / "behavior-field"
+    a = impact(project, "text::normalize", {"kind": "change_behavior"})
+    if "error" in a:
+        return False, f"refused: {a['error'][:160]}"
+    got = [(e.get("entity"), e.get("hop"), e.get("verdict")) for e in a.get("impact") or []]
+    if got != [("text::handler", 1, "UNDETERMINED")]:
+        return False, f"expected only the value read in handler, got {got}"
+    if "via_field" in json.dumps(a):
+        return False, "a caller reached only through a field is in the answer"
+    calls = [s for s in a.get("searches") or [] if s.get("id") == "CALLS:text::normalize"]
+    if not calls or not any("function-typed record field" in n for n in calls[0].get("not_indexed", [])):
+        return False, f"the CALLS search does not name the field class: {calls}"
+    if a.get("complete") is not True:
+        return False, "an unbounded walk did not say it is complete"
+    return True, "the field caller is absent, and the class is named"
+
+
 HARD = [
     ("missing identity", case_missing_identity),
     ("ambiguous identity", case_ambiguous_identity),
@@ -2629,6 +2655,7 @@ HARD = [
     ("an edge out of a declaration is exact or unclaimed", case_dependencies_out_of_an_unreadable_module),
     ("an export surface is never [] by accident", case_exports_are_never_an_empty_list_by_accident),
     ("a call in an @example is a site", case_a_site_in_an_example_is_a_site),
+    ("a caller through a field is absent and named", case_a_caller_through_a_field_is_absent_and_named),
 ]
 
 KNOWN: list[tuple[str, object, str]] = []

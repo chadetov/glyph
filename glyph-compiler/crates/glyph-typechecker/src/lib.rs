@@ -38,6 +38,7 @@ pub mod lower;
 pub mod mutation;
 pub mod owned;
 pub mod pending;
+pub mod react_model;
 pub mod reassign;
 pub mod stdlib;
 mod stdlib_member_classes;
@@ -329,6 +330,10 @@ pub fn display_ty(ty: &Ty) -> String {
         }
         Ty::Named { .. } => "?".to_string(),
         Ty::Param { name, .. } => name.to_string(),
+        // A hook's result pair (D82) is written the way TypeScript writes it.
+        Ty::App { args, .. } if react_model::hook_result_items(ty).is_some() => {
+            format!("[{}]", args.iter().map(display_ty).collect::<Vec<_>>().join(", "))
+        }
         Ty::App { base, args } => {
             let args = args.iter().map(display_ty).collect::<Vec<_>>().join(", ");
             format!("{}<{}>", display_ty(base), args)

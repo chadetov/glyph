@@ -721,6 +721,9 @@ fn display_in(ty: &Ty, named: &[Ident]) -> String {
         // primitive a diagnostic, where "expected `number`, found `Nullable`"
         // would name the container and drop the thing the reader has to check.
         // An application with no arguments renders as its base alone.
+        Ty::App { args, .. } if crate::react_model::hook_result_items(ty).is_some() => {
+            format!("[{}]", args.iter().map(ty_display).collect::<Vec<_>>().join(", "))
+        }
         Ty::App { base, args } if !args.is_empty() => {
             let rendered = args.iter().map(ty_display).collect::<Vec<_>>().join(", ");
             format!("{}<{}>", ty_display(base.as_ref()), rendered)

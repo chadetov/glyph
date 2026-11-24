@@ -78,6 +78,7 @@ use glyph_resolver::{
     ModuleExports, ModuleGraph, ModuleId, ModuleInterner, ModuleSymbols, Prelude, ResolveError,
     ResolvedModule, StdlibStubs, SymbolKind,
 };
+pub use glyph_typechecker::react_model::ReactTypes;
 use glyph_typechecker::{
     assign_types_with_relations, unannotated_const_ty, DeclBounds, CoverageSite, CoverageSiteRef, CoverageTypeName, DeclTyResolver,
     FieldSite, FileFieldUses,
@@ -124,6 +125,9 @@ pub trait Db: salsa::Database {
     /// queries (notably `import_diagnostics`) read this to compose
     /// cross-module verification atop the static `module_graph`.
     fn project_files_input(&self) -> ProjectFiles;
+    /// Salsa input describing the packages installed beside the project that
+    /// the checker reads facts from (G257: the `@types/react` version).
+    fn package_env_input(&self) -> PackageEnv;
 }
 
 /// Concrete database. Holds the salsa storage, a prelude, the stdlib
@@ -147,6 +151,10 @@ pub struct CompilerDb {
     /// would let two clones independently create distinct inputs and
     /// silently disagree on which `set_project` mutations to observe.
     project_files: Option<ProjectFiles>,
+    /// Salsa input holding the installed-package facts the checker reads
+    /// (`PackageEnv`). Always `Some` after `new()`, for the reason
+    /// `project_files` is.
+    package_env: Option<PackageEnv>,
     /// Test-only event log shared by every clone of this db. The salsa
     /// callback installed in `new()` pushes every `EventKind` into the
     /// underlying `Arc<Mutex<Vec<EventKind>>>`, so tests can `drain_events()`
@@ -220,11 +228,37 @@ impl CompilerDb {
             prelude: Arc::new(prelude),
             module_graph,
             project_files: None,
+            package_env: None,
             #[cfg(test)]
             events,
         };
         db.project_files = Some(ProjectFiles::new(&db, Vec::new()));
+        db.package_env = Some(PackageEnv::new(&db, ReactTypes::Absent));
         db
+    }
+
+    /// Get the `PackageEnv` salsa input. The same ID for every clone.
+    pub fn package_env_input(&self) -> PackageEnv {
+        self.package_env
+            .expect("package_env is set by `CompilerDb::new`; this should never fire")
+    }
+
+    /// Record the `@types/react` the project has installed (G257), and do
+    /// nothing when that is already what the database holds, so a refresh
+    /// that finds the same version invalidates nothing. Returns whether the
+    /// database changed.
+    pub fn set_react_types(&mut self, react: ReactTypes) -> bool {
+        let env = self.package_env_input();
+        if env.react_types(&*self) == &react {
+            return false;
+        }
+        env.set_react_types(self).to(react);
+        true
+    }
+
+    /// Read the installed `@types/react` from `root` and record it.
+    pub fn set_react_types_from(&mut self, root: &std::path::Path) -> bool {
+        self.set_react_types(installed_react_types(root))
     }
 
     /// Get the `ProjectFiles` salsa input. Cheap: returns a `Copy` salsa
@@ -284,6 +318,80 @@ impl Db for CompilerDb {
     fn project_files_input(&self) -> ProjectFiles {
         CompilerDb::project_files_input(self)
     }
+
+    fn package_env_input(&self) -> PackageEnv {
+        CompilerDb::package_env_input(self)
+    }
+}
+
+// ============================================================================
+// Salsa input: PackageEnv
+// ============================================================================
+
+/// The facts about installed packages the checker reads. One today: the
+/// version of `@types/react` the project resolves, which decides whether
+/// React's hooks are typed by the checker's modeled table (G257, D82).
+///
+/// An input rather than a read from disk inside a query, so a query stays a
+/// function of its inputs: the surfaces (`glyph build`, the editor, the MCP
+/// server) read the version where they know the project root and set it here.
+#[salsa::input]
+pub struct PackageEnv {
+    #[returns(ref)]
+    pub react_types: ReactTypes,
+}
+
+/// The `@types/react` that `root` resolves, found the way Node and `tsc`
+/// find a package: `node_modules/@types/react/package.json` in `root` or the
+/// nearest directory above it that has one. `Absent` when none is found or
+/// its `version` cannot be read.
+pub fn installed_react_types(root: &std::path::Path) -> ReactTypes {
+    let mut dir = Some(root);
+    while let Some(d) = dir {
+        let manifest = d.join("node_modules/@types/react/package.json");
+        if let Ok(text) = std::fs::read_to_string(&manifest) {
+            return match package_version(&text) {
+                Some(version) => ReactTypes::Installed { version },
+                None => ReactTypes::Absent,
+            };
+        }
+        dir = d.parent();
+    }
+    ReactTypes::Absent
+}
+
+/// The top-level `"version"` string of a `package.json`. A manifest is a JSON
+/// object whose `version` key is written at depth one, so the first such key
+/// at depth one is the answer; a nested object's key is skipped.
+fn package_version(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let (mut depth, mut i) = (0usize, 0usize);
+    while i < bytes.len() {
+        match bytes[i] {
+            b'{' | b'[' => depth += 1,
+            b'}' | b']' => depth = depth.saturating_sub(1),
+            b'"' => {
+                let start = i + 1;
+                let mut j = start;
+                while j < bytes.len() && bytes[j] != b'"' {
+                    if bytes[j] == b'\\' {
+                        j += 1;
+                    }
+                    j += 1;
+                }
+                let key = text.get(start..j)?;
+                i = j;
+                if depth == 1 && key == "version" {
+                    let rest = text.get(j + 1..)?.trim_start().strip_prefix(':')?.trim_start();
+                    let value = rest.strip_prefix('"')?;
+                    return Some(value[..value.find('"')?].to_string());
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
 }
 
 // ============================================================================
@@ -1866,6 +1974,10 @@ impl<'a> SalsaDeclTy<'a> {
 }
 
 impl DeclTyResolver for SalsaDeclTy<'_> {
+    fn react_types(&self) -> ReactTypes {
+        self.db.package_env_input().react_types(self.db).clone()
+    }
+
     /// The typechecker addresses a declaration by its position in `items`,
     /// because that is what a `SymbolKind` carries. The translation to the
     /// name the query is keyed by happens here, at the boundary, which is why

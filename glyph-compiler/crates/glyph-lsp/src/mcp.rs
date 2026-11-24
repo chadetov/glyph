@@ -176,6 +176,11 @@ impl Project {
     /// written only when the entry set changes.
     fn refresh(&mut self, target: &Path) {
         self.config = crate::project_config::load_project_config(&self.root);
+        // The installed `@types/react` decides whether React's hooks are typed
+        // (G257, D82). Re-read on every refresh, like the files: an `npm
+        // install` between two questions changes the answer, and an unchanged
+        // version writes nothing.
+        self.db.set_react_types_from(&self.root);
         let mut walked = Vec::new();
         collect_glyph_files(&self.root, &mut walked);
         let mut candidates: BTreeSet<PathBuf> = walked.into_iter().collect();

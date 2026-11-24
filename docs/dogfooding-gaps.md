@@ -10484,6 +10484,9 @@ and is the owner's to confirm.
 
   Fixed in 0.1.126: the refusal says children written between the tags are passed outside the props object.
 
+  The pattern half, children written between the tags filling a required
+  `children`, is G603, closed by D86.
+
   *Reproduced against 0.1.124, the version the release-branch binary reports before the bump, with the 0.1.125 change in place: `glyph check --no-tsc --no-test src` on that program prints the E0211 above and the generic help line.*
 
 - **G254. [FIXED] Browser globals cannot be named, so a React effect that touches the
@@ -18946,3 +18949,52 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build, 2026-12-07), with
   `@types/react` 18.3.31: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check` under both the published 0.1.206 and this build, with only an E0107 unused-variable warning.*
+- **G603. [FIXED] Children written between the tags do not fill a required
+  `children` prop, so idiomatic React is refused.** `component Card(props: {
+  title: string, children: Component })` with `<Card title="x">hello</Card>` is
+  E0211 "missing field `children`", and `tsc` refuses the emitted
+  `React.createElement(Card, { title: "x" }, "hello")` the same way (TS2769).
+  React puts children in props, and React code declares `children` required.
+  G253 fixed the message; this is the pattern. Filed by record 208 (R5).
+
+  *Reproduced against 0.1.182 (npx) and the 0.1.183 base build: `check
+  --no-tsc` exits 1 with E0211 on the element.*
+
+  Fixed by D86: an element lowers as TypeScript's `react-jsx` transform lowers
+  it, through the typed helpers `__glyph_el` / `__glyph_els` in
+  `internal/react`, with children inside the props object and `key` as the
+  third argument. Glyph's checker reads written children as the `children`
+  field: a required one is filled, a lone child is checked against its type
+  (E0211), and children given to a props record with no `children` are E0210.
+
+- **G604. [FIXED] The todo app's render check runs production React, which
+  prints no warnings.** `check_todo_renders.py` fails on any console warning,
+  but it bundles for production, where React strips its warnings, so a missing
+  `key` or any other React warning passes it. A change to the shape of every
+  element (D86) could not be checked by it. Filed by record 209.
+
+  *Reproduced against the 0.1.183 base build: the todo app with the `<for>`
+  key removed passes `check_todo_renders.py`, and under a development bundle
+  draws three "Each child in a list should have a unique key" errors.*
+
+  Fixed: `scripts/check_todo_dev_render.py` renders the app with React's
+  development build beside the production check, fails on any console warning,
+  and requires its keyless control (`scripts/fixtures/react-keyless`) to draw
+  the key warning. CI runs it after the production render.
+
+- **G605. [FIXED] A spread that carries `key` into a component's props is
+  accepted.** `<Item {...props.row} />` with `row: { label: string, key:
+  string }` passes `check`. React does not read an element's key from its
+  props object, so the `key` does not key the element; React's
+  `createElement` declaration accepts it because its props type includes
+  `Attributes`. Under D86's helpers the emitted props argument is `P & {
+  key?: never }`, and `tsc` refuses it (TS2769). Filed by record 209.
+
+  *Reproduced against the 0.1.183 base build: `check --no-tsc` and full
+  `check` against React 18 both exit 0 on
+  `tests/negative/jsx_spread_carries_key.glyph`.*
+
+  Fixed: E0211 at the spread, with the help "`key` is not a prop: React reads
+  it from the element, outside the props object. Write `key={…}` as its own
+  attribute, and leave it out of the spread." A spread whose type the checker
+  does not hold (an npm value) is left to `tsc`.

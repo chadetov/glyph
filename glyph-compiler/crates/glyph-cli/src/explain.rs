@@ -1665,6 +1665,29 @@ pub fn explain(code: &str) -> Option<&'static str> {
             project's `@types/react` is not version 18, where `tsc` alone \
             checks it.",
 
+        "E0262" => "E0262: a hook called where it may not run once per render\n\n\
+            React tells one hook's state from another's by the order the \
+            hooks are called in, so a component has to call the same hooks, \
+            in the same order, on every render. When the order changes, \
+            React throws or hands one hook another's state. `tsc` does not \
+            check this; it is a Glyph rule.\n\n\
+            A hook is one of React's (`useState`, `useEffect` and the rest), \
+            or a Glyph function whose body calls a hook, at any depth. Names \
+            decide nothing: a function called `use_x` that calls no hook is \
+            not one. A hook call is refused inside a `match` arm, a `for`, a \
+            `loop`, a lambda, a `defer`, or the children of `<if>`, \
+            `<else>`, `<case>` and `<for>`, and after a statement that can \
+            return early (a `match` or a loop holding a `return`, or a `?`). \
+            The same holds in the body of a Glyph hook.\n\n\
+            Before:  match props.on { true => { let [n, set_n] = useState(0) }, false => {} }\n\
+            After:   let [n, set_n] = useState(0)\n\
+            \x20        match props.on { true => { ... use n ... }, false => {} }\n\n\
+            For a list, move the item into a component of its own and call \
+            the hook there; each element then renders its own component.\n\n\
+            Not judged: a call through a name bound by `let` (`let f = \
+            useState`), and a hook called from a function no component \
+            calls.",
+
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
             `substr`, `trimLeft`, `trimRight`, and the 13 HTML methods \
@@ -2914,6 +2937,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses, not the `void` its signature lowers to. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by its declared return. A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged",
         fix: "Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }`",
+    },
+    CodeEntry {
+        code: "E0262",
+        phase: "typechecker",
+        meaning: "A call of a React hook, or of a Glyph function that calls one, that may not run exactly once per render (G596, D84): inside a `match` arm, a `for`, a `loop`, a lambda, a `defer` or the children of `<if>`, `<else>`, `<case>` or `<for>`, or after a statement in the same body that can return early (a `match` or a loop holding a `return`, or a `?`), in a `component` or a hook. React matches hook calls by their order. A Glyph function is a hook when its body calls one, at any depth and across modules; names decide nothing. A Glyph-only rule: `tsc` does not check it",
+        fix: "Call the hook at the top of the component and use its value inside the arm or the lambda; for a list, move the item into a component of its own that calls the hook",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

@@ -34,6 +34,7 @@ pub mod builtin_members;
 mod builtin_methods;
 pub mod concurrency;
 pub mod deprecated;
+pub mod hooks_rule;
 pub mod lower;
 pub mod mutation;
 pub mod owned;
@@ -1137,6 +1138,19 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G596, D84: a call of a React hook, or of a Glyph function that calls
+    /// one, that does not run exactly once per render: inside a `match` arm,
+    /// a `for`, a `loop`, a lambda, a `defer` or a JSX `<if>`, `<else>`,
+    /// `<case>` or `<for>`, or after a statement that can return early.
+    /// React matches hook calls by their order. A Glyph-only rule: `tsc`
+    /// does not check it. See `hooks_rule`.
+    #[error("{message}")]
+    HookCallOrder {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G380, D5: `mut` before a call Glyph knows changes nothing: a method
     /// the generated rows mark non-mutating on an `Array<T>`, a `string` or a
     /// `number` (`mut xs.concat(ys)`, whose result is discarded), or a
@@ -1969,6 +1983,7 @@ impl TypeError {
             TypeError::TextOrderSort { span, .. } => *span,
             TypeError::BigIntOperator { span, .. } => *span,
             TypeError::EffectReturnsValue { span, .. } => *span,
+            TypeError::HookCallOrder { span, .. } => *span,
             TypeError::AbsentBuiltinResult { span, .. } => *span,
             TypeError::DeprecatedBuiltinMember { span, .. } => *span,
             TypeError::NoTextForm { span, .. } => *span,
@@ -2031,6 +2046,7 @@ impl TypeError {
             TypeError::TextOrderSort { .. } => "E0243",
             TypeError::BigIntOperator { .. } => "E0258",
             TypeError::EffectReturnsValue { .. } => "E0261",
+            TypeError::HookCallOrder { .. } => "E0262",
             TypeError::DeprecatedBuiltinMember { .. } => "E0244",
             TypeError::NoTextForm { .. } => "E0237",
             TypeError::TypeNameAsValue { .. } => "E0228",
@@ -2101,6 +2117,7 @@ impl TypeError {
         | TypeError::TextOrderSort { help, .. }
         | TypeError::BigIntOperator { help, .. }
         | TypeError::EffectReturnsValue { help, .. }
+        | TypeError::HookCallOrder { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
             return Some(Cow::Owned(help.clone()));
@@ -2470,6 +2487,7 @@ impl TypeError {
             TypeError::TextOrderSort { .. } => unreachable!("answered above with its computed help"),
             TypeError::BigIntOperator { .. } => unreachable!("answered above with its computed help"),
             TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
+            TypeError::HookCallOrder { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
         }))
     }

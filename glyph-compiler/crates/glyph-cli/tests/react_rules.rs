@@ -6,6 +6,10 @@
 //! the value an unannotated lambda returns, because its signature lowers that
 //! return to `void` (G406).
 //!
+//! E0262 (G596, D84): a hook runs exactly once per render, since React tells
+//! hooks apart by the order they are called in. A Glyph-only rule; `tsc`
+//! does not check it.
+//!
 //! Each test writes a project with a `node_modules/@types/react/package.json`
 //! naming a version, and runs `check --no-tsc` through the binary.
 
@@ -170,4 +174,150 @@ fn another_react_version_or_none_is_not_judged() {
         let (code, diags) = check(&dir);
         assert_eq!((code, diags.len()), (Some(0), 0), "{version:?}: {diags:?}");
     }
+}
+
+// ----- E0262, the rules of hooks (G596, D84) -----
+
+/// A component's module around `body`, with `use_counter`, a Glyph hook
+/// that calls `useState`, declared beside it.
+fn with_hook(body: &str) -> String {
+    format!(
+        "module main\n\nimport react {{ useState, useEffect }}\nimport std/io\n\n\
+         fn use_counter() -> number {{\n  let [n, _set] = useState(0)\n  return n\n}}\n\n\
+         pub component Page(props: {{ on: bool, items: Array<string>, }}) {{\n{body}\n  return <div>hi</div>\n}}\n"
+    )
+}
+
+fn hook_codes(src: &str, types: Option<&str>) -> Vec<(String, u64)> {
+    let dir = project("hooks", types, src);
+    check(&dir).1.into_iter().map(|(c, l, _, _)| (c, l)).collect()
+}
+
+/// The record's probe table (record 208, R3). Line 12 is the first line of
+/// the body.
+#[test]
+fn the_rules_of_hooks_probe_table() {
+    let probes: &[(&str, Vec<u64>)] = &[
+        ("  match props.on {\n    true => { let [a, _b] = useState(0) },\n    false => {},\n  }", vec![13]),
+        ("  for item in props.items {\n    let [a, _b] = useState(item)\n  }", vec![13]),
+        ("  match props.on {\n    true => { return <p/> },\n    false => {},\n  }\n  let [a, _b] = useState(0)", vec![16]),
+        ("  let n = use_counter()", vec![]),
+        ("  match props.on {\n    true => { let n = use_counter() },\n    false => {},\n  }", vec![13]),
+    ];
+    for (body, lines) in probes {
+        let found = hook_codes(&with_hook(body), Some("18.3.31"));
+        let want: Vec<(String, u64)> = lines.iter().map(|l| ("E0262".to_string(), *l)).collect();
+        assert_eq!(found, want, "{body}");
+    }
+}
+
+/// The message says where the call sits and why order matters; a Glyph hook
+/// names the hook it calls.
+#[test]
+fn the_message_names_the_place_and_the_hook() {
+    let dir = project(
+        "hookmsg",
+        Some("18.3.31"),
+        &with_hook("  match props.on {\n    true => { let [a, _b] = useState(0) },\n    false => { let n = use_counter() },\n  }"),
+    );
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1));
+    assert_eq!(
+        diags[0].2,
+        "`useState` is called inside a `match` arm, so it runs on some renders and not others; React matches hook calls by their order"
+    );
+    assert_eq!(diags[0].3, "call it at the top of `Page` and use its value inside the arm");
+    assert_eq!(
+        diags[1].2,
+        "`use_counter` calls the hook `useState` and is called inside a `match` arm, so it runs on some renders and not others; React matches hook calls by their order"
+    );
+}
+
+/// The other places a hook call does not run once per render: a `loop`, a
+/// lambda, a `defer`, the children of `<if>` and `<for>`, and after a `?`.
+/// A hook's own body is held to the same rule, and being a hook is read
+/// through any number of Glyph functions.
+#[test]
+fn every_place_that_skips_or_repeats_a_call_is_refused() {
+    let src = "module main\n\nimport react { useState, useRef }\nimport std/io\n\n\
+fn use_counter() -> number {\n  let [n, _set] = useState(0)\n  return n\n}\n\n\
+fn use_twice() -> number {\n  return use_counter()\n}\n\n\
+fn use_checked(r: Result<number, string>) -> Result<number, string> {\n  let v = r?\n  let n = use_counter()\n  return Ok(v + n)\n}\n\n\
+pub component Page(props: { on: bool, items: Array<string>, }) {\n\
+  loop {\n    let r = useRef(0)\n    break\n  }\n\
+  let f = fn() { let r = useRef(0) }\n\
+  let x = <div>\n    <if cond={props.on}>{use_twice()}</if>\n    <for item in={props.items} key={item}>{use_counter()}</for>\n  </div>\n\
+  return <div>{x}</div>\n}\n";
+    let found = hook_codes(src, Some("18.3.31"));
+    let lines: Vec<u64> = found.iter().map(|(_, l)| *l).collect();
+    assert!(found.iter().all(|(c, _)| c == "E0262"), "{found:?}");
+    assert_eq!(lines, vec![17, 23, 26, 28, 29], "{found:?}");
+}
+
+/// Calls at the top of a component or a hook pass, in any statement shape;
+/// a `match` with no `return`, a lambda's own `return` and a hook called
+/// after a `for` that cannot leave the body are no reason to refuse.
+#[test]
+fn calls_at_the_top_pass() {
+    let src = "module main\n\nimport react { useState, useEffect, useMemo }\nimport std/io\n\n\
+fn use_counter() -> number {\n  let [n, _set] = useState(0)\n  return n\n}\n\n\
+pub component Page(props: { on: bool, items: Array<string>, }) {\n\
+  let [a, set_a] = useState(0)\n\
+  let label = match props.on {\n    true => \"on\",\n    false => \"off\",\n  }\n\
+  for item in props.items {\n    io.println(item)\n  }\n\
+  let pick = fn(n: number) -> number {\n    return n + 1\n  }\n\
+  useEffect(fn() -> void { io.println(label) }, [label])\n\
+  let doubled = useMemo(fn() -> number { return a * 2 }, [a])\n\
+  let n = use_counter()\n\
+  return <button on_click={fn() { set_a(pick(a)) }}>{label}{doubled}{n}</button>\n}\n";
+    let found = hook_codes(src, Some("18.3.31"));
+    assert!(found.is_empty(), "{found:?}");
+}
+
+/// Glyph names decide nothing: a function named `use_x` that calls no hook
+/// is not one, and a hook with any name is.
+#[test]
+fn names_decide_nothing() {
+    let src = "module main\n\nimport react { useState }\n\n\
+fn use_label(on: bool) -> string {\n  return match on {\n    true => \"on\",\n    false => \"off\",\n  }\n}\n\n\
+fn counter() -> number {\n  let [n, _set] = useState(0)\n  return n\n}\n\n\
+pub component Page(props: { on: bool, }) {\n\
+  let s = match props.on {\n    true => use_label(true),\n    false => \"x\",\n  }\n\
+  let n = match props.on {\n    true => counter(),\n    false => 0,\n  }\n\
+  return <div>{s}{n}</div>\n}\n";
+    let found = hook_codes(src, Some("18.3.31"));
+    assert_eq!(found, vec![("E0262".to_string(), 23)], "{found:?}");
+}
+
+/// The rule is React's at run time, not a type: it holds whichever
+/// `@types/react` is installed, or none.
+#[test]
+fn the_rule_holds_without_types() {
+    for types in [None, Some("19.0.1")] {
+        let found = hook_codes(&with_hook("  for item in props.items {\n    let [a, _b] = useState(item)\n  }"), types);
+        assert_eq!(found, vec![("E0262".to_string(), 13)], "{types:?}");
+    }
+}
+
+/// A hook a sibling module declares is a hook under a named import and
+/// through the namespace alike, and a sibling's function that calls none is
+/// not one.
+#[test]
+fn a_siblings_hook_is_a_hook_under_either_spelling() {
+    let main = "module main\n\nimport hooks { counter, plain }\nimport hooks as h\n\n\
+pub component Page(props: { on: bool, }) {\n\
+  let a = counter()\n\
+  let x = match props.on {\n    true => counter(),\n    false => h.counter(),\n  }\n\
+  let y = match props.on {\n    true => plain(),\n    false => h.plain(),\n  }\n\
+  return <div>{a}{x}{y}</div>\n}\n";
+    let dir = project("sibling", Some("18.3.31"), main);
+    std::fs::write(
+        dir.join("src/hooks.glyph"),
+        "module hooks\n\nimport react { useState }\n\n\
+pub fn counter() -> number {\n  let [n, _set] = useState(0)\n  return n\n}\n\n\
+pub fn plain() -> number {\n  return 1\n}\n",
+    )
+    .expect("write sibling");
+    let found: Vec<(String, u64)> = check(&dir).1.into_iter().map(|(c, l, _, _)| (c, l)).collect();
+    assert_eq!(found, vec![("E0262".to_string(), 9), ("E0262".to_string(), 10)], "{found:?}");
 }

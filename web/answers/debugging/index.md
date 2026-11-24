@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/debugging/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/debugging/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 30 · Operations
 
@@ -14,7 +14,7 @@ So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still 
 
 ## 2 · Source maps back to `.glyph`
 
-Every emitted `.ts` ships a standard v3 source map (`.ts.map`) next to it, with a `sourceMappingURL` comment and your Glyph source embedded (`sourcesContent`).
+Every emitted `.ts` ships a standard v3 source map (`.ts.map`) next to it, with a `sourceMappingURL` comment and your Glyph source embedded (`sourcesContent`). The map names the `.glyph` file by its path from the map, `../src/main.glyph` for `dist/main.ts.map`.
 
 dist/main.ts (tail)
 
@@ -65,12 +65,12 @@ It compiled the whole directory, took the list of emitted files out of the repor
 
 ## Two current limitations
 
-- **`glyph run`'s own crash stack still shows `.ts` line numbers.** `glyph run` executes via `tsx`, and `tsx` doesn't chain the source map through its own `.ts`→`.js` transform, so an uncaught throw during `glyph run` reports the generated line. Remapping that stack is a follow-up.
+- **`glyph run` prints frames at the absolute `.glyph` path.** `glyph run` runs Node with `--enable-source-maps`, so an uncaught throw prints `at boom (/home/me/app/src/main.glyph:6:10)` rather than a line in the run cache. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no `.glyph` behind them, so they print as they are.
 - **An error in a sibling module doesn't change `glyph run`'s exit code.** A module that failed to compile is unavailable to import, and a program that never imported it runs anyway. You see the error now, but the process still exits with whatever `main` returned.
 
 **Details production stacks, and why the exit code stays **
 
-It matters for the local `run` loop; in a real deployment you `glyph build` to `.ts`, bundle it with your normal toolchain, and the `.ts.map` chains as usual, so the production stack you actually page on maps back to `.glyph`.
+In a real deployment you `glyph build` to `.ts`, bundle it with your normal toolchain, and the `.ts.map` chains as usual, so the production stack you actually page on maps back to `.glyph`.
 
 Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's `glyph build`.
 
@@ -83,12 +83,12 @@ Making it exit non-zero would fail trees that run fine today, so it's an open de
 - `tsc` errors remapped onto `.glyph`.
 - `--json` diagnostics.
 - `glyph run` reports what `glyph build` reports, warm cache included.
-- Your deploy toolchain's source-map chain reaches `.glyph`.
+- Your deploy toolchain's source-map chain reaches `.glyph`, and so does a `glyph run` crash stack.
 
 ### On the way
 
-- Remapping the `glyph run` crash stack itself (so the local run loop shows `.glyph` frames too).
+- A CI job that checks the chain end to end: the Vite dev server, a production bundle, and `glyph run`.
 - A decision on whether a sibling module's error should make `glyph run` exit non-zero.
 - Richer editor debugging via the LSP.
 
-Code examples on this page are checked against Glyph 0.1.204 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.204 on every build. Last changed 7 Dec 2026.

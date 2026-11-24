@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-558 entries, 396 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+559 entries, 397 are fixed, 11 are partly fixed, 16 are decided or resolved, and
 135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18883,6 +18883,42 @@ and is the owner's to confirm.
   file, line and column and a code frame, keeps serving the module's last
   good code while the build fails, and clears the overlay on the next clean
   build, also when the fix restores bytes Vite already had.
+
+- **G628. [FIXED] Nothing checked that a position in running code comes back
+  to its `.glyph` line.** The emitter writes a map per module, the Vite plugin
+  serves it, Vite and Rollup chain it into the bundle's map, and `glyph run`
+  hands it to Node. Each link had a unit test of its own or none, and no test
+  followed a position from a minified bundle or a dev-served module back to
+  the `.glyph` file. A link that broke (a plugin that served the module
+  without its map, a `sources` path that resolved against the wrong
+  directory) would still leave every build green. Filed by decision record
+  208 (R17).
+
+  *Reproduced against the R8 and R9 branch builds: with the plugin's `load`
+  hook serving `gen/app.ts` without its map, `vite build --sourcemap` and
+  `vite` dev both build and run, and the bundle's map sends the click
+  handler's throw to `gen/app.ts:180:25`.*
+
+  Fixed: a `sourcemaps` workflow runs `npm/vite-plugin/test/sourcemaps.spec.ts`
+  on changes to the plugin, the emitter, `build.rs`, `run.rs`,
+  `sourcemap.rs` or the todo app, and nightly. It resolves positions with the
+  pinned `source-map` package: `gen/app.ts` from the Vite dev server maps
+  `Counter`'s `+` button to `src/app.glyph` at its line; a `vite build
+  --sourcemap` bundle whose `+` handler throws, clicked in Chromium, resolves
+  the minified stack to the throw's line and the handler's line in
+  `src/app.glyph`; and `glyph run` prints `boom` and `main` at
+  `src/main.glyph:6` and `:11`. A frame that resolves to `gen/`, `dist/`, a
+  temp path or a file that does not exist fails the job. Under `glyph run`
+  only the entrypoint shim (`glyph-run-cache/<key>/__glyph_run.ts`), Node's
+  `node:internal/*` frames and the `tsx` loader's are exempt (record 212, §8);
+  any other file in the run cache fails it, and every other frame's path must
+  exist on disk, the check that would have caught R9's phantom
+  `/private/Users/...` path before 0.1.205 fixed it. On the 0.1.211 build
+  (0.1.209 plus R8, with the plugin's basename fallback removed) all three
+  checks pass. With the map removed from the plugin's `load` hook the first
+  two fail (the dev map resolves to `gen/app.ts`, the bundle's frames to "an
+  emitted file under gen/"); under the published 0.1.203, which lacks R9, the
+  third does (`at boom (.../glyph-run-cache/<key>/main.ts:6:44)`).
 
 - **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
   in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`

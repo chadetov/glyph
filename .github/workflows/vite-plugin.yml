@@ -11,6 +11,13 @@ name: Vite plugin
 # files a build rewrites (build.rs), as much as on the plugin, so a change to
 # either runs it too. Nightly catches a new release of Vite, plugin-react or
 # Chromium's behaviour that no commit here caused.
+#
+# The plugin relies on two @vitejs/plugin-react 4.x internals (D88): a `.ts`
+# module gets Fast Refresh only when its code mentions `react/jsx-runtime`, and
+# `window.__getReactRefreshIgnoredExports` names exports that do not count. The
+# `upstream` job runs nightly against the newest 4.x and against `@latest`, so a
+# plugin-react release that changes either shows up here as a red job before a
+# user reports it.
 on:
   push:
     branches: [main]
@@ -73,7 +80,56 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Unit tests
-        run: node --test npm/vite-plugin/test/stream.test.mjs
+        run: node --test npm/vite-plugin/test/stream.test.mjs npm/vite-plugin/test/config.test.mjs
+
+      - name: Acceptance test
+        working-directory: npm/vite-plugin/test
+        env:
+          GLYPH_BINARY: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: npx playwright test
+
+  upstream:
+    name: Against plugin-react ${{ matrix.plugin-react }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # `4` is the newest 4.x, the line the peer range allows. `latest` is
+        # whatever npm installs today, so a new major is a red job here.
+        plugin-react: ["4", "latest"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            glyph-compiler/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-${{ hashFiles('glyph-compiler/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-
+
+      - name: Build the compiler
+        working-directory: glyph-compiler
+        run: cargo build --locked -p glyph-cli
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      - name: Install the test harness with plugin-react ${{ matrix.plugin-react }}
+        working-directory: npm/vite-plugin/test
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npm install --no-save --no-audit --no-fund --loglevel=error "@vitejs/plugin-react@${{ matrix.plugin-react }}"
+          node -p "'plugin-react ' + JSON.parse(require('fs').readFileSync('node_modules/@vitejs/plugin-react/package.json', 'utf8')).version"
+          npx playwright install --with-deps chromium
+
+      - name: Unit tests
+        run: node --test npm/vite-plugin/test/stream.test.mjs npm/vite-plugin/test/config.test.mjs
 
       - name: Acceptance test
         working-directory: npm/vite-plugin/test

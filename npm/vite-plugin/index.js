@@ -41,6 +41,7 @@ export default function glyph(options = {}) {
   let logger;
   /** @type {import("node:child_process").ChildProcess | undefined} */
   let watcher;
+  let refreshChecked = false;
 
   // Per emitted module (absolute path of the `.ts` under `out`).
   /** @type {Map<string, ModuleInfo>} */
@@ -87,6 +88,11 @@ export default function glyph(options = {}) {
       srcDir = path.resolve(root, src);
       outDir = path.resolve(root, options.out ?? "gen");
       binary = resolveGlyphBinary(root);
+      if (isServe && !refreshChecked) {
+        refreshChecked = true;
+        const why = fastRefreshProblem(config.plugins, () => pluginReactVersion(root));
+        if (why) log("warn", `Fast Refresh unavailable: ${why}; every edit reloads the page`);
+      }
     },
 
     async configureServer(server) {
@@ -369,7 +375,9 @@ function typesChanged(before, after) {
 
 /**
  * Dev-only code appended to an emitted module (appended, so the source map's
- * lines stay put).
+ * lines stay put). Both halves rely on `@vitejs/plugin-react` 4.x internals,
+ * which is why `fastRefreshProblem` checks the major and the nightly CI job
+ * runs against the newest 4.x and `@latest`.
  *
  * `@vitejs/plugin-react` gives a `.ts` module Fast Refresh only when it
  * imports React's JSX runtime. Emitted components call `React.createElement`,
@@ -417,15 +425,75 @@ function resolveGlyphBinary(root) {
   const glyphReq = createRequire(manifest);
   const { resolveBinary } = glyphReq("./bin/resolve.js");
   const binary = resolveBinary({ resolve: (p) => glyphReq.resolve(p) });
-  const ours = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
-  const theirs = JSON.parse(fs.readFileSync(manifest, "utf8")).version;
-  if (ours !== theirs) {
-    console.warn(
-      `[glyph] @glyphlang/vite-plugin ${ours} is running @glyphlang/glyph ${theirs}. ` +
-        "The two are released together; install the same version of both.",
-    );
-  }
+  checkGlyphVersion(ownVersion(), JSON.parse(fs.readFileSync(manifest, "utf8")).version);
   return binary;
+}
+
+function ownVersion() {
+  return JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+}
+
+/**
+ * The plugin reads `glyph build --watch --json` reports and `glyph query
+ * exports` output, and neither protocol is versioned. Only the pair released
+ * together is tested, and a mismatched pair could read a changed report as
+ * "no diagnostics" and leave a broken build looking clean. So a mismatch stops
+ * the dev server and `vite build`, which is what a throw from `configResolved`
+ * does. The peer pin says the same, but pnpm and `--legacy-peer-deps` skip it.
+ */
+export function checkGlyphVersion(ours, theirs) {
+  if (ours === theirs) return;
+  throw new Error(
+    `@glyphlang/vite-plugin ${ours} cannot run @glyphlang/glyph ${theirs}. ` +
+      "The two are released together and read each other's output; install the same version of both: " +
+      `npm install -D --save-exact @glyphlang/glyph@${ours} @glyphlang/vite-plugin@${ours}`,
+  );
+}
+
+/**
+ * Why `@vitejs/plugin-react` cannot give Glyph modules Fast Refresh, or null
+ * when it can. The plugin leans on two plugin-react 4.x internals (see
+ * `refreshTail`), so it needs plugin-react in the config, after `glyph()`, at
+ * major 4. `readVersion` returns the installed version, or null when it cannot
+ * be found.
+ *
+ * @param {readonly { name: string }[]} plugins Vite's resolved plugins.
+ * @param {() => string | null} readVersion
+ * @returns {string | null}
+ */
+export function fastRefreshProblem(plugins, readVersion) {
+  const names = plugins.map((p) => p && p.name);
+  const ours = names.indexOf(PLUGIN);
+  const react = names.findIndex((n) => n === "vite:react-babel" || n === "vite:react-refresh");
+  if (react < 0) return "@vitejs/plugin-react is not in the Vite config's plugins; add react() after glyph()";
+  if (ours >= 0 && react < ours) return "@vitejs/plugin-react comes before glyph() in plugins; put glyph() first";
+  const version = readVersion();
+  if (!version) return "could not find the installed @vitejs/plugin-react version, and only 4.x is supported";
+  const major = Number(version.split(".")[0]);
+  if (major !== 4) return `@vitejs/plugin-react ${version} is installed, and only 4.x is supported`;
+  return null;
+}
+
+/** The version of the `@vitejs/plugin-react` the project resolves, or null. */
+function pluginReactVersion(root) {
+  const req = createRequire(path.join(root, "package.json"));
+  let entry;
+  try {
+    entry = req.resolve("@vitejs/plugin-react");
+  } catch {
+    return null;
+  }
+  // Its `exports` do not include package.json, so walk up from the entry.
+  for (let dir = path.dirname(entry); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    const manifest = path.join(dir, "package.json");
+    try {
+      const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
+      if (pkg.name === "@vitejs/plugin-react") return typeof pkg.version === "string" ? pkg.version : null;
+    } catch {
+      // No manifest at this level.
+    }
+  }
+  return null;
 }
 
 /** `glyph.src` from package.json, else `src/` if it exists, else the root: the compiler's own rule. */

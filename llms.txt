@@ -1907,7 +1907,7 @@ below is pointed at `.`:
   "type": "module",
   "glyph": {},
   "scripts": {
-    "bundle": "glyph build . --out dist/gen && vite build --outDir dist/web"
+    "bundle": "glyph build . --out gen && vite build"
   }
 }
 ```
@@ -1978,7 +1978,7 @@ the TypeScript `glyph build` wrote:
   <body>
     <div id="root"></div>
     <script type="module">
-      import { main } from "./dist/gen/main.ts";
+      import { main } from "./gen/main.ts";
       main();
     </script>
   </body>
@@ -1986,18 +1986,32 @@ the TypeScript `glyph build` wrote:
 ```
 
 Build it in two steps. `glyph build` type-checks the Glyph, runs `tsc --strict`
-against React's declarations, and writes TypeScript to `dist/gen`. Vite reads
-`index.html` from this directory, follows its import into `dist/gen`, compiles
-that TypeScript and bundles it with React into `dist/web`:
+against React's declarations, and writes TypeScript to `gen`. Vite reads
+`index.html` from this directory, follows its import into `gen`, compiles that
+TypeScript and bundles it with React into `dist`:
 
 ```sh
-npx glyph build . --out dist/gen
-npx vite build --outDir dist/web
-npx vite preview --outDir dist/web     # serve the bundle locally
+npx glyph build . --out gen
+npx vite build
+npx vite preview     # serve the bundle locally
 ```
 
-Run `glyph build` again after editing a `.glyph` file; Vite only sees its
-output.
+While you work, run the compiler in watch mode beside Vite's dev server:
+
+```sh
+npx glyph build . --out gen --watch
+npx vite             # in a second terminal
+```
+
+Vite only sees the compiler's output. A build writes a file only when its
+bytes changed, so saving one `.glyph` file rewrites that module's `.ts` and
+`.ts.map` and nothing else. Vite reloads the page once, for that module, and
+sees no change to the runtime files or to `gen/tsconfig.json`. Component state
+does not survive the reload.
+
+Keep the output out of `dist/`. Vite's dev server does not watch its own build
+directory, so output written under `dist/` never reaches the page. Both `gen/`
+and `dist/` are generated; put them in `.gitignore`.
 
 The two `main` signatures belong to two hosts. `glyph run` runs under node and
 calls `main(argv: Array<string>) -> number`, using the number as the exit code;

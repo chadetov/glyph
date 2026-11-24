@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Does it work with React, hooks and Context?","item":"https://glyphlang.io/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/react/#article","headline":"Does it work with React, hooks and Context?","description":"React is built in: a component compiles to a function component, JSX lowers to createElement, and a reducer's actions are matched exhaustively.","url":"https://glyphlang.io/answers/react/","inLanguage":"en","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Does it work with React, hooks and Context?","item":"https://glyphlang.io/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/react/#article","headline":"Does it work with React, hooks and Context?","description":"React is built in: a component compiles to a function component, JSX lowers to createElement, and a reducer's actions are matched exhaustively.","url":"https://glyphlang.io/answers/react/","inLanguage":"en","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -686,16 +686,16 @@
         <span class="cap">index.html, next to the two modules</span>
 <pre>&lt;<span class="t">div</span> id=<span class="s">"root"</span>&gt;&lt;/<span class="t">div</span>&gt;
 &lt;<span class="t">script</span> type=<span class="s">"module"</span>&gt;
-  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./dist/gen/main.ts"</span>;
+  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./gen/main.ts"</span>;
   main();
 &lt;/<span class="t">script</span>&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="From modules to a bundle"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="From modules to a bundle"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the build, why this main takes nothing, the walkthrough</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code> checks the modules, runs
+          <code>npx glyph build . --out gen</code> checks the modules, runs
           <code>tsc --strict</code> against React's declarations and writes TypeScript to
-          <code>dist/gen</code>. <code>npx vite build --outDir dist/web</code> then reads
+          <code>gen</code>. <code>npx vite build</code> then reads
           <code>index.html</code>, follows the import and bundles it with React. This
           <code>main</code> takes nothing and returns nothing, because the script calls it with
           no arguments; the <code>main(argv) -&gt; number</code> that <code>glyph init</code>
@@ -740,7 +740,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.203 on every build. Last changed <time datetime="2026-11-25">25 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.203 on every build. Last changed <time datetime="2026-12-07">7 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/codegen/">
           <span class="dir">&larr; Previous</span>

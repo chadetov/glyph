@@ -1,7 +1,7 @@
 ---
 title: React의 hook, Context와 함께 쓸 수 있나요? · Glyph
 description: React가 내장되어 있습니다. component는 함수 컴포넌트로 컴파일되고, JSX는 createElement로 변환되며, reducer의 액션은 망라적으로 매칭됩니다.
-source_hash: 74277aa2d86ec441
+source_hash: 1f4b646d763dd6f1
 prev: /answers/codegen/ | &larr; 이전 | API 명세에서 타입이 있는 클라이언트와 서버를 생성할 수 있나요?
 next: /answers/react-not-yet/ | 다음 &rarr; | Glyph가 React에서 아직 못 하는 것은?
 ---
@@ -171,14 +171,14 @@ pub fn main() -&gt; void {
         <span class="cap">index.html, 두 모듈 옆에</span>
 <pre>&lt;div id="root"&gt;&lt;/div&gt;
 &lt;script type="module"&gt;
-  import { main } from "./dist/gen/main.ts";
+  import { main } from "./gen/main.ts";
   main();
 &lt;/script&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="모듈에서 번들까지"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="모듈에서 번들까지"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">빌드, 이 main이 아무것도 받지 않는 이유, 단계별 설명</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code>은 모듈을 검사하고, React의 선언에 대해 <code>tsc --strict</code>를 실행하고, TypeScript를 <code>dist/gen</code>에 씁니다. 그다음 <code>npx vite build --outDir dist/web</code>이 <code>index.html</code>을 읽고 import를 따라가 React와 함께 번들합니다. 스크립트가 인자 없이 호출하므로 이 <code>main</code>은 아무것도 받지 않고 아무것도 반환하지 않습니다. <code>glyph init</code>이 쓰는 <code>main(argv) -&gt; number</code>는 node에서 <code>glyph run</code>이 호출하는 것입니다. <code>package.json</code>과 설치 명령을 포함한 전체 안내는 <code>glyph llms</code>가 출력하는 레퍼런스의 <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">브라우저 페이지에서 Glyph 실행하기</a>에 있습니다. CI는 <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>를 같은 방식으로 빌드하고 headless Chromium에서 렌더링합니다.
+          <code>npx glyph build . --out gen</code>은 모듈을 검사하고, React의 선언에 대해 <code>tsc --strict</code>를 실행하고, TypeScript를 <code>gen</code>에 씁니다. 그다음 <code>npx vite build</code>이 <code>index.html</code>을 읽고 import를 따라가 React와 함께 번들합니다. 스크립트가 인자 없이 호출하므로 이 <code>main</code>은 아무것도 받지 않고 아무것도 반환하지 않습니다. <code>glyph init</code>이 쓰는 <code>main(argv) -&gt; number</code>는 node에서 <code>glyph run</code>이 호출하는 것입니다. <code>package.json</code>과 설치 명령을 포함한 전체 안내는 <code>glyph llms</code>가 출력하는 레퍼런스의 <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">브라우저 페이지에서 Glyph 실행하기</a>에 있습니다. CI는 <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>를 같은 방식으로 빌드하고 headless Chromium에서 렌더링합니다.
         </p>
       </div></details>
 

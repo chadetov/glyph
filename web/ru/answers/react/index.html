@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Работает ли он с React, хуками и Context?","item":"https://glyphlang.io/ru/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/react/#article","headline":"Работает ли он с React, хуками и Context?","description":"React встроен: компонент компилируется в функциональный компонент, JSX понижается в createElement, а действия редьюсера сопоставляются исчерпывающе.","url":"https://glyphlang.io/ru/answers/react/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Работает ли он с React, хуками и Context?","item":"https://glyphlang.io/ru/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/react/#article","headline":"Работает ли он с React, хуками и Context?","description":"React встроен: компонент компилируется в функциональный компонент, JSX понижается в createElement, а действия редьюсера сопоставляются исчерпывающе.","url":"https://glyphlang.io/ru/answers/react/","inLanguage":"ru","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -639,14 +639,14 @@
         <span class="cap">index.html рядом с двумя модулями</span>
 <pre>&lt;<span class="t">div</span> id=<span class="s">"root"</span>&gt;&lt;/<span class="t">div</span>&gt;
 &lt;<span class="t">script</span> type=<span class="s">"module"</span>&gt;
-  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./dist/gen/main.ts"</span>;
+  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./gen/main.ts"</span>;
   main();
 &lt;/<span class="t">script</span>&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="От модулей к бандлу"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="От модулей к бандлу"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">сборка, почему этот main ничего не принимает, разбор по шагам</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code> проверяет модули, запускает <code>tsc --strict</code> по объявлениям React и пишет TypeScript в <code>dist/gen</code>. Затем <code>npx vite build --outDir dist/web</code> читает <code>index.html</code>, идёт по импорту и собирает бандл вместе с React. Этот <code>main</code> ничего не принимает и ничего не возвращает, потому что скрипт вызывает его без аргументов; <code>main(argv) -&gt; number</code>, который пишет <code>glyph init</code>, это тот, что вызывает <code>glyph run</code> под node. Полный разбор с <code>package.json</code> и строкой установки находится в разделе <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">запуск Glyph на странице в браузере</a> справочника, который печатает <code>glyph llms</code>. CI собирает <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> так же и отрисовывает его в headless Chromium.
+          <code>npx glyph build . --out gen</code> проверяет модули, запускает <code>tsc --strict</code> по объявлениям React и пишет TypeScript в <code>gen</code>. Затем <code>npx vite build</code> читает <code>index.html</code>, идёт по импорту и собирает бандл вместе с React. Этот <code>main</code> ничего не принимает и ничего не возвращает, потому что скрипт вызывает его без аргументов; <code>main(argv) -&gt; number</code>, который пишет <code>glyph init</code>, это тот, что вызывает <code>glyph run</code> под node. Полный разбор с <code>package.json</code> и строкой установки находится в разделе <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">запуск Glyph на странице в браузере</a> справочника, который печатает <code>glyph llms</code>. CI собирает <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> так же и отрисовывает его в headless Chromium.
         </p>
       </div></details>
 
@@ -682,7 +682,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.203 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.203 при каждой сборке. Последнее изменение: <time datetime="2026-12-07">7 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/codegen/">
           <span class="dir">&larr; Назад</span>

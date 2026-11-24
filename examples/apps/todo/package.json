@@ -4,7 +4,7 @@
   "type": "module",
   "glyph": {},
   "scripts": {
-    "bundle": "glyph build . --out dist/gen && vite build --outDir dist/web"
+    "bundle": "glyph build . --out gen && vite build"
   },
   "dependencies": {
     "react": "^18.3.1",

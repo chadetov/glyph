@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้กับ React, hook และ Context ได้ไหม?","item":"https://glyphlang.io/th/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/react/#article","headline":"ใช้กับ React, hook และ Context ได้ไหม?","description":"React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี","url":"https://glyphlang.io/th/answers/react/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้กับ React, hook และ Context ได้ไหม?","item":"https://glyphlang.io/th/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/react/#article","headline":"ใช้กับ React, hook และ Context ได้ไหม?","description":"React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น createElement และ action ของ reducer ถูก match แบบครบทุกกรณี","url":"https://glyphlang.io/th/answers/react/","inLanguage":"th","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -641,14 +641,14 @@
         <span class="cap">index.html วางข้างสอง module</span>
 <pre>&lt;<span class="t">div</span> id=<span class="s">"root"</span>&gt;&lt;/<span class="t">div</span>&gt;
 &lt;<span class="t">script</span> type=<span class="s">"module"</span>&gt;
-  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./dist/gen/main.ts"</span>;
+  <span class="k">import</span> { main } <span class="k">from</span> <span class="s">"./gen/main.ts"</span>;
   main();
 &lt;/<span class="t">script</span>&gt;</pre>
       </div>
-      <ol class="ak-path" aria-label="จาก module ไปเป็น bundle"><li><span><code>npx glyph build . --out dist/gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build --outDir dist/web</code></span></li></ol>
+      <ol class="ak-path" aria-label="จาก module ไปเป็น bundle"><li><span><code>npx glyph build . --out gen</code></span></li><li><span><code>tsc --strict</code></span></li><li><span><code>npx vite build</code></span></li></ol>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">การ build ทำไม main ตัวนี้ไม่รับอะไร และ walkthrough</span></summary><div class="body">
         <p>
-          <code>npx glyph build . --out dist/gen</code> ตรวจ module รัน <code>tsc --strict</code> เทียบกับ declaration ของ React และเขียน TypeScript ลง <code>dist/gen</code> จากนั้น <code>npx vite build --outDir dist/web</code> อ่าน <code>index.html</code> ตาม import ไป และ bundle มันพร้อม React <code>main</code> ตัวนี้ไม่รับอะไรและไม่คืนอะไร เพราะสคริปต์เรียกมันโดยไม่มี argument ส่วน <code>main(argv) -&gt; number</code> ที่ <code>glyph init</code> เขียนคือตัวที่ <code>glyph run</code> เรียกภายใต้ node ตัวอย่างเต็มทีละขั้น พร้อม <code>package.json</code> และบรรทัดติดตั้ง อยู่ที่ <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">running Glyph in a browser page</a> ในเอกสารอ้างอิงที่ <code>glyph llms</code> พิมพ์ออกมา CI build <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> ด้วยวิธีเดียวกันและ render ใน Chromium แบบ headless
+          <code>npx glyph build . --out gen</code> ตรวจ module รัน <code>tsc --strict</code> เทียบกับ declaration ของ React และเขียน TypeScript ลง <code>gen</code> จากนั้น <code>npx vite build</code> อ่าน <code>index.html</code> ตาม import ไป และ bundle มันพร้อม React <code>main</code> ตัวนี้ไม่รับอะไรและไม่คืนอะไร เพราะสคริปต์เรียกมันโดยไม่มี argument ส่วน <code>main(argv) -&gt; number</code> ที่ <code>glyph init</code> เขียนคือตัวที่ <code>glyph run</code> เรียกภายใต้ node ตัวอย่างเต็มทีละขั้น พร้อม <code>package.json</code> และบรรทัดติดตั้ง อยู่ที่ <a href="https://github.com/chadetov/glyph/blob/main/AGENTS.md#running-glyph-in-a-browser-page">running Glyph in a browser page</a> ในเอกสารอ้างอิงที่ <code>glyph llms</code> พิมพ์ออกมา CI build <a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> ด้วยวิธีเดียวกันและ render ใน Chromium แบบ headless
         </p>
       </div></details>
 
@@ -684,7 +684,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.203 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.203 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-07">7 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/codegen/">
           <span class="dir">&larr; ก่อนหน้า</span>

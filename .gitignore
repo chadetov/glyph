@@ -73,6 +73,8 @@ examples/apps/*/node_modules/
 # Same for the packages the docs' `needs-npm` fences are compiled against.
 scripts/fixtures/docs-deps/node_modules/
 examples/apps/*/dist/
+# `glyph build --out gen`, the layout a Vite app uses (G444).
+examples/apps/*/gen/
 
 # Output an example app writes when it is run. The sitegen app renders a site;
 # the pages are a product of running it, not source.

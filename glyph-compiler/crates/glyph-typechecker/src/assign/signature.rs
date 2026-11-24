@@ -1,0 +1,333 @@
+//! The two questions signature search asks of the checker (record 196,
+//! section 11): is a candidate's signature the query's, and does a call of the
+//! candidate with arguments of the query's parameter types type-check.
+//!
+//! Neither is a second relation. The first reads both types through the
+//! expansion the relation itself reads a type through (D46, G315) and compares
+//! what is left. The second is the call rules: the arity floor and ceiling,
+//! the call-site binder for the callee's type parameters
+//! (`collect_type_param_bindings`), and `assign_incompatible` with
+//! `accepting_rule` on each argument and on the result, the same split
+//! `assignability` reports. A pairing the relation stays silent on is
+//! `NoRule` here as it is there.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use glyph_ast::{Ident, Module};
+use glyph_resolver::{Prelude, ResolvedModule};
+
+use super::{
+    collect_type_param_bindings, stdlib_param_key, substitute_type_params, sql_query, Assignability,
+    Assigner, DeclTyResolver, FileFieldUses, FileMatchCoverage, Sinks, Subst, TypeError, TypeMap,
+};
+use crate::ty::{FnParam, RecordField, Ty, UnionVariant};
+
+/// One pairing of a call: the type handed over, the type it goes into, and
+/// what the relation says about the two.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PairFit {
+    pub found: Ty,
+    pub expected: Ty,
+    pub answer: Assignability,
+}
+
+/// How a call of a function fares with arguments of given types, under the
+/// checker's own call rules.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallFit {
+    /// One per argument, in order: the argument's type against the
+    /// parameter's, with the callee's type parameters instantiated.
+    pub args: Vec<PairFit>,
+    /// The call's result against the type it is declared to go into.
+    pub ret: PairFit,
+    /// Each type parameter the call instantiates, in the callee's order, with
+    /// the type the binder bound it to, or `None` when nothing bound it.
+    pub instantiation: Vec<(Ident, Option<Ty>)>,
+}
+
+/// Does a call of `callee` with arguments of the types `args` type-check, and
+/// is its result accepted where `declared_return` is declared.
+///
+/// `None` when `callee` is not a function type, or when the call's argument
+/// count is outside the callee's arity (below its required parameters or
+/// above all of them), which the checker refuses at the call (E0213).
+///
+/// `stdlib` names the stdlib function `callee` is the signature of, when it
+/// is one, so a type parameter its row binds without an argument
+/// (`json.parse`'s `T`) is bound the way a call of it binds it.
+///
+/// A type parameter nothing binds is `Unknown` where an argument is judged,
+/// as it is at a real call, so a pairing that mentions one comes back
+/// `NoRule` rather than compared against a type the call never chose.
+#[allow(clippy::too_many_arguments)]
+pub fn call_fit(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    callee: &Ty,
+    stdlib: Option<(&str, &str)>,
+    args: &[Ty],
+    declared_return: &Ty,
+) -> Option<CallFit> {
+    let Ty::Fn {
+        params,
+        return_ty,
+        type_params,
+        ..
+    } = callee
+    else {
+        return None;
+    };
+    let required = params.iter().filter(|p| !p.optional).count();
+    if args.len() < required || args.len() > params.len() {
+        return None;
+    }
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    let keys = assigner.call_param_keys(callee, type_params.as_deref());
+    let mut subst: Subst = HashMap::new();
+    for (p, a) in params.iter().zip(args) {
+        collect_type_param_bindings(&p.ty, a, &mut subst, &keys);
+    }
+    if let Some((key, field)) = stdlib {
+        for (name, unwritten) in crate::stdlib::explicit_type_params(key, field) {
+            let k = stdlib_param_key(&keys, key, field, name);
+            subst.entry(k).or_insert(unwritten.ty());
+        }
+    }
+    let instantiation = keys
+        .iter()
+        .map(|k| (k.1.clone(), subst.get(k).cloned().filter(|t| !t.is_unknown())))
+        .collect();
+    let mut at = subst;
+    for k in &keys {
+        at.entry(k.clone()).or_insert(Ty::Unknown);
+    }
+    let pair = |found: &Ty, expected: &Ty| PairFit {
+        found: found.clone(),
+        expected: expected.clone(),
+        answer: pair_answer(&assigner, found, expected),
+    };
+    let args = params
+        .iter()
+        .zip(args)
+        .map(|(p, a)| pair(a, &substitute_type_params(&p.ty, &at)))
+        .collect();
+    let ret = pair(&substitute_type_params(return_ty, &at), declared_return);
+    Some(CallFit {
+        args,
+        ret,
+        instantiation,
+    })
+}
+
+/// The relation's three-way answer on one pairing, with one rule ahead of it:
+/// a type is accepted where the same type is declared. The relation never
+/// refuses that pairing, and for most shapes `accepting_rule` names it, but
+/// not for every one (an imported interface, a function type), and a call
+/// passing a value of exactly the declared type is not a question the
+/// checker leaves open.
+fn pair_answer(assigner: &Assigner<'_>, found: &Ty, expected: &Ty) -> Assignability {
+    if !mentions_unknown(found) && same_type(&expand_deep(assigner, found), &expand_deep(assigner, expected)) {
+        return Assignability::Compatible {
+            rule: "the value's type and the declared type are the same type after second names \
+                   are expanded (D46), and a type is accepted where it is itself declared",
+        };
+    }
+    if assigner.assign_incompatible(found, expected) {
+        return Assignability::Incompatible;
+    }
+    match assigner.accepting_rule(found, expected) {
+        Some(rule) => Assignability::Compatible { rule },
+        None => Assignability::NoRule,
+    }
+}
+
+/// Whether two signatures are the same type: each read through the expansion
+/// of second names and transparent declarations the relation reads a type
+/// through (D46, G315), at every level, and compared with parameter names,
+/// the `owned` marker and record field order set aside. Two function types
+/// are the same when they take the same number of parameters, each of the
+/// same type and the same optionality, return the same type and agree on
+/// `async`.
+pub fn signatures_identical(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    a: &Ty,
+    b: &Ty,
+) -> bool {
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    !mentions_unknown(a)
+        && !mentions_unknown(b)
+        && same_type(&expand_deep(&assigner, a), &expand_deep(&assigner, b))
+}
+
+/// `ty` with `expand_transparent` applied at its top and at every type inside
+/// it.
+fn expand_deep(assigner: &Assigner<'_>, ty: &Ty) -> Ty {
+    let top = assigner.expand_transparent(ty);
+    match &top {
+        Ty::App { base, args } => Ty::App {
+            base: Arc::new(expand_deep(assigner, base)),
+            args: args.iter().map(|a| expand_deep(assigner, a)).collect(),
+        },
+        Ty::Record { fields } => Ty::Record {
+            fields: fields
+                .iter()
+                .map(|f| RecordField {
+                    name: f.name.clone(),
+                    ty: expand_deep(assigner, &f.ty),
+                    optional: f.optional,
+                })
+                .collect(),
+        },
+        Ty::Fn {
+            params,
+            return_ty,
+            is_async,
+            type_params,
+        } => Ty::Fn {
+            params: params
+                .iter()
+                .map(|p| FnParam {
+                    name: p.name.clone(),
+                    owned: p.owned,
+                    ty: expand_deep(assigner, &p.ty),
+                    optional: p.optional,
+                })
+                .collect(),
+            return_ty: Arc::new(expand_deep(assigner, return_ty)),
+            is_async: *is_async,
+            type_params: type_params.clone(),
+        },
+        Ty::Union { variants } => Ty::Union {
+            variants: variants
+                .iter()
+                .map(|v| UnionVariant {
+                    name: v.name.clone(),
+                    payload: v.payload.as_ref().map(|p| expand_deep(assigner, p)),
+                })
+                .collect(),
+        },
+        Ty::Pending(inner) => Ty::Pending(Arc::new(expand_deep(assigner, inner))),
+        _ => top,
+    }
+}
+
+/// Structural identity on expanded types, with what does not change the type
+/// set aside: a parameter's name and `owned` marker, the order record fields
+/// are written in, and a function type's own type-parameter list (a generic
+/// signature is never the same as a query, which cannot write one, and that
+/// is decided by the caller before it asks).
+fn same_type(a: &Ty, b: &Ty) -> bool {
+    match (a, b) {
+        (Ty::App { base: ab, args: aa }, Ty::App { base: bb, args: ba }) => {
+            same_type(ab, bb) && aa.len() == ba.len() && aa.iter().zip(ba).all(|(x, y)| same_type(x, y))
+        }
+        (Ty::Record { fields: af }, Ty::Record { fields: bf }) => {
+            af.len() == bf.len()
+                && af.iter().all(|f| {
+                    bf.iter()
+                        .find(|g| g.name == f.name)
+                        .is_some_and(|g| g.optional == f.optional && same_type(&f.ty, &g.ty))
+                })
+        }
+        (
+            Ty::Fn {
+                params: ap,
+                return_ty: ar,
+                is_async: aasync,
+                ..
+            },
+            Ty::Fn {
+                params: bp,
+                return_ty: br,
+                is_async: basync,
+                ..
+            },
+        ) => {
+            aasync == basync
+                && ap.len() == bp.len()
+                && ap
+                    .iter()
+                    .zip(bp)
+                    .all(|(x, y)| x.optional == y.optional && same_type(&x.ty, &y.ty))
+                && same_type(ar, br)
+        }
+        (Ty::Union { variants: av }, Ty::Union { variants: bv }) => {
+            av.len() == bv.len()
+                && av.iter().zip(bv).all(|(x, y)| {
+                    x.name == y.name
+                        && match (&x.payload, &y.payload) {
+                            (Some(p), Some(q)) => same_type(p, q),
+                            (None, None) => true,
+                            _ => false,
+                        }
+                })
+        }
+        (Ty::StringLiteralUnion(x), Ty::StringLiteralUnion(y)) => {
+            let mut x = x.clone();
+            let mut y = y.clone();
+            x.sort();
+            y.sort();
+            x == y
+        }
+        (Ty::Pending(x), Ty::Pending(y)) => same_type(x, y),
+        (Ty::Unknown, _) | (_, Ty::Unknown) => false,
+        _ => a == b,
+    }
+}
+
+/// Whether `ty` holds the checker's not-yet-inferred placeholder anywhere.
+/// Such a type is never the same as another, since the placeholder says
+/// nothing about what it stands for.
+fn mentions_unknown(ty: &Ty) -> bool {
+    match ty {
+        Ty::Unknown => true,
+        Ty::App { base, args } => mentions_unknown(base) || args.iter().any(mentions_unknown),
+        Ty::Record { fields } => fields.iter().any(|f| mentions_unknown(&f.ty)),
+        Ty::Fn {
+            params, return_ty, ..
+        } => params.iter().any(|p| mentions_unknown(&p.ty)) || mentions_unknown(return_ty),
+        Ty::Union { variants } => variants
+            .iter()
+            .any(|v| v.payload.as_ref().is_some_and(mentions_unknown)),
+        Ty::Pending(inner) => mentions_unknown(inner),
+        _ => false,
+    }
+}

@@ -922,7 +922,13 @@ fn build_project_inner_with(
                 let ts_basename = file_basename(&rel);
                 let map_rel = format!("{rel}.map");
                 let map_basename = file_basename(&map_rel);
-                let glyph_rel = format!("{module_path}.glyph");
+                // `sources` names the `.glyph` file relative to the map, where
+                // every consumer resolves it (G614), and `sourcesContent`
+                // still carries the text for one that cannot reach the file.
+                let glyph_rel = crate::sourcemap::source_path_relative_to_map(
+                    &out.join(&map_rel),
+                    Path::new(sf.virtual_path(&db)),
+                );
                 let map_json = crate::sourcemap::build_v3_map(
                     &output.ts,
                     &source,

@@ -145,12 +145,14 @@ fn build_writes_a_v3_source_map() {
         ts.contains("//# sourceMappingURL=main.ts.map"),
         "sourceMappingURL comment: {ts}"
     );
-    // The map is a v3 map that names the Glyph source and embeds it.
+    // The map is a v3 map that names the Glyph source and embeds it. The
+    // source is named relative to the map in `out/`, so it resolves to the
+    // file in `src/` and not to a phantom `out/main.glyph` (G614).
     let map = std::fs::read_to_string(out.join("main.ts.map")).unwrap();
     assert!(map.contains("\"version\":3"), "v3: {map}");
     assert!(
-        map.contains("\"sources\":[\"main.glyph\"]"),
-        "names the source: {map}"
+        map.contains("\"sources\":[\"../src/main.glyph\"]"),
+        "names the source relative to the map: {map}"
     );
     assert!(map.contains("fn f"), "embeds sourcesContent: {map}");
     // Non-empty mappings (not the empty-string field).

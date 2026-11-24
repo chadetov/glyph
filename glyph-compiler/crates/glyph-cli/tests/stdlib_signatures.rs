@@ -325,7 +325,7 @@ fn the_stdlib_coverage_counts_are_pinned() {
     let (modeled, partial, unmodeled, total) = glyph_cli::llms::stdlib_coverage();
     assert_eq!(
         (modeled, partial, unmodeled),
-        (152, 50, 147),
+        (154, 50, 148),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -376,7 +376,7 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         // The three host modules (G254), modeled all the way down. What is
         // left in each is a type, which has no call signature.
         ("std/console", &[], &[]),
-        ("std/dom", &[], &["Element"]),
+        ("std/dom", &[], &["Element", "HtmlElement"]),
         ("std/storage", &[], &["StorageError"]),
         // The three state holders (G423). What is left in each is its type,
         // whose member table is published under `members` instead.

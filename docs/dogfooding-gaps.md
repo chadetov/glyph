@@ -17218,9 +17218,11 @@ and is the owner's to confirm.
   `mut`, is held to `K` on a `Record<K, V>` and to `number` on an
   `Array<E>`, as E0204 at the key with the note record 201 specifies. All
   three lines of `key.glyph` are E0204 under `check --no-tsc`. A string map
-  takes a number too, and a string literal spelling a number (`v["0"]`) or
-  naming an array's member (`v["length"]`) is not judged, since `tsc`
-  accepts those writes. A map keyed by a refined type or a type parameter
+  takes a number too, and a string literal that is a numeric name (`v["0"]`,
+  `v["NaN"]`, by TypeScript's test `String(Number(s)) === s`) or names an
+  array's member (`v["length"]`) is not judged, since `tsc` accepts those
+  writes. `v["01"]`, `v["1e3"]` and `v["-0"]` are not numeric names and are
+  refused, as `tsc` refuses them (record 210). A map keyed by a refined type or a type parameter
   is not judged. An element read by index (`g[0]["exec"]`) is judged once
   G439 types it.
 

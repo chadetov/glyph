@@ -16,13 +16,16 @@
 //! * `Array<E>`: `number` (and `int`, which is one). A string literal that
 //!   names one of the array's own members (`v["length"]`) is accepted, as
 //!   `tsc` accepts it: `keyof E[]` holds the member names. A string literal
-//!   spelling a number (`v["0"]`) is not judged, since `tsc` writes it as
-//!   the numeric property.
+//!   that is a numeric name (`v["0"]`, `v["NaN"]`) is not judged, since `tsc`
+//!   reads it as the numeric property. A numeric name is TypeScript's test,
+//!   `String(Number(s)) === s`: `"1.5"`, `"-1"`, `"1e+21"` and `"Infinity"`
+//!   are numeric names, and `"01"`, `"1e3"`, `"1.0"` and `"-0"` are not, so
+//!   those are refused as `tsc` refuses them (TS7015).
 //! * `Record<K, V>` with `K` a `string`: any string, and a number, which
 //!   `keyof` of a string index signature holds too.
-//! * `Record<K, V>` with `K` a `number`: a number. A string literal spelling
-//!   a number (`r["1"]`) is not judged, since `tsc` reads it as the numeric
-//!   property on a write.
+//! * `Record<K, V>` with `K` a `number`: a number. A string literal that is
+//!   a numeric name (`r["1"]`, `r["Infinity"]`) is not judged, by the same
+//!   test and for the same reason; `r["01"]` is refused.
 //! * `Record<K, V>` with `K` a string-literal union: a key the union holds.
 //!
 //! Not judged: a container the checker does not read as one of these, a key
@@ -62,12 +65,14 @@ impl Assigner<'_> {
             return;
         }
         let found_canon = self.canonicalize_aliases(&found);
-        let (expected, map) = match &domain {
+        // `also_number`: the key type `keyof` reads is `K | number`, which is
+        // what the message names.
+        let (expected, map, also_number) = match &domain {
             IndexKey::Array => {
-                if self.names_array_member(&found_canon) || spells_a_number(&found_canon) {
+                if self.names_array_member(&found_canon) || is_numeric_name_type(&found_canon) {
                     return;
                 }
-                (Ty::Prim(Primitive::Number), None)
+                (Ty::Prim(Primitive::Number), None, false)
             }
             IndexKey::Map { declared, domain } => {
                 match domain {
@@ -78,7 +83,7 @@ impl Assigner<'_> {
                         }
                     }
                     KeyDomain::Number => {
-                        if spells_a_number(&found_canon) {
+                        if is_numeric_name_type(&found_canon) {
                             return;
                         }
                     }
@@ -87,15 +92,20 @@ impl Assigner<'_> {
                     // cannot read are not judged.
                     KeyDomain::Refined(_) | KeyDomain::Param(_) | KeyDomain::Undecided => return,
                 }
-                (declared.clone(), Some(expr_source(object)))
+                let also_number = matches!(domain, KeyDomain::String);
+                (declared.clone(), Some(expr_source(object)), also_number)
             }
         };
         let Some(r) = self.value_refusal(index, &found, &expected) else {
             return;
         };
         let accepted = self.accepted_values(&expected);
+        let mut expected_shown = ty_display(&self.named_params(&expected));
+        if also_number {
+            expected_shown.push_str(" | number");
+        }
         self.errors.push(TypeError::IndexKeyMismatch {
-            expected: ty_display(&self.named_params(&expected)),
+            expected: expected_shown,
             found: r.found,
             accepted,
             map,
@@ -140,12 +150,121 @@ fn map_key(ty: &Ty) -> Option<&Ty> {
     }
 }
 
-/// Whether `ty` is a string-literal type whose every member spells a number.
-fn spells_a_number(ty: &Ty) -> bool {
+/// Whether `ty` is a string-literal type whose every member is a numeric
+/// name.
+fn is_numeric_name_type(ty: &Ty) -> bool {
     match ty {
-        Ty::StringLiteralUnion(values) => {
-            !values.is_empty() && values.iter().all(|v| v.parse::<f64>().is_ok_and(f64::is_finite))
-        }
+        Ty::StringLiteralUnion(values) => !values.is_empty() && values.iter().all(|v| is_numeric_name(v)),
         _ => false,
+    }
+}
+
+/// TypeScript's numeric-literal-name test: `String(Number(s)) === s`. `tsc`
+/// treats a property name that passes it as the numeric property, so `"0"`,
+/// `"1.5"`, `"-1"`, `"1e+21"`, `"NaN"` and `"Infinity"` pass, and `"01"`,
+/// `"1e3"`, `"1.0"`, `"+1"`, `"-0"` and `"1e21"` do not.
+fn is_numeric_name(s: &str) -> bool {
+    if matches!(s, "NaN" | "Infinity" | "-Infinity") {
+        return true;
+    }
+    // Every other canonical spelling is built from these characters, and
+    // over them Rust's parse and JavaScript's `ToNumber` agree: both round
+    // the decimal value to the nearest double.
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'-' | b'+' | b'.' | b'e')) {
+        return false;
+    }
+    match s.parse::<f64>() {
+        Ok(n) if n.is_finite() => js_number_to_string(n) == s,
+        _ => false,
+    }
+}
+
+/// JavaScript's `Number::toString(n)` for a finite `n` (ECMA-262
+/// Number::toString, radix 10). Rust's `Display` lays the same digits out
+/// differently (`1e21` prints as `1000000000000000000000`), so the layout
+/// is rebuilt here from the shortest round-trip digits.
+fn js_number_to_string(n: f64) -> String {
+    if n == 0.0 {
+        return "0".to_string();
+    }
+    if n < 0.0 {
+        return format!("-{}", js_number_to_string(-n));
+    }
+    // `{:e}` gives the shortest digits that round-trip, as `d.ddde<exp>`.
+    let sci = format!("{n:e}");
+    let (mantissa, exp) = sci.split_once('e').expect("`{:e}` always writes an exponent");
+    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
+    let exp: i64 = exp.parse().expect("`{:e}` writes an integer exponent");
+    let k = digits.len() as i64;
+    let point = exp + 1;
+    if k <= point && point <= 21 {
+        format!("{digits}{}", "0".repeat((point - k) as usize))
+    } else if 0 < point && point <= 21 {
+        let (int, frac) = digits.split_at(point as usize);
+        format!("{int}.{frac}")
+    } else if -6 < point && point <= 0 {
+        format!("0.{}{digits}", "0".repeat((-point) as usize))
+    } else {
+        let sign = if point - 1 < 0 { '-' } else { '+' };
+        let e = (point - 1).abs();
+        match digits.split_at(1) {
+            (first, "") => format!("{first}e{sign}{e}"),
+            (first, rest) => format!("{first}.{rest}e{sign}{e}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_numeric_name, js_number_to_string};
+
+    /// Every key record 210 ran through `tsc` 6.0.3 as `v[s] = x` on a
+    /// `string[]`, with `tsc`'s verdict: accepted, or refused with TS7015.
+    /// A new row goes in only after `tsc` has been run on it.
+    #[test]
+    fn numeric_names_match_tsc() {
+        let table: &[(&str, bool)] = &[
+            ("0", true),
+            ("-1", true),
+            ("1.5", true),
+            ("0.1", true),
+            ("Infinity", true),
+            ("NaN", true),
+            ("-Infinity", true),
+            ("1e+21", true),
+            ("01", false),
+            ("1e3", false),
+            ("1.0", false),
+            ("+1", false),
+            ("-0", false),
+            ("1.", false),
+            ("1e21", false),
+        ];
+        for (s, tsc_accepts) in table {
+            assert_eq!(is_numeric_name(s), *tsc_accepts, "{s:?}");
+        }
+    }
+
+    #[test]
+    fn number_to_string_follows_javascript() {
+        for (n, js) in [
+            (0.0, "0"),
+            (-0.0, "0"),
+            (1.0, "1"),
+            (1.5, "1.5"),
+            (-1.0, "-1"),
+            (100.0, "100"),
+            (1e20, "100000000000000000000"),
+            (1e21, "1e+21"),
+            (1.5e21, "1.5e+21"),
+            (123.456, "123.456"),
+            (0.000001, "0.000001"),
+            (0.0000001, "1e-7"),
+            (1.25e-7, "1.25e-7"),
+            (f64::MAX, "1.7976931348623157e+308"),
+            (5e-324, "5e-324"),
+        ] {
+            assert_eq!(js_number_to_string(n), js, "{n:?}");
+        }
     }
 }

@@ -117,12 +117,49 @@ fn a_string_keyed_map_takes_strings_and_numbers() {
                \x20 mut m[b] = 1\n\
                \x20 return 0\n\
                }\n";
-    assert_eq!(diags(src), vec![("E0204", 7, mismatch("string", "bool"))]);
+    assert_eq!(diags(src), vec![("E0204", 7, mismatch("string | number", "bool"))]);
+}
+
+/// A string literal that is a numeric name (TypeScript's test,
+/// `String(Number(s)) === s`) is not judged on an array or a number-keyed
+/// map: `tsc` reads it as the numeric property. `"NaN"` and `"Infinity"`
+/// are numeric names. A literal that only parses as a number (`"01"`,
+/// `"1e3"`, `"-0"`) is not one, and `tsc` refuses it with TS7015 (record
+/// 210, probes `g511b/` and `g511c/`, against `tsc` 6.0.3).
+#[test]
+fn a_numeric_name_is_the_numeric_property() {
+    let src = "module k\n\
+               pub fn f(v: Array<string>, rn: Record<number, string>) -> number {\n\
+               \x20 mut v[\"Infinity\"] = \"x\"\n\
+               \x20 mut v[\"NaN\"] = \"x\"\n\
+               \x20 mut v[\"-Infinity\"] = \"x\"\n\
+               \x20 mut v[\"1e+21\"] = \"x\"\n\
+               \x20 mut v[\"-1\"] = \"x\"\n\
+               \x20 mut v[\"1.5\"] = \"x\"\n\
+               \x20 mut rn[\"Infinity\"] = \"x\"\n\
+               \x20 mut rn[\"1\"] = \"x\"\n\
+               \x20 mut v[\"01\"] = \"x\"\n\
+               \x20 mut v[\"1e3\"] = \"x\"\n\
+               \x20 mut v[\"-0\"] = \"x\"\n\
+               \x20 mut v[\"1e21\"] = \"x\"\n\
+               \x20 mut rn[\"01\"] = \"x\"\n\
+               \x20 return 0\n\
+               }\n";
+    assert_eq!(
+        diags(src),
+        vec![
+            ("E0204", 11, mismatch("number", "string")),
+            ("E0204", 12, mismatch("number", "string")),
+            ("E0204", 13, mismatch("number", "string")),
+            ("E0204", 14, mismatch("number", "string")),
+            ("E0204", 15, mismatch("number", "string")),
+        ]
+    );
 }
 
 /// The key type is read through aliases, of the map and of the key, and the
-/// message names it as declared. A string literal spelling a number is not
-/// judged on an array: `tsc` writes `ns["0"]` as the numeric property.
+/// message names it as declared. A string literal that is a numeric name is
+/// not judged on an array: `tsc` writes `ns["0"]` as the numeric property.
 #[test]
 fn the_key_type_is_read_through_aliases() {
     let src = "module k\n\

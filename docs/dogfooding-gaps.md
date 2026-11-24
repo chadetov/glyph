@@ -55,7 +55,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-527 entries, 373 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+529 entries, 375 are fixed, 11 are partly fixed, 13 are decided or resolved, and
 130 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18613,3 +18613,32 @@ and is the owner's to confirm.
   *Reproduced against 0.1.203 (the release build, 2026-12-07): `fn(Mode) ->
   Mode` lists `lib::ident` and `lib::only_mode` with `signature` and
   `read_as` both `fn(T) -> T`.*
+
+- **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
+  in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`
+  and `at main (.../main.ts:11:11)`, so no frame named a `.glyph` file. The
+  cache's `.ts` carried only a sidecar `sourceMappingURL`, and `tsx` compiles
+  each file with esbuild's transform API, which chains an input map only when
+  it is inline. Filed by decision record 208 (R9).
+
+  Fixed: the run cache inlines each module's map into its `.ts` as a `data:`
+  URL, `glyph run` starts Node with `--enable-source-maps`, and the cache key
+  carries the source root, so two copies of one program do not share maps that
+  name each other's files. The `boom` probe prints `at boom
+  (<project>/src/main.glyph:6:10)` and `at main (<project>/src/main.glyph:11:11)`.
+  Node prints the absolute path it resolved; frames from the runtime and the
+  entrypoint shim print as they are, and no stack text is rewritten.
+  `tests/run_stack_frames.rs` runs the probe.
+
+- **G614. [FIXED] Emitted maps carry `sources` paths relative to the wrong
+  directory.** `glyph build` wrote `dist/main.ts.map` with `"sources":["main.glyph"]`,
+  a path relative to the source root. A consumer resolves it against the map,
+  so a debugger or an error tracker looked for `dist/main.glyph`, which does
+  not exist, and only `sourcesContent` kept the display working. Filed by
+  decision record 208 (R9).
+
+  Fixed: `sources` is the `.glyph` file's path relative to the map file
+  (`../src/main.glyph`), computed lexically so a symlinked prefix such as
+  `/var` does not change the depth. `sourcesContent` is kept. A scratch check
+  with the `source-map` npm package resolves a position in `dist/main.ts` to
+  `../src/main.glyph` at the line written there.

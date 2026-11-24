@@ -47,7 +47,8 @@ head: |
       <p class="ak-lede">
         Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to
         it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded
-        (<code>sourcesContent</code>).
+        (<code>sourcesContent</code>). The map names the <code>.glyph</code> file by its path
+        from the map, <code>../src/main.glyph</code> for <code>dist/main.ts.map</code>.
       </p>
       <div class="code">
         <span class="cap">dist/main.ts (tail)</span>
@@ -113,11 +114,12 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
 
       <h2 class="ak-h" id="two-current-limitations">Two current limitations<a class="ak-anchor" href="#two-current-limitations" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b><code>glyph run</code>'s own crash stack still shows <code>.ts</code> line
-          numbers.</b><code>glyph run</code> executes via <code>tsx</code>, and <code>tsx</code>
-          doesn't chain the source map through its own <code>.ts</code>&rarr;<code>.js</code> transform,
-          so an uncaught throw during <code>glyph run</code> reports the generated line.
-          Remapping that stack is a follow-up.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b><code>glyph run</code> prints frames at the absolute <code>.glyph</code> path.</b><code>glyph run</code>
+          runs Node with <code>--enable-source-maps</code>, so an uncaught throw prints
+          <code>at boom (/home/me/app/src/main.glyph:6:10)</code> rather than a line in the run cache.
+          Node prints the absolute path it resolved, not one relative to your shell, and frames
+          from the runtime and the run entrypoint have no <code>.glyph</code> behind them, so they
+          print as they are.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>An error in a sibling module doesn't change <code>glyph run</code>'s exit
           code.</b>A module that failed to compile is unavailable to import, and a program that
           never imported it runs anyway. You see the error now, but the process still exits with
@@ -125,7 +127,7 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">production stacks, and why the exit code stays</span></summary><div class="body">
         <p>
-          It matters for the local <code>run</code> loop; in a
+          In a
           real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal
           toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you
           actually page on maps back to <code>.glyph</code>.
@@ -147,14 +149,14 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>tsc</code> errors remapped onto <code>.glyph</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>--json</code> diagnostics.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph run</code> reports what <code>glyph build</code> reports, warm cache included.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Your deploy toolchain's source-map chain reaches <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Your deploy toolchain's source-map chain reaches <code>.glyph</code>, and so does a <code>glyph run</code> crash stack.</span></span></li>
           </ul>
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> On the way</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapping the <code>glyph run</code> crash stack itself (so the local run loop shows <code>.glyph</code> frames too).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A CI job that checks the chain end to end: the Vite dev server, a production bundle, and <code>glyph run</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A decision on whether a sibling module's error should make <code>glyph run</code> exit non-zero.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Richer editor debugging via the LSP.</span></span></li>
           </ul>

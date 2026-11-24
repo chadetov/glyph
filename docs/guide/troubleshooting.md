@@ -177,10 +177,12 @@ in any import spelling.
 
 ## Runtime
 
-**A stack trace points at a `.ts` file, not my `.glyph`.** `glyph run` executes
-the emitted TypeScript. Build diagnostics and `tsc` errors are mapped back to
-your `.glyph` source; a runtime stack from `tsx` is not yet remapped. The emitted
-`.ts` (with a source map) is in your build output.
+**A stack trace points at a `.ts` file, not my `.glyph`.** `glyph run` prints
+frames from your program at their `.glyph` line, as an absolute path
+(`at boom (/home/me/app/src/main.glyph:6:10)`); frames from the runtime and the
+run entrypoint print as they are. Outside `glyph run`, every emitted `.ts` has a
+`.ts.map` beside it that names the `.glyph` file by its path from the map, for a
+debugger or a bundler that reads input maps.
 
 **`glyph run` printed an error and still exited 0.** The error is in a sibling
 module, not in the file you ran. `glyph run` builds the whole directory and

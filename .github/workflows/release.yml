@@ -4,7 +4,7 @@ name: Release
 # `@glyphlang/<platform>` package, and publish the platform packages plus the
 # `glyph` launcher to npm. Triggered by pushing a `v*` tag (e.g. `v0.1.0`) or
 # manually; only a tag publishes anything. Publishing authenticates through
-# npm trusted publishing: each of the six packages trusts this repository's
+# npm trusted publishing: each of the seven packages trusts this repository's
 # `release.yml` on npmjs.com, and the publish job exchanges the run's OIDC token
 # for a short-lived publish credential, so no npm token is stored anywhere. A
 # package whose trusted publisher is missing fails its `npm publish` loudly; it
@@ -454,7 +454,7 @@ jobs:
       # Everything below this line is irreversible, so everything that can fail
       # gets its chance to fail first.
       #
-      # The publish loop is six sequential `npm publish` calls and npm has no
+      # The publish loop is seven sequential `npm publish` calls and npm has no
       # transaction. A failure at call four leaves three packages permanently
       # published at a version the launcher will never point at, and the only
       # way out is to burn the version and bump. These two steps turn the
@@ -465,7 +465,7 @@ jobs:
         run: |
           set -uo pipefail
           taken=""
-          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 glyph; do
+          for pkg in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64 glyph vite-plugin; do
             name="@glyphlang/$pkg"
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               taken="$taken $name@$VERSION"
@@ -477,7 +477,7 @@ jobs:
             echo "$VERSION. Bump to the next patch version and tag that instead."
             exit 1
           fi
-          echo "none of the six packages exist at $VERSION yet."
+          echo "none of the seven packages exist at $VERSION yet."
 
       # A dry-run performs the same per-package OIDC exchange the real publish
       # does, but npm swallows a failed exchange (a verbose log line) and a
@@ -491,7 +491,7 @@ jobs:
       - name: Dry-run every package and prove its trusted publisher
         run: |
           set -euo pipefail
-          for dir in npm/platform/darwin-arm64 npm/platform/darwin-x64 npm/platform/linux-x64 npm/platform/linux-arm64 npm/platform/win32-x64 npm/glyph; do
+          for dir in npm/platform/darwin-arm64 npm/platform/darwin-x64 npm/platform/linux-x64 npm/platform/linux-arm64 npm/platform/win32-x64 npm/glyph npm/vite-plugin; do
             if ! out=$(npm publish "./$dir" --access public --dry-run --loglevel verbose 2>&1); then
               printf '%s\n' "$out"
               echo "::error::the dry-run of $dir failed. Nothing has been published."
@@ -516,6 +516,12 @@ jobs:
 
       - name: Publish the glyph launcher
         run: npm publish ./npm/glyph --access public --provenance
+
+      # The Vite plugin pins the launcher at this exact version as a peer, so
+      # it goes after it. Its trusted publisher is set on npmjs.com like the
+      # other six; the dry-run above refuses the release if it is missing.
+      - name: Publish the Vite plugin
+        run: npm publish ./npm/vite-plugin --access public --provenance
 
   smoke:
     name: Smoke ${{ matrix.os }}

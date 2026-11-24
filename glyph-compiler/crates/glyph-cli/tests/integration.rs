@@ -9751,6 +9751,177 @@ fn watch_build_count(text: &str) -> usize {
     text.matches("TypeScript file(s) emitted").count()
 }
 
+// --- G444 / D87: a build writes only the output files whose bytes changed ----
+//
+// Vite reloads the page for every output `.ts` that changes without a hot-update
+// boundary, and fully reloads when the output's `tsconfig.json` changes. A build
+// that rewrote every file on every run turned a one-module edit into a change
+// to the runtime, the tsconfig and every other module.
+
+/// Every file under `dir`, with its modification time.
+fn output_mtimes(dir: &Path) -> std::collections::BTreeMap<PathBuf, std::time::SystemTime> {
+    fn walk(base: &Path, dir: &Path, into: &mut std::collections::BTreeMap<PathBuf, std::time::SystemTime>) {
+        for entry in std::fs::read_dir(dir).expect("read output dir") {
+            let entry = entry.expect("dir entry");
+            let path = entry.path();
+            if entry.file_type().expect("file type").is_dir() {
+                walk(base, &path, into);
+            } else {
+                let mtime = entry.metadata().expect("metadata").modified().expect("mtime");
+                into.insert(path.strip_prefix(base).expect("under base").to_path_buf(), mtime);
+            }
+        }
+    }
+    let mut map = std::collections::BTreeMap::new();
+    walk(dir, dir, &mut map);
+    map
+}
+
+/// The files whose mtime differs between two snapshots, or that only one has.
+fn mtime_changes(
+    before: &std::collections::BTreeMap<PathBuf, std::time::SystemTime>,
+    after: &std::collections::BTreeMap<PathBuf, std::time::SystemTime>,
+) -> Vec<String> {
+    let mut changed: Vec<String> = after
+        .iter()
+        .filter(|(p, t)| before.get(*p) != Some(*t))
+        .map(|(p, _)| p.to_string_lossy().replace('\\', "/"))
+        .collect();
+    changed.extend(
+        before
+            .keys()
+            .filter(|p| !after.contains_key(*p))
+            .map(|p| p.to_string_lossy().replace('\\', "/")),
+    );
+    changed.sort();
+    changed
+}
+
+/// Two modules, one importing the other, with enough of the standard library
+/// in reach that the build writes runtime files as well as the tsconfig.
+fn two_module_fixture(src: &Path, label: &str) {
+    write_file(
+        src,
+        "main.glyph",
+        "module main\n\nimport std/io\nimport app\n\nfn main(argv: Array<string>) -> number {\n  io.println(app.label())\n  return 0\n}\n",
+    );
+    write_file(
+        src,
+        "app.glyph",
+        &format!("module app\n\nimport std/string\n\npub fn label() -> string {{\n  return string.upper(\"{label}\")\n}}\n"),
+    );
+}
+
+fn build_once(src: &Path, out: &Path) {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .arg("build")
+        .arg(src)
+        .arg("--out")
+        .arg(out)
+        .arg("--no-tsc")
+        .arg("--no-test")
+        .output()
+        .expect("run glyph build");
+    assert!(
+        output.status.success(),
+        "glyph build failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Long enough that a file rewritten after it gets a different mtime on any
+/// filesystem the suite runs on (ext4 stamps with a coarse clock).
+fn past_mtime_granularity() {
+    std::thread::sleep(std::time::Duration::from_millis(60));
+}
+
+#[test]
+fn a_rebuild_of_an_unchanged_program_rewrites_no_output_file() {
+    let root = unique_tmp("rebuild_untouched");
+    let src = root.join("src");
+    let out = root.join("gen");
+    two_module_fixture(&src, "one");
+
+    build_once(&src, &out);
+    let first = output_mtimes(&out);
+    for must in ["main.ts", "main.ts.map", "app.ts", "app.ts.map", "tsconfig.json"] {
+        assert!(first.contains_key(Path::new(must)), "the build must write {must}: {first:?}");
+    }
+    assert!(
+        first.keys().any(|p| p.starts_with(".glyph-runtime")),
+        "the fixture must reach runtime files: {first:?}"
+    );
+
+    past_mtime_granularity();
+    build_once(&src, &out);
+    let second = output_mtimes(&out);
+    assert_eq!(
+        mtime_changes(&first, &second),
+        Vec::<String>::new(),
+        "a second build of the same program must not touch any output file"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_rebuild_after_one_edit_rewrites_only_that_modules_output() {
+    let root = unique_tmp("rebuild_one_module");
+    let src = root.join("src");
+    let out = root.join("gen");
+    two_module_fixture(&src, "one");
+
+    build_once(&src, &out);
+    let first = output_mtimes(&out);
+    past_mtime_granularity();
+    two_module_fixture(&src, "two");
+    build_once(&src, &out);
+    let second = output_mtimes(&out);
+
+    assert_eq!(
+        mtime_changes(&first, &second),
+        vec!["app.ts".to_string(), "app.ts.map".to_string()],
+        "only the edited module's output may change"
+    );
+    let app_ts = std::fs::read_to_string(out.join("app.ts")).expect("read app.ts");
+    assert!(app_ts.contains("\"two\""), "the changed file holds the new content: {app_ts}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn build_watch_rewrites_only_the_edited_modules_output() {
+    let root = unique_tmp("watch_one_module");
+    let src = root.join("src");
+    let out = root.join("gen");
+    two_module_fixture(&src, "one");
+
+    let mut child = spawn_build_watch(&src, &out, &[]);
+    drop(child.take_stdout());
+    let captured = stream_pipe_into(child.take_stderr().expect("stderr is piped"));
+    assert!(
+        wait_until(30, || watch_build_count(&captured.lock().unwrap()) >= 1),
+        "watch mode never completed an initial build: {}",
+        captured.lock().unwrap()
+    );
+    let first = output_mtimes(&out);
+
+    past_mtime_granularity();
+    two_module_fixture(&src, "two");
+    assert!(
+        wait_until(30, || watch_build_count(&captured.lock().unwrap()) >= 2),
+        "the edit never triggered a rebuild: {}",
+        captured.lock().unwrap()
+    );
+    let second = output_mtimes(&out);
+    kill_watch(child);
+
+    assert_eq!(
+        mtime_changes(&first, &second),
+        vec!["app.ts".to_string(), "app.ts.map".to_string()],
+        "a watch rebuild may change only the edited module's output"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn build_watch_rebuilds_when_a_nested_project_changes() {
     // The watch fingerprint walked the build target with the same walker the

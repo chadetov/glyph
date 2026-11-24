@@ -701,6 +701,28 @@ impl DeclTy {
 
 impl_wrapper_salsa_value!(DeclTy);
 
+/// The hook functions one module declares (G596, D84): each `fn` whose body
+/// calls one of React's hooks or another hook, mapped to a hook it calls.
+/// Answered by [`module_hooks`] and read across a module boundary through
+/// `DeclTyResolver::imported_hook`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModuleHooks {
+    inner: Arc<glyph_typechecker::hooks_rule::Hooks>,
+}
+
+impl ModuleHooks {
+    pub fn new(hooks: glyph_typechecker::hooks_rule::Hooks) -> Self {
+        Self { inner: Arc::new(hooks) }
+    }
+
+    /// The hook `name` calls, when `name` is a hook this module declares.
+    pub fn get(&self, name: &str) -> Option<&String> {
+        self.inner.get(name)
+    }
+}
+
+impl_wrapper_salsa_value!(ModuleHooks);
+
 /// The export view of one `type` declaration: the declaration lowered as
 /// another module sees it, or `None` when the declaration at that index is not
 /// a `type`. Wrapped the same way `DeclTy` is so salsa can compare answers and
@@ -2053,6 +2075,16 @@ impl DeclTyResolver for SalsaDeclTy<'_> {
             .cloned()
     }
 
+    fn imported_hook(&self, module_path: &str, name: &str) -> Option<String> {
+        let project = self.db.project_files_input();
+        let file = project
+            .entries(self.db)
+            .iter()
+            .find(|(p, _)| p == module_path)
+            .map(|(_, f)| *f)?;
+        module_hooks(self.db, file).get(name).cloned()
+    }
+
     fn module_exports_name(&self, module_path: &str, name: &str) -> Option<bool> {
         let project = self.db.project_files_input();
         let file = project
@@ -2306,6 +2338,34 @@ fn decl_ty_cycle(_db: &dyn Db, _id: salsa::Id, _file: SourceFile, _name: Ident) 
 /// `decl_ty_cycle` answers for the same loop entered on the other side.
 fn exported_const_cycle(_db: &dyn Db, _id: salsa::Id, _file: SourceFile, _name: Ident) -> DeclTy {
     DeclTy::new(Ty::Unknown)
+}
+
+/// The hook functions `file` declares, as a fixpoint over the calls each of
+/// its functions makes, reading a project sibling's hooks through this same
+/// query (G596, D84). Keyed on the declaring file, so a named import and a
+/// namespace import of a hook read one answer.
+///
+/// Two modules that import each other's hooks are a query cycle; the cycle
+/// answers no hooks ([`module_hooks_cycle`]), which judges fewer calls and
+/// never refuses one wrongly.
+#[salsa::tracked(returns(clone), cycle_result = module_hooks_cycle)]
+pub fn module_hooks(db: &dyn Db, file: SourceFile) -> ModuleHooks {
+    let parsed = parse_module(db, file);
+    let Some(module) = parsed.module() else {
+        return ModuleHooks::new(Default::default());
+    };
+    let resolved = resolve(db, file);
+    let Some(resolved_module) = resolved.resolved() else {
+        return ModuleHooks::new(Default::default());
+    };
+    let resolver = SalsaDeclTy { db, file };
+    ModuleHooks::new(glyph_typechecker::hooks_rule::module_hooks(module, resolved_module, &|m, n| {
+        resolver.imported_hook(m, n)
+    }))
+}
+
+fn module_hooks_cycle(_db: &dyn Db, _id: salsa::Id, _file: SourceFile) -> ModuleHooks {
+    ModuleHooks::new(Default::default())
 }
 
 /// The type of the unannotated `const` `file` declares under `name`, in that

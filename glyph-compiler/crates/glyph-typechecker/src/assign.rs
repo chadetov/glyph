@@ -279,6 +279,14 @@ pub trait DeclTyResolver {
     fn react_types(&self) -> crate::react_model::ReactTypes {
         crate::react_model::ReactTypes::Absent
     }
+
+    /// Whether the function `name` the project sibling `module_path` exports
+    /// is a hook (G596, D84): its body calls one of React's hooks or another
+    /// hook. The answer is a hook it calls, for the diagnostic. A db-less
+    /// caller has no siblings and answers `None`.
+    fn imported_hook(&self, _module_path: &str, _name: &str) -> Option<String> {
+        None
+    }
 }
 
 /// Default `DeclTyResolver` for callers that don't have a salsa `Db`. Owns
@@ -440,6 +448,10 @@ pub fn assign_types_with_relations(
     // name is read anywhere later in the body.
     errors.extend(crate::pending::check_pending(module, resolved, &tm));
     errors.extend(crate::concurrency::check_await_straddle(module, resolved));
+    // D84: the rules of hooks, read off the calls each body makes.
+    errors.extend(crate::hooks_rule::check_rules_of_hooks(module, resolved, &|m, n| {
+        decl_ty_resolver.imported_hook(m, n)
+    }));
     (tm, errors, coverage, field_uses)
 }
 

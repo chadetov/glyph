@@ -711,6 +711,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::TextOrderSort { .. }
         | T::BigIntOperator { .. }
         | T::EffectReturnsValue { .. }
+        | T::HookCallOrder { .. }
         | T::DeprecatedBuiltinMember { .. }
         | T::NoTextForm { .. }
         | T::TypeNameAsValue { .. }

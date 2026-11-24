@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ja",
-  "source_hash": "1fb08f4f1824ead4",
+  "source_hash": "fab0d5495e4ecc0c",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？"
     },
     {
-      "id": "h-808fe0e8",
+      "id": "h-c7f64b5d",
       "kind": "html",
-      "en": "For six kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "6 種類の編集については、教えてくれます。<code>glyph_impact</code> は、これから変更する宣言と変更の内容（名前の変更、バリアントの削除、パラメータの型の変更、引数の数の変更、削除）を受け取り、決まった選択肢の中から<strong>箇所ごとに 1 つの判定</strong>を返します。それぞれに、なぜ他ではなくその判定なのかという理由が付きます。"
+      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "7 種類の編集については、教えてくれます。<code>glyph_impact</code> は、これから変更する宣言と変更の内容（名前の変更、バリアントの削除、パラメータの型の変更、引数の数の変更、削除、振る舞いの変更）を受け取り、決まった選択肢の中から<strong>箇所ごとに 1 つの判定</strong>を返します。それぞれに、なぜ他ではなくその判定なのかという理由が付きます。"
     },
     {
       "id": "h-86ba488a",
@@ -233,6 +233,30 @@
       "tr": "glyph query impact --entity main::normalize --change rename、3 番目のエントリ"
     },
     {
+      "id": "h-faf06eaf",
+      "kind": "html",
+      "en": "When the signature stays the same",
+      "tr": "シグネチャが変わらないとき"
+    },
+    {
+      "id": "h-d11edb89",
+      "kind": "html",
+      "en": "The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. <code>change_behavior</code> walks that whole chain. Each site gets a <code>hop</code> and the <code>via</code> it was reached through, and its verdict is <code>ABSORBS</code> when resolved calls reach it all the way down, or <code>UNDETERMINED</code> when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.",
+      "tr": "他の 6 種類は、宣言の名前を書いている箇所で止まります。Glyph の型は関数本体から外へ流れ出さないからです。シグネチャはそのままで関数のすることを変える場合は逆で、コンパイルが通らなくなる箇所はなく、呼び出し元の呼び出し元までが違う結果を計算します。<code>change_behavior</code> はその連鎖をすべてたどります。各箇所には <code>hop</code> と、たどり着いた経路の <code>via</code> が付き、解決済みの呼び出しだけで最後まで届く箇所は <code>ABSORBS</code>、関数が値として渡される場所を経路が通る箇所は <code>UNDETERMINED</code> になります。その値が呼ばれるかどうかは、インデックスが追わないコード次第だからです。"
+    },
+    {
+      "id": "h-88c9d041",
+      "kind": "html",
+      "en": "glyph query impact --entity main::normalize --change change_behavior, abridged",
+      "tr": "glyph query impact --entity main::normalize --change change_behavior（抜粋）"
+    },
+    {
+      "id": "h-ba21eb76",
+      "kind": "html",
+      "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
+      "tr": "<code>examples</code> は、呼び出しが変更に届くすべての <code>@example</code> と、そこまでの連鎖の一覧です。<code>uncovered</code> は、どの例も届かない呼び出し元です。関数の返す値を変える前に読むべきなのはこの一覧で、<code>main</code> は 2 回届くのに、何もそれを試していません。<code>CALLED</code> は、例がコンパイラの解決した呼び出しを通って <code>normalize</code> に届くという意味で、変更した行を実行するという意味ではありません。<code>--depth N</code> を付けると途中で止まり、答えには <code>complete: false</code> と出ます。"
+    },
+    {
       "id": "h-ed0c982f",
       "kind": "html",
       "en": "On a real application",
@@ -269,10 +293,10 @@
       "tr": "提供中"
     },
     {
-      "id": "h-0d0ff806",
+      "id": "h-e4d51034",
       "kind": "html",
-      "en": "Six closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
-      "tr": "決まった 6 種類の変更（<code>add_variant</code>、<code>remove_variant</code>、<code>rename</code>、<code>change_arity</code>、<code>change_signature_type</code>、<code>remove</code>）と、決まった 5 種類の判定があり、影響を受ける箇所ごとに理由と診断コード付きのエントリが 1 つ返ります。"
+      "en": "Seven closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
+      "tr": "決まった 7 種類の変更（<code>add_variant</code>、<code>remove_variant</code>、<code>rename</code>、<code>change_arity</code>、<code>change_signature_type</code>、<code>remove</code>、<code>change_behavior</code>）と、決まった 5 種類の判定があり、影響を受ける箇所ごとに理由と診断コード付きのエントリが 1 つ返ります。"
     },
     {
       "id": "h-d3ea45aa",
@@ -309,6 +333,12 @@
       "kind": "html",
       "en": "Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an <code>extern_ts</code> escape, or an opaque <code>.d.ts</code>.",
       "tr": "カバー範囲（検索が読めたものと読めなかったもの）は、答え全体で 1 回ではなく検索ごとに示され、どのノードにも、それが Glyph のソース、<code>extern_ts</code> の抜け道、中身の見えない <code>.d.ts</code> のどれから来たかが付きます。"
+    },
+    {
+      "id": "h-8047e090",
+      "kind": "html",
+      "en": "<code>change_behavior</code> lists every transitive caller of a function or component, with the <code>@example</code>s that reach it and the callers no example reaches.",
+      "tr": "<code>change_behavior</code> は、関数またはコンポーネントの推移的な呼び出し元をすべて、そこに届く <code>@example</code> と、どの例も届かない呼び出し元とともに一覧にします。"
     },
     {
       "id": "h-e3f9447c",
@@ -357,6 +387,12 @@
       "kind": "html",
       "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
       "tr": "<code>UNDETERMINED</code> と <code>NOT_INDEXED</code> は異なる主張です。型検査器が型を持たない引数や、どのルールも読まないフィールドとのレコードの対応は <code>UNDETERMINED</code>（調べたが決められなかった）で、呼び出されずに値として読まれる関数は <code>NOT_INDEXED</code>（そこではそもそも質問ができなかった）です。"
+    },
+    {
+      "id": "h-52ae89b8",
+      "kind": "html",
+      "en": "<code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.",
+      "tr": "<code>change_behavior</code> には、レコードのフィールドに格納された関数、関数型のパラメータ、インターフェースのメソッドを通じた呼び出しや、npm のコードからのコールバックは見えません。どの検索もそれらを <code>not_indexed</code> に挙げ、その経路でしか届かない呼び出し元は一覧に入りません。"
     },
     {
       "id": "h-3074b99c",

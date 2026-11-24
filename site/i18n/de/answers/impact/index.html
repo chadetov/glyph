@@ -1,7 +1,7 @@
 ---
 title: Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird? · Glyph
 description: glyph_impact nimmt die Deklaration, die du ändern willst, und die Änderung und antwortet für jede Stelle mit einem Urteil und einer Begründung, bevor du die Datei anfasst.
-source_hash: 1fb08f4f1824ead4
+source_hash: fab0d5495e4ecc0c
 prev: /answers/binary/ | &larr; Zurück | Kann ich Binärdaten verarbeiten, oder ist alles ein String?
 next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler 
       <h1 class="q-title">Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?</h1>
 
       <p class="short-answer">
-        Für sechs Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist.
+        Für sieben Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -153,6 +153,58 @@ pub fn twice(s: string) -> string {
         </div>
       </div>
 
+      <h2 class="ak-h" id="same-signature">Wenn die Signatur gleich bleibt<a class="ak-anchor" href="#same-signature" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Die anderen sechs Arten enden an den Stellen, die die Deklaration nennen, weil ein Glyph-Typ nie aus einem Funktionsrumpf herausfließt. Eine Änderung daran, was eine Funktion tut, bei gleicher Signatur, ist der umgekehrte Fall: Nichts hört auf zu kompilieren, und jeder Aufrufer eines Aufrufers berechnet etwas anderes. <code>change_behavior</code> geht diese ganze Kette ab. Jede Stelle bekommt einen <code>hop</code> und das <code>via</code>, über das sie erreicht wurde, und ihr Urteil ist <code>ABSORBS</code>, wenn aufgelöste Aufrufe sie bis ganz unten erreichen, oder <code>UNDETERMINED</code>, wenn der Weg über eine Stelle führt, an der die Funktion als Wert weitergegeben wird, denn ob dieser Wert aufgerufen wird, hängt von Code ab, dem der Index nicht folgt.
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">main.glyph</span>
+<pre>@example normalize("  Hi ") == "hi"
+pub fn normalize(s: string) -> string {
+  return s.trim().toLowerCase()
+}
+
+@example shout("a") == "A!"
+pub fn shout(s: string) -> string {
+  return normalize(s).toUpperCase() + "!"
+}
+
+@example greet("a") == "Hello A!"
+pub fn greet(s: string) -> string {
+  return "Hello " + shout(s)
+}
+
+@example indirect(" X") == "x"
+pub fn indirect(s: string) -> string {
+  return apply(normalize, s)
+}
+
+pub fn main() -> string {
+  return greet("x") + indirect("y")
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">glyph query impact --entity main::normalize --change change_behavior, gekürzt</span>
+<pre>impact:
+  main::shout     hop 1  via normalize  ABSORBS
+  main::indirect  hop 1  via normalize  UNDETERMINED
+  main::greet     hop 2  via shout      ABSORBS
+  main::main      hop 2  via indirect   UNDETERMINED
+  main::main      hop 3  via greet      ABSORBS
+examples:
+  main::normalize  [normalize]                CALLED
+  main::shout      [shout, normalize]         CALLED
+  main::indirect   [indirect, normalize]      UNDETERMINED
+  main::greet      [greet, shout, normalize]  CALLED
+uncovered: ["main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        Die Liste <code>examples</code> enthält jedes <code>@example</code>, dessen Aufrufe die Änderung erreichen, mit der Kette dorthin, und <code>uncovered</code> sind die Aufrufer, die keines davon erreicht. Das ist die Liste, die du lesen solltest, bevor du änderst, was eine Funktion zurückgibt: <code>main</code> wird zweimal erreicht und von nichts geprüft. <code>CALLED</code> heißt, dass das Beispiel <code>normalize</code> über Aufrufe erreicht, die der Compiler aufgelöst hat, nicht, dass es die geänderte Zeile ausführt. <code>--depth N</code> beendet den Durchlauf früher, und die Antwort sagt <code>complete: false</code>.
+      </p>
+
       <h2 class="ak-h" id="on-a-real-application">An einer echten Anwendung<a class="ak-anchor" href="#on-a-real-application" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/csvql</code>, eine CSV-Abfrage-Engine aus elf Dateien in diesem Repository, hat eine Tagged Union, <code>Value</code>, mit heute vier Varianten. Auf die Frage an <code>glyph_impact</code>, was eine fünfte (<code>Blob</code>) bewirkt, findet es 10 match-Stellen in 4 Dateien: 8 werden nicht mehr kompilieren, und 2 enthalten einen Catch-all-Arm, der die neue Variante still aufnehmen wird.
@@ -167,7 +219,7 @@ pub fn twice(s: string) -> string {
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Sechs feste Arten von Änderungen (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) und fünf feste Urteile, ein Eintrag pro betroffener Stelle mit Begründung und Diagnosecode.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Sieben feste Arten von Änderungen (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) und fünf feste Urteile, ein Eintrag pro betroffener Stelle mit Begründung und Diagnosecode.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_signature_type</code> wird pro Aufrufargument anhand der eigenen Vergleichsregeln des Checkers entschieden, und eine Stelle ist so schwach wie ihr schwächstes Argument.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein JSX-Element wird als der Aufruf entschieden, zu dem es übersetzt wird</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
@@ -179,6 +231,7 @@ pub fn twice(s: string) -> string {
                 <p>Die Abdeckung (was eine Suche lesen konnte und was nicht) wird pro Suche angegeben statt einmal für die ganze Antwort, und jeder Knoten sagt, ob er aus Glyph-Quellcode, einer <code>extern_ts</code>-Hintertür oder einer undurchsichtigen <code>.d.ts</code> stammt.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_behavior</code> listet jeden transitiven Aufrufer einer Funktion oder Komponente auf, mit den <code>@example</code>s, die sie erreichen, und den Aufrufern, die kein Beispiel erreicht.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Aufrufe und Namen in einem <code>@example</code> oder einem <code>@doc</code>-<code>glyph @run</code>-Block werden mit <code>context</code> gelistet, und <code>glyph_references</code> und <code>glyph_dependencies</code> listen sie genauso.</span></span></li>
           </ul>
         </section>
@@ -201,6 +254,7 @@ pub fn twice(s: string) -> string {
                 <p><code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); eine Funktion, die als Wert gelesen statt aufgerufen wird, ist <code>NOT_INDEXED</code> (die Frage ließ sich dort nie stellen).</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> sieht keinen Aufruf über eine Funktion, die in einem Record-Feld gespeichert ist, über einen Parameter mit Funktionstyp oder eine Interface-Methode, und keinen Callback aus npm-Code. Jede Suche nennt diese unter <code>not_indexed</code>, und ein Aufrufer, der nur so erreicht wird, fehlt in der Liste.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Die Umbenennung im Editor erreicht Tests noch nicht und lässt ein <code>@example</code> mit dem alten Namen stehen (G546). Ein Feldzugriff oder ein <code>match</code> in einem Test wird nicht gelistet; diese Suchen nennen den Fall unter <code>not_indexed</code> (G547).</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Auf <code>ABSORBS</code> solltest du achten: Die Stelle kompiliert weiter und ist trotzdem nachweislich falsch, was dir ein grüner Build nie zeigen wird.</span></span></li>
           </ul>

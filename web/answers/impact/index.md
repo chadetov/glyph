@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-06. -->
 
 22 · Before you edit
 
 # Can the compiler tell me what a change will break before I make it?
 
-For six kinds of edit, yes. `glyph_impact` takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with **one verdict per site** from a closed list, each with the reason that verdict and no other.
+For seven kinds of edit, yes. `glyph_impact` takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with **one verdict per site** from a closed list, each with the reason that verdict and no other.
 
 A module declares `label(s: string) -> number`. Three callers reach it: one passes a string literal, one passes a value whose type is an alias for `string` imported from another module, and one reads `label` as a value and never calls it. Asking what `change_signature_type` does to each gets three different verdicts, because they're three different claims:
 
@@ -131,6 +131,58 @@ glyph query impact --entity main::normalize --change rename, the third entry
 }
 ```
 
+## When the signature stays the same
+
+The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. `change_behavior` walks that whole chain. Each site gets a `hop` and the `via` it was reached through, and its verdict is `ABSORBS` when resolved calls reach it all the way down, or `UNDETERMINED` when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.
+
+main.glyph
+
+```
+@example normalize("  Hi ") == "hi"
+pub fn normalize(s: string) -> string {
+  return s.trim().toLowerCase()
+}
+
+@example shout("a") == "A!"
+pub fn shout(s: string) -> string {
+  return normalize(s).toUpperCase() + "!"
+}
+
+@example greet("a") == "Hello A!"
+pub fn greet(s: string) -> string {
+  return "Hello " + shout(s)
+}
+
+@example indirect(" X") == "x"
+pub fn indirect(s: string) -> string {
+  return apply(normalize, s)
+}
+
+pub fn main() -> string {
+  return greet("x") + indirect("y")
+}
+```
+
+glyph query impact --entity main::normalize --change change_behavior, abridged
+
+```
+impact:
+  main::shout     hop 1  via normalize  ABSORBS
+  main::indirect  hop 1  via normalize  UNDETERMINED
+  main::greet     hop 2  via shout      ABSORBS
+  main::main      hop 2  via indirect   UNDETERMINED
+  main::main      hop 3  via greet      ABSORBS
+examples:
+  main::normalize  [normalize]                CALLED
+  main::shout      [shout, normalize]         CALLED
+  main::indirect   [indirect, normalize]      UNDETERMINED
+  main::greet      [greet, shout, normalize]  CALLED
+uncovered: ["main::main"]
+complete: true
+```
+
+The `examples` list is every `@example` whose calls reach the change, with the chain that gets there, and `uncovered` is the callers none of them reaches. That is the list to read before you change what a function returns: `main` is reached twice and exercised by nothing. `CALLED` means the example reaches `normalize` through calls the compiler resolved, not that it runs the line you changed. `--depth N` stops the walk early and the answer says `complete: false`.
+
 ## On a real application
 
 `examples/apps/csvql`, an eleven-file CSV query engine in this repository, has one tagged union, `Value`, with four variants today. Asking `glyph_impact` what adding a fifth (`Blob`) does finds 10 match sites across 4 files: 8 will fail compilation, and 2 contain a catch-all arm that will silently absorb the new variant.
@@ -142,7 +194,7 @@ glyph query impact --entity main::normalize --change rename, the third entry
 
 ### Shipping today
 
-- Six closed change kinds (`add_variant`, `remove_variant`, `rename`, `change_arity`, `change_signature_type`, `remove`) and five closed verdicts, one entry per affected site with its reason and diagnostic code.
+- Seven closed change kinds (`add_variant`, `remove_variant`, `rename`, `change_arity`, `change_signature_type`, `remove`, `change_behavior`) and five closed verdicts, one entry per affected site with its reason and diagnostic code.
 - `change_signature_type` is decided per call argument against the checker's own comparison rules, and a site is the weakest of its arguments.
 - A JSX element is decided as the call it lowers to
 
@@ -156,6 +208,7 @@ glyph query impact --entity main::normalize --change rename, the third entry
 
   Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an `extern_ts` escape, or an opaque `.d.ts`.
 
+- `change_behavior` lists every transitive caller of a function or component, with the `@example`s that reach it and the callers no example reaches.
 - Calls and names inside an `@example` or a `@doc` `glyph @run` fence are listed with `context`, and `glyph_references` and `glyph_dependencies` list them the same way.
 
 ### Where it stops
@@ -178,7 +231,8 @@ glyph query impact --entity main::normalize --change rename, the third entry
 
   `UNDETERMINED` and `NOT_INDEXED` are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is `UNDETERMINED` (it looked and couldn't decide); a function read as a value instead of called is `NOT_INDEXED` (the question was never askable there).
 
+- `change_behavior` cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under `not_indexed`, and a caller reached only that way is left out of the list.
 - The editor's rename does not reach tests yet, so it leaves an `@example` spelling the old name (G546). A field access or a `match` inside a test is not listed; those searches name the case under `not_indexed` (G547).
 - `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.
 
-Code examples on this page are checked against Glyph 0.1.200 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.200 on every build. Last changed 6 Dec 2026.

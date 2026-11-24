@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "de",
-  "source_hash": "1fb08f4f1824ead4",
+  "source_hash": "fab0d5495e4ecc0c",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?"
     },
     {
-      "id": "h-808fe0e8",
+      "id": "h-c7f64b5d",
       "kind": "html",
-      "en": "For six kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Für sechs Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist."
+      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Für sieben Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist."
     },
     {
       "id": "h-86ba488a",
@@ -233,6 +233,30 @@
       "tr": "glyph query impact --entity main::normalize --change rename, der dritte Eintrag"
     },
     {
+      "id": "h-faf06eaf",
+      "kind": "html",
+      "en": "When the signature stays the same",
+      "tr": "Wenn die Signatur gleich bleibt"
+    },
+    {
+      "id": "h-d11edb89",
+      "kind": "html",
+      "en": "The other six kinds stop at the sites that name the declaration, because a Glyph type never flows out of a function body. A change to what a function does, with its signature left alone, is the opposite case: nothing stops compiling, and every caller of a caller computes something different. <code>change_behavior</code> walks that whole chain. Each site gets a <code>hop</code> and the <code>via</code> it was reached through, and its verdict is <code>ABSORBS</code> when resolved calls reach it all the way down, or <code>UNDETERMINED</code> when the path crosses a place the function is passed as a value, since whether that value gets called depends on code the index does not follow.",
+      "tr": "Die anderen sechs Arten enden an den Stellen, die die Deklaration nennen, weil ein Glyph-Typ nie aus einem Funktionsrumpf herausfließt. Eine Änderung daran, was eine Funktion tut, bei gleicher Signatur, ist der umgekehrte Fall: Nichts hört auf zu kompilieren, und jeder Aufrufer eines Aufrufers berechnet etwas anderes. <code>change_behavior</code> geht diese ganze Kette ab. Jede Stelle bekommt einen <code>hop</code> und das <code>via</code>, über das sie erreicht wurde, und ihr Urteil ist <code>ABSORBS</code>, wenn aufgelöste Aufrufe sie bis ganz unten erreichen, oder <code>UNDETERMINED</code>, wenn der Weg über eine Stelle führt, an der die Funktion als Wert weitergegeben wird, denn ob dieser Wert aufgerufen wird, hängt von Code ab, dem der Index nicht folgt."
+    },
+    {
+      "id": "h-88c9d041",
+      "kind": "html",
+      "en": "glyph query impact --entity main::normalize --change change_behavior, abridged",
+      "tr": "glyph query impact --entity main::normalize --change change_behavior, gekürzt"
+    },
+    {
+      "id": "h-ba21eb76",
+      "kind": "html",
+      "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
+      "tr": "Die Liste <code>examples</code> enthält jedes <code>@example</code>, dessen Aufrufe die Änderung erreichen, mit der Kette dorthin, und <code>uncovered</code> sind die Aufrufer, die keines davon erreicht. Das ist die Liste, die du lesen solltest, bevor du änderst, was eine Funktion zurückgibt: <code>main</code> wird zweimal erreicht und von nichts geprüft. <code>CALLED</code> heißt, dass das Beispiel <code>normalize</code> über Aufrufe erreicht, die der Compiler aufgelöst hat, nicht, dass es die geänderte Zeile ausführt. <code>--depth N</code> beendet den Durchlauf früher, und die Antwort sagt <code>complete: false</code>."
+    },
+    {
       "id": "h-ed0c982f",
       "kind": "html",
       "en": "On a real application",
@@ -269,10 +293,10 @@
       "tr": "Heute verfügbar"
     },
     {
-      "id": "h-0d0ff806",
+      "id": "h-e4d51034",
       "kind": "html",
-      "en": "Six closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
-      "tr": "Sechs feste Arten von Änderungen (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) und fünf feste Urteile, ein Eintrag pro betroffener Stelle mit Begründung und Diagnosecode."
+      "en": "Seven closed change kinds (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) and five closed verdicts, one entry per affected site with its reason and diagnostic code.",
+      "tr": "Sieben feste Arten von Änderungen (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) und fünf feste Urteile, ein Eintrag pro betroffener Stelle mit Begründung und Diagnosecode."
     },
     {
       "id": "h-d3ea45aa",
@@ -309,6 +333,12 @@
       "kind": "html",
       "en": "Coverage (what a search could and couldn't read) is stated per search rather than once for the whole answer, and every node carries whether it came from Glyph source, an <code>extern_ts</code> escape, or an opaque <code>.d.ts</code>.",
       "tr": "Die Abdeckung (was eine Suche lesen konnte und was nicht) wird pro Suche angegeben statt einmal für die ganze Antwort, und jeder Knoten sagt, ob er aus Glyph-Quellcode, einer <code>extern_ts</code>-Hintertür oder einer undurchsichtigen <code>.d.ts</code> stammt."
+    },
+    {
+      "id": "h-8047e090",
+      "kind": "html",
+      "en": "<code>change_behavior</code> lists every transitive caller of a function or component, with the <code>@example</code>s that reach it and the callers no example reaches.",
+      "tr": "<code>change_behavior</code> listet jeden transitiven Aufrufer einer Funktion oder Komponente auf, mit den <code>@example</code>s, die sie erreichen, und den Aufrufern, die kein Beispiel erreicht."
     },
     {
       "id": "h-e3f9447c",
@@ -357,6 +387,12 @@
       "kind": "html",
       "en": "<code>UNDETERMINED</code> and <code>NOT_INDEXED</code> are different claims: an argument the checker holds no type for, or a record pairing with a field no rule reads, is <code>UNDETERMINED</code> (it looked and couldn't decide); a function read as a value instead of called is <code>NOT_INDEXED</code> (the question was never askable there).",
       "tr": "<code>UNDETERMINED</code> und <code>NOT_INDEXED</code> sind verschiedene Aussagen: Ein Argument, für das der Checker keinen Typ hat, oder eine Record-Zuordnung mit einem Feld, das keine Regel liest, ist <code>UNDETERMINED</code> (er hat nachgesehen und konnte nicht entscheiden); eine Funktion, die als Wert gelesen statt aufgerufen wird, ist <code>NOT_INDEXED</code> (die Frage ließ sich dort nie stellen)."
+    },
+    {
+      "id": "h-52ae89b8",
+      "kind": "html",
+      "en": "<code>change_behavior</code> cannot see a call made through a function stored in a record field, a function-typed parameter or an interface method, or a callback from npm code. Each search names those under <code>not_indexed</code>, and a caller reached only that way is left out of the list.",
+      "tr": "<code>change_behavior</code> sieht keinen Aufruf über eine Funktion, die in einem Record-Feld gespeichert ist, über einen Parameter mit Funktionstyp oder eine Interface-Methode, und keinen Callback aus npm-Code. Jede Suche nennt diese unter <code>not_indexed</code>, und ein Aufrufer, der nur so erreicht wird, fehlt in der Liste."
     },
     {
       "id": "h-3074b99c",

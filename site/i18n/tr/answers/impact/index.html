@@ -1,7 +1,7 @@
 ---
 title: Derleyici bir değişikliğin neyi bozacağını söyleyebilir mi? · Glyph
 description: glyph_impact, değiştirmek üzere olduğunuz tanımı ve düzenlemeyi alır; dosyaya dokunmadan önce her yer için bir hüküm ve bir gerekçeyle yanıt verir.
-source_hash: 1fb08f4f1824ead4
+source_hash: fab0d5495e4ecc0c
 prev: /answers/binary/ | &larr; Önceki | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
       <h1 class="q-title">Derleyici bir değişikliğin neyi bozacağını ben yapmadan önce söyleyebilir mi?</h1>
 
       <p class="short-answer">
-        Altı düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur.
+        Yedi düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -153,6 +153,58 @@ pub fn twice(s: string) -> string {
         </div>
       </div>
 
+      <h2 class="ak-h" id="same-signature">İmza aynı kaldığında<a class="ak-anchor" href="#same-signature" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Diğer altı tür, tanımın adını yazan yerlerde durur, çünkü bir Glyph tipi bir fonksiyon gövdesinden dışarı akmaz. İmzaya dokunmadan bir fonksiyonun ne yaptığını değiştirmek tam tersi durumdur: derlenmeyi bırakan bir şey yoktur ve bir çağıranın her çağıranı farklı bir şey hesaplar. <code>change_behavior</code> bu zincirin tamamını yürür. Her yer bir <code>hop</code> ve ulaşıldığı <code>via</code> alır; çözümlenmiş çağrılar onu sonuna kadar ulaşıyorsa hükmü <code>ABSORBS</code>, yol fonksiyonun değer olarak geçirildiği bir yerden geçiyorsa <code>UNDETERMINED</code> olur, çünkü o değerin çağrılıp çağrılmadığı indeksin izlemediği koda bağlıdır.
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">main.glyph</span>
+<pre>@example normalize("  Hi ") == "hi"
+pub fn normalize(s: string) -> string {
+  return s.trim().toLowerCase()
+}
+
+@example shout("a") == "A!"
+pub fn shout(s: string) -> string {
+  return normalize(s).toUpperCase() + "!"
+}
+
+@example greet("a") == "Hello A!"
+pub fn greet(s: string) -> string {
+  return "Hello " + shout(s)
+}
+
+@example indirect(" X") == "x"
+pub fn indirect(s: string) -> string {
+  return apply(normalize, s)
+}
+
+pub fn main() -> string {
+  return greet("x") + indirect("y")
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">glyph query impact --entity main::normalize --change change_behavior, kısaltılmış</span>
+<pre>impact:
+  main::shout     hop 1  via normalize  ABSORBS
+  main::indirect  hop 1  via normalize  UNDETERMINED
+  main::greet     hop 2  via shout      ABSORBS
+  main::main      hop 2  via indirect   UNDETERMINED
+  main::main      hop 3  via greet      ABSORBS
+examples:
+  main::normalize  [normalize]                CALLED
+  main::shout      [shout, normalize]         CALLED
+  main::indirect   [indirect, normalize]      UNDETERMINED
+  main::greet      [greet, shout, normalize]  CALLED
+uncovered: ["main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>examples</code> listesi, çağrıları değişikliğe ulaşan her <code>@example</code>'ı oraya giden zincirle birlikte verir; <code>uncovered</code> ise hiçbirinin ulaşmadığı çağıranlardır. Bir fonksiyonun döndürdüğünü değiştirmeden önce okunacak liste budur: <code>main</code> iki kez ulaşılıyor ve hiçbir şey onu denemiyor. <code>CALLED</code>, örneğin <code>normalize</code>'a derleyicinin çözümlediği çağrılarla ulaştığı anlamına gelir, değiştirdiğiniz satırı çalıştırdığı anlamına gelmez. <code>--depth N</code> yürüyüşü erken durdurur ve yanıt <code>complete: false</code> der.
+      </p>
+
       <h2 class="ak-h" id="on-a-real-application">Gerçek bir uygulamada<a class="ak-anchor" href="#on-a-real-application" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Bu depodaki on bir dosyalı bir CSV sorgu motoru olan <code>examples/apps/csvql</code>'in bugün dört variant'lı tek bir tagged union'ı var: <code>Value</code>. <code>glyph_impact</code>'e beşinci bir variant (<code>Blob</code>) eklemenin ne yapacağını sormak, 4 dosyada 10 match yeri bulur: 8'i derlemede başarısız olacak, 2'si ise yeni variant'ı sessizce kabul edecek bir catch-all arm'ı içeriyor.
@@ -167,7 +219,7 @@ pub fn twice(s: string) -> string {
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Altı kapalı değişiklik türü (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>) ve beş kapalı hüküm; etkilenen her yer için gerekçesi ve diagnostic koduyla bir kayıt.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yedi kapalı değişiklik türü (<code>add_variant</code>, <code>remove_variant</code>, <code>rename</code>, <code>change_arity</code>, <code>change_signature_type</code>, <code>remove</code>, <code>change_behavior</code>) ve beş kapalı hüküm; etkilenen her yer için gerekçesi ve diagnostic koduyla bir kayıt.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_signature_type</code>, checker'ın kendi karşılaştırma kurallarına göre çağrı argümanı başına belirlenir ve bir yer, argümanlarının en zayıfı kadardır.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir JSX elemanı indirgendiği çağrı olarak belirlenir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
@@ -179,6 +231,7 @@ pub fn twice(s: string) -> string {
                 <p>Kapsam (bir aramanın neyi okuyup neyi okuyamadığı) tüm yanıt için bir kez değil, arama başına belirtilir ve her düğüm Glyph kaynağından mı, bir <code>extern_ts</code> kaçışından mı yoksa opak bir <code>.d.ts</code>'ten mi geldiğini taşır.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>change_behavior</code>, bir fonksiyonun ya da bileşenin bütün dolaylı çağıranlarını, ona ulaşan <code>@example</code>'larla ve hiçbir örneğin ulaşmadığı çağıranlarla birlikte listeler.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir <code>@example</code> ya da <code>@doc</code> <code>glyph @run</code> bloğu içindeki çağrılar ve adlar <code>context</code> ile listelenir; <code>glyph_references</code> ve <code>glyph_dependencies</code> de onları aynı şekilde listeler.</span></span></li>
           </ul>
         </section>
@@ -201,6 +254,7 @@ pub fn twice(s: string) -> string {
                 <p><code>UNDETERMINED</code> ve <code>NOT_INDEXED</code> farklı iddialardır: checker'ın tipini bilmediği bir argüman ya da hiçbir kuralın okumadığı bir alanla eşleşen bir record <code>UNDETERMINED</code>'dır (baktı ve karar veremedi); çağrılmak yerine bir değer olarak okunan bir fonksiyon <code>NOT_INDEXED</code>'dır (soru orada hiç sorulamazdı).</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code>, bir record alanında saklanan bir fonksiyon, fonksiyon tipli bir parametre ya da bir interface metodu üzerinden yapılan çağrıyı ve npm kodundan gelen bir callback'i göremez. Her arama bunları <code>not_indexed</code> altında adlandırır ve yalnızca bu yolla ulaşılan bir çağıran listeye girmez.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Düzenleyicideki yeniden adlandırma henüz testlere ulaşmıyor, bu yüzden bir <code>@example</code> eski adla kalıyor (G546). Bir test içindeki alan erişimi ya da <code>match</code> listelenmez; bu aramalar durumu <code>not_indexed</code> altında adlandırır (G547).</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dikkat edilmesi gereken <code>ABSORBS</code>'tur: yer derlenmeye devam eder ve yine de yanlış olduğu kanıtlanır; yeşil bir build bunu size asla göstermez.</span></span></li>
           </ul>

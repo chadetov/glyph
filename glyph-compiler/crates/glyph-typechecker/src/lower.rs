@@ -253,10 +253,24 @@ impl<'a> Lowerer<'a> {
                     None => Ty::Unknown,
                 }
             }
-            TypeExpr::Generic { base, args, .. } => Ty::App {
-                base: Arc::new(self.lower(base)),
-                args: args.iter().map(|a| self.lower(a)).collect(),
-            },
+            TypeExpr::Generic { base, args, .. } => {
+                let base = self.lower(base);
+                let args: Vec<Ty> = args.iter().map(|a| self.lower(a)).collect();
+                // `dom.HtmlElement<Tag>` names an element only for a `Tag`
+                // in `HTMLElementTagNameMap` (G600, D85). Any other argument
+                // is a type `tsc` refuses and Glyph does not claim: it is
+                // left undecided rather than named.
+                if crate::assign::stdlib_type_path(&base) == Some(("dom", "HtmlElement"))
+                    && !matches!(args.as_slice(), [Ty::StringLiteralUnion(tags)]
+                        if tags.iter().all(|t| crate::stdlib::is_html_tag(t)))
+                {
+                    return Ty::Unknown;
+                }
+                Ty::App {
+                    base: Arc::new(base),
+                    args,
+                }
+            }
             TypeExpr::Fn {
                 params,
                 return_ty,

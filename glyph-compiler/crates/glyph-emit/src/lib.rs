@@ -9762,6 +9762,52 @@ impl<'a> Emitter<'a> {
     /// Whether `name` is the local binding of a `std/json` namespace import
     /// (`import std/json` -> `json`, or `import std/json as j` -> `j`), so a
     /// `<name>.parse<T>` call is the stdlib JSON parse and not a user method.
+    /// Whether `e` names the export `name` of the stdlib module `module`,
+    /// through a namespace import (`nullable.none`, under `import
+    /// std/nullable` or an alias of it) or a named one (`none`, under `import
+    /// std/nullable { none }`).
+    fn is_std_export_ref(&self, e: &Expr, module: &str, name: &str) -> bool {
+        match e {
+            Expr::Member { object, field, optional: false, .. } if field.as_ref() == name => {
+                matches!(object.as_ref(), Expr::Ident { name: ns, .. }
+                    if self.namespace_module_path(ns.as_ref()).as_deref() == Some(module))
+            }
+            Expr::Ident { span, .. } => self.is_std_named_import(*span, module, name),
+            _ => false,
+        }
+    }
+
+    /// Whether the name at `span` is the stdlib export `module`'s `name`,
+    /// brought in by a named import (under any local name).
+    fn is_std_named_import(&self, span: Span, module: &str, name: &str) -> bool {
+        let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(span) else {
+            return false;
+        };
+        let Some(sym) = self.resolved.symbols.table.get(id) else {
+            return false;
+        };
+        let SymbolKind::ImportNamed { path, original } = &sym.kind else {
+            return false;
+        };
+        original.as_ref() == name && glyph_resolver::path_key(path) == module
+    }
+
+    /// Whether `base` is `std/dom`'s `HtmlElement` (G600, D85), by namespace
+    /// or by name.
+    fn is_html_element_base(&self, base: &TypeExpr) -> bool {
+        let TypeExpr::Path { segments, span } = base else {
+            return false;
+        };
+        match segments.as_slice() {
+            [ns, name] => {
+                name.as_ref() == "HtmlElement"
+                    && self.namespace_module_path(ns.as_ref()).as_deref() == Some("std/dom")
+            }
+            [_] => self.is_std_named_import(*span, "std/dom", "HtmlElement"),
+            _ => false,
+        }
+    }
+
     fn is_json_namespace(&self, name: &str) -> bool {
         self.module.items.iter().any(|d| {
             let Decl::Import(im) = d else { return false };
@@ -9947,6 +9993,15 @@ impl<'a> Emitter<'a> {
                         self.json_parse_default_type_arg(callee, type_args),
                         self.call_suffix(type_args, args)?
                     )
+                } else if args.is_empty() && self.is_std_export_ref(callee, "std/nullable", "none") {
+                    // `nullable.none()` is TypeScript's `null` (G599, D85), so
+                    // an element ref reads `useRef<HTMLInputElement | null>(null)`
+                    // as React's own examples write it. A written type argument
+                    // stays on the value: `(null as T | null)`.
+                    match type_args.as_slice() {
+                        [t] => format!("(null as {} | null)", self.ty(t)?),
+                        _ => "null".to_string(),
+                    }
                 } else {
                     format!("{}{}", self.expr(callee)?, self.call_suffix(type_args, args)?)
                 }
@@ -10545,6 +10600,14 @@ impl<'a> Emitter<'a> {
                             rendered.clone()
                         };
                         return Ok(format!("{rendered} | null"));
+                    }
+                }
+                // `dom.HtmlElement<Tag>` (G600, D85) is the host's own map
+                // from a tag to its element interface, so `tsc` reads
+                // `HtmlElement<"input">` as `HTMLInputElement`.
+                if let [tag] = a.as_slice() {
+                    if self.is_html_element_base(base) {
+                        return Ok(format!("HTMLElementTagNameMap[{tag}]"));
                     }
                 }
                 // `infer_output<S>` (D28) lowers to the injected mapped-type

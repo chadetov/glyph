@@ -24,6 +24,18 @@ export function from_option<T>(o: Option<T>): Nullable<T> {
   return o.tag === "Some" ? o.value : null;
 }
 
+/// The absent value: `null`. The emitter writes a call of it as `null` itself.
+/// It is how a program writes a `Nullable` with nothing in it, such as the
+/// initial value of a React element ref.
+export function none<T>(): Nullable<T> {
+  return null;
+}
+
+/// `value`, as a `Nullable<T>`.
+export function of<T>(value: T): Nullable<T> {
+  return value;
+}
+
 /// True for `null`, false for a value.
 export function is_null<T>(n: Nullable<T>): boolean {
   return n === null;

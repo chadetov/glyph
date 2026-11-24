@@ -32,6 +32,7 @@ pub mod assign;
 pub mod async_slot;
 pub mod builtin_members;
 mod builtin_methods;
+mod html_elements;
 pub mod concurrency;
 pub mod deprecated;
 pub mod hooks_rule;

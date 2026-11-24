@@ -11661,6 +11661,9 @@ impl Assigner<'_> {
         if let Some(verdict) = self.react_verdict(found, expected) {
             return verdict;
         }
+        if let Some(verdict) = html_element_verdict(found, expected) {
+            return verdict;
+        }
         // G325 (records 89 and 182). A value of `unknown` stands only where
         // `unknown` is declared. Read before every other rule, at every depth
         // the relation recurses into, so `Array<unknown>` where
@@ -13759,7 +13762,7 @@ fn prelude_type_construction(kind: PreludeKind) -> Option<&'static str> {
         PreludeKind::Result => "a value is `Ok(v)` or `Err(e)`",
         PreludeKind::Option => "a value is `Some(v)` or `None`",
         PreludeKind::Nullable => {
-            "a value is a plain `T`, or the null a boundary produced (D45); `nullable.from_option` makes one"
+            "a value is a plain `T`, or the null a boundary produced (D45); `nullable.of(v)` and `nullable.none()` make one"
         }
         PreludeKind::Array => "a value is an array literal such as `[a, b]`",
         PreludeKind::Record => "a value is an object literal such as `{ key: value }`",
@@ -13879,6 +13882,7 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("dns", "MailHost"),
     ("net", "ServerError"),
     ("dom", "Element"),
+    ("dom", "HtmlElement"),
     ("storage", "StorageError"),
     ("sqlite", "Db"),
     ("sqlite", "Sql"),
@@ -13906,6 +13910,21 @@ fn modeled_stdlib_path(ty: &Ty) -> Option<(&str, &str)> {
     }
     (stdlib_modeled_type(module, name).is_some() || stdlib_union_variants(base).is_some())
         .then_some((module, name))
+}
+
+/// The relation between two of `std/dom`'s element types when one of them is
+/// a `dom.HtmlElement<Tag>` (G600, D85), or `None` when neither is.
+///
+/// Each emits as a host interface (`HTMLElementTagNameMap[Tag]`, and
+/// `HTMLElement` for `dom.Element`), and `tsc` compares those structurally:
+/// `HTMLInputElement` is assignable to `HTMLDivElement`, and `HTMLElement` to
+/// the element of `<b>`. Glyph reads none of their members, so it cannot say
+/// which pairs `tsc` refuses, and refuses none of them: the pair is left to
+/// `tsc`.
+fn html_element_verdict(found: &Ty, expected: &Ty) -> Option<bool> {
+    let element = |t: &Ty| matches!(stdlib_type_path(split_type_app(t).0), Some(("dom", "HtmlElement" | "Element")));
+    let html = |t: &Ty| stdlib_type_path(split_type_app(t).0) == Some(("dom", "HtmlElement"));
+    ((html(found) && element(expected)) || (element(found) && html(expected))).then_some(false)
 }
 
 /// Whether `ty` is `taint.Trusted<T>` or `taint.Tainted<T>`, the branded

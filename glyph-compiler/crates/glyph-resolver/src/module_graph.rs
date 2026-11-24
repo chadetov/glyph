@@ -229,7 +229,7 @@ impl StdlibStubs {
         s.add("std/random", &["Rng", "seeded"]);
         // The explicit bridge between a wire `null` and `Option` (D45). The type
         // is a prelude name and needs no import; the functions do.
-        s.add("std/nullable", &["Nullable", "to_option", "from_option", "is_null"]);
+        s.add("std/nullable", &["Nullable", "to_option", "from_option", "is_null", "none", "of"]);
         // base64 / base64url / hex text encodings.
         s.add(
             "std/encoding",
@@ -305,7 +305,7 @@ impl StdlibStubs {
         // The page a browser program runs in. `document` is a global, so this
         // module is the only way a Glyph program reaches it; deliberately small
         // because React owns the DOM it renders.
-        s.add("std/dom", &["Element", "title", "set_title", "element_by_id", "location"]);
+        s.add("std/dom", &["Element", "HtmlElement", "title", "set_title", "element_by_id", "location"]);
         // The browser's `localStorage`, failing per call rather than throwing.
         s.add("std/storage", &["StorageError", "get", "set", "remove"]);
         // The host console, on any host: the browser-safe half of `std/io`.

@@ -10,6 +10,7 @@
 //! Granularity is the expression, not the token.
 
 use glyph_emit::MappedRange;
+use std::path::{Component, Path, PathBuf};
 
 const BASE64: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -53,9 +54,57 @@ fn line_col0(src: &str, offset: usize) -> (i64, i64) {
     (line, col)
 }
 
+/// An absolute, lexically normalized form of `p`: joined onto the current
+/// directory when relative, with `.` dropped and `..` popping its parent.
+/// Lexical on purpose. A consumer resolves a map's `sources` entry the way a
+/// URL resolves, against the path it loaded the map from, without following
+/// symlinks; canonicalizing here would count `/var` and `/private/var` as
+/// different depths and send the relative path somewhere else.
+fn lexical_absolute(p: &Path) -> PathBuf {
+    let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
+    let mut out = PathBuf::new();
+    for c in abs.components() {
+        match c {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+/// The `sources` entry for a map written at `map_path` describing
+/// `glyph_path`: the `.glyph` file's path relative to the directory holding
+/// the map, with `/` separators (`../src/main.glyph` for `dist/main.ts.map`).
+/// The Source Map spec resolves a relative `sources` entry against the map's
+/// own location, so this is the path a debugger, a bundler chaining maps, or
+/// `node --enable-source-maps` opens. When the two paths share no root (two
+/// Windows drives) there is no relative path, and the absolute one is used.
+pub fn source_path_relative_to_map(map_path: &Path, glyph_path: &Path) -> String {
+    let map_dir = lexical_absolute(map_path.parent().unwrap_or_else(|| Path::new(".")));
+    let target = lexical_absolute(glyph_path);
+    let from: Vec<Component> = map_dir.components().collect();
+    let to: Vec<Component> = target.components().collect();
+    if from.first() != to.first() {
+        return target.to_string_lossy().replace('\\', "/");
+    }
+    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    let mut parts: Vec<String> = Vec::new();
+    for _ in common..from.len() {
+        parts.push("..".to_string());
+    }
+    for c in &to[common..] {
+        parts.push(c.as_os_str().to_string_lossy().into_owned());
+    }
+    parts.join("/")
+}
+
 /// Build the v3 source map JSON mapping `ts` back to `glyph_source`.
 /// `ts_basename` is the generated file name (`main.ts`); `glyph_rel` is the
-/// source path recorded in the map (`main.glyph`).
+/// source path recorded in the map, relative to the map file
+/// (`source_path_relative_to_map`).
 pub fn build_v3_map(
     ts: &str,
     glyph_source: &str,
@@ -206,5 +255,38 @@ mod tests {
         let m = v["mappings"].as_str().unwrap();
         assert!(!m.is_empty(), "mappings: {m}");
         assert!(m.contains(';'), "expected a line separator: {m}");
+    }
+
+    /// `sources` is relative to the map's directory, not to the source root:
+    /// a map in `dist/` names `../src/main.glyph`, which is where the file is.
+    /// `main.glyph` alone sent every consumer to a `dist/main.glyph` that does
+    /// not exist (G614).
+    #[test]
+    fn the_source_path_is_relative_to_the_map_file() {
+        let rel =
+            |map: &str, glyph: &str| source_path_relative_to_map(Path::new(map), Path::new(glyph));
+        assert_eq!(
+            rel("/p/dist/main.ts.map", "/p/src/main.glyph"),
+            "../src/main.glyph"
+        );
+        assert_eq!(
+            rel("/p/dist/app/users.ts.map", "/p/src/app/users.glyph"),
+            "../../src/app/users.glyph"
+        );
+        assert_eq!(rel("/p/src/main.ts.map", "/p/src/main.glyph"), "main.glyph");
+        assert_eq!(
+            rel("/p/./dist/../out/x.ts.map", "/p/src/x.glyph"),
+            "../src/x.glyph"
+        );
+        // Through a symlinked prefix the path stays lexical: `/var` is not
+        // replaced by its target, so a consumer resolving against the path it
+        // loaded the map from lands on the file.
+        assert_eq!(
+            rel(
+                "/var/folders/t/cache/fp/main.ts.map",
+                "/Users/me/p/src/main.glyph"
+            ),
+            "../../../../../Users/me/p/src/main.glyph"
+        );
     }
 }

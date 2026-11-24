@@ -1,0 +1,82 @@
+name: Vite plugin
+
+# The acceptance test for @glyphlang/vite-plugin (npm/vite-plugin/test): the
+# todo app under Vite's dev server with this plugin and @vitejs/plugin-react,
+# driven in headless Chromium. A component edit must hot-swap with the counter's
+# state kept and no page load, an edit to a module that is not a Fast Refresh
+# boundary must reload once and warn, and a type error must reach the overlay at
+# its `.glyph` line and clear when fixed.
+#
+# Fast Refresh depends on what the emitter writes for a component and on which
+# files a build rewrites (build.rs), as much as on the plugin, so a change to
+# either runs it too. Nightly catches a new release of Vite, plugin-react or
+# Chromium's behaviour that no commit here caused.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "npm/vite-plugin/**"
+      - "glyph-compiler/crates/glyph-emit/**"
+      - "glyph-compiler/crates/glyph-cli/src/build.rs"
+      - "examples/apps/todo/**"
+      - ".github/workflows/vite-plugin.yml"
+  pull_request:
+    paths:
+      - "npm/vite-plugin/**"
+      - "glyph-compiler/crates/glyph-emit/**"
+      - "glyph-compiler/crates/glyph-cli/src/build.rs"
+      - "examples/apps/todo/**"
+      - ".github/workflows/vite-plugin.yml"
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hmr:
+    name: Fast Refresh and the overlay in Chromium
+    # Pinned for the same reason as ci.yml's test job: Playwright 1.59.1 does
+    # not install Chromium on ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Restore only: ci.yml's test job owns this cache and saves it from main.
+      - name: Restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            glyph-compiler/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-${{ hashFiles('glyph-compiler/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-
+
+      - name: Build the compiler
+        working-directory: glyph-compiler
+        run: cargo build --locked -p glyph-cli
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # Vite, plugin-react, React, TypeScript and Playwright, pinned by the
+      # harness's committed lockfile. `tsc` comes from here too: the build the
+      # plugin starts runs it, and Playwright puts this tree's .bin on PATH.
+      - name: Install the test harness
+        working-directory: npm/vite-plugin/test
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npx playwright install --with-deps chromium
+
+      - name: Unit tests
+        run: node --test npm/vite-plugin/test/stream.test.mjs
+
+      - name: Acceptance test
+        working-directory: npm/vite-plugin/test
+        env:
+          GLYPH_BINARY: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: npx playwright test

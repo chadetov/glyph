@@ -61,6 +61,10 @@ tasks.db
 # templates are tracked.
 npm/platform/*/bin/
 npm/**/node_modules/
+# The Vite plugin's acceptance test copies its fixture here, and Playwright
+# writes its results beside it.
+npm/vite-plugin/test/.run/
+npm/vite-plugin/test/test-results/
 
 # An example app may depend on real npm packages: proving a working engineer can
 # use their existing dependencies is the 1.0 interop gate. The installed tree is

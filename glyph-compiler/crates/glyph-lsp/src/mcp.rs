@@ -19624,11 +19624,11 @@ pub fn f() -> number {
         }
     }
 
-    /// The server serves eleven tools, and the set is asserted by name. A
+    /// The server serves twelve tools, and the set is asserted by name. A
     /// count on its own would pass a release that swapped one tool for
     /// another.
     #[test]
-    fn the_server_serves_eleven_named_tools() {
+    fn the_server_serves_twelve_named_tools() {
         let mut server = Server::new(tmp_root());
         let list = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }),
@@ -19653,6 +19653,7 @@ pub fn f() -> number {
                 "glyph_hover",
                 "glyph_impact",
                 "glyph_references",
+                "glyph_signatures",
                 "glyph_symbol",
                 "glyph_symbols",
                 "glyph_variants",

@@ -29,6 +29,10 @@ and both must pass under `typescript@4.9.5`:
      `.github/ci-tools/package-lock.json` under the alias `types-node-ts4.9`.
      The current `@types/node` needs TypeScript 5.6 and does not parse under
      4.9, so a project on the floor has to use that one.
+  3. A project that renders JSX. `internal/react.ts`, the element helpers
+     (D86), is written only into such a build and imports React's types, so
+     it is left out of the first two passes and compiled here against the
+     `@types/react` the todo app's lockfile pins.
 
 Both passes set `types` and `typeRoots` explicitly. TypeScript before 6 loads
 every `@types/*` it finds in an ancestor `node_modules`, so a check that left
@@ -53,6 +57,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "glyph-compiler" / "runtime"
 CI_LOCK = ROOT / ".github" / "ci-tools" / "package-lock.json"
+TODO_LOCK = ROOT / "examples" / "apps" / "todo" / "package-lock.json"
+# Written into a build only when it renders an element; compiled in pass 3.
+JSX_HELPERS = RUNTIME / "internal" / "react.ts"
 
 # The floor `docs/guide/getting-started.md` states. Raising it is a decision
 # about every downstream project, not a change to this number.
@@ -107,15 +114,25 @@ def install(prefix: pathlib.Path, spec: str, probe: pathlib.Path) -> bool:
 def runtime_sources() -> list[pathlib.Path]:
     files = [RUNTIME / "glyph-prelude.d.ts", RUNTIME / "glyph-bootstrap.ts"]
     files += sorted(f for f in (RUNTIME / "std").glob("*.ts") if not f.name.endswith(".d.ts"))
-    files += sorted(f for f in (RUNTIME / "internal").glob("*.ts") if not f.name.endswith(".d.ts"))
+    files += sorted(
+        f for f in (RUNTIME / "internal").glob("*.ts") if not f.name.endswith(".d.ts") and f != JSX_HELPERS
+    )
     return files
 
 
+def pinned_types_react() -> str | None:
+    lock = json.loads(TODO_LOCK.read_text())
+    entry = lock.get("packages", {}).get("node_modules/@types/react")
+    return entry.get("version") if entry else None
+
+
 def run_pass(tsc: pathlib.Path, where: pathlib.Path, files: list[pathlib.Path],
-             types: list[str], type_roots: pathlib.Path) -> tuple[bool, str]:
+             types: list[str], type_roots: pathlib.Path,
+             paths: dict[str, list[str]] | None = None) -> tuple[bool, str]:
     where.mkdir(parents=True, exist_ok=True)
+    extra = {"paths": paths} if paths else {}
     config = {
-        "compilerOptions": {**OPTIONS, "types": types, "typeRoots": [str(type_roots)]},
+        "compilerOptions": {**OPTIONS, "types": types, "typeRoots": [str(type_roots)], **extra},
         "files": [str(f) for f in files],
     }
     (where / "tsconfig.json").write_text(json.dumps(config, indent=2) + "\n")
@@ -145,6 +162,14 @@ def main() -> int:
         return 1
     if not install(node_prefix, f"@types/node@{types_node}", node_roots / "node" / "package.json"):
         return 1
+    types_react = pinned_types_react()
+    if types_react is None:
+        print(f"no @types/react pinned in {TODO_LOCK.relative_to(ROOT)}; pass 3 needs one.")
+        return 1
+    react_prefix = cache / f"types-react-{types_react}"
+    react_dir = react_prefix / "node_modules" / "@types" / "react"
+    if not install(react_prefix, f"@types/react@{types_react}", react_dir / "package.json"):
+        return 1
     empty = cache / "no-types"
     if empty.exists():
         shutil.rmtree(empty)
@@ -156,9 +181,17 @@ def main() -> int:
         ("without @types/node", cache / "pass-shims", [shims, *sources], [], empty),
         (f"with @types/node {types_node}", cache / "pass-types-node", sources, ["node"], node_roots),
     ]
+    react_paths = {
+        "react": [str(react_dir / "index.d.ts")],
+        "react/jsx-runtime": [str(react_dir / "jsx-runtime.d.ts")],
+    }
+    passes.append(
+        (f"rendering JSX, with @types/react {types_react}", cache / "pass-jsx",
+         [JSX_HELPERS], [], empty, react_paths),
+    )
     failed = False
-    for label, where, files, types, roots in passes:
-        ok, out = run_pass(tsc, where, files, types, roots)
+    for label, where, files, types, roots, *rest in passes:
+        ok, out = run_pass(tsc, where, files, types, roots, *rest)
         if ok:
             print(f"pass {label}: OK")
         else:
@@ -168,8 +201,8 @@ def main() -> int:
             print()
     if failed:
         return 1
-    print(f"runtime floor OK: {len(sources)} runtime files compile under TypeScript {FLOOR} "
-          f"(--strict), with and without @types/node.")
+    print(f"runtime floor OK: {len(sources) + 1} runtime files compile under TypeScript {FLOOR} "
+          f"(--strict), with and without @types/node, and the JSX helpers against @types/react.")
     return 0
 
 

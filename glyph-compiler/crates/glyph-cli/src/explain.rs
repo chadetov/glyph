@@ -598,7 +598,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             type) that has no field by that name — usually a typo or a renamed \
             field. A JSX attribute draws it too: `<Button labl=\"go\" />` names a \
             field of the component's props record, and one the record does not \
-            declare is the same mistake in a different spelling. So does a record \
+            declare is the same mistake in a different spelling, and so are \
+            children written between the tags of a component whose props record \
+            declares no `children` (D86: they are its `children` field). So does a record \
             pattern: `Loaded({ totl })` over `Loaded({ users: Array<string>, total: \
             number })` names a field the payload does not have, in a `match` arm \
             or a JSX `<case>` alike.\n\n\
@@ -663,10 +665,14 @@ pub fn explain(code: &str) -> Option<&'static str> {
             field lists it in the message and in `missing_fields`: `<Card \
             title=\"x\" />` against `{ title: string, count: number }` is missing \
             `count`. An element with a `{...spread}` is not asked, since the spread \
-            may supply it. Children written between the tags are passed to React \
-            after the props object rather than inside it, so they never fill a \
-            required `children` field: declare it `children?: T`, or write it as the \
-            attribute `children={...}`.\n\n\
+            may supply it. Children written between the tags are the `children` \
+            field (D86), as in TSX: they fill a required `children`, and a lone \
+            child is checked against its type, so `<Label>{5}</Label>` against \
+            `{ children: string }` is this error.\n\n\
+            A spread whose type carries a `key` field is this error at the spread. \
+            React reads an element's key from the element, never from its props \
+            object, so that `key` would not key the element: write `key={...}` as \
+            its own attribute.\n\n\
             Inside a generic function its own type parameter is a type of its \
             own here too (D58): with `f: fn(T) -> T` a parameter of `fn g<T>`, \
             `f(5)` is this error, since the call does not choose `T`.\n\n\
@@ -1013,7 +1019,7 @@ pub fn explain(code: &str) -> Option<&'static str> {
             it with the one props object its element builds. The emitter has no \
             other way to pass anything, so the parameter holds that object \
             whatever type it declares. `<Greeting name=\"x\" />` emits \
-            `React.createElement(Greeting, { name: \"x\" })`, which `tsc` refuses \
+            `__glyph_el(Greeting, { name: \"x\" })`, which `tsc` refuses \
             (TS2769) against a `string` parameter, and `<Greeting />` hands the \
             parameter `{}` at run time while its type says `string`.\n\n\
             Before:  component Greeting(name: string) {\n              \
@@ -2713,13 +2719,13 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0210",
         phase: "typechecker",
-        meaning: "A field a record type does not declare: a field access (`x.rowz`), a JSX attribute naming a field of a component's props record, a record pattern naming one (`Loaded({ totl })`) in a `match` arm or a JSX `<case>`, or a key an object literal writes where a record type is declared (`let b: Opt = { name: \"b\", extra: 1 }`, D57), at a `let`, `const`, `return`, argument, variant payload, `mut`, nested field, array element, `Some`/`Ok`/`Err` argument, `match` arm or lambda return; fields from a spread and a declared `Record<K, V>`, `unknown` or type parameter are not judged. Includes a record declared in a sibling module under any import spelling, where the message names that record's own type. The message also names the nearest declared field when one is close enough to be a typo (`did you mean`). Also a member an `Array<T>`, a `string` or a `number` does not have (`xs.lenght`, `n.toFixd`), checked against the members TypeScript's library gives a JavaScript array, string or number; the message names the type and the nearest real member. Also a plain-dot member on the prelude `Option` or `Result`, through any alias: a `Result`'s only members are `map` and `map_err` and an `Option` has none, so `o.name`, `o.tag` and `r.value` are refused (`tag` and `value` are the runtime encoding, D49, not members); the message names the member set",
+        meaning: "A field a record type does not declare: a field access (`x.rowz`), a JSX attribute naming a field of a component's props record, children written between a component element's tags when its props record declares no `children` (D86), a record pattern naming one (`Loaded({ totl })`) in a `match` arm or a JSX `<case>`, or a key an object literal writes where a record type is declared (`let b: Opt = { name: \"b\", extra: 1 }`, D57), at a `let`, `const`, `return`, argument, variant payload, `mut`, nested field, array element, `Some`/`Ok`/`Err` argument, `match` arm or lambda return; fields from a spread and a declared `Record<K, V>`, `unknown` or type parameter are not judged. Includes a record declared in a sibling module under any import spelling, where the message names that record's own type. The message also names the nearest declared field when one is close enough to be a typo (`did you mean`). Also a member an `Array<T>`, a `string` or a `number` does not have (`xs.lenght`, `n.toFixd`), checked against the members TypeScript's library gives a JavaScript array, string or number; the message names the type and the nearest real member. Also a plain-dot member on the prelude `Option` or `Result`, through any alias: a `Result`'s only members are `map` and `map_err` and an `Option` has none, so `o.name`, `o.tag` and `r.value` are refused (`tag` and `value` are the runtime encoding, D49, not members); the message names the member set",
         fix: "Fix the field name / add it to the type",
     },
     CodeEntry {
         code: "E0211",
         phase: "typechecker",
-        meaning: "Call argument type does not match the parameter type. A JSX attribute on a component element counts: the element passes one props object, so the attribute is checked against the props record's field of that name. A `Record` argument is held to E0204's key rule, a `std/record` key argument must be the record's own key type, and `record.remove` on a `Record` keyed by a string-literal union is refused at the record. An argument that binds a bounded type parameter to a type outside its bound is refused at that argument (D72): with `fn label<T: HasName>`, `label(o)` for `o: Other` expects `HasName` and the note names `T`. An async function passed where a sync `fn(...) -> void` is declared (`ids.forEach(save)`, an async lambda given to `timers.every` or a socket handler) is refused too: the slot calls it without waiting, so each call runs on its own and its errors are lost (D40). A function argument is compared with the parameter's function type by arity, by each parameter (what the slot passes must be accepted by the function's own parameter) and by the return, and the message prints both signatures and the first position that differs (G491, G434). A `match` written as the argument is compared arm by arm, as under E0204. An `unknown` argument where any type but `unknown` is declared is refused (G325). A built-in method's arguments are checked against the signature TypeScript's library declares, under `mut` as anywhere else, and a rest parameter (`push`, `unshift`, `splice`'s items, `string.concat`) checks each argument against its element type; an array's `xs.concat(..)` takes each argument as an element or an array of elements, and `array.concat(a, b)` takes two arrays of one element type (G307, G521); a `sort` or `toSorted` comparator that takes more than two parameters or returns something other than a `number` is refused (G505, G492)",
+        meaning: "Call argument type does not match the parameter type. A JSX attribute on a component element counts: the element passes one props object, so the attribute is checked against the props record's field of that name, and so do children written between its tags, which are its `children` field (D86); a spread whose type carries a `key` field is refused at the spread, since React reads the key from the element and not from its props. A `Record` argument is held to E0204's key rule, a `std/record` key argument must be the record's own key type, and `record.remove` on a `Record` keyed by a string-literal union is refused at the record. An argument that binds a bounded type parameter to a type outside its bound is refused at that argument (D72): with `fn label<T: HasName>`, `label(o)` for `o: Other` expects `HasName` and the note names `T`. An async function passed where a sync `fn(...) -> void` is declared (`ids.forEach(save)`, an async lambda given to `timers.every` or a socket handler) is refused too: the slot calls it without waiting, so each call runs on its own and its errors are lost (D40). A function argument is compared with the parameter's function type by arity, by each parameter (what the slot passes must be accepted by the function's own parameter) and by the return, and the message prints both signatures and the first position that differs (G491, G434). A `match` written as the argument is compared arm by arm, as under E0204. An `unknown` argument where any type but `unknown` is declared is refused (G325). A built-in method's arguments are checked against the signature TypeScript's library declares, under `mut` as anywhere else, and a rest parameter (`push`, `unshift`, `splice`'s items, `string.concat`) checks each argument against its element type; an array's `xs.concat(..)` takes each argument as an element or an array of elements, and `array.concat(a, b)` takes two arrays of one element type (G307, G521); a `sort` or `toSorted` comparator that takes more than two parameters or returns something other than a `number` is refused (G505, G492)",
         fix: "Pass a value of the expected type; check an `unknown` with `T.parse` or an `is` pattern first",
     },
     CodeEntry {

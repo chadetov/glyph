@@ -1,6 +1,6 @@
 module ui
 
-pub type Props = { label: string, }
+pub type Props = { label: string, children?: string, }
 
 pub component Button(props: Props) {
   return <button>{props.label}</button>

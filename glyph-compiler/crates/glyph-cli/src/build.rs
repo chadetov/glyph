@@ -87,6 +87,10 @@ pub enum BuildError {
     },
     #[error("source directory contains no `.glyph` files: {0}")]
     NoSources(PathBuf),
+    #[error(
+        "React {version} is installed at {path}, and Glyph compiles JSX to `react/jsx-runtime`, which React has shipped since 17. Upgrade `react` and `react-dom` to 17 or later."
+    )]
+    ReactTooOld { version: String, path: PathBuf },
 }
 
 /// Walk `src/`, register every `.glyph` file on a fresh `CompilerDb`, run
@@ -996,9 +1000,43 @@ fn build_project_inner_with(
                 source: e,
             },
         )?;
+        if crate::runtime::emits_jsx(out, &report.emitted) {
+            check_react_has_jsx_runtime(resolve_from)?;
+        }
     }
 
     Ok(report)
+}
+
+/// Refuse a build that renders elements against a React older than 17, the
+/// first release with `react/jsx-runtime` (D86). No React at all is not this
+/// error: `tsc` names the missing module, and `--no-tsc` is asked to emit
+/// without one.
+fn check_react_has_jsx_runtime(resolve_from: &Path) -> Result<(), BuildError> {
+    let Some(node_modules) = crate::runtime::find_project_node_modules(resolve_from) else {
+        return Ok(());
+    };
+    let manifest = node_modules.join("react").join("package.json");
+    let Ok(text) = std::fs::read_to_string(&manifest) else {
+        return Ok(());
+    };
+    let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return Ok(());
+    };
+    let Some(version) = json.get("version").and_then(|v| v.as_str()) else {
+        return Ok(());
+    };
+    let major = version
+        .split('.')
+        .next()
+        .and_then(|m| m.trim_start_matches(|c: char| !c.is_ascii_digit()).parse::<u32>().ok());
+    match major {
+        Some(m) if m < 17 => Err(BuildError::ReactTooOld {
+            version: version.to_string(),
+            path: node_modules.join("react"),
+        }),
+        _ => Ok(()),
+    }
 }
 
 /// Delete emitted-module `.ts` files (and their `.ts.map` source-map sidecars)

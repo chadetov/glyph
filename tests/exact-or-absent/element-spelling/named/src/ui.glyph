@@ -1,5 +1,5 @@
 module ui
 
-pub component Button(props: { label: string, }) {
+pub component Button(props: { label: string, children?: string, }) {
   return <button>{props.label}</button>
 }

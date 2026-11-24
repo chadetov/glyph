@@ -77,8 +77,10 @@
 //! `match` (the `Err(..)` arms collapse to one `case "Err"` with an inner
 //! switch); deeper nesting recurses through the same rewrite.
 //!
-//! A `component` (D19) emits as a React function component; JSX (D6) lowers to
-//! `React.createElement(tag, props, ...children)`. The directives lower
+//! A `component` (D19) emits as a React function component; JSX (D6) lowers
+//! as TypeScript's `react-jsx` transform lowers it (D86): `__glyph_el(tag,
+//! { ...props, children }, key)`, or `__glyph_els` for two or more written
+//! children, typed wrappers over `react/jsx-runtime`. The directives lower
 //! structurally: `<if>`/`<else>` → a ternary, `<for x in={xs}>` → `xs.map`,
 //! `<match value={v}>` with `<case P>` children → the expression-position
 //! `match` lowering, one arm per case with the case's pattern.
@@ -1092,6 +1094,15 @@ const SCHEMA_FACTORY: &str = "__glyph_schema";
 /// the author's (a local `parse_with`, say) can capture it.
 const JSON_PARSE_WITH: &str = "__glyph_json_parse_with";
 
+/// The element constructor JSX lowers to (D86), from the internal runtime
+/// module `internal/react`: `react/jsx-runtime`'s `jsx`, typed so `tsc` checks
+/// the props object against the element's tag.
+const JSX_EL: &str = "__glyph_el";
+
+/// The same for an element with two or more written children, through `jsxs`,
+/// which marks the children array static so React does not ask it for keys.
+const JSX_ELS: &str = "__glyph_els";
+
 /// The prefix of the hidden namespace import through which a module reaches a
 /// sibling's record descriptor that it never imported: the `User` in an
 /// imported `pub type Rows = Array<User>`. The sibling's name is in the
@@ -1906,6 +1917,7 @@ impl<'a> Emitter<'a> {
             used_json_parse_with: Rc::new(Cell::new(false)),
             used_sibling_namespaces: Rc::new(RefCell::new(BTreeSet::new())),
             used_react: Rc::new(Cell::new(false)),
+            used_jsx: Rc::new(Cell::new(false)),
             shadowed_globals: shadowed,
             desc_param_guards: RefCell::new(Vec::new()),
             check_depth: RefCell::new(Depth::root()),
@@ -2135,11 +2147,15 @@ struct Emitter<'a> {
     /// imported alias's body names a record of its own module. Shared with
     /// sub-emitters like the flags above.
     used_sibling_namespaces: Rc<RefCell<BTreeSet<String>>>,
-    /// Set once the output names the `React` namespace: a JSX element (which
-    /// lowers to `React.createElement`) or the prelude `Component` type (which
-    /// lowers to `React.ReactNode`). The module then gets the namespace import.
+    /// Set once the output names the `React` namespace: a fragment (whose tag
+    /// is `React.Fragment`) or the prelude `Component` type (which lowers to
+    /// `React.ReactNode`). The module then gets the namespace import.
     /// A `component` declaration sets it too, before its body is emitted.
     used_react: Rc<Cell<bool>>,
+    /// Set once the output renders an element, so it calls `__glyph_el` or
+    /// `__glyph_els` (D86). The module then imports them from the internal
+    /// runtime module `internal/react`.
+    used_jsx: Rc<Cell<bool>>,
     /// The `EMITTER_GLOBALS` this module shadows with a top-level declaration.
     /// Empty for almost every module, which is why the capture is conditional:
     /// a module that shadows nothing emits exactly what it emitted before.
@@ -2318,6 +2334,7 @@ impl<'a> Emitter<'a> {
             used_json_parse_with: Rc::clone(&self.used_json_parse_with),
             used_sibling_namespaces: Rc::clone(&self.used_sibling_namespaces),
             used_react: Rc::clone(&self.used_react),
+            used_jsx: Rc::clone(&self.used_jsx),
             shadowed_globals: Rc::clone(&self.shadowed_globals),
             // Descriptor field checks are generated on the main emitter, never a
             // sub-emitter (lambda/IIFE) body, so a sub starts with no guards.
@@ -2405,11 +2422,20 @@ impl<'a> Emitter<'a> {
         // below are prepended with `insert_str(0, ...)`, shifting the body; note
         // the body length now so the offsets can be corrected afterward.
         let body_len = self.out.len();
-        // JSX lowers to `React.createElement` and the prelude `Component` to
+        // A fragment lowers to `React.Fragment` and the prelude `Component` to
         // `React.ReactNode`, both of which need the React namespace in scope.
         // The Glyph source imports named hooks from `react` but not React
-        // itself, so the namespace import is added here. It is inserted first
-        // so it lands last, directly above the module's own declarations.
+        // itself, so the namespace import is added here, and an element's
+        // constructors from the internal runtime module beneath it. They are
+        // inserted first so they land last, directly above the module's own
+        // declarations.
+        if self.used_jsx.get() {
+            let spec = runtime_specifier(self.ctx.module_path, "internal/react");
+            self.out.insert_str(
+                0,
+                &format!("import {{ {JSX_EL}, {JSX_ELS} }} from \"{spec}\";\n\n"),
+            );
+        }
         if self.used_react.get() {
             self.out.insert_str(0, "import * as React from \"react\";\n\n");
         }
@@ -10132,12 +10158,11 @@ impl<'a> Emitter<'a> {
     }
 
     /// Lower a JSX element (D6). Intrinsic (`<div>`) and component (`<Foo>`)
-    /// elements become `React.createElement` calls; the `<if>`/`<for>`/`<match>`
+    /// elements become `__glyph_el` / `__glyph_els` calls (D86); the `<if>`/`<for>`/`<match>`
     /// directives lower to a ternary / `.map` / a switch-returning IIFE.
     /// `<else>` and `<case>` are only meaningful inside their directive and are
     /// consumed there.
     fn emit_jsx(&self, j: &JsxElement) -> Result<String, EmitError> {
-        self.used_react.set(true);
         match j.kind() {
             JsxKind::Match => self.emit_jsx_match(j),
             JsxKind::For => self.emit_jsx_for(j),
@@ -10159,66 +10184,100 @@ impl<'a> Emitter<'a> {
         }
     }
 
-    /// Emit an intrinsic or component element as `React.createElement(tag,
-    /// props, ...children)`. An intrinsic's tag is its name as a string
-    /// literal; a component's tag is the value its name reads, an identifier
-    /// (`Button`) or a member access (`ui.Button`). `extra_prop` injects an
-    /// extra prop (used to push a `<for key={...}>` onto the mapped element).
-    fn emit_jsx_element(
-        &self,
-        j: &JsxElement,
-        extra_prop: Option<(&str, String)>,
-    ) -> Result<String, EmitError> {
+    /// Emit an intrinsic or component element the way TypeScript's `react-jsx`
+    /// transform does (D86): `__glyph_el(tag, props, key)`. An intrinsic's tag
+    /// is its name as a string literal; a component's tag is the value its
+    /// name reads, an identifier (`Button`) or a member access (`ui.Button`).
+    ///
+    /// Children written between the tags go inside the props object: one as
+    /// `children: x`, two or more as `children: [a, b]` through `__glyph_els`,
+    /// which hands them to `jsxs` so React treats the array as static and asks
+    /// none of them for a key. A `{list}` child is one child holding an array,
+    /// so React still asks that array's items for keys, as it should. `key`
+    /// is not a prop: React reads it from the element, so a `key` attribute is
+    /// the third argument, and so is `for_key`, the key a `<for key={...}>`
+    /// pushes onto the element it maps.
+    ///
+    /// The props object is always written, `{}` when there is nothing in it.
+    /// `react/jsx-runtime` takes no `null`, and the typed wrapper checks `{}`
+    /// against the props type like any other object: a component with no
+    /// parameter, or with only optional props, compiles, and one with a
+    /// required prop is refused. (An attribute-less component once passed
+    /// `null`, which React's `createElement` declaration accepts for every
+    /// component, so `<Card />` compiled whatever `Card` required and crashed
+    /// at render on the first prop it read.)
+    fn emit_jsx_element(&self, j: &JsxElement, for_key: Option<String>) -> Result<String, EmitError> {
+        self.used_jsx.set(true);
         let kind = j.kind();
         let tag = match kind {
             JsxKind::Intrinsic => escape_double_quoted(&j.name),
             JsxKind::Component => j.name.to_string(),
-            JsxKind::Fragment => "React.Fragment".to_string(),
+            JsxKind::Fragment => {
+                self.used_react.set(true);
+                "React.Fragment".to_string()
+            }
             _ => unreachable!("directives route through emit_jsx"),
         };
         // Attribute-name remapping (`class`->`className`, `on_click`->`onClick`)
         // applies only to intrinsic DOM elements. On a component, an attribute is
         // a user-defined prop name passed through verbatim (e.g. `on_select`).
         let is_intrinsic = kind == JsxKind::Intrinsic;
-        let mut props = self.jsx_props(&j.attrs, extra_prop, is_intrinsic)?;
-        // A component element with no attributes passes an empty props object,
-        // not `null`. React's `createElement` declaration accepts a `null`
-        // props argument for every component, so `<Card />` compiled under
-        // `tsc --strict` whatever `Card` requires and crashed at render on the
-        // first prop it read. `{}` is checked against the props type like any
-        // other object: a component with no parameter, or with only optional
-        // props, still compiles, and one with a required prop is refused.
-        // Intrinsics and fragments keep `null`; they have no props type.
-        if kind == JsxKind::Component && props == "null" {
-            props = "{}".to_string();
-        }
+        let (mut fields, attr_key) = self.jsx_props(&j.attrs, is_intrinsic)?;
+        let key = match (for_key, attr_key) {
+            (Some(_), Some(_)) => {
+                return Err(EmitError::Unsupported {
+                    construct: "a `key` on both a `<for>` and the element it maps",
+                    span: j.span,
+                })
+            }
+            (Some(k), None) | (None, Some(k)) => Some(k),
+            (None, None) => None,
+        };
         let children = self.jsx_children(&j.children)?;
-        if children.is_empty() {
-            Ok(format!("React.createElement({tag}, {props})"))
+        let ctor = if children.len() >= 2 { JSX_ELS } else { JSX_EL };
+        match children.len() {
+            0 => {}
+            1 => fields.push(format!("children: {}", children[0])),
+            _ => fields.push(format!("children: [{}]", children.join(", "))),
+        }
+        Ok(self.jsx_call(ctor, &tag, &fields, key))
+    }
+
+    /// `ctor(tag, { fields }, key)`, the one shape every element lowers to.
+    fn jsx_call(&self, ctor: &str, tag: &str, fields: &[String], key: Option<String>) -> String {
+        self.used_jsx.set(true);
+        let props = if fields.is_empty() {
+            "{}".to_string()
         } else {
-            Ok(format!(
-                "React.createElement({tag}, {props}, {})",
-                children.join(", ")
-            ))
+            format!("{{ {} }}", fields.join(", "))
+        };
+        match key {
+            Some(k) => format!("{ctor}({tag}, {props}, {k})"),
+            None => format!("{ctor}({tag}, {props})"),
         }
     }
 
-    /// Build the props object for an element: `{ name: value, ... }`, or `null`
-    /// when there are no attributes. A string attribute becomes a quoted value;
-    /// an expression attribute emits its expression. A positional attribute is
-    /// only valid on a directive (handled there), so it is rejected here.
+    /// The props object's fields for an element (`name: value`, or `...expr`
+    /// for a spread), and the `key` attribute's expression apart from them,
+    /// since React reads the key from the element and not from its props. A
+    /// string attribute becomes a quoted value; an expression attribute emits
+    /// its expression. A positional attribute is only valid on a directive
+    /// (handled there), so it is rejected here.
     fn jsx_props(
         &self,
         attrs: &[JsxAttr],
-        extra_prop: Option<(&str, String)>,
         is_intrinsic: bool,
-    ) -> Result<String, EmitError> {
+    ) -> Result<(Vec<String>, Option<String>), EmitError> {
         let mut fields: Vec<String> = Vec::new();
-        if let Some((k, v)) = extra_prop {
-            fields.push(format!("{k}: {v}"));
-        }
+        let mut key: Option<String> = None;
         for a in attrs {
             match a {
+                JsxAttr::String { name, value, .. } if name.as_ref() == "key" => {
+                    key = Some(escape_double_quoted(value));
+                }
+                JsxAttr::Expr { name, value, .. } if name.as_ref() == "key" => {
+                    key = Some(self.expr(value)?);
+                }
                 JsxAttr::String { name, value, .. } => fields.push(format!(
                     "{}: {}",
                     jsx_prop_key(&react_dom_prop(name, is_intrinsic)),
@@ -10242,11 +10301,7 @@ impl<'a> Emitter<'a> {
                 }
             }
         }
-        if fields.is_empty() {
-            Ok("null".to_string())
-        } else {
-            Ok(format!("{{ {} }}", fields.join(", ")))
-        }
+        Ok((fields, key))
     }
 
     /// Emit a child list, pairing an `<if>` with a following `<else>` sibling
@@ -10329,8 +10384,8 @@ impl<'a> Emitter<'a> {
 
     /// Combine a conditional (`<if>`/`<else>`) or match (`<case>`) branch body
     /// into a single React node. Identical to `jsx_node` except that several
-    /// children are wrapped in `React.createElement(React.Fragment, null, ...)`
-    /// rather than a bare array literal. A branch occupies exactly one node slot,
+    /// children are wrapped in a keyless Fragment, `__glyph_els(React.Fragment,
+    /// { children: [...] })`, rather than a bare array literal. A branch occupies exactly one node slot,
     /// so a keyless Fragment is the correct grouping; a bare array child would
     /// trip React's "unique key" dev warning. (`<for>` bodies keep `jsx_node`:
     /// they map to sibling list entries and forward `key=` instead.)
@@ -10339,7 +10394,15 @@ impl<'a> Emitter<'a> {
         Ok(match parts.len() {
             0 => "null".to_string(),
             1 => parts.into_iter().next().expect("len checked"),
-            _ => format!("React.createElement(React.Fragment, null, {})", parts.join(", ")),
+            _ => {
+                self.used_react.set(true);
+                self.jsx_call(
+                    JSX_ELS,
+                    "React.Fragment",
+                    &[format!("children: [{}]", parts.join(", "))],
+                    None,
+                )
+            }
         })
     }
 
@@ -10378,8 +10441,8 @@ impl<'a> Emitter<'a> {
     }
 
     /// Lower `<for x in={xs} key={k}>BODY</for>` to `xs.map((x) => BODY)`. When
-    /// a `key` is present and the body is a single element, the key is pushed
-    /// onto that element's props (React keys map entries).
+    /// a `key` is present and the body is a single element, the key becomes
+    /// that element's key, its third argument (React keys map entries).
     fn emit_jsx_for(&self, j: &JsxElement) -> Result<String, EmitError> {
         let var = first_positional(&j.attrs).ok_or(EmitError::Unsupported {
             construct: "a `<for>` without a loop variable",
@@ -10391,7 +10454,7 @@ impl<'a> Emitter<'a> {
             None => None,
         };
         let body = match (key, single_element_child(&j.children)) {
-            (Some(k), Some(el)) => self.emit_jsx_element(el, Some(("key", k)))?,
+            (Some(k), Some(el)) => self.emit_jsx_element(el, Some(k))?,
             _ => self.jsx_node(&j.children)?,
         };
         Ok(format!("{iter}.map(({var}) => {body})"))
@@ -14240,11 +14303,11 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
     }
 
     #[test]
-    fn empty_jsx_element_emits_null_props_and_no_children() {
+    fn empty_jsx_element_emits_empty_props_and_no_children() {
         let ts = emit(
             "module x\npub component V() -> Component {\n  return <div></div>\n}\n",
         );
-        assert!(ts.contains("React.createElement(\"div\", null)"), "{ts}");
+        assert!(ts.contains("__glyph_el(\"div\", {})"), "{ts}");
     }
 
     #[test]
@@ -14337,7 +14400,7 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
              component F() -> Component {\n  return <input {...register(\"email\")} class=\"field\" />\n}\n",
         );
         assert!(
-            ts.contains("React.createElement(\"input\", { ...register(\"email\"), className: \"field\" })"),
+            ts.contains("__glyph_el(\"input\", { ...register(\"email\"), className: \"field\" })"),
             "{ts}"
         );
     }
@@ -14349,7 +14412,7 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             "module x\npub component V(props: { xs: Array<string> }) -> Component {\n  return <ul>\n    <if cond={true}>\n      <for x in={props.xs}><li>{x}</li></for>\n    </if>\n    <else><p>empty</p></else>\n  </ul>\n}\n",
         );
         assert!(
-            ts.contains("(true ? props.xs.map((x) => React.createElement(\"li\", null, x)) : React.createElement(\"p\", null, \"empty\"))"),
+            ts.contains("(true ? props.xs.map((x) => __glyph_el(\"li\", { children: x })) : __glyph_el(\"p\", { children: \"empty\" }))"),
             "{ts}"
         );
     }
@@ -14962,7 +15025,7 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             "{ts}"
         );
         assert!(
-            ts.contains("return React.createElement(\"div\", { className: \"g\" }, props.name);"),
+            ts.contains("return __glyph_el(\"div\", { className: \"g\", children: props.name });"),
             "{ts}"
         );
     }
@@ -15043,7 +15106,7 @@ pub type Component = { name: string }
         assert!(!local.contains("import * as React"), "{local}");
     }
 
-    /// JSX lowers to `React.createElement` and the prelude `Component` to
+    /// A fragment lowers to `React.Fragment` and the prelude `Component` to
     /// `React.ReactNode`, so a module that writes either imports the React
     /// namespace even when it declares no `component`. Before, only a
     /// `component` declaration did, and a module of JSX-returning `fn`s failed
@@ -15065,7 +15128,13 @@ pub fn pass(c: Component) -> Component {\n  return c\n}
 pub fn later() -> fn() -> string {\n  return fn() { let e = <b>x</b>\n \"s\" }\n}
 ",
         );
-        assert!(lambda.contains("import * as React from \"react\";"), "{lambda}");
+        // An element alone names no `React`: it imports the element
+        // constructors instead (D86).
+        assert!(!lambda.contains("import * as React"), "{lambda}");
+        assert!(
+            lambda.contains("import { __glyph_el, __glyph_els } from \"./.glyph-runtime/internal/react\";"),
+            "{lambda}"
+        );
         let plain = emit("module x
 pub fn n() -> number {\n  return 1\n}
 ");
@@ -15079,10 +15148,10 @@ pub fn n() -> number {\n  return 1\n}
         );
         assert!(ts.contains("import * as React from \"react\";"), "{ts}");
         assert!(
-            ts.contains("React.createElement(React.Fragment, null,"),
+            ts.contains("__glyph_els(React.Fragment, { children: ["),
             "fragment lowers to React.Fragment: {ts}"
         );
-        assert!(ts.contains("React.createElement(\"h1\", null, props.name)"), "{ts}");
+        assert!(ts.contains("__glyph_el(\"h1\", { children: props.name })"), "{ts}");
     }
 
     /// A component element with no attributes passes `{}`, so `tsc` checks
@@ -15095,12 +15164,12 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component Inner() -> Component {\n  return <div />\n}\n\
              pub component Outer() -> Component {\n  return <section><Inner /><Inner>{\"kid\"}</Inner><>{\"f\"}</></section>\n}\n",
         );
-        assert!(ts.contains("React.createElement(Inner, {})"), "{ts}");
-        assert!(ts.contains("React.createElement(Inner, {}, \"kid\")"), "{ts}");
-        assert!(ts.contains("React.createElement(\"div\", null)"), "{ts}");
-        assert!(ts.contains("React.createElement(\"section\", null,"), "{ts}");
-        assert!(ts.contains("React.createElement(React.Fragment, null,"), "{ts}");
-        assert!(!ts.contains("React.createElement(Inner, null"), "{ts}");
+        assert!(ts.contains("__glyph_el(Inner, {})"), "{ts}");
+        assert!(ts.contains("__glyph_el(Inner, { children: \"kid\" })"), "{ts}");
+        assert!(ts.contains("__glyph_el(\"div\", {})"), "{ts}");
+        assert!(ts.contains("__glyph_els(\"section\", { children: ["), "{ts}");
+        assert!(ts.contains("__glyph_el(React.Fragment, { children: \"f\" })"), "{ts}");
+        assert!(!ts.contains("null"), "{ts}");
     }
 
     #[test]
@@ -15110,8 +15179,8 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component T(props: { v: string }) -> Component {\n  return <Ctx.Provider value={props.v}>\n    <span>{\"c\"}</span>\n  </Ctx.Provider>\n}\n",
         );
         assert!(
-            ts.contains("React.createElement(Ctx.Provider, { value: props.v },"),
-            "dotted element name emits as the createElement type: {ts}"
+            ts.contains("__glyph_el(Ctx.Provider, { value: props.v, children: "),
+            "dotted element name emits as the element's type: {ts}"
         );
     }
 
@@ -15124,7 +15193,7 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component W(props: { name: string }) -> Component {\n  return <p>Hello {props.name} and welcome</p>\n}\n",
         );
         assert!(
-            ts.contains("React.createElement(\"p\", null, \"Hello \", props.name, \" and welcome\")"),
+            ts.contains("__glyph_els(\"p\", { children: [\"Hello \", props.name, \" and welcome\"] })"),
             "{ts}"
         );
     }
@@ -15139,7 +15208,7 @@ pub fn n() -> number {\n  return 1\n}
             let ts = emit(&format!(
                 "module x\npub component W(props: {{ n: number }}) -> Component {{\n  return <p>\n    {child}\n    and\n  </p>\n}}\n"
             ));
-            assert!(ts.contains(", \"and\")"), "after `{child}`: {ts}");
+            assert!(ts.contains(", \"and\"] })"), "after `{child}`: {ts}");
         }
     }
 
@@ -15152,7 +15221,7 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component Price() -> Component {\n  return <div><span>Cost: $5 today</span></div>\n}\n",
         );
         assert!(
-            ts.contains("React.createElement(\"span\", null, \"Cost: $5 today\")"),
+            ts.contains("__glyph_el(\"span\", { children: \"Cost: $5 today\" })"),
             "{ts}"
         );
     }
@@ -15197,7 +15266,7 @@ pub fn n() -> number {\n  return 1\n}
         assert!(ts.contains("const __m0 = props.s;"), "{ts}");
         assert!(ts.contains("switch (__m0.tag) {"), "{ts}");
         assert!(ts.contains("case \"Idle\": {\n"), "{ts}");
-        assert!(ts.contains("return React.createElement(\"p\", null, \"idle\");"), "{ts}");
+        assert!(ts.contains("return __glyph_el(\"p\", { children: \"idle\" });"), "{ts}");
         assert!(ts.contains("const items = __m0.items;"), "{ts}");
         assert!(ts.contains("const n = __m0.value;"), "{ts}");
         assert!(ts.contains("const w = __m0;"), "{ts}");
@@ -15223,7 +15292,7 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component V(props: { flag: bool }) -> Component {\n  return <div>\n    <if cond={props.flag}><p>yes</p></if>\n    <else><p>no</p></else>\n  </div>\n}\n",
         );
         assert!(
-            ts.contains("(props.flag ? React.createElement(\"p\", null, \"yes\") : React.createElement(\"p\", null, \"no\"))"),
+            ts.contains("(props.flag ? __glyph_el(\"p\", { children: \"yes\" }) : __glyph_el(\"p\", { children: \"no\" }))"),
             "{ts}"
         );
     }
@@ -15250,7 +15319,7 @@ pub fn n() -> number {\n  return 1\n}
             "module x\npub component V(props: { xs: Array<string> }) -> Component {\n  return <ul>\n    <for x in={props.xs} key={x}><li>{x}</li></for>\n  </ul>\n}\n",
         );
         assert!(
-            ts.contains("props.xs.map((x) => React.createElement(\"li\", { key: x }, x))"),
+            ts.contains("props.xs.map((x) => __glyph_el(\"li\", { children: x }, x))"),
             "{ts}"
         );
     }

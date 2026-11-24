@@ -1,0 +1,16 @@
+module neg
+
+// Record 209. React reads an element's key from the element, never from its
+// props object, so a `key` that arrives inside a spread does not key the
+// element. The emitter passes `key` as the element's own argument and types
+// the props object `P & { key?: never }`, so `tsc` refuses this spread too.
+type Props = { label: string }
+type Row = { label: string, key: string }
+
+component Item(props: Props) {
+  return <li>{props.label}</li>
+}
+
+pub component List(props: { row: Row }) {
+  return <ul><Item {...props.row} /></ul>
+}

@@ -24,31 +24,31 @@ fn emits(body: &str, want: &str) {
 
 #[test]
 fn g317_a_contraction_emits_as_written() {
-    emits("<p>don't stop</p>", r#"React.createElement("p", null, "don't stop")"#);
-    emits("<p>a \\ b</p>", r#"React.createElement("p", null, "a \\ b")"#);
-    emits("<p>a \"b</p>", r#"React.createElement("p", null, "a \"b")"#);
-    emits("<p>a /* b</p>", r#"React.createElement("p", null, "a /* b")"#);
+    emits("<p>don't stop</p>", r#"__glyph_el("p", { children: "don't stop" })"#);
+    emits("<p>a \\ b</p>", r#"__glyph_el("p", { children: "a \\ b" })"#);
+    emits("<p>a \"b</p>", r#"__glyph_el("p", { children: "a \"b" })"#);
+    emits("<p>a /* b</p>", r#"__glyph_el("p", { children: "a /* b" })"#);
 }
 
 #[test]
 fn g320_a_quote_pair_across_tags_stays_two_elements() {
     emits(
         "<div>\n    <p>a \"b</p>\n    <p>c\" d</p>\n  </div>",
-        r#"React.createElement("div", null, React.createElement("p", null, "a \"b"), React.createElement("p", null, "c\" d"))"#,
+        r#"__glyph_els("div", { children: [__glyph_el("p", { children: "a \"b" }), __glyph_el("p", { children: "c\" d" })] })"#,
     );
 }
 
 #[test]
 fn g321_top_level_multi_line_text_is_one_child() {
     let ts = emit_ts("module x\n\npub const X: Component = <div>a\nb</div>\n");
-    assert!(ts.contains(r#"React.createElement("div", null, "a b")"#), "{ts}");
+    assert!(ts.contains(r#"__glyph_el("div", { children: "a b" })"#), "{ts}");
 }
 
 #[test]
 fn text_in_a_body_still_joins_its_lines() {
     emits(
         "<div>\n    <p>x</p>\n    hello\n    world\n  </div>",
-        r#"React.createElement("div", null, React.createElement("p", null, "x"), "hello world")"#,
+        r#"__glyph_els("div", { children: [__glyph_el("p", { children: "x" }), "hello world"] })"#,
     );
 }
 
@@ -56,7 +56,7 @@ fn text_in_a_body_still_joins_its_lines() {
 fn a_space_between_two_elements_is_a_child_as_in_tsx() {
     emits(
         "<p><b>x</b> <i>y</i></p>",
-        r#"React.createElement("p", null, React.createElement("b", null, "x"), " ", React.createElement("i", null, "y"))"#,
+        r#"__glyph_els("p", { children: [__glyph_el("b", { children: "x" }), " ", __glyph_el("i", { children: "y" })] })"#,
     );
 }
 
@@ -64,25 +64,25 @@ fn a_space_between_two_elements_is_a_child_as_in_tsx() {
 fn a_comment_only_child_emits_nothing() {
     emits(
         "<div>\n    {\n      // note\n    }\n    <p>x</p>\n  </div>",
-        r#"React.createElement("div", null, React.createElement("p", null, "x"))"#,
+        r#"__glyph_el("div", { children: __glyph_el("p", { children: "x" }) })"#,
     );
-    emits("<p>a{ // note\n}b</p>", r#"React.createElement("p", null, "a", "b")"#);
+    emits("<p>a{ // note\n}b</p>", r#"__glyph_els("p", { children: ["a", "b"] })"#);
 }
 
 #[test]
 fn a_lone_ampersand_is_emitted_as_written() {
-    emits("<p>Tom & Jerry</p>", r#"React.createElement("p", null, "Tom & Jerry")"#);
-    emits("<p>a&b & ;</p>", r#"React.createElement("p", null, "a&b & ;")"#);
+    emits("<p>Tom & Jerry</p>", r#"__glyph_el("p", { children: "Tom & Jerry" })"#);
+    emits("<p>a&b & ;</p>", r#"__glyph_el("p", { children: "a&b & ;" })"#);
 }
 
 #[test]
 fn an_equals_sign_after_a_tag_is_emitted_as_text() {
-    emits("<p>=x</p>", r#"React.createElement("p", null, "=x")"#);
-    emits("<>=x</>", r#"React.createElement(React.Fragment, null, "=x")"#);
+    emits("<p>=x</p>", r#"__glyph_el("p", { children: "=x" })"#);
+    emits("<>=x</>", r#"__glyph_el(React.Fragment, { children: "=x" })"#);
 }
 
 #[test]
 fn spaces_around_an_expression_child_are_kept() {
-    emits("<p>{n} left</p>", r#"React.createElement("p", null, n, " left")"#);
-    emits("<p>Hello {n}!</p>", r#"React.createElement("p", null, "Hello ", n, "!")"#);
+    emits("<p>{n} left</p>", r#"__glyph_els("p", { children: [n, " left"] })"#);
+    emits("<p>Hello {n}!</p>", r#"__glyph_els("p", { children: ["Hello ", n, "!"] })"#);
 }

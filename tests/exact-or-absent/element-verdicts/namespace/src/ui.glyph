@@ -10,7 +10,7 @@ pub component Named(props: Props) {
   return <b>{props.label}</b>
 }
 
-pub component Opt(props: { hint?: string, }) {
+pub component Opt(props: { hint?: string, children?: string, }) {
   return <b>opt</b>
 }
 

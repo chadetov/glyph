@@ -222,6 +222,18 @@ pub(crate) const NODE_SHIMS: (&str, &str) = (
     include_str!("../../../runtime/glyph-node-shims.d.ts"),
 );
 
+/// The element constructors JSX lowers to (D86), written only into a build
+/// whose emitted output imports them. The file imports `react/jsx-runtime`, so
+/// writing it into a build with no React installed would put a module `tsc`
+/// cannot resolve inside the generated config's `include`.
+pub(crate) const JSX_RUNTIME: (&str, &str) = (
+    ".glyph-runtime/internal/react.ts",
+    include_str!("../../../runtime/internal/react.ts"),
+);
+
+/// The specifier tail every JSX-rendering module imports `JSX_RUNTIME` by.
+pub(crate) const JSX_RUNTIME_IMPORT: &str = ".glyph-runtime/internal/react\"";
+
 /// The generated `tsconfig.json`. `paths` resolves `std/*` imports to the
 /// bundled runtime; `include` covers the emitted output, the runtime, and any
 /// project-supplied ambient declarations copied from `<src>/.types/`. The
@@ -571,6 +583,15 @@ fn reachable_std_modules(
     reached
 }
 
+/// True when any module this build emitted imports the JSX helpers.
+pub(crate) fn emits_jsx(out: &Path, emitted: &[String]) -> bool {
+    emitted.iter().any(|rel| {
+        std::fs::read_to_string(out.join(rel))
+            .map(|ts| ts.contains(JSX_RUNTIME_IMPORT))
+            .unwrap_or(false)
+    })
+}
+
 /// Write the bundled runtime, a `tsconfig.json`, and any `<src>/.types/`
 /// ambient declarations into `out`, so `tsc -p <out>/tsconfig.json` can type
 /// the emitted TypeScript.
@@ -610,6 +631,18 @@ pub fn write_build_support(
             std::fs::create_dir_all(parent)?;
         }
         crate::outfile::write_if_changed(&path, contents)?;
+    }
+    // The JSX helpers follow the build's output the way the std modules do: a
+    // build that renders no element gets no file, and loses one a previous
+    // build wrote.
+    let jsx_path = out.join(JSX_RUNTIME.0);
+    if emits_jsx(out, emitted) {
+        if let Some(parent) = jsx_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&jsx_path, JSX_RUNTIME.1)?;
+    } else {
+        let _ = std::fs::remove_file(&jsx_path);
     }
     let node_modules = find_project_node_modules(resolve_from);
     let types_node = has_types_node(node_modules.as_deref());

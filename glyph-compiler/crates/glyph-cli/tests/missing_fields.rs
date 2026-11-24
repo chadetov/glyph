@@ -337,13 +337,13 @@ const ELEMENTS: &[Element] = &[
         missing: Some(&["title", "count"]),
         tsc: "TS2769: Type '{ key: string; }' is missing the following properties from type 'Props': title, count",
     },
-    // Written children go to `createElement` as varargs, and `tsc` checks the
-    // props object alone, so a required `children` field is still missing.
+    // Written children are the `children` prop (D86): the emitter writes them
+    // into the props object, so they fill a required `children`.
     Element {
         name: "required_children_written_as_children",
         app: "  return <Kids title=\"t\">hello</Kids>\n",
-        missing: Some(&["children"]),
-        tsc: "TS2769: Property 'children' is missing in type '{ title: string; }' but required in type '{ title: string; children: string; }'.",
+        missing: None,
+        tsc: "accepted",
     },
     Element {
         name: "required_children_as_attribute",
@@ -390,9 +390,9 @@ const ELEMENTS: &[Element] = &[
     },
     Element {
         name: "no_attributes_with_children",
-        app: "  return <Card>hello</Card>\n",
-        missing: Some(&["title", "count"]),
-        tsc: "TS2769: Type '{}' is missing the following properties from type 'Props': title, count",
+        app: "  return <OptKids>hello</OptKids>\n",
+        missing: Some(&["title"]),
+        tsc: "TS2769: Property 'title' is missing in type '{ children: string; }' but required in type '{ title: string; children?: string; }'.",
     },
     // A `<for>` with a `key` injects `key` into the mapped element's props.
     // `key` is React's attribute, not a field of `Props`, so the element is
@@ -519,13 +519,12 @@ fn a_namespace_component_element_is_asked_for_its_required_props() {
     }
 }
 
-/// G253. Children written between a component element's tags are passed to
-/// `createElement` after the props object, never inside it, so they do not
-/// fill a required `children` field. `tsc --strict` with React 18's types
-/// refuses `createElement(Kids, { title: "t" }, "hello")` against
-/// `{ title: string; children: string }` with TS2769 (`Property 'children' is
-/// missing`), so the refusal stands; the help says why and names the two
-/// spellings that compile there, both established the same way.
+/// D86. Children written between a component element's tags are its
+/// `children` prop, as the emitter writes them into the props object, so they
+/// fill a required `children` field. Until D86 they were `createElement`
+/// arguments after the props object and this was E0211 (G253, G603). Under
+/// `tsc --strict` with React 18's types, `__glyph_el(Kids, { title: "t",
+/// children: "hello" })` compiles.
 const KIDS: &str = "module main\n\
                     \n\
                     type KidsProps = { title: string, children: string }\n\
@@ -534,15 +533,35 @@ const KIDS: &str = "module main\n\
                     \x20 return <div>{props.title}{props.children}</div>\n\
                     }\n";
 
-const CHILDREN_HELP: &str = "Children written between the tags are not part of the props object";
-
 #[test]
-fn a_required_children_filled_between_the_tags_explains_itself() {
+fn written_children_fill_a_required_children_field() {
     for (name, element, want) in [
-        ("text", "<Kids title=\"t\">hello</Kids>", &["children"][..]),
-        ("expr", "<Kids title=\"t\">{\"hello\"}</Kids>", &["children"][..]),
-        ("element", "<Kids title=\"t\"><b>hi</b></Kids>", &["children"][..]),
-        ("and_title", "<Kids>hello</Kids>", &["title", "children"][..]),
+        ("text", "<Kids title=\"t\">hello</Kids>", None),
+        ("expr", "<Kids title=\"t\">{\"hello\"}</Kids>", None),
+        ("and_title", "<Kids>hello</Kids>", Some(&["title"][..])),
+    ] {
+        let src = format!("{KIDS}\npub component App() {{\n  return {element}\n}}\n");
+        let v = check_json(name, &src);
+        let errs = errors(&v);
+        match want {
+            None => assert!(errs.is_empty(), "{name}: {v:#}"),
+            Some(missing) => {
+                assert_eq!(errs.len(), 1, "{name}: {v:#}");
+                assert_eq!(errs[0]["code"], "E0211", "{name}: {v:#}");
+                assert_eq!(errs[0]["missing_fields"], serde_json::json!(missing), "{name}: {v:#}");
+            }
+        }
+    }
+}
+
+/// A required `children` is still missing where nothing is written between
+/// the tags, and so is it where only the line-spanning whitespace the emitter
+/// drops is.
+#[test]
+fn a_required_children_with_nothing_between_the_tags_is_missing() {
+    for (name, element) in [
+        ("no_children", "<Kids title=\"t\" />"),
+        ("whitespace", "<Kids title=\"t\">\n  </Kids>"),
     ] {
         let src = format!("{KIDS}\npub component App() {{\n  return {element}\n}}\n");
         let v = check_json(name, &src);
@@ -550,48 +569,30 @@ fn a_required_children_filled_between_the_tags_explains_itself() {
         assert_eq!(errs.len(), 1, "{name}: {v:#}");
         let d = &errs[0];
         assert_eq!(d["code"], "E0211", "{name}: {d:#}");
-        assert_eq!(d["missing_fields"], serde_json::json!(want), "{name}: {d:#}");
+        assert_eq!(d["missing_fields"], serde_json::json!(["children"]), "{name}: {d:#}");
         let help = d["help"].as_str().unwrap_or_default();
-        assert!(help.contains(CHILDREN_HELP), "{name}: {d:#}");
-        assert!(help.contains("`children?: T`"), "{name}: {d:#}");
-        assert!(help.contains("`children={...}`"), "{name}: {d:#}");
-    }
-}
-
-/// The ordinary help stays wherever the children explanation would be wrong:
-/// no children written, a different field missing, or only the line-spanning
-/// whitespace the emitter drops between the tags.
-#[test]
-fn the_children_explanation_needs_children_and_a_missing_children_field() {
-    let optional = "module main\n\
-                    \n\
-                    type P = { title: string, children?: string }\n\
-                    \n\
-                    component Kids(props: P) {\n\
-                    \x20 return <div>{props.title}</div>\n\
-                    }\n";
-    for (name, decls, element) in [
-        ("no_children", KIDS, "<Kids title=\"t\" />"),
-        ("whitespace", KIDS, "<Kids title=\"t\">\n  </Kids>"),
-        ("other_field", optional, "<Kids>hello</Kids>"),
-    ] {
-        let src = format!("{decls}\npub component App() {{\n  return {element}\n}}\n");
-        let v = check_json(name, &src);
-        let errs = errors(&v);
-        assert_eq!(errs.len(), 1, "{name}: {v:#}");
-        let d = &errs[0];
-        assert_eq!(d["code"], "E0211", "{name}: {d:#}");
-        let help = d["help"].as_str().unwrap_or_default();
-        assert!(!help.contains(CHILDREN_HELP), "{name}: {d:#}");
         assert!(help.contains("Pass a value of the expected type"), "{name}: {d:#}");
     }
 }
 
-/// The two fixes the help offers, both compiled under `tsc --strict` with
-/// React 18's types: an optional `children` read as optional, and `children`
-/// written as an attribute.
+/// A lone child is checked against the `children` type, as an attribute's
+/// value is checked against its field.
 #[test]
-fn the_two_fixes_the_children_help_names_are_accepted() {
+fn a_lone_child_of_the_wrong_type_is_refused() {
+    let src = format!("{KIDS}\npub component App() {{\n  return <Kids title=\"t\">{{5}}</Kids>\n}}\n");
+    let v = check_json("lone_number", &src);
+    let errs = errors(&v);
+    assert_eq!(errs.len(), 1, "{v:#}");
+    assert_eq!(errs[0]["code"], "E0211", "{v:#}");
+    assert_eq!(errs[0]["expected"], "string", "{v:#}");
+    assert_eq!(errs[0]["actual"], "number", "{v:#}");
+}
+
+/// The other two spellings React code uses, both compiled under `tsc
+/// --strict` with React 18's types: an optional `children` read as optional,
+/// and `children` written as an attribute.
+#[test]
+fn an_optional_children_and_a_children_attribute_are_accepted() {
     let optional = "module main\n\
                     \n\
                     type KidsProps = { title: string, children?: string }\n\

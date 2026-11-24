@@ -1,0 +1,16 @@
+module neg
+
+// Record 209. An attribute the props record does not declare, written beside
+// every prop the record requires. `tsc` refuses the emitted props object only
+// because its excess-property check runs on it: the element helper types the
+// props argument `P & { key?: never }` with `P` bounded by `{}`, so `P` is
+// read from the component and not from this literal. Glyph refuses it first.
+type Props = { variant: string, label: string }
+
+component Button(props: Props) {
+  return <button>{props.label}</button>
+}
+
+pub component App() {
+  return <Button variant="danger" label="go" lable="x" />
+}

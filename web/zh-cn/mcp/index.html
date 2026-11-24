@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>通过 MCP 把智能体接入 Glyph · Glyph</title>
-    <meta name="description" content="glyph mcp 运行一个提供十一个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。" />
+    <meta name="description" content="glyph mcp 运行一个提供十二个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。" />
     <link rel="canonical" href="https://glyphlang.io/zh-cn/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/zh-cn/mcp/" />
     <meta property="og:title" content="通过 MCP 把智能体接入 Glyph" />
-    <meta property="og:description" content="glyph mcp 运行一个提供十一个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。" />
+    <meta property="og:description" content="glyph mcp 运行一个提供十二个工具的 MCP 服务器：符号是什么、改动会破坏什么、诊断、引用等等。每个工具同时也是一个 glyph query 子命令。" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -424,7 +424,7 @@
       <h1 class="q-title">把智能体接入 Glyph 的编译器</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十一个工具：某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。
+        <code>glyph mcp</code> 运行一个 <strong>Model Context Protocol 服务器</strong>，针对你的项目提供十二个工具：某个符号是什么；改了它会破坏什么；某个类型的值能否放到声明为另一个类型的地方；一个声明依赖什么；一个模块导出什么；在项目范围内检查的诊断；光标处的类型；名字在哪里定义；它的每一处引用；对某个联合类型的每一处 <code>match</code>；以及符号搜索。每个工具同时也是一个 <code>glyph query</code> 子命令，所以没有 MCP 客户端的智能体也能问同样的问题，得到逐字节相同的结果。
       </p>
 
       <div class="detail">
@@ -453,13 +453,13 @@
 
       <div class="detail">
         <p>
-          首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十一个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。
+          首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>；服务器报告下面的十二个工具。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。
         </p>
         <p>
-          每个工具的描述里写着调用时需要知道的约定，完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边还附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。现在是 20,386 字节的回复中占 8,627 字节，而且什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。<a href="/zh-cn/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
+          每个工具的描述里写着调用时需要知道的约定，完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边还附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。现在有十二个工具，是 21,815 字节的回复中占 9,311 字节，而且什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。<a href="/zh-cn/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
         </p>
 
-        <h2 class="block-label" id="the-eleven-tools">十一个工具<a class="h-anchor" href="#the-eleven-tools" aria-label="链接到本节">#</a></h2>
+        <h2 class="block-label" id="the-twelve-tools">十二个工具<a class="h-anchor" href="#the-twelve-tools" aria-label="链接到本节">#</a></h2>
       </div>
 
       <div class="code">
@@ -505,6 +505,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -581,7 +586,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">同样的十一个问题，无需客户端</span>
+        <span class="cap">同样的十二个问题，无需客户端</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -591,6 +596,7 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query references   <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> create
 <span class="f">glyph</span> query variants     <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> OrderStatus
 <span class="f">glyph</span> query symbols      <span class="fl">--query</span> order
+<span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
 
@@ -610,11 +616,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">现已提供</h3>
-          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十一个工具：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库：prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块，所以对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null 并附上原因，而不是直接缺失。</p>
+          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十二个工具：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库：prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块，所以对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null 并附上原因，而不是直接缺失。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">正在进行</h3>
-          <p>这些工具只读：你不能通过 MCP 重命名或应用编辑。写入能力放在命令行上，即 <code>glyph fix</code>。服务器每次调用都会重新扫描项目，而不是保留缓存的索引，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 20,386 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
+          <p>这些工具只读：你不能通过 MCP 重命名或应用编辑。写入能力放在命令行上，即 <code>glyph fix</code>。服务器每次调用都会重新扫描项目，而不是保留缓存的索引，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 21,815 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
         </div>
       </div>
 

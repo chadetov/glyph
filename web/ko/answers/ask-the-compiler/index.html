@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -519,8 +519,9 @@
           <li><a href="#why-it-matters">왜 중요한가</a></li>
           <li><a href="#absent">모든 null은 이유를 말합니다</a></li>
           <li><a href="#the-second-question-an-agent-asks">대입 가능 여부</a></li>
+          <li><a href="#is-there-already-a-function-for-this">시그니처</a></li>
           <li><a href="#the-other-direction-what-does-this-depend-on-and-what-does">의존성과 export</a></li>
-          <li><a href="#eleven-tools-and-no-client-required">도구 열한 개</a></li>
+          <li><a href="#eleven-tools-and-no-client-required">도구 열두 개</a></li>
           <li><a href="#where-it-stands">현재 상태</a></li>
         </ol>
       </nav>
@@ -546,7 +547,7 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>키가 null이면 반드시 그 이유를 말하는 <code>&lt;key&gt;_absent</code> 문장이 함께 있으므로, 에이전트는 빠진 답이 심볼에 그것이 없다는 뜻인지 도구가 보지 않았다는 뜻인지 추측할 필요가 없습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">타입 표기가 없는 const</span></summary><div class="body">
         <p>
-          타입 표기가 없는 <code>const</code>는 이 규칙에 따라 타입을 보고하지 않습니다. 검사기는 의도적으로 초기값에서 선언의 타입을 추론하지 않으므로, 초기값의 타입을 출력하면 호출자에게 그 이름의 사용이 아무것도 검사하지 않는 무언가에 대해 검사된다고 말하는 셈이 되기 때문입니다.
+          타입 표기가 없는 <code>const</code>는 초기값의 타입을 보고합니다. 그 이름의 모든 사용은 이 타입에 대해 검사됩니다. 검사기가 초기값의 타입을 정할 수 없으면(npm 값, <code>extern_ts</code> 결과) 키는 null이고, 이유에 그렇게 적힙니다.
         </p>
       </div></details>
 
@@ -604,6 +605,40 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="is-there-already-a-function-for-this">이걸 하는 함수가 이미 있나요?<a class="ak-anchor" href="#is-there-already-a-function-for-this" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        헬퍼를 작성하기 전에 에이전트는 이미 있는 것을 무엇을 받고 무엇을 반환하는지로 찾을 수 있습니다. <code>glyph_symbols</code>는 이름으로 검색하므로 이름을 짐작할 수 있을 때만 도움이 됩니다. <code>glyph_signatures</code>는 타입으로 검색합니다.
+      </p>
+      <div class="code term">
+        <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
+<pre>{
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"truncated"</span>: <span class="k">true</span>,
+  <span class="pk">"matches"</span>: [
+    { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
+      <span class="pk">"pub"</span>: <span class="k">true</span>, <span class="pk">"importable_from_scope"</span>: <span class="k">true</span> },
+    { <span class="pk">"entity"</span>: <span class="s">"text::normalize"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"function"</span>,
+      <span class="pk">"examples"</span>: [ <span class="s">"normalize(\"  Hi \") == \"hi\""</span> ],
+      <span class="pk">"location"</span>: { <span class="pk">"path"</span>: <span class="s">"src/text.glyph"</span>, <span class="c">...</span> } },
+    { <span class="pk">"entity"</span>: <span class="s">"text::shout"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"pub"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope_because"</span>: <span class="s">"`text::shout` is private to
+        module `text`, so module `main` cannot import it. It already
+        does what the query asks: making it `pub` reuses it, and
+        writing a second one in `main` duplicates it"</span> }
+  ]
+}</pre>
+      </div>
+      <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">세 단계, 그리고 검색하지 않는 것</span></summary><div class="body">
+        <p>
+          프로젝트의 모든 최상위 <code>fn</code>(<code>pub</code> 여부와 상관없이), 함수 타입으로 선언된 모든 <code>const</code>, 그리고 검사기가 시그니처를 완전히 알고 있는 모든 stdlib 함수를 검색합니다. 점수는 없습니다. <code>EXACT</code>는 같은 타입입니다. <code>ASSIGNABLE</code>은 쿼리의 매개변수 타입을 가진 인자로 호출했을 때 검사기 자체의 호출 규칙으로 타입 검사가 통과하고 결과가 쿼리의 반환 타입에 맞는다는 뜻입니다. 제네릭 후보는 얻은 바인딩과 함께 여기에 들어갑니다. 예를 들면 <code>{"T": "string"}</code>입니다. <code>UNDETERMINED</code>는 거부된 것은 없지만 검사기에 짝 중 하나에 대한 규칙이 없다는 뜻이며, 어느 짝인지는 <code>because</code>가 알려 줍니다. 쿼리보다 매개변수가 적은 후보는 일치하지 않습니다. 입력을 무시하는 헬퍼는 찾던 것이 아니기 때문입니다.
+        </p>
+        <p>
+          답은 비교하지 않은 것을 <code>not_searched</code> 아래에 셉니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드, npm 값, 지역 람다, 완전한 시그니처가 없는 stdlib export, 그리고 파싱되지 않는 파일(이름으로)입니다. 지금은 두 가지 때문에 <code>UNDETERMINED</code>가 필요 이상으로 많이 나옵니다. 함수 값의 매개변수는 아직 비교하지 않으므로, 콜백 매개변수가 있는 쿼리는 배열을 다루는 stdlib 함수를 모두 나열합니다. 그리고 타입 매개변수의 제약은 호출이 그것을 인스턴스화하는 곳에서 검사되지 않습니다.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">반대 방향: 이것은 무엇에 의존하고, 저 모듈은 무엇을 주는가<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         import를 쓰려는 에이전트는 파일을 여는 대신 반대편에 무엇이 있는지 물어볼 수 있습니다.
@@ -619,9 +654,9 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="eleven-tools-and-no-client-required">도구 열한 개, 클라이언트는 필요 없음<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="eleven-tools-and-no-client-required">도구 열두 개, 클라이언트는 필요 없음<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph mcp</code>는 열한 개를 제공합니다: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>.
+        <code>glyph mcp</code>는 열두 개를 제공합니다: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>각각에는 같은 인자를 플래그로 받고 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있고, 클라이언트가 닿는 것과 같은 진입점을 거치므로, 셸 명령만 실행하는 에이전트도 같은 질문을 할 수 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">진단, 그리고 편집 뒤에 오는 것</span></summary><div class="body">
@@ -638,7 +673,7 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP로 제공되는 읽기 도구 열한 개, 각각 <code>glyph query</code> 동사가 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP로 제공되는 읽기 도구 열두 개, 각각 <code>glyph query</code> 동사가 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code>은 식별자나 위치로 답하고, 갖고 있지 않은 사실은 모두 null이며 그 옆에 이유를 말하는 문장이 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">식별은 stdlib까지 닿습니다: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
@@ -650,6 +685,7 @@
                 <p>hover는 모듈 세 개짜리 프로젝트에서 감사가 확인한 위치 열네 곳 모두에 답하며, 이 작업을 시작하기 전에는 두 곳이었습니다. 다른 모듈에서 선언된 이름은 그 모듈 자체의 선언에서 답하므로, import 바인딩, 호출 위치의 import한 함수, 값으로 쓴 import한 variant, import한 레코드에서 읽은 필드 모두 타입을 가집니다.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 프로젝트나 stdlib의 함수를 타입으로 찾고, 찾은 함수가 다른 모듈의 private 함수이면 그렇다고 알려 줍니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_dependencies</code>와 <code>glyph_exports</code>로 G221이 요청한 세트가 완성되었습니다.</span><span class="chip gap">G221</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_variants</code>는 각 payload와 그 생성 문법을 담고, <code>glyph_definition</code>과 <code>glyph_symbols</code>는 <code>module::name</code>을 담으므로, 답을 아무것도 다시 계산하지 않고 <code>glyph_impact</code>로 이어 갈 수 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_impact</code>와 <code>glyph_assignable</code>은 같은 비교를 합니다</span></span>
@@ -664,6 +700,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 한계</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">여기 있는 어떤 도구도 쓰지 않습니다. 이름 바꾸기도, 편집 적용도 없습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고, 대신 개수를 셉니다.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">쓰기 쪽은 <code>glyph fix</code>이며, 세 가지를 고칩니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
                 <p>쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 요청하는 무엇이든이 아니라 세 가지만 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 그리고 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다.</p>
@@ -682,7 +719,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.202으로 검사합니다. 마지막 변경: <time datetime="2026-11-25">2026년 11월 25일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.202으로 검사합니다. 마지막 변경: <time datetime="2026-12-07">2026년 12월 7일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/impact/">
           <span class="dir">&larr; 이전</span>

@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-11-19. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 For agents and tool builders
 
 # The compiler's interface for agents
 
-An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves eleven tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints the language reference offline.
+An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. `glyph mcp` serves twelve tools over stdio, each one also a `glyph query` verb, and `glyph llms` prints the language reference offline.
 
 ## Set it up
 
@@ -92,7 +92,7 @@ glyph query impact --path value.glyph --entity value::Value \
 
 ## Reading the language offline
 
-`glyph llms` prints the language reference, and `/llms.txt` on this site is the same document. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the eleven tools. `glyph llms --negative` returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the language reference, and `/llms.txt` on this site is the same document. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. `glyph llms --negative` returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 
@@ -105,7 +105,7 @@ glyph --explain E0200       # the long explanation of one code
 
 ## Each piece in depth
 
-- [Start here The MCP server Setup, the eleven tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
+- [Start here The MCP server Setup, the twelve tools with their arguments, the glyph query verbs, and what the server doesn't do yet. Set up the server](https://glyphlang.io/mcp/)
 - [Can my agent ask the compiler what a symbol is? glyph_symbol: a union's cases with the syntax that constructs each.](https://glyphlang.io/answers/ask-the-compiler/)
 - [Can the compiler say what a change breaks first? Six change kinds, one verdict per site, and the csvql run above in full.](https://glyphlang.io/answers/impact/)
 - [Does a failed build tell my agent how to fix it? check --agent, glyph fix, and a walkthrough with real output.](https://glyphlang.io/answers/repair-protocol/)

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -517,8 +517,9 @@
           <li><a href="#why-it-matters">Por qué importa</a></li>
           <li><a href="#absent">Cada null dice por qué</a></li>
           <li><a href="#the-second-question-an-agent-asks">Asignable</a></li>
+          <li><a href="#is-there-already-a-function-for-this">Firmas</a></li>
           <li><a href="#the-other-direction-what-does-this-depend-on-and-what-does">Dependencias y exports</a></li>
-          <li><a href="#eleven-tools-and-no-client-required">Once herramientas</a></li>
+          <li><a href="#eleven-tools-and-no-client-required">Doce herramientas</a></li>
           <li><a href="#where-it-stands">Dónde está</a></li>
         </ol>
       </nav>
@@ -544,7 +545,7 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Una clave solo es null junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué, así que un agente nunca tiene que adivinar si una respuesta que falta significa que el símbolo no tiene nada o que la herramienta no miró.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">un const sin anotar</span></summary><div class="body">
         <p>
-          Un <code>const</code> sin anotar no informa de ningún tipo por esa regla: el checker deliberadamente no infiere el tipo de una declaración a partir de su inicializador, así que imprimir el tipo del inicializador le diría a quien llama que los usos del nombre se comprueban contra algo que no comprueba nada.
+          Un <code>const</code> sin anotar informa del tipo que tiene su inicializador, que es el tipo contra el que se comprueba cada uso del nombre. Cuando el checker no puede tipar el inicializador (un valor de npm, un resultado de <code>extern_ts</code>), la clave es null y el motivo lo dice.
         </p>
       </div></details>
 
@@ -602,6 +603,40 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="is-there-already-a-function-for-this">¿Ya existe una función para esto?<a class="ak-anchor" href="#is-there-already-a-function-for-this" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Antes de escribir un helper, un agente puede pedir los que ya existen según lo que reciben y lo que devuelven. <code>glyph_symbols</code> busca por nombre, lo que solo sirve si puedes adivinar el nombre. <code>glyph_signatures</code> busca por tipo.
+      </p>
+      <div class="code term">
+        <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
+<pre>{
+  <span class="pk">"totals"</span>: { <span class="pk">"EXACT"</span>: <span class="n">12</span>, <span class="pk">"ASSIGNABLE"</span>: <span class="n">1</span>, <span class="pk">"UNDETERMINED"</span>: <span class="n">2</span> },
+  <span class="pk">"truncated"</span>: <span class="k">true</span>,
+  <span class="pk">"matches"</span>: [
+    { <span class="pk">"entity"</span>: <span class="s">"text::SLUG"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"const"</span>,
+      <span class="pk">"pub"</span>: <span class="k">true</span>, <span class="pk">"importable_from_scope"</span>: <span class="k">true</span> },
+    { <span class="pk">"entity"</span>: <span class="s">"text::normalize"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"kind"</span>: <span class="s">"function"</span>,
+      <span class="pk">"examples"</span>: [ <span class="s">"normalize(\"  Hi \") == \"hi\""</span> ],
+      <span class="pk">"location"</span>: { <span class="pk">"path"</span>: <span class="s">"src/text.glyph"</span>, <span class="c">...</span> } },
+    { <span class="pk">"entity"</span>: <span class="s">"text::shout"</span>, <span class="pk">"tier"</span>: <span class="s">"EXACT"</span>, <span class="pk">"pub"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope"</span>: <span class="k">false</span>,
+      <span class="pk">"importable_from_scope_because"</span>: <span class="s">"`text::shout` is private to
+        module `text`, so module `main` cannot import it. It already
+        does what the query asks: making it `pub` reuses it, and
+        writing a second one in `main` duplicates it"</span> }
+  ]
+}</pre>
+      </div>
+      <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">los tres niveles, y lo que no se busca</span></summary><div class="body">
+        <p>
+          Busca en cada <code>fn</code> de nivel superior del proyecto, sea <code>pub</code> o no, en cada <code>const</code> declarado con un tipo de función y en cada función de la librería estándar cuya firma el checker conoce completa. No hay puntuación. <code>EXACT</code> es el mismo tipo. <code>ASSIGNABLE</code> significa que una llamada con argumentos de los tipos de parámetro de la consulta pasa la comprobación de tipos según las propias reglas de llamada del checker y que el resultado encaja en el retorno de la consulta; un candidato genérico cae aquí con la vinculación que obtuvo, como <code>{"T": "string"}</code>. <code>UNDETERMINED</code> significa que no se rechazó nada y que el checker no tiene regla para uno de los emparejamientos, que <code>because</code> nombra. Un candidato que recibe menos parámetros que la consulta no coincide: un helper que ignora su entrada no es el que buscabas.
+        </p>
+        <p>
+          La respuesta cuenta lo que no comparó bajo <code>not_searched</code>: los métodos de <code>string</code>, <code>Array</code> y <code>number</code>, los valores de npm, las lambdas locales, los exports de la librería estándar sin firma completa y, por nombre, cualquier archivo que no se pueda parsear. Hoy hay dos cosas que hacen que <code>UNDETERMINED</code> tenga más ruido del que debería. Los parámetros de un valor de función todavía no se comparan, así que una consulta con un parámetro callback lista todas las funciones de la librería estándar sobre un array, y la cota de un parámetro de tipo no se comprueba donde una llamada lo instancia.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">La otra dirección: de qué depende esto, y qué me da ese módulo<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Un agente a punto de escribir un import puede preguntar qué hay al otro lado en lugar de abrir el archivo.
@@ -617,9 +652,9 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="eleven-tools-and-no-client-required">Once herramientas, y sin necesidad de cliente<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="eleven-tools-and-no-client-required">Doce herramientas, y sin necesidad de cliente<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph mcp</code> sirve once: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>.
+        <code>glyph mcp</code> sirve doce: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Cada una tiene un verbo de <code>glyph query</code> que recibe los mismos argumentos como flags e imprime el mismo JSON, pasando por el mismo punto de entrada al que llega un cliente, así que un agente que solo ejecuta comandos de shell hace las mismas preguntas.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">diagnósticos, y lo que viene después de una edición</span></summary><div class="body">
@@ -636,7 +671,7 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Once herramientas de lectura por MCP, cada una con un verbo de <code>glyph query</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Doce herramientas de lectura por MCP, cada una con un verbo de <code>glyph query</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> responde por identidad o por posición, y cada dato que no tiene es null junto a la frase que explica por qué.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">La identidad llega hasta la librería estándar: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
@@ -648,6 +683,7 @@
                 <p>El hover responde en las catorce posiciones que probó una auditoría sobre un proyecto de tres módulos, frente a dos antes de empezar este trabajo: un nombre declarado en otro módulo responde a partir de la propia declaración de ese módulo, así que el binding del import, una función importada en una llamada, una variante importada usada como valor y un campo leído de un record importado tienen todos un tipo.</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_signatures</code> encuentra una función del proyecto o de la librería estándar por su tipo, y avisa cuando la que encontró es privada de otro módulo.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_dependencies</code> y <code>glyph_exports</code> completan el conjunto que pedía G221.</span><span class="chip gap">G221</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_variants</code> lleva cada payload y su sintaxis de construcción; <code>glyph_definition</code> y <code>glyph_symbols</code> llevan el <code>module::name</code>, así que una respuesta se encadena con <code>glyph_impact</code> sin volver a calcular nada.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_impact</code> y <code>glyph_assignable</code> hacen la misma comparación</span></span>
@@ -662,6 +698,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Dónde se detiene</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ninguna herramienta de aquí escribe: ni renombrar, ni aplicar ediciones.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> no compara métodos integrados como <code>s.trim()</code>; en su lugar los cuenta.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">La parte de escritura es <code>glyph fix</code>, y repara tres cosas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
                 <p>La parte de escritura es <code>glyph fix</code> en la línea de comandos, y repara tres cosas y no lo que le pidas: imports sin usar, la cabeza de un brazo para la que el checker tiene exactamente una sugerencia, y el nombre de un campo a un carácter de exactamente un campo declarado.</p>
@@ -680,7 +717,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.202 en cada build. Último cambio: <time datetime="2026-11-25">25 nov 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.202 en cada build. Último cambio: <time datetime="2026-12-07">7 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/impact/">
           <span class="dir">&larr; Anterior</span>

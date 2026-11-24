@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "pt-br",
-  "source_hash": "074134dc5808375e",
+  "source_hash": "ab95b52a8525afd7",
   "segments": [
     {
       "id": "title",
@@ -101,16 +101,22 @@
       "tr": "<a href=\"#the-second-question-an-agent-asks\">Atribuível</a>"
     },
     {
+      "id": "h-15b91f4f",
+      "kind": "html",
+      "en": "<a href=\"#is-there-already-a-function-for-this\">Signatures</a>",
+      "tr": "<a href=\"#is-there-already-a-function-for-this\">Assinaturas</a>"
+    },
+    {
       "id": "h-df1b183a",
       "kind": "html",
       "en": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">Dependencies and exports</a>",
       "tr": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">Dependências e exports</a>"
     },
     {
-      "id": "h-788b5b99",
+      "id": "h-ccb54ae5",
       "kind": "html",
-      "en": "<a href=\"#eleven-tools-and-no-client-required\">Eleven tools</a>",
-      "tr": "<a href=\"#eleven-tools-and-no-client-required\">Onze ferramentas</a>"
+      "en": "<a href=\"#eleven-tools-and-no-client-required\">Twelve tools</a>",
+      "tr": "<a href=\"#eleven-tools-and-no-client-required\">Doze ferramentas</a>"
     },
     {
       "id": "h-f4560333",
@@ -185,10 +191,10 @@
       "tr": "Detalhes <span class=\"hint\">um const sem anotação</span>"
     },
     {
-      "id": "h-327f00e8",
+      "id": "h-37e8bf06",
       "kind": "html",
-      "en": "An unannotated <code>const</code> reports no type on that rule: the checker deliberately doesn't infer a declaration's type from its initializer, so printing the initializer's type would tell a caller that uses of the name are checked against something that checks nothing.",
-      "tr": "Um <code>const</code> sem anotação não informa tipo nenhum por essa regra: o verificador de propósito não infere o tipo de uma declaração a partir do seu inicializador, então imprimir o tipo do inicializador diria a quem chama que os usos do nome são verificados contra algo que não verifica nada."
+      "en": "An unannotated <code>const</code> reports the type its initializer has, which is the type every use of the name is checked against. When the checker cannot type the initializer (an npm value, an <code>extern_ts</code> result), the key is null and the reason says so.",
+      "tr": "Um <code>const</code> sem anotação informa o tipo do seu inicializador, que é o tipo contra o qual todo uso do nome é verificado. Quando o verificador não consegue tipar o inicializador (um valor npm, um resultado de <code>extern_ts</code>), a chave é null e o motivo diz isso."
     },
     {
       "id": "h-cc83e6b0",
@@ -245,6 +251,54 @@
       "tr": "A palavra é <code>COMPATIBLE</code>, não <code>SAFE</code>, e a diferença vale uma frase. <code>SAFE</code> é a palavra do <code>glyph_impact</code>, e significa que um local específico continua correto depois de uma edição específica. Esta resposta é sobre dois tipos, sem local nem edição na pergunta. O terceiro veredito é <code>UNDETERMINED</code>, dado sempre que nenhuma regra cobre o par: dois tipos de função voltam assim, porque a relação por baixo compara os retornos e não diz nada sobre os parâmetros. O silêncio dela ali não é uma aceitação, e a ferramenta não vai relatá-lo como uma."
     },
     {
+      "id": "h-b23684df",
+      "kind": "html",
+      "en": "Is there already a function for this?",
+      "tr": "Já existe uma função para isso?"
+    },
+    {
+      "id": "h-a63ce667",
+      "kind": "html",
+      "en": "Before writing a helper, an agent can ask for the ones that already exist by what they take and return. <code>glyph_symbols</code> searches by name, which only helps when you can guess the name. <code>glyph_signatures</code> searches by type.",
+      "tr": "Antes de escrever um helper, um agente pode pedir os que já existem pelo que recebem e retornam. O <code>glyph_symbols</code> busca por nome, o que só ajuda quando você consegue adivinhar o nome. O <code>glyph_signatures</code> busca por tipo."
+    },
+    {
+      "id": "h-5eac8084",
+      "kind": "html",
+      "en": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3",
+      "tr": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3"
+    },
+    {
+      "id": "h-a980343b",
+      "kind": "html",
+      "en": "EXACT",
+      "tr": "EXACT"
+    },
+    {
+      "id": "h-cfd9f231",
+      "kind": "html",
+      "en": "ASSIGNABLE",
+      "tr": "ASSIGNABLE"
+    },
+    {
+      "id": "h-a662ab46",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">the three tiers, and what is not searched</span>",
+      "tr": "Detalhes <span class=\"hint\">os três níveis, e o que não é buscado</span>"
+    },
+    {
+      "id": "h-2863e5c9",
+      "kind": "html",
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "Ele busca em toda <code>fn</code> de nível superior do projeto, <code>pub</code> ou não, em todo <code>const</code> declarado com um tipo de função e em toda função da stdlib cuja assinatura o verificador conhece por completo. Não há pontuação. <code>EXACT</code> é o mesmo tipo. <code>ASSIGNABLE</code> significa que uma chamada com argumentos dos tipos de parâmetro da consulta passa na verificação de tipos pelas próprias regras de chamada do verificador e que o resultado cabe no retorno da consulta; um candidato genérico cai aqui com o binding que recebeu, como <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> significa que nada foi recusado e que o verificador não tem regra para um dos pareamentos, que o <code>because</code> nomeia. Um candidato que recebe menos parâmetros que a consulta não casa: um helper que ignora a própria entrada não é o que você estava procurando."
+    },
+    {
+      "id": "h-79ab7a79",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
+      "tr": "A resposta conta o que não comparou em <code>not_searched</code>: os métodos de <code>string</code>, <code>Array</code> e <code>number</code>, valores npm, lambdas locais, exports da stdlib sem assinatura completa e, pelo nome, qualquer arquivo cujo parse falha. Hoje, duas coisas deixam o <code>UNDETERMINED</code> mais ruidoso do que deveria. Os parâmetros de um valor de função ainda não são comparados, então uma consulta com um parâmetro de callback lista toda função da stdlib sobre um array, e um bound em um parâmetro de tipo não é verificado onde uma chamada o instancia."
+    },
+    {
       "id": "h-5e1d718b",
       "kind": "html",
       "en": "The other direction: what does this depend on, and what does that module give me",
@@ -287,16 +341,16 @@
       "tr": "Construir o espelho de uma relação foi o que pegou um bug na original. Toda aresta traz uma procedência, e <code>PROVED</code> deveria dizer que o compilador leu as duas pontas. Ela respondia <code>PROVED</code> para uma aresta que apontava para um módulo cujo parse falha, onde nada tinha sido lido. Agora responde <code>UNDETERMINED</code> com o motivo, e como <code>glyph_references</code> e <code>glyph_impact</code> chamam a mesma função, os dois estavam errados do mesmo jeito e os dois foram corrigidos."
     },
     {
-      "id": "h-fb980e29",
+      "id": "h-adaf2fac",
       "kind": "html",
-      "en": "Eleven tools, and no client required",
-      "tr": "Onze ferramentas, e nenhum cliente necessário"
+      "en": "Twelve tools, and no client required",
+      "tr": "Doze ferramentas, e nenhum cliente necessário"
     },
     {
-      "id": "h-0479f586",
+      "id": "h-d9d5c335",
       "kind": "html",
-      "en": "<code>glyph mcp</code> serves eleven: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
-      "tr": "O <code>glyph mcp</code> oferece onze: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>."
+      "en": "<code>glyph mcp</code> serves twelve: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
+      "tr": "O <code>glyph mcp</code> oferece doze: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>."
     },
     {
       "id": "h-9abd68c7",
@@ -335,10 +389,10 @@
       "tr": "Disponível hoje"
     },
     {
-      "id": "h-a4983ea8",
+      "id": "h-efabb3b9",
       "kind": "html",
-      "en": "Eleven read tools over MCP, each with a <code>glyph query</code> verb.",
-      "tr": "Onze ferramentas de leitura via MCP, cada uma com um verbo <code>glyph query</code>."
+      "en": "Twelve read tools over MCP, each with a <code>glyph query</code> verb.",
+      "tr": "Doze ferramentas de leitura via MCP, cada uma com um verbo <code>glyph query</code>."
     },
     {
       "id": "h-eaf09bfb",
@@ -377,6 +431,12 @@
       "tr": "O hover responde em todas as quatorze posições que uma auditoria testou em um projeto com três módulos, contra duas antes de este trabalho começar: um nome declarado em outro módulo responde a partir da declaração desse módulo, então o binding do import, uma função importada em uma chamada, uma variante importada usada como valor e um campo lido de um record importado têm todos um tipo."
     },
     {
+      "id": "h-5835fe0a",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> finds a project or stdlib function by its type, and says when the one it found is private to another module.",
+      "tr": "O <code>glyph_signatures</code> encontra uma função do projeto ou da stdlib pelo tipo, e avisa quando a que encontrou é privada de outro módulo."
+    },
+    {
       "id": "h-21213f2b",
       "kind": "html",
       "en": "<code>glyph_dependencies</code> and <code>glyph_exports</code> close the set G221 asked for.",
@@ -411,6 +471,12 @@
       "kind": "html",
       "en": "No tool here writes: no rename, no applied edit.",
       "tr": "Nenhuma ferramenta aqui escreve: sem rename, sem edição aplicada."
+    },
+    {
+      "id": "h-24e42267",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
+      "tr": "O <code>glyph_signatures</code> não compara métodos embutidos como <code>s.trim()</code>; em vez disso, ele os conta."
     },
     {
       "id": "h-59d7723c",

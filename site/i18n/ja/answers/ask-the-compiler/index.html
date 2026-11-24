@@ -1,7 +1,7 @@
 ---
 title: エージェントはまずシンボルについてコンパイラに聞けますか？ · Glyph
 description: glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。
-source_hash: 074134dc5808375e
+source_hash: ab95b52a8525afd7
 prev: /answers/impact/ | &larr; 前へ | 変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？
 next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？
 ---
@@ -48,8 +48,9 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
           <li><a href="#why-it-matters">なぜ重要か</a></li>
           <li><a href="#absent">どの null も理由を示す</a></li>
           <li><a href="#the-second-question-an-agent-asks">代入できるか</a></li>
+          <li><a href="#is-there-already-a-function-for-this">シグネチャ</a></li>
           <li><a href="#the-other-direction-what-does-this-depend-on-and-what-does">依存関係と export</a></li>
-          <li><a href="#eleven-tools-and-no-client-required">11 のツール</a></li>
+          <li><a href="#eleven-tools-and-no-client-required">12 のツール</a></li>
           <li><a href="#where-it-stands">現状</a></li>
         </ol>
       </nav>
@@ -75,7 +76,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>キーが null になるのは、その理由を述べる <code>&lt;key&gt;_absent</code> の文が横にあるときだけです。そのため、答えがないことが「シンボルにそれがない」のか「ツールが調べなかった」のかを、エージェントが推測する必要はありません。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">型注釈のない const</span></summary><div class="body">
         <p>
-          型注釈のない <code>const</code> は、このルールに従って型を報告しません。チェッカーは宣言の型を初期化式から推論しないようにしています。そこで初期化式の型を出力すると、その名前の使用箇所が何かに対して検査されていると呼び出し側に伝えることになりますが、実際には何も検査していないからです。
+          型注釈のない <code>const</code> は、初期化式の型を報告します。その名前の使用箇所はすべて、この型に対して検査されます。チェッカーが初期化式に型を付けられない場合（npm の値や <code>extern_ts</code> の結果）、キーは null になり、理由にそう書かれます。
         </p>
       </div></details>
 
@@ -133,6 +134,40 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="is-there-already-a-function-for-this">この処理をする関数はもうあるか？<a class="ak-anchor" href="#is-there-already-a-function-for-this" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        ヘルパーを書く前に、エージェントは既存のものを、何を受け取り何を返すかで探せます。<code>glyph_symbols</code> は名前で検索するので、名前を推測できるときにしか役に立ちません。<code>glyph_signatures</code> は型で検索します。
+      </p>
+      <div class="code term">
+        <span class="cap">glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3</span>
+<pre>{
+  "totals": { "EXACT": 12, "ASSIGNABLE": 1, "UNDETERMINED": 2 },
+  "truncated": true,
+  "matches": [
+    { "entity": "text::SLUG", "tier": "EXACT", "kind": "const",
+      "pub": true, "importable_from_scope": true },
+    { "entity": "text::normalize", "tier": "EXACT", "kind": "function",
+      "examples": [ "normalize(\"  Hi \") == \"hi\"" ],
+      "location": { "path": "src/text.glyph", ... } },
+    { "entity": "text::shout", "tier": "EXACT", "pub": false,
+      "importable_from_scope": false,
+      "importable_from_scope_because": "`text::shout` is private to
+        module `text`, so module `main` cannot import it. It already
+        does what the query asks: making it `pub` reuses it, and
+        writing a second one in `main` duplicates it" }
+  ]
+}</pre>
+      </div>
+      <div class="ak-chips"><span class="chip code">EXACT</span><span class="chip code">ASSIGNABLE</span><span class="chip code">UNDETERMINED</span></div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">3 つの段階と、検索しないもの</span></summary><div class="body">
+        <p>
+          検索対象は、<code>pub</code> かどうかを問わずプロジェクト内のトップレベルの <code>fn</code> すべて、関数型で宣言された <code>const</code> すべて、そしてチェッカーがシグネチャを完全に把握している stdlib 関数すべてです。スコアはありません。<code>EXACT</code> は同じ型です。<code>ASSIGNABLE</code> は、クエリのパラメータ型の引数で呼び出したときにチェッカー自身の呼び出し規則で型検査が通り、結果がクエリの戻り値型に収まることを意味します。ジェネリックな候補は、得られた束縛（たとえば <code>{"T": "string"}</code>）とともにここに入ります。<code>UNDETERMINED</code> は、何も拒否されなかったものの、組み合わせのどれかについてチェッカーに規則がないことを意味し、それがどれかは <code>because</code> が示します。クエリよりパラメータの少ない候補は一致しません。入力を無視するヘルパーは、探しているものではないからです。
+        </p>
+        <p>
+          答えは、比較しなかったものを <code>not_searched</code> の下に数えます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッド、npm の値、ローカルのラムダ、完全なシグネチャのない stdlib の export、そしてパースできないファイル（名前付き）です。現時点では、2 つの理由で <code>UNDETERMINED</code> が本来より多く出ます。関数値のパラメータはまだ比較しないので、コールバックのパラメータを持つクエリでは配列を扱う stdlib 関数がすべて並びます。また、型パラメータの制約は、呼び出しがそれをインスタンス化する箇所で検査されません。
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">逆方向：これは何に依存していて、あのモジュールは何を提供しているのか<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         import を書こうとしているエージェントは、ファイルを開かずに向こう側に何があるかを聞けます。
@@ -148,9 +183,9 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="eleven-tools-and-no-client-required">11 のツール、クライアントは不要<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="eleven-tools-and-no-client-required">12 のツール、クライアントは不要<a class="ak-anchor" href="#eleven-tools-and-no-client-required" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph mcp</code> は 11 のツールを提供します。<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> です。
+        <code>glyph mcp</code> は 12 のツールを提供します。<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> です。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>それぞれに対応する <code>glyph query</code> のサブコマンドがあり、同じ引数をフラグで受け取って同じ JSON を出力します。クライアントが到達するのと同じエントリポイントを通るので、シェルコマンドしか実行しないエージェントも同じ質問ができます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">診断と、編集のあとに来るもの</span></summary><div class="body">
@@ -167,7 +202,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP 上の読み取り専用ツールが 11 個あり、それぞれに <code>glyph query</code> のサブコマンドがあります。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP 上の読み取り専用ツールが 12 個あり、それぞれに <code>glyph query</code> のサブコマンドがあります。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> は識別子でも位置でも答え、持っていない事実はすべて、その理由を述べる文の横で null になります。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">識別子は stdlib にも届く：<code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
@@ -179,6 +214,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
                 <p>hover は、3 モジュールのプロジェクトで監査が調べた 14 か所すべてに答えます。この作業を始める前は 2 か所でした。別のモジュールで宣言された名前は、そのモジュール自身の宣言から答えるので、import の束縛、呼び出し箇所の import した関数、値として使われた import したバリアント、import したレコードから読んだフィールドのどれにも型が付きます。</p>
               </div></details>
             </li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_signatures</code> はプロジェクトや stdlib の関数を型で見つけ、見つかったものが別のモジュールの private な関数であればそう伝えます。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_dependencies</code> と <code>glyph_exports</code> で、G221 が求めていたセットがそろいました。</span><span class="chip gap">G221</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_variants</code> は各ペイロードとその構築構文を持ち、<code>glyph_definition</code> と <code>glyph_symbols</code> は <code>module::name</code> を持つので、答えを何も導き直さずに <code>glyph_impact</code> へつなげられます。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_impact</code> と <code>glyph_assignable</code> は同じ比較を行う</span></span>
@@ -193,6 +229,7 @@ next: /answers/repair-protocol/ | 次へ &rarr; | ビルドが失敗したとき
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを比較せず、代わりにその数を数えます。</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">書き込み側は <code>glyph fix</code> で、修復するのは 3 つのことだけ</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
                 <p>書き込み側はコマンドラインの <code>glyph fix</code> で、頼んだことを何でも直すわけではなく、3 つのことだけを修復します。未使用の import、チェッカーが候補をちょうど 1 つだけ持っているアームの先頭、そして宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。</p>

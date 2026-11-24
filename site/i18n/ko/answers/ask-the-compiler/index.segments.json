@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ko",
-  "source_hash": "074134dc5808375e",
+  "source_hash": "ab95b52a8525afd7",
   "segments": [
     {
       "id": "title",
@@ -101,16 +101,22 @@
       "tr": "<a href=\"#the-second-question-an-agent-asks\">대입 가능 여부</a>"
     },
     {
+      "id": "h-15b91f4f",
+      "kind": "html",
+      "en": "<a href=\"#is-there-already-a-function-for-this\">Signatures</a>",
+      "tr": "<a href=\"#is-there-already-a-function-for-this\">시그니처</a>"
+    },
+    {
       "id": "h-df1b183a",
       "kind": "html",
       "en": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">Dependencies and exports</a>",
       "tr": "<a href=\"#the-other-direction-what-does-this-depend-on-and-what-does\">의존성과 export</a>"
     },
     {
-      "id": "h-788b5b99",
+      "id": "h-ccb54ae5",
       "kind": "html",
-      "en": "<a href=\"#eleven-tools-and-no-client-required\">Eleven tools</a>",
-      "tr": "<a href=\"#eleven-tools-and-no-client-required\">도구 열한 개</a>"
+      "en": "<a href=\"#eleven-tools-and-no-client-required\">Twelve tools</a>",
+      "tr": "<a href=\"#eleven-tools-and-no-client-required\">도구 열두 개</a>"
     },
     {
       "id": "h-f4560333",
@@ -185,10 +191,10 @@
       "tr": "자세히 <span class=\"hint\">타입 표기가 없는 const</span>"
     },
     {
-      "id": "h-327f00e8",
+      "id": "h-37e8bf06",
       "kind": "html",
-      "en": "An unannotated <code>const</code> reports no type on that rule: the checker deliberately doesn't infer a declaration's type from its initializer, so printing the initializer's type would tell a caller that uses of the name are checked against something that checks nothing.",
-      "tr": "타입 표기가 없는 <code>const</code>는 이 규칙에 따라 타입을 보고하지 않습니다. 검사기는 의도적으로 초기값에서 선언의 타입을 추론하지 않으므로, 초기값의 타입을 출력하면 호출자에게 그 이름의 사용이 아무것도 검사하지 않는 무언가에 대해 검사된다고 말하는 셈이 되기 때문입니다."
+      "en": "An unannotated <code>const</code> reports the type its initializer has, which is the type every use of the name is checked against. When the checker cannot type the initializer (an npm value, an <code>extern_ts</code> result), the key is null and the reason says so.",
+      "tr": "타입 표기가 없는 <code>const</code>는 초기값의 타입을 보고합니다. 그 이름의 모든 사용은 이 타입에 대해 검사됩니다. 검사기가 초기값의 타입을 정할 수 없으면(npm 값, <code>extern_ts</code> 결과) 키는 null이고, 이유에 그렇게 적힙니다."
     },
     {
       "id": "h-cc83e6b0",
@@ -245,6 +251,54 @@
       "tr": "단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 두 함수 타입은 이렇게 돌아오는데, 그 아래의 관계가 반환 타입은 비교하지만 매개변수에 대해서는 아무 말도 하지 않기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다."
     },
     {
+      "id": "h-b23684df",
+      "kind": "html",
+      "en": "Is there already a function for this?",
+      "tr": "이걸 하는 함수가 이미 있나요?"
+    },
+    {
+      "id": "h-a63ce667",
+      "kind": "html",
+      "en": "Before writing a helper, an agent can ask for the ones that already exist by what they take and return. <code>glyph_symbols</code> searches by name, which only helps when you can guess the name. <code>glyph_signatures</code> searches by type.",
+      "tr": "헬퍼를 작성하기 전에 에이전트는 이미 있는 것을 무엇을 받고 무엇을 반환하는지로 찾을 수 있습니다. <code>glyph_symbols</code>는 이름으로 검색하므로 이름을 짐작할 수 있을 때만 도움이 됩니다. <code>glyph_signatures</code>는 타입으로 검색합니다."
+    },
+    {
+      "id": "h-5eac8084",
+      "kind": "html",
+      "en": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3",
+      "tr": "glyph query signatures --path src/main.glyph --type 'fn(string) -&gt; string' --limit 3"
+    },
+    {
+      "id": "h-a980343b",
+      "kind": "html",
+      "en": "EXACT",
+      "tr": "EXACT"
+    },
+    {
+      "id": "h-cfd9f231",
+      "kind": "html",
+      "en": "ASSIGNABLE",
+      "tr": "ASSIGNABLE"
+    },
+    {
+      "id": "h-a662ab46",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">the three tiers, and what is not searched</span>",
+      "tr": "자세히 <span class=\"hint\">세 단계, 그리고 검색하지 않는 것</span>"
+    },
+    {
+      "id": "h-2863e5c9",
+      "kind": "html",
+      "en": "It searches every top-level <code>fn</code> in the project, <code>pub</code> or not, every <code>const</code> declared with a function type, and every stdlib function whose signature the checker holds in full. There is no score. <code>EXACT</code> is the same type. <code>ASSIGNABLE</code> means a call with arguments of the query's parameter types type-checks under the checker's own call rules and the result fits the query's return; a generic candidate lands here with the binding it got, such as <code>{\"T\": \"string\"}</code>. <code>UNDETERMINED</code> means nothing was refused and the checker has no rule for one of the pairings, which <code>because</code> names. A candidate taking fewer parameters than the query doesn't match: a helper that ignores its input is not the one you were looking for.",
+      "tr": "프로젝트의 모든 최상위 <code>fn</code>(<code>pub</code> 여부와 상관없이), 함수 타입으로 선언된 모든 <code>const</code>, 그리고 검사기가 시그니처를 완전히 알고 있는 모든 stdlib 함수를 검색합니다. 점수는 없습니다. <code>EXACT</code>는 같은 타입입니다. <code>ASSIGNABLE</code>은 쿼리의 매개변수 타입을 가진 인자로 호출했을 때 검사기 자체의 호출 규칙으로 타입 검사가 통과하고 결과가 쿼리의 반환 타입에 맞는다는 뜻입니다. 제네릭 후보는 얻은 바인딩과 함께 여기에 들어갑니다. 예를 들면 <code>{\"T\": \"string\"}</code>입니다. <code>UNDETERMINED</code>는 거부된 것은 없지만 검사기에 짝 중 하나에 대한 규칙이 없다는 뜻이며, 어느 짝인지는 <code>because</code>가 알려 줍니다. 쿼리보다 매개변수가 적은 후보는 일치하지 않습니다. 입력을 무시하는 헬퍼는 찾던 것이 아니기 때문입니다."
+    },
+    {
+      "id": "h-79ab7a79",
+      "kind": "html",
+      "en": "The answer counts what it didn't compare under <code>not_searched</code>: the methods of <code>string</code>, <code>Array</code> and <code>number</code>, npm values, local lambdas, stdlib exports with no full signature, and any file that doesn't parse, by name. Two things make <code>UNDETERMINED</code> noisier than it should be today. A function value's parameters aren't compared yet, so a query with a callback parameter lists every stdlib function over an array, and a bound on a type parameter isn't checked where a call instantiates it.",
+      "tr": "답은 비교하지 않은 것을 <code>not_searched</code> 아래에 셉니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드, npm 값, 지역 람다, 완전한 시그니처가 없는 stdlib export, 그리고 파싱되지 않는 파일(이름으로)입니다. 지금은 두 가지 때문에 <code>UNDETERMINED</code>가 필요 이상으로 많이 나옵니다. 함수 값의 매개변수는 아직 비교하지 않으므로, 콜백 매개변수가 있는 쿼리는 배열을 다루는 stdlib 함수를 모두 나열합니다. 그리고 타입 매개변수의 제약은 호출이 그것을 인스턴스화하는 곳에서 검사되지 않습니다."
+    },
+    {
       "id": "h-5e1d718b",
       "kind": "html",
       "en": "The other direction: what does this depend on, and what does that module give me",
@@ -287,16 +341,16 @@
       "tr": "관계의 거울을 만들다가 원래 쪽의 버그를 잡았습니다. 모든 간선에는 출처가 있고, <code>PROVED</code>는 컴파일러가 양 끝을 모두 읽었다는 뜻입니다. 그런데 파싱되지 않는, 아무것도 읽지 않은 모듈로 향하는 간선에 대해 <code>PROVED</code>라고 답하고 있었습니다. 이제는 이유와 함께 <code>UNDETERMINED</code>라고 답하며, <code>glyph_references</code>와 <code>glyph_impact</code>가 같은 함수를 호출하므로 둘 다 같은 방식으로 틀렸고 둘 다 고쳐졌습니다."
     },
     {
-      "id": "h-fb980e29",
+      "id": "h-adaf2fac",
       "kind": "html",
-      "en": "Eleven tools, and no client required",
-      "tr": "도구 열한 개, 클라이언트는 필요 없음"
+      "en": "Twelve tools, and no client required",
+      "tr": "도구 열두 개, 클라이언트는 필요 없음"
     },
     {
-      "id": "h-0479f586",
+      "id": "h-d9d5c335",
       "kind": "html",
-      "en": "<code>glyph mcp</code> serves eleven: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
-      "tr": "<code>glyph mcp</code>는 열한 개를 제공합니다: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>."
+      "en": "<code>glyph mcp</code> serves twelve: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>.",
+      "tr": "<code>glyph mcp</code>는 열두 개를 제공합니다: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>, <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>."
     },
     {
       "id": "h-9abd68c7",
@@ -335,10 +389,10 @@
       "tr": "지금 제공되는 것"
     },
     {
-      "id": "h-a4983ea8",
+      "id": "h-efabb3b9",
       "kind": "html",
-      "en": "Eleven read tools over MCP, each with a <code>glyph query</code> verb.",
-      "tr": "MCP로 제공되는 읽기 도구 열한 개, 각각 <code>glyph query</code> 동사가 있습니다."
+      "en": "Twelve read tools over MCP, each with a <code>glyph query</code> verb.",
+      "tr": "MCP로 제공되는 읽기 도구 열두 개, 각각 <code>glyph query</code> 동사가 있습니다."
     },
     {
       "id": "h-eaf09bfb",
@@ -377,6 +431,12 @@
       "tr": "hover는 모듈 세 개짜리 프로젝트에서 감사가 확인한 위치 열네 곳 모두에 답하며, 이 작업을 시작하기 전에는 두 곳이었습니다. 다른 모듈에서 선언된 이름은 그 모듈 자체의 선언에서 답하므로, import 바인딩, 호출 위치의 import한 함수, 값으로 쓴 import한 variant, import한 레코드에서 읽은 필드 모두 타입을 가집니다."
     },
     {
+      "id": "h-5835fe0a",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> finds a project or stdlib function by its type, and says when the one it found is private to another module.",
+      "tr": "<code>glyph_signatures</code>는 프로젝트나 stdlib의 함수를 타입으로 찾고, 찾은 함수가 다른 모듈의 private 함수이면 그렇다고 알려 줍니다."
+    },
+    {
       "id": "h-21213f2b",
       "kind": "html",
       "en": "<code>glyph_dependencies</code> and <code>glyph_exports</code> close the set G221 asked for.",
@@ -411,6 +471,12 @@
       "kind": "html",
       "en": "No tool here writes: no rename, no applied edit.",
       "tr": "여기 있는 어떤 도구도 쓰지 않습니다. 이름 바꾸기도, 편집 적용도 없습니다."
+    },
+    {
+      "id": "h-24e42267",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.",
+      "tr": "<code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고, 대신 개수를 셉니다."
     },
     {
       "id": "h-59d7723c",

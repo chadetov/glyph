@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Conecta tu agente a Glyph por MCP · Glyph</title>
-    <meta name="description" content="glyph mcp ejecuta un servidor MCP con once herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query." />
+    <meta name="description" content="glyph mcp ejecuta un servidor MCP con doce herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query." />
     <link rel="canonical" href="https://glyphlang.io/es/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/es/mcp/" />
     <meta property="og:title" content="Conecta tu agente a Glyph por MCP" />
-    <meta property="og:description" content="glyph mcp ejecuta un servidor MCP con once herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query." />
+    <meta property="og:description" content="glyph mcp ejecuta un servidor MCP con doce herramientas: qué es un símbolo, qué rompe un cambio, diagnósticos, referencias y más. Cada una es también un verbo de glyph query." />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -422,7 +422,7 @@
       <h1 class="q-title">Conecta tu agente al compilador de Glyph</h1>
 
       <p class="short-answer">
-        <code>glyph mcp</code> ejecuta un <strong>servidor de Model Context Protocol</strong> con once herramientas sobre tu proyecto: qué es un símbolo, qué se rompe si lo cambias, si un valor de un tipo puede ir donde se declara otro, de qué depende una declaración, qué exporta un módulo, diagnósticos comprobados dentro del proyecto, el tipo en la posición del cursor, dónde se define un nombre, cada referencia a él, cada sitio con <code>match</code> sobre una unión y búsqueda de símbolos. Cada una es también un verbo de <code>glyph query</code>, así que un agente sin cliente MCP hace las mismas preguntas y recibe los mismos bytes.
+        <code>glyph mcp</code> ejecuta un <strong>servidor de Model Context Protocol</strong> con doce herramientas sobre tu proyecto: qué es un símbolo, qué se rompe si lo cambias, si un valor de un tipo puede ir donde se declara otro, de qué depende una declaración, qué exporta un módulo, diagnósticos comprobados dentro del proyecto, el tipo en la posición del cursor, dónde se define un nombre, cada referencia a él, cada sitio con <code>match</code> sobre una unión y búsqueda de símbolos. Cada una es también un verbo de <code>glyph query</code>, así que un agente sin cliente MCP hace las mismas preguntas y recibe los mismos bytes.
       </p>
 
       <div class="detail">
@@ -451,13 +451,13 @@
 
       <div class="detail">
         <p>
-          Al conectarse por primera vez, el cliente llama a <code>initialize</code> y <code>tools/list</code>; el servidor anuncia las once herramientas de abajo. Las posiciones que envías siguen la convención de LSP: una <code>line</code> empezando en 0 y un <code>character</code> empezando en 0, en unidades de código UTF-16. Los rangos de los diagnósticos vuelven como los imprime <code>glyph check --json</code>, con <code>line</code> y <code>col</code> empezando en 1 más el <code>offset</code> en bytes.
+          Al conectarse por primera vez, el cliente llama a <code>initialize</code> y <code>tools/list</code>; el servidor anuncia las doce herramientas de abajo. Las posiciones que envías siguen la convención de LSP: una <code>line</code> empezando en 0 y un <code>character</code> empezando en 0, en unidades de código UTF-16. Los rangos de los diagnósticos vuelven como los imprime <code>glyph check --json</code>, con <code>line</code> y <code>col</code> empezando en 1 más el <code>offset</code> en bytes.
         </p>
         <p>
-          La descripción de cada herramienta lleva el contrato que necesitas en el momento de la llamada, y el manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Ahora son 8,627 en una respuesta de 20,386 bytes, y no se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. <a href="/es/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
+          La descripción de cada herramienta lleva el contrato que necesitas en el momento de la llamada, y el manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con doce herramientas son 9,311 en una respuesta de 21,815 bytes, y no se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. <a href="/es/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
         </p>
 
-        <h2 class="block-label" id="the-eleven-tools">Las once herramientas<a class="h-anchor" href="#the-eleven-tools" aria-label="Enlace a esta sección">#</a></h2>
+        <h2 class="block-label" id="the-twelve-tools">Las doce herramientas<a class="h-anchor" href="#the-twelve-tools" aria-label="Enlace a esta sección">#</a></h2>
       </div>
 
       <div class="code">
@@ -503,6 +503,11 @@ glyph_variants(path, name)
 <span class="cm">// search top-level declarations and union variants by name, each</span>
 <span class="cm">// entry with its identity, `pub`, kind and one-line signature</span>
 glyph_symbols(query)
+
+<span class="cm">// search by type instead: every project fn, function-typed const and</span>
+<span class="cm">// fully typed stdlib export that fits a function type, as EXACT,</span>
+<span class="cm">// ASSIGNABLE or UNDETERMINED, with whether `path` can import it</span>
+glyph_signatures(type)                     <span class="cm">// and optionally path, limit</span>
 
 <span class="cm">// what one declaration depends on: every declaration its own source</span>
 <span class="cm">// names, split by relation (CALLS, REFERENCES, FIELD_ACCESS), each</span>
@@ -579,7 +584,7 @@ glyph_exports(module)</pre>
       </div>
 
       <div class="code">
-        <span class="cap">las mismas once preguntas, sin cliente</span>
+        <span class="cap">las mismas doce preguntas, sin cliente</span>
 <pre><span class="f">glyph</span> query symbol       <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> orders::OrderStatus
 <span class="f">glyph</span> query impact       <span class="fl">--entity</span> orders::OrderStatus <span class="fl">--change</span> add_variant <span class="fl">--variant</span> Refunded
 <span class="f">glyph</span> query assignable   <span class="fl">--path</span> src/main.glyph <span class="fl">--from</span> <span class="s">'Nullable&lt;int&gt;'</span> <span class="fl">--to</span> int
@@ -589,6 +594,7 @@ glyph_exports(module)</pre>
 <span class="f">glyph</span> query references   <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> create
 <span class="f">glyph</span> query variants     <span class="fl">--path</span> src/orders.glyph <span class="fl">--name</span> OrderStatus
 <span class="f">glyph</span> query symbols      <span class="fl">--query</span> order
+<span class="f">glyph</span> query signatures   <span class="fl">--path</span> src/main.glyph <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span>
 <span class="f">glyph</span> query dependencies <span class="fl">--path</span> src/main.glyph <span class="fl">--entity</span> main::build
 <span class="f">glyph</span> query exports      <span class="fl">--path</span> src/main.glyph <span class="fl">--module</span> orders
 
@@ -608,11 +614,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">Disponible hoy</h3>
-          <p>Un servidor <code>glyph mcp [root]</code> por stdio con once herramientas: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (en todo el workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>. Cada una tiene un verbo de <code>glyph query</code> que imprime el mismo JSON. Las respuestas salen de las propias consultas del compilador, y cada dato que una herramienta no tiene es null, junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. El hover responde sobre un nombre declarado en otro módulo, así que tanto una función importada en el sitio de la llamada como un campo leído de un record importado tienen tipo. La identidad de una entidad llega hasta la librería estándar: el <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import, así que <code>glyph_symbol</code> sobre él responde con <code>Ok(T)</code> y <code>Err(E)</code> y <code>glyph_exports</code> sobre <code>std/result</code> lista su superficie. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null con ese motivo en lugar de faltar.</p>
+          <p>Un servidor <code>glyph mcp [root]</code> por stdio con doce herramientas: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code> (en todo el workspace), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>. Cada una tiene un verbo de <code>glyph query</code> que imprime el mismo JSON. Las respuestas salen de las propias consultas del compilador, y cada dato que una herramienta no tiene es null, junto a una frase <code>&lt;key&gt;_absent</code> que explica por qué. El hover responde sobre un nombre declarado en otro módulo, así que tanto una función importada en el sitio de la llamada como un campo leído de un record importado tienen tipo. La identidad de una entidad llega hasta la librería estándar: el <code>Result</code> del preludio es <code>std/result::Result</code>, que es el módulo bajo el que lo registra el resolver y el módulo desde el que el emisor escribe el import, así que <code>glyph_symbol</code> sobre él responde con <code>Ok(T)</code> y <code>Err(E)</code> y <code>glyph_exports</code> sobre <code>std/result</code> lista su superficie. No hay código fuente de Glyph detrás, así que <code>path</code> y <code>range</code> son null con ese motivo en lugar de faltar.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">En camino</h3>
-          <p>Las herramientas solo leen: no puedes renombrar ni aplicar una edición a través de MCP. La parte de escritura está en la línea de comandos, como <code>glyph fix</code>. El servidor vuelve a recorrer el proyecto en cada llamada en lugar de mantener un índice en caché, y se salta cualquier archivo que no se pueda parsear. La respuesta de <code>tools/list</code> ocupa 20,386 bytes, frente a 45,509, y sigue siendo contexto que cada sesión paga al conectarse.</p>
+          <p>Las herramientas solo leen: no puedes renombrar ni aplicar una edición a través de MCP. La parte de escritura está en la línea de comandos, como <code>glyph fix</code>. El servidor vuelve a recorrer el proyecto en cada llamada en lugar de mantener un índice en caché, y se salta cualquier archivo que no se pueda parsear. La respuesta de <code>tools/list</code> ocupa 21,815 bytes, frente a 45,509, y sigue siendo contexto que cada sesión paga al conectarse.</p>
         </div>
       </div>
 

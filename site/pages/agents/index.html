@@ -1,11 +1,11 @@
 ---
 title: For agents and tool builders · Glyph
-description: How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build.
+description: How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.
 layout: article
 nav: agents
 next_steps: |
   Each piece in depth
-  Start here | /mcp/ | agents | The MCP server | Setup, the eleven tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
+  Start here | /mcp/ | agents | The MCP server | Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet. | Set up the server
   /answers/ask-the-compiler/ | lookup | Can my agent ask the compiler what a symbol is? | <code>glyph_symbol</code>: a union's cases with the syntax that constructs each.
   /answers/impact/ | impact | Can the compiler say what a change breaks first? | Six change kinds, one verdict per site, and the csvql run above in full.
   /answers/repair-protocol/ | repair | Does a failed build tell my agent how to fix it? | <code>check --agent</code>, <code>glyph fix</code>, and a walkthrough with real output.
@@ -17,7 +17,7 @@ next_steps: |
 
       <p class="short-answer">
         An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a
-        build failed, and get JSON back. <code>glyph mcp</code> serves eleven tools over stdio,
+        build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio,
         each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the
         language reference offline.
       </p>
@@ -141,7 +141,7 @@ next_steps: |
           <code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this
           site is the same document. <code>glyph llms --json</code> is that knowledge as data, read
           from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules
-          with 340 exports, 49 language decisions, and the eleven tools.
+          with 340 exports, 49 language decisions, and the twelve tools.
           <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.

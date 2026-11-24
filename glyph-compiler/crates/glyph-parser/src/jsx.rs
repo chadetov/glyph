@@ -317,7 +317,7 @@ fn jsx_name(p: &mut Cursor) -> Result<(Arc<str>, Span), ParseError> {
 /// Parse a JSX *element* name, which may be a member-expression path
 /// (`Ctx.Provider`, `Ns.Sub.Comp`) for a namespaced component such as a React
 /// Context provider. Stored as the dotted string; the emitter uses it verbatim
-/// as the `createElement` type, and the resolver resolves only the base
+/// as the element's type, and the resolver resolves only the base
 /// segment. A `.` never follows an intrinsic tag or directive, so this is a
 /// no-op for those.
 ///

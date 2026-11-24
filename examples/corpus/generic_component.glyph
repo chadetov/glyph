@@ -1,0 +1,32 @@
+// Elements of a bounded generic component and of a component whose children
+// are a required prop. Children written between the tags are the `children`
+// field of the props object (D86), so `Panel` is rendered the way React code
+// writes it, and `Badge` takes any props record that has a `label`.
+module generic_component
+
+pub type HasLabel = { label: string }
+
+pub type Tagged = { label: string, tone: string }
+
+pub component Badge<T: HasLabel>(props: T) {
+  return <span class="badge">{props.label}</span>
+}
+
+pub component Panel(props: { title: string, children: Component }) {
+  return <section>
+    <h2>{props.title}</h2>
+    {props.children}
+  </section>
+}
+
+pub component Board(props: { items: Array<Tagged> }) {
+  return <Panel title="board">
+    <for item in={props.items} key={item.label}>
+      <Badge label={item.label} />
+    </for>
+  </Panel>
+}
+
+pub component Note() {
+  return <Panel title="note">just text</Panel>
+}

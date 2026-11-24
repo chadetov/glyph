@@ -810,12 +810,6 @@ pub enum TypeError {
         missing_fields: Vec<String>,
         /// Same rule as `TypeMismatch::no_common_field`.
         no_common_field: bool,
-        /// True for a component element that leaves out a required `children`
-        /// while writing children between its tags. Those children are
-        /// `createElement` arguments after the props object, so they never
-        /// fill the field; the help says so and names the two spellings that
-        /// compile. False everywhere else.
-        children_between_tags: bool,
         /// True when the parameter is `sqlite.from_trusted`'s (G387, D52), so
         /// the help can say that a constant query needs no escape at all. Any
         /// other `taint.Trusted` slot gets the help without the SQL clause.
@@ -834,7 +828,8 @@ pub enum TypeError {
         /// keeps a value is. Computed from the program by `async_slot`, so it
         /// names the callee and the value. Also the help for a `sort`
         /// comparator with too many parameters or a return that is not a
-        /// `number` (G505). `None` everywhere else.
+        /// `number` (G505), and for a spread whose type carries `key` into a
+        /// component element's props (D86). `None` everywhere else.
         kind_help: Option<String>,
         /// Set when the argument is refused because the type it binds a
         /// callee's type parameter to does not satisfy that parameter's
@@ -2404,11 +2399,11 @@ impl TypeError {
             {
                 "`dom.Element` is opaque: Glyph reads no member of a live page element. Hand it to a library (React's `createRoot(el)`) or back to `std/dom`; a page write underneath React is a bug."
             }
+            TypeError::UnknownField { field, .. } if field == "children" => {
+                "Children written between an element's tags are its `children` prop. Declare `children` in the props record (`children: Component`, or `children?: Component` when it may be left out), or write the element without children."
+            }
             TypeError::UnknownField { .. } => {
                 "Check the field name for a typo, or add the field to the type."
-            }
-            TypeError::ArgumentTypeMismatch { children_between_tags: true, .. } => {
-                "Children written between the tags are not part of the props object: the element passes them to React as separate arguments, so they never fill a required `children` field. Declare it optional (`children?: T`) and read it as optional, or pass it as an attribute: `children={...}`."
             }
             TypeError::ArgumentTypeMismatch { no_common_field: true, .. } => {
                 "Pass a value that writes at least one of the parameter record's fields, or change the parameter's type. A value with none of them is refused by `tsc` too (TS2559)."

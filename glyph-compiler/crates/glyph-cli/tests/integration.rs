@@ -616,7 +616,7 @@ fn build_wraps_multi_child_conditional_branches_in_a_fragment() {
     // than one child element occupies a single React node slot. Emitting a bare
     // JS array `[a, b]` there trips React's "unique key" dev warning (the author
     // cannot add keys — `key=` is not placeable on a branch). A multi-child
-    // branch must lower to `React.createElement(React.Fragment, null, ...)`;
+    // branch must lower to a keyless Fragment, `__glyph_els(React.Fragment, ...)`;
     // a single-child branch stays the lone element (no needless Fragment).
     let root = unique_tmp("frag");
     let src = root.join("src");
@@ -646,20 +646,20 @@ fn build_wraps_multi_child_conditional_branches_in_a_fragment() {
     // The multi-child `<else>` branch is grouped in a keyless Fragment.
     assert!(
         ts.contains(
-            "React.createElement(React.Fragment, null, \
-             React.createElement(\"h2\", null, \"heading\"), \
-             React.createElement(\"p\", null, \"paragraph\"))"
+            "__glyph_els(React.Fragment, { children: [\
+             __glyph_el(\"h2\", { children: \"heading\" }), \
+             __glyph_el(\"p\", { children: \"paragraph\" })] })"
         ),
         "multi-child branch did not lower to a Fragment:\n{ts}"
     );
     // The single-child `<if>` branch stays the lone element (no Fragment).
     assert!(
-        ts.contains("? React.createElement(\"span\", null, \"one child\") :"),
+        ts.contains("? __glyph_el(\"span\", { children: \"one child\" }) :"),
         "single-child branch should not be wrapped in a Fragment:\n{ts}"
     );
     // No bare keyless array child survives (the pre-fix, warning-prone form).
     assert!(
-        !ts.contains(": [React.createElement"),
+        !ts.contains(" : [__glyph_el"),
         "a bare keyless array child leaked into a conditional branch:\n{ts}"
     );
 }
@@ -17104,20 +17104,20 @@ fn g242_a_dotted_element_emits_its_tag_as_a_value() {
         report.diagnostics
     );
     let main = std::fs::read_to_string(out.join("main.ts")).expect("main.ts written");
-    assert!(main.contains("React.createElement(ui.Button, "), "{main}");
+    assert!(main.contains("__glyph_el(ui.Button, "), "{main}");
     assert!(!main.contains("\"ui.Button\""), "{main}");
-    assert!(main.contains("React.createElement(\"div\", "), "{main}");
+    assert!(main.contains("__glyph_el(\"div\", ") || main.contains("__glyph_els(\"div\", "), "{main}");
     let other = std::fs::read_to_string(out.join("other.ts")).expect("other.ts written");
-    assert!(other.contains("React.createElement(u.Button, "), "{other}");
+    assert!(other.contains("__glyph_el(u.Button, "), "{other}");
 }
 
 #[test]
 fn g240_the_shapes_tsc_accepts_stay_silent() {
     // Run under `tsc --strict` with real `@types/react` before it was written
     // here: every one of these compiles. A spread may carry any prop, so an
-    // element holding one is not asked for a missing attribute; children ride
-    // as `createElement` varargs rather than as a prop, so a component whose
-    // props record declares no `children` takes them; an optional field may be
+    // element holding one is not asked for a missing attribute; children are
+    // the `children` prop (D86), so a component whose props record declares an
+    // optional `children` takes them; an optional field may be
     // omitted; `key` is React's own attribute; and an intrinsic element's
     // attributes are React's table, not Glyph's.
     let root = unique_tmp("g240ok");
@@ -17136,7 +17136,7 @@ fn g240_the_shapes_tsc_accepts_stay_silent() {
         "main.glyph",
         "module main\n\
          import ui { Button, Props }\n\
-         component Card(props: { title: string }) {\n\
+         component Card(props: { title: string, children?: Component }) {\n\
          \x20 return <div>{props.title}</div>\n\
          }\n\
          pub component App(a: { xs: Array<string>, p: Props }) {\n\
@@ -17181,7 +17181,14 @@ export type ReactNode =
 export interface FunctionComponent<P = {}> {
   (props: P): ReactNode;
 }
-export declare const Fragment: unique symbol;
+export declare const Fragment: FunctionComponent<{ children?: ReactNode }>;
+export type Key = string | number | bigint;
+export type JSXElementConstructor<P> = (props: P) => ReactNode;
+export declare namespace JSX {
+  interface IntrinsicElements {
+    [tag: string]: { [attribute: string]: unknown };
+  }
+}
 export declare function createElement(
   type: string | typeof Fragment,
   props?: object | null,
@@ -17192,6 +17199,13 @@ export declare function createElement<P extends {}>(
   props?: P | null,
   ...children: ReactNode[]
 ): ReactElement<P>;
+"#;
+
+/// `react/jsx-runtime` as `@types/react` declares it, which the element
+/// helpers (D86) call.
+const REACT_JSX_RUNTIME_SUBSET: &str = r#"import { Key, ReactElement } from "./index";
+export declare function jsx(type: unknown, props: unknown, key?: Key): ReactElement;
+export declare function jsxs(type: unknown, props: unknown, key?: Key): ReactElement;
 "#;
 
 /// G247 with `tsc` in the loop. The prelude `Component` used to be written into
@@ -17216,6 +17230,7 @@ fn g247_the_prelude_component_type_checks_against_react_types() {
         r#"{ "name": "@types/react", "version": "18.3.0", "types": "index.d.ts" }"#,
     );
     write_file(&root, "node_modules/@types/react/index.d.ts", REACT_TYPES_SUBSET);
+    write_file(&root, "node_modules/@types/react/jsx-runtime.d.ts", REACT_JSX_RUNTIME_SUBSET);
     write_file(
         &src,
         "views.glyph",
@@ -17299,6 +17314,7 @@ fn a_jsx_case_pattern_builds_and_type_checks_against_react_types() {
         r#"{ "name": "@types/react", "version": "18.3.0", "types": "index.d.ts" }"#,
     );
     write_file(&root, "node_modules/@types/react/index.d.ts", REACT_TYPES_SUBSET);
+    write_file(&root, "node_modules/@types/react/jsx-runtime.d.ts", REACT_JSX_RUNTIME_SUBSET);
     write_file(
         &src,
         "main.glyph",
@@ -17331,7 +17347,7 @@ fn a_jsx_case_pattern_builds_and_type_checks_against_react_types() {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
     let ts = std::fs::read_to_string(out.join("main.ts")).expect("main.ts written");
     assert!(ts.contains("const items = __m0.value;"), "{ts}");
-    assert!(ts.contains("React.createElement(\"p\", null, items.length)"), "{ts}");
+    assert!(ts.contains("__glyph_el(\"p\", { children: items.length })"), "{ts}");
     assert!(ts.contains("const users = __m0.users;"), "{ts}");
     assert!(ts.contains("const total = __m0.total;"), "{ts}");
     assert!(ts.contains("const r = __m0;"), "{ts}");

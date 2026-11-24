@@ -4,9 +4,8 @@
 // sources.
 
 declare module "react" {
-  // What the prelude `Component` lowers to (`React.ReactNode`). The stub's
-  // `createElement` returns it, so an element is assignable to a component's
-  // return type here as it is under React's own types.
+  // What the prelude `Component` lowers to (`React.ReactNode`). An element is
+  // assignable to it here as it is under React's own types.
   export type ReactNode = unknown;
 
   // A DOM-ish event handed to a Glyph JSX event handler.
@@ -24,15 +23,25 @@ declare module "react" {
     onClick?: (event: GlyphEvent) => void;
   };
 
-  export function createElement(
-    type: unknown,
-    props: ElementProps | null,
-    ...children: unknown[]
-  ): ReactNode;
-  // `<>...</>` lowers to `createElement(React.Fragment, ...)`.
-  export const Fragment: unknown;
+  // What `internal/react.ts`, the element helpers JSX lowers to (D86), reads
+  // from React: the intrinsic element table, a component's type, a key and
+  // an element. Every intrinsic tag takes `ElementProps`.
+  export type Key = string | number;
+  export type ReactElement = { type: unknown; props: unknown; key: Key | null };
+  export type JSXElementConstructor<P> = (props: P) => ReactNode;
+  export namespace JSX {
+    interface IntrinsicElements {
+      [tag: string]: ElementProps;
+    }
+  }
+  // `<>...</>` lowers to `__glyph_el(React.Fragment, ...)`.
+  export const Fragment: (props: { children?: ReactNode }) => ReactNode;
   // A context object; `<Ctx.Provider>` is a member-expression element name.
-  type Context<T> = { Provider: unknown; Consumer: unknown; __t?: T };
+  type Context<T> = {
+    Provider: (props: { value: T; children?: ReactNode }) => ReactNode;
+    Consumer: unknown;
+    __t?: T;
+  };
   export function createContext<T>(initial: T): Context<T>;
   export function useContext<T>(ctx: Context<T>): T;
   // React 18's hook signatures, narrowed to what the examples call. The
@@ -42,4 +51,10 @@ declare module "react" {
   export function useState<T>(initial: T | (() => T)): [T, (next: T | ((prev: T) => T)) => void];
   export function useEffect(effect: () => void | (() => void), deps?: ReadonlyArray<unknown>): void;
   export function useMemo<T>(factory: () => T, deps: ReadonlyArray<unknown>): T;
+}
+
+declare module "react/jsx-runtime" {
+  import type { Key, ReactElement } from "react";
+  export function jsx(type: unknown, props: unknown, key?: Key): ReactElement;
+  export function jsxs(type: unknown, props: unknown, key?: Key): ReactElement;
 }

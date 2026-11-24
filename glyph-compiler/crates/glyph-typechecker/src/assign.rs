@@ -4034,7 +4034,6 @@ impl Assigner<'_> {
                                 accepted,
                                 missing_fields: r.missing_fields,
                                 no_common_field: r.no_common_field,
-                                children_between_tags: false,
                                 sql_escape,
                                 record_key: r.record_key,
                                 unknown_value: r.unknown_value,
@@ -4442,8 +4441,10 @@ impl Assigner<'_> {
                 JsxAttr::String { .. } | JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } => {}
             }
         }
-        self.check_jsx_component_attrs(j);
+        // The children are walked first: a lone `{expr}` child is the
+        // `children` field (D86), and the check reads its type.
         self.walk_jsx_children(&j.children);
+        self.check_jsx_component_attrs(j);
     }
 
     fn walk_jsx_children(&mut self, children: &[JsxChild]) {
@@ -4555,7 +4556,7 @@ impl Assigner<'_> {
     /// component declares (G240).
     ///
     /// `<Button variant="nope" />` lowers to
-    /// `React.createElement(Button, { variant: "nope" })`, so an attribute is
+    /// `__glyph_el(Button, { variant: "nope" })` (D86), so an attribute is
     /// an argument and the props record is the parameter it is passed to. The
     /// rule is the call-argument relation reached through the same two
     /// helpers, `value_refusal` and `accepted_values`, which is why a wrong
@@ -4570,16 +4571,15 @@ impl Assigner<'_> {
     /// Three readings the rule is built on, each established by running the
     /// program under `tsc --strict`:
     ///
-    /// - **Children are not a prop.** The emitter passes them as
-    ///   `React.createElement(tag, props, ...children)` varargs, never inside
-    ///   the props object, and `tsc` accepts children on a component whose
-    ///   props record declares no `children` field. So nothing here reads
-    ///   `j.children`. The converse holds too: written children do not
-    ///   supply a `children` field the props record requires, because `tsc`
-    ///   checks the props object alone against the record and reports
-    ///   `children` missing from it. A required `children` is therefore asked
-    ///   for like any other required prop, as an attribute, and a
-    ///   `children?:` field is never asked for.
+    /// - **Children written between the tags are the `children` prop** (D86).
+    ///   The emitter puts them inside the props object, as TypeScript's
+    ///   `react-jsx` transform does: one child as `children: x`, two or more
+    ///   as an array. So they fill a required `children` field, a lone child
+    ///   is checked against the field's type like an attribute's value, and
+    ///   children given to a component whose props record declares no
+    ///   `children` are the unknown field `tsc` refuses as an excess
+    ///   property. Until D86 they were `createElement` arguments after the
+    ///   props object and filled nothing (G253).
     /// - **A spread supplies what it supplies.** `<Button {...p} />` may carry
     ///   every required prop, and `tsc` accepts it, so a missing attribute is
     ///   not decidable next to a spread. An explicitly written attribute is
@@ -4590,7 +4590,7 @@ impl Assigner<'_> {
     ///   `RecordField::optional`, and an element that omits it compiles.
     ///   A written one is checked against the field's type like any other.
     /// - **A required field may not be omitted.** `<Card title="x" />` lowers
-    ///   to `createElement(Card, { title: "x" })`, and `tsc` refuses that
+    ///   to `__glyph_el(Card, { title: "x" })`, and `tsc` refuses that
     ///   object when `Card` requires a `count`: the props object is the
     ///   argument, so the element draws the `E0211` an argument record missing
     ///   a field draws, at the element's name, with the missing names as
@@ -4599,14 +4599,16 @@ impl Assigner<'_> {
     ///   to write `null`, which React's declaration accepts for any component,
     ///   so `<Card />` compiled under `tsc --strict` and crashed at render.
     ///
-    /// `key` is React's own attribute (it lives on `Attributes`, not on the
-    /// props type) and `tsc` accepts it on every component, so it is never an
-    /// unknown one. The emitter also injects it itself on a `<for>`-mapped
-    /// element.
+    /// `key` is React's own attribute, not a prop: the emitter passes it as the
+    /// element's third argument, outside the props object, so it is never an
+    /// unknown one. The emitter also passes it itself for a `<for>`-mapped
+    /// element. A spread whose type carries a `key` field is refused instead,
+    /// since a `key` inside the props object is not the element's key.
     fn check_jsx_component_attrs(&mut self, j: &JsxElement) {
         let Some((props_ty, shape)) = self.jsx_component_props_shape(j) else {
             return;
         };
+        self.check_jsx_spread_keys(j, &props_ty);
         for attr in &j.attrs {
             // A positional attribute belongs to a directive, and a spread's
             // object is checked where it is written, not against one field.
@@ -4664,7 +4666,6 @@ impl Assigner<'_> {
                     accepted,
                     missing_fields: r.missing_fields,
                     no_common_field: r.no_common_field,
-                    children_between_tags: false,
                     sql_escape: false,
                     record_key: r.record_key,
                     unknown_value: r.unknown_value,
@@ -4680,7 +4681,114 @@ impl Assigner<'_> {
                 self.judge_literal_fields(value, &declared, true);
             }
         }
+        self.check_jsx_children_prop(j, &props_ty, &shape);
         self.check_jsx_required_props(j, &props_ty, &shape);
+    }
+
+    /// Children written between a component element's tags, as the `children`
+    /// field of its props record (D86).
+    ///
+    /// The emitter writes them into the props object, so the record is asked
+    /// what it asks of an attribute named `children`. A record with no
+    /// `children` field is the unknown field, at the first child: `tsc`
+    /// refuses the same object as an excess property. A lone child is checked
+    /// against the field's type, an `{expr}` through the expression form of
+    /// the relation and text as the one-literal union it spells. An element
+    /// child's type is not one Glyph holds, and two or more children are an
+    /// array the relation does not compare against an element type here, so
+    /// both are left to `tsc`.
+    fn check_jsx_children_prop(&mut self, j: &JsxElement, props_ty: &Ty, shape: &RecordShape) {
+        let written = jsx_written_children(&j.children);
+        let Some(first) = written.first() else {
+            return;
+        };
+        let Some(field) = shape.fields.iter().find(|f| f.name.as_ref() == "children") else {
+            self.errors.push(TypeError::UnknownField {
+                field: "children".to_string(),
+                type_name: field_owner_display(props_ty),
+                second_name_for: self.second_name_target(props_ty, &shape.owner),
+                fields: shape.fields.iter().map(|f| f.name.to_string()).collect(),
+                record: self.field_owner_decl(&shape.owner),
+                builtin: None,
+                tagged: None,
+                suggestion: None,
+                literal: None,
+                span: jsx_child_span(first),
+            });
+            return;
+        };
+        let [only] = written.as_slice() else {
+            return;
+        };
+        let refusal = match only {
+            JsxChild::Expr(value) => {
+                let found = self.tm.get(value.span()).clone();
+                self.value_refusal(value, &found, &field.ty)
+            }
+            JsxChild::Text { content, span } => {
+                let found = Ty::StringLiteralUnion(vec![glyph_ast::jsx_text_value(content)]);
+                self.assign_incompatible(&found, &field.ty).then(|| {
+                    let display = self.found_display(&found, &field.ty);
+                    self.refusal(&field.ty, display, *span)
+                })
+            }
+            JsxChild::Element(_) => None,
+        };
+        if let Some(r) = refusal {
+            let accepted = self.accepted_values(&r.expected);
+            self.errors.push(TypeError::ArgumentTypeMismatch {
+                expected: ty_display(&r.expected),
+                found: r.found,
+                accepted,
+                missing_fields: r.missing_fields,
+                no_common_field: r.no_common_field,
+                sql_escape: false,
+                record_key: r.record_key,
+                unknown_value: r.unknown_value,
+                interface_reason: r.interface_reason,
+                kind_help: None,
+                span: r.span,
+            });
+        }
+        if let JsxChild::Expr(value) = only {
+            let declared = field.ty.clone();
+            self.judge_literal_fields(value, &declared, true);
+        }
+    }
+
+    /// A spread into a component element's props whose type carries a `key`
+    /// field (record 209). React reads an element's key from the element, not
+    /// from its props object, so a `key` arriving in a spread does not key the
+    /// element, and the emitted props argument (`P & { key?: never }`) is
+    /// refused by `tsc`. Refused here at the spread so the reason is Glyph's.
+    /// A spread whose type the checker does not hold (an npm value) is left to
+    /// `tsc`'s TS2769.
+    fn check_jsx_spread_keys(&mut self, j: &JsxElement, props_ty: &Ty) {
+        for attr in &j.attrs {
+            let JsxAttr::Spread { value, span } = attr else {
+                continue;
+            };
+            let found = self.tm.get(value.span()).clone();
+            let Some(shape) = self.props_record_of(&found) else {
+                continue;
+            };
+            if !shape.fields.iter().any(|f| f.name.as_ref() == "key") {
+                continue;
+            }
+            self.errors.push(TypeError::ArgumentTypeMismatch {
+                expected: ty_display(props_ty),
+                found: ty_display(&found),
+                accepted: None,
+                missing_fields: Vec::new(),
+                no_common_field: false,
+                sql_escape: false,
+                record_key: None,
+                unknown_value: false,
+                interface_reason: None,
+                kind_help: Some(KEY_IN_SPREAD_HELP.to_string()),
+                span: *span,
+            });
+        }
     }
 
     /// The required props a component element does not write (see the last
@@ -4694,36 +4802,33 @@ impl Assigner<'_> {
     /// and not a field of the props record. `found` is `record`, the name a
     /// written object literal has on every other refusal of one.
     fn check_jsx_required_props(&mut self, j: &JsxElement, props_ty: &Ty, shape: &RecordShape) {
-        let mut written: Vec<&Ident> = Vec::new();
+        let mut written: Vec<&str> = Vec::new();
         for attr in &j.attrs {
             match attr {
-                JsxAttr::String { name, .. } | JsxAttr::Expr { name, .. } => written.push(name),
+                JsxAttr::String { name, .. } | JsxAttr::Expr { name, .. } => written.push(name.as_ref()),
                 JsxAttr::Spread { .. } => return,
                 JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } => {}
             }
         }
+        // Children written between the tags are the `children` field (D86).
+        if !jsx_written_children(&j.children).is_empty() {
+            written.push("children");
+        }
         let missing_fields: Vec<String> = shape
             .fields
             .iter()
-            .filter(|f| !f.optional && !written.iter().any(|w| **w == f.name))
+            .filter(|f| !f.optional && !written.iter().any(|w| *w == f.name.as_ref()))
             .map(|f| f.name.to_string())
             .collect();
         if missing_fields.is_empty() {
             return;
         }
-        // Children written between the tags are `createElement` arguments
-        // after the props object, never a field of it, so they do not fill a
-        // required `children`. The refusal stands (`tsc` makes the same one);
-        // the flag is what lets the help say why.
-        let children_between_tags =
-            missing_fields.iter().any(|f| f == "children") && jsx_writes_children(&j.children);
         self.errors.push(TypeError::ArgumentTypeMismatch {
             expected: ty_display(props_ty),
             found: "record".to_string(),
             accepted: None,
             missing_fields,
             no_common_field: false,
-            children_between_tags,
             sql_escape: false,
             record_key: None,
             unknown_value: false,
@@ -9798,7 +9903,6 @@ impl Assigner<'_> {
             accepted: None,
             missing_fields: Vec::new(),
             no_common_field: false,
-            children_between_tags: false,
             sql_escape: false,
             record_key: None,
             unknown_value: false,
@@ -9854,7 +9958,6 @@ impl Assigner<'_> {
             accepted: None,
             missing_fields: Vec::new(),
             no_common_field: false,
-            children_between_tags: false,
             sql_escape: false,
             record_key: None,
             unknown_value: false,
@@ -10775,8 +10878,7 @@ impl Assigner<'_> {
                 accepted,
                 missing_fields: r.missing_fields,
                 no_common_field: r.no_common_field,
-                children_between_tags: false,
-                sql_escape: false,
+                    sql_escape: false,
                 record_key: r.record_key,
                 unknown_value: r.unknown_value,
                 interface_reason: r.interface_reason,
@@ -15160,20 +15262,32 @@ fn levenshtein(a: &str, b: &str) -> usize {
 }
 
 
-/// True when an element passes React at least one child: an element, an
-/// `{expr}`, or text that survives the emitter's whitespace rule. Text that
-/// spans lines and holds only spaces and tabs is formatting and is dropped;
-/// any other text, a lone space on one line included, is passed.
-fn jsx_writes_children(children: &[JsxChild]) -> bool {
-    children.iter().any(|c| match c {
-        JsxChild::Element(_) | JsxChild::Expr(_) => true,
-        JsxChild::Text { content, .. } => {
-            let spans_lines = content.contains('\n') || content.contains('\r');
-            content.chars().any(|ch| !matches!(ch, ' ' | '\t' | '\n' | '\r'))
-                || (!spans_lines && !content.is_empty())
-        }
-    })
+/// The children an element passes React, in the order the emitter writes
+/// them into its props object (D86). Text the emitter drops (whitespace that
+/// is only formatting) is not one, and neither is an `<else>`, which the
+/// emitter folds into the `<if>` before it.
+fn jsx_written_children(children: &[JsxChild]) -> Vec<&JsxChild> {
+    children
+        .iter()
+        .filter(|c| match c {
+            JsxChild::Text { content, .. } => !glyph_ast::jsx_text_value(content).is_empty(),
+            JsxChild::Element(el) => el.kind() != JsxKind::Else,
+            JsxChild::Expr(_) => true,
+        })
+        .collect()
 }
+
+/// Where a child is written, for a diagnostic about it.
+fn jsx_child_span(child: &JsxChild) -> Span {
+    match child {
+        JsxChild::Text { span, .. } => *span,
+        JsxChild::Element(el) => el.span,
+        JsxChild::Expr(e) => e.span(),
+    }
+}
+
+/// The help for a spread that carries `key` into a component's props.
+const KEY_IN_SPREAD_HELP: &str = "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread.";
 
 #[cfg(test)]
 mod tests {
@@ -25463,7 +25577,7 @@ fn f(a: Answer) -> number {
              component Button(props: Props) -> Component {\n\
              \x20 return <button>{props.label}</button>\n\
              }\n\
-             component Card(props: { title: string }) -> Component {\n\
+             component Card(props: { title: string, children?: Component }) -> Component {\n\
              \x20 return <div>{props.title}</div>\n\
              }\n\
              component App(a: { xs: Array<string> }) -> Component {\n\
@@ -25478,6 +25592,84 @@ fn f(a: Answer) -> number {
              }\n",
         );
         assert!(errs.is_empty(), "no correct shape is refused: {errs:?}");
+    }
+
+    /// D86. Children written between the tags are the `children` prop, as
+    /// the emitter now writes them, so they fill a required `children` and
+    /// are checked against its type. Each case is a row of record 208's R5
+    /// probe table, or of record 209's condition 1.
+    const CARD: &str = "module m\n\
+         component Card(props: { title: string, children: Component }) -> Component {\n\
+         \x20 return <div>{props.title}{props.children}</div>\n\
+         }\n\
+         component Label(props: { children: string }) -> Component {\n\
+         \x20 return <p>{props.children}</p>\n\
+         }\n\
+         component Plain(props: { title: string }) -> Component {\n\
+         \x20 return <p>{props.title}</p>\n\
+         }\n";
+
+    fn jsx_errors(app_body: &str) -> Vec<TypeError> {
+        errors_of(&format!(
+            "{CARD}component App(a: {{ n: number }}) -> Component {{\n  return {app_body}\n}}\n"
+        ))
+    }
+
+    #[test]
+    fn written_children_fill_a_required_children_field() {
+        let errs = jsx_errors("<div><Card title=\"x\">hello</Card><Card title=\"y\"><b>a</b>{a.n}</Card><Label>hi</Label></div>");
+        assert!(errs.is_empty(), "{errs:?}");
+    }
+
+    #[test]
+    fn a_required_children_field_left_unwritten_is_still_missing() {
+        let errs = jsx_errors("<Card title=\"x\" />");
+        assert!(
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { missing_fields, .. }] if missing_fields == &vec!["children".to_string()]),
+            "{errs:?}"
+        );
+        assert_eq!(errs[0].code(), "E0211");
+    }
+
+    #[test]
+    fn a_lone_child_is_checked_against_the_children_type() {
+        let errs = jsx_errors("<Label>{5}</Label>");
+        assert!(
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "number"),
+            "{errs:?}"
+        );
+        assert_eq!(errs[0].code(), "E0211");
+        assert!(jsx_errors("<Label>{a.n}</Label>").iter().any(|e| e.code() == "E0211"));
+    }
+
+    #[test]
+    fn children_given_to_a_record_without_children_are_an_unknown_field() {
+        let errs = jsx_errors("<Plain title=\"x\">extra</Plain>");
+        assert!(
+            matches!(errs.as_slice(), [TypeError::UnknownField { field, .. }] if field == "children"),
+            "{errs:?}"
+        );
+        assert_eq!(errs[0].code(), "E0210");
+        let help = errs[0].help().expect("help");
+        assert!(help.contains("`children` prop"), "{help}");
+    }
+
+    #[test]
+    fn a_spread_that_carries_key_is_refused_at_the_spread() {
+        let errs = errors_of(&format!(
+            "{BUTTON}\
+             type Keyed = {{ variant: Variant, label: string, key: string }}\n\
+             component App(a: {{ k: Keyed, p: Props }}) -> Component {{\n\
+             \x20 return <div>\n\
+             \x20   <Button {{...a.k}} />\n\
+             \x20   <Button {{...a.p}} key=\"a\" />\n\
+             \x20 </div>\n\
+             }}\n"
+        ));
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].code(), "E0211");
+        let help = errs[0].help().expect("help");
+        assert!(help.starts_with("`key` is not a prop: React reads it from the element"), "{help}");
     }
 
     /// A spread may carry any prop, so an element that has one is not asked

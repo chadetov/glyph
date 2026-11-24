@@ -1,0 +1,18 @@
+module neg
+
+// D86. Children written between a component element's tags are its
+// `children` prop: the emitter writes them into the props object, as
+// TypeScript's `react-jsx` transform does. A props record that declares no
+// `children` has no field for them, and `tsc` refuses the emitted object as
+// an excess property. Until D86 they were passed outside the props object,
+// filled nothing, and a required `children` was missing however many
+// children the element wrote (G253).
+type KidsProps = { title: string }
+
+component Kids(props: KidsProps) {
+  return <div>{props.title}</div>
+}
+
+pub component App() {
+  return <Kids title="t">hello</Kids>
+}

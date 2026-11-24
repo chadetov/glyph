@@ -868,7 +868,7 @@ pub enum JsxAttr {
     Pattern { pattern: Pattern, span: Span },
     /// `{...expr}` — spread the object `expr` into the element's props (the
     /// react-hook-form `{...register("name")}` idiom). Lowers to an object
-    /// spread inside the `createElement` props.
+    /// spread inside the element's props object.
     Spread { value: Expr, span: Span },
 }
 

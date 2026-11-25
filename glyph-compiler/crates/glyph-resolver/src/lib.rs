@@ -46,7 +46,9 @@ pub use module_graph::{
     verify_qualified_type_refs, CompositeGraph, ModuleExports, ModuleGraph, ModuleId,
     ModuleInterner, ModuleResolution, ModuleSite, StdlibStubs, RESERVED_MODULE_PREFIXES,
 };
-pub use stdlib_types::{is_stdlib_type_only, stdlib_type_only_pairs};
+pub use stdlib_types::{
+    is_stdlib_constant, is_stdlib_type_only, stdlib_constant_pairs, stdlib_type_only_pairs,
+};
 pub use prelude::{build_prelude, prelude_declaring_module, Prelude};
 pub use resolve::{
     resolve_module, QualifiedTypeRef, ResolutionMap, ResolvedModule, ResolvedRef,

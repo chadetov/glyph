@@ -2034,12 +2034,34 @@ pub fn route(req: Request) -> Result<Response, string> {
 ## std/schema
 
 Mostly internal: the factory behind a record type's auto-generated `T.schema`,
-and the depth limit every generated check obeys (D50).
+the depth limit every generated check obeys (D50), and a second name for the
+prelude `Issue` (D95).
 
 ```
 schema<T>(name: string, is_at: fn(unknown, number) -> bool, parse_at?: fn(unknown, number) -> Result<T, Array<Issue>>) -> Schema<T>
 MAX_DEPTH: number                                    // 1000
+type Issue                                           // the prelude Issue
 ```
+
+`schema.Issue` is the prelude `Issue` under a module's name. A module that
+declares or imports an `Issue` of its own (an issue tracker's core type) uses
+it to name the one every parser reports:
+
+```glyph
+module tracker
+
+import std/json
+import std/schema
+
+pub type Issue = { id: string, title: string }
+
+pub fn load(text: string) -> Result<Array<Issue>, Array<schema.Issue>> {
+  return json.parse<Array<Issue>>(text)
+}
+```
+
+In that module, diagnostics and hover print the prelude type `schema.Issue`.
+Everywhere else it is plain `Issue`, and the two spellings are one type.
 
 `is_at` and `parse_at` are handed the value and its depth, counted in objects
 and arrays from 1 at the root, so an `array()` schema checks its elements one

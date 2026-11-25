@@ -61,7 +61,7 @@ below.
 | `E0107` | Unused variable binding (warning) |
 | `E0108` | Unreachable code after `return`/`break`/`continue` (warning) |
 | `E0109` | A TypeScript reserved word (`class`, `new`, `switch`, `eval`, ...) used as a declaration, parameter, or binding name |
-| `E0110` | A top-level declaration whose name shadows a global the emitted module depends on (`Error`, `Number`, `Object`, `Array`, `Promise`, `Record`, or a prelude name such as `number`, `par`, `print`, `string`, `Issue`) |
+| `E0110` | A top-level declaration whose name shadows a name the emitted module depends on (`Array`, or a prelude name such as `number`, `par`, `print`, `string`), or a declaration or binding whose name begins with `__`, the compiler's prefix |
 | `E0111` | `type Key = string \| number`: bare primitive names on the right of `\|` declare tagged-union variants, not a union of those types |
 | `E0112` | A module with no `pub` declaration, no `main`, and no `import` anywhere in the project naming it: nothing in it is reachable (warning) |
 | `E0113` | A `module` line starting with `std` or `extern`: both prefixes are the compiler's own (D15), so nothing can import this file |
@@ -96,10 +96,12 @@ silent. A variant named `Error` emits `export function Error(...)` at module
 top level, and every `new Error(...)` the compiler emits below it resolves to
 the variant instead. The list is in
 `crates/glyph-resolver/src/reserved.rs`; the full set is tabulated in
-[reserved words](reference/reserved-words.md). A module-local `type Issue` is
-the same failure one step further down: the emitted descriptors keep writing
-`Issue[]`, so the module compiles until `tsc` complains about generated code
-you never wrote. `E0111` is the case that reads most like a TypeScript program
+[reserved words](reference/reserved-words.md). `Error`, `Number`, `Object`,
+`Promise` and `Issue` were once on it and are free now: a module that takes one
+of those names gets the compiler's references routed through a private alias
+instead (G63, D95). That alias is why a name beginning with `__` is also
+`E0110`: the prefix is the compiler's, and a `type __GlyphResult` of yours
+collides with the import the emitted module already writes. `E0111` is the case that reads most like a TypeScript program
 and is not one: see the same page.
 
 `E0104` fires when a local import names no module under the project root. Glyph

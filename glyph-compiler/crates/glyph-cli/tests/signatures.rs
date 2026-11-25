@@ -264,7 +264,8 @@ fn what_is_not_searched_is_counted_and_a_broken_file_is_named() {
         json!(["more::LOCAL"])
     );
     for name in [
-        "stdlib exports with no signature",
+        "stdlib functions with no signature",
+        "stdlib types and constants with no signature",
         "stdlib exports with a partial signature",
         "methods of `string`, `Array` and `number`",
         "npm and node values",
@@ -315,4 +316,139 @@ fn a_bounded_candidate_is_undetermined_until_g264() {
     assert_eq!(label["tier"], "UNDETERMINED", "{label}");
     assert_eq!(label["instantiation"], json!({ "T": "Doc" }), "{label}");
     assert!(label["because"].as_str().unwrap().contains("G264"), "{label}");
+}
+
+const ALIASES: &str = "module aliases
+
+pub type Fx = fn(string) -> string
+
+pub type Fy = Fx
+
+pub type Gx<T> = fn(T) -> T
+
+pub type Paper = { body: string, }
+
+pub type Ext = extern_ts(\"(s: string) => string\")
+
+const SEED: number = 1
+
+pub type Seeded = typeof SEED
+
+pub fn twice(n: int) -> int {
+  return n * 2
+}
+
+pub fn loud(s: string) -> string {
+  return s
+}
+
+pub const LOUD: Fx = loud
+
+pub async fn fetch_upper(s: string) -> string {
+  return s
+}
+";
+
+fn alias_project(prefix: &str) -> PathBuf {
+    let root = project(prefix);
+    std::fs::write(root.join("src/aliases.glyph"), ALIASES).expect("write aliases");
+    root
+}
+
+/// Record 210, section 4: a name declared as a function type is read through,
+/// so `Fx` and `fn(string) -> string` get the same answer.
+#[test]
+fn a_function_type_alias_is_read_through() {
+    let root = alias_project("alias_fn");
+    let spelled = answer(&root, &["--type", "fn(string) -> string", "--path", "src/aliases.glyph", "--limit", "1000"]);
+    for name in ["Fx", "Fy", "Gx<string>"] {
+        let a = answer(&root, &["--type", name, "--path", "src/aliases.glyph", "--limit", "1000"]);
+        assert_eq!(a["query"]["asked"], name, "{a}");
+        assert_eq!(a["query"]["read_as"], "fn(string) -> string", "{name}: {a}");
+        assert_eq!(a["totals"], spelled["totals"], "{name} answered differently from its expansion");
+        assert_eq!(a["matches"], spelled["matches"], "{name} answered differently from its expansion");
+    }
+}
+
+#[test]
+fn an_alias_that_is_not_a_function_type_exits_two_naming_it() {
+    let root = alias_project("alias_refusals");
+    for (ty, want) in [
+        ("Paper", "`Paper` stands for `{ body: string }`, not a function type"),
+        ("Gx", "write its type arguments"),
+        ("Ext", "`extern_ts` or `typeof`"),
+        ("Seeded", "`extern_ts` or `typeof`"),
+        ("string", "not a function type"),
+    ] {
+        let (code, stdout, stderr) = query(&root, &["--type", ty, "--path", "src/aliases.glyph"]);
+        assert_eq!(code, 2, "`{ty}` was answered: {stdout}");
+        assert!(stderr.contains(want), "`{ty}`: {stderr}");
+    }
+}
+
+/// Record 210, section 4: `signature` is the declaration as written, so `int`
+/// survives; `read_as` is the checker's reading.
+#[test]
+fn a_candidate_signature_is_the_declaration_as_written() {
+    let root = alias_project("written");
+    let a = answer(&root, &["--type", "fn(number) -> number", "--path", "src/aliases.glyph", "--limit", "1000"]);
+    let twice = find(&matches(&a), "aliases::twice").cloned().expect("twice fits");
+    assert_eq!(twice["signature"], "fn(int) -> int", "{twice}");
+    assert_eq!(twice["read_as"], "fn(number) -> number", "{twice}");
+    let a = answer(&root, &["--type", "fn(string) -> string", "--path", "src/aliases.glyph", "--limit", "1000"]);
+    let loud = find(&matches(&a), "aliases::LOUD").cloned().expect("LOUD fits");
+    assert_eq!(loud["signature"], "Fx", "{loud}");
+    assert_eq!(loud["read_as"], "fn(string) -> string", "{loud}");
+}
+
+/// Record 210, section 4: an async candidate that would fit a synchronous
+/// query but for `async` is counted and named under `excluded`.
+#[test]
+fn a_candidate_left_out_for_async_is_counted() {
+    let root = alias_project("async_excluded");
+    let a = answer(&root, &["--type", "fn(string) -> string", "--limit", "1000"]);
+    let ms = matches(&a);
+    assert!(find(&ms, "aliases::fetch_upper").is_none(), "{a}");
+    let excluded = a["excluded"].as_array().expect("excluded").clone();
+    let entry = excluded
+        .iter()
+        .find(|e| e["class"] == "fits except for async")
+        .cloned()
+        .expect("the async entry");
+    let names: Vec<&str> = entry["names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).collect();
+    assert!(names.contains(&"aliases::fetch_upper"), "{entry}");
+    assert!(names.contains(&"text::fetch_name"), "{entry}");
+    assert_eq!(entry["count"], names.len(), "{entry}");
+
+    // Asked async, the synchronous helpers are the ones left out.
+    let a = answer(&root, &["--type", "async fn(string) -> string", "--limit", "1000"]);
+    assert!(find(&matches(&a), "aliases::fetch_upper").is_some(), "{a}");
+    let entry = a["excluded"][0].clone();
+    let names: Vec<&str> = entry["names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).collect();
+    assert!(names.contains(&"text::normalize"), "{entry}");
+}
+
+/// Record 210, section 4: the stdlib exports with no signature are split into
+/// the functions the search misses and the types and constants that are never
+/// candidates.
+#[test]
+fn the_stdlib_with_no_signature_is_split_by_kind() {
+    let root = project("split");
+    let a = answer(&root, &["--type", "fn(string) -> string"]);
+    let ns = a["not_searched"].as_array().expect("not_searched").clone();
+    let class = |name: &str| ns.iter().find(|n| n["class"] == name).cloned().unwrap_or_else(|| panic!("no `{name}`: {a}"));
+    let fns = class("stdlib functions with no signature");
+    let other = class("stdlib types and constants with no signature");
+    let names = |v: &Value| -> Vec<String> {
+        v["names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap().to_string()).collect()
+    };
+    let (f, o) = (names(&fns), names(&other));
+    assert_eq!(fns["count"], f.len());
+    assert_eq!(other["count"], o.len());
+    assert!(f.contains(&"std/crypto::sha256".to_string()), "{fns}");
+    for not_a_function in ["std/schema::MAX_DEPTH", "std/decimal::zero", "std/option::None", "std/fs::ErrorKind"] {
+        assert!(o.contains(&not_a_function.to_string()), "{not_a_function}: {other}");
+        assert!(!f.contains(&not_a_function.to_string()), "{not_a_function} counted as a function");
+    }
+    assert!(!ns.iter().any(|n| n["class"] == "stdlib exports with no signature"), "{a}");
 }

@@ -1592,22 +1592,47 @@ test.property<T>(predicate, gen, count?) -> Result<void, string>
 Property tests are deterministic (sampled by index, no RNG). Run them with
 `@example` (see Testing below).
 
-### std/http (client + server)
+### std/fetch (HTTP client, any host)
 
 ```
-type Request  = { url: string, method: string, headers: Record<string, string>, body: unknown, raw: string }
 type Response = { status: number, headers: Record<string, string>, body: unknown, raw: string, url: string }
 type HttpError = { status: number, message: string, kind: "timeout" | "network" | "status" | "argument" }
 type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: "follow" | "manual" | "error" }
                                                       // timeout_ms defaults to 30000; 0 means no timeout
-type Handler  = fn(Request) -> Result<Response, string>   // may be async
 
-http.get(url) -> Result<Response, HttpError>          // client; async, await it; 30 000 ms deadline
-http.post(url, body) -> Result<Response, HttpError>   // client; async; put/patch/del/head likewise
-http.head(url) -> Result<Response, HttpError>         // status and headers, no body
-http.fetch_of(url, method) -> Fetch                   // the verbs' defaults: timeout_ms 30000, redirect "follow", no body
-http.send(f: Fetch) -> Result<Response, HttpError>    // your own deadline and redirect policy; timeout_ms 0 opts out
-http.to_text(resp) -> Result<string, string>          // the body as the exact text received
+fetch.get(url) -> Result<Response, HttpError>         // async, await it; 30 000 ms deadline
+fetch.post(url, body) -> Result<Response, HttpError>  // async; put/patch/del/head likewise
+fetch.head(url) -> Result<Response, HttpError>        // status and headers, no body
+fetch.fetch_of(url, method) -> Fetch                  // the verbs' defaults: timeout_ms 30000, redirect "follow", no body
+fetch.send(f: Fetch) -> Result<Response, HttpError>   // your own deadline and redirect policy; timeout_ms 0 opts out
+fetch.to_text(resp) -> Result<string, string>         // the body as the exact text received
+```
+
+`std/fetch` imports nothing from node, so it runs in a page, a worker and node
+alike. Write it in new code and in every module a browser loads; the global
+`fetch` is E0103. Read a typed body with the type's descriptor:
+`match await fetch.get(url) { Ok(r) => Ticket.parse(r.body), ... }`.
+
+Every verb gives up after 30 000 ms with `kind: "timeout"`; a peer that accepts
+and never answers is an `Err`, not a hang. To change the bound, build the
+request with `fetch.fetch_of(url, "GET")`, set `timeout_ms` on it (0 means no
+timeout, written at the call site so it is greppable), and `await
+fetch.send(req)`. A deadline above 2147483647 ms is refused with an `Err` of
+`kind: "argument"` naming the limit. `match e.kind` is exhaustive over all four
+kinds. A client call reports the response headers it received, with the names
+lowercased. In a browser a CORS refusal or an offline host is
+`kind: "network"`, and a `manual` redirect is an `Err` of `kind: "status"`,
+because a page cannot see the redirect's status or `location`.
+
+### std/http (server, node only; keeps the client names)
+
+```
+type Request  = { url: string, method: string, headers: Record<string, string>, body: unknown, raw: string }
+type Handler  = fn(Request) -> Result<Response, string>   // may be async
+                                                     // Response, HttpError, HttpErrorKind, RedirectPolicy and
+                                                     // Fetch are std/fetch's types under a second name
+
+http.get/post/put/patch/del/head/send/fetch_of/to_text // std/fetch's functions, same signatures
 http.listen(host, port, handler) -> Result<Server, ServerError>   // async; resolves when BOUND
                                                      // Server is std/net's: stop with net.stop
 http.json(status, body) -> Response                   // application/json response
@@ -1621,6 +1646,10 @@ http.form(req) -> Record<string, string>              // parse an x-www-form-url
 http.raw(req) -> string                               // unparsed request body, for HMAC signature verification
 ```
 
+`std/http` loads `node:http`, so a page that imports it does not bundle. An
+`http.Response` is a `fetch.Response`, so a value passes between the two
+modules with no conversion.
+
 `req.body` is the parsed body; `http.raw(req)` is the unparsed bytes as received,
 what an HMAC signature must be verified over (re-serializing the parsed body
 changes whitespace and key order, so a recomputed signature would not match).
@@ -1632,15 +1661,7 @@ percent escapes decode, a repeated key keeps the last value) without touching
 type is inferred from the body only when the headers do not already name one.
 Every character Node refuses to write in a header is stripped from the value
 first, so a `location` built from user input can neither split the response
-(CR/LF) nor crash the server (anything above U+00FF). A client call reports the
-response headers it received, with the names lowercased.
-
-Every client verb gives up after 30 000 ms with `kind: "timeout"`; a peer that
-accepts and never answers is an `Err`, not a hang. To change the bound, build
-the request with `http.fetch_of(url, "GET")`, set `timeout_ms` on it (0 means no
-timeout, written at the call site so it is greppable), and `await http.send(req)`.
-A deadline above 2147483647 ms is refused with an `Err` of `kind: "argument"`
-naming the limit. `match e.kind` is exhaustive over all four kinds.
+(CR/LF) nor crash the server (anything above U+00FF).
 
 A `Handler` returns `Ok(response)` for any status (a 404 is a normal `Ok`) or
 `Err(message)` (sent as a 500). `await http.listen(host, port, handler)` binds
@@ -2132,7 +2153,9 @@ is not exported and the script's import would find nothing.
 Only some of the standard library can go into a page. `std/dom` needs one;
 `std/fs`, `std/net`, `std/process` and the other node modules import `node:`
 builtins when they load, so a page that imports one breaks as it loads. The
-host table at the top of `docs/reference/stdlib.md` lists which is which.
+host table at the top of `docs/reference/stdlib.md` lists which is which. A page
+that talks to a server imports `std/fetch`, not `std/http`: `std/http` loads
+`node:http` for its server half, and Vite refuses to bundle it.
 
 ## Testing
 
@@ -2542,7 +2565,7 @@ variants' `construct` in `glyph check --agent`.
 
 - **read a file:** `import std/fs` then `match fs.read_text(path) { Ok(t) => ..., Err(e) => ... }`
 - **parse untrusted JSON to a type:** `let v = json.parse(body)?` then `T.parse(v)` (validates structure and leaf values)
-- **HTTP GET + decode:** `let r = await http.get(url).map_err(fn(e) { e.message })?` then `T.parse(r.body)`
+- **HTTP GET + decode:** `import std/fetch`; `let r = await fetch.get(url).map_err(fn(e) { e.message })?` then `T.parse(r.body)`. Works in a page and under node
 - **serve HTTP:** `import std/http { listen, text, Request, Response }` and `import std/net`; `await listen("127.0.0.1", 8080, handler)` is `Ok(server)` once the port is bound (`net.port(server)`, `net.stop(server)`), and the handler returns `Result<Response, string>` via `Ok(text(200, "..."))`. `glyph init --template web` writes this program
 - **branch:** `match x { A => ..., B => ..., }` (no `if`; every case, trailing comma)
 - **fail:** return `Result<T, E>`; propagate with `?`, recover with `match`

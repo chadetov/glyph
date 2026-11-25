@@ -27,9 +27,18 @@ anywhere and fails at the call.
 
 | Host | Modules |
 |---|---|
-| Any host (a page, a worker, node) | `array`, `bigint`, `bytes`, `collections`, `console`, `decimal`, `intl`, `json`, `log`, `math`, `nullable`, `option`, `random`, `record`, `regex`, `result`, `schema`, `set`, `storage`, `store`, `stream`, `string`, `taint`, `task`, `test`, `time`, `timers`, `url` |
+| Any host (a page, a worker, node) | `array`, `bigint`, `bytes`, `collections`, `console`, `decimal`, `fetch`, `intl`, `json`, `log`, `math`, `nullable`, `option`, `random`, `record`, `regex`, `result`, `schema`, `set`, `storage`, `store`, `stream`, `string`, `taint`, `task`, `test`, `time`, `timers`, `url` |
 | A browser page | `dom` |
 | Node only | `crypto`, `dns`, `fs`, `http`, `io`, `net`, `path`, `sqlite`, `tls`, `websocket` import `node:` modules when they load; `process` and `encoding` load anywhere but call node's `process` and `Buffer` |
+
+Every module in the first row is bundled with `esbuild --platform=browser` by a
+test in the compiler's suite, so a `node:` import added to one of them fails the
+build rather than a page.
+
+HTTP is the one capability on both sides of the line. `std/fetch` is the client
+and runs anywhere; `std/http` is the server, keeps the same client names for the
+programs already written against it, and loads `node:http`. New code, and every
+module a browser loads, writes `std/fetch`.
 
 `storage` runs on any host because it degrades: with no `localStorage` a read is
 `None` and a write is an `Err`. `dom` loads anywhere too, so a module that
@@ -1705,30 +1714,46 @@ import std/result { Ok }
 pub fn addition_has_an_identity() -> bool { true }
 ```
 
-## std/http
+## std/fetch
 
-A `fetch`-based client and a small server, both errors-as-values.
+An HTTP client over the host's `fetch`, errors-as-values, on any host: a page,
+a worker, or node. It imports nothing from node, so a bundler takes it into a
+page. `std/http` used to be the only client, and it loads `node:http` for its
+server, so a page that imported it passed `glyph check` and then failed to
+bundle.
 
 ```
-type Request  = { url: string, method: string, headers: Record<string, string>, body: unknown, raw: string }
-type Response = { status: number, headers: Record<string, string>, body: unknown, url: string }
+type Response = { status: number, headers: Record<string, string>, body: unknown, raw: string, url: string }
 type HttpErrorKind = "timeout" | "network" | "status" | "argument"
 type HttpError = { status: number, message: string, kind: HttpErrorKind }
 type RedirectPolicy = "follow" | "manual" | "error"
 type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: RedirectPolicy }
                                                                  // timeout_ms defaults to 30000; 0 means no timeout
-type Handler  = fn(Request) -> Result<Response, string>         // may be async
 ```
 
-`body` is the parsed body; `raw` is the unparsed bytes exactly as received (read
-it with `http.raw(req)`, below), which is what a signature check (HMAC over the
-payload) must run over, since re-serializing a parsed body changes whitespace and
-key order.
+The calls (async; `await` them):
 
-`Response.headers` is a required field, on both halves of the module: a
-constructor always fills it in, and a client call reports the response headers it
-received with the names lowercased, so a program never has to check whether the
-header set is there before reading it.
+```
+fetch.get(url: string) -> Result<Response, HttpError>    // 30 000 ms deadline, follows redirects
+fetch.post(url: string, body) -> Result<Response, HttpError>
+fetch.put(url: string, body) -> Result<Response, HttpError>
+fetch.patch(url: string, body) -> Result<Response, HttpError>
+fetch.del(url: string) -> Result<Response, HttpError>    // `del`, not `delete` (reserved word)
+fetch.head(url: string) -> Result<Response, HttpError>   // status and headers, no body fetched
+fetch.send(f: Fetch) -> Result<Response, HttpError>      // the spelled-out form: your own deadline and redirect policy
+fetch.fetch_of(url: string, method: string) -> Fetch     // a Fetch with the verbs' defaults: timeout_ms 30000, redirect "follow", no body
+fetch.to_text(response: Response) -> Result<string, string>  // the body as the exact text received
+```
+
+`std/http` exports the same nine functions and the same five types. Its types
+are second names for these declarations (D46), so an `http.Response` is a
+`fetch.Response`: a value passes from one module's function to the other's with
+no conversion, and a diagnostic may name either. Moving a client module over is
+a change of import and prefix and nothing else.
+
+`Response.headers` is a required field: a client call reports the response
+headers it received with the names lowercased, so a program never has to check
+whether the header set is there before reading it.
 
 `HttpError.kind` says *why*, the way `FsError.kind` does, so a caller matches on
 it instead of parsing a message. `timeout` is a request this client aborted for
@@ -1742,29 +1767,15 @@ you missed. `argument` arrived in 0.1.118, so a `match` written against the
 three earlier kinds without an `else` arm is E0200 on upgrade until it names it.
 
 The same holds wherever these types are written as annotations. A parameter
-typed `http.RedirectPolicy` or `http.HttpErrorKind` (or `net.ServerErrorKind`,
-`log.Level`) is matched without an `else`, a missing value is E0200, and a
-literal outside the set, such as `"folow"` returned as a `RedirectPolicy`, is
-E0204.
+typed `fetch.RedirectPolicy` or `fetch.HttpErrorKind` (or `http.RedirectPolicy`,
+`net.ServerErrorKind`, `log.Level`) is matched without an `else`, a missing
+value is E0200, and a literal outside the set, such as `"folow"` returned as a
+`RedirectPolicy`, is E0204.
 
 `Response.url` is where the response actually came from. After a followed
 redirect that is where you landed rather than where you asked, which is the only
 way a client can tell it was redirected at all. It is empty on a response a
-handler builds, because nothing was fetched.
-
-Client (async; `await` them):
-
-```
-http.get(url: string) -> Result<Response, HttpError>    // 30 000 ms deadline, follows redirects
-http.post(url: string, body) -> Result<Response, HttpError>
-http.put(url: string, body) -> Result<Response, HttpError>
-http.patch(url: string, body) -> Result<Response, HttpError>
-http.del(url: string) -> Result<Response, HttpError>    // `del`, not `delete` (reserved word)
-http.head(url: string) -> Result<Response, HttpError>   // status and headers, no body fetched
-http.send(f: Fetch) -> Result<Response, HttpError>      // the spelled-out form: your own deadline and redirect policy
-http.fetch_of(url: string, method: string) -> Fetch     // a Fetch with the verbs' defaults: timeout_ms 30000, redirect "follow", no body
-http.to_text(response: Response) -> Result<string, string>  // the body as the exact text received
-```
+`std/http` handler builds, because nothing was fetched.
 
 `Response.body` is `unknown` because a body is whatever the server sent, and a
 client best-effort JSON-parses it. That parse is lossy: a `text/plain` body of
@@ -1774,12 +1785,35 @@ Reaching for `string.from(response.body)` was the alternative, and it
 stringifies a JSON object into the literal `[object Object]` with nothing to
 catch it, because `String(...)` on an object is legal.
 
-It returns `Result` for a failure that does not exist yet: every response
+`to_text` returns `Result` for a failure that does not exist yet: every response
 carries its bytes, so today the answer is always `Ok`. Whether a non-text
 `content-type` should be `Err` is still open.
 
+A typed body goes through the type's own descriptor, the same boundary every
+other untrusted value crosses. There is no `get_json<T>`, so a response is read
+the one way:
+
+```glyph
+module issues
+
+import std/fetch
+import std/result { Result, Ok, Err }
+
+pub type Ticket = { id: int, title: string }
+
+pub async fn load(url: string) -> Result<Ticket, string> {
+  return match await fetch.get(url) {
+    Ok(r) => match Ticket.parse(r.body) {
+      Ok(t) => Ok(t),
+      Err(_) => Err("the server sent a ticket of the wrong shape"),
+    },
+    Err(e) => Err(e.message),
+  }
+}
+```
+
 `get` and the other verbs follow redirects and give up after 30 000 ms with
-`kind: "timeout"`. Every one of them is `send` over `http.fetch_of(url, verb)`,
+`kind: "timeout"`. Every one of them is `send` over `fetch.fetch_of(url, verb)`,
 so the default is written once and a verb cannot drift from it. A peer that
 accepts the connection and never answers used to hang the caller for as long as
 the process lived; now it is an `Err` a `match` has to handle. `send` takes the
@@ -1789,30 +1823,30 @@ whole request as one record so it can carry its own `timeout_ms` and a
 ```glyph
 module main
 
-import std/http
+import std/fetch
 import std/io
 import std/option { None }
 
 async fn main(argv: Array<string>) -> number {
-  let req: http.Fetch = {
+  let req: fetch.Fetch = {
     url: "https://example.com/slow",
     method: "GET",
     body: None,
     timeout_ms: 2000,
-    redirect: "manual",
+    redirect: "error",
   }
-  return match await http.send(req) {
+  return match await fetch.send(req) {
     Ok(r) => io_status(r),
     Err(e) => io_fail(e),
   }
 }
 
-fn io_status(r: http.Response) -> number {
+fn io_status(r: fetch.Response) -> number {
   io.println("status ${number.to_string(r.status)} from ${r.url}")
   return 0
 }
 
-fn io_fail(e: http.HttpError) -> number {
+fn io_fail(e: fetch.HttpError) -> number {
   io.println(e.message)
   return 1
 }
@@ -1823,18 +1857,76 @@ the call with `task.race` resolves the caller while the request stays in flight,
 which is the thing `std/task`'s scope rule exists to prevent. `timeout_ms` of `0`
 means no timeout, and it is the only way to get one: write the literal at the
 call site when a request really has no bound, so the opt-out is greppable. A
-deadline above 2 147 483 647 ms (2^31-1, the most node's `setTimeout` can hold)
-is refused with an `Err` of `kind: "argument"` naming the limit, because the
+deadline above 2 147 483 647 ms (2^31-1, the most `setTimeout` can hold) is
+refused with an `Err` of `kind: "argument"` naming the limit, because the
 alternative was a request aborted after one millisecond claiming the deadline
-you asked for had elapsed. A `manual` redirect hands back the 3xx itself, so
-`status` and the `location` header are readable; `error` fails the call instead.
+you asked for had elapsed.
 
-Building a `Fetch` by hand needs the annotation (`let req: http.Fetch = ...`),
+Building a `Fetch` by hand needs the annotation (`let req: fetch.Fetch = ...`),
 because an unannotated `"manual"` infers as `string`. `fetch_of` avoids that:
 
 ```
-let req = http.fetch_of(url, "GET")
+let req = fetch.fetch_of(url, "GET")
 mut req.timeout_ms = 2000
+```
+
+What differs in a browser:
+
+- A CORS refusal and an offline host both reach the client as a failed fetch, so
+  both are `kind: "network"`, carrying the browser's message. A page cannot tell
+  them apart, and neither can this module.
+- A `manual` redirect under node hands back the 3xx itself, so `status` and the
+  `location` header are readable. A browser hides both: the page gets an opaque
+  response with status 0 and no `location`. That is an `Err` with
+  `kind: "status"` and the message `a browser hides a redirect's target; use
+  "follow" or "error"`, rather than an `Ok` whose status is 0. `error` fails the
+  call on any host.
+- The deadline is the same 30 000 ms default, enforced the same way, with an
+  `AbortController`.
+
+## std/http
+
+A small HTTP server, errors-as-values, on node. The module loads `node:http`,
+so it cannot go into a browser bundle. It also keeps the client it used to own:
+`http.get`, `http.post`, `http.put`, `http.patch`, `http.del`, `http.head`,
+`http.send`, `http.fetch_of` and `http.to_text` are `std/fetch`'s functions,
+and its `Response`, `HttpError`, `HttpErrorKind`, `RedirectPolicy` and `Fetch`
+are second names for `std/fetch`'s types. Every signature and every default is
+the one [std/fetch](#stdfetch) documents. Programs written against `std/http`
+keep compiling unchanged; new code, and every module a browser loads, writes
+`std/fetch`.
+
+```
+type Request  = { url: string, method: string, headers: Record<string, string>, body: unknown, raw: string }
+type Response = fetch.Response                                   // the same type, under its std/http name
+type HttpErrorKind = fetch.HttpErrorKind
+type HttpError = fetch.HttpError
+type RedirectPolicy = fetch.RedirectPolicy
+type Fetch = fetch.Fetch
+type Handler  = fn(Request) -> Result<Response, string>         // may be async
+```
+
+`body` is the parsed body; `raw` is the unparsed bytes exactly as received (read
+it with `http.raw(req)`, below), which is what a signature check (HMAC over the
+payload) must run over, since re-serializing a parsed body changes whitespace and
+key order.
+
+`Response.headers` is a required field on both halves of the module: a
+constructor always fills it in, so a program never has to check whether the
+header set is there before reading it.
+
+Client (async; `await` them; each is `std/fetch`'s):
+
+```
+http.get(url: string) -> Result<Response, HttpError>
+http.post(url: string, body) -> Result<Response, HttpError>
+http.put(url: string, body) -> Result<Response, HttpError>
+http.patch(url: string, body) -> Result<Response, HttpError>
+http.del(url: string) -> Result<Response, HttpError>
+http.head(url: string) -> Result<Response, HttpError>
+http.send(f: Fetch) -> Result<Response, HttpError>
+http.fetch_of(url: string, method: string) -> Fetch
+http.to_text(response: Response) -> Result<string, string>
 ```
 
 Server:

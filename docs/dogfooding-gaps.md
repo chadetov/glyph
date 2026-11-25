@@ -18998,3 +18998,31 @@ and is the owner's to confirm.
   it from the element, outside the props object. Write `key={…}` as its own
   attribute, and leave it out of the spread." A spread whose type the checker
   does not hold (an npm value) is left to `tsc`.
+
+- **G606. A key written twice in an object literal, or a field declared twice
+  in a record type, is refused only by `tsc`.** `let o = { a: 1, a: 2 }` and
+  `type P = { a: number, a: string }` pass Glyph's checker. `tsc` refuses the
+  emitted TypeScript, with TS1117 ("An object literal cannot have multiple
+  properties with the same name") for the literal and TS2300 and TS2717 for the
+  type, so the error points at emitted TS rather than at the Glyph line. The
+  same class as G641. Filed while building R5's fix for G641, which found that
+  Glyph has no code for a name written twice in one object.
+
+  *Reproduced against 0.1.184 (npx) and the R5 branch build: `check --no-tsc`
+  exits 0 on both programs, and full `check` exits 1 with TS1117, and with
+  TS2300 and TS2717.*
+
+- **G641. A JSX attribute written twice is refused only by `tsc`.** `<C a={1}
+  a={2} />` passes Glyph's checker, and full `check` fails with TS1117 on the
+  emitted props object. Under D86 the same holds for `children={…}` written
+  beside children between the tags: `<Card children={<b>a</b>}>written</Card>`
+  emits `{ children: …, children: "written" }`. On 0.1.184 that element passed
+  full `check`, because the written children were `createElement` arguments
+  that overrode the prop, so on the R5 branch it is a new break that only
+  `tsc` reports. TSX refuses both at the attribute (TS17001, and TS2710
+  "'children' are specified twice"). Filed by record 212.
+
+  *Reproduced against 0.1.184 (npx) and the R5 branch build: `<C a={1} a={2}
+  />` exits 0 under `check --no-tsc` on both and 1 under full `check` (TS1117);
+  the `children=` element exits 0 under both modes on 0.1.184, and under the
+  R5 build exits 0 under `check --no-tsc` and 1 under full `check` (TS1117).*

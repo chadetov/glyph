@@ -343,6 +343,79 @@ fn the_browser_host_modules_import_nothing_from_node() {
     }
 }
 
+/// Every module the stdlib reference lists under "Any host" bundles for a
+/// browser (G642, D96).
+///
+/// The host table in `docs/reference/stdlib.md` is a promise a page relies on:
+/// a module in that row can go into a bundle. `std/http` broke the same promise
+/// silently, since `glyph check` and `tsc` both passed a page that imported it,
+/// and only Vite refused the build, on `node:http`. So this reads the row out
+/// of the reference and bundles each module with `esbuild --platform=browser`,
+/// the bundler `tsx` already brings into `.github/ci-tools`, which refuses any
+/// `node:` import it cannot resolve for a page. A module added to the row has
+/// to bundle, and a `node:` import added to a module in it fails here.
+#[test]
+fn every_any_host_module_bundles_for_a_browser() {
+    use std::process::Command;
+    let doc = fs::read_to_string(repo_file("docs/reference/stdlib.md")).expect("read stdlib.md");
+    let row = doc
+        .lines()
+        .find(|l| l.starts_with("| Any host"))
+        .expect("stdlib.md has an \"Any host\" row in its host table");
+    let modules: Vec<&str> = row
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .collect();
+    assert!(modules.contains(&"fetch"), "std/fetch is an any-host module: {row}");
+    assert!(modules.len() > 20, "the row parsed to too few modules: {modules:?}");
+
+    let local = repo_file(".github/ci-tools/node_modules/.bin/esbuild");
+    let esbuild = if local.exists() {
+        Some(local)
+    } else {
+        Command::new("esbuild")
+            .arg("--version")
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|_| PathBuf::from("esbuild"))
+    };
+    let Some(esbuild) = esbuild else {
+        // CI installs `.github/ci-tools` before the suite, so a missing bundler
+        // there is a broken job, not a reason to pass.
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "esbuild not found; run `npm ci` in .github/ci-tools"
+        );
+        eprintln!("skipping the browser-bundle guard: esbuild not found (npm ci in .github/ci-tools)");
+        return;
+    };
+
+    let dir = repo_file("glyph-compiler/runtime/std");
+    let mut refused = Vec::new();
+    for module in &modules {
+        let file = dir.join(format!("{module}.ts"));
+        assert!(file.exists(), "the any-host row names `{module}`, which has no runtime file");
+        let out = Command::new(&esbuild)
+            .arg(&file)
+            .args(["--bundle", "--platform=browser", "--format=esm", "--log-level=error"])
+            .output()
+            .expect("run esbuild");
+        if !out.status.success() {
+            refused.push(format!(
+                "std/{module}:\n{}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+    }
+    assert!(
+        refused.is_empty(),
+        "modules the reference lists as any-host do not bundle for a browser:\n{}",
+        refused.join("\n")
+    );
+}
+
 /// The type-only table the emitter reads must match the runtime it describes.
 ///
 /// `is_stdlib_type_only` decides whether an emitted import carries the inline
@@ -518,6 +591,8 @@ fn every_http_verb_takes_its_deadline_from_fetch_of() {
         "runtime/std/fetch.ts writes `timeout_ms: 0` somewhere, so a request built there is \
          unbounded; the default belongs in fetch_of alone"
     );
+    let http = fs::read_to_string(repo_file("glyph-compiler/runtime/std/http.ts"))
+        .expect("read runtime/std/http.ts");
     for verb in ["get", "post", "put", "patch", "del", "head"] {
         let header = format!("export async function {verb}(");
         let start = src
@@ -530,6 +605,17 @@ fn every_http_verb_takes_its_deadline_from_fetch_of() {
             body.contains("fetch_of("),
             "fetch.{verb} does not build its request with fetch_of, so it does not carry the \
              default deadline:\n{body}"
+        );
+        // `std/http` keeps the verb (D96) and calls `std/fetch`'s, so the two
+        // spellings cannot drift apart: one implementation, one default.
+        let start = http
+            .find(&header)
+            .unwrap_or_else(|| panic!("http.ts no longer exports `{verb}`"));
+        let body = &http[start..];
+        let body = &body[..body.find("\n}\n").expect("a function body ends")];
+        assert!(
+            body.contains(&format!("return F.{verb}(")),
+            "http.{verb} does not call std/fetch's {verb}:\n{body}"
         );
     }
 }
@@ -591,8 +677,6 @@ fn the_bootstrap_names_every_tool_the_server_serves_and_no_other() {
         ("twelve", 12), ("thirteen", 13), ("fourteen", 14), ("fifteen", 15),
     ];
     let claim = agents
-    let http = fs::read_to_string(repo_file("glyph-compiler/runtime/std/http.ts"))
-        .expect("read runtime/std/http.ts");
         .split("exposes ")
         .nth(1)
         .and_then(|rest| rest.split(" tools").next())
@@ -606,17 +690,6 @@ fn the_bootstrap_names_every_tool_the_server_serves_and_no_other() {
         .map(|(_, n)| *n)
         .or_else(|| claim.parse::<usize>().ok())
         .unwrap_or_else(|| panic!("`exposes {claim} tools` is not a number this gate can read"));
-        // `std/http` keeps the verb (D96) and calls `std/fetch`'s, so the two
-        // spellings cannot drift apart: one implementation, one default.
-        let start = http
-            .find(&header)
-            .unwrap_or_else(|| panic!("http.ts no longer exports `{verb}`"));
-        let body = &http[start..];
-        let body = &body[..body.find("\n}\n").expect("a function body ends")];
-        assert!(
-            body.contains(&format!("return F.{verb}(")),
-            "http.{verb} does not call std/fetch's {verb}:\n{body}"
-        );
     assert_eq!(
         claimed,
         served.len(),

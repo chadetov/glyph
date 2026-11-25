@@ -56,7 +56,8 @@ itself, a tag's "Use `X`" disagrees with the entry, or node disagrees with it.
 
 It also generates the HTML tag list (G600, D85). `html_elements.rs` holds
 every key of TypeScript's `HTMLElementTagNameMap`, the set `dom.HtmlElement<Tag>`
-takes its `Tag` from. Rendered and compared the same way.
+takes its `Tag` from, with the name of the interface each key maps to, which
+the `ref` rule compares (G601). Rendered and compared the same way.
 
 Hard-fails (exit 1) on any difference, printing the names on each side.
 """
@@ -770,8 +771,8 @@ console.log(JSON.stringify(out));
 
 HTML_TABLE = ROOT / "glyph-compiler/crates/glyph-typechecker/src/html_elements.rs"
 
-# The HTML tag list (G600, D85): `HTMLElementTagNameMap`'s keys, read under
-# the same `lib` as the member lists.
+# The HTML tag list (G600, D85): `HTMLElementTagNameMap`'s keys and the
+# interface each maps to, read under the same `lib` as the member lists.
 HTML_PROBE = r"""
 const ts = require(process.argv[1]);
 const file = "probe.ts";
@@ -784,7 +785,12 @@ host.getSourceFile = (name, lang) =>
 const program = ts.createProgram([file], options, host);
 const c = program.getTypeChecker();
 const decl = program.getSourceFile(file).statements[0].declarationList.declarations[0];
-const tags = c.getPropertiesOfType(c.getTypeAtLocation(decl.name)).map((p) => p.getName());
+// Each tag with the name of the interface it maps to: `"input"` is an
+// `HTMLInputElement`, and 39 tags map to plain `HTMLElement`.
+const tags = c.getPropertiesOfType(c.getTypeAtLocation(decl.name)).map((p) => [
+  p.getName(),
+  c.typeToString(c.getTypeOfSymbolAtLocation(p, decl)),
+]);
 console.log(JSON.stringify({ version: ts.version, tags }));
 """
 
@@ -796,14 +802,17 @@ def render_html_elements(got: dict) -> str:
         "// CI renders this file again and fails when the committed copy differs.",
         "",
         "//! The HTML tag names (G600, D85): every key of TypeScript",
-        f"//! {got['version']}'s `HTMLElementTagNameMap` (`lib: [\"esnext\", \"dom\"]`). `Tag` in",
-        "//! `dom.HtmlElement<Tag>` is a union of them; with any other argument the",
-        "//! type is left to `tsc`. Sorted: `is_html_tag` binary-searches.",
+        f"//! {got['version']}'s `HTMLElementTagNameMap` (`lib: [\"esnext\", \"dom\"]`), each with",
+        "//! the name of the interface it maps to. `Tag` in `dom.HtmlElement<Tag>`",
+        "//! is a union of the names; with any other argument the type is left to",
+        "//! `tsc`. The interface is what a `ref` on the tag is judged by (G601):",
+        "//! React writes that interface's element into the ref. Sorted by tag:",
+        "//! `html_tag_interface` binary-searches.",
         "",
-        "pub(crate) const HTML_TAGS: &[&str] = &[",
+        "pub(crate) const HTML_TAGS: &[(&str, &str)] = &[",
     ]
-    for tag in sorted(got["tags"]):
-        lines.append(f'    "{tag}",')
+    for tag, interface in sorted(got["tags"]):
+        lines.append(f'    ("{tag}", "{interface}"),')
     lines.append("];")
     return "\n".join(lines) + "\n"
 
@@ -1067,7 +1076,7 @@ def main() -> int:
         print("the TypeScript HTML element probe failed:\n" + r.stderr)
         return 1
     html = json.loads(r.stdout)
-    if not html["tags"] or "input" not in html["tags"]:
+    if not html["tags"] or ["input", "HTMLInputElement"] not in html["tags"]:
         print("the TypeScript HTML element probe read no `HTMLElementTagNameMap` keys")
         return 1
     for path, rendered in (

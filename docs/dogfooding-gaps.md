@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-523 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-127 are open. G144, the D28 boundary cast that never reached the returns a
+524 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+128 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18405,3 +18405,21 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.183 (main at cc9eeda41): `check --no-tsc` exits 0;
   full `check` reports TS2322.*
+
+- **G564. A record, a container or a primitive where a function type or a
+  modeled stdlib type is declared passes.** The reverse of G562 and G563.
+  With `takes_fn(g: fn(string) -> string)` and `takes_timer(t: timers.Timer)`,
+  the calls `takes_fn(xs)` on an `Array<string>`, `takes_fn(d)` on a declared
+  record, `takes_fn(o)` on an `Option<string>`, `takes_timer(s)` on a `string`
+  and `takes_timer(d)` on a record all pass `check --no-tsc`; full `check`
+  reports TS2345 for each. A `string` where the function type is declared is
+  already E0211. Together with G562 and G563 this is the relation having no
+  rule between a function type and a record or container, and none between a
+  primitive and an opaque stdlib type, in either direction (record 210,
+  section 4). Both are decidable and `tsc` refuses both. Signature search
+  reports each such pairing as undecided, which is most of its `UNDETERMINED`
+  noise: `std/timers::unref` is listed for nearly every query. Filed by the
+  signature-search builder.
+
+  *Reproduced against 0.1.183 (main at cc9eeda41 plus the signature-search
+  branch): `check --no-tsc` exits 0; full `check` reports TS2345 five times.*

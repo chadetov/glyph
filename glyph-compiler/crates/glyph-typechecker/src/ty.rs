@@ -692,6 +692,102 @@ impl Primitive {
     }
 }
 
+/// The path the checker gives the prelude `Issue` in every module (G644, D95):
+/// `schema.Issue`, the address `std/schema` exports it under. A module may
+/// declare its own `Issue`, and two `Ty::Named` are compared by path, so the
+/// bare spelling would make the author's type and the prelude's one type in
+/// that module. The qualified one is the same in every module, so a value
+/// crossing a module edge keeps its identity.
+pub fn prelude_issue_path() -> Vec<Ident> {
+    vec![Ident::from("schema"), Ident::from("Issue")]
+}
+
+/// Whether a `Ty::Named` is the prelude `Issue`. Stdlib types the checker
+/// models also have two-segment paths, but carry `u32::MAX` as their symbol.
+pub(crate) fn is_prelude_issue(symbol: SymbolRef, path: &[Ident]) -> bool {
+    symbol.0 != u32::MAX
+        && path.len() == 2
+        && path[0].as_ref() == "schema"
+        && path[1].as_ref() == "Issue"
+}
+
+thread_local! {
+    /// Whether the module whose types are being rendered binds a name `Issue`
+    /// of its own. Set only through [`IssueSpelling`].
+    static ISSUE_QUALIFIED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// How the prelude `Issue` is printed while this guard lives (G644, D95).
+///
+/// The type's identity is the same in every module, but its name is not: in a
+/// module that declares or imports an `Issue` of its own, a bare `Issue` in a
+/// diagnostic or a hover would name the author's type, so the prelude one
+/// prints as `schema.Issue`, which is also how the source there writes it.
+/// Everywhere else it prints `Issue`, as it always has.
+///
+/// This is display context, like rustc's trimmed-path printing, and the one
+/// thing it may change is the text of a rendered type: no relation reads it.
+/// The checker installs it for the module it checks, and the language server
+/// for the module it answers a hover or a query about. A guard restores the
+/// previous setting when it drops, so a nested module keeps its own.
+pub struct IssueSpelling {
+    prev: bool,
+}
+
+impl IssueSpelling {
+    /// Print the prelude `Issue` qualified when `qualified` holds.
+    pub fn enter(qualified: bool) -> Self {
+        let prev = ISSUE_QUALIFIED.with(|c| c.replace(qualified));
+        IssueSpelling { prev }
+    }
+
+    /// The spelling `resolved`'s module needs.
+    pub fn for_module(resolved: &glyph_resolver::ResolvedModule) -> Self {
+        Self::for_symbols(&resolved.symbols)
+    }
+
+    /// The spelling the module whose top-level `symbols` these are needs.
+    pub fn for_symbols(symbols: &glyph_resolver::ModuleSymbols) -> Self {
+        Self::enter(binds_own_issue(symbols))
+    }
+}
+
+impl Drop for IssueSpelling {
+    fn drop(&mut self) {
+        let prev = self.prev;
+        ISSUE_QUALIFIED.with(|c| c.set(prev));
+    }
+}
+
+/// Whether a module's top-level scope binds `Issue` to something other than
+/// the prelude type: a declaration of its own, or an import of another
+/// module's. `import std/schema { Issue }` names the prelude type itself, so
+/// a bare `Issue` there still means it.
+pub fn binds_own_issue(symbols: &glyph_resolver::ModuleSymbols) -> bool {
+    let Some(id) = symbols.lookup("Issue") else {
+        return false;
+    };
+    let Some(sym) = symbols.table.get(id) else {
+        return false;
+    };
+    match &sym.kind {
+        glyph_resolver::SymbolKind::ImportNamed { path, original } => {
+            let key: Vec<&str> = path.segments.iter().map(|s| s.as_ref()).collect();
+            !(key == ["std", "schema"] && original.as_ref() == "Issue")
+        }
+        _ => true,
+    }
+}
+
+/// The prelude `Issue` as the current [`IssueSpelling`] prints it.
+pub(crate) fn prelude_issue_display() -> &'static str {
+    if ISSUE_QUALIFIED.with(|c| c.get()) {
+        "schema.Issue"
+    } else {
+        "Issue"
+    }
+}
+
 /// A short, human-readable rendering of a type for diagnostics
 /// (`TypeMismatch`, `OwnedRequiresResourceType`). Primitives and named types
 /// render precisely; composite types fall back to a category word, and
@@ -710,6 +806,9 @@ fn display_in(ty: &Ty, named: &[Ident]) -> String {
         Ty::Prim(p) => p.as_str().to_string(),
         Ty::UnknownTop => "unknown".to_string(),
         Ty::Never => "never".to_string(),
+        Ty::Named { symbol, path } if is_prelude_issue(*symbol, path) => {
+            prelude_issue_display().to_string()
+        }
         Ty::Named { path, .. } if !path.is_empty() => {
             path.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join(".")
         }

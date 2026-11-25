@@ -6875,7 +6875,7 @@ fn local_type_body<'m>(
 ) -> Option<&'m glyph_ast::TypeExpr> {
     let Ty::Named { symbol, path } = ty else { return None };
     let sym = resolved.symbols.table.get(SymbolId(symbol.0))?;
-    if path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
+    if path.len() != 1 || path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
         return None;
     }
     let SymbolKind::Type { decl_idx } = sym.kind else { return None };
@@ -6892,7 +6892,7 @@ fn is_local_interface(ty: &Ty, module: &glyph_ast::Module, resolved: &ResolvedMo
     let Some(sym) = resolved.symbols.table.get(SymbolId(symbol.0)) else {
         return false;
     };
-    if path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
+    if path.len() != 1 || path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
         return false;
     }
     let SymbolKind::Type { decl_idx } = sym.kind else { return false };
@@ -7556,6 +7556,7 @@ fn signature_type_cell(
 ///
 /// `found` is `None` when the checker holds no type for the value.
 fn pairing_cell(found: Option<&Ty>, expected: &Ty, scope: &CellScope<'_>) -> (Verdict, String) {
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(scope.resolved);
     let kind = match found {
         Some(ty) => classify_argument(ty, scope),
         None => ArgKind::Unknown,
@@ -7682,6 +7683,7 @@ fn signature_type_site(
     scope: &CellScope<'_>,
     text: &str,
 ) -> SiteVerdict {
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(scope.resolved);
     const ABSENT: &str = "Glyph raises none for the pairing named in `because`; `tsc` on the \
                           emitted TypeScript is what would report it, on a full `glyph build`";
     let undetermined = |because: String, arguments: Vec<Value>| SiteVerdict {
@@ -7938,6 +7940,7 @@ fn element_signature_site(
     scope: &CellScope<'_>,
     text: &str,
 ) -> SiteVerdict {
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(scope.resolved);
     const ABSENT: &str = "Glyph raises none for the pairing named in `because`; `tsc` on the \
                           emitted TypeScript is what would report it, on a full `glyph build`";
     const CODES: &str = "the checker raises `E0211` at an element whose attribute does not fit \
@@ -9970,6 +9973,7 @@ fn tool_assignable(args: &Value, server: &mut Server) -> Result<String, String> 
         ));
     };
 
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(probe_resolved);
     let decls = SalsaDeclTy::new(db, probe);
     let lowerer = Lowerer::new(probe_resolved, db.prelude());
     let body = |name: &str| {
@@ -10787,6 +10791,7 @@ fn describe_symbol(
         ));
     };
     let what = declared_as(module_ast, &table.table, &table.by_name, module, name)?;
+    let _spelling = glyph_typechecker::IssueSpelling::for_symbols(table);
 
     let ty = declared_ty(project, file, &what, name);
     let kind = symbol_kind_str(&what);
@@ -11362,6 +11367,10 @@ fn project_file_symbols(
     let index = LineIndex::new(text);
     let file = FileCtx { path: fpath, root, text };
     let module = entry.module_path.as_str();
+    let symbols = glyph_db::module_symbols(db, entry.file);
+    let _spelling = symbols
+        .symbols()
+        .map(glyph_typechecker::IssueSpelling::for_symbols);
 
     for decl in &module_ast.items {
         let Some(name) = decl.name() else { continue };

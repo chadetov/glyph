@@ -54,6 +54,7 @@ const STDLIB_TYPE_ONLY: &[(&str, &[&str])] = &[
     ("std/option", &["Option"]),
     ("std/random", &["Rng"]),
     ("std/result", &["Result"]),
+    ("std/schema", &["Issue"]),
     ("std/set", &["Set"]),
     ("std/sqlite", &["Db", "Row", "Sql"]),
     ("std/storage", &["StorageError"]),

@@ -65,7 +65,7 @@ pub use lower::{lower_type_expr, ExportLowerer, Lowerer};
 pub use stdlib::stdlib_signature;
 pub use ty::{
     builtin_union, builtin_union_of_variant, builtin_unions, BuiltinUnion, BuiltinVariant, FnParam,
-    DeclBounds, ImportedInterfaceDecl, ImportedTypeDecl, ModuleKey, ParamOwner, Primitive, RecordField, SymbolRef, Ty,
+    DeclBounds, ImportedInterfaceDecl, ImportedTypeDecl, IssueSpelling, ModuleKey, ParamOwner, Primitive, RecordField, SymbolRef, Ty,
     UnionVariant,
 };
 pub use type_map::{IdentPattern, TypeMap};
@@ -327,6 +327,9 @@ pub fn display_ty(ty: &Ty) -> String {
         Ty::UnknownTop => "unknown".to_string(),
         Ty::Never => "never".to_string(),
         Ty::Prim(p) => p.as_str().to_string(),
+        Ty::Named { symbol, path } if ty::is_prelude_issue(*symbol, path) => {
+            ty::prelude_issue_display().to_string()
+        }
         Ty::Named { path, .. } if !path.is_empty() => {
             path.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join(".")
         }

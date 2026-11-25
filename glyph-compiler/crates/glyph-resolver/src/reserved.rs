@@ -155,6 +155,23 @@ pub const JS_GLOBALS: &[&str] = &[
     // emitter starts referencing it.
 ];
 
+/// Ambient prelude *types* the emitter writes on its own initiative, which a
+/// module may still declare for itself (G644, D95).
+///
+/// The emitter writes `Issue[]` into every descriptor's `parse` return type and
+/// into the record descriptor's `const __issues: Issue[] = []`. A module whose
+/// top-level scope binds its own `Issue` would capture those references, which
+/// is how G80 shipped. Rather than take the name away, the emitter spells the
+/// prelude type `__GlyphIssue` in such a module (the `__` prefix is the
+/// compiler's, G643), and `runtime/glyph-prelude.d.ts` declares that name with
+/// `Issue` as a second name for it. Every other module's output is unchanged.
+///
+/// The drift test below keeps this list honest: an ambient prelude type the
+/// emitter writes must be in `PRELUDE_GLOBALS` (rejected as a declaration
+/// name) or here (captured), and a captured one must reach the output only
+/// through the emitter's `self.p(..)` accessor.
+pub const CAPTURED_PRELUDE: &[&str] = &["Issue"];
+
 /// True when `name` belongs to the compiler (G643, D95): an identifier that
 /// begins with `__`. The emitter writes about forty such names into every
 /// module (`__GlyphResult`, `__GlyphIssue`, `__glyph_ok`, `__issues`,
@@ -170,14 +187,11 @@ pub(crate) const PRELUDE_GLOBALS: &[&str] = &[
     // Ambient values from runtime/glyph-prelude.d.ts.
     "par", "print", "assert", "number", // Primitive type names (see prelude.rs).
     "string", "int", "bigint", "bool", "void", "unknown", "never",
-    // Ambient *types* the emitter writes on its own initiative. A module-local
-    // declaration of one of these wins over the ambient prelude and breaks the
-    // emitted code, so it is the same failure E0110 already names for JS
-    // globals.
-    //
-    // `Issue[]` in every descriptor's `parse` return type and in the record
-    // descriptor's `const __issues: Issue[] = []`.
-    "Issue",
+    // `Issue` used to be here (G80): the emitter writes it on its own
+    // initiative, so a module-local `type Issue` broke every descriptor in its
+    // module. It is a domain word (an issue tracker's core type), so since
+    // G644 (D95) the emitter captures it instead, as G63 does for `Error`:
+    // see `CAPTURED_PRELUDE`.
     // `Array` is the one JavaScript global that is also a Glyph prelude *type*.
     // The other four the emitter references (`Object`, `Error`, `Number`,
     // `Promise`) mean nothing in Glyph, so a module may take those names and the
@@ -275,7 +289,7 @@ mod tests {
     fn flags_prelude_globals() {
         for w in [
             "number", "par", "assert", "print", "string", "int", "bigint", "bool", "void",
-            "unknown", "never", "Issue",
+            "unknown", "never",
         ] {
             assert_eq!(
                 shadowed_global(w),
@@ -289,6 +303,8 @@ mod tests {
         // wrote them in an annotation.
         assert_eq!(shadowed_global("Schema"), None);
         assert_eq!(shadowed_global("Component"), None);
+        // G644: `Issue` is a domain word and is captured, not reserved.
+        assert_eq!(shadowed_global("Issue"), None);
     }
 
     #[test]
@@ -406,6 +422,7 @@ mod tests {
         // emitter depends on, where the old scan read literal `X.member` text
         // that routing removed.
         let mut routed: Vec<(String, String)> = Vec::new();
+        let mut routed_prelude: Vec<(String, String)> = Vec::new();
         for entry in std::fs::read_dir(&emit_src).expect("read glyph-emit/src") {
             let path = entry.expect("dir entry").path();
             if path.extension().and_then(|e| e.to_str()) != Some("rs") {
@@ -426,7 +443,28 @@ mod tests {
                     ));
                 }
             }
+            // The prelude counterpart (G644): `self.p("Issue")` is `Issue`, or
+            // `__GlyphIssue` in a module that binds its own `Issue`.
+            let mut rest = src.as_str();
+            while let Some(i) = rest.find("self.p(\"") {
+                rest = &rest[i + 8..];
+                if let Some(j) = rest.find('"') {
+                    routed_prelude.push((
+                        rest[..j].to_string(),
+                        path.file_name().unwrap().to_string_lossy().into_owned(),
+                    ));
+                }
+            }
         }
+        let unlisted: Vec<_> = routed_prelude
+            .iter()
+            .filter(|(g, _)| !CAPTURED_PRELUDE.contains(&g.as_str()))
+            .collect();
+        assert!(
+            unlisted.is_empty(),
+            "glyph-emit routes a prelude type through `self.p(..)` that CAPTURED_PRELUDE does \
+             not list, so no module would capture it: {unlisted:?}"
+        );
         let unlisted: Vec<_> = routed
             .iter()
             .filter(|(g, _)| !JS_GLOBALS.contains(&g.as_str()))
@@ -447,14 +485,17 @@ mod tests {
                  the scanner is broken, not the emitter"
             );
         }
-        {
-            let expected = "Issue";
+        for expected in CAPTURED_PRELUDE {
             assert!(
-                seen_prelude.iter().any(|(g, _)| g == expected),
-                "the drift scan found no `{expected}` in glyph-emit's emitted strings; \
+                routed_prelude.iter().any(|(g, _)| g == expected),
+                "the drift scan found no `self.p(\"{expected}\")` in glyph-emit; \
                  the scanner is broken, not the emitter"
             );
         }
+        // And the scanner that reads literals still sees a prelude type in
+        // emitted text: `Schema<T>` in quoted prose must not count, and
+        // `Issue[]` written literally would.
+        assert!(mentions_global("const __issues: Issue[] = []", "Issue"));
 
         let missing: Vec<_> = seen
             .iter()
@@ -467,16 +508,31 @@ mod tests {
              table in docs/reference/reserved-words.md)."
         );
 
+        // A captured prelude type written as literal text bypasses the
+        // capture, which is G80 again: route it through `self.p(..)`.
+        let bypassing: Vec<_> = seen_prelude
+            .iter()
+            .filter(|(g, _)| CAPTURED_PRELUDE.contains(&g.as_str()))
+            .collect();
+        assert!(
+            bypassing.is_empty(),
+            "glyph-emit writes a captured prelude type as literal text instead of through \
+             `self.p(..)`, so a module that declares its own would capture the emitter's \
+             reference: {bypassing:?}"
+        );
         let missing: Vec<_> = seen_prelude
             .iter()
-            .filter(|(g, _)| !PRELUDE_GLOBALS.contains(&g.as_str()))
+            .filter(|(g, _)| {
+                !PRELUDE_GLOBALS.contains(&g.as_str()) && !CAPTURED_PRELUDE.contains(&g.as_str())
+            })
             .collect();
         assert!(
             missing.is_empty(),
             "glyph-emit emits references to ambient prelude types that reserved.rs does not \
              guard against shadowing: {missing:?}. A module-local `type X` with one of these \
-             names wins over the prelude and breaks the emitted module. Add them to \
-             PRELUDE_GLOBALS (and to the reserved-word table in \
+             names wins over the prelude and breaks the emitted module. Capture it (add it to \
+             CAPTURED_PRELUDE and route it through `self.p(..)`) or reserve it in \
+             PRELUDE_GLOBALS (and in the reserved-word table in \
              docs/reference/reserved-words.md)."
         );
     }

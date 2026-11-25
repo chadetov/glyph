@@ -1748,17 +1748,27 @@ pub(crate) fn record_ty(prelude: &Prelude, key: Ty, value: Ty) -> Option<Ty> {
     })
 }
 
+/// The prelude `Issue`, the element of every boundary parser's error.
+///
+/// Its path is `schema.Issue` in every module (G644, D95), not the bare name:
+/// a module may declare its own `Issue`, and two `Ty::Named` are compared by
+/// path, so the bare spelling would make the two one type in that module. The
+/// qualified path is the address `std/schema` exports the type under, it is
+/// the same in every module (so a type crossing a module edge keeps its
+/// identity), and `ty_display` prints it as `Issue` unless the module binds a
+/// name of its own (`crate::ty::IssueSpelling`).
+pub(crate) fn prelude_issue_ty(prelude: &Prelude) -> Option<Ty> {
+    let issue_id = prelude.lookup("Issue")?;
+    Some(Ty::Named {
+        symbol: SymbolRef(issue_id.0),
+        path: crate::ty::prelude_issue_path(),
+    })
+}
+
 /// Build `Array<Issue>`, the error every boundary parser reports: a
 /// descriptor's `T.parse` and `json.parse` alike.
 pub(crate) fn issues_ty(prelude: &Prelude) -> Option<Ty> {
-    let issue_id = prelude.lookup("Issue")?;
-    array_ty(
-        prelude,
-        Ty::Named {
-            symbol: SymbolRef(issue_id.0),
-            path: vec![Ident::from("Issue")],
-        },
-    )
+    array_ty(prelude, prelude_issue_ty(prelude)?)
 }
 
 /// Whether `name` is an HTML tag: a key of TypeScript's

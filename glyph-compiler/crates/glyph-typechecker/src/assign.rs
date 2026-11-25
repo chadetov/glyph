@@ -413,6 +413,9 @@ pub fn assign_types_with_relations(
     prelude: &Prelude,
     decl_ty_resolver: &dyn DeclTyResolver,
 ) -> (TypeMap, Vec<TypeError>, FileMatchCoverage, FileFieldUses) {
+    // Every message below is rendered for this module: the prelude `Issue`
+    // prints `schema.Issue` where the module has an `Issue` of its own (G644).
+    let _spelling = crate::ty::IssueSpelling::for_module(resolved);
     let mut tm = TypeMap::new();
     let mut errors: Vec<TypeError> = Vec::new();
     let mut coverage = FileMatchCoverage::default();
@@ -1229,7 +1232,10 @@ fn arm_ordinal(index: usize) -> u16 {
 /// whose symbol is a type declaration of this module. The one place the symbol
 /// table is read for a module-local type, so the collision guard (a prelude
 /// `SymbolId` numbers from 0 independently of the module table, and must not
-/// index an unrelated declaration) lives here once. Shared by the assigner and
+/// index an unrelated declaration) lives here once. A module-local type is
+/// always a one-segment path, and the prelude `Issue` is `schema.Issue` inside
+/// the checker (G644), so it never passes for a local `type Issue` whose symbol
+/// happens to share its number. Shared by the assigner and
 /// the owned checker so both read the same declaration for the same name.
 pub fn direct_type_decl<'m>(
     module: &'m Module,
@@ -1238,7 +1244,7 @@ pub fn direct_type_decl<'m>(
 ) -> Option<&'m glyph_ast::TypeDecl> {
     let Ty::Named { symbol, path } = ty else { return None };
     let sym = resolved.symbols.table.get(SymbolId(symbol.0))?;
-    if path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
+    if path.len() != 1 || path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
         return None;
     }
     let SymbolKind::Type { decl_idx } = sym.kind else { return None };
@@ -5687,11 +5693,8 @@ impl Assigner<'_> {
         // The parsed value is a `T`, which is the type the author wrote; under
         // the alias hop it compares equal to the declaration it names.
         let parsed = named;
-        let issue_id = self.lowerer.prelude.lookup("Issue")?;
-        let issues = self.stdlib_array_ty(Ty::Named {
-            symbol: SymbolRef(issue_id.0),
-            path: vec![Ident::from("Issue")],
-        })?;
+        let issues =
+            self.stdlib_array_ty(crate::stdlib::prelude_issue_ty(self.lowerer.prelude)?)?;
         Some(Ty::Fn {
             params: vec![FnParam {
                 name: None,
@@ -5773,11 +5776,8 @@ impl Assigner<'_> {
             }),
             args,
         };
-        let issue_id = self.lowerer.prelude.lookup("Issue")?;
-        let issues = self.stdlib_array_ty(Ty::Named {
-            symbol: SymbolRef(issue_id.0),
-            path: vec![Ident::from("Issue")],
-        })?;
+        let issues =
+            self.stdlib_array_ty(crate::stdlib::prelude_issue_ty(self.lowerer.prelude)?)?;
         self.stdlib_result_ty(parsed, issues)
     }
 
@@ -8494,7 +8494,7 @@ impl Assigner<'_> {
         let Some(sym) = self.resolved.symbols.table.get(SymbolId(symbol.0)) else {
             return false;
         };
-        if path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
+        if path.len() != 1 || path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
             return false;
         }
         let SymbolKind::Type { decl_idx } = sym.kind else {
@@ -9649,7 +9649,7 @@ impl Assigner<'_> {
         let sym = self.resolved.symbols.table.get(SymbolId(symbol.0))?;
         // Same prelude/module symbol-id collision guard `named_record_fields`
         // uses: the resolved symbol's name must match the type's lexical path.
-        if path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
+        if path.len() != 1 || path.last().map(|n| n.as_ref()) != Some(sym.name.as_ref()) {
             return None;
         }
         let SymbolKind::Type { decl_idx } = sym.kind else {

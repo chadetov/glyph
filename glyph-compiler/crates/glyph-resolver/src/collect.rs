@@ -45,6 +45,24 @@ impl ModuleSymbols {
 /// are reported as errors but the walk continues so the caller sees all of
 /// them.
 pub fn collect_module_symbols(module: &Module) -> Result<ModuleSymbols, Vec<ResolveError>> {
+    collect_module_symbols_with(module, false)
+}
+
+/// `collect_module_symbols` for a module the compiler wrote declarations into.
+///
+/// The `@example` gate builds a copy of the project with a `pub fn
+/// __glyph_example_N` or `__glyph_run_N` appended to each module, so the
+/// harness can call into it. Those names begin with `__` because that prefix
+/// belongs to the compiler (G643, D95), which is what keeps them from
+/// colliding with anything the author wrote. With `compiler_fns` set, a
+/// top-level `fn` may carry the prefix; every other declaration and every
+/// local still may not, so the code an `@doc @run` block contributes is held
+/// to the rule. Nothing else passes it: the real build of the same source
+/// refuses an author's `__` function before the copy is ever made.
+pub fn collect_module_symbols_with(
+    module: &Module,
+    compiler_fns: bool,
+) -> Result<ModuleSymbols, Vec<ResolveError>> {
     let mut table = SymbolTable::new();
     let mut by_name: HashMap<Ident, SymbolId> = HashMap::new();
     let mut errors: Vec<ResolveError> = Vec::new();
@@ -54,6 +72,7 @@ pub fn collect_module_symbols(module: &Module) -> Result<ModuleSymbols, Vec<Reso
         by_name: &mut by_name,
         errors: &mut errors,
         shadow_suppressed: false,
+        compiler_fns,
     };
 
     // D15 barrel-file detection: a module whose only top-level items are
@@ -209,6 +228,9 @@ struct CollectCtx<'a> {
     /// one `PrimitiveUnionType` error that explains the misparse; a per-variant
     /// `ShadowedGlobalName` on top of it would only repeat the symptom.
     shadow_suppressed: bool,
+    /// Whether a top-level `fn` may begin with `__`: set only for the copy
+    /// the `@example` gate builds (`collect_module_symbols_with`).
+    compiler_fns: bool,
 }
 
 impl CollectCtx<'_> {
@@ -224,6 +246,15 @@ impl CollectCtx<'_> {
         // illegal TS binding name. Reject them here (D: stricter than TS).
         if crate::reserved::is_reserved_ts_word(name.as_ref()) {
             self.errors.push(ResolveError::ReservedWordName {
+                name: name.to_string(),
+                span,
+            });
+        }
+        // G643: a top-level name, a variant or an import binding that begins
+        // with `__` collides with the names the emitter writes.
+        let compiler_fn = self.compiler_fns && matches!(kind, SymbolKind::Function { .. });
+        if crate::reserved::is_compiler_reserved_name(name.as_ref()) && !compiler_fn {
+            self.errors.push(ResolveError::CompilerReservedName {
                 name: name.to_string(),
                 span,
             });
@@ -423,6 +454,36 @@ fn add(a: number, b: number) -> number { return a + b }
             ),
             "errors were: {errs:?}"
         );
+    }
+
+    /// G643 (D95): a top-level name, a variant or an import binding that
+    /// begins with `__` is the compiler's.
+    #[test]
+    fn a_top_level_name_beginning_with_two_underscores_is_refused() {
+        let cases = [
+            ("pub type __GlyphResult = { a: number }", "__GlyphResult"),
+            ("pub fn __glyph_ok() -> number { return 1 }", "__glyph_ok"),
+            ("const __issues = 1", "__issues"),
+            ("type K =\n  | __Raw(string)\n  | Other\n", "__Raw"),
+            ("import pkg { __private }\npub fn f() -> number { return 1 }", "__private"),
+        ];
+        for (decl, name) in cases {
+            let src = format!("module x\n{decl}\n");
+            let m = parse(&src).unwrap_or_else(|e| panic!("parse failed for {decl:?}: {e:?}"));
+            let errs = collect_module_symbols(&m).expect_err(&format!("{decl:?} should be refused"));
+            let hit = errs
+                .iter()
+                .find(|e| matches!(e, ResolveError::CompilerReservedName { name: n, .. } if n == name))
+                .unwrap_or_else(|| panic!("no E0110 for {decl:?}: {errs:?}"));
+            assert_eq!(hit.code(), "E0110");
+            assert_eq!(
+                hit.to_string(),
+                format!("`{name}`: names beginning with `__` are the compiler's own, and the emitted module uses them")
+            );
+        }
+        // A single underscore is the author's, and a field is not a binding.
+        let m = parse("module x\npub type W = { __kind: string, _n: number }\nconst _unused = 1\n").unwrap();
+        collect_module_symbols(&m).expect("a field and a single underscore are fine");
     }
 
     #[test]

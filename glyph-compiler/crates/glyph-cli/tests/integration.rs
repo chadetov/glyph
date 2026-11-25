@@ -12263,6 +12263,58 @@ fn a_module_local_issue_type_is_rejected_at_the_declaration() {
 }
 
 #[test]
+fn a_name_beginning_with_two_underscores_is_the_compilers() {
+    // G643 (D95). The emitter binds `__GlyphResult`, `__GlyphIssue`,
+    // `__glyph_ok`, `__issues` and about forty more, so a user name with the
+    // prefix collides with emitted code: `type __GlyphResult` passed
+    // `--no-tsc` and failed `tsc` with TS2440 at the emitted import. Every
+    // declaration and binding position is refused; a record field is not a
+    // binding and stays legal.
+    let root = unique_tmp("dunder");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\
+         \n\
+         pub type __GlyphResult = { a: number }\n",
+    );
+    // Locals in their own module: a module whose top level fails to collect
+    // is not resolved further, so its locals would never be reached.
+    write_file(
+        &src,
+        "locals.glyph",
+        "module locals\n\
+         \n\
+         pub type Wire = { __kind: string }\n\
+         \n\
+         pub fn f(__p: number) -> number {\n\
+         \x20 let __q = __p\n\
+         \x20 return __q\n\
+         }\n",
+    );
+    let report = build_project_inner(&src, &root.join("dist"), false).expect("build ok");
+    let refused: Vec<&str> = report
+        .structured
+        .iter()
+        .filter(|d| d.code == "E0110")
+        .map(|d| d.message.as_str())
+        .collect();
+    assert!(
+        refused.contains(
+            &"`__GlyphResult`: names beginning with `__` are the compiler's own, and the emitted module uses them"
+        ),
+        "{refused:?}"
+    );
+    assert!(refused.iter().any(|m| m.starts_with("`__p`")), "{refused:?}");
+    assert!(refused.iter().any(|m| m.starts_with("`__q`")), "{refused:?}");
+    assert!(
+        !refused.iter().any(|m| m.contains("`__kind`")),
+        "a record field binds nothing: {refused:?}"
+    );
+}
+
+#[test]
 fn an_unresolvable_local_import_names_the_module_and_where_it_lives() {
     // A local import resolves from the build root (D15). Build an enclosing
     // directory and a nested app's `import model` resolves to nothing; before

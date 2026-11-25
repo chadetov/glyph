@@ -33,7 +33,7 @@ mod reserved;
 mod resolve;
 mod symbol;
 
-pub use collect::{collect_module_symbols, ModuleSymbols};
+pub use collect::{collect_module_symbols, collect_module_symbols_with, ModuleSymbols};
 pub use error::{AlternativesKind, ResolveError, Severity, ShadowOrigin};
 pub use import_policy::{
     drop_superseded_by_ban, read_glyph_config, verify_banned_imports, ConfigError, GlyphConfigRead,

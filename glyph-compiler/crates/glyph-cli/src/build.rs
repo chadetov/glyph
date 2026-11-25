@@ -429,6 +429,7 @@ pub fn build_tree(target: &Path, out: &Path, with_color: bool) -> Result<TreeRep
             &others,
             &nested_out_dirs,
             &project.src,
+            false,
         )?;
         tree.projects.push(ProjectReport {
             project: project.clone(),
@@ -488,7 +489,7 @@ pub fn build_project_inner(
     out: &Path,
     with_color: bool,
 ) -> Result<BuildReport, BuildError> {
-    build_project_inner_with(src, out, with_color, &[], &[], src)
+    build_project_inner_with(src, out, with_color, &[], &[], src, false)
 }
 
 /// Build a staged copy of a project, resolving its external dependencies from
@@ -508,7 +509,9 @@ pub fn build_project_copy(
     with_color: bool,
     resolve_from: &Path,
 ) -> Result<BuildReport, BuildError> {
-    build_project_inner_with(src, out, with_color, &[], &[], resolve_from)
+    // The copy carries the `__glyph_example_N` / `__glyph_run_N` functions the
+    // gate appended, under the compiler's own prefix (G643).
+    build_project_inner_with(src, out, with_color, &[], &[], resolve_from, true)
 }
 
 /// Another project in the same tree, as an unresolved-import diagnostic needs to
@@ -537,6 +540,7 @@ fn build_project_inner_with(
     other_projects: &[OtherProject<'_>],
     nested_out_dirs: &[String],
     resolve_from: &Path,
+    compiler_fns: bool,
 ) -> Result<BuildReport, BuildError> {
     if !src.exists() {
         return Err(BuildError::SrcMissing(src.to_path_buf()));
@@ -573,6 +577,9 @@ fn build_project_inner_with(
     // hooks are typed by the checker's modeled table (G257, D82).
     let mut db = CompilerDb::with_default_stdlib();
     db.set_react_types_from(resolve_from);
+    if compiler_fns {
+        db = db.admitting_compiler_fns();
+    }
     let mut entries: Vec<(String, SourceFile)> = Vec::with_capacity(files.len());
     for path in &files {
         let text = std::fs::read_to_string(path).map_err(|e| BuildError::Io {

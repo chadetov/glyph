@@ -182,6 +182,16 @@ pub enum ResolveError {
         span: Span,
     },
 
+    /// A declaration or binding whose name begins with `__` (G643, D95). The
+    /// prefix belongs to the compiler: the emitted module binds about forty
+    /// such names of its own (`__GlyphResult`, `__GlyphIssue`, `__glyph_ok`,
+    /// `__issues`, `__parse`, ...), and the capture that lets a module declare
+    /// `Issue` (G644) depends on no author being able to write one. Shares
+    /// E0110 with `ShadowedGlobalName`: both are a name the emitted module
+    /// already uses. Record fields are not bindings and are not covered.
+    #[error("`{name}`: names beginning with `__` are the compiler's own, and the emitted module uses them")]
+    CompilerReservedName { name: String, span: Span },
+
     /// `type Key = string | number` — D8's `A | B` is a *tagged union of named
     /// variants*, so bare primitive names on the right-hand side declare
     /// variant constructors called `string` and `number` rather than a
@@ -243,6 +253,7 @@ impl ResolveError {
             ResolveError::UnreachableCode { span } => *span,
             ResolveError::ReservedWordName { span, .. } => *span,
             ResolveError::ShadowedGlobalName { span, .. } => *span,
+            ResolveError::CompilerReservedName { span, .. } => *span,
             ResolveError::PrimitiveUnionType { span, .. } => *span,
             ResolveError::NoExportSurface { span } => *span,
             ResolveError::CircularBound { span, .. } => *span,
@@ -277,6 +288,7 @@ impl ResolveError {
             ResolveError::UnreachableCode { .. } => "E0108",
             ResolveError::ReservedWordName { .. } => "E0109",
             ResolveError::ShadowedGlobalName { .. } => "E0110",
+            ResolveError::CompilerReservedName { .. } => "E0110",
             ResolveError::PrimitiveUnionType { .. } => "E0111",
             ResolveError::NoExportSurface { .. } => "E0112",
             ResolveError::ReservedModulePrefix { .. } => "E0113",
@@ -435,6 +447,9 @@ impl ResolveError {
                     "Rename it. This name is in scope in every Glyph module without an import, so a declaration using it silently replaces the prelude one."
                 }
             },
+            ResolveError::CompilerReservedName { .. } => {
+                "Rename it without the leading `__`. The compiler writes names with that prefix into every emitted module, so one of yours could collide with them; a record field may still use it."
+            }
             ResolveError::PrimitiveUnionType { .. } => {
                 "Glyph has no primitive-union syntax: in `A | B` the members are variant *names* (D8 tagged unions), so this declares constructors called `string` and `number`. Give each case a named variant (`| Text(string) | Count(number)`), or use `extern_ts(\"string | number\")` for a raw TypeScript union."
             }

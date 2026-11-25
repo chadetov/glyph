@@ -155,6 +155,15 @@ pub const JS_GLOBALS: &[&str] = &[
     // emitter starts referencing it.
 ];
 
+/// True when `name` belongs to the compiler (G643, D95): an identifier that
+/// begins with `__`. The emitter writes about forty such names into every
+/// module (`__GlyphResult`, `__GlyphIssue`, `__glyph_ok`, `__issues`,
+/// `__parse`, ...), so a user binding with one of these collides with the
+/// emitted code, and only `tsc` noticed, at the emitted line.
+pub(crate) fn is_compiler_reserved_name(name: &str) -> bool {
+    name.starts_with("__")
+}
+
 /// Prelude names in scope in every module with no import: the ambient globals
 /// declared in `runtime/glyph-prelude.d.ts` plus Glyph's primitive type names.
 pub(crate) const PRELUDE_GLOBALS: &[&str] = &[
@@ -280,6 +289,16 @@ mod tests {
         // wrote them in an annotation.
         assert_eq!(shadowed_global("Schema"), None);
         assert_eq!(shadowed_global("Component"), None);
+    }
+
+    #[test]
+    fn a_double_underscore_name_is_the_compilers() {
+        for w in ["__GlyphResult", "__GlyphIssue", "__glyph_ok", "__issues", "__", "__x"] {
+            assert!(is_compiler_reserved_name(w), "{w} should be the compiler's");
+        }
+        for w in ["_", "_x", "_unused", "a__b", "x__", "Issue"] {
+            assert!(!is_compiler_reserved_name(w), "{w} should be the author's");
+        }
     }
 
     #[test]

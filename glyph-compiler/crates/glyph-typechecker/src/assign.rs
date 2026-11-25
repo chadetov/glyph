@@ -27,6 +27,7 @@ use glyph_resolver::{
 
 mod coalesce;
 mod duplicate_names;
+mod element_ref;
 mod index_key;
 mod signature;
 mod sql_query;
@@ -4454,6 +4455,7 @@ impl Assigner<'_> {
                 }
             }
         }
+        self.register_ref_context(j);
         for attr in &j.attrs {
             match attr {
                 JsxAttr::Expr { value, .. } | JsxAttr::Spread { value, .. } => self.walk_expr(value),
@@ -4466,6 +4468,7 @@ impl Assigner<'_> {
         // `children` field (D86), and the check reads its type.
         self.walk_jsx_children(&j.children);
         self.check_jsx_component_attrs(j);
+        self.check_jsx_ref(j);
         // An intrinsic element's props are React's, so nothing else is judged
         // against them; a spread carrying `key` is refused all the same
         // (G712), as a Glyph rule `tsc` does not make.

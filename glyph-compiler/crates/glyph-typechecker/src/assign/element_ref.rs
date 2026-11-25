@@ -165,9 +165,33 @@ impl Assigner<'_> {
                     )
                 })
                 .unwrap_or_default();
-            let expected = match self.canonicalize_aliases(&found) {
+            // A `Nullable` value: its `null` is fine (React attaches no ref),
+            // so what is expected and what the help talks about is the ref
+            // inside it (record 213).
+            let canonical = self.canonicalize_aliases(&found);
+            // The inner type as written (an alias keeps its name), and as
+            // the checker reads it.
+            let written = match self.prelude_container(&found) {
+                Some(("Nullable", [inner])) => Some(inner.clone()),
+                _ => match self.prelude_container(&canonical) {
+                    Some(("Nullable", [inner])) => Some(inner.clone()),
+                    _ => None,
+                },
+            };
+            let read = written.as_ref().map(|w| self.canonicalize_aliases(w));
+            let expected = match read.as_ref().unwrap_or(&canonical) {
                 Ty::Fn { .. } => format!("fn({element}) -> void"),
                 _ => format!("MutableRefObject<{element}>"),
+            };
+            let (expected, nullable) = match &written {
+                Some(inner) => (
+                    format!("Nullable<{expected}>"),
+                    format!(
+                        "The value is a `Nullable`, and its `null` case is fine: React attaches no ref for `null`. The `{}` inside it is what does not fit. ",
+                        ty_display(inner)
+                    ),
+                ),
+                None => (expected, String::new()),
             };
             self.errors.push(TypeError::ArgumentTypeMismatch {
                 expected,
@@ -181,7 +205,7 @@ impl Assigner<'_> {
                 interface_reason: Some(reason),
                 fn_cause: None,
                 kind_help: Some(format!(
-                    "React writes the `<{tag}>`'s `{interface}` into its ref. Declare the ref for the element it is attached to: `let r = useRef<{element}>(nullable.none())`, then `<{tag} ref={{r}}>`. A ref declared for another tag that renders an `{interface}` fits too, and a callback ref takes a `{element}`.{shared}"
+                    "{nullable}React writes the `<{tag}>`'s `{interface}` into its ref. Declare the ref for the element it is attached to: `let r = useRef<{element}>(nullable.none())`, then `<{tag} ref={{r}}>`. A ref declared for another tag that renders an `{interface}` fits too, and a callback ref takes a `{element}`.{shared}"
                 )),
                 bound: None,
                 span,

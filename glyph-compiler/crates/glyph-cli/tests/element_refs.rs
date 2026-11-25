@@ -371,3 +371,85 @@ fn hover_names_the_element_interface() {
     let text = String::from_utf8_lossy(&out.stdout).to_string();
     assert!(text.contains("is TypeScript's `HTMLInputElement`"), "{text}");
 }
+
+/// A `Nullable` ref (record 213): React attaches nothing for `null`, and
+/// `tsc` accepts a `MutableRefObject<...> | null`, a callback `| null` and a
+/// bare `null` as an intrinsic `ref`. The ref inside is judged by the same
+/// interface rule.
+const NULLABLE_REFS: &str = r#"module main
+
+import react { useRef, MutableRefObject }
+import std/dom
+import std/nullable
+
+type InRef = MutableRefObject<Nullable<dom.HtmlElement<"input">>>
+type InCallback = fn(el: Nullable<dom.HtmlElement<"input">>) -> void
+
+component Field(props: { r: Nullable<InRef>, cb: Nullable<InCallback> }) {
+  return <div>
+    ELEMENT
+  </div>
+}
+
+pub component App() {
+  let input = useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())
+  return <Field r={nullable.of(input)} cb={nullable.none()} />
+}
+"#;
+
+fn nullable_probe(prefix: &str, element: &str) -> (Option<i32>, Vec<(String, u64, String)>) {
+    check(&project(prefix, &NULLABLE_REFS.replace("ELEMENT", element)))
+}
+
+#[test]
+fn a_nullable_ref_of_the_element_is_accepted() {
+    let (code, diags) = nullable_probe("nullable_ref", "<input ref={props.r} />");
+    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+}
+
+#[test]
+fn a_nullable_callback_ref_of_the_element_is_accepted() {
+    let (code, diags) = nullable_probe("nullable_cb", "<input ref={props.cb} />");
+    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+}
+
+#[test]
+fn a_none_ref_is_accepted() {
+    let (code, diags) = nullable_probe("nullable_none", "<input ref={nullable.none()} />");
+    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+}
+
+/// The `null` case is fine, so the refusal is about the ref inside: the
+/// message names the inner element and the expected type keeps the
+/// `Nullable`.
+#[test]
+fn a_nullable_input_ref_on_a_section_is_refused() {
+    let (code, diags) = nullable_probe("nullable_section", "<section ref={props.r} />");
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(diags.len(), 1, "{diags:?}");
+    assert_eq!((diags[0].0.as_str(), diags[0].1), ("E0211", 12), "{diags:?}");
+    let msg = &diags[0].2;
+    assert!(msg.contains("expected `Nullable<MutableRefObject<Nullable<dom.HtmlElement<\"section\">>>>`"), "{msg}");
+    assert!(msg.contains("`<section>` writes an `HTMLElement`; this ref holds an `HTMLInputElement`"), "{msg}");
+}
+
+#[test]
+fn a_nullable_of_a_number_ref_is_refused() {
+    let (code, diags) =
+        ref_probe("nullable_number", "  let wrong = nullable.of(useRef(0))", "<input ref={wrong} />");
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(diags.len(), 1, "{diags:?}");
+    assert_eq!(diags[0].0, "E0211", "{diags:?}");
+    assert!(diags[0].2.contains("this ref holds a `number`"), "{}", diags[0].2);
+}
+
+/// The help for a `Nullable` value says the `null` case is fine and names
+/// the inner ref as what does not fit.
+#[test]
+fn the_help_for_a_nullable_ref_names_the_inner_ref() {
+    let dir = project("nullable_help", &NULLABLE_REFS.replace("ELEMENT", "<section ref={props.r} />"));
+    let out = glyph(&dir, &["check", "--no-test", "--no-tsc", "src"]);
+    let text = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
+    assert!(text.contains("its `null` case is fine"), "{text}");
+    assert!(text.contains("The `InRef` inside it is what does not fit"), "{text}");
+}

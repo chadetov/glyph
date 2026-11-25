@@ -1,7 +1,8 @@
 //! Element refs (decision record 208, R4; D85): `nullable.none` and
 //! `nullable.of` build a `Nullable`, and `dom.HtmlElement<Tag>` names the
 //! element an HTML tag makes, so a React element ref can be written:
-//! `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`.
+//! `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`. A `ref` on
+//! an intrinsic element is judged by the interface the tag renders (G601).
 //!
 //! Each test writes a project with `@types/react` 18 named in
 //! `node_modules`, as `react_hooks.rs` does, and runs the binary. The emitted
@@ -200,15 +201,12 @@ fn f(x: dom.HtmlElement<"inptu">) -> number {
     assert!(ts.contains(r#"x: HTMLElementTagNameMap["inptu"]"#), "{ts}");
 }
 
-/// Record 208's R4 table names these two as E0211, with `tsc` refusing them.
-/// `tsc` does not refuse them on the program Glyph emits:
-/// `React.createElement("div", { ref: input })` resolves against React's
-/// last `createElement` overload, which takes any props for a string tag.
-/// So a refusal here would be Glyph's own, which the record does not name,
-/// and this release does not make it (reported as a fork). The test holds
-/// the behaviour until that is decided.
+/// The `ref` rule (G601, D85): a ref on `<tag>` holds an element of the
+/// interface `HTMLElementTagNameMap` maps `<tag>` to. Record 208's two
+/// probes are refused at the attribute, each with the reason naming what the
+/// element writes and what the ref holds.
 #[test]
-fn a_ref_attribute_is_not_judged_yet() {
+fn a_ref_of_another_element_or_of_no_element_is_refused() {
     let src = r#"module main
 
 import react { useRef }
@@ -223,7 +221,153 @@ pub component Page() {
   </div>
 }
 "#;
-    let dir = project("unjudged", src);
+    let dir = project("judged", src);
     let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1), "{diags:?}");
+    let at: Vec<(&str, u64)> = diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect();
+    assert_eq!(at, vec![("E0211", 10), ("E0211", 11)], "{diags:?}");
+    assert!(
+        diags[0].2.contains("`<div>` writes an `HTMLDivElement`; this ref holds an `HTMLInputElement`"),
+        "{}",
+        diags[0].2
+    );
+    assert!(
+        diags[1].2.contains("`<input>` writes an `HTMLInputElement` or `null`; this ref holds a `number`"),
+        "{}",
+        diags[1].2
+    );
+}
+
+/// `check --no-tsc` on a component that declares `decl` and returns
+/// `element`, which sits on line 9.
+fn ref_probe(prefix: &str, decl: &str, element: &str) -> (Option<i32>, Vec<(String, u64, String)>) {
+    let src = format!(
+        "module main\n\nimport react {{ useRef }}\nimport std/dom\nimport std/nullable\n\npub component A() {{\n{decl}\n  return {element}\n}}\n"
+    );
+    check(&project(prefix, &src))
+}
+
+const INPUT_REF: &str = r#"  let inputRef = useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())"#;
+const SECTION_REF: &str = r#"  let sectionRef = useRef<Nullable<dom.HtmlElement<"section">>>(nullable.none())"#;
+
+/// An input ref on a tag that renders a plain `HTMLElement` or an element
+/// with no members of its own. `tsc` accepts all three on React's own types
+/// (it compares the ref's `T` against the element through a covariant
+/// `readonly current`), and React then writes a `<section>` into a ref read
+/// as an `HTMLInputElement`. The refusal is Glyph's own.
+#[test]
+fn an_input_ref_on_a_wider_element_is_refused() {
+    for (prefix, element, interface) in [
+        ("section", "<section ref={inputRef} />", "`<section>` writes an `HTMLElement`"),
+        ("span", "<span ref={inputRef} />", "`<span>` writes an `HTMLSpanElement`"),
+        ("div", "<div ref={inputRef} />", "`<div>` writes an `HTMLDivElement`"),
+    ] {
+        let (code, diags) = ref_probe(prefix, INPUT_REF, element);
+        assert_eq!(code, Some(1), "{element}: {diags:?}");
+        assert_eq!(diags.len(), 1, "{element}: {diags:?}");
+        assert_eq!((diags[0].0.as_str(), diags[0].1), ("E0211", 9), "{element}: {diags:?}");
+        let want = format!("{interface}; this ref holds an `HTMLInputElement`");
+        assert!(diags[0].2.contains(&want), "{element}: {}", diags[0].2);
+    }
+}
+
+/// Interface identity, not tag identity: `<header>` and `<section>` both
+/// render an `HTMLElement`, `<h1>` and `<h2>` both an `HTMLHeadingElement`,
+/// so each ref holds what React writes into it.
+#[test]
+fn a_ref_of_a_tag_with_the_same_interface_is_accepted() {
+    let h2 = r#"  let h2Ref = useRef<Nullable<dom.HtmlElement<"h2">>>(nullable.none())"#;
+    for (prefix, decl, element) in [
+        ("header", SECTION_REF, "<header ref={sectionRef} />"),
+        ("h1", h2, "<h1 ref={h2Ref} />"),
+        ("input", INPUT_REF, "<input ref={inputRef} />"),
+    ] {
+        let (code, diags) = ref_probe(prefix, decl, element);
+        assert_eq!((code, diags.len()), (Some(0), 0), "{element}: {diags:?}");
+    }
+}
+
+/// The one sound program the rule refuses: a `<span>` writes an
+/// `HTMLSpanElement`, which a ref read as `HTMLElement` can hold. Naming both
+/// tags says where the ref is attached and is accepted on both.
+#[test]
+fn a_narrower_element_in_a_wider_ref_names_both_tags() {
+    let (code, diags) = ref_probe("spansec", SECTION_REF, "<span ref={sectionRef} />");
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert!(
+        diags[0].2.contains("`<span>` writes an `HTMLSpanElement`; this ref holds an `HTMLElement`"),
+        "{}",
+        diags[0].2
+    );
+    let both = r#"  let sectionRef = useRef<Nullable<dom.HtmlElement<"span" | "section">>>(nullable.none())"#;
+    let (code, diags) =
+        ref_probe("spansec2", both, "<div><span ref={sectionRef} /><section ref={sectionRef} /></div>");
     assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+}
+
+/// The ref's content is checked whatever the element: a `number` ref, a
+/// string ref and an anchor ref on an input are each E0211, which `tsc`
+/// also refuses once intrinsic props are typed through
+/// `JSX.IntrinsicElements`.
+#[test]
+fn a_ref_of_the_wrong_content_is_refused() {
+    for (prefix, decl, element, reason) in [
+        ("num", "", "<input ref={useRef(0)} />", "this ref holds a `number`"),
+        ("string", "", r#"<input ref="field" />"#, "takes a ref object or a callback that holds an `HTMLInputElement`"),
+        ("anchor", INPUT_REF, "<a ref={inputRef} />", "`<a>` writes an `HTMLAnchorElement`; this ref holds an `HTMLInputElement`"),
+    ] {
+        let (code, diags) = ref_probe(prefix, decl, element);
+        assert_eq!(code, Some(1), "{element}: {diags:?}");
+        let ours: Vec<_> = diags.iter().filter(|d| d.0 == "E0211").collect();
+        assert_eq!(ours.len(), 1, "{element}: {diags:?}");
+        assert!(ours[0].2.contains(reason), "{element}: {}", ours[0].2);
+    }
+}
+
+/// A callback ref whose parameter is written without an annotation takes
+/// `Nullable<dom.HtmlElement<"input">>` from the attribute (D55), so the body
+/// type-checks against the element and nothing is refused. A callback for
+/// another element is refused like a ref object.
+#[test]
+fn a_callback_ref_is_typed_from_the_element() {
+    let (code, diags) = ref_probe("callback", "", "<input ref={fn(el) { let x = nullable.to_option(el) }} />");
+    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+    let (code, diags) = ref_probe(
+        "callback_other",
+        "",
+        r#"<section ref={fn(el: Nullable<dom.HtmlElement<"input">>) { let x = nullable.to_option(el) }} />"#,
+    );
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert!(diags[0].2.contains("expected `fn(Nullable<dom.HtmlElement<\"section\">>) -> void`"), "{}", diags[0].2);
+}
+
+/// A `ref` on a component element is not judged: React 18 needs
+/// `forwardRef` for it, which is on the "React: not yet" page.
+#[test]
+fn a_ref_on_a_component_is_not_judged() {
+    let src = r#"module main
+
+import react { useRef }
+
+component Inner() {
+  return <div />
+}
+
+pub component A() {
+  return <Inner ref={useRef(0)} />
+}
+"#;
+    let dir = project("component", src);
+    let (_, diags) = check(&dir);
+    assert!(diags.iter().all(|d| !d.2.contains("writes an")), "{diags:?}");
+}
+
+/// Hover on a ref names the interface the element type is, which is what
+/// the rule compares.
+#[test]
+fn hover_names_the_element_interface() {
+    let dir = project("hover", REF);
+    let out = glyph(&dir, &["query", "hover", "--path", "src/main.glyph", "--line", "7", "--character", "6"]);
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(text.contains("is TypeScript's `HTMLInputElement`"), "{text}");
 }

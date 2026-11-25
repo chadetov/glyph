@@ -440,7 +440,11 @@ fn a_component_element_is_asked_for_the_props_it_does_not_write() {
                 assert_eq!(errs.len(), 1, "{}: {v:#}", case.name);
                 let d = &errs[0];
                 assert_eq!(d["code"], "E0211", "{}: {d:#}", case.name);
-                assert_eq!(d["actual"], "record", "{}: {d:#}", case.name);
+                // The object the element writes, printed with its fields as
+                // `tsc` prints it, never the bare word `record` (record 212).
+                let actual = d["actual"].as_str().expect("actual");
+                assert!(actual.starts_with('{') && actual.ends_with('}'), "{}: {d:#}", case.name);
+                assert_ne!(d["expected"], "record", "{}: {d:#}", case.name);
                 assert_eq!(d["missing_fields"], serde_json::json!(missing), "{}: {d:#}", case.name);
                 let message = d["message"].as_str().expect("message");
                 assert!(message.ends_with(&suffix(missing)), "{}: {message}", case.name);

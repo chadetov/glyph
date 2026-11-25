@@ -691,6 +691,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NonExhaustiveArrayMatch { .. }
         | T::MapFieldAccess { .. }
         | T::ArgumentTypeMismatch { .. }
+        | T::JsxSpreadCarriesKey { .. }
         | T::ArgumentCountMismatch { .. }
         | T::TypeArgumentCountMismatch { .. }
         | T::TypeArgumentBound { .. }

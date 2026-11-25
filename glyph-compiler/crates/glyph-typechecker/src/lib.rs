@@ -840,6 +840,32 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// A spread into a component element's props whose type has a `key` field
+    /// (D86, record 209).
+    ///
+    /// The emitter passes `key` as the element's own argument, outside the
+    /// props object, as TypeScript's `react-jsx` transform does, and React
+    /// reads the key from there. A `key` that arrives inside a spread is a
+    /// prop the element ignores as its key, and the props argument the
+    /// emitted helper takes (`P & { key?: never }`) is refused by `tsc` too.
+    /// The code is E0211 because the props object is the argument refused;
+    /// the sentence says why, since the two types alone ("expected `Props`,
+    /// found `Row`") do not.
+    #[error("the spread into `<{element}>` carries `key`: its type `{spread}` has a `key` field, and React reads `key` from the element, not from the props")]
+    JsxSpreadCarriesKey {
+        /// The element as written, `Card` or `ui.Card`.
+        element: String,
+        /// The spread value's type: its name, or its fields when it has none.
+        spread: String,
+        /// The component's props type, the same way.
+        props: String,
+        /// The component being rendered, which is what refuses the `key`:
+        /// a local component, or one imported from another project module.
+        /// `None` only for a component reached through a value binding.
+        component: Option<DiagnosticDecl>,
+        span: Span,
+    },
+
     /// A call supplies the wrong number of arguments for the callee's declared
     /// arity. Glyph `fn`/`component` parameters are all required — there are no
     /// optional or variadic parameters in v1, and call arguments carry no spread
@@ -1988,6 +2014,7 @@ impl TypeError {
             TypeError::UnknownField { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
+            TypeError::JsxSpreadCarriesKey { span, .. } => *span,
             TypeError::ArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentBound { span, .. } => *span,
@@ -2049,7 +2076,7 @@ impl TypeError {
             TypeError::UnknownAnnotation { .. } => "E0221",
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
-            TypeError::ArgumentTypeMismatch { .. } => "E0211",
+            TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
             TypeError::MutateConst { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
@@ -2411,6 +2438,9 @@ impl TypeError {
             TypeError::ArgumentTypeMismatch { .. } => {
                 "Pass a value of the expected type, or change the parameter's type."
             }
+            TypeError::JsxSpreadCarriesKey { .. } => {
+                "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread."
+            }
             TypeError::ArgumentCountMismatch { .. } => {
                 "Supply exactly one argument per parameter. Glyph has no optional or variadic parameters."
             }
@@ -2692,6 +2722,7 @@ impl TypeError {
             | TypeError::ArgumentTypeMismatch { expected, .. }
             | TypeError::IndexKeyMismatch { expected, .. } => Some(expected),
             TypeError::TypeArgumentBound { bound, .. } => Some(bound),
+            TypeError::JsxSpreadCarriesKey { props, .. } => Some(props),
             // `?` propagates an `E` to the enclosing function's `Result<_, E>`;
             // the expected side is that `E`.
             TypeError::QuestionErrorTypeMismatch { expected, .. } => Some(expected),
@@ -2713,6 +2744,7 @@ impl TypeError {
             | TypeError::QuestionErrorTypeMismatch { found, .. }
             | TypeError::QuestionOnNonResult { found, .. } => Some(found),
             TypeError::TypeArgumentBound { arg, .. } => Some(arg),
+            TypeError::JsxSpreadCarriesKey { spread, .. } => Some(spread),
             // "a resource type" is a rule, not a type, so there is no
             // `expected` to pair with; the type in hand is still reported.
             TypeError::OwnedRequiresResourceType { ty, .. } => Some(ty),
@@ -2740,6 +2772,7 @@ impl TypeError {
         match self {
             TypeError::NonExhaustiveMatch { union, .. } => union.as_ref(),
             TypeError::UnknownField { record, .. } => record.as_ref(),
+            TypeError::JsxSpreadCarriesKey { component, .. } => component.as_ref(),
             _ => None,
         }
     }

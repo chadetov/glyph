@@ -653,6 +653,7 @@ fn resolve_subject(err: &ResolveError) -> Option<String> {
         | R::UnreachableCode { .. }
         | R::ReservedWordName { .. }
         | R::ShadowedGlobalName { .. }
+        | R::CompilerReservedName { .. }
         | R::PrimitiveUnionType { .. }
         | R::NoExportSurface { .. }
         | R::CircularBound { .. }
@@ -825,6 +826,7 @@ pub fn stage_label_for(err: &ResolveError) -> &'static str {
         ResolveError::UnreachableCode { .. } => "lint",
         ResolveError::ReservedWordName { .. } => "collect",
         ResolveError::ShadowedGlobalName { .. } => "collect",
+        ResolveError::CompilerReservedName { .. } => "collect",
         ResolveError::PrimitiveUnionType { .. } => "collect",
         ResolveError::NoExportSurface { .. } => "lint",
         ResolveError::CircularBound { .. } => "resolve",

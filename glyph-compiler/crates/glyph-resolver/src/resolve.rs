@@ -260,6 +260,15 @@ impl Resolver<'_> {
                 span: def_span,
             });
         }
+        // G643: a parameter, type parameter, `let`, `for` or pattern binding
+        // that begins with `__` collides with the emitter's own locals
+        // (`__issues`, `__v`, the depth parameter).
+        if crate::reserved::is_compiler_reserved_name(name.as_ref()) {
+            self.errors.push(ResolveError::CompilerReservedName {
+                name: name.to_string(),
+                span: def_span,
+            });
+        }
         if let Some(top) = self.scopes.last_mut() {
             top.insert(name, def_span.start);
         }
@@ -1002,6 +1011,31 @@ mod tests {
         let syms = collect_module_symbols(&m).expect("collect failed");
         let prelude = build_prelude();
         resolve_module(&m, syms, &prelude)
+    }
+
+    /// G643 (D95): every local binding position refuses a name beginning
+    /// with `__`, which the emitter's own locals (`__issues`, `__d`, `__v`)
+    /// could collide with.
+    #[test]
+    fn a_local_binding_beginning_with_two_underscores_is_refused() {
+        let cases = [
+            ("fn f(__p: number) -> number { return __p }", "__p"),
+            ("fn f<__T>(x: __T) -> __T { return x }", "__T"),
+            ("fn f() -> number {\n  let __q = 1\n  return __q\n}", "__q"),
+            ("fn f(xs: Array<number>) -> number {\n  for __x in xs {\n    print(__x)\n  }\n  return 0\n}", "__x"),
+            ("fn f(o: Option<number>) -> number {\n  return match o {\n    Some(__n) => __n,\n    None => 0,\n  }\n}", "__n"),
+            ("fn f() -> number {\n  let g = fn(__a: number) -> number { return __a }\n  return g(1)\n}", "__a"),
+            ("type Box<__T> = { item: __T }", "__T"),
+        ];
+        for (decl, name) in cases {
+            let (_, errs) = resolve(&format!("module x\n{decl}\n"));
+            assert!(
+                errs.iter().any(
+                    |e| matches!(e, ResolveError::CompilerReservedName { name: n, .. } if n == name)
+                ),
+                "no E0110 for `{name}` in {decl:?}: {errs:?}"
+            );
+        }
     }
 
     #[test]

@@ -74,7 +74,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use glyph_ast::{Decl, Ident, Module, ModulePath};
 use glyph_parser::ParseError;
 use glyph_resolver::{
-    build_prelude, collect_module_symbols, path_key, resolve_module, verify_imports, DeclKey,
+    build_prelude, collect_module_symbols_with, path_key, resolve_module, verify_imports, DeclKey,
     ModuleExports, ModuleGraph, ModuleId, ModuleInterner, ModuleSymbols, Prelude, ResolveError,
     ResolvedModule, StdlibStubs, SymbolKind,
 };
@@ -128,6 +128,13 @@ pub trait Db: salsa::Database {
     /// Salsa input describing the packages installed beside the project that
     /// the checker reads facts from (G257: the `@types/react` version).
     fn package_env_input(&self) -> PackageEnv;
+    /// Whether this database holds a copy of the project the compiler wrote
+    /// functions into (the `@example` gate's), whose top-level `fn`s may then
+    /// carry the compiler's `__` prefix (G643). Fixed for the life of the
+    /// database, so no query result can go stale on it.
+    fn admits_compiler_fns(&self) -> bool {
+        false
+    }
 }
 
 /// Concrete database. Holds the salsa storage, a prelude, the stdlib
@@ -155,6 +162,9 @@ pub struct CompilerDb {
     /// (`PackageEnv`). Always `Some` after `new()`, for the reason
     /// `project_files` is.
     package_env: Option<PackageEnv>,
+    /// See `Db::admits_compiler_fns`. Set only through
+    /// `CompilerDb::admitting_compiler_fns`, before any file is read.
+    admits_compiler_fns: bool,
     /// Test-only event log shared by every clone of this db. The salsa
     /// callback installed in `new()` pushes every `EventKind` into the
     /// underlying `Arc<Mutex<Vec<EventKind>>>`, so tests can `drain_events()`
@@ -229,6 +239,7 @@ impl CompilerDb {
             module_graph,
             project_files: None,
             package_env: None,
+            admits_compiler_fns: false,
             #[cfg(test)]
             events,
         };
@@ -259,6 +270,15 @@ impl CompilerDb {
     /// Read the installed `@types/react` from `root` and record it.
     pub fn set_react_types_from(&mut self, root: &std::path::Path) -> bool {
         self.set_react_types(installed_react_types(root))
+    }
+
+    /// This database, for a copy of the project the compiler wrote
+    /// `__glyph_example_N` / `__glyph_run_N` functions into (the `@example`
+    /// gate). A top-level `fn` may then begin with `__` (G643); nothing else
+    /// changes.
+    pub fn admitting_compiler_fns(mut self) -> Self {
+        self.admits_compiler_fns = true;
+        self
     }
 
     /// Get the `ProjectFiles` salsa input. Cheap: returns a `Copy` salsa
@@ -321,6 +341,10 @@ impl Db for CompilerDb {
 
     fn package_env_input(&self) -> PackageEnv {
         CompilerDb::package_env_input(self)
+    }
+
+    fn admits_compiler_fns(&self) -> bool {
+        self.admits_compiler_fns
     }
 }
 
@@ -1610,7 +1634,7 @@ pub fn module_symbols(db: &dyn Db, file: SourceFile) -> Symbols {
     let Some(module) = parsed.module() else {
         return Symbols::err(Vec::new());
     };
-    match collect_module_symbols(module) {
+    match collect_module_symbols_with(module, db.admits_compiler_fns()) {
         Ok(s) => Symbols::ok(s),
         Err(errs) => Symbols::err(errs),
     }

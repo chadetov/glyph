@@ -64,11 +64,21 @@ declare const number: {
 /// and arrays deep, which no generated check walks past (D50; the limit is
 /// `MAX_DEPTH` in `std/schema`). It is optional, so an `Issue` built by hand
 /// still checks.
+///
+/// `__GlyphIssue` is the compiler's own name for it (G644). A module that
+/// declares its own `Issue` (an issue tracker's core type) is emitted with
+/// `__GlyphIssue` wherever the compiler writes the prelude type, so its
+/// descriptors keep validating against this one; Glyph source in such a module
+/// names it `schema.Issue`. The body sits on `Issue` and the compiler's name is
+/// the second one, because `tsc` prints a type by the alias that declares its
+/// body: this way its messages and a TypeScript consumer's tooltips still say
+/// `Issue[]`, in every module.
 type Issue = {
   path: ReadonlyArray<string | number>;
   message: string;
   code?: "missing" | "type" | "refinement" | "unexpected" | "depth";
 };
+type __GlyphIssue = Issue;
 
 /// A runtime validator for `T`, produced by `T.schema` and consumed by
 /// decoders. `parse` validates an `unknown`; `array` lifts a schema to one for

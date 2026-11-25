@@ -456,6 +456,21 @@ fn add(a: number, b: number) -> number { return a + b }
         );
     }
 
+    /// G644 (D95): `Issue` is a domain word, and the emitter captures the
+    /// prelude type in a module that declares one instead of refusing it.
+    #[test]
+    fn a_module_may_declare_issue() {
+        for decl in [
+            "pub type Issue = { id: string, title: string }",
+            "type Kind =\n  | Issue(string)\n  | Other\n",
+            "fn Issue() {}",
+        ] {
+            let src = format!("module x\n{decl}\n");
+            let m = parse(&src).unwrap_or_else(|e| panic!("parse failed for {decl:?}: {e:?}"));
+            collect_module_symbols(&m).unwrap_or_else(|e| panic!("{decl:?} should be accepted: {e:?}"));
+        }
+    }
+
     /// G643 (D95): a top-level name, a variant or an import binding that
     /// begins with `__` is the compiler's.
     #[test]

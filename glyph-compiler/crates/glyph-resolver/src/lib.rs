@@ -40,7 +40,7 @@ pub use import_policy::{
     ImportBan, ImportPolicy, ProjectFacts, AUDIT_POLICY_FIELDS, GLYPH_KEYS, IMPORT_AUDIT_FIELDS,
 };
 pub use lints::{module_lints, no_export_surface_lint};
-pub use reserved::JS_GLOBALS;
+pub use reserved::{CAPTURED_PRELUDE, JS_GLOBALS};
 pub use module_graph::{
     path_key, verify_imports, verify_local_imports, verify_module_declaration,
     verify_qualified_type_refs, CompositeGraph, ModuleExports, ModuleGraph, ModuleId,

@@ -12235,30 +12235,127 @@ fn a_reserved_or_shadowing_declaration_is_reported_exactly_once() {
 }
 
 #[test]
-fn a_module_local_issue_type_is_rejected_at_the_declaration() {
-    // The emitted descriptor writes `Issue[]` whether or not the author did, so
-    // a module-local `type Issue` wins over the prelude one and every
-    // descriptor in the module breaks with a `tsc` error about generated code.
-    // It is the same failure E0110 already names for JavaScript globals.
-    let root = unique_tmp("issueshadow");
+fn a_module_may_name_its_own_type_issue_and_its_descriptors_still_check() {
+    // G644 (D95). `Issue` was E0110, because every descriptor's `parse` writes
+    // the prelude `Issue[]` and a module-local one captured it (G80). The
+    // emitter now spells the prelude type `__GlyphIssue` in a module that
+    // binds its own, so the author keeps the word and the descriptors keep
+    // reporting the prelude issue. `schema.Issue` names the prelude type there.
+    let root = unique_tmp("issueown");
+    let src = root.join("src");
+    let out = root.join("dist");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\
+         \n\
+         import std/json\n\
+         import std/schema\n\
+         \n\
+         pub type Issue = { id: string, title: string }\n\
+         \n\
+         pub type Ticket = { id: string, n: int }\n\
+         \n\
+         pub fn ticket(s: unknown) -> Result<Ticket, Array<schema.Issue>> {\n\
+         \x20 return Ticket.parse(s)\n\
+         }\n\
+         \n\
+         pub fn issues(text: string) -> Result<Array<Issue>, Array<schema.Issue>> {\n\
+         \x20 return json.parse<Array<Issue>>(text)\n\
+         }\n\
+         \n\
+         pub fn first_message(e: Array<schema.Issue>) -> string {\n\
+         \x20 return e[0].message\n\
+         }\n",
+    );
+    write_file(
+        &src,
+        "plain.glyph",
+        "module plain\n\npub type User = { id: string }\n",
+    );
+
+    let report = build_project_inner(&src, &out, false).expect("build ok");
+    assert!(!report.has_errors(), "diags: {:?}", report.structured);
+
+    let main_ts = std::fs::read_to_string(out.join("main.ts")).expect("main.ts");
+    assert!(main_ts.contains("__GlyphResult<Ticket, __GlyphIssue[]>"), "{main_ts}");
+    assert!(main_ts.contains("const __issues: __GlyphIssue[] = [];"), "{main_ts}");
+    assert!(!main_ts.contains(", Issue[]>"), "{main_ts}");
+    // A module with no `Issue` of its own is emitted as before.
+    let plain_ts = std::fs::read_to_string(out.join("plain.ts")).expect("plain.ts");
+    assert!(plain_ts.contains("__GlyphResult<User, Issue[]>"), "{plain_ts}");
+    assert!(!plain_ts.contains("__GlyphIssue"), "{plain_ts}");
+
+    if !tsc_available() {
+        eprintln!("skipping the module-local Issue tsc check: tsc not available");
+        return;
+    }
+    use glyph_cli::runtime::{check_with_tsc, TscOutcome};
+    match check_with_tsc(&out).expect("run tsc") {
+        TscOutcome::Passed => {}
+        TscOutcome::Failed(msg) => panic!("a module-local Issue failed tsc --strict:\n{msg}"),
+        TscOutcome::NotFound => tool_missing("tsc"),
+    }
+}
+
+#[test]
+fn the_prelude_issue_is_schema_issue_where_a_module_has_its_own() {
+    // G644. The author's `Issue` and the prelude's are two types, and in the
+    // module that has both the diagnostic names the prelude one
+    // `schema.Issue`, never a bare `Issue` that would read as the author's.
+    // `tsc` refuses this return too (TS2322).
+    let root = unique_tmp("issuetwo");
     let src = root.join("src");
     write_file(
         &src,
         "main.glyph",
-        "module main\ntype Issue = { path: Array<string>, message: string }\npub type User = { id: string }\n",
+        "module main\n\
+         \n\
+         import std/json\n\
+         \n\
+         pub type Issue = { id: string, title: string }\n\
+         \n\
+         pub fn bad(text: string) -> Result<Array<Issue>, Array<Issue>> {\n\
+         \x20 return json.parse<Array<Issue>>(text)\n\
+         }\n",
+    );
+    // The same mistake in a module without its own `Issue` prints the bare
+    // name, as it always has.
+    write_file(
+        &src,
+        "plain.glyph",
+        "module plain\n\
+         \n\
+         import std/json\n\
+         \n\
+         pub fn bad(text: string) -> Result<string, Array<Issue>> {\n\
+         \x20 return json.parse<number>(text)\n\
+         }\n",
     );
 
-    let report = build_project_inner(&src, &root.join("dist"), false).expect("build_project ok");
-    let shadow: Vec<_> = report
+    let report = build_project_inner(&src, &root.join("dist"), false).expect("build ok");
+    let mismatches: Vec<_> = report
         .structured
         .iter()
-        .filter(|d| d.code == "E0110")
+        .filter(|d| d.code == "E0204")
         .collect();
-    assert_eq!(shadow.len(), 1, "diags: {:?}", report.structured);
+    let in_main = mismatches
+        .iter()
+        .find(|d| d.message.contains("Array<Issue>>`, found"))
+        .unwrap_or_else(|| panic!("no E0204 in main: {:?}", report.structured));
     assert!(
-        shadow[0].message.contains("Issue"),
-        "message should name the type: {:?}",
-        shadow[0]
+        in_main.message.contains("found `Result<Array<Issue>, Array<schema.Issue>>`"),
+        "{}",
+        in_main.message
+    );
+    let in_plain = mismatches
+        .iter()
+        .find(|d| d.message.contains("expected `Result<string, Array<Issue>>`"))
+        .unwrap_or_else(|| panic!("no E0204 in plain: {:?}", report.structured));
+    assert!(
+        in_plain.message.contains("found `Result<number, Array<Issue>>`"),
+        "{}",
+        in_plain.message
     );
 }
 

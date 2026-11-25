@@ -567,6 +567,8 @@ pub fn hover_at(
     text: &str,
     offset: usize,
 ) -> Option<String> {
+    // The prelude `Issue` reads `schema.Issue` in a module with its own (G644).
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(resolved);
     expression_hover_at(types, offset)
         .or_else(|| declaration_hover_at(module, resolved, prelude, types, text, offset))
         .or_else(|| omitted_lambda_param_note(module, resolved, offset))
@@ -774,6 +776,7 @@ pub fn hover_at_with_imports(
     text: &str,
     offset: usize,
 ) -> Option<String> {
+    let _spelling = glyph_typechecker::IssueSpelling::for_module(resolved);
     hover_at(module, resolved, prelude, types, text, offset)
         .or_else(|| imported_hover_at(module, resolved, decls, text, offset))
 }
@@ -2252,6 +2255,7 @@ impl Analysis {
     /// concrete inferences are shown; an un-inferred (`?`) or `unknown` type is
     /// skipped rather than shown as noise.
     pub fn inlay_type_hints(&self, text: &str) -> Vec<(usize, String)> {
+        let _spelling = glyph_typechecker::IssueSpelling::for_module(self.resolution());
         let mut out = Vec::new();
         for decl in &self.module().items {
             let body = match decl {
@@ -2788,6 +2792,26 @@ mod tests {
         let a = analyze_full(text).expect("parses");
         let off = text.find("41").unwrap();
         assert_eq!(a.hover(text, off), Some("number".to_string()));
+    }
+
+    /// G644 (D95): in a module with its own `Issue`, hover names the prelude
+    /// one `schema.Issue`, and in a module without one it stays `Issue`.
+    #[test]
+    fn hover_names_the_prelude_issue_schema_issue_beside_a_local_one() {
+        let text = "module x\nimport std/json\nimport std/schema\npub type Issue = { id: string }\n\
+            pub fn f(t: string) -> number {\n  let r = json.parse<Array<Issue>>(t)\n  return match r {\n    Ok(xs) => xs.length,\n    Err(es) => es.length,\n  }\n}\n";
+        let a = analyze_full(text).expect("parses");
+        let at = text.find("let r").unwrap() + "let ".len();
+        assert_eq!(
+            a.hover(text, at),
+            Some("Result<Array<Issue>, Array<schema.Issue>>".to_string())
+        );
+
+        let text = "module x\nimport std/json\npub type User = { id: string }\n\
+            pub fn f(t: string) -> number {\n  let r = json.parse<Array<User>>(t)\n  return match r {\n    Ok(xs) => xs.length,\n    Err(es) => es.length,\n  }\n}\n";
+        let a = analyze_full(text).expect("parses");
+        let at = text.find("let r").unwrap() + "let ".len();
+        assert_eq!(a.hover(text, at), Some("Result<Array<User>, Array<Issue>>".to_string()));
     }
 
     /// D51: an un-awaited call to an async function hovers as the pending

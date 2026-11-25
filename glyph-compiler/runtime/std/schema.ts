@@ -38,6 +38,11 @@ import { MAX_DEPTH as LIMIT, depth_issue, depth_refused, every_at, too_deep } fr
 /// emitted code names it `MAX_DEPTH` too.
 export const MAX_DEPTH: number = LIMIT;
 
+/// The prelude `Issue` under a module's name (G644, D95), so a module that
+/// declares its own `Issue` can still name the one every parser reports:
+/// `schema.Issue`. A second name, not a second type.
+export type Issue = __GlyphIssue;
+
 /// Run a check for a schema built from a guard alone: its answer, or
 /// `undefined` when it threw the depth sentinel. Anything else it throws
 /// propagates.

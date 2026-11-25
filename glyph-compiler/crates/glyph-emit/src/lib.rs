@@ -1139,6 +1139,19 @@ fn global_alias(name: &str) -> String {
     format!("__glyph_{name}")
 }
 
+/// The ambient prelude types the emitter writes on its own initiative and a
+/// module may still declare (G644, D95): today `Issue`. One list, defined in
+/// the resolver beside `JS_GLOBALS` because the drift test lives there.
+use glyph_resolver::CAPTURED_PRELUDE;
+
+/// `Issue` -> `__GlyphIssue`, the second name `runtime/glyph-prelude.d.ts`
+/// declares for the prelude type. Only ever used in a module that binds its
+/// own `Issue`. Nothing is written to capture it: the name is ambient, and the
+/// `__` prefix is the compiler's (G643), so no module can bind it.
+fn prelude_alias(name: &str) -> String {
+    format!("__Glyph{name}")
+}
+
 /// The prelude tagged-union constructors (`std/result`, `std/option`). Their
 /// discriminant tags are fixed by the runtime regardless of whether the
 /// scrutinee's type resolved, so the `match` lowering treats them as variant
@@ -1822,6 +1835,60 @@ fn shadowed_globals_of(module: &Module) -> BTreeSet<String> {
     out
 }
 
+/// Which `CAPTURED_PRELUDE` types this module's top-level scope binds a name
+/// of its own for, so the emitter's references to the prelude type must use
+/// the `__Glyph` spelling.
+///
+/// Every binding that puts the name in scope where the emitter writes it
+/// counts: a `fn`, `type`, `interface`, `const` or `component`, a tagged
+/// union's variant, an import binding of any form (`import std/schema { Issue
+/// }` names the prelude type itself, and capturing it is harmless), and a type
+/// parameter of a top-level `type`, since a generic descriptor's `parse` is
+/// written inside that parameter's scope. A module that binds none of them
+/// emits exactly what it emitted before.
+fn captured_prelude_of(module: &Module) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    let mut note = |name: &str| {
+        if CAPTURED_PRELUDE.contains(&name) {
+            out.insert(name.to_string());
+        }
+    };
+    for item in &module.items {
+        match item {
+            Decl::Fn(f) => note(f.name.as_ref()),
+            Decl::Const(c) => note(c.name.as_ref()),
+            Decl::Component(c) => note(c.name.as_ref()),
+            Decl::Interface(i) => note(i.name.as_ref()),
+            Decl::Type(td) => {
+                note(td.name.as_ref());
+                for g in &td.generics {
+                    note(g.name.as_ref());
+                }
+                if let TypeExpr::Union { variants, .. } = &td.body {
+                    for v in variants {
+                        note(v.name.as_ref());
+                    }
+                }
+            }
+            Decl::Import(imp) => match &imp.kind {
+                ImportKind::Namespace => {
+                    if let Some(last) = imp.path.segments.last() {
+                        note(last.as_ref());
+                    }
+                }
+                ImportKind::Named(names) => {
+                    for n in names {
+                        note(n.as_ref());
+                    }
+                }
+                ImportKind::Aliased(alias) => note(alias.as_ref()),
+                ImportKind::Default(local) => note(local.as_ref()),
+            },
+        }
+    }
+    out
+}
+
 /// What a source-map range was emitted from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MappedKind {
@@ -1905,6 +1972,7 @@ impl<'a> Emitter<'a> {
         mapped: bool,
     ) -> Self {
         let shadowed = Rc::new(shadowed_globals_of(module));
+        let captured_prelude = Rc::new(captured_prelude_of(module));
         let lowerer = Lowerer::new(resolved, prelude);
         Emitter {
             out: String::new(),
@@ -1919,6 +1987,7 @@ impl<'a> Emitter<'a> {
             used_react: Rc::new(Cell::new(false)),
             used_jsx: Rc::new(Cell::new(false)),
             shadowed_globals: shadowed,
+            captured_prelude,
             desc_param_guards: RefCell::new(Vec::new()),
             check_depth: RefCell::new(Depth::root()),
             depth_throws: Cell::new(false),
@@ -2160,6 +2229,9 @@ struct Emitter<'a> {
     /// Empty for almost every module, which is why the capture is conditional:
     /// a module that shadows nothing emits exactly what it emitted before.
     shadowed_globals: Rc<BTreeSet<String>>,
+    /// The `CAPTURED_PRELUDE` types this module binds a name of its own for
+    /// (G644). Empty for almost every module, whose output is then unchanged.
+    captured_prelude: Rc<BTreeSet<String>>,
     /// Type-parameter guard bindings in scope while a *generic* record
     /// descriptor's field checks are generated: `(param name, guard var)` pairs
     /// such as `("T", "__is_T")`. A field typed `T` is validated by calling its
@@ -2319,6 +2391,21 @@ impl<'a> Emitter<'a> {
         }
     }
 
+    /// How this module must spell an ambient prelude type the emitter writes
+    /// on its own initiative (G644).
+    ///
+    /// `Issue` normally, `__GlyphIssue` in a module that binds its own `Issue`,
+    /// where a bare `Issue` would name the author's type. Every
+    /// emitter-internal reference goes through here; the resolver's drift test
+    /// fails on one written as literal text.
+    fn p(&self, name: &str) -> String {
+        if self.captured_prelude.contains(name) {
+            prelude_alias(name)
+        } else {
+            name.to_string()
+        }
+    }
+
     /// A fresh sub-emitter at the given indent, inheriting the temporary
     /// counter so synthesized names don't repeat. Used to render a lambda body
     /// or a value-position `match` into its own string before splicing it in.
@@ -2336,6 +2423,7 @@ impl<'a> Emitter<'a> {
             used_react: Rc::clone(&self.used_react),
             used_jsx: Rc::clone(&self.used_jsx),
             shadowed_globals: Rc::clone(&self.shadowed_globals),
+            captured_prelude: Rc::clone(&self.captured_prelude),
             // Descriptor field checks are generated on the main emitter, never a
             // sub-emitter (lambda/IIFE) body, so a sub starts with no guards.
             desc_param_guards: RefCell::new(Vec::new()),
@@ -2881,7 +2969,8 @@ impl<'a> Emitter<'a> {
         self.used_result.set(true);
         self.emit_public_parse(name.as_ref(), "", "", &format!("{name}"), "", "");
         self.line(&format!(
-            "__parse(value: unknown, {DEPTH_PARAM}: number): {RESULT_TY}<{name}, Issue[]> {{"
+            "__parse(value: unknown, {DEPTH_PARAM}: number): {RESULT_TY}<{name}, {issue}[]> {{",
+            issue = self.p("Issue"),
         ));
         self.indent += 1;
         // A value of the wrong base type and a base-typed value that fails the
@@ -2976,7 +3065,8 @@ impl<'a> Emitter<'a> {
     ) {
         let v = Self::wrapper_param(name);
         self.line(&format!(
-            "parse{decl_generics}({v}: unknown{checker_params}): {RESULT_TY}<{self_ty}, Issue[]> {{"
+            "parse{decl_generics}({v}: unknown{checker_params}): {RESULT_TY}<{self_ty}, {issue}[]> {{",
+            issue = self.p("Issue"),
         ));
         self.indent += 1;
         self.line(&format!("return {name}.__parse{type_args}({v}, 1{checker_args});"));
@@ -3004,7 +3094,8 @@ impl<'a> Emitter<'a> {
     fn emit_schema_member(&mut self, name: &str) {
         self.used_schema.set(true);
         self.line(&format!(
-            "schema: {SCHEMA_FACTORY}<{name}>(\"{name}\", (v: unknown, d: number): v is {name} => {name}.__is(v, d), (v: unknown, d: number): {RESULT_TY}<{name}, Issue[]> => {name}.__parse(v, d)),"
+            "schema: {SCHEMA_FACTORY}<{name}>(\"{name}\", (v: unknown, d: number): v is {name} => {name}.__is(v, d), (v: unknown, d: number): {RESULT_TY}<{name}, {issue}[]> => {name}.__parse(v, d)),",
+            issue = self.p("Issue"),
         ));
     }
 
@@ -3133,7 +3224,8 @@ impl<'a> Emitter<'a> {
         self.used_result.set(true);
         self.emit_public_parse(name.as_ref(), &decl_generics, &type_args, &self_ty, &checker_params, &checker_args);
         self.line(&format!(
-            "__parse{decl_generics}({entry_params}): {RESULT_TY}<{self_ty}, Issue[]> {{"
+            "__parse{decl_generics}({entry_params}): {RESULT_TY}<{self_ty}, {issue}[]> {{",
+            issue = self.p("Issue"),
         ));
         self.indent += 1;
         self.line(&format!("if ({}.isArray(value)) {{", self.g("Array")));
@@ -3157,7 +3249,7 @@ impl<'a> Emitter<'a> {
         self.line(&format!("return {ERR_CTOR}([{}([])]);", self.depth_name("depth_issue")));
         self.indent -= 1;
         self.line("}");
-        self.line("const __issues: Issue[] = [];");
+        self.line(&format!("const __issues: {}[] = [];", self.p("Issue")));
         // The type-parameter guards are needed again here: a field typed `T`
         // still validates through its threaded checker inside `parse`.
         *self.desc_param_guards.borrow_mut() = generics
@@ -3691,7 +3783,8 @@ impl<'a> Emitter<'a> {
         self.emit_public_parse(name, "", "", name, "", "");
         let v = Self::wrapper_param(name);
         self.line(&format!(
-            "__parse({v}: unknown, {DEPTH_PARAM}: number): {RESULT_TY}<{name}, Issue[]> {{"
+            "__parse({v}: unknown, {DEPTH_PARAM}: number): {RESULT_TY}<{name}, {issue}[]> {{",
+            issue = self.p("Issue"),
         ));
         self.indent += 1;
         self.line("try {");
@@ -12435,6 +12528,47 @@ mod tests {
             ts.contains("import { MAX_DEPTH as __glyph_MAX_DEPTH, depth_issue as __glyph_depth_issue, depth_refused as __glyph_depth_refused, too_deep as __glyph_too_deep } from \"./.glyph-runtime/internal/depth\";"),
             "{ts}"
         );
+    }
+
+    /// G644 (D95). A module that binds its own `Issue` spells the prelude
+    /// type `__GlyphIssue` at every place the emitter writes it, and the
+    /// author's `Issue` keeps its name; a module that binds none is unchanged.
+    #[test]
+    fn a_module_with_its_own_issue_spells_the_prelude_one_glyph_issue() {
+        let ts = emit(
+            "module x\npub type Issue = { id: string }\npub type Ticket = { id: string }\npub type Box<T> = { item: T }\n",
+        );
+        for wanted in [
+            "export type Issue = { id: string };",
+            "parse(value: unknown): __GlyphResult<Ticket, __GlyphIssue[]> {",
+            "__parse(value: unknown, __d: number): __GlyphResult<Issue, __GlyphIssue[]> {",
+            "const __issues: __GlyphIssue[] = [];",
+            "(v: unknown, d: number): __GlyphResult<Ticket, __GlyphIssue[]> => Ticket.__parse(v, d)),",
+            "__GlyphResult<Box<T>, __GlyphIssue[]>",
+        ] {
+            assert!(ts.contains(wanted), "missing {wanted:?} in:\n{ts}");
+        }
+        assert!(!ts.contains(", Issue[]>"), "{ts}");
+        assert!(!ts.contains(": Issue[]"), "{ts}");
+
+        // Any binding of the name counts, an import and a type parameter of a
+        // top-level `type` included, since the descriptor is written in its
+        // scope.
+        for src in [
+            "module x\nimport std/schema { Issue }\npub type Ticket = { id: string }\npub fn f(i: Issue) -> string { return i.message }\n",
+            "module x\npub type Box<Issue> = { item: Issue }\n",
+            "module x\ntype Kind =\n  | Issue(string)\n  | Other\npub type Ticket = { id: string, k: Kind }\n",
+        ] {
+            let ts = emit(src);
+            assert!(ts.contains("__GlyphIssue[]"), "{src}:\n{ts}");
+            assert!(!ts.contains(", Issue[]>"), "{src}:\n{ts}");
+        }
+
+        // No `Issue` of its own: the output is what it always was.
+        let ts = emit("module x\npub type Ticket = { id: string }\n");
+        assert!(ts.contains("__GlyphResult<Ticket, Issue[]>"), "{ts}");
+        assert!(ts.contains("const __issues: Issue[] = [];"), "{ts}");
+        assert!(!ts.contains("__GlyphIssue"), "{ts}");
     }
 
     #[test]

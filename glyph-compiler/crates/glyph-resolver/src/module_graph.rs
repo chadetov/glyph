@@ -316,7 +316,9 @@ impl StdlibStubs {
         // enforce the limit are in the internal runtime module
         // `internal/depth`, which is deliberately not seeded: a Glyph program
         // that could call `too_deep` could throw the checks' private sentinel.
-        s.add("std/schema", &["schema", "MAX_DEPTH"]);
+        // `Issue` is the prelude type under a module's name (G644, D95), so a
+        // module that declares its own `Issue` can still write `schema.Issue`.
+        s.add("std/schema", &["schema", "MAX_DEPTH", "Issue"]);
         // TCP. The last raw host call in the examples tree: a chat daemon
         // imported node's `net` and held an opaque `Socket` that E0304 would
         // not validate. Events are individual functions, as in `std/websocket`.

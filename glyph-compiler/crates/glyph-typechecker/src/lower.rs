@@ -588,6 +588,18 @@ impl<'a> Lowerer<'a> {
         let name = segments.get(1)?;
         crate::assign::stdlib_modeled_type(module, name.as_ref())
             .or_else(|| self.imported_prelude_container(name))
+            .or_else(|| self.schema_issue(module, name))
+    }
+
+    /// `schema.Issue` (and `import std/schema { Issue }`): the prelude `Issue`
+    /// under the name `std/schema` exports it by, a second name for the one
+    /// declaration (D46, G644). It is how a module that declares its own
+    /// `Issue` names the type every parser reports.
+    fn schema_issue(&self, module: &str, name: &Ident) -> Option<Ty> {
+        if module != "schema" || name.as_ref() != "Issue" {
+            return None;
+        }
+        crate::stdlib::prelude_issue_ty(self.prelude)
     }
 
     /// The module path a two-segment type path's *head* was imported from, when
@@ -659,7 +671,9 @@ impl<'a> Lowerer<'a> {
         if first.as_ref() != "std" {
             return None;
         }
+        let module = path.segments.get(1).map(|s| s.as_ref()).unwrap_or("");
         self.imported_prelude_container(name)
+            .or_else(|| self.schema_issue(module, name))
     }
 
     fn imported_prelude_container(&self, name: &Ident) -> Option<Ty> {
@@ -721,10 +735,15 @@ impl<'a> Lowerer<'a> {
             | PreludeKind::Array
             | PreludeKind::Record
             | PreludeKind::Schema
-            | PreludeKind::Component
-            | PreludeKind::Issue => Ty::Named {
+            | PreludeKind::Component => Ty::Named {
                 symbol: id.into(),
                 path: vec![name.clone()],
+            },
+            // Under its `std/schema` address, whatever the site wrote (G644):
+            // see `crate::stdlib::prelude_issue_ty`.
+            PreludeKind::Issue => Ty::Named {
+                symbol: id.into(),
+                path: crate::ty::prelude_issue_path(),
             },
             PreludeKind::Ok
             | PreludeKind::Err

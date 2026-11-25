@@ -18,10 +18,11 @@ use glyph_ast::{Ident, Module};
 use glyph_resolver::{Prelude, ResolvedModule};
 
 use super::{
-    collect_type_param_bindings, stdlib_param_key, substitute_type_params, sql_query, Assignability,
-    Assigner, DeclTyResolver, FileFieldUses, FileMatchCoverage, Sinks, Subst, TypeError, TypeMap,
+    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, split_type_app,
+    stdlib_param_key, substitute_type_params, sql_query, Assignability, Assigner, DeclTyResolver,
+    FileFieldUses, FileMatchCoverage, Sinks, Subst, TypeError, TypeMap,
 };
-use crate::ty::{FnParam, RecordField, Ty, UnionVariant};
+use crate::ty::{FnParam, ParamOwner, RecordField, Ty, UnionVariant};
 
 /// One pairing of a call: the type handed over, the type it goes into, and
 /// what the relation says about the two.
@@ -195,6 +196,103 @@ pub fn signatures_identical(
     !mentions_unknown(a)
         && !mentions_unknown(b)
         && same_type(&expand_deep(&assigner, a), &expand_deep(&assigner, b))
+}
+
+/// What a declared type name, written where a function type is asked for,
+/// stands for (record 210, section 4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NamedQuery {
+    /// Not a declared name: a primitive, a prelude or stdlib type, or a
+    /// structural type. There is no declaration to read through.
+    NotAName,
+    /// The declaration stands for this function type, its arguments
+    /// substituted and its top read through second names (D46, G315).
+    Function(Ty),
+    /// A generic declaration written without its type arguments, whose body
+    /// says nothing about the parameters until they are written.
+    Unapplied { generics: Vec<Ident> },
+    /// A declaration whose body is an `extern_ts` or `typeof` type, so no
+    /// Glyph type is behind the name.
+    Opaque,
+    /// The declaration stands for this type, which is not a function type.
+    NotFunction(Ty),
+}
+
+/// Read a declared type name through to what it stands for, the way the
+/// relation reads a second name: follow the chain of names to the
+/// declaration, substitute the written type arguments into its body, and
+/// expand the top with the relation's own expansion (D46, G315). A body that
+/// is itself a declared name is read through again, so `type Fy = Fx` and a
+/// generic `type G<T> = Fx<T>` answer what `Fx` answers.
+///
+/// `ty` is a type as the export view lowers it, so a declaration of the
+/// module itself is a `Ty::Imported` naming that module.
+pub fn read_named_query(
+    module: &Module,
+    resolved: &ResolvedModule,
+    prelude: &Prelude,
+    decl_ty_resolver: &dyn DeclTyResolver,
+    ty: &Ty,
+) -> NamedQuery {
+    let mut tm = TypeMap::new();
+    let mut errors: Vec<TypeError> = Vec::new();
+    let mut coverage = FileMatchCoverage::default();
+    let mut field_uses = FileFieldUses::default();
+    let assigner = Assigner::new(
+        module,
+        resolved,
+        prelude,
+        decl_ty_resolver,
+        Sinks {
+            tm: &mut tm,
+            errors: &mut errors,
+            coverage: &mut coverage,
+            field_uses: &mut field_uses,
+        },
+        sql_query::SqlFacts::default(),
+    );
+    let mut current = ty.clone();
+    let mut seen: Vec<(String, String)> = Vec::new();
+    loop {
+        let (base, args) = split_type_app(&current);
+        let base = assigner.resolve_alias_chain(base);
+        let Ty::Imported { module, name } = &base else {
+            return match seen.is_empty() {
+                true => NamedQuery::NotAName,
+                false => NamedQuery::NotFunction(current),
+            };
+        };
+        let Some((decl_module, decl_name, decl)) =
+            imported_decl_chain_end(decl_ty_resolver, module.as_str(), name.as_ref())
+        else {
+            return match seen.is_empty() {
+                true => NamedQuery::NotAName,
+                false => NamedQuery::NotFunction(current),
+            };
+        };
+        let key = (decl_module.clone(), decl_name.clone());
+        if seen.contains(&key) {
+            return NamedQuery::NotFunction(current);
+        }
+        seen.push(key);
+        if !decl.generics.is_empty() && args.is_empty() {
+            return NamedQuery::Unapplied {
+                generics: decl.generics.clone(),
+            };
+        }
+        let owner = ParamOwner::imported_type(&decl_module, &decl_name);
+        let Some(body) = alias_body_applied(&decl.body, &owner, &decl.generics, args) else {
+            return NamedQuery::Unapplied {
+                generics: decl.generics.clone(),
+            };
+        };
+        let body = assigner.expand_transparent(&body);
+        match &body {
+            Ty::Fn { .. } => return NamedQuery::Function(body),
+            Ty::Unknown => return NamedQuery::Opaque,
+            _ => current = body,
+        }
+    }
 }
 
 /// `ty` with `expand_transparent` applied at its top and at every type inside

@@ -119,7 +119,10 @@ MCP over stdio and exposes twelve tools over the project:
   `UNDETERMINED` means nothing was refused and the checker has no rule for one
   pairing, named in `because`. With a `path`, each match says whether that
   file can import it, so a private helper in another module shows up instead
-  of being written a second time. Ask it before writing a helper.
+  of being written a second time. A `type` declared as a function type can be
+  the query by name. Each match's `signature` is the declaration as written
+  (`int` stays `int`) and `read_as` is what the checker compared. Ask it
+  before writing a helper.
 - `glyph_diagnostics` — check one file inside its project, returning
   `{ diagnostics, unindexed, not_run }` and the file's identity. `diagnostics`
   holds `glyph check --json`'s own coded diagnostics with ranges; `unindexed`

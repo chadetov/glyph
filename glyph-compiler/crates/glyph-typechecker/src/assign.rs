@@ -31,7 +31,7 @@ mod signature;
 mod sql_query;
 mod text;
 
-pub use signature::{call_fit, signatures_identical, CallFit, PairFit};
+pub use signature::{call_fit, read_named_query, signatures_identical, CallFit, NamedQuery, PairFit};
 
 use crate::lower::Lowerer;
 use crate::tail::{returns_tail, Callable};

@@ -22,7 +22,7 @@
 use super::*;
 
 use glyph_ast::{Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, TypeExpr};
-use glyph_typechecker::BuiltinReceiver;
+use glyph_typechecker::{BuiltinReceiver, NamedQuery};
 
 /// The alias the query is declared under in the scratch module it is resolved
 /// in. Distinctive, so a module that already declares it is refused rather
@@ -125,14 +125,22 @@ fn read_query(args: &Value) -> Result<(String, TypeExpr), String> {
         _ => None,
     });
     match body {
-        Some(body @ TypeExpr::Fn { .. }) => Ok((trimmed.to_string(), body)),
-        _ => Err(format!(
-            "`{trimmed}` is a type, but not a function type, and this searches for functions \
-             by what they take and return. Write it as `fn(<parameter types>) -> <return \
-             type>`. A name that stands for a function type is not read through: write the \
-             type it stands for. `glyph_symbols` searches declarations by name."
-        )),
+        // A function type, or a name that may stand for one: a name is read
+        // through once it resolves (record 210, section 4).
+        Some(body @ (TypeExpr::Fn { .. } | TypeExpr::Path { .. } | TypeExpr::Generic { .. })) => {
+            Ok((trimmed.to_string(), body))
+        }
+        _ => Err(not_a_function_type(trimmed)),
     }
+}
+
+/// The refusal for a query that is a type but not a function type.
+fn not_a_function_type(asked: &str) -> String {
+    format!(
+        "`{asked}` is a type, but not a function type, and this searches for functions by what \
+         they take and return. Write it as `fn(<parameter types>) -> <return type>`, or name a \
+         `type` declared as one. `glyph_symbols` searches declarations by name."
+    )
 }
 
 /// Read `limit`: a positive integer, 50 when it is left out.
@@ -315,6 +323,52 @@ fn written_bounds(decl: &Decl, text: &str) -> Vec<String> {
             format!("`{}: {}`", g.name, bounds.join(" + "))
         })
         .collect()
+}
+
+/// A project candidate's signature as its declaration writes it, so a type
+/// name the author chose (`int`, a second name) is kept where the checker's
+/// reading would replace it (record 210, section 4). A `fn` renders as a
+/// function type over its written parameter and return types; a `const` is
+/// its written annotation. Whitespace runs collapse to one space, so a record
+/// written over several lines reads on one. `None` when a span does not fit
+/// the text, which leaves the caller with the checker's reading.
+fn written_signature(decl: &Decl, text: &str) -> Option<String> {
+    let src = |te: &TypeExpr| {
+        let span = te.span();
+        text.get(span.start as usize..span.end as usize)
+            .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
+    };
+    match decl {
+        Decl::Fn(f) => {
+            let params = f.params.iter().map(|p| src(&p.ty)).collect::<Option<Vec<_>>>()?;
+            let ret = match &f.return_ty {
+                Some(r) => src(r)?,
+                None => "void".to_string(),
+            };
+            let prefix = if f.is_async { "async " } else { "" };
+            Some(format!("{prefix}fn({}) -> {ret}", params.join(", ")))
+        }
+        Decl::Const(c) => src(c.ty.as_ref()?),
+        _ => None,
+    }
+}
+
+/// `ty`, a function type, marked async or not.
+fn with_async(ty: &Ty, is_async: bool) -> Ty {
+    match ty {
+        Ty::Fn {
+            params,
+            return_ty,
+            type_params,
+            ..
+        } => Ty::Fn {
+            params: params.clone(),
+            return_ty: return_ty.clone(),
+            is_async,
+            type_params: type_params.clone(),
+        },
+        other => other.clone(),
+    }
 }
 
 /// One pairing of the call, for the answer.
@@ -603,7 +657,37 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
     };
     let render_module = anchor_module.clone().unwrap_or_else(|| NO_SCOPE_MODULE.to_string());
     let lowered = Lowerer::new(probe_resolved, prelude).lower(body);
-    let query = Lowerer::for_export(probe_resolved, prelude, &render_module).export_inferred(&lowered);
+    let mut query = Lowerer::for_export(probe_resolved, prelude, &render_module).export_inferred(&lowered);
+    if !matches!(query, Ty::Fn { .. }) {
+        // A name is read through to what it stands for, with the expansion
+        // the relation reads a second name with (record 210, section 4), so
+        // `Fx` and the function type it names get the same answer.
+        query = match glyph_typechecker::read_named_query(probe_ast, probe_resolved, prelude, &decls, &query) {
+            NamedQuery::Function(ty) => ty,
+            NamedQuery::NotAName => return Err(not_a_function_type(&asked)),
+            NamedQuery::Unapplied { generics } => {
+                return Err(format!(
+                    "`{asked}` is generic, and its body says nothing until its type arguments are \
+                     written: write its type arguments, as an annotation would (`{asked}<{}>`).",
+                    generics.iter().map(|g| g.to_string()).collect::<Vec<_>>().join(", ")
+                ))
+            }
+            NamedQuery::Opaque => {
+                return Err(format!(
+                    "`{asked}` stands for an `extern_ts` or `typeof` type, so there is no Glyph \
+                     type behind it to compare a signature with. Write the function type itself."
+                ))
+            }
+            NamedQuery::NotFunction(ty) => {
+                return Err(format!(
+                    "`{asked}` stands for `{}`, not a function type, and this searches for \
+                     functions by what they take and return. `glyph_symbols` searches \
+                     declarations by name.",
+                    display_ty(&ty)
+                ))
+            }
+        };
+    }
     if display_ty(&query).contains('?') {
         return Err(format!(
             "`{asked}` holds a position the checker has no type for (an `extern_ts` escape, a \
@@ -685,7 +769,9 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
         }
     }
     let stubs = StdlibStubs::new();
-    let (mut stdlib_complete, mut stdlib_partial, mut stdlib_unmodeled) = (0usize, 0usize, 0usize);
+    let (mut stdlib_complete, mut stdlib_partial) = (0usize, 0usize);
+    let mut unsigned_fns: Vec<String> = Vec::new();
+    let mut unsigned_other: Vec<String> = Vec::new();
     for (path, exports) in stubs.iter() {
         for name in exports.names.iter() {
             match glyph_typechecker::stdlib_signature(prelude, path, name) {
@@ -703,14 +789,55 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
                 // A value the tables type that is not a function: no call of
                 // it fits a function type, so there is nothing to search.
                 Some(_) => {}
-                None => stdlib_unmodeled += 1,
+                // No signature: a function the search misses, or a type or a
+                // constant, which is never a candidate. Told apart by the
+                // resolver's type-only and constants tables and the checker's
+                // builtin unions, each kept in step with the runtime by a gate.
+                None => {
+                    let entity = format!("{path}::{name}");
+                    let not_a_function = glyph_resolver::is_stdlib_type_only(path, name)
+                        || glyph_resolver::is_stdlib_constant(path, name)
+                        || glyph_typechecker::builtin_union(path, name).is_some();
+                    match not_a_function {
+                        true => unsigned_other.push(entity),
+                        false => unsigned_fns.push(entity),
+                    }
+                }
             }
         }
     }
 
+    // The stub table is keyed by a hash map, so its order is not stable from
+    // one process to the next; the names are listed sorted.
+    unsigned_fns.sort();
+    unsigned_other.sort();
+
     // Judge each candidate.
     let mut found: Vec<Found> = Vec::new();
+    let mut async_only: Vec<String> = Vec::new();
+    let query_async = matches!(query, Ty::Fn { is_async: true, .. });
     for candidate in &candidates {
+        // An async candidate fits only an async query and a synchronous one
+        // only a synchronous query (D51). One that would fit but for that is
+        // counted, so an empty answer does not read as "nothing does this".
+        if let Ty::Fn { is_async, .. } = &candidate.ty {
+            if *is_async != query_async {
+                let flipped = Candidate {
+                    module: candidate.module.clone(),
+                    name: candidate.name.clone(),
+                    public: candidate.public,
+                    ty: with_async(&candidate.ty, query_async),
+                    home: match &candidate.home {
+                        Home::Project { file, decl } => Home::Project { file: *file, decl },
+                        Home::Stdlib => Home::Stdlib,
+                    },
+                };
+                if judge(db, probe_ast, probe_resolved, prelude, &decls, &query, &flipped).is_some() {
+                    async_only.push(format!("{}::{}", candidate.module, candidate.name));
+                }
+                continue;
+            }
+        }
         let Some((tier, because, pairings, instantiation)) =
             judge(db, probe_ast, probe_resolved, prelude, &decls, &query, candidate)
         else {
@@ -736,7 +863,13 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
             }),
         );
         out.insert("pub".to_string(), json!(candidate.public));
-        out.insert("signature".to_string(), json!(display_ty(&candidate.ty)));
+        let read_as = display_ty(&candidate.ty);
+        let written = match &candidate.home {
+            Home::Project { file, decl } => written_signature(decl, file.source_text(db)),
+            Home::Stdlib => None,
+        };
+        out.insert("signature".to_string(), json!(written.unwrap_or_else(|| read_as.clone())));
+        out.insert("read_as".to_string(), json!(read_as));
         let location = match (&candidate.home, get("path"), get("range")) {
             (Home::Project { .. }, Value::String(p), range @ Value::Object(_)) => {
                 Some(json!({ "path": p, "range": range }))
@@ -831,6 +964,7 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
             value: Value::Object(out),
         });
     }
+    async_only.sort();
     found.sort_by(|a, b| {
         (a.tier, !a.project, !a.public, &a.entity).cmp(&(b.tier, !b.project, !b.public, &b.entity))
     });
@@ -845,11 +979,19 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
 
     let not_searched = vec![
         json!({
-            "class": "stdlib exports with no signature",
-            "count": stdlib_unmodeled,
-            "why": "the checker's stdlib tables hold no type for these exports (functions, types \
-                    and constants alike), so there is nothing to compare a query with. `glyph \
-                    llms --json` lists each one",
+            "class": "stdlib functions with no signature",
+            "count": unsigned_fns.len(),
+            "names": unsigned_fns,
+            "why": "the checker's stdlib tables hold no type for these functions, so there is \
+                    nothing to compare a query with. These are what the search misses in the \
+                    stdlib",
+        }),
+        json!({
+            "class": "stdlib types and constants with no signature",
+            "count": unsigned_other.len(),
+            "names": unsigned_other,
+            "why": "a type or a constant is not a function, so it is never a candidate. Listed \
+                    so the stdlib exports add up",
         }),
         json!({
             "class": "stdlib exports with a partial signature",
@@ -936,5 +1078,22 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
         }),
     );
     out.insert("not_searched".to_string(), Value::Array(not_searched));
+    out.insert(
+        "excluded".to_string(),
+        json!([{
+            "class": "fits except for async",
+            "count": async_only.len(),
+            "names": async_only,
+            "why": if query_async {
+                "each would fit the query if the query were synchronous. A call of a synchronous \
+                 function is a value, not a pending one, so it is not what an async signature \
+                 describes (D51)"
+            } else {
+                "each would fit the query if the query were async. A call of an async function \
+                 is a pending value that only a wait accepts (D51), so it does not fit a \
+                 synchronous signature; ask with `async fn(...)` to list them"
+            },
+        }]),
+    );
     Ok(to_json(&Value::Object(out)))
 }

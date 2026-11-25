@@ -1562,9 +1562,13 @@ pub component Field() {
 ```
 
 That emits `useRef<HTMLElementTagNameMap["input"] | null>(null)`, which React
-18's types accept as the `ref` of an `<input>`. Glyph does not check the `ref`
-attribute itself yet: `<div ref={input}>` compiles, and `tsc` accepts it on
-the `React.createElement` call Glyph emits.
+18's types accept as the `ref` of an `<input>`. The `ref` attribute is
+checked against the interface `HTMLElementTagNameMap` gives the tag (G601,
+D85): `<div ref={input}>` is E0211, because a `<div>` writes an
+`HTMLDivElement` into a ref read as an `HTMLInputElement`. Two tags with one
+interface share refs (`<h1 ref={h2Ref}>`, `<header ref={sectionRef}>`), and a
+ref attached to tags of two interfaces names both,
+`dom.HtmlElement<"span" | "section">`.
 
 The title is set with a call, `dom.set_title(s)`, rather than an assignment, so
 `grep "dom\.set_"` finds every write a program makes to the page.

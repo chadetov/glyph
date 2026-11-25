@@ -244,7 +244,7 @@ index.html, next to the two modules
 
 - Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in [What doesn't Glyph do for React yet?](https://glyphlang.io/answers/react-not-yet/)
 - `useContext`, `useId`, `useTransition` and the other hooks outside the table, `useState()` with no argument, and reading a hook's pair by index are still checked by `tsc` alone.
-- `std/dom` stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (`el.value`) are checked by `tsc` alone, and so is the `ref` attribute: `<div ref={input}>` with an input's ref compiles.
+- `std/dom` stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (`el.value`) are checked by `tsc` alone. The `ref` attribute is checked by Glyph: `<div ref={input}>` with an input's ref is E0211.
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 

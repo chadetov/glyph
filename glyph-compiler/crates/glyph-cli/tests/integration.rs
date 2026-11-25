@@ -162,6 +162,39 @@ fn build_writes_a_v3_source_map() {
     );
 }
 
+/// `--out` through a symlink that points at a directory of a different depth.
+/// Node and Vite resolve a map's `sources` from the real directory the map is
+/// in, so the path must be counted from there; counted from the spelling
+/// `link/out`, it walks two `..` short and names a file that does not exist.
+#[cfg(unix)]
+#[test]
+fn a_source_map_written_through_a_symlinked_out_dir_names_the_real_file() {
+    let root = unique_tmp("srcmap_symlink");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nfn f() -> number {\n  return 1\n}\n",
+    );
+    std::fs::create_dir_all(root.join("a/b/c")).unwrap();
+    std::os::unix::fs::symlink(root.join("a/b/c"), root.join("link")).unwrap();
+    let out = root.join("link/out");
+
+    let report = build_project_inner(&src, &out, false).expect("build");
+    assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
+    let map = std::fs::read_to_string(out.join("main.ts.map")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&map).expect("valid JSON");
+    let entry = v["sources"][0].as_str().expect("a sources entry");
+    assert_eq!(entry, "../../../../src/main.glyph", "map: {map}");
+    let real_dir = out.canonicalize().unwrap();
+    let landed = real_dir
+        .join(entry)
+        .canonicalize()
+        .unwrap_or_else(|e| panic!("`{entry}` from {} does not exist: {e}", real_dir.display()));
+    assert_eq!(landed, src.join("main.glyph").canonicalize().unwrap());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn build_produces_structured_diagnostics() {
     // Every diagnostic has a structured form (for `--json`): a stable code,

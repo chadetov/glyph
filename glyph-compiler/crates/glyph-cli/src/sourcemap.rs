@@ -56,10 +56,8 @@ fn line_col0(src: &str, offset: usize) -> (i64, i64) {
 
 /// An absolute, lexically normalized form of `p`: joined onto the current
 /// directory when relative, with `.` dropped and `..` popping its parent.
-/// Lexical on purpose. A consumer resolves a map's `sources` entry the way a
-/// URL resolves, against the path it loaded the map from, without following
-/// symlinks; canonicalizing here would count `/var` and `/private/var` as
-/// different depths and send the relative path somewhere else.
+/// Only the fallback for a path that cannot be canonicalized (see
+/// `resolved_absolute`).
 fn lexical_absolute(p: &Path) -> PathBuf {
     let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let mut out = PathBuf::new();
@@ -75,27 +73,49 @@ fn lexical_absolute(p: &Path) -> PathBuf {
     out
 }
 
+/// The path a consumer of the map actually ends up at: `p` with every
+/// symlink followed. Node realpaths a module before it resolves the module's
+/// map, and Vite does the same under its default `preserveSymlinks: false`,
+/// so a relative `sources` entry is resolved from the real directory, not
+/// from the spelling the compiler was handed. On a Mac `temp_dir()` is
+/// `/var/folders/...` and resolves to `/private/var/folders/...`, one segment
+/// deeper; a path counted from the spelling walks one `..` short and names a
+/// file that does not exist. Falls back to the lexical form only when the
+/// path cannot be canonicalized (it does not exist).
+fn resolved_absolute(p: &Path) -> PathBuf {
+    p.canonicalize().unwrap_or_else(|_| lexical_absolute(p))
+}
+
 /// The `sources` entry for a map written at `map_path` describing
 /// `glyph_path`: the `.glyph` file's path relative to the directory holding
 /// the map, with `/` separators (`../src/main.glyph` for `dist/main.ts.map`).
 /// The Source Map spec resolves a relative `sources` entry against the map's
 /// own location, so this is the path a debugger, a bundler chaining maps, or
-/// `node --enable-source-maps` opens. When the two paths share no root (two
-/// Windows drives) there is no relative path, and the absolute one is used.
+/// `node --enable-source-maps` opens. Both ends are canonicalized first, so
+/// the path is counted between the real locations a consumer resolves from
+/// and to (the map's directory must exist by then). When the two paths share
+/// no root (two Windows drives) there is no relative path, and the absolute
+/// one is used.
 pub fn source_path_relative_to_map(map_path: &Path, glyph_path: &Path) -> String {
-    let map_dir = lexical_absolute(map_path.parent().unwrap_or_else(|| Path::new(".")));
-    let target = lexical_absolute(glyph_path);
-    let from: Vec<Component> = map_dir.components().collect();
-    let to: Vec<Component> = target.components().collect();
-    if from.first() != to.first() {
-        return target.to_string_lossy().replace('\\', "/");
+    let map_dir = resolved_absolute(map_path.parent().unwrap_or_else(|| Path::new(".")));
+    let target = resolved_absolute(glyph_path);
+    relative_path(&map_dir, &target)
+}
+
+/// `to` relative to the directory `from`, both absolute and normalized, with
+/// `/` separators; the absolute `to` when they share no root.
+fn relative_path(from: &Path, to: &Path) -> String {
+    let from: Vec<Component> = from.components().collect();
+    let to_parts: Vec<Component> = to.components().collect();
+    if from.first() != to_parts.first() {
+        return to.to_string_lossy().replace('\\', "/");
     }
-    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    let common = from.iter().zip(&to_parts).take_while(|(a, b)| a == b).count();
     let mut parts: Vec<String> = Vec::new();
     for _ in common..from.len() {
         parts.push("..".to_string());
     }
-    for c in &to[common..] {
+    for c in &to_parts[common..] {
         parts.push(c.as_os_str().to_string_lossy().into_owned());
     }
     parts.join("/")
@@ -323,16 +343,33 @@ mod tests {
             rel("/p/./dist/../out/x.ts.map", "/p/src/x.glyph"),
             "../src/x.glyph"
         );
-        // Through a symlinked prefix the path stays lexical: `/var` is not
-        // replaced by its target, so a consumer resolving against the path it
-        // loaded the map from lands on the file.
-        assert_eq!(
-            rel(
-                "/var/folders/t/cache/fp/main.ts.map",
-                "/Users/me/p/src/main.glyph"
-            ),
-            "../../../../../Users/me/p/src/main.glyph"
-        );
+    }
+
+    /// Through a symlink the path is counted between the real directories,
+    /// because that is where Node and Vite resolve it from. A map written
+    /// through `link/out`, where `link` points two levels deeper, must still
+    /// lead to the `.glyph` file; counting from the spelling `link/out` walks
+    /// two `..` short and names a path that does not exist.
+    #[cfg(unix)]
+    #[test]
+    fn the_source_path_is_counted_between_real_directories() {
+        let root = std::env::temp_dir().join(format!("glyph_srcmap_symlink_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("a/b/c/out")).unwrap();
+        std::fs::create_dir_all(root.join("proj/src")).unwrap();
+        std::fs::write(root.join("proj/src/main.glyph"), "module main\n").unwrap();
+        std::os::unix::fs::symlink(root.join("a/b/c"), root.join("link")).unwrap();
+
+        let map = root.join("link/out/main.ts.map");
+        let glyph = root.join("proj/src/main.glyph");
+        let rel = source_path_relative_to_map(&map, &glyph);
+        assert_eq!(rel, "../../../../proj/src/main.glyph");
+        // Resolved the way Node does it, from the map's real directory, the
+        // entry lands on the file.
+        let real_dir = map.parent().unwrap().canonicalize().unwrap();
+        let landed = real_dir.join(&rel).canonicalize().expect("the source path exists");
+        assert_eq!(landed, glyph.canonicalize().unwrap());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

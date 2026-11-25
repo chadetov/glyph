@@ -19292,3 +19292,32 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.183 (the next-r4-refs branch build): `check --no-tsc` exits
   0; full `check` reports TS2339.*
+
+- **G600. [FIXED] `dom.HtmlElement<Tag>` names a tag and not the interface
+  it renders.** The generated tag list held only the keys of
+  `HTMLElementTagNameMap`, so Glyph could not tell that `<h1>` and `<h2>` are
+  both an `HTMLHeadingElement` and that 39 tags (`<section>`, `<header>`,
+  `<b>` and the rest) are a plain `HTMLElement`. A rule that judged a ref by
+  its tag would refuse `<h1 ref={h2Ref}>`, which is sound. Fixed on the
+  record 208 R4 branch: `check_builtin_members.py` records each tag's
+  interface next to its name in `html_elements.rs`, held to TypeScript 6.0.3
+  in CI like the tag list, and hover on a type holding a
+  `dom.HtmlElement<Tag>` names the interface. Filed by record 212.
+
+- **G601. [FIXED] A `ref` on an HTML element is not checked against the
+  element React writes into it.** `<section ref={inputRef}>`, with
+  `inputRef` a `useRef<Nullable<dom.HtmlElement<"input">>>`, passed Glyph and
+  `tsc` alike: `tsc` checks the ref's type against the element through a
+  covariant `readonly current`, the reverse of the direction React writes in,
+  so a ref of any structurally narrower element is accepted on `<section>`,
+  `<span>` and `<div>`, and `inputRef.current.value` is `undefined` at run
+  time. `<input ref={useRef(0)}>` passed Glyph too. Fixed on the record 208 R4
+  branch (D85): a `ref` on an intrinsic element must hold an element of the
+  interface the tag renders, and anything else is E0211 at the attribute.
+  The one sound program refused is a narrower interface's ref on a wider tag
+  (`<span ref={sectionRef}>`); `dom.HtmlElement<"span" | "section">` is the
+  spelling for it. Filed by record 212.
+
+  *Reproduced against 0.1.184 (the published release): with `let inputRef =
+  useRef(0)`, `<section ref={inputRef} />` exits 0 under `check --no-tsc` and
+  full `check`; the next-r4-refs branch build reports E0211 under both.*

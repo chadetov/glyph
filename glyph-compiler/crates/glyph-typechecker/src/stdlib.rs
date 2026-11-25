@@ -1761,7 +1761,57 @@ pub(crate) fn issues_ty(prelude: &Prelude) -> Option<Ty> {
 /// Whether `name` is an HTML tag: a key of TypeScript's
 /// `HTMLElementTagNameMap`, which `html_elements.rs` holds (G600, D85).
 pub(crate) fn is_html_tag(name: &str) -> bool {
-    crate::html_elements::HTML_TAGS.binary_search(&name).is_ok()
+    html_tag_interface(name).is_some()
+}
+
+/// The interface `HTMLElementTagNameMap` maps the tag `name` to
+/// (`"input"` is an `HTMLInputElement`), or `None` for a name outside it.
+pub(crate) fn html_tag_interface(name: &str) -> Option<&'static str> {
+    let tags = crate::html_elements::HTML_TAGS;
+    tags.binary_search_by(|(tag, _)| (*tag).cmp(name))
+        .ok()
+        .map(|i| tags[i].1)
+}
+
+/// Each `dom.HtmlElement<Tag>` written inside `ty`, as `(the tags, the
+/// interfaces)` in TypeScript's spelling: `("\"h1\" | \"h2\"",
+/// "HTMLHeadingElement")`. Hover names the interface, the type a `ref` is
+/// judged by (G601), since the tag alone does not say which tags share it.
+pub fn html_element_interfaces(ty: &Ty) -> Vec<(String, String)> {
+    fn walk(ty: &Ty, out: &mut Vec<(String, String)>) {
+        match ty {
+            Ty::App { base, args } => {
+                if let (Some(("dom", "HtmlElement")), [Ty::StringLiteralUnion(tags)]) =
+                    (crate::assign::stdlib_type_path(base), args.as_slice())
+                {
+                    let mut interfaces: Vec<&str> = Vec::new();
+                    for i in tags.iter().filter_map(|t| html_tag_interface(t)) {
+                        if !interfaces.contains(&i) {
+                            interfaces.push(i);
+                        }
+                    }
+                    let tags = tags.iter().map(|t| format!("\"{t}\"")).collect::<Vec<_>>().join(" | ");
+                    let row = (tags, interfaces.join(" | "));
+                    if !interfaces.is_empty() && !out.contains(&row) {
+                        out.push(row);
+                    }
+                }
+                walk(base, out);
+                args.iter().for_each(|a| walk(a, out));
+            }
+            Ty::Record { fields } => fields.iter().for_each(|f| walk(&f.ty, out)),
+            Ty::Fn { params, return_ty, .. } => {
+                params.iter().for_each(|p| walk(&p.ty, out));
+                walk(return_ty, out);
+            }
+            Ty::Union { variants } => variants.iter().filter_map(|v| v.payload.as_ref()).for_each(|p| walk(p, out)),
+            Ty::Pending(inner) => walk(inner, out),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(ty, &mut out);
+    out
 }
 
 /// What a type parameter listed by [`explicit_type_params`] is when no type

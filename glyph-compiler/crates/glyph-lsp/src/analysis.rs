@@ -650,11 +650,22 @@ fn expression_hover_at(types: &TypeMap, offset: usize) -> Option<String> {
         if (span.start as usize) <= offset && offset < (span.end as usize) {
             let width = span.end - span.start;
             if best.as_ref().is_none_or(|(w, _)| width < *w) {
-                best = Some((width, display_ty(ty)));
+                best = Some((width, with_element_note(ty, display_ty(ty))));
             }
         }
     }
     best.map(|(_, rendered)| rendered).filter(|s| s != "?")
+}
+
+/// `rendered` with a line per `dom.HtmlElement<Tag>` inside `ty` naming the
+/// interface the tag renders (G601, D85). A `ref` is judged by interface, and
+/// the tag alone does not say which other tags share one.
+fn with_element_note(ty: &Ty, rendered: String) -> String {
+    let mut out = rendered;
+    for (tags, interface) in glyph_typechecker::stdlib::html_element_interfaces(ty) {
+        out.push_str(&format!("\n\n`dom.HtmlElement<{tags}>` is TypeScript's `{interface}`."));
+    }
+    out
 }
 
 /// The rendered type at a position the expression table does not cover.
@@ -887,7 +898,7 @@ fn covers(span: Option<(u32, u32)>, offset: usize) -> bool {
 /// answer.
 fn render(ty: Ty) -> Option<String> {
     let rendered = display_ty(&ty);
-    (rendered != "?").then_some(rendered)
+    (rendered != "?").then(|| with_element_note(&ty, rendered))
 }
 
 /// The declaration's own type, as its name hovers.

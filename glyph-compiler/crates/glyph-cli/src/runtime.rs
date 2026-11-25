@@ -780,6 +780,8 @@ pub struct ExportedItem {
     pub name: String,
     /// A `type`/`interface`, which ships no runtime binding.
     pub is_type: bool,
+    /// An `export const` or `export let`, a value rather than a function.
+    pub is_const: bool,
 }
 
 /// Every export a runtime stdlib module advertises, skipping `@internal` ones.
@@ -826,6 +828,7 @@ pub fn exported_items(ts: &str) -> Vec<ExportedItem> {
                     .find_map(|kw| rest.strip_prefix(kw).map(|a| (a, false)))
             });
         let Some((after, is_type)) = hit else { continue };
+        let is_const = rest.starts_with("const ") || rest.starts_with("let ");
         let name: String = after
             .chars()
             .take_while(|c| c.is_alphanumeric() || *c == '_')
@@ -837,7 +840,11 @@ pub fn exported_items(ts: &str) -> Vec<ExportedItem> {
             internal = false;
             continue;
         }
-        out.push(ExportedItem { name, is_type });
+        out.push(ExportedItem {
+            name,
+            is_type,
+            is_const,
+        });
     }
     out
 }

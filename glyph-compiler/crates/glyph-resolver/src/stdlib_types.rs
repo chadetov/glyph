@@ -78,3 +78,39 @@ pub fn stdlib_type_only_pairs() -> Vec<(&'static str, &'static str)> {
         .flat_map(|(m, names)| names.iter().map(move |n| (*m, *n)))
         .collect()
 }
+
+/// The standard-library exports that are **constants**: the runtime `.ts`
+/// declares them with `export const` and they are values, not functions.
+///
+/// Signature search (`glyph_signatures`) reads this to say how many of the
+/// stdlib exports it holds no signature for are functions it missed and how
+/// many are constants and types, which are never candidates (record 210,
+/// section 4). `stdlib_constants_match_the_runtime` in
+/// `glyph-cli/tests/bootstrap.rs` keeps it in step with `runtime/std/*.ts`
+/// in both directions.
+const STDLIB_CONSTANTS: &[(&str, &[&str])] = &[
+    ("std/bytes", &["empty"]),
+    ("std/decimal", &["zero"]),
+    ("std/fs", &["ErrorKind"]),
+    ("std/math", &["E", "PI"]),
+    ("std/option", &["None"]),
+    ("std/schema", &["MAX_DEPTH"]),
+    ("std/time", &["Duration"]),
+];
+
+/// Whether `name`, exported by `module_path`, is a standard-library constant
+/// rather than a function.
+pub fn is_stdlib_constant(module_path: &str, name: &str) -> bool {
+    STDLIB_CONSTANTS
+        .iter()
+        .any(|(m, names)| *m == module_path && names.contains(&name))
+}
+
+/// Every `(module, name)` pair the constants table declares, for the gate
+/// that reconciles it against the runtime sources.
+pub fn stdlib_constant_pairs() -> Vec<(&'static str, &'static str)> {
+    STDLIB_CONSTANTS
+        .iter()
+        .flat_map(|(m, names)| names.iter().map(move |n| (*m, *n)))
+        .collect()
+}

@@ -404,6 +404,46 @@ fn stdlib_type_only_exports_match_the_runtime() {
     );
 }
 
+/// The constants table signature search reads must match the runtime: every
+/// `export const` of `runtime/std/*.ts` is in it, and nothing else is. A
+/// constant missing from it is counted as a stdlib function with no
+/// signature, which overstates what the search missed; a function in it is
+/// counted as a constant, which hides a miss (record 210, section 4).
+#[test]
+fn stdlib_constants_match_the_runtime() {
+    use std::collections::BTreeSet;
+    let runtime = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../runtime/std"));
+    let declared: BTreeSet<(String, String)> = glyph_resolver::stdlib_constant_pairs()
+        .into_iter()
+        .map(|(m, n)| (m.to_string(), n.to_string()))
+        .collect();
+    let mut actual: BTreeSet<(String, String)> = BTreeSet::new();
+    for entry in fs::read_dir(runtime).expect("read runtime/std") {
+        let path = entry.expect("dir entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("ts") {
+            continue;
+        }
+        let module = format!("std/{}", path.file_stem().unwrap().to_str().unwrap());
+        let src = fs::read_to_string(&path).expect("read std module");
+        for item in glyph_cli::runtime::exported_items(&src) {
+            if item.is_const {
+                actual.insert((module.clone(), item.name));
+            }
+        }
+    }
+    let missing: Vec<_> = actual.difference(&declared).collect();
+    assert!(
+        missing.is_empty(),
+        "the runtime exports a constant STDLIB_CONSTANTS in `stdlib_types.rs` does not list: \
+         {missing:?}. Add it, or declare it with `export function` if it is a function."
+    );
+    let stale: Vec<_> = declared.difference(&actual).collect();
+    assert!(
+        stale.is_empty(),
+        "STDLIB_CONSTANTS names something the runtime does not export as a constant: {stale:?}"
+    );
+}
+
 /// The checker's table of the stdlib's string-literal unions is the runtime's
 /// declarations, union for union and literal for literal (G294). A literal the
 /// runtime adds and the table lacks would let a `match` the checker calls

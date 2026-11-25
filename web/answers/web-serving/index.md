@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/web-serving/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/web-serving/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 18 · Serving the web
 
@@ -75,7 +75,7 @@ A handler returns `Result<Response, string>`, so a 404 is an ordinary `Ok` and a
 - `html`, `redirect`, `with_header`, `json`, `text`, and `form`
 - Response headers on the wire with the content type inferred only when you did not set one
 - Request headers, query parameters, path segments, and the raw body on the way in
-- The client reports the response headers it received.
+- The client is `std/fetch`, which loads in a browser page as well as under node, with a deadline on every request and the response headers it received. `std/http` keeps the same client names for programs already written against it.
 
 ### On the way
 
@@ -85,7 +85,7 @@ A handler returns `Result<Response, string>`, so a 404 is an ordinary `Ok` and a
 
   Percent encoding is the gap the snippet above shows: `form` decodes a form body, but there is no `encode_component` for building a URL, so the shortener writes its own.
 
-- Also missing on the client side: a timeout, a redirect policy, `head`, and the final URL a redirect landed on.
+- No example app reads its data through `std/fetch` in a browser yet. The React reference app that will is not in the repository.
 - There is no static-file server and no template engine, and there is no plan for either.
 
-Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 7 Dec 2026.

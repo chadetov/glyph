@@ -283,9 +283,9 @@ fn the_resolver_seed_and_the_runtime_name_the_same_std_modules() {
     );
 }
 
-/// The three host modules a browser program imports load in a page (G254).
+/// The host modules a browser program imports load in a page (G254, G642).
 ///
-/// `std/dom`, `std/storage` and `std/console` exist because `std/io` imports
+/// `std/dom`, `std/storage`, `std/console` and `std/fetch` exist because `std/io` imports
 /// `node:fs` at load time and so cannot go into a bundle. A `node:` import
 /// anywhere in their import closure would put them back in that position, and
 /// nothing else would notice: node runs them, `tsc` accepts them, and only a
@@ -316,7 +316,7 @@ fn the_browser_host_modules_import_nothing_from_node() {
         out
     }
     let dir = repo_file("glyph-compiler/runtime/std");
-    for root in ["dom", "storage", "console"] {
+    for root in ["dom", "storage", "console", "fetch"] {
         let mut seen: BTreeSet<String> = BTreeSet::new();
         let mut todo = vec![root.to_string()];
         while let Some(m) = todo.pop() {
@@ -511,24 +511,24 @@ fn stdlib_string_literal_unions_match_the_runtime() {
 /// literal fails here even though every behavioural test still passes.
 #[test]
 fn every_http_verb_takes_its_deadline_from_fetch_of() {
-    let src = fs::read_to_string(repo_file("glyph-compiler/runtime/std/http.ts"))
-        .expect("read runtime/std/http.ts");
+    let src = fs::read_to_string(repo_file("glyph-compiler/runtime/std/fetch.ts"))
+        .expect("read runtime/std/fetch.ts");
     assert!(
         !src.contains("timeout_ms: 0"),
-        "runtime/std/http.ts writes `timeout_ms: 0` somewhere, so a request built there is \
+        "runtime/std/fetch.ts writes `timeout_ms: 0` somewhere, so a request built there is \
          unbounded; the default belongs in fetch_of alone"
     );
     for verb in ["get", "post", "put", "patch", "del", "head"] {
         let header = format!("export async function {verb}(");
         let start = src
             .find(&header)
-            .unwrap_or_else(|| panic!("http.ts no longer exports `{verb}`"));
+            .unwrap_or_else(|| panic!("fetch.ts no longer exports `{verb}`"));
         let body = &src[start..];
         let end = body.find("\n}\n").expect("a function body ends");
         let body = &body[..end];
         assert!(
             body.contains("fetch_of("),
-            "http.{verb} does not build its request with fetch_of, so it does not carry the \
+            "fetch.{verb} does not build its request with fetch_of, so it does not carry the \
              default deadline:\n{body}"
         );
     }
@@ -591,6 +591,8 @@ fn the_bootstrap_names_every_tool_the_server_serves_and_no_other() {
         ("twelve", 12), ("thirteen", 13), ("fourteen", 14), ("fifteen", 15),
     ];
     let claim = agents
+    let http = fs::read_to_string(repo_file("glyph-compiler/runtime/std/http.ts"))
+        .expect("read runtime/std/http.ts");
         .split("exposes ")
         .nth(1)
         .and_then(|rest| rest.split(" tools").next())
@@ -604,6 +606,17 @@ fn the_bootstrap_names_every_tool_the_server_serves_and_no_other() {
         .map(|(_, n)| *n)
         .or_else(|| claim.parse::<usize>().ok())
         .unwrap_or_else(|| panic!("`exposes {claim} tools` is not a number this gate can read"));
+        // `std/http` keeps the verb (D96) and calls `std/fetch`'s, so the two
+        // spellings cannot drift apart: one implementation, one default.
+        let start = http
+            .find(&header)
+            .unwrap_or_else(|| panic!("http.ts no longer exports `{verb}`"));
+        let body = &http[start..];
+        let body = &body[..body.find("\n}\n").expect("a function body ends")];
+        assert!(
+            body.contains(&format!("return F.{verb}(")),
+            "http.{verb} does not call std/fetch's {verb}:\n{body}"
+        );
     assert_eq!(
         claimed,
         served.len(),

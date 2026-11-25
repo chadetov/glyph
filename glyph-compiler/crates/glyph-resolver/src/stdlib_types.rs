@@ -32,6 +32,10 @@ const STDLIB_TYPE_ONLY: &[(&str, &[&str])] = &[
     ("std/dom", &["Element", "HtmlElement"]),
     ("std/fs", &["FileInfo", "FsError", "LineReader"]),
     (
+        "std/fetch",
+        &["Fetch", "HttpError", "HttpErrorKind", "RedirectPolicy", "Response"],
+    ),
+    (
         "std/http",
         &[
             "Fetch",

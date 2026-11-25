@@ -470,11 +470,11 @@ pub fn builtin_union_of_variant(module: &str, variant: &str) -> Option<BuiltinUn
 /// checked match lie about being exhaustive.
 pub const BUILTIN_STRING_LITERAL_UNIONS: &[(&str, &str, &[&str])] = &[
     (
-        "std/http",
+        "std/fetch",
         "HttpErrorKind",
         &["timeout", "network", "status", "argument"],
     ),
-    ("std/http", "RedirectPolicy", &["follow", "manual", "error"]),
+    ("std/fetch", "RedirectPolicy", &["follow", "manual", "error"]),
     ("std/log", "Level", &["debug", "info", "warn", "error"]),
     (
         "std/net",
@@ -483,10 +483,52 @@ pub const BUILTIN_STRING_LITERAL_UNIONS: &[(&str, &str, &[&str])] = &[
     ),
 ];
 
+/// The client types `std/http` names as second names (D46) for `std/fetch`'s
+/// declarations (D96). The client moved to `std/fetch` so a page can bundle it,
+/// and `std/http` kept every name it had, so `http.Response` and
+/// `fetch.Response` are one type: a value passes between the two modules with
+/// no conversion, and `match e.kind` is held to the same union under either.
+pub const FETCH_CLIENT_TYPES: &[&str] =
+    &["Fetch", "HttpError", "HttpErrorKind", "RedirectPolicy", "Response"];
+
+/// The client functions `std/http` keeps, each a call to `std/fetch`'s (D96).
+/// Their signatures are `std/fetch`'s rows.
+pub const FETCH_CLIENT_FUNCTIONS: &[&str] = &[
+    "del", "fetch_of", "get", "head", "patch", "post", "put", "send", "to_text",
+];
+
+/// The module that declares the stdlib type `name` reached through `module`.
+/// Every name answers its own module except `std/http`'s client types, which
+/// answer `std/fetch` (D96). Takes either spelling of a module, the short one a
+/// stdlib `Ty::Named` path carries (`"http"`) and the keyed one a
+/// `Ty::Imported` carries (`"std/http"`), and answers in the same spelling, so
+/// the one identity is reached however a site spelled the import.
+pub fn stdlib_declaring_module<'a>(module: &'a str, name: &str) -> &'a str {
+    if FETCH_CLIENT_TYPES.contains(&name) {
+        match module {
+            "http" => return "fetch",
+            "std/http" => return "std/fetch",
+            _ => {}
+        }
+    }
+    module
+}
+
+/// The stdlib module whose signature row answers for `field` exported by
+/// `module_key`: `std/fetch` for a client function `std/http` keeps (D96),
+/// and the module itself for everything else.
+pub fn stdlib_function_module<'a>(module_key: &'a str, field: &str) -> &'a str {
+    if module_key == "std/http" && FETCH_CLIENT_FUNCTIONS.contains(&field) {
+        return "std/fetch";
+    }
+    module_key
+}
+
 /// The declaration of a standard-library string-literal union, in the shape a
 /// project module's declaration is read in, so every consumer of an imported
 /// D30 union treats the two alike. `None` for anything the table does not list.
 pub fn builtin_string_literal_union_decl(module: &str, name: &str) -> Option<ImportedTypeDecl> {
+    let module = stdlib_declaring_module(module, name);
     let (_, decl_name, values) = BUILTIN_STRING_LITERAL_UNIONS
         .iter()
         .find(|(m, n, _)| *m == module && *n == name)?;

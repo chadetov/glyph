@@ -1977,6 +1977,128 @@ fn handler(req: http.Request) -> Result<http.Response, string> {{
     );
 }
 
+/// D96: `std/fetch` is the client, `std/http` is the server, and a response
+/// from one is the other's type. The program serves with `http.listen`, fetches
+/// with `fetch.get` and `fetch.send`, and hands the `fetch` result to a function
+/// typed `http.Response`, which `tsc` and Glyph both have to accept. Under node
+/// a `manual` redirect is the 3xx itself; the browser's opaque form has its own
+/// test below.
+#[test]
+fn std_fetch_talks_to_a_std_http_server_and_shares_its_types() {
+    if !js_toolchain_available() {
+        eprintln!("skipping std/fetch run: node/tsx not available");
+        return;
+    }
+    let root = unique_tmp("stdfetch");
+    let src = root.join("src");
+    let port = free_port();
+    write_file(
+        &src,
+        "main.glyph",
+        &format!(
+            r#"module main
+
+import std/http
+import std/fetch
+import std/net
+import std/result {{ Result, Ok, Err }}
+
+pub type Ticket = {{ id: int, title: string }}
+
+fn status_of(r: http.Response) -> string {{
+  return number.to_string(r.status)
+}}
+
+pub async fn main(argv: Array<string>) -> number {{
+  let started = await http.listen("127.0.0.1", {port}, handler)
+  return match started {{
+    Err(e) => {{
+      print("listen failed: ${{e.message}}")
+      1
+    }},
+    Ok(srv) => {{
+      match await fetch.get("http://127.0.0.1:{port}/ticket") {{
+        Ok(r) => match Ticket.parse(r.body) {{
+          Ok(t) => print("ticket=${{t.title}} status=${{status_of(r)}}"),
+          Err(_) => print("ticket=wrong shape"),
+        }},
+        Err(e) => print("ticket failed: ${{e.message}}"),
+      }}
+      match await fetch.get("http://127.0.0.1:{port}/missing") {{
+        Ok(r) => print("missing=Ok"),
+        Err(e) => print("missing=${{e.kind}} ${{number.to_string(e.status)}}"),
+      }}
+      let req = fetch.fetch_of("http://127.0.0.1:{port}/moved", "GET")
+      mut req.redirect = "manual"
+      match await fetch.send(req) {{
+        Ok(r) => print("manual=${{status_of(r)}}"),
+        Err(e) => print("manual=Err ${{e.message}}"),
+      }}
+      net.stop(srv)
+      0
+    }},
+  }}
+}}
+
+fn handler(req: http.Request) -> Result<http.Response, string> {{
+  return match http.path(req) {{
+    "/ticket" => Ok(http.json(200, {{ id: 7, title: "fetch from anywhere" }})),
+    "/moved" => Ok(http.redirect(302, "/ticket")),
+    else => Ok(http.text(404, "not found")),
+  }}
+}}
+"#
+        ),
+    );
+    let entry = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[std::ffi::OsStr::new("run"), entry.as_os_str()]);
+    assert_eq!(code, 0, "the program should run: {stdout}\n{stderr}");
+    assert!(stdout.contains("ticket=fetch from anywhere status=200"), "{stdout}");
+    assert!(stdout.contains("missing=status 404"), "{stdout}");
+    assert!(stdout.contains("manual=302"), "{stdout}");
+}
+
+/// D96: a browser answers a `manual` redirect with an opaque response (status
+/// 0, no `location`). `std/fetch` turns that into an `Err` of `kind: "status"`
+/// naming the two policies that work, never an `Ok` whose status is 0. Node
+/// never produces one, so this runs the runtime under `tsx` with the host
+/// `fetch` replaced by one that answers the way a browser does.
+#[test]
+fn a_browser_manual_redirect_is_an_err_naming_the_policies_that_work() {
+    if !js_toolchain_available() {
+        eprintln!("skipping the opaque-redirect run: node/tsx not available");
+        return;
+    }
+    let root = unique_tmp("opaqueredirect");
+    let runtime: PathBuf = [env!("CARGO_MANIFEST_DIR"), "..", "..", "runtime", "std", "fetch.ts"]
+        .iter()
+        .collect();
+    let runtime = runtime.canonicalize().expect("runtime/std/fetch.ts");
+    let script = format!(
+        r#"(globalThis as any).fetch = async () => ({{
+  type: "opaqueredirect", ok: false, status: 0, url: "",
+  headers: new Headers(), text: async () => "",
+}});
+const f = await import({path:?});
+const req = {{ ...f.fetch_of("https://example.test/old", "GET"), redirect: "manual" }};
+const r = await f.send(req);
+console.log(JSON.stringify({{ tag: r.tag, value: r.value }}));
+"#,
+        path = runtime.to_string_lossy()
+    );
+    write_file(&root, "probe.mts", &script);
+    let out = std::process::Command::new("tsx")
+        .arg(root.join("probe.mts"))
+        .output()
+        .expect("run tsx");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{stdout}\n{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(
+        stdout.trim(),
+        r#"{"tag":"Err","value":{"status":0,"message":"a browser hides a redirect's target; use \"follow\" or \"error\"","kind":"status"}}"#
+    );
+}
+
 #[test]
 fn value_position_match_type_checks() {
     // A `match` that is the whole value of a `let` or a `mut` assignment lowers

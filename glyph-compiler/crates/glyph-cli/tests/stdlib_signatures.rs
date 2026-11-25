@@ -325,7 +325,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
     let (modeled, partial, unmodeled, total) = glyph_cli::llms::stdlib_coverage();
     assert_eq!(
         (modeled, partial, unmodeled),
-        (154, 50, 148),
+        // std/fetch (D96) added its 14 exports with the rows std/http's client
+        // names already had: fetch_of modeled, eight partial, five types.
+        (155, 58, 153),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

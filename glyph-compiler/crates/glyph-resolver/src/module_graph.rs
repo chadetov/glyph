@@ -360,6 +360,17 @@ impl StdlibStubs {
                 "reveal_tainted",
             ],
         );
+        // The HTTP client on any host (D96): the verbs, `send` over one
+        // bounded `Fetch` record, and the response and error types. It imports
+        // nothing from node, so a page can bundle it; `std/http`'s client names
+        // below are the same functions and second names for the same types.
+        s.add(
+            "std/fetch",
+            &[
+                "get", "post", "put", "patch", "del", "head", "send", "fetch_of", "to_text",
+                "Response", "HttpError", "HttpErrorKind", "Fetch", "RedirectPolicy",
+            ],
+        );
         // A `fetch`-based client (`get`/`post`/`put`/`patch`/`del`/`json`) plus a
         // small server (`serve`/`Handler`, the `json`/`text`/`html`/`redirect`/
         // `with_header` response constructors, and the request accessors).

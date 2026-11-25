@@ -18638,7 +18638,13 @@ and is the owner's to confirm.
   decision record 208 (R9).
 
   Fixed: `sources` is the `.glyph` file's path relative to the map file
-  (`../src/main.glyph`), computed lexically so a symlinked prefix such as
-  `/var` does not change the depth. `sourcesContent` is kept. A scratch check
+  (`../src/main.glyph`), counted between the map's real directory and the
+  `.glyph` file's real path. Node and Vite realpath a module before they
+  resolve its map, so a count from the unresolved spelling went wrong through
+  any symlink: the macOS run cache under `/var` printed
+  `/private/private/...` or `/private/Users/...`, and `--out` through a
+  symlinked directory of another depth named a file that does not exist
+  (record 212). The lexical form is only the fallback for a path that cannot
+  be canonicalized. `sourcesContent` is kept. A scratch check
   with the `source-map` npm package resolves a position in `dist/main.ts` to
   `../src/main.glyph` at the line written there.

@@ -196,9 +196,9 @@ pub component App() {
   &lt;/div&gt;
 }
 
-<span class="add">// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`
+<span class="add">// E0211 argument type mismatch: expected `CardProps`, found `{ title: string }`: missing field `count`
 // E0210 type `CardProps` has no field `cout`; did you mean `count`?
-// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`</span></pre>
+// E0211 argument type mismatch: expected `CardProps`, found `{ title: string, cout: number }`: missing field `count`</span></pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>You see them in the editor and over MCP, not only in a full build.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">missing_fields in --json, and one props record (E0229)</span></summary><div class="body">

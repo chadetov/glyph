@@ -4691,15 +4691,21 @@ impl Assigner<'_> {
     /// The emitter writes them into the props object, so the record is asked
     /// what it asks of an attribute named `children`. A record with no
     /// `children` field is the unknown field, at the first child: `tsc`
-    /// refuses the same object as an excess property. A lone child is checked
-    /// against the field's type, an `{expr}` through the expression form of
-    /// the relation and text as the one-literal union it spells. An element
-    /// child's type is not one Glyph holds, and two or more children are an
-    /// array the relation does not compare against an element type here, so
-    /// both are left to `tsc`.
+    /// refuses the same object as an excess property.
+    ///
+    /// A lone child is the field's value, checked against its type: an
+    /// `{expr}` through the expression form of the relation, text as the
+    /// one-literal union it spells. Two or more are an array (`children:
+    /// [a, b]`), so the array is what the field is asked to hold. Against an
+    /// `Array<E>` each child is checked against `E` as a lone child is
+    /// against the field; against anything else the array itself is compared,
+    /// which is how `<Txt>a{"b"}</Txt>` with `children: string` is refused
+    /// whatever the children are. An element child's type is not one Glyph
+    /// holds, so it is never refused itself, and it makes the array's element
+    /// type undecided.
     fn check_jsx_children_prop(&mut self, j: &JsxElement, props_ty: &Ty, shape: &RecordShape) {
         let written = jsx_written_children(&j.children);
-        let Some(first) = written.first() else {
+        let (Some(first), Some(last)) = (written.first(), written.last()) else {
             return;
         };
         let Some(field) = shape.fields.iter().find(|f| f.name.as_ref() == "children") else {
@@ -4717,22 +4723,26 @@ impl Assigner<'_> {
             });
             return;
         };
-        let [only] = written.as_slice() else {
-            return;
-        };
-        let refusal = match only {
-            JsxChild::Expr(value) => {
-                let found = self.tm.get(value.span()).clone();
-                self.value_refusal(value, &found, &field.ty)
+        let declared = field.ty.clone();
+        let refusal = match written.as_slice() {
+            [only] => self.jsx_child_refusal(only, &declared),
+            _ => {
+                let canonical = self.canonicalize_aliases(&declared);
+                match self.prelude_container(&canonical) {
+                    Some(("Array", [elem])) => {
+                        let elem = elem.clone();
+                        written.iter().find_map(|c| self.jsx_child_refusal(c, &elem))
+                    }
+                    _ => {
+                        let found = self.array_ty(self.jsx_children_elem_ty(&written));
+                        self.assign_incompatible(&found, &declared).then(|| {
+                            let display = self.found_display(&found, &declared);
+                            let span = jsx_child_span(first).join(jsx_child_span(last));
+                            self.refusal(&declared, display, span)
+                        })
+                    }
+                }
             }
-            JsxChild::Text { content, span } => {
-                let found = Ty::StringLiteralUnion(vec![glyph_ast::jsx_text_value(content)]);
-                self.assign_incompatible(&found, &field.ty).then(|| {
-                    let display = self.found_display(&found, &field.ty);
-                    self.refusal(&field.ty, display, *span)
-                })
-            }
-            JsxChild::Element(_) => None,
         };
         if let Some(r) = refusal {
             let accepted = self.accepted_values(&r.expected);
@@ -4750,10 +4760,64 @@ impl Assigner<'_> {
                 span: r.span,
             });
         }
-        if let JsxChild::Expr(value) = only {
-            let declared = field.ty.clone();
+        if let [JsxChild::Expr(value)] = written.as_slice() {
             self.judge_literal_fields(value, &declared, true);
         }
+    }
+
+    /// The refusal one written child draws as a value of `expected`, or
+    /// `None` when it is accepted or its type is not one Glyph holds.
+    fn jsx_child_refusal(&self, child: &JsxChild, expected: &Ty) -> Option<Refusal> {
+        match child {
+            JsxChild::Expr(value) => {
+                let found = self.tm.get(value.span()).clone();
+                self.value_refusal(value, &found, expected)
+            }
+            JsxChild::Text { content, span } => {
+                let found = Ty::StringLiteralUnion(vec![glyph_ast::jsx_text_value(content)]);
+                self.assign_incompatible(&found, expected).then(|| {
+                    let display = self.found_display(&found, expected);
+                    self.refusal(expected, display, *span)
+                })
+            }
+            JsxChild::Element(_) => None,
+        }
+    }
+
+    /// The type one written child has as a value: an `{expr}`'s type, text as
+    /// the one-literal union it spells, and `Unknown` for an element, whose
+    /// type Glyph does not hold.
+    fn jsx_child_ty(&self, child: &JsxChild) -> Ty {
+        match child {
+            JsxChild::Expr(value) => self.tm.get(value.span()).clone(),
+            JsxChild::Text { content, .. } => {
+                Ty::StringLiteralUnion(vec![glyph_ast::jsx_text_value(content)])
+            }
+            JsxChild::Element(_) => Ty::Unknown,
+        }
+    }
+
+    /// The element type of the array two or more written children are
+    /// emitted as, joined the way an array literal's elements are
+    /// (`infer_array_elem_ty`), or `Unknown` when one is undecided or the
+    /// join does not close.
+    fn jsx_children_elem_ty(&self, written: &[&JsxChild]) -> Ty {
+        let mut joined: Option<Ty> = None;
+        for child in written {
+            let ty = self.jsx_child_ty(child);
+            if !ty_is_decidable(&ty) {
+                return Ty::Unknown;
+            }
+            joined = Some(match joined {
+                None => ty,
+                Some(prev) if prev == ty => prev,
+                Some(prev) => match join_ty(&prev, &ty) {
+                    Ty::Unknown => return Ty::Unknown,
+                    j => j,
+                },
+            });
+        }
+        joined.unwrap_or(Ty::Unknown)
     }
 
     /// A spread into a component element's props whose type carries a `key`
@@ -4775,20 +4839,55 @@ impl Assigner<'_> {
             if !shape.fields.iter().any(|f| f.name.as_ref() == "key") {
                 continue;
             }
-            self.errors.push(TypeError::ArgumentTypeMismatch {
-                expected: ty_display(props_ty),
-                found: ty_display(&found),
-                accepted: None,
-                missing_fields: Vec::new(),
-                no_common_field: false,
-                sql_escape: false,
-                record_key: None,
-                unknown_value: false,
-                interface_reason: None,
-                kind_help: Some(KEY_IN_SPREAD_HELP.to_string()),
+            let component = self.jsx_component_decl(j);
+            self.errors.push(TypeError::JsxSpreadCarriesKey {
+                element: j.name.to_string(),
+                spread: field_owner_display(&widen_literals(&found)),
+                props: field_owner_display(props_ty),
+                component,
                 span: *span,
             });
         }
+    }
+
+    /// The declaration a component element renders, for a diagnostic's
+    /// `cause`: a component or function of this module, one imported by name
+    /// from another project module, or a member of a namespace import of one.
+    /// `None` for a stdlib or npm module, and for a component reached through
+    /// a value binding, which no declaration names.
+    fn jsx_component_decl(&self, j: &JsxElement) -> Option<DiagnosticDecl> {
+        let at = j.binding_span()?;
+        let member = match jsx_member_name(&j.name) {
+            None => None,
+            Some((_, member)) if !member.contains('.') => Some(member),
+            Some(_) => return None,
+        };
+        let ResolvedRef::Module(id) = self.resolved.resolutions.get(at)? else {
+            return None;
+        };
+        let sym = self.resolved.symbols.table.get(id)?;
+        let (path, name) = match (&sym.kind, member) {
+            (SymbolKind::Component { .. } | SymbolKind::Function { .. }, None) => {
+                return Some(DiagnosticDecl::Local {
+                    name: sym.name.to_string(),
+                });
+            }
+            (SymbolKind::ImportNamed { path, original }, None) => (path, original.to_string()),
+            (
+                SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. },
+                Some(member),
+            ) => (path, member.to_string()),
+            _ => return None,
+        };
+        let module = crate::lower::module_key(path).as_str().to_string();
+        // A module this compile does not hold (npm, or a playground with no
+        // siblings) has no declaration a consumer can be pointed at.
+        if module.starts_with("std/")
+            || self.decl_ty_resolver.module_exports_name(&module, &name) != Some(true)
+        {
+            return None;
+        }
+        Some(DiagnosticDecl::Imported { module, name })
     }
 
     /// The required props a component element does not write (see the last
@@ -4799,8 +4898,14 @@ impl Assigner<'_> {
     /// the emitter writes its props as `{}`, never `null`, so `tsc` checks it
     /// against the props type like any other object. That covers the element
     /// a `<for ... key={x}>` maps, whose injected `key` is React's attribute
-    /// and not a field of the props record. `found` is `record`, the name a
-    /// written object literal has on every other refusal of one.
+    /// and not a field of the props record.
+    ///
+    /// Both sides are printed with their fields where they have no name, as
+    /// `tsc` prints them: `expected` is the props type (`Props`, or
+    /// `{ title: string, children: Component }` for one written inline), and
+    /// `found` is the object the element writes, one field per attribute and
+    /// `children` when children are written. `record` on both sides named
+    /// nothing a reader could compare.
     fn check_jsx_required_props(&mut self, j: &JsxElement, props_ty: &Ty, shape: &RecordShape) {
         let mut written: Vec<&str> = Vec::new();
         for attr in &j.attrs {
@@ -4823,9 +4928,10 @@ impl Assigner<'_> {
         if missing_fields.is_empty() {
             return;
         }
+        let found = field_owner_display(&self.jsx_written_props_ty(j));
         self.errors.push(TypeError::ArgumentTypeMismatch {
-            expected: ty_display(props_ty),
-            found: "record".to_string(),
+            expected: field_owner_display(props_ty),
+            found,
             accepted: None,
             missing_fields,
             no_common_field: false,
@@ -4838,6 +4944,45 @@ impl Assigner<'_> {
             bound: None,
             span: j.name_span,
         });
+    }
+
+    /// The props object a component element without a spread writes, as a
+    /// record type: one field per attribute, typed as its value is (a string
+    /// attribute as `string`, an `{expr}` widened the way `tsc` widens a
+    /// fresh literal), and `children` when children are written between the
+    /// tags. A value whose type is undecided keeps `Unknown`.
+    fn jsx_written_props_ty(&self, j: &JsxElement) -> Ty {
+        let mut fields: Vec<RecordField> = Vec::new();
+        for attr in &j.attrs {
+            let (name, ty) = match attr {
+                JsxAttr::String { name, .. } => (name, Ty::Prim(Primitive::String)),
+                JsxAttr::Expr { name, value, .. } => {
+                    (name, widen_literals(self.tm.get(value.span())))
+                }
+                JsxAttr::Spread { .. } | JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } => {
+                    continue;
+                }
+            };
+            fields.push(RecordField {
+                name: name.clone(),
+                ty,
+                optional: false,
+            });
+        }
+        let written = jsx_written_children(&j.children);
+        let children = match written.as_slice() {
+            [] => None,
+            [only] => Some(widen_literals(&self.jsx_child_ty(only))),
+            _ => Some(widen_literals(&self.array_ty(self.jsx_children_elem_ty(&written)))),
+        };
+        if let Some(ty) = children {
+            fields.push(RecordField {
+                name: Ident::from("children"),
+                ty,
+                optional: false,
+            });
+        }
+        Ty::Record { fields }
     }
 
     /// The props record a component element's attributes are checked against,
@@ -15286,9 +15431,6 @@ fn jsx_child_span(child: &JsxChild) -> Span {
     }
 }
 
-/// The help for a spread that carries `key` into a component's props.
-const KEY_IN_SPREAD_HELP: &str = "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread.";
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -25670,6 +25812,82 @@ fn f(a: Answer) -> number {
         assert_eq!(errs[0].code(), "E0211");
         let help = errs[0].help().expect("help");
         assert!(help.starts_with("`key` is not a prop: React reads it from the element"), "{help}");
+        // The sentence states the cause, which the two type names alone did
+        // not (record 212), and the component is the declaration at fault.
+        assert_eq!(
+            errs[0].to_string(),
+            "the spread into `<Button>` carries `key`: its type `Keyed` has a `key` field, and React reads `key` from the element, not from the props"
+        );
+        assert_eq!(errs[0].cause(), Some(&DiagnosticDecl::Local { name: "Button".to_string() }));
+        assert_eq!(errs[0].expected(), Some("Props"));
+        assert_eq!(errs[0].actual(), Some("Keyed"));
+    }
+
+    /// An inline spread type and an inline props record print their fields,
+    /// so neither side of the sentence is `record`.
+    #[test]
+    fn a_key_spread_of_an_inline_type_names_its_fields() {
+        let errs = jsx_errors("<Plain {...{ title: \"k\", key: \"z\" }} />");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(
+            errs[0].to_string(),
+            "the spread into `<Plain>` carries `key`: its type `{ title: string, key: string }` has a `key` field, and React reads `key` from the element, not from the props"
+        );
+        assert_eq!(errs[0].expected(), Some("{ title: string }"));
+        assert_eq!(errs[0].cause(), Some(&DiagnosticDecl::Local { name: "Plain".to_string() }));
+    }
+
+    /// Two or more written children are emitted as an array (D86), so the
+    /// array is what a `children` field is asked to hold: refused against a
+    /// field that is not an array, as `tsc` refuses it (TS2769), and checked
+    /// child by child against an `Array<E>`.
+    #[test]
+    fn two_written_children_are_an_array_against_the_children_type() {
+        let errs = jsx_errors("<Label>a{\"b\"}</Label>");
+        assert!(
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "Array<string>"),
+            "{errs:?}"
+        );
+        assert_eq!(errs[0].code(), "E0211");
+        let errs = jsx_errors("<Label><b>a</b><i>b</i></Label>");
+        assert!(
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, .. }] if expected == "string"),
+            "an element child's type is undecided, and the array is still not a string: {errs:?}"
+        );
+        // A `Component` field holds any children, one or many.
+        assert!(jsx_errors("<Card title=\"y\"><b>a</b>{a.n} and text</Card>").is_empty());
+    }
+
+    #[test]
+    fn written_children_against_an_array_field_are_checked_one_by_one() {
+        let src = "module m\n\
+             component Lines(props: { children: Array<string> }) -> Component {\n\
+             \x20 return <p>{props.children}</p>\n\
+             }\n\
+             component App(a: { n: number }) -> Component {\n\
+             \x20 return <div><Lines>a{\"b\"}</Lines><Lines>a{a.n}</Lines></div>\n\
+             }\n";
+        let errs = errors_of(src);
+        assert!(
+            matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "number"),
+            "{errs:?}"
+        );
+    }
+
+    /// A missing required prop names the props type and the object the
+    /// element writes, as `tsc` does, rather than `record` twice (record 212).
+    #[test]
+    fn a_missing_prop_names_the_props_type_and_the_written_object() {
+        let errs = jsx_errors("<Card title=\"x\" />");
+        assert_eq!(
+            errs[0].to_string(),
+            "argument type mismatch: expected `{ title: string, children: Component }`, found `{ title: string }`: missing field `children`"
+        );
+        let errs = jsx_errors("<Label />");
+        assert_eq!(
+            errs[0].to_string(),
+            "argument type mismatch: expected `{ children: string }`, found `{}`: missing field `children`"
+        );
     }
 
     /// A spread may carry any prop, so an element that has one is not asked

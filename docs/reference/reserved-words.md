@@ -114,18 +114,30 @@ In scope in every module without an import, so a declaration using one replaces
 it.
 
 ```
-assert   bigint   bool     int      Issue    number
+assert   bigint   bool     int      number
 par      print    string   unknown  void
 ```
 
 `void` is also a Glyph keyword (list 1), so it fails earlier.
 
-`Issue` is a type rather than a value, and it is on the list for the same reason
-the globals above are: the emitted module writes it whether or not you did.
+### `Issue`: no longer reserved
 
-| Name | Where the emitted module uses it |
-| --- | --- |
-| `Issue` | `parse(value: unknown): Result<T, Issue[]>` in every descriptor, and `const __issues: Issue[] = []` in a record descriptor |
+`Issue` was on the list above, because the emitted module writes it whether or
+not you did: `parse(value: unknown): Result<T, Issue[]>` in every descriptor,
+and `const __issues: Issue[] = []` in a record descriptor. It is free now
+(D95). An issue tracker's core type is called `Issue`, and taking the word away
+is the rename `Error` was spared.
+
+A module that declares or imports an `Issue` of its own gets `__GlyphIssue`
+wherever the compiler writes the prelude type, which `glyph-prelude.d.ts`
+declares as a second name for it, so its descriptors keep reporting the prelude
+`Issue`. In that module a bare `Issue` is yours, and the prelude one is
+`schema.Issue` after `import std/schema`; diagnostics and hover print it that
+way there. A module with no `Issue` of its own is emitted exactly as before.
+
+A test in `reserved.rs` greps `glyph-emit` for the `self.p("X")` calls this
+goes through, and fails when the emitter writes a prelude type it neither
+reserves nor captures, or writes `Issue` as literal text.
 
 Prelude types the emitter never writes on its own are **not** reserved, on the
 same rule as `Date`: `Schema`, `Component` and `Option` only reach the output
@@ -139,8 +151,23 @@ a declaration colliding with one is already `E0100` (duplicate top-level name)
 at the same span. `pub fn path(u: string) -> string` in a module that never
 imports `std/path` is fine.
 
-Source: `JS_GLOBALS` and `PRELUDE_GLOBALS` in
+Source: `JS_GLOBALS`, `PRELUDE_GLOBALS` and `CAPTURED_PRELUDE` in
 `glyph-compiler/crates/glyph-resolver/src/reserved.rs`.
+
+### Any name beginning with `__`
+
+The compiler's prefix (D95). The emitted module binds about forty names of its
+own that start with `__` (`__GlyphResult`, `__GlyphIssue`, `__glyph_ok`,
+`__issues`, `__parse`, ...), so any declaration or binding of yours that starts
+with it is `E0110`: a top-level name, a variant, an import binding, a local, a
+parameter, a type parameter or a pattern binding.
+
+```
+E0110: `__GlyphResult`: names beginning with `__` are the compiler's own, and the emitted module uses them
+```
+
+A record field may start with `__`, since a field binds no name in the emitted
+scope. A single leading underscore (`_unused`) is yours.
 
 ## The primitive-union trap — `E0111`
 

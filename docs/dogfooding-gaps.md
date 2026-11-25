@@ -2565,6 +2565,12 @@ salsa-memoized. Nobody had written the second query.
   `glyph check examples/corpus/infer_output.glyph` goes from 15 TS2353 errors to
   clean under `tsc --strict`.
 
+  *Superseded by G644, record 213.* Reserving `Issue` took the word from every
+  issue tracker, linter and GitHub client, which is the rename G63 refused to
+  force on `Error`, and the alias route does not "buy the same thing": it frees
+  the name. Since G644 a module may declare `Issue` and the emitter spells the
+  prelude type `__GlyphIssue` there.
+
 ## Round 18 — a chat client, and a stdin that only answered after you hung up
 
 The loop pointed at `examples/apps/chat/`: a chat server you can talk to. Six
@@ -19446,3 +19452,51 @@ and is the owner's to confirm.
   *Reproduced against 0.1.184 (the published release): with `let inputRef =
   useRef(0)`, `<section ref={inputRef} />` exits 0 under `check --no-tsc` and
   full `check`; the next-r4-refs branch build reports E0211 under both.*
+
+- **G643. [FIXED] A user could declare a name beginning with `__`, which
+  collides with the emitter's own.** `pub type __GlyphResult = { a: number }`
+  passed `check --no-tsc` (exit 0), and full `check` failed with TS2440 and
+  TS2395 on emitted TypeScript, against the emitter's `type Result as
+  __GlyphResult` import. `type __GlyphIssue` and `fn __GlyphResult` passed both.
+  The emitter binds about forty `__`-prefixed names (`__glyph_ok`, `__issues`,
+  `__parse`, `__is`, `__d`, ...), and the capture G644 adds depends on no
+  author being able to write one. Filed by record 213. *Fixed by D95: an
+  identifier beginning with `__` is E0110 in every declaration and binding
+  position (a top-level name, a variant, an import binding, a local, a
+  parameter, a type parameter, a pattern binding), with "`__GlyphResult`: names
+  beginning with `__` are the compiler's own, and the emitted module uses
+  them". A record field may still start with `__`, since it binds no name in
+  the emitted scope. The one writer of such names in Glyph source is the
+  compiler itself: the `@example` gate appends `pub fn __glyph_example_N` and
+  `__glyph_run_N` to its copy of each module, and that copy, and only it,
+  admits a top-level `fn` with the prefix. This is a Glyph-only refusal, and
+  breaking: the corpus holds no such name.*
+
+  *Reproduced against 0.1.185 (the published release): `u1`
+  (`pub type __GlyphIssue`, `pub fn __GlyphResult`) exits 0 under both `check
+  --no-tsc` and full `check`; `u5` (`pub type __GlyphResult`) exits 0 under
+  `--no-tsc` and 1 under full `check` with TS2440 and TS2395.*
+
+- **G644. [FIXED] `type Issue` was E0110, so an issue tracker could not name
+  its core type.** `pub type Issue = { id: string, title: string }` was refused
+  because the emitter writes the prelude `Issue` into every descriptor's `parse`
+  and `__issues`, and G80 closed that shadow by reserving the name. The React
+  reference app declares exactly that type. Supersedes G80's fix. Filed by
+  record 213. *Fixed by D95, the G63 capture rather than a rename. `Issue` left
+  `PRELUDE_GLOBALS` for a new `CAPTURED_PRELUDE` list, and in a module whose
+  top-level scope binds `Issue` (a declaration, a variant, an import of any
+  form, or a type parameter of a top-level `type`) the emitter writes the
+  prelude type as `__GlyphIssue`. Every other module's output is byte-identical.
+  `glyph-prelude.d.ts` declares `__GlyphIssue` as a second name for the prelude
+  `Issue`, `std/schema` exports `Issue` the same way, so `schema.Issue` names
+  the prelude type where a module has its own, and diagnostics and hover print
+  it `schema.Issue` there. Inside the checker the prelude type's path is
+  `schema.Issue` in every module, so the author's `Issue` and the prelude's are
+  two types (a `Result<Array<Issue>, Array<Issue>>` return of
+  `json.parse<Array<Issue>>` is E0204, as `tsc` refuses it) and a value keeps
+  its identity across a module edge. The drift test fails when the emitter
+  writes a prelude type it neither reserves nor captures, or writes `Issue` as
+  literal text.*
+
+  *Reproduced against 0.1.185 (the published release): `u2` (`pub type Issue =
+  { id: string, title: string }`) is E0110 and exits 1 under `check --no-tsc`.*

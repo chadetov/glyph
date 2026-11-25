@@ -355,25 +355,27 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `x.new` are fine).\n\n\
             Rename the declaration or binding, e.g. `class` -> `klass`, \
             `new` -> `create`, `switch` -> `select`.",
-        "E0110" => "E0110: declaration shadows a global the emitted module uses\n\n\
-            Some names are already bound in every module Glyph emits: the \
-            JavaScript globals the generated TypeScript refers to (`Error`, \
-            `Number`, `Object`, `Array`, `Promise`, `Date`) and the prelude \
+        "E0110" => "E0110: a name the emitted module already uses\n\n\
+            Some names are already bound in every module Glyph emits: `Array`, \
+            which is how every Glyph program spells an array, and the prelude \
             names in scope without an import (`number`, `par`, `print`, \
             `assert`, and the primitive type names `string`, `int`, `bigint`, \
-            `bool`, `void`, `unknown`).\n\n\
-            Unlike E0109 these are legal TypeScript identifiers, so nothing \
-            downstream catches the collision. A tagged union with an `Error` \
-            variant emits `export function Error(...)` at module top level, and \
-            the `new Error(...)` the compiler emits below it then calls the \
-            variant constructor:\n\n\
-            type Value =\n  \
-              | Num(number)\n  \
-              | Error(string)   // E0110\n\n\
-            Rename the declaration: `Error` -> `Failure`, `Number` -> `Num`, \
-            `number` -> `amount`. Record fields, object keys, and local \
-            bindings are unaffected; this checks top-level `fn`, `type`, \
-            `const`, `component`, and variant names.",
+            `bool`, `void`, `unknown`, `never`). A top-level `fn`, `type`, \
+            `const`, `component` or variant with one of these names would \
+            replace it for the rest of the module:\n\n\
+            const number = 1   // E0110\n\n\
+            Rename the declaration: `number` -> `amount`, `print` -> `show`.\n\n\
+            `Error`, `Number`, `Object`, `Promise` and `Issue` are not on the \
+            list. A module that declares one keeps the name, and the compiler \
+            routes its own references through a private alias \
+            (`__glyph_Error`, `__GlyphIssue`).\n\n\
+            That alias is the reason for the second half of E0110: a name \
+            beginning with `__` belongs to the compiler, in every declaration \
+            or binding position (top-level names, variants, imports, locals, \
+            parameters, type parameters, pattern bindings):\n\n\
+            pub type __GlyphResult = { a: number }   // E0110\n\n\
+            Rename it without the leading `__`. Record fields and object keys \
+            are unaffected.",
         "E0111" => "E0111: primitive union is a tagged union of variant names\n\n\
             In Glyph, `A | B` declares a tagged union whose members are variant \
             *constructors* (D8), not a union of two types. So this:\n\n\
@@ -2663,7 +2665,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0110",
         phase: "resolver",
-        meaning: "A top-level declaration whose name shadows a global the emitted module depends on (`Error`, `Number`, `Object`, `Array`, `Promise`, `Record`, or a prelude name such as `number`, `par`, `print`, `string`, `Issue`)",
+        meaning: "A top-level declaration whose name shadows a name the emitted module depends on (`Array`, or a prelude name such as `number`, `par`, `print`, `string`), or a declaration or binding whose name begins with `__`, the compiler's prefix",
         fix: "Rename the declaration",
     },
     CodeEntry {

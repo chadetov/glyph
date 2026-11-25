@@ -728,7 +728,10 @@ assert(condition: bool) -> void                      // throws if false
 ```
 
 Ambient types (usable with no import): `number`, `string`, `bool`, `void`,
-`Array<T>`, `Record<K, V>`, `Schema<T>`, `Issue`.
+`Array<T>`, `Record<K, V>`, `Schema<T>`, `Issue`. A module may declare its own
+`Issue`; it then names the prelude one `schema.Issue` (`import std/schema`,
+D95). A name beginning with `__` is the compiler's and is E0110 anywhere it
+would bind.
 
 ### std/result
 
@@ -2352,7 +2355,7 @@ written. The full catalogue:
 | E0107 | Unused variable binding (warning) | Remove it, or prefix the name with `_` |
 | E0108 | Unreachable code after `return`/`break`/`continue` (warning) | Remove the dead code |
 | E0109 | A TypeScript reserved word (`class`, `new`, `switch`, `eval`, ...) used as a declaration, parameter, or binding name | Rename the declaration or binding |
-| E0110 | A top-level declaration whose name shadows a global the emitted module depends on (`Error`, `Number`, `Object`, `Array`, `Promise`, `Record`, or a prelude name such as `number`, `par`, `print`, `string`, `Issue`) | Rename the declaration |
+| E0110 | A top-level declaration whose name shadows a name the emitted module depends on (`Array`, or a prelude name such as `number`, `par`, `print`, `string`), or a declaration or binding whose name begins with `__`, the compiler's prefix | Rename the declaration |
 | E0111 | `type Key = string \| number`: bare primitive names on the right of `\|` declare tagged-union variants, not a union of those types | Name each case, or `extern_ts("string \| number")` |
 | E0112 | A module with no `pub` declaration, no `main`, and no `import` anywhere in the project naming it: nothing in it is reachable (warning) | Mark what callers need `pub`, or delete the module |
 | E0113 | A `module` line starting with `std` or `extern`: both prefixes are the compiler's own (D15), so nothing can import this file | Rename the module so its first segment is neither `std` nor `extern` |

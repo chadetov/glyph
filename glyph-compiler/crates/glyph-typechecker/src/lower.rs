@@ -221,7 +221,7 @@ impl<'a> Lowerer<'a> {
                                 .stdlib_prelude_container(path, original)
                                 .or_else(|| self.imported_stdlib_modeled_ty(path, original))
                                 .unwrap_or_else(|| Ty::Imported {
-                                    module: module_key(path),
+                                    module: declaring_module_key(path, original),
                                     name: original.clone(),
                                 }),
                             // A bare name bound to a namespace, an alias or a
@@ -627,9 +627,10 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let path = self.namespace_import_path(span)?;
+        let name = segments.get(1)?;
         Some(Ty::Imported {
-            module: module_key(path),
-            name: segments.get(1)?.clone(),
+            module: declaring_module_key(path, name),
+            name: name.clone(),
         })
     }
 
@@ -944,6 +945,20 @@ pub(crate) fn module_key(path: &glyph_ast::ModulePath) -> ModuleKey {
         .into()
 }
 
+/// The key of the module that declares `name` when it is imported from
+/// `path`. That is `path` itself except for `std/http`'s client types, which
+/// are second names for `std/fetch`'s declarations (D96), so `http.Response`
+/// and `fetch.Response` lower to one identity under every import spelling.
+fn declaring_module_key(path: &glyph_ast::ModulePath, name: &Ident) -> ModuleKey {
+    let key = module_key(path);
+    let declaring = crate::ty::stdlib_declaring_module(key.as_str(), name.as_ref());
+    if declaring == key.as_str() {
+        key
+    } else {
+        declaring.into()
+    }
+}
+
 /// Convenience free function over `Lowerer::lower`. Useful at call sites that
 /// only lower one `TypeExpr`; recursive callers should construct a `Lowerer`
 /// once and reuse it.
@@ -1240,7 +1255,8 @@ type T = { f: Result<User, FeedError> }
         assert_eq!(
             Lowerer::new(&resolved, &prelude).lower(&f.params[0].ty),
             Ty::Imported {
-                module: "std/http".into(),
+                // `std/http`'s client types are `std/fetch`'s (D96).
+                module: "std/fetch".into(),
                 name: "Response".into(),
             }
         );

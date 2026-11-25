@@ -1,7 +1,10 @@
-// std/http — an HTTP client over the global `fetch`, plus a small server.
+// std/http — a small HTTP server, plus the client `std/fetch` owns.
 //
 // Client calls are async and return a `Result`; a Glyph caller `await`s them. A
-// thrown fetch or a non-2xx status becomes `Err(HttpError)`.
+// thrown fetch or a non-2xx status becomes `Err(HttpError)`. They are
+// `std/fetch`'s, called through this module so existing programs keep working;
+// new code, and every module a browser loads, imports `std/fetch` directly,
+// because this one loads `node:http`.
 //
 // The server (`listen`) is errors-as-values too: a `Handler` returns
 // `Result<Response, string>` — `Ok(response)` is written with the handler's
@@ -17,9 +20,10 @@
 // anything else. The content type is inferred from the body only when the
 // response does not already name one.
 
-import { type Result, Ok, Err } from "./result";
+import { type Result, Err } from "./result";
 import { type Server, type ServerError, adopt, type HostListenable } from "./net";
 import { type Option, Some, None } from "./option";
+import * as F from "./fetch";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 export type Request = {
@@ -34,154 +38,68 @@ export type Request = {
   raw: string;
 };
 
+// The client half lives in `std/fetch` (D96), which imports nothing from node
+// and so loads in a page. These five types are second names for its
+// declarations, so a value moves between the two modules with no conversion and
+// `match e.kind` is the same union under either spelling. The client functions
+// below call the one implementation there; `std/http` keeps them so no program
+// written against it breaks.
+
 /// An HTTP response, on both halves of the module: what a handler returns and
-/// what a client call resolves to. `headers` is required, not optional. A
-/// response always has a header set, and reading `resp.headers` should never
-/// need an absence check. Every constructor below fills it in, so the field is
-/// only ever spelled out when a program builds a `Response` by hand.
-export type Response = {
-  status: number;
-  headers: Record<string, string>;
-  body: unknown;
-  /// The unparsed response body exactly as received, mirroring `Request.raw`.
-  /// `body` is `parse_body(raw)`, which is lossy: a `text/plain` body of `42`
-  /// parses to the number 42 and a body of `"hi"` to the string `hi`, so the
-  /// parsed value cannot tell you what the server actually sent. `to_text`
-  /// reads this. Empty string when there is no body.
-  raw: string;
-  /// The URL the response actually came from. After a followed redirect this is
-  /// where you landed, not where you asked, which is the only way a client can
-  /// tell it was redirected at all. Empty for a response a handler builds:
-  /// nothing has been fetched.
-  url: string;
-};
+/// what a client call resolves to. The declaration is `std/fetch`'s.
+export type Response = F.Response;
 
-/// Why a request failed, following `FsError.kind`: the reason is a value you
-/// match on, not a string you parse. `timeout` is the request this client
-/// aborted because it outlived its budget; `network` is one that never got an
-/// answer (DNS, refused connection); `status` is a response that arrived and
-/// was not ok. A caller that must tell "the site is slow" from "the site is
-/// gone" had no way to before, because both were `status: 0`. `argument` is a
-/// request that was never issued because one of its arguments was invalid (a
-/// deadline `setTimeout` cannot hold); it is the caller's bug, not the
-/// network's, and reporting it as either of the others would be the confident
-/// wrong answer this field exists to remove.
-export type HttpErrorKind = "timeout" | "network" | "status" | "argument";
+/// Why a request failed. The declaration is `std/fetch`'s.
+export type HttpErrorKind = F.HttpErrorKind;
 
-export type HttpError = { status: number; message: string; kind: HttpErrorKind };
+export type HttpError = F.HttpError;
 
-/// What to do with a 3xx. `follow` is fetch's default and what `get`/`post` do.
-/// `manual` returns the redirect response itself, so `status` and the
-/// `location` header are readable. `error` fails the call instead.
-export type RedirectPolicy = "follow" | "manual" | "error";
+/// What to do with a 3xx. The declaration is `std/fetch`'s.
+export type RedirectPolicy = F.RedirectPolicy;
 
-/// One request, spelled out. `send` takes this rather than a pile of optional
-/// arguments: an optional trailing parameter is exactly the shape Glyph's
-/// checker cannot model, and a request that cannot be bounded is not a request
-/// you can ship.
-///
-/// `timeout_ms` defaults to 30 000 (`fetch_of` fills it in, and every verb
-/// builds its request through `fetch_of`), so a request nobody bounded fails
-/// with `kind: "timeout"` after thirty seconds rather than waiting for a peer
-/// that accepted the connection and will never answer. `timeout_ms` of 0 means
-/// no timeout; write it at the call site when that is what you mean, so the
-/// opt-out is one greppable literal. A deadline above 2 147 483 647 (2^31-1,
-/// the most `setTimeout` can hold) is refused with an `Err` of
-/// `kind: "argument"` naming the limit.
-export type Fetch = {
-  url: string;
-  method: string;
-  body: Option<unknown>;
-  timeout_ms: number;
-  redirect: RedirectPolicy;
-};
+/// One request, spelled out. The declaration is `std/fetch`'s.
+export type Fetch = F.Fetch;
 
-/// The deadline a request carries when nobody set one: thirty seconds. G127's
-/// argument for `tls.connect` holds here too, "a bound nobody passes is a bound
-/// nobody has", and every HTTP request crosses a network. A default is a bound
-/// somebody has and nobody chose: visible and recoverable as `kind: "timeout"`,
-/// where the absent bound hangs. undici's own 300 s header ceiling is node-only
-/// and absent in the bundled realm this runtime also supports, so the default
-/// is not cosmetic there either.
-const DEFAULT_TIMEOUT_MS = 30_000;
-
-/// The largest delay `setTimeout` holds without clamping: 2^31-1 milliseconds,
-/// a little under 25 days. The same guard `std/tls` carries.
-const MAX_TIMEOUT_MS = 2_147_483_647;
-
-/// A `Fetch` with the defaults every verb uses: follow redirects, the default
-/// deadline, no body. Build on it rather than writing all five fields every
-/// time, and change `timeout_ms` on it when the default is not the bound you
-/// want.
+/// A `Fetch` with the defaults every verb uses. `std/fetch`'s `fetch_of`.
 export function fetch_of(url: string, method: string): Fetch {
-  return { url, method, body: None, timeout_ms: DEFAULT_TIMEOUT_MS, redirect: "follow" };
+  return F.fetch_of(url, method);
 }
 
-/// Issue a request under the bounds it carries. A timeout aborts the request
-/// rather than abandoning it: `task.race` leaves the loser in flight, which is
-/// the thing `std/task`'s own scope rule exists to prevent.
+/// Issue a request under the bounds it carries. `std/fetch`'s `send`.
 export async function send(f: Fetch): Promise<Result<Response, HttpError>> {
-  return request(f.url, f.method, f.body.tag === "Some" ? f.body.value : undefined, {
-    timeout_ms: f.timeout_ms,
-    redirect: f.redirect,
-  });
+  return F.send(f);
 }
-
-// The six verbs are `send` over a `fetch_of` request, so the default deadline
-// and redirect policy are written once, in `fetch_of`, and a verb cannot drift
-// from them. `head` used to spell its own bounds and `get` used to reach
-// `request` directly, and each was a separate place for a zero deadline to
-// live; `every_http_verb_takes_its_deadline_from_fetch_of` in the CLI tests
-// holds this shape.
 
 /// A HEAD request: the status and headers with no body fetched.
 export async function head(url: string): Promise<Result<Response, HttpError>> {
-  return send(fetch_of(url, "HEAD"));
+  return F.head(url);
 }
 
 export async function get(url: string): Promise<Result<Response, HttpError>> {
-  return send(fetch_of(url, "GET"));
+  return F.get(url);
 }
 
 export async function post(url: string, body: unknown): Promise<Result<Response, HttpError>> {
-  return send({ ...fetch_of(url, "POST"), body: Some(body) });
+  return F.post(url, body);
 }
 
 export async function put(url: string, body: unknown): Promise<Result<Response, HttpError>> {
-  return send({ ...fetch_of(url, "PUT"), body: Some(body) });
+  return F.put(url, body);
 }
 
 export async function patch(url: string, body: unknown): Promise<Result<Response, HttpError>> {
-  return send({ ...fetch_of(url, "PATCH"), body: Some(body) });
+  return F.patch(url, body);
 }
 
 // `del`, not `delete`: `delete` is a reserved word and cannot be an import name.
 export async function del(url: string): Promise<Result<Response, HttpError>> {
-  return send(fetch_of(url, "DELETE"));
+  return F.del(url);
 }
 
-/// The response body as the exact text the server sent.
-///
-/// `Response.body` is the best-effort JSON parse of that text, and the parse is
-/// lossy in a way that matters: a `text/plain` body of `42` becomes the number
-/// 42, one of `"hi"` becomes the string `hi`, and an empty body becomes `null`.
-/// The parsed value cannot tell you what arrived. Before this, printing a body
-/// went through `string.from(response.body)`, and `String(...)` on an object is
-/// a legal, silent operation, so a JSON endpoint printed `[object Object]` with
-/// no diagnostic anywhere in the pipeline.
-///
-/// This returns `Result` rather than `string` because the failing case is
-/// coming, not because it exists yet: today every response carries its bytes, so
-/// the answer is always `Ok`. Whether a non-text `content-type` should be `Err`
-/// is an open call recorded against G118 in the gap ledger.
+/// The response body as the exact text the server sent. `std/fetch`'s
+/// `to_text`.
 export function to_text(response: Response): Result<string, string> {
-  // The exact bytes, not a guess from the parsed value. Testing
-  // `typeof body === "string"` looked right and was wrong three ways: an empty
-  // body is stored as `null` so it reported "not text" for a body that was
-  // simply absent, a `text/plain` body of `42` parses to a number and failed,
-  // and a JSON body that happens to be a string succeeded. `raw` is what the
-  // server sent.
-  return Ok(response.raw);
+  return F.to_text(response);
 }
 
 /// Build an `application/json` response.
@@ -480,78 +398,6 @@ function read_request(nreq: IncomingMessage): Promise<ReadOutcome> {
     nreq.on("aborted", () => settle({ tag: "gone" }));
     nreq.on("error", () => settle({ tag: "gone" }));
   });
-}
-
-async function request(
-  url: string,
-  method: string,
-  body: unknown,
-  bounds: { timeout_ms: number; redirect: RedirectPolicy },
-): Promise<Result<Response, HttpError>> {
-  // A deadline node's timer cannot hold. `setTimeout` clamps anything past
-  // 2^31-1 to one millisecond instead of refusing it, so without this check a
-  // 35-day bound aborted the request in 1ms and reported the 35 days as
-  // elapsed: a confident wrong answer, worse than the hang the deadline
-  // replaces. `int` arithmetic reaches the limit without anyone writing a
-  // suspicious literal, `days * 86400 * 1000` being enough. It is the
-  // caller's argument that is wrong, so the kind says so.
-  if (bounds.timeout_ms > MAX_TIMEOUT_MS) {
-    return Err({
-      status: 0,
-      message: `a request deadline must be at most ${String(MAX_TIMEOUT_MS)}ms, got ${String(bounds.timeout_ms)}`,
-      kind: "argument",
-    });
-  }
-  // An `AbortController` cancels the request itself. Racing a timer against the
-  // promise would resolve the caller while the request stayed in flight, which
-  // is the workaround this replaces.
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  if (bounds.timeout_ms > 0) {
-    timer = setTimeout(() => controller.abort(), bounds.timeout_ms);
-  }
-  try {
-    const init: RequestInit = {
-      method,
-      redirect: bounds.redirect,
-      signal: controller.signal,
-    };
-    if (body !== undefined) {
-      init.body = JSON.stringify(body);
-      init.headers = { "content-type": "application/json" };
-    }
-    const res = await fetch(url, init);
-    const text = method === "HEAD" ? "" : await res.text();
-    const parsed: unknown = text === "" ? null : parse_body(text);
-    const raw = text;
-    const headers: Record<string, string> = {};
-    res.headers.forEach((value, key) => {
-      headers[key.toLowerCase()] = value;
-    });
-    if (!res.ok) {
-      // A `manual` redirect lands here (3xx is not ok), and the caller asked to
-      // see it, so hand back the response rather than an error.
-      if (bounds.redirect === "manual" && res.status >= 300 && res.status < 400) {
-        return Ok({ status: res.status, headers, body: parsed, raw, url: res.url });
-      }
-      return Err({ status: res.status, message: text, kind: "status" });
-    }
-    return Ok({ status: res.status, headers, body: parsed, raw, url: res.url });
-  } catch (e: unknown) {
-    if (controller.signal.aborted) {
-      return Err({
-        status: 0,
-        message: `request to ${url} exceeded ${bounds.timeout_ms}ms and was aborted`,
-        kind: "timeout",
-      });
-    }
-    const message = (e as { message?: string } | null)?.message ?? String(e);
-    return Err({ status: 0, message, kind: "network" });
-  } finally {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-    }
-  }
 }
 
 function parse_body(text: string): unknown {

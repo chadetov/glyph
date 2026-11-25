@@ -394,6 +394,9 @@ impl ResolveError {
                         "setTimeout" | "setInterval" | "clearTimeout" | "clearInterval" => {
                             "Timer globals are not in scope in Glyph. Use `import std/timers`: `timers.after(ms, f)`, `timers.every(ms, f)`, `timers.cancel(t)`, `await timers.sleep(ms)`."
                         }
+                        "fetch" => {
+                            "Host globals are not in scope in Glyph. HTTP requests go through `import std/fetch`, on any host: `await fetch.get(url)` is a `Result<Response, HttpError>` with a 30 000 ms deadline."
+                        }
                         "globalThis" | "navigator" => {
                             "Host globals are not in scope in Glyph; host features come through `std/*` modules (docs/reference/stdlib.md lists them). A feature no module wraps is a stdlib gap worth filing."
                         }
@@ -515,6 +518,7 @@ mod tests {
             ("setInterval", "std/timers"),
             ("clearTimeout", "std/timers"),
             ("clearInterval", "std/timers"),
+            ("fetch", "std/fetch"),
             ("globalThis", "std/*"),
             ("navigator", "std/*"),
         ] {

@@ -13797,6 +13797,8 @@ fn prelude_type_construction(kind: PreludeKind) -> Option<&'static str> {
 /// stdlib type from another under `Ty` equality (two names with the same
 /// sentinel symbol are unequal when their paths differ).
 pub(crate) fn stdlib_named(module: &str, name: &str) -> Ty {
+    // `http.Response` is `fetch.Response` (D96): one declaration, one path.
+    let module = crate::ty::stdlib_declaring_module(module, name);
     Ty::Named {
         symbol: SymbolRef(u32::MAX),
         path: vec![Ident::from(module), Ident::from(name)],
@@ -13867,6 +13869,7 @@ fn map_value(ty: &Ty) -> Option<&Ty> {
 
 /// checked by this table growing an entry it has no fields for.
 pub(crate) fn stdlib_modeled_type(module: &str, name: &str) -> Option<Ty> {
+    let module = crate::ty::stdlib_declaring_module(module, name);
     MODELED_STDLIB_TYPES.contains(&(module, name)).then(|| stdlib_named(module, name))
 }
 
@@ -13878,7 +13881,7 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("fs", "FsError"),
     ("fs", "FileInfo"),
     ("fs", "ErrorKind"),
-    ("http", "HttpError"),
+    ("fetch", "HttpError"),
     ("bytes", "BytesError"),
     ("url", "Url"),
     ("url", "Param"),
@@ -18689,8 +18692,10 @@ async fn f(url: string) -> Result<http.Response, string> {
         assert_eq!(errs.len(), 1, "errs: {errs:?}");
         assert!(
             matches!(&errs[0], TypeError::QuestionErrorTypeMismatch { expected, found, .. }
-                if expected == "string" && found == "http.HttpError"),
-            "expected QuestionErrorTypeMismatch string vs http.HttpError; got {:?}",
+                if expected == "string" && found == "fetch.HttpError"),
+            // `http.HttpError` is a second name for `std/fetch`'s declaration
+            // (D96), and the diagnostic names the declaration.
+            "expected QuestionErrorTypeMismatch string vs fetch.HttpError; got {:?}",
             errs[0]
         );
     }
@@ -18719,10 +18724,11 @@ fn f() {
                 Stmt::Let(l) => l.value.span(),
                 other => panic!("stmt {idx} is not a Let: {other:?}"),
             };
+            // `http.Response` is `std/fetch`'s `Response` (D96).
             assert_eq!(
                 ty_display(tm.get(span)),
-                "http.Response",
-                "`http.{name}` should type as http.Response; got {:?}",
+                "fetch.Response",
+                "`http.{name}` should type as fetch.Response; got {:?}",
                 tm.get(span)
             );
         }
@@ -19594,7 +19600,8 @@ fn outer() -> string {
         );
         match &errs[..] {
             [e @ TypeError::UnseenMatchType { module, .. }] => {
-                assert_eq!(module, "std/http");
+                // The declaring module: `http.Response` is `fetch.Response` (D96).
+                assert_eq!(module, "std/fetch");
                 let help = e.help().unwrap();
                 assert!(!help.contains("gen dts"), "{help}");
                 assert!(help.contains("nothing to make visible"), "{help}");
@@ -19817,6 +19824,65 @@ fn outer() -> string {
                 other => panic!("expected one E0200 naming \"manual\": {other:?}\n{partial}"),
             }
         }
+    }
+
+    /// D96: `std/http`'s client types are second names for `std/fetch`'s
+    /// declarations, so under every import spelling a value of one passes
+    /// where the other is declared, both ways, and the checks on it (the
+    /// field set, `kind`'s union, a literal outside `RedirectPolicy`) are the
+    /// same. A different declaration is still refused.
+    #[test]
+    fn an_http_client_type_is_the_fetch_declaration() {
+        let heads = [
+            ("import std/http\nimport std/fetch\n", "http.", "fetch."),
+            ("import std/http as h\nimport std/fetch as fe\n", "h.", "fe."),
+            (
+                "import std/http { Response, HttpError, HttpErrorKind, RedirectPolicy, Fetch }\nimport std/fetch\n",
+                "",
+                "fetch.",
+            ),
+        ];
+        for (head, h, f) in heads {
+            for ty in ["Response", "HttpError", "HttpErrorKind", "RedirectPolicy", "Fetch"] {
+                let src = format!(
+                    "module app\n{head}\
+                     pub fn there(x: {h}{ty}) -> {f}{ty} {{\n  return x\n}}\n\
+                     pub fn back(x: {f}{ty}) -> {h}{ty} {{\n  return x\n}}\n"
+                );
+                assert_eq!(codes_of(&src), Vec::<&str>::new(), "{src}");
+            }
+            let kinds = format!(
+                "module app\n{head}\
+                 pub fn rank(e: {h}HttpError) -> int {{\n  return match e.kind {{\n\
+                 \x20   \"timeout\" => 1,\n    \"network\" => 2,\n    \"status\" => 3,\n  }}\n}}\n"
+            );
+            assert_eq!(codes_of(&kinds), ["E0200"], "{kinds}");
+            let field = format!(
+                "module app\n{head}pub fn f(e: {h}HttpError) -> string {{\n  return e.mesage\n}}\n"
+            );
+            assert_eq!(codes_of(&field), ["E0210"], "{field}");
+        }
+        let other = "module app\nimport std/fetch\nimport std/net\n\
+                     pub fn f(e: fetch.HttpError) -> net.ServerError {\n  return e\n}\n";
+        assert_eq!(codes_of(other), ["E0204"], "{other}");
+    }
+
+    /// D96: `fetch.get` and its siblings carry the rows `http.get` had, so the
+    /// `Result` they return is decided: a `match` missing its `Err` arm is
+    /// E0200, and `?` into a `Result<_, string>` is E0203 naming the error type.
+    #[test]
+    fn the_fetch_verbs_return_a_decided_result() {
+        for verb in ["get(u)", "head(u)", "del(u)", "post(u, 1)", "put(u, 1)", "patch(u, 1)"] {
+            let src = format!(
+                "module app\nimport std/fetch\n\
+                 pub async fn f(u: string) -> int {{\n  return match await fetch.{verb} {{\n    Ok(r) => 1,\n  }}\n}}\n"
+            );
+            assert_eq!(codes_of(&src), ["E0200"], "{src}");
+        }
+        let src = "module app\nimport std/fetch\nimport std/result { Ok }\n\
+                   async fn f(url: string) -> Result<fetch.Response, string> {\n\
+                   \x20 let r = await fetch.send(fetch.fetch_of(url, \"GET\"))?\n  return Ok(r)\n}\n";
+        assert_eq!(codes_of(src), ["E0203"], "{src}");
     }
 
     #[test]

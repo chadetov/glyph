@@ -36,6 +36,9 @@ pub fn stdlib_signature(prelude: &Prelude, module_key: &str, field: &str) -> Opt
 /// the arity is modeled) so this never introduces a new argument-type
 /// diagnostic; the value it adds is the decidable `Result<T, E>` return.
 pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    // `std/http`'s client functions are `std/fetch`'s (D96), so one row
+    // answers for both spellings.
+    let module_key = crate::ty::stdlib_function_module(module_key, field);
     // `std/nullable` (D45): the explicit bridge between `T | null` and
     // `Option<T>`. `T` rides on the argument the way `array.find`'s does, so
     // `to_option` hands the exhaustiveness checker a real `Option<T>` and
@@ -261,7 +264,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     // `fetch_of(url, method)` builds the request record `send` takes. Modeled
     // so the record a program threads through carries its type, and a
     // misspelled field on it is a Glyph error rather than a `tsc` one.
-    if let ("std/http", "fetch_of") = (module_key, field) {
+    if let ("std/fetch", "fetch_of") = (module_key, field) {
         let params = (0..2)
             .map(|_| FnParam {
                 name: None,
@@ -272,7 +275,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
             .collect();
         return Some(Ty::Fn {
             params,
-            return_ty: Arc::new(stdlib_named("http", "Fetch")),
+            return_ty: Arc::new(stdlib_named("fetch", "Fetch")),
             is_async: false,
             type_params: None,
         });
@@ -297,7 +300,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
             .collect();
         return Some(Ty::Fn {
             params,
-            return_ty: Arc::new(stdlib_named("http", "Response")),
+            return_ty: Arc::new(stdlib_named("fetch", "Response")),
             is_async: false,
             type_params: None,
         });
@@ -362,55 +365,55 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // builds clean, passes `tsc --strict`, and throws at run time. The
         // accessor exists so a failure is a value you must handle, so the
         // checker has to know its shape.
-        ("std/http", "to_text") => (
+        ("std/fetch", "to_text") => (
             1,
             Ty::Prim(Primitive::String),
             Ty::Prim(Primitive::String),
             false,
         ),
-        ("std/http", "get") => (
+        ("std/fetch", "get") => (
             1,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
         // The bounded form: one `Fetch` record carrying the timeout and the
         // redirect policy, rather than optional trailing arguments the
         // checker cannot model.
-        ("std/http", "send") => (
+        ("std/fetch", "send") => (
             1,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
-        ("std/http", "head") => (
+        ("std/fetch", "head") => (
             1,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
-        ("std/http", "post") => (
+        ("std/fetch", "post") => (
             2,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
-        ("std/http", "put") => (
+        ("std/fetch", "put") => (
             2,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
-        ("std/http", "patch") => (
+        ("std/fetch", "patch") => (
             2,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
-        ("std/http", "del") => (
+        ("std/fetch", "del") => (
             1,
-            stdlib_named("http", "Response"),
-            stdlib_named("http", "HttpError"),
+            stdlib_named("fetch", "Response"),
+            stdlib_named("fetch", "HttpError"),
             true,
         ),
         // Every `std/bytes` entry that can fail does so for the same reason:
@@ -2111,13 +2114,13 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
         // `HttpErrorKind`'s entry in `BUILTIN_STRING_LITERAL_UNIONS`. Without this a caller matching `e.kind` gets E0218
         // ("a string match can never be exhaustive") and is told to add a
         // catch-all, which is advice to switch the check off.
-        ("http", "HttpError") => vec![
+        ("fetch", "HttpError") => vec![
             ("status", Ty::Prim(Primitive::Number)),
             ("message", Ty::Prim(Primitive::String)),
             (
                 "kind",
                 Ty::Imported {
-                    module: "std/http".into(),
+                    module: "std/fetch".into(),
                     name: Ident::from("HttpErrorKind"),
                 },
             ),

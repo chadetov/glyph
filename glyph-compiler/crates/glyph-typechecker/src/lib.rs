@@ -388,6 +388,30 @@ pub fn display_ty(ty: &Ty) -> String {
     }
 }
 
+/// The list a name is written twice in (E0263, D94), as the message names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameList {
+    ObjectLiteral,
+    /// A record type's fields, a variant's payload record and an interface's
+    /// members.
+    RecordType,
+    ElementAttributes,
+    Parameters,
+    TypeParameters,
+}
+
+impl std::fmt::Display for NameList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            NameList::ObjectLiteral => "object literal",
+            NameList::RecordType => "record type",
+            NameList::ElementAttributes => "element's attributes",
+            NameList::Parameters => "parameter list",
+            NameList::TypeParameters => "type parameter list",
+        })
+    }
+}
+
 /// The declaration a diagnostic is about, as an identity rather than as the
 /// name its message happens to print.
 ///
@@ -865,6 +889,28 @@ pub enum TypeError {
         component: Option<DiagnosticDecl>,
         span: Span,
     },
+
+    /// A name written a second time in one list (D94, G606, G641): an
+    /// element's attributes, an object literal's keys, a record type's fields
+    /// or an interface's members, a parameter list, a type parameter list.
+    /// `tsc` refuses each on the emitted TypeScript (TS1117, TS2300), except a
+    /// control element's attribute, which the emitter drops without a word.
+    /// `span` is the second occurrence and `first` the first, which is the
+    /// one the checker types.
+    #[error("`{name}` is written twice in this {list}")]
+    NameWrittenTwice {
+        name: String,
+        list: NameList,
+        first: Span,
+        span: Span,
+    },
+
+    /// `children` given as an attribute on an element that also writes
+    /// children between its tags (D94, G641). Under D86 both are the props
+    /// object's `children` key, and TSX refuses the pair (TS2710). `span` is
+    /// the attribute and `first` the first written child.
+    #[error("`children` is given twice: by the `children` attribute and by the children written between the tags")]
+    ChildrenGivenTwice { first: Span, span: Span },
 
     /// A call supplies the wrong number of arguments for the callee's declared
     /// arity. Glyph `fn`/`component` parameters are all required — there are no
@@ -2015,6 +2061,7 @@ impl TypeError {
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
             TypeError::JsxSpreadCarriesKey { span, .. } => *span,
+            TypeError::NameWrittenTwice { span, .. } | TypeError::ChildrenGivenTwice { span, .. } => *span,
             TypeError::ArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentBound { span, .. } => *span,
@@ -2077,6 +2124,7 @@ impl TypeError {
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
+            TypeError::NameWrittenTwice { .. } | TypeError::ChildrenGivenTwice { .. } => "E0263",
             TypeError::MutateConst { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
@@ -2437,6 +2485,14 @@ impl TypeError {
             }
             TypeError::ArgumentTypeMismatch { .. } => {
                 "Pass a value of the expected type, or change the parameter's type."
+            }
+            TypeError::NameWrittenTwice {
+                list: NameList::ObjectLiteral | NameList::ElementAttributes,
+                ..
+            } => "Keep one. The emitted object would keep the last and drop the first without a word.",
+            TypeError::NameWrittenTwice { .. } => "Keep one, or rename one.",
+            TypeError::ChildrenGivenTwice { .. } => {
+                "Pass the children one way: delete the attribute, or delete the children between the tags."
             }
             TypeError::JsxSpreadCarriesKey { .. } => {
                 "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread."
@@ -2847,6 +2903,19 @@ impl TypeError {
     /// `missing_variants` is the gap and this is the set it was taken from, so
     /// an agent writing the arms sees the shape the `match` has to end up in
     /// without a second call.
+    /// The labels a diagnostic draws when it points at two places: its own
+    /// label in place of the message, and a second span with its label. Only
+    /// E0263 has one, where the second occurrence is "written again here" and
+    /// the first is "first written here" (D94).
+    pub fn labels(&self) -> Option<(&'static str, Span, &'static str)> {
+        match self {
+            TypeError::NameWrittenTwice { first, .. } | TypeError::ChildrenGivenTwice { first, .. } => {
+                Some(("written again here", *first, "first written here"))
+            }
+            _ => None,
+        }
+    }
+
     pub fn related(&self) -> Option<Vec<String>> {
         match self {
             TypeError::NonExhaustiveMatch { variants, .. } if !variants.is_empty() => {

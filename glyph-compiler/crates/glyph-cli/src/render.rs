@@ -129,7 +129,7 @@ pub fn render_type_error(
 ) -> String {
     let span = err.span();
     let message = format!("{err}");
-    build_report(
+    build_report_labeled(
         path,
         source,
         span,
@@ -140,6 +140,7 @@ pub fn render_type_error(
         err.note_in(source).as_deref(),
         with_color,
         err.severity(),
+        err.labels(),
     )
 }
 
@@ -241,6 +242,28 @@ fn build_report(
     with_color: bool,
     severity: Severity,
 ) -> String {
+    build_report_labeled(
+        path, source, span, stage, message, code, help, note, with_color, severity, None,
+    )
+}
+
+/// `build_report`, for a diagnostic that points at two places (E0263, D94):
+/// `labels` is its own label, which replaces the message under the caret, and
+/// a second span with the label drawn there.
+#[allow(clippy::too_many_arguments)]
+fn build_report_labeled(
+    path: &str,
+    source: &str,
+    span: Span,
+    stage: &str,
+    message: &str,
+    code: &str,
+    help: Option<&str>,
+    note: Option<&str>,
+    with_color: bool,
+    severity: Severity,
+    labels: Option<(&str, Span, &str)>,
+) -> String {
     // A warning is surfaced but does not fail the build; render it yellow under
     // `ReportKind::Warning`, an error red under `ReportKind::Error`.
     let (report_kind, label_color) = match severity {
@@ -256,8 +279,9 @@ fn build_report(
     // The report's primary span is the *clamped* one. Passing the raw span
     // (whose start could be past-end) would render the location header as
     // `path:?:?` even though the clamp salvaged the label range.
+    let primary = labels.map_or(message, |(own, _, _)| own);
     let mut label = Label::new((path_owned.clone(), range.clone()))
-        .with_message(message.to_string());
+        .with_message(primary.to_string());
     if with_color {
         // Per-label color overrides the Config setting, so we ONLY set
         // it when the caller wants color. Tests pass `with_color: false`
@@ -281,6 +305,14 @@ fn build_report(
         .with_message(format!("{stage}: {message}"))
         .with_label(label)
         .with_config(config);
+    if let Some((_, second, text)) = labels {
+        let range = clamp_range(second.start as usize..second.end as usize, source);
+        let mut other = Label::new((path_owned.clone(), range)).with_message(text.to_string());
+        if with_color {
+            other = other.with_color(Color::Blue);
+        }
+        builder = builder.with_label(other);
+    }
     if let Some(help) = help {
         builder = builder.with_help(help);
     }

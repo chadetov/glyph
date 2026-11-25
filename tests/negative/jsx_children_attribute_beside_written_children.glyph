@@ -1,0 +1,14 @@
+module neg
+
+import react { ReactNode }
+
+// D94 (G641). Under D86 children written between the tags are the props
+// object's `children`, so a `children` attribute beside them gives it twice.
+// TSX refuses this as TS2710, and `tsc` refuses the emitted object as TS1117.
+component Card(props: { children: ReactNode }) {
+  return <div>{props.children}</div>
+}
+
+pub component App() {
+  return <Card children={<b>a</b>}>written</Card>
+}

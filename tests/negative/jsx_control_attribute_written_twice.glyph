@@ -1,0 +1,11 @@
+module neg
+
+// D94. A control element is Glyph's own: the emitter keeps one `cond` and
+// drops the other without a word, and `tsc` never sees it.
+pub component App(props: { ok: bool }) {
+  return <div>
+    <if cond={props.ok} cond={false}>
+      <p>yes</p>
+    </if>
+  </div>
+}

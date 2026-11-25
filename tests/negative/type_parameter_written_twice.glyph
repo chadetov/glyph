@@ -1,0 +1,4 @@
+module neg
+
+// D94 (G606). `tsc` refuses the emitted type (TS2300).
+pub type G<T, T> = { v: T }

@@ -26,6 +26,7 @@ use glyph_resolver::{
 };
 
 mod coalesce;
+mod duplicate_names;
 mod index_key;
 mod signature;
 mod sql_query;
@@ -1457,6 +1458,10 @@ struct Assigner<'a> {
     /// cycle of parameters bounding each other (`<T: U, U: T>`, which the
     /// resolver refuses as E0114; kept here so the walk still terminates).
     enclosing_bounded: HashMap<Ident, Option<Ty>>,
+    /// Second occurrences of a name E0263 has refused (D94). The rules that
+    /// compare a key or an attribute with a declared field skip them, so the
+    /// first occurrence is the one typed.
+    rewritten: HashSet<Span>,
     /// The written annotation of each parameter and annotated `let`, keyed
     /// the way `local_tys` is. A diagnostic that suggests code reads the
     /// type the program spelled from here: the checker's `Ty` has erased
@@ -1626,6 +1631,7 @@ impl<'a> Assigner<'a> {
             key_generics: Vec::new(),
             enclosing_owner: None,
             enclosing_bounded: HashMap::new(),
+            rewritten: HashSet::new(),
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
@@ -1784,8 +1790,13 @@ impl Assigner<'_> {
     fn check_decl_nullable_args(&mut self, decl: &Decl) {
         match decl {
             Decl::Import(_) => {}
-            Decl::Type(t) => self.check_nullable_args(&t.body),
+            Decl::Type(t) => {
+                self.check_generic_names(&t.generics);
+                self.check_nullable_args(&t.body);
+            }
             Decl::Fn(f) => {
+                self.check_generic_names(&f.generics);
+                self.check_param_names(&f.params);
                 for p in &f.params {
                     self.check_nullable_args(&p.ty);
                 }
@@ -1794,6 +1805,8 @@ impl Assigner<'_> {
                 }
             }
             Decl::Component(c) => {
+                self.check_generic_names(&c.generics);
+                self.check_param_names(&c.params);
                 for p in &c.params {
                     self.check_nullable_args(&p.ty);
                 }
@@ -1807,9 +1820,12 @@ impl Assigner<'_> {
                 }
             }
             Decl::Interface(i) => {
+                self.check_generic_names(&i.generics);
+                self.check_interface_members(&i.members);
                 for m in &i.members {
                     match m {
                         glyph_ast::InterfaceMember::Method { params, return_ty, .. } => {
+                            self.check_param_names(params);
                             for p in params {
                                 self.check_nullable_args(&p.ty);
                             }
@@ -1863,6 +1879,7 @@ impl Assigner<'_> {
                 }
             }
             TypeExpr::Fn { params, return_ty, .. } => {
+                self.check_fn_type_param_names(params);
                 for p in params {
                     self.check_nullable_args(&p.ty);
                 }
@@ -1871,6 +1888,7 @@ impl Assigner<'_> {
                 }
             }
             TypeExpr::Record { fields, .. } => {
+                self.check_record_type_fields(fields);
                 for f in fields {
                     self.check_nullable_args(&f.ty);
                 }
@@ -4104,6 +4122,7 @@ impl Assigner<'_> {
                 self.tm.insert(*span, ty);
             }
             Expr::Object { fields, span } => {
+                self.check_object_keys(fields);
                 for f in fields {
                     let (ObjectField::KeyValue { value, .. } | ObjectField::Spread { value, .. }) =
                         f;
@@ -4200,6 +4219,7 @@ impl Assigner<'_> {
                 is_async,
                 span,
             } => {
+                self.check_lambda_param_names(params);
                 for te in params.iter().filter_map(|p| p.ty.as_ref()) {
                     self.check_nullable_args(te);
                 }
@@ -4415,6 +4435,7 @@ impl Assigner<'_> {
     }
 
     fn walk_jsx(&mut self, j: &JsxElement) {
+        self.check_jsx_attr_names(j);
         if j.kind() == JsxKind::Match {
             self.walk_jsx_match(j);
             return;
@@ -4627,7 +4648,9 @@ impl Assigner<'_> {
                 ),
                 JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } | JsxAttr::Spread { .. } => continue,
             };
-            if name.as_ref() == "key" {
+            // A second attribute of one name is E0263's (D94), and the first
+            // is the one typed.
+            if name.as_ref() == "key" || self.is_rewritten(attr_span) {
                 continue;
             }
             let Some(field) = shape.fields.iter().find(|f| f.name == *name) else {
@@ -4955,6 +4978,9 @@ impl Assigner<'_> {
         let mut fields: Vec<RecordField> = Vec::new();
         for attr in &j.attrs {
             let (name, ty) = match attr {
+                JsxAttr::String { span, .. } | JsxAttr::Expr { span, .. } if self.is_rewritten(*span) => {
+                    continue;
+                }
                 JsxAttr::String { name, .. } => (name, Ty::Prim(Primitive::String)),
                 JsxAttr::Expr { name, value, .. } => {
                     (name, widen_literals(self.tm.get(value.span())))
@@ -5309,6 +5335,7 @@ impl Assigner<'_> {
         let mut out: Vec<RecordField> = Vec::with_capacity(fields.len());
         for f in fields {
             match f {
+                ObjectField::KeyValue { key_span, .. } if self.is_rewritten(*key_span) => {}
                 ObjectField::KeyValue { key, value, .. } => out.push(RecordField {
                     name: key.clone(),
                     ty: self.tm.get(value.span()).clone(),
@@ -10796,9 +10823,12 @@ impl Assigner<'_> {
             Expr::Object { fields, .. } => {
                 let declared = self.record_fields_of(&canonical)?;
                 fields.iter().find_map(|f| {
-                    let ObjectField::KeyValue { key, value, .. } = f else {
+                    let ObjectField::KeyValue { key, key_span, value, .. } = f else {
                         return None;
                     };
+                    if self.is_rewritten(*key_span) {
+                        return None;
+                    }
                     let declared = declared.iter().find(|d| d.name == *key)?;
                     self.value_refusal(value, &self.tm.get(value.span()).clone(), &declared.ty)
                 })
@@ -10856,6 +10886,9 @@ impl Assigner<'_> {
                     let ObjectField::KeyValue { key, key_span, value, .. } = f else {
                         continue;
                     };
+                    if self.is_rewritten(*key_span) {
+                        continue;
+                    }
                     match shape.fields.iter().find(|d| d.name == *key) {
                         Some(declared) => {
                             let ty = declared.ty.clone();
@@ -22625,6 +22658,7 @@ component View(props: { s: Status }) -> Component {
             key_generics: Vec::new(),
             enclosing_owner: None,
             enclosing_bounded: HashMap::new(),
+            rewritten: HashSet::new(),
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
@@ -25872,6 +25906,121 @@ fn f(a: Answer) -> number {
             matches!(errs.as_slice(), [TypeError::ArgumentTypeMismatch { expected, found, .. }] if expected == "string" && found == "number"),
             "{errs:?}"
         );
+    }
+
+    /// D94: E0263 at the second occurrence of a name in one list, with the
+    /// first as the second label. One case per list.
+    fn e0263(src: &str) -> Vec<TypeError> {
+        errors_of(src).into_iter().filter(|e| e.code() == "E0263").collect()
+    }
+
+    #[test]
+    fn a_name_written_twice_in_each_list_is_e0263() {
+        let cases: [(&str, &str); 9] = [
+            (
+                "module m\ncomponent C(props: { a: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App() -> Component {\n  return <C a={1} a={2} />\n}\n",
+                "`a` is written twice in this element's attributes",
+            ),
+            (
+                "module m\ncomponent App() -> Component {\n  return <div id=\"x\" id=\"y\" />\n}\n",
+                "`id` is written twice in this element's attributes",
+            ),
+            (
+                "module m\ncomponent App(props: { ok: bool }) -> Component {\n  return <div><if cond={props.ok} cond={false}><p>y</p></if></div>\n}\n",
+                "`cond` is written twice in this element's attributes",
+            ),
+            (
+                "module m\nfn f() -> number {\n  let o = { a: 1, a: 2 }\n  return o.a\n}\n",
+                "`a` is written twice in this object literal",
+            ),
+            (
+                "module m\ntype P = { a: number, a: string }\n",
+                "`a` is written twice in this record type",
+            ),
+            (
+                "module m\ntype U = | Node({ a: number, a: string }) | Leaf\n",
+                "`a` is written twice in this record type",
+            ),
+            (
+                "module m\ninterface I {\n  a: number\n  a: string\n}\n",
+                "`a` is written twice in this record type",
+            ),
+            (
+                "module m\nfn f(x: number, x: number) -> number {\n  return x\n}\n",
+                "`x` is written twice in this parameter list",
+            ),
+            (
+                "module m\ntype G<T, T> = { v: T }\n",
+                "`T` is written twice in this type parameter list",
+            ),
+        ];
+        for (src, message) in cases {
+            let errs = e0263(src);
+            assert_eq!(errs.len(), 1, "{src}\n{errs:?}");
+            assert_eq!(errs[0].to_string(), message, "{src}");
+            let (own, first, other) = errs[0].labels().expect("two labels");
+            assert_eq!((own, other), ("written again here", "first written here"));
+            assert!(first.start < errs[0].span().start, "{src}");
+        }
+    }
+
+    #[test]
+    fn a_lambda_parameter_written_twice_is_e0263() {
+        let errs = e0263("module m\nfn f() -> number {\n  let g = fn(x: number, x: number) -> number { return x }\n  return g(1, 2)\n}\n");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].to_string(), "`x` is written twice in this parameter list");
+        assert_eq!(errs[0].help().as_deref(), Some("Keep one, or rename one."));
+    }
+
+    #[test]
+    fn children_given_by_an_attribute_and_between_the_tags_is_e0263() {
+        let errs = errors_of("module m\ncomponent Card(props: { children: Component }) -> Component {\n  return <div>{props.children}</div>\n}\ncomponent App() -> Component {\n  return <Card children={<b>a</b>}>written</Card>\n}\n");
+        assert_eq!(errs.len(), 1, "the attribute is not also typed: {errs:?}");
+        assert_eq!(errs[0].code(), "E0263");
+        assert_eq!(
+            errs[0].to_string(),
+            "`children` is given twice: by the `children` attribute and by the children written between the tags"
+        );
+        assert_eq!(
+            errs[0].help().as_deref(),
+            Some("Pass the children one way: delete the attribute, or delete the children between the tags.")
+        );
+        let errs = e0263("module m\ncomponent App() -> Component {\n  return <div children={<b>a</b>}>t</div>\n}\n");
+        assert_eq!(errs.len(), 1, "an intrinsic element too: {errs:?}");
+    }
+
+    /// The first occurrence is the one typed, so the second never draws a
+    /// mismatch beside E0263 on the same span.
+    #[test]
+    fn the_second_occurrence_is_not_typed() {
+        let errs = errors_of("module m\ncomponent C(props: { a: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App() -> Component {\n  return <C a={1} a=\"x\" />\n}\n");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].code(), "E0263");
+        assert_eq!(
+            errs[0].help().as_deref(),
+            Some("Keep one. The emitted object would keep the last and drop the first without a word.")
+        );
+        let errs = errors_of("module m\ntype P = { a: number }\nfn f() -> number {\n  let p: P = { a: 1, a: \"x\" }\n  return p.a\n}\n");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].code(), "E0263");
+    }
+
+    /// What `tsc` accepts stays legal: a key after a spread, a body of only
+    /// whitespace beside `children=`, children carried in a spread beside
+    /// written ones, and interface methods overloaded by name.
+    #[test]
+    fn what_tsc_accepts_is_not_e0263() {
+        let ok = [
+            "module m\nfn f() -> number {\n  let base = { a: 1 }\n  let o = { ...base, a: 5 }\n  return o.a\n}\n",
+            "module m\ncomponent Card(props: { children: Component }) -> Component {\n  return <div>{props.children}</div>\n}\ncomponent App() -> Component {\n  return <Card children={<b>a</b>}>\n  </Card>\n}\n",
+            "module m\ncomponent Card(props: { children?: Component }) -> Component {\n  return <div>{props.children}</div>\n}\ncomponent App(a: { cp: { children?: Component } }) -> Component {\n  return <Card {...a.cp}>written</Card>\n}\n",
+            "module m\ninterface Show {\n  fn show() -> string\n  fn show(x: number) -> string\n}\n",
+            "module m\nfn f(a: number, b: number) -> number {\n  return a + b\n}\n",
+        ];
+        for src in ok {
+            let errs = e0263(src);
+            assert!(errs.is_empty(), "{src}\n{errs:?}");
+        }
     }
 
     /// A missing required prop names the props type and the object the

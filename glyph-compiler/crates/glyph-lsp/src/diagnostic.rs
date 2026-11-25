@@ -692,6 +692,8 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::MapFieldAccess { .. }
         | T::ArgumentTypeMismatch { .. }
         | T::JsxSpreadCarriesKey { .. }
+        | T::NameWrittenTwice { .. }
+        | T::ChildrenGivenTwice { .. }
         | T::ArgumentCountMismatch { .. }
         | T::TypeArgumentCountMismatch { .. }
         | T::TypeArgumentBound { .. }

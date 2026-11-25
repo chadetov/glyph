@@ -1,0 +1,7 @@
+module neg
+
+// D94 (G606). `tsc` refuses the emitted literal (TS1117).
+pub fn f() -> number {
+  let o = { a: 1, a: 2 }
+  return o.a
+}

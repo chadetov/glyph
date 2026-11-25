@@ -1,0 +1,6 @@
+module neg
+
+// D94 (G606). `tsc` refuses the emitted function (TS2300).
+pub fn f(x: number, x: number) -> number {
+  return x
+}

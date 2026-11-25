@@ -1696,6 +1696,34 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Not judged: a call through a name bound by `let` (`let f = \
             useState`), and a hook called from a function no component \
             calls.",
+        "E0263" => "E0263: a name written twice in one list\n\n\
+            A name is written once in each list (D94). The second occurrence \
+            is refused, and the first is the one the checker types:\n\n\
+            <C a={1} a={2} />                    an element's attributes\n\
+            { a: 1, a: 2 }                       an object literal's keys\n\
+            type P = { a: number, a: string }    a record type's fields\n\
+            fn f(x: number, x: number)           a parameter list\n\
+            type G<T, T> = { v: T }              a type parameter list\n\n\
+            `tsc` refuses each of these on the emitted TypeScript (TS1117 for \
+            an object, TS2300 for a type or a parameter list), but there it \
+            points at code you did not write. An element's attributes are one \
+            object, so the emitted object would keep the last value and drop \
+            the first without a word. Glyph's control elements are judged too: \
+            `<if cond={a} cond={b}>` keeps one condition, and `tsc` never sees \
+            the other.\n\n\
+            `children` counts as given twice when an element has a `children` \
+            attribute and also writes children between its tags, since both \
+            are the props object's `children` (D86). Pass them one way:\n\n\
+            Before:  <Card children={<b>a</b>}>written</Card>\n\
+            After:   <Card><b>a</b></Card>\n\n\
+            Not refused, because `tsc` accepts them: a key written after a \
+            spread (`{ ...base, a: 5 }`), a body between the tags that is only \
+            whitespace, children carried in a spread, and an object pattern \
+            that reads one key twice. A key written before a spread that \
+            carries it (`{ a: 5, ...base }`) needs the spread's type and is \
+            left to `tsc` (TS2783). Two interface methods of one name are \
+            overloads and are accepted. Two top-level declarations or two \
+            variants of one name are E0100.",
 
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
@@ -2952,6 +2980,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A call of a React hook, or of a Glyph function that calls one, that may not run exactly once per render (G596, D84): inside a `match` arm, a `for`, a `loop`, a lambda, a `defer` or the children of `<if>`, `<else>`, `<case>` or `<for>`, or after a statement in the same body that can return early (a `match` or a loop holding a `return`, or a `?`), in a `component` or a hook. React matches hook calls by their order. A Glyph function is a hook when its body calls one, at any depth and across modules; names decide nothing. A Glyph-only rule: `tsc` does not check it",
         fix: "Call the hook at the top of the component and use its value inside the arm or the lambda; for a list, move the item into a component of its own that calls the hook",
+    },
+    CodeEntry {
+        code: "E0263",
+        phase: "typechecker",
+        meaning: "A name written twice in one list (D94): an element's attributes (a control element's included, and `children` given as an attribute beside children written between the tags), an object literal's keys, a record type's fields or an interface's members, a parameter list, or a type parameter list. `tsc` refuses each on the emitted TypeScript (TS1117, TS2300) except a control element's attribute, which the emitter drops without a word. A key after a spread, children in a spread, and an object pattern reading a key twice are not refused",
+        fix: "Keep one. In a type or a parameter list, rename one if both are meant",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

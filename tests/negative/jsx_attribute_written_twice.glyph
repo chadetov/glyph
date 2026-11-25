@@ -1,0 +1,12 @@
+module neg
+
+// D94 (G641). An element's attributes are one object, so the emitted
+// props would keep the second `a` and drop the first without a word. `tsc`
+// refuses the emitted object (TS1117); TSX says TS17001.
+component C(props: { a: number }) {
+  return <p>{props.a}</p>
+}
+
+pub component App() {
+  return <C a={1} a={2} />
+}

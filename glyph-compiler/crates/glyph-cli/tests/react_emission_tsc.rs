@@ -7,8 +7,8 @@
 //! whose parameter is `unknown` or an unbounded type parameter takes anything.
 //! The R5 spike measured exactly that on two of these cases. `tsc` is Glyph's
 //! second line wherever its own checker does not judge, so each case below,
-//! refused by Glyph first, must still draw TS2769 from `tsc` on the emitted
-//! TypeScript. The emitter is run on the refused program directly, since a
+//! refused by Glyph first, must still draw its own refusal from `tsc` on the
+//! emitted TypeScript. The emitter is run on the refused program directly, since a
 //! build never emits one.
 //!
 //! The types are React's own, from `examples/apps/todo/node_modules` (`npm ci`
@@ -23,21 +23,26 @@ fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").canonicalize().unwrap()
 }
 
-/// The cases that draw TS2769 from `tsc` on the emitted TypeScript. Each is a
-/// `tests/negative` case, file or directory.
-const PINNED: [&str; 12] = [
-    "jsx_attribute_outside_union",
-    "jsx_element_missing_required_prop",
-    "undeclared_jsx_attribute",
-    "imported_component_jsx_attribute",
-    "namespace_component_jsx_attribute",
-    "aliased_namespace_component_jsx_attribute",
-    "component_param_not_a_record",
-    "component_param_unknown",
-    "component_param_unbounded_type_parameter",
-    "jsx_attribute_beside_every_required_prop",
-    "jsx_children_without_a_children_field",
-    "jsx_spread_carries_key",
+/// Each case with the refusal `tsc` makes on its emitted TypeScript. Each is a
+/// `tests/negative` case, file or directory. The code is asserted exactly: a
+/// case that drew some other error would no longer show `tsc` refusing what
+/// Glyph refuses. The two TS1117 cases are E0263's (D94): if the emitter ever
+/// merged a duplicate key, last one winning, `tsc` would go quiet there.
+const PINNED: [(&str, &str); 14] = [
+    ("jsx_attribute_outside_union", "TS2769"),
+    ("jsx_element_missing_required_prop", "TS2769"),
+    ("undeclared_jsx_attribute", "TS2769"),
+    ("imported_component_jsx_attribute", "TS2769"),
+    ("namespace_component_jsx_attribute", "TS2769"),
+    ("aliased_namespace_component_jsx_attribute", "TS2769"),
+    ("component_param_not_a_record", "TS2769"),
+    ("component_param_unknown", "TS2769"),
+    ("component_param_unbounded_type_parameter", "TS2769"),
+    ("jsx_attribute_beside_every_required_prop", "TS2769"),
+    ("jsx_children_without_a_children_field", "TS2769"),
+    ("jsx_spread_carries_key", "TS2769"),
+    ("jsx_attribute_written_twice", "TS1117"),
+    ("jsx_children_attribute_beside_written_children", "TS1117"),
 ];
 
 fn emit(src: &str, module_path: &str, modules: &BTreeSet<String>) -> String {
@@ -115,15 +120,15 @@ fn react_available() -> bool {
 }
 
 #[test]
-fn every_pinned_negative_still_draws_ts2769_from_tsc() {
+fn every_pinned_negative_still_draws_its_tsc_refusal() {
     if !react_available() {
         return;
     }
     let mut lost = Vec::new();
-    for case in PINNED {
+    for (case, code) in PINNED {
         let (ok, text) = tsc_on(case, &case_modules(case));
-        if ok || !text.contains("error TS2769") {
-            lost.push(format!("{case}: tsc {}\n{text}", if ok { "passed" } else { "drew no TS2769" }));
+        if ok || !text.contains(&format!("error {code}")) {
+            lost.push(format!("{case}: tsc {}\n{text}", if ok { "passed".to_string() } else { format!("drew no {code}") }));
         }
     }
     assert!(lost.is_empty(), "the element helpers lost tsc's refusal:\n{}", lost.join("\n"));

@@ -18125,7 +18125,7 @@ and is the owner's to confirm.
 
   Fixed in 0.1.200 (record 210, Option B): a read is emitted as the direct
   read with its key passed through the bounds check,
-  `c[__glyph_key(c, k)]`. `__glyph_key<const K>(c: unknown, k: K): K` runs
+  `c[__glyph_key(c, k)]`. `__glyph_key<K extends {} | null | undefined>(c: unknown, k: K): K` runs
   the G30 check and hands the key back with its own type, so `tsc` judges
   the key and types the element as it does `c[k]`. A container that is not
   a plain name is held first, `(__glyph_held = c)[__glyph_key(__glyph_held,

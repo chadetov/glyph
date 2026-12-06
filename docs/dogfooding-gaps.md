@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-530 entries, 376 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-130 are open. G144, the D28 boundary cast that never reached the returns a
+532 entries, 376 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18693,8 +18693,47 @@ and is the owner's to confirm.
   and pass full `check`. Filed by decision record 216 (section 1e) from R1's
   range.
 
-  *Reproduced against 0.1.206 (the branch build, 2026-12-07), with
+  *Reproduced against 0.1.206 (the release build, 2026-12-07), with
   `@types/react` 18.3.31: `p[2]` exits 0 under `--no-tsc` and 1 under full
   `check` (TS2493 at 7:13); `let n: string = useState(0)[0]` and `let m:
   string = p[0]` exit 0 under `--no-tsc` and 1 under full `check` (TS2322
   at 6:3 and 8:3). Hover on `let h = p[0]` answers `null`.*
+
+  Decided by record 223: R1 ships with this open, and the fix lands in
+  0.1.225 with G636 and G592. A literal index gives that element's type
+  (`p[0]` is `S`, `p[1]` the setter), read, written and on hover; string keys
+  follow D79's numeric-name rule (`p["01"]` is E0204); an index past the end
+  (`p[2]`, `p["2"]`, `p[1.5]`, `p[-1]`) is E0260, R1's reserved code; `p[i]`
+  with `i: number` stays undecided, since `tsc` types it as a union Glyph
+  cannot hold.
+
+- **G592. A hook pair is not a receiver of E0240, E0234 or E0242.** With
+  `@types/react` 18 and `let p = useState(0)`, `p.push(1)` and `p.sort()`
+  with no `mut` pass both checkers, so a change to `p` shows on no `mut`
+  line (D5). `p["push"](1)` passes too, where record 218 refuses the index
+  spelling of a method, and `p.at(0)` and `p.find(f)` are not judged (D56).
+  On an `Array<number>` the same calls are E0240, E0234 and E0242. Not a
+  regression: the published 0.1.203 accepts them as well, because the pair
+  had no type there; since R1 the checker knows it is an array. Filed by
+  decision record 223 and scheduled for 0.1.225 with G591 and G636: the
+  pair joins each rule's receiver list as an `Array<T>` does, judging
+  mutating calls by name.
+
+  *Reproduced against 0.1.206 (the release build, 2026-12-07), with
+  `@types/react` 18.3.31, using record 223's `mutpush` and `idxpush`:
+  `p.push(1)` and `p["push"](1)` each exit 0 under `check --no-tsc` and under
+  full `check`.*
+
+- **G593. A hook pair used as a value against a written type is
+  undecided.** With `@types/react` 18 and `let p = useState(0)`, `sum(p)`
+  where `sum` declares `xs: Array<number>` passes `check --no-tsc`, and full
+  `check` reports TS2345 (`Argument of type '[number,
+  Dispatch<SetStateAction<number>>]' is not assignable to parameter of type
+  'number[]'`). The rule record 223 gives: the pair is assignable to
+  `Array<E>` when each element is, refused when one element is not, and
+  undecided otherwise. Filed by decision record 223 and parked for the next
+  batch's first checker slot, because it changes the assignability relation.
+
+  *Reproduced against 0.1.206 (the release build, 2026-12-07), with
+  `@types/react` 18.3.31, using record 223's `arr`: exit 0 under `check
+  --no-tsc`, exit 1 under full `check` with TS2345 at 11:15.*

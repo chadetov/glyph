@@ -2669,10 +2669,11 @@ impl Assigner<'_> {
         let declared = self.callee_generics(callee).or_else(|| type_params.clone());
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
         let mut subst: Subst = HashMap::new();
+        let mut contra: Subst = HashMap::new();
         for ((p, a), d) in params.iter().zip(args).zip(deferred) {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
+                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
             }
         }
         if let Some((key, field)) = self.stdlib_callee(callee) {
@@ -2706,6 +2707,7 @@ impl Assigner<'_> {
             }
             if let Some(p) = params.get(i) {
                 let mut at = subst.clone();
+                merge_contravariant(&mut at, contra.clone());
                 for k in &keys {
                     at.entry(k.clone()).or_insert(Ty::Unknown);
                 }
@@ -2720,7 +2722,7 @@ impl Assigner<'_> {
                 self.register_lambda_context(a, &expected);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
+                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
             } else {
                 self.walk_expr(a);
             }
@@ -3868,6 +3870,7 @@ impl Assigner<'_> {
                     // literal candidates join (D92), and `mb("a", "c")` under
                     // `T: Mode` is refused at `"c"`, as `tsc` refuses it.
                     let mut bound_by: HashMap<ParamKey, Vec<(usize, Ty)>> = HashMap::new();
+                    let mut contra: Subst = HashMap::new();
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
                         let found = self.tm.get(a.span()).clone();
                         let found = match widens {
@@ -3875,12 +3878,15 @@ impl Assigner<'_> {
                             false => found,
                         };
                         let mut own: Subst = HashMap::new();
-                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &self.literal_sets());
+                        let mut own_contra: Subst = HashMap::new();
+                        collect_type_param_bindings(&p.ty, &found, &mut own, &mut own_contra, &keys, &self.binder_reads());
+                        merge_contravariant(&mut own, own_contra);
                         for (k, t) in own {
                             bound_by.entry(k).or_default().push((i, t));
                         }
-                        collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
+                        collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
                     }
+                    merge_contravariant(&mut subst, contra);
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
                     // (`json.parse`'s `T`, G289; `json.parse_with`'s, G298) is
@@ -4080,19 +4086,17 @@ impl Assigner<'_> {
                         let declared = substitute_type_params(&p.ty, &written_subst);
                         self.judge_literal_fields(a, &declared, true);
                     }
+                    // A parameter whose binding its bound refused leaves the
+                    // part of the result it decides undecided, as a refused
+                    // argument does (record 148, record 219): the refusal at
+                    // the argument is the call's one diagnostic, so
+                    // `mb("c", m)` under `T: Mode` draws nothing at a `->
+                    // Mode` return and `label(o).id` nothing at the read.
+                    refused_params.extend(refused_bounds);
                     let returned = match mentions_any_param(return_ty, &refused_params) {
                         true => Ty::Unknown,
-                        false => return_override.unwrap_or_else(|| {
-                            // A parameter whose binding its bound refused
-                            // returns as the bound, which is what `tsc`
-                            // infers once a candidate fails the constraint:
-                            // `mb(m, "c")` under `T: Mode` returns a `Mode`,
-                            // and the refusal at `"c"` is the call's only one
-                            // (G648).
-                            let mut at = subst.clone();
-                            at.extend(refused_bounds.iter().cloned());
-                            substitute_type_params(return_ty, &at)
-                        }),
+                        false => return_override
+                            .unwrap_or_else(|| substitute_type_params(return_ty, &subst)),
                     };
                     // D51: calling an async callee starts it and hands back a
                     // pending value, which is what the emitted `Promise<T>`
@@ -7464,11 +7468,16 @@ impl Assigner<'_> {
             .collect();
         if !missing.is_empty() {
             self.cover_gap(cov.as_ref(), missing.iter().map(|v| (*v).clone()).collect());
-            let type_name = values
-                .iter()
-                .map(|v| format!("\"{v}\""))
-                .collect::<Vec<_>>()
-                .join(" | ");
+            // A join the binder formed is named by its members (G648, the
+            // G75 rule): `Mode | "c"`, not the flattened set.
+            let type_name = match scrutinee_ty {
+                Ty::LiteralJoin(_) => ty_display(scrutinee_ty),
+                _ => values
+                    .iter()
+                    .map(|v| format!("\"{v}\""))
+                    .collect::<Vec<_>>()
+                    .join(" | "),
+            };
             self.errors.push(TypeError::NonExhaustiveMatch {
                 type_name,
                 missing: missing
@@ -8426,10 +8435,15 @@ impl Assigner<'_> {
         matches!(&td.body, TypeExpr::Record { .. } | TypeExpr::Fn { .. })
     }
 
-    /// `string_literal_union_values` as the function the call binder reads
-    /// literal sets through (G648).
-    fn literal_sets(&self) -> impl Fn(&Ty) -> Option<Vec<String>> + '_ {
-        move |t| self.string_literal_union_values(t)
+    /// What the call binder reads off the checker: literal sets through
+    /// `string_literal_union_values` (G648), and whether a candidate is
+    /// undecided, `Ty::Unknown` or a type whose body the checker does not read
+    /// (an `extern_ts` or `typeof` declaration, G675).
+    fn binder_reads(&self) -> BinderReads<'_> {
+        BinderReads {
+            lits: Box::new(move |t| self.string_literal_union_values(t)),
+            undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
+        }
     }
 
     /// The literal set of a string-literal-union type, resolving a named alias
@@ -10514,8 +10528,8 @@ impl Assigner<'_> {
     /// that type argument; one the arguments inferred is E0211 at the
     /// argument that bound it, with the bound as the expected type and a
     /// note naming the parameter. A binding the checker could not type, and
-    /// a bound it does not read, are not judged. Returns each inferred
-    /// binding the bound refused, paired with the bound it is read as after.
+    /// a bound it does not read, are not judged. Returns the name of each
+    /// parameter whose inferred binding the bound refused.
     fn check_call_bounds(
         &mut self,
         callee: &Expr,
@@ -10524,7 +10538,7 @@ impl Assigner<'_> {
         bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
         written: &[(ParamKey, &TypeExpr)],
         args: &[Expr],
-    ) -> Vec<(ParamKey, Ty)> {
+    ) -> Vec<Ident> {
         let mut refused = Vec::new();
         for key in keys {
             // A binding the checker could not type is not judged; the
@@ -10552,10 +10566,10 @@ impl Assigner<'_> {
                 });
                 continue;
             }
-            // An inferred binding the bound refuses is read as the bound
-            // from here on, as `tsc` reads it (G648). A written type argument
-            // stays the type the program named.
-            refused.push((key.clone(), applied.clone()));
+            // An inferred binding the bound refuses leaves the call's result
+            // undecided where it names the parameter (G648, record 219). A
+            // written type argument stays the type the program named.
+            refused.push(key.1.clone());
             // The first argument whose own binding is outside the bound, else
             // the first that bound the parameter: a join of candidates each
             // inside the bound is inside it, so the fallback is for an
@@ -12179,9 +12193,11 @@ impl Assigner<'_> {
         }
         let keys = self.call_param_keys(found, Some(own));
         let mut subst: Subst = HashMap::new();
+        let mut contra: Subst = HashMap::new();
         for (f, s) in fp.iter().zip(sp.iter()) {
-            collect_type_param_bindings(&f.ty, &s.ty, &mut subst, &keys, &self.literal_sets());
+            collect_type_param_bindings(&f.ty, &s.ty, &mut subst, &mut contra, &keys, &self.binder_reads());
         }
+        merge_contravariant(&mut subst, contra);
         if keys.iter().any(|k| !subst.contains_key(k)) {
             return None;
         }
@@ -14777,15 +14793,67 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
 /// callee's type names (`f(x)` with `f: fn(T) -> T` a parameter of `fn
 /// g<T>`) is not the call's to choose, so it is never bound, and a binding
 /// for one declaration's `T` never answers for another's.
-fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[ParamKey], lits: &LiteralSets<'_>) {
+///
+/// Variance (G659, record 219). A candidate in a covariant position (the
+/// argument itself, an element of `Array<T>`, a callback's return) binds and
+/// joins as above. A candidate in a contravariant position, a parameter of a
+/// function-typed parameter, goes to `contra` instead, first-wins, and binds
+/// only a parameter no covariant candidate bound ([`merge_contravariant`]),
+/// which is `tsc`'s order: `ap(m, fn(x: string) { .. })` with `fn ap<T>(a:
+/// T, f: fn(T) -> void) -> T` binds `T` to `Mode`, and the callback is then
+/// checked against `fn(Mode) -> void`, which a `fn(string)` satisfies.
+fn collect_type_param_bindings(
+    param: &Ty,
+    arg: &Ty,
+    out: &mut Subst,
+    contra: &mut Subst,
+    keys: &[ParamKey],
+    reads: &BinderReads<'_>,
+) {
+    bind_candidates(param, arg, out, contra, keys, reads, false);
+}
+
+/// [`collect_type_param_bindings`], `flipped` when the position is
+/// contravariant (under an odd number of function parameters).
+fn bind_candidates(
+    param: &Ty,
+    arg: &Ty,
+    out: &mut Subst,
+    contra: &mut Subst,
+    keys: &[ParamKey],
+    reads: &BinderReads<'_>,
+    flipped: bool,
+) {
+    let lits = &*reads.lits;
     match (param, arg) {
         // A pending argument is E0238 where it is passed (D51), and it binds
         // nothing: `id(save(1))` would otherwise return a pending value and
         // refuse every later use of the result for the same mistake.
         (_, Ty::Pending(_)) => {}
-        (Ty::Param { name, owner }, concrete) if !concrete.is_unknown() => {
+        // An undecided candidate leaves the parameter undecided (G675, record
+        // 220): `pick(u, loose())` with `u: unknown` and `loose()` an
+        // `extern_ts("any")` does not settle `T` as `unknown`, a fact the
+        // checker does not have. The `Ty::Unknown` it binds sticks, since no
+        // later candidate can make the set decided, and it binds in its own
+        // polarity, so a covariant `unknown` still outranks a contravariant
+        // `?` (`ap(u, fn(x: Loose) {})` binds `unknown`). `merge_contravariant`
+        // leaves such a parameter open once every argument is read.
+        (Ty::Param { name, owner }, undecided) if (reads.undecided)(undecided) => {
+            let key = (owner.clone(), name.clone());
+            if keys.contains(&key) {
+                match flipped {
+                    true => contra.insert(key, Ty::Unknown),
+                    false => out.insert(key, Ty::Unknown),
+                };
+            }
+        }
+        (Ty::Param { name, owner }, concrete) => {
             let key = (owner.clone(), name.clone());
             if !keys.contains(&key) {
+                return;
+            }
+            if flipped {
+                contra.entry(key).or_insert_with(|| concrete.clone());
                 return;
             }
             let Some(have) = out.get(&key) else {
@@ -14808,30 +14876,52 @@ fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[Pa
         // A callback's declared return type binds a parameter the same way a
         // container's element type does. `array.map(xs, fn(x: T) -> U { .. })`
         // could not bind `U` before, so `map` was left unmodeled and its result
-        // was `Unknown`: the third of G39's three callback cases.
+        // was `Unknown`: the third of G39's three callback cases. The
+        // callback's parameters are the contravariant positions.
         (
             Ty::Fn { params: pparams, return_ty: pret, .. },
             Ty::Fn { params: aparams, return_ty: aret, .. },
         ) => {
             for (pp, ap) in pparams.iter().zip(aparams.iter()) {
-                collect_type_param_bindings(&pp.ty, &ap.ty, out, keys, lits);
+                bind_candidates(&pp.ty, &ap.ty, out, contra, keys, reads, !flipped);
             }
-            collect_type_param_bindings(pret, aret, out, keys, lits);
+            bind_candidates(pret, aret, out, contra, keys, reads, flipped);
         }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
-            collect_type_param_bindings(pbase, abase, out, keys, lits);
+            bind_candidates(pbase, abase, out, contra, keys, reads, flipped);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
-                collect_type_param_bindings(p, a, out, keys, lits);
+                bind_candidates(p, a, out, contra, keys, reads, flipped);
             }
         }
         _ => {}
     }
 }
 
-/// The literal set of a string-literal type, read through every name it is
-/// reached by (the checker's `string_literal_union_values`); `None` for any
-/// other type. The binder takes it as a function so it stays a free function
-/// over the types it is handed.
+/// The contravariant candidates (G659) for the parameters no covariant
+/// candidate bound. Called once a call's arguments have all been read, so a
+/// covariant candidate later in the argument list still wins.
+///
+/// A parameter an undecided candidate reached (G675) is then dropped, so it
+/// is left open exactly as a parameter no candidate reached is: the
+/// `Ty::Unknown` the binder holds for it only keeps later candidates from
+/// deciding it while the arguments are read.
+fn merge_contravariant(out: &mut Subst, contra: Subst) {
+    for (k, t) in contra {
+        out.entry(k).or_insert(t);
+    }
+    out.retain(|_, t| !t.is_unknown());
+}
+
+/// What the call binder asks the checker, as functions so the binder stays a
+/// free function over the types it is handed. `lits` is the literal set of a
+/// string-literal type, read through every name it is reached by, and `None`
+/// for any other type. `undecided` is whether a candidate is one the checker
+/// has no type for.
+struct BinderReads<'a> {
+    lits: Box<LiteralSets<'a>>,
+    undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
+}
+
 type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
 
 /// Two string-literal candidates for one type parameter, joined the way `tsc`
@@ -29740,8 +29830,9 @@ pub fn f() -> number {
     /// with the bound and never widened past it, so `mb(m, "c")` and
     /// `mb("c", m)` under `T: Mode` are each refused once, at `"c"`, which is
     /// `tsc`'s one TS2345. The reverse order no longer draws a second E0211
-    /// at `m`, and the call returns the bound, so the `-> Mode` return draws
-    /// no E0204 either.
+    /// at `m`, and a binding its bound refuses leaves the result undecided
+    /// (record 148, record 219), so the `-> Mode` return draws no E0204
+    /// either.
     #[test]
     fn a_join_past_a_bound_is_refused_once_at_the_literal() {
         let src = format!(
@@ -29777,7 +29868,94 @@ pub fn f() -> number {
         let diags = join_diags(&src);
         let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
         assert_eq!(codes, vec![(17, "E0200"), (22, "E0220")], "{diags:?}");
+        // Both name the join, not the flattened `"a" | "b" | "c"` (record
+        // 219, fix 3).
+        assert!(diags[0].2.contains("non-exhaustive match on `Mode | \"c\"`"), "{diags:?}");
         assert!(diags[1].2.contains("`Mode | \"c\"`"), "{diags:?}");
+    }
+
+    /// G659, record 219. A callback's parameter is a contravariant
+    /// candidate: it binds `T` only when no argument does, and is then
+    /// checked against the binding. `ap(m, fn(x: string) {..})` (accepted by
+    /// 0.1.200, and refused by the first G648 build when the `string`
+    /// replaced `Mode`) and `ap2(fn(x: string) {..}, m)` (a false E0204 on
+    /// 0.1.200, where the callback bound first) both bind `Mode` and are
+    /// accepted, as `tsc` accepts them. A wider callback and a wider array
+    /// element still bind as before.
+    #[test]
+    fn a_callback_parameter_binds_only_what_no_argument_binds() {
+        let src = format!(
+            "{G648_DECLS}             type Abc = \"a\" | \"b\" | \"c\"\n\
+             fn ap<T>(a: T, f: fn(T) -> void) -> T {{\n  return a\n}}\n\
+             fn ap2<T>(f: fn(T) -> void, a: T) -> T {{\n  return a\n}}\n\
+             fn two<T>(a: T, xs: Array<T>) -> T {{\n  return a\n}}\n\
+             fn each<T>(f: fn(T) -> void) -> number {{\n  return 1\n}}\n\
+             pub fn v1(m: Mode) -> Mode {{\n  let r: Mode = ap(m, fn(x: string) {{\n    return void\n  }})\n  return r\n}}\n\
+             pub fn v2(m: Mode) -> Mode {{\n  let r: Mode = ap2(fn(x: string) {{\n    return void\n  }}, m)\n  return r\n}}\n\
+             pub fn v3(m: Mode) -> Abc {{\n  return ap(m, fn(x: Abc) {{\n    return void\n  }})\n}}\n\
+             pub fn v4(m: Mode, ys: Array<Abc>) -> Abc {{\n  return two(m, ys)\n}}\n\
+             pub fn v5() -> number {{\n  return each(fn(x: string) {{\n    return void\n  }})\n}}\n"
+        );
+        assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+        // The callback is still judged against the binding: a callback that
+        // takes a narrower type than the argument gives is refused.
+        let bad = format!(
+            "{G648_DECLS}             fn ap<T>(a: T, f: fn(T) -> void) -> T {{\n  return a\n}}\n\
+             pub fn v1(s: string) -> string {{\n  return ap(s, fn(x: Mode) {{\n    return void\n  }})\n}}\n"
+        );
+        let codes: Vec<&str> = join_diags(&bad).iter().map(|(_, c, _)| *c).collect();
+        assert_eq!(codes, vec!["E0211"], "{:?}", join_diags(&bad));
+    }
+
+    /// G675, record 220. A binding is decided only from decided candidates.
+    /// `pick(u, loose())` with `u: unknown` and `loose()` an
+    /// `extern_ts("any")` leaves `T` undecided, so `let s: string = ..` is
+    /// not refused (it was E0204 "found `unknown`" on 0.1.200, and `tsc`
+    /// accepts it, since `any` makes `T` `any`). With every candidate
+    /// decided, `pick(u, w)` with `w: string` still binds `unknown` and is
+    /// E0204, as `tsc` refuses it, and a contravariant `?` does not outrank a
+    /// covariant `unknown`: `ap(u, fn(x: Loose) {..})` is E0204 too.
+    #[test]
+    fn an_undecided_candidate_leaves_the_binding_undecided() {
+        let decls = "module x\n\
+                     type Loose = extern_ts(\"any\")\n\
+                     fn loose() -> Loose {\n  return extern_ts(\"1\")\n}\n\
+                     fn pick<T>(a: T, b: T) -> T {\n  return b\n}\n\
+                     fn ap<T>(a: T, f: fn(T) -> void) -> T {\n  return a\n}\n";
+        let src = format!(
+            "{decls}\
+             pub fn f(u: unknown) -> string {{\n  let s: string = pick(u, loose())\n  return s\n}}\n\
+             pub fn g(u: unknown) -> string {{\n  let s: string = pick(loose(), u)\n  return s\n}}\n"
+        );
+        assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+        let src = format!(
+            "{decls}\
+             pub fn f(u: unknown, w: string) -> string {{\n  let s: string = pick(u, w)\n  return s\n}}\n\
+             pub fn g(u: unknown) -> string {{\n  let s: string = ap(u, fn(x: Loose) {{\n    return void\n  }})\n  return s\n}}\n"
+        );
+        let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(13, "E0204"), (17, "E0204")], "{:?}", join_diags(&src));
+    }
+
+    /// Record 219, ruling 2. A binding its bound refuses leaves the part of
+    /// the call's result it decides undecided: `label(o)` with `o: Other`
+    /// under `T: HasName` is one E0211, and neither a `let x: Other` nor a
+    /// read of `.id` on the result draws a second diagnostic.
+    #[test]
+    fn a_binding_its_bound_refuses_leaves_the_result_undecided() {
+        let src = "module x\n\
+                   interface HasName {\n  name: string\n}\n\
+                   type Other = { id: number, }\n\
+                   type Named = { name: string, id: number, }\n\
+                   fn label<T: HasName>(x: T) -> T {\n  return x\n}\n\
+                   pub fn a(o: Other) -> Other {\n  let x: Other = label(o)\n  return x\n}\n\
+                   pub fn b(o: Other) -> number {\n  return label(o).id\n}\n\
+                   pub fn c(n: Named) -> number {\n  return label(n).id\n}\n";
+        let all: Vec<(usize, &str)> = errors_of(src)
+            .iter()
+            .map(|e| (src[..e.span().start as usize].matches('\n').count() + 1, e.code()))
+            .collect();
+        assert_eq!(all, vec![(11, "E0211"), (15, "E0211")], "{all:?}");
     }
 
     /// G648. The binding itself: a named union then a literal is a

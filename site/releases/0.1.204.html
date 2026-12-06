@@ -1,0 +1,19 @@
+---
+version: 0.1.204
+month: 2026-12
+date: 2026-12-07
+headline: A build rewrites only the files that changed
+---
+            <p><code>glyph build</code> used to write every output file on every build, whether or not its contents changed. In watch mode that meant one edit rewrote the whole output directory, runtime files included, and any tool watching that directory (a dev server, a test runner, a file sync) saw every file change at once.</p>
+
+            <p>A build now compares what it would write with what is already on disk and writes a file only when its bytes differ. With the todo example's sources, which build to 19 files:</p>
+            <ul>
+              <li>a rebuild with no changes touches none of them, where 0.1.203 rewrote all 19;</li>
+              <li>changing one string in <code>app.glyph</code> rewrites only <code>gen/app.ts</code> and its source map, under <code>glyph build</code> and under <code>--watch</code>.</li>
+            </ul>
+            <p>The output itself is byte-identical to 0.1.203's.</p>
+
+            <p>The documented layout for a page now builds to <code>gen/</code> instead of <code>dist/gen/</code>. The "React: not yet" page is updated: watch mode no longer reloads because every file changed, but an emitted module still does not import React's JSX runtime, so a change still reloads the page instead of hot-swapping the component (G609).</p>
+
+            <h3>Breaking</h3>
+            <p>No. Only which files get written changes. The corpus script's 381 programs give the same exit codes as under 0.1.203.</p>

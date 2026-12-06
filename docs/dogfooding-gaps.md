@@ -18596,7 +18596,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
 
   *Reproduced against 0.1.211 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
-  Fixed in 0.1.215 (record 216; D92 amended). The call binder reads every
+  Fixed in 0.1.214 (record 216; D92 amended). The call binder reads every
   candidate through its literal set, so a named string-literal union, local
   or imported under either spelling, joins with a literal as a written union
   does. The join keeps `Mode` by name in a new checker-only type, so
@@ -18605,11 +18605,15 @@ and is the owner's to confirm.
   "c"`", as `tsc` reports TS2322 with the same type. `pair(m, 5)` is still
   E0211, the D92 rows are unchanged, and `mb(m, "c")` under `T: Mode` stays
   E0211 at `"c"`: the join is compared with the bound and never widened past
-  it. A binding its bound refuses is read as the bound afterwards, as `tsc`
-  reads it, so `mb("c", m)` is one E0211 at `"c"` with no second one at `m`
-  and no E0204 at the `-> Mode` return, `tsc`'s single TS2345. The same rule
-  closes `pair("a", m)`, `pair(m, s)` with `s: string` and `pair(m, o)` with
-  two named unions, each a false E0211 on 0.1.200.
+  it. A binding its bound refuses leaves the call's result undecided (record
+  219, after record 148's one-mistake-one-diagnostic rule), so `mb("c", m)`
+  is one E0211 at `"c"` with no second one at `m` and no E0204 at the `->
+  Mode` return. A `match` over the join that misses a literal is E0200 "non-exhaustive match on `Mode | "c"`".
+  The same rule closes `pair("a", m)`, `pair(m, s)` with `s: string` and
+  `pair(m, o)` with two named unions, each a false E0211 on 0.1.200. The
+  review of the first build (record 219) found it let a callback's
+  parameter replace the binding, a false refusal of a program 0.1.200
+  accepts; only covariant candidates bind and join now (G659).
 
 - **G657. A value-position `match` whose arms are a named union and a
   literal has no type.** With `type Mode = "a" | "b"` and `m: Mode`, `let x =
@@ -18621,11 +18625,79 @@ and is the owner's to confirm.
   one. Found by the G648 builder: G648 joins these candidates at a call, and
   the arm join is the second place the same pair of types meets.
 
-  *Reproduced against 0.1.200 (the published release) and the 0.1.215 build:
+  *Reproduced against 0.1.200 (the published release) and the 0.1.214 build:
   exit 0 under `check --no-tsc --no-test` and exit 1 (TS2322) under full
   `check --no-test`, both binaries. An annotated `let x: Mode = match ...` is
   E0204 at `"c"` under both, since each arm is compared with the
   annotation.*
+
+- **G658. An unannotated `let` keeps a literal set `tsc` widens to
+  `string`.** `let j = pair(m, "c")` holds `Mode | "c"` and `let j =
+  pair("a", "b")` holds `"a" | "b"` (D92, since 0.1.194), where TypeScript's
+  `let` widens the literals the initializer took from written literals and
+  holds `string` (a `const` keeps them, and `let g = id(m)` keeps `Mode`).
+  Glyph's own `let x = "c"` already widens. Two consequences: `let k: Abc =
+  j` passes `check --no-tsc` and full `check` refuses it (TS2322, `string`
+  against `Abc`), and `mut j = "d"` is a false E0204 ("expected `Mode |
+  "c"`, found `"d"`", or `"a" | "b"` for the pure-literal form). Hover on
+  `j` answers the literal set where `tsc` has `string`. Ruled in record 219:
+  an unannotated `let` widens the literal members its initializer took from
+  written literals (the join's loose member, a D92 literal union) to
+  `string`, and a named union keeps its name. Breaking under `--no-tsc`, so
+  it is its own release, 0.1.215. Filed from record 219's review of G648.
+
+  *Reproduced against 0.1.200 (the published release) and the 0.1.214
+  build: `w4` (`let j = pair("a", "b")` then `mut j = "d"`) is E0204
+  "expected `"a" | "b"`, found `"d"`" under both binaries, exit 1 under
+  `check --no-tsc` and full `check`; on the 0.1.214 build `w3` (`pair(m,
+  "c")`, then `mut j = "d"`) is E0204 "expected `Mode | "c"`, found `"d"`"
+  and `w1` (`let k: Abc = j`) exits 0 under `--no-tsc` and 1 (TS2322) under
+  full `check`.*
+
+- **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
+  argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,
+  `let r: Mode = ap2(fn(x: string) { .. }, m)` was E0204 "expected `Mode`,
+  found `string`": the binder took the callback's parameter type first and
+  kept it. `tsc` binds a type parameter from its covariant candidates (the
+  argument, an array's element, a callback's return) and uses a
+  contravariant one, a parameter of a function-typed parameter, only when
+  there is none, so it binds `Mode` and accepts the call. The first G648
+  build made the other order fail as well (`ap(m, fn(x: string) { .. })`,
+  accepted by 0.1.200), since its `string` rule let the callback's
+  parameter replace `Mode`. Filed by record 219.
+
+  *Reproduced against 0.1.200: `v2` is E0204 at the `let`, exit 1 under
+  `check --no-tsc` and full `check`; `tsc` 6.0.3 accepts it.*
+
+  Fixed in 0.1.214. The binder keeps a contravariant candidate apart and
+  uses it only for a parameter no covariant candidate bound, then checks the
+  callback against the binding as before. `v1`, `v2`, `ap(m, fn(x: Abc) {
+  .. })` into `Abc` and `two(m, ys)` with `ys: Array<Abc>` (a false E0211 on
+  0.1.200) all pass both modes; `ap(s, fn(x: Mode) { .. })` with `s:
+  string` is still E0211, at the callback. `tsc` refuses it too, at `s`
+  (TS2345): it keeps a covariant candidate only when it fits a
+  contravariant one, and takes `Mode` otherwise. `examples/corpus/callback_candidate.glyph`
+  holds `v1`.
+
+- **G675. [FIXED] The generic binder settles a type parameter as `unknown`
+  when one candidate is undecided.** With `type Loose = extern_ts("any")`,
+  `u: unknown` and `fn pick<T>(a: T, b: T) -> T`, `let s: string = pick(u,
+  loose())` was E0204 "expected `string`, found `unknown`" (D65): the binder
+  skipped the undecided `loose()` and bound `T` from `u` alone, inventing a
+  decided `unknown`. `tsc` infers `any` from the `any` candidate and accepts
+  it. Filed by record 220, from fork F6 on G381.
+
+  *Reproduced against 0.1.200 (the published release): E0204 at the `let`,
+  exit 1 under `check --no-tsc` and full `check`.*
+
+  Fixed in 0.1.214 (record 220, option A; D92 amended). A binding is decided
+  only from decided candidates: an undecided candidate (`Ty::Unknown`, or a
+  type with an `extern_ts` or `typeof` body) among the ones that bind leaves
+  the parameter open, in either argument order. `pick(u, w)` with `w:
+  string` still binds `unknown` and is E0204, and `ap(u, fn(x: Loose) { ..
+  })` is still E0204, since the covariant `unknown` outranks the
+  contravariant `?`; `tsc` refuses both. `examples/corpus/undecided_candidate.glyph`
+  holds the accepted program.
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

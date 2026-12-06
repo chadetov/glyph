@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.204</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.204" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.204</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A build rewrites only the files that changed</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.203</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.203" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.203</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.175</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>is Array and is Record arms narrow their value</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.174 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.174" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.174</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>A block's last expression is checked against the declared return</summary>
   </entry>
 </feed>

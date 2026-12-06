@@ -24,8 +24,13 @@ declare function __glyph_eq(a: unknown, b: unknown): boolean;
 /// The key of a read `c[k]`, bounds-checked against `c` (G30) and handed
 /// back unchanged. The emitter writes a read as `c[__glyph_key(c, k)]`, so
 /// `tsc` judges the key and types the element exactly as it does the direct
-/// read `c[k]` (G576): `K` is the key's own type, kept literal by `const`.
-declare function __glyph_key<const K>(container: unknown, key: K): K;
+/// read `c[k]` (G576). `K` is the key's own type: the `{} | null |
+/// undefined` bound admits every key `c[k]` could be given, so `tsc` reports
+/// a bad one at the read as it would directly, and keeps a literal key
+/// literal (`t[0]` on a tuple is its first element), which a bare `K`
+/// would widen. `const K` would too, but needs TypeScript 5.0, above the
+/// 4.9 floor the runtime compiles on.
+declare function __glyph_key<K extends {} | null | undefined>(container: unknown, key: K): K;
 
 /// Holds a container that is not a plain name while its key is checked,
 /// written `(__glyph_held = c)[__glyph_key(__glyph_held, k)]`, so `c` is

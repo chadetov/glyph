@@ -1339,6 +1339,10 @@ struct Assigner<'a> {
     /// with it still set, and a flag would take the `s.trim` in
     /// `s.trim.bind(s)()` for a call.
     call_callee: Option<Span>,
+    /// The arguments of the call whose callee is an index expression,
+    /// rendered, keyed by the callee's span, so E0234's index spelling
+    /// (G425) writes the dot call back with them.
+    index_callee_args: Option<(Span, String)>,
     /// The call of the `mut` statement being walked, for E0240 (G380, D5):
     /// a mutating call there is accepted when its receiver is a place. Every
     /// other position is placed by the pending pass, which records where
@@ -1581,6 +1585,7 @@ impl<'a> Assigner<'a> {
             field_uses: sinks.field_uses,
             assign_target: None,
             call_callee: None,
+            index_callee_args: None,
             mut_call: None,
             coalesce_defaults: HashMap::new(),
             deprecated_callees: HashMap::new(),
@@ -3466,33 +3471,13 @@ impl Assigner<'_> {
                                     if self.call_callee != Some(*span)
                                         && matches!(access, FieldAccess::Read) =>
                                 {
-                                    // The help writes the call back, and the
-                                    // lambda that wraps it when the method
-                                    // takes no argument and has a type.
-                                    let recv = receiver_source(object);
-                                    let lambda = match builtin_method_ty(&m.sig, &elem, |t| {
-                                        self.array_ty(t)
-                                    }) {
-                                        Ty::Fn { params, return_ty, .. }
-                                            if params.is_empty()
-                                                && !return_ty.is_unknown() =>
-                                        {
-                                            Some(format!(
-                                                "fn() -> {} {{ return {recv}.{}() }}",
-                                                ty_display(&return_ty),
-                                                m.name
-                                            ))
-                                        }
-                                        _ => None,
-                                    };
-                                    let call = match lambda {
-                                        Some(_) => format!("{recv}.{}()", m.name),
-                                        None => format!("{recv}.{}(...)", m.name),
-                                    };
+                                    let (call, lambda) = self.method_call_help(object, m, &elem);
                                     self.errors.push(TypeError::UncalledBuiltinMethod {
                                         method: m.name.to_string(),
                                         type_name: ty_display(&obj_ty),
-                                        builtin: receiver,
+                                        builtin: Some(receiver),
+                                        spelling: crate::MethodReadSpelling::Dot,
+                                        key_names: Vec::new(),
                                         call,
                                         lambda,
                                         span: *span,
@@ -3606,7 +3591,11 @@ impl Assigner<'_> {
                 self.walk_expr(index);
                 self.judge_index_key(object, index);
                 let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+                // A string key naming a built-in method is E0234's read in
+                // its index spelling (G425), called or not.
+                let method_read = self.judge_indexed_method(object, index, *span, &obj_ty);
                 let ty = match self.indexed_element_ty(&obj_ty) {
+                    _ if method_read => Ty::Unknown,
                     Some((elem, IndexedContainer::Array)) => elem,
                     Some((_, IndexedContainer::Map)) => match self.map_read(&obj_ty) {
                         Some(Ok(read)) => read,
@@ -3648,7 +3637,15 @@ impl Assigner<'_> {
                     self.check_nullable_args(t);
                 }
                 let outer = self.call_callee.replace(callee.span());
+                // An index callee that names a method (G425) writes the call
+                // back with these arguments.
+                let outer_args = self.index_callee_args.take();
+                if matches!(callee.as_ref(), Expr::Index { .. }) {
+                    let rendered: Vec<String> = args.iter().map(crate::pending::expr_source).collect();
+                    self.index_callee_args = Some((callee.span(), rendered.join(", ")));
+                }
                 self.walk_expr(callee);
+                self.index_callee_args = outer_args;
                 self.call_callee = outer;
                 // `n?.f()` is one chain (G304): the call is its value now.
                 if let Some(c) = self.null_chains.take(callee.span()) {
@@ -14110,6 +14107,33 @@ fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[Pa
 /// A receiver as the help can write it back: a name, a member path, or a
 /// call (`load()`, with its arguments elided when it has any). Anything else
 /// is written as a placeholder.
+impl Assigner<'_> {
+    /// The call E0234's help writes back for method `m` of `object`, and the
+    /// lambda that wraps it when the method takes no argument and its result
+    /// has a type.
+    pub(super) fn method_call_help(
+        &self,
+        object: &Expr,
+        m: &crate::builtin_members::BuiltinMethod,
+        elem: &Ty,
+    ) -> (String, Option<String>) {
+        let recv = receiver_source(object);
+        let lambda = match builtin_method_ty(&m.sig, elem, |t| self.array_ty(t)) {
+            Ty::Fn { params, return_ty, .. } if params.is_empty() && !return_ty.is_unknown() => Some(format!(
+                "fn() -> {} {{ return {recv}.{}() }}",
+                ty_display(&return_ty),
+                m.name
+            )),
+            _ => None,
+        };
+        let call = match lambda {
+            Some(_) => format!("{recv}.{}()", m.name),
+            None => format!("{recv}.{}(...)", m.name),
+        };
+        (call, lambda)
+    }
+}
+
 fn receiver_source(e: &Expr) -> String {
     match e {
         Expr::Ident { name, .. } => name.to_string(),
@@ -21924,6 +21948,7 @@ component View(props: { s: Status }) -> Component {
             field_uses: &mut field_uses,
             assign_target: None,
             call_callee: None,
+            index_callee_args: None,
             mut_call: None,
             coalesce_defaults: HashMap::new(),
             deprecated_callees: HashMap::new(),

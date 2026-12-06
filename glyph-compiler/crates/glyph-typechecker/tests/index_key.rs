@@ -239,3 +239,179 @@ fn an_index_reached_through_a_field_is_judged() {
     let errs = errors_of(src);
     assert_eq!(errs[0].note().as_deref(), Some("`c.modes`'s keys are `Mode`"));
 }
+
+// ----- G425: a string key naming a built-in method is E0234 -----
+
+/// Each E0234 as `(line, message, help)`.
+fn method_reads(src: &str) -> Vec<(usize, String, String)> {
+    errors_of(src)
+        .into_iter()
+        .filter(|e| e.code() == "E0234")
+        .map(|e| {
+            let line = src[..e.span().start as usize].matches('\n').count() + 1;
+            (line, e.to_string(), e.help().map(|h| h.into_owned()).unwrap_or_default())
+        })
+        .collect()
+}
+
+/// The coordinator's 0.1.200 probe (G425): `xs["push"](4)` on a `let`
+/// binding passed both modes and changed the array with no `mut`, because
+/// 0.1.200 emits the read as an element-access call that keeps its
+/// receiver, where `xs.push(4)` is E0240. It is E0234's read in its index
+/// spelling, and the help writes the dot call under `mut`.
+#[test]
+fn an_array_method_called_by_index_is_e0234() {
+    let src = "module main\n\
+               pub fn main() -> number {\n\
+               \x20 let xs: Array<number> = [1, 2, 3]\n\
+               \x20 xs[\"push\"](4)\n\
+               \x20 return xs.length\n\
+               }\n";
+    assert_eq!(
+        method_reads(src),
+        vec![(
+            4,
+            "method `push` of `Array<number>` is called by index".to_string(),
+            "Write `mut xs.push(4)`. A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for, and a call that changes its receiver is a `mut` statement (D5); `tsc` accepts the index form.".to_string(),
+        )]
+    );
+    // Reported once, as E0234, and not as E0240 or a key mismatch beside it.
+    assert_eq!(diags(src).len(), 1, "{:?}", diags(src));
+}
+
+/// Record 216's probes: a string method called by index, an array method
+/// read by index and handed on, a number method, a receiver reached through
+/// an alias, and a key held in a name whose type is a string-literal union
+/// with a method among its members. A method that changes nothing gets no
+/// `mut` in its help.
+#[test]
+fn every_builtin_receiver_and_key_spelling_is_judged() {
+    let src = "module k\n\
+               type Nums = Array<number>\n\
+               type M = \"push\" | \"length\"\n\
+               pub fn f(s: string, xs: Array<number>, n: number, ys: Nums, k: M) -> number {\n\
+               \x20 let t = s[\"toUpperCase\"]()\n\
+               \x20 let g = xs[\"map\"]\n\
+               \x20 let u = n[\"toFixed\"](2)\n\
+               \x20 let zs = ys[\"slice\"](0)\n\
+               \x20 let h = xs[k]\n\
+               \x20 return 0\n\
+               }\n";
+    let found = method_reads(src);
+    let heads: Vec<(usize, &str)> = found.iter().map(|(l, m, _)| (*l, m.as_str())).collect();
+    assert_eq!(
+        heads,
+        vec![
+            (5, "method `toUpperCase` of `string` is called by index"),
+            (6, "method `map` of `Array<number>` is read by index without being called"),
+            (7, "method `toFixed` of `number` is called by index"),
+            (8, "method `slice` of `Nums` is called by index"),
+            (9, "method `push` of `Array<number>` is read by index without being called"),
+        ]
+    );
+    assert_eq!(
+        found[0].2,
+        "Write `s.toUpperCase()`. A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for; `tsc` accepts the index form."
+    );
+    assert!(found[1].2.starts_with("Read the method with a dot and call it where it is read, `xs.map(...)`."), "{}", found[1].2);
+    assert!(found[2].2.starts_with("Write `n.toFixed(2)`."), "{}", found[2].2);
+    assert!(found[3].2.starts_with("Write `ys.slice(0)`."), "{}", found[3].2);
+    assert!(found[4].2.starts_with("Read the method with a dot and call it where it is read, `xs.push(...)`."), "{}", found[4].2);
+}
+
+/// Record 218's probe `c`: a key whose type can name two methods has no one
+/// call to write back, so the help says to call the method by name and
+/// choose with a `match`.
+#[test]
+fn a_key_that_can_name_two_methods_gets_the_by_name_help() {
+    let src = "module k\n\
+               type M = \"push\" | \"unshift\"\n\
+               pub fn f(xs: Array<number>, m: M) -> number {\n\
+               \x20 xs[m](4)\n\
+               \x20 return 0\n\
+               }\n";
+    let found = method_reads(src);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].1, "method `push` of `Array<number>` is called by index");
+    assert!(
+        found[0].2.starts_with("The key can name `push` or `unshift`, so no one call replaces it: call the method by name with a dot, `mut xs.push(...)`, and choose between the methods with a `match` on the key."),
+        "{}",
+        found[0].2
+    );
+}
+
+/// Record 218: a stdlib state holder's members are methods too. An
+/// index-spelled `add` on a `set.Set` is E0234 with the `mut` statement,
+/// and a reader gets the plain call.
+#[test]
+fn a_set_member_by_index_is_e0234() {
+    let src = "module k\n\
+               import std/set\n\
+               pub fn f() -> number {\n\
+               \x20 let seen = set.create<string>()\n\
+               \x20 seen[\"add\"](\"a\")\n\
+               \x20 let n = seen[\"size\"]()\n\
+               \x20 return n\n\
+               }\n";
+    let found = method_reads(src);
+    let pairs: Vec<(usize, &str)> = found.iter().map(|(l, m, _)| (*l, m.as_str())).collect();
+    assert_eq!(
+        pairs,
+        vec![
+            (5, "method `add` of `set.Set<string>` is called by index"),
+            (6, "method `size` of `set.Set<string>` is called by index"),
+        ]
+    );
+    assert!(found[0].2.starts_with("Write `mut seen.add(\"a\")`."), "{}", found[0].2);
+    assert!(found[1].2.starts_with("Write `seen.size()`."), "{}", found[1].2);
+}
+
+/// A record field holding a function is a key of a record, not a built-in
+/// method, and is not this rule's (record 218).
+#[test]
+fn a_function_field_called_by_index_is_not_e0234() {
+    let src = "module k\n\
+               type R = { f: fn(number) -> number }\n\
+               pub fn g(r: R) -> number {\n\
+               \x20 return r[\"f\"](1)\n\
+               }\n";
+    assert!(method_reads(src).is_empty(), "{:?}", diags(src));
+}
+
+/// Not this rule's: a data property (`length`), a numeric name, a key of a
+/// `Record` map that spells a method's name (a key, not a method), a write
+/// of one, and the dot calls themselves.
+#[test]
+fn a_key_that_names_no_method_is_not_e0234() {
+    let src = "module k\n\
+               pub fn f(xs: Array<number>, v: Array<string>, s: string, rs: Record<string, unknown>, rn: Record<string, number>) -> number {\n\
+               \x20 let n = xs[\"length\"]\n\
+               \x20 let m = s[\"length\"]\n\
+               \x20 let x = v[\"0\"]\n\
+               \x20 let r = rs[\"push\"]\n\
+               \x20 mut rn[\"push\"] = 2\n\
+               \x20 mut xs.push(1)\n\
+               \x20 let up = s.toUpperCase()\n\
+               \x20 return 0\n\
+               }\n";
+    assert_eq!(diags(src), vec![]);
+    // A read of a `Record<string, number>` is E0224's guess, as before, and
+    // not a method read.
+    let guessed = "module k\npub fn f(rs: Record<string, number>) -> number {\n  return rs[\"push\"]\n}\n";
+    let codes: Vec<&str> = diags(guessed).iter().map(|d| d.0).collect();
+    assert_eq!(codes, vec!["E0224"]);
+}
+
+/// Record 218 names `bool` among the receivers. Its methods are generated
+/// rows like the others, so `b["toString"]()` is E0234 with the dot call.
+#[test]
+fn a_bool_method_by_index_is_e0234() {
+    let src = "module k\n\
+               pub fn f(b: bool) -> string {\n\
+               \x20 return b[\"toString\"]()\n\
+               }\n";
+    let found = method_reads(src);
+    assert_eq!(found.len(), 1, "{:?}", diags(src));
+    assert_eq!(found[0].1, "method `toString` of `bool` is called by index");
+    assert!(found[0].2.starts_with("Write `b.toString()`."), "{}", found[0].2);
+}

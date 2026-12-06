@@ -1758,6 +1758,31 @@ pub fn explain(code: &str) -> Option<&'static str> {
             spread whose type carries `key` is E0211 (D86), which covers a \
             key written before it.",
 
+        "E0264" => "E0264: `&&`, `||`, `!` or `<if>` given something that is not a `bool`\n\n\
+            JavaScript decides `&&`, `||` and `!` by truthiness: `0`, `\"\"`, \
+            `null` and `NaN` are false and every object is true. So \
+            `requested || 3` turns a real `0` into `3`, `!s` is true for an \
+            empty string, an `Option` is true even when it is `None`, and \
+            `{props.n && <p/>}` renders `0`. `tsc` accepts all of these. In \
+            Glyph each operand of `&&` and `||`, the operand of `!`, and the \
+            `cond` of an `<if>` must be a `bool` (D99).\n\n\
+            Before:  return requested || 3\n\
+            After:   return match requested == 0 { true => 3, false => requested }\n\n\
+            Before:  let empty = !name\n\
+            After:   let empty = name == \"\"\n\n\
+            Before:  let missing = !note          // note: Nullable<string>\n\
+            After:   let text = note ?? \"\"\n\n\
+            In JSX, conditional rendering is written with `<if>`, and \
+            `{cond && <el/>}` as a child is refused whatever `cond` is:\n\n\
+            Before:  <div>{props.n && <p>x</p>}</div>\n\
+            After:   <div><if cond={props.n != 0}><p>x</p></if></div>\n\n\
+            The help writes the comparison for a number (`!= 0`), a `bigint` \
+            (`!= 0n`) and a string (`!= \"\"`), and names `??` for a \
+            `Nullable` and `match` for an `Option`.\n\n\
+            Not judged: an operand the checker cannot type (an npm value, the \
+            result of a comparison or another operator, which it leaves \
+            untyped).",
+
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
             `substr`, `trimLeft`, `trimRight`, and the 13 HTML methods \
@@ -3019,6 +3044,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A name written twice in one list (D94): an element's attributes (a control element's included, on a DOM element compared after the `class`/`className` and `on_click`/`onClick` remap, and `children` given as an attribute beside children written between the tags), an object literal's keys, a record type's fields or an interface's members, a parameter list, or a type parameter list. `tsc` refuses each on the emitted TypeScript (TS1117, TS2300) except a control element's attribute, which the emitter drops without a word. A key or an attribute written before a spread whose type declares that field required is written twice too (G645, TS2783), since the spread's value is kept. A key after a spread, a field the spread declares optional, children in a spread, and an object pattern reading a key twice are not refused",
         fix: "Keep one. In a type or a parameter list, rename one if both are meant. Before a spread that sets the key, move the key after the spread or delete it",
+    },
+    CodeEntry {
+        code: "E0264",
+        phase: "typechecker",
+        meaning: "An operand of `&&`, `||` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `\"\"` as false and every object as true, so `n || 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged",
+        fix: "Write the test out: `n != 0`, `s != \"\"`, `b != 0n`. Give a `Nullable` a default with `??`, and `match` on an `Option`. In JSX, write `<if cond={...}>` with a `bool` condition",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

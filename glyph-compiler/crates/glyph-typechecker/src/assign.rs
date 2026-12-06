@@ -1363,6 +1363,10 @@ struct Assigner<'a> {
     /// walked with it still set, and a flag would exempt every identifier
     /// underneath.
     member_object: Option<Span>,
+    /// The span of a `&&` written as a JSX child (`{cond && <el/>}`), so the
+    /// one `Expr::Binary` arm refuses it with the `<if>` help (D99) instead
+    /// of judging its operands one by one.
+    jsx_child_and: Option<Span>,
     /// The span of the expression currently standing as a call's callee, so
     /// the one `Expr::Member` arm can tell `s.toUpperCase()` from
     /// `s.toUpperCase` read alone (E0234, G312). A span rather than a flag
@@ -1658,6 +1662,7 @@ impl<'a> Assigner<'a> {
             template_depth: 0,
             absent_consumers: HashMap::new(),
             member_object: None,
+            jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
             recursive_transparent: RefCell::new(HashMap::new()),
             decl_ty_resolver,
@@ -3701,6 +3706,9 @@ impl Assigner<'_> {
             }
             Expr::Unary { operand: child, span, op } => {
                 self.walk_expr(child);
+                if *op == glyph_ast::UnaryOp::Not {
+                    self.judge_bool_operand(child, BoolSlot::Not);
+                }
                 // `-n` and `~n` on a `bigint` are a `bigint` (D38). Every
                 // other unary result stays untyped, as it was.
                 let ty = match op {
@@ -4002,6 +4010,17 @@ impl Assigner<'_> {
                 }
                 self.walk_expr(left);
                 self.walk_expr(right);
+                match op {
+                    glyph_ast::BinOp::LogicalAnd if self.jsx_child_and == Some(*span) => {
+                        self.refuse_jsx_child_and(left, *span);
+                    }
+                    glyph_ast::BinOp::LogicalAnd | glyph_ast::BinOp::LogicalOr => {
+                        let symbol = if *op == glyph_ast::BinOp::LogicalAnd { "&&" } else { "||" };
+                        self.judge_bool_operand(left, BoolSlot::Logical(symbol, true));
+                        self.judge_bool_operand(right, BoolSlot::Logical(symbol, false));
+                    }
+                    _ => {}
+                }
                 let ty = match op {
                     glyph_ast::BinOp::NullishCoalesce => self.coalesce_ty(e, left, right, *span),
                     // A comparison reads the chain's value without holding
@@ -4901,6 +4920,17 @@ impl Assigner<'_> {
         // An attribute a later spread always overwrites (G645), before the
         // attributes are compared with the props, which skip it.
         self.check_attrs_before_spreads(j);
+        // D99: `<if>` lowers to a ternary on its `cond`, which takes a `bool`
+        // as `&&`, `||` and `!` do.
+        if j.kind() == JsxKind::If {
+            for attr in &j.attrs {
+                if let JsxAttr::Expr { name, value, .. } = attr {
+                    if name.as_ref() == "cond" {
+                        self.judge_bool_operand(value, BoolSlot::IfCond);
+                    }
+                }
+            }
+        }
         // The children are walked first: a lone `{expr}` child is the
         // `children` field (D86), and the check reads its type.
         self.walk_jsx_children(&j.children);
@@ -4918,10 +4948,22 @@ impl Assigner<'_> {
         for child in children {
             match child {
                 JsxChild::Element(e) => self.walk_jsx(e),
-                JsxChild::Expr(e) => self.walk_expr(e),
+                JsxChild::Expr(e) => self.walk_jsx_child_expr(e),
                 JsxChild::Text { .. } => {}
             }
         }
+    }
+
+    /// A JSX child expression. A `&&` at its top is conditional rendering,
+    /// whose spelling is `<if>` (D99), so the binary arm is told which node
+    /// it is.
+    fn walk_jsx_child_expr(&mut self, e: &Expr) {
+        let outer = match e {
+            Expr::Binary { op: glyph_ast::BinOp::LogicalAnd, span, .. } => self.jsx_child_and.replace(*span),
+            _ => self.jsx_child_and,
+        };
+        self.walk_expr(e);
+        self.jsx_child_and = outer;
     }
 
     /// A JSX `<match value={s}>` is a value-level `match` written in JSX (D6),
@@ -9682,6 +9724,131 @@ impl Assigner<'_> {
             };
         }
         None
+    }
+
+    /// What a non-`bool` operand is, for the help that names the test it
+    /// stood for (D99). `None` when the operand is not refused: its type is
+    /// one the checker does not decide, or it is a `bool`.
+    fn non_bool_kind(&self, operand: &Expr) -> Option<(NonBool, Ty)> {
+        let ty = self.read_through_bound(self.tm.get(operand.span()));
+        // A pending value is E0238 wherever it stands; saying so twice
+        // would bury the cause.
+        if ty.is_unknown() || matches!(ty, Ty::Pending(_)) {
+            return None;
+        }
+        // A number, a `Nullable` and an `Option` are decided by their shape,
+        // read through second names and `where` refinements; anything else
+        // is refused where the relation refuses it in a `bool` slot.
+        let kind = match self.numeric_prim(&ty) {
+            Some(Primitive::BigInt) => NonBool::BigInt,
+            Some(_) => NonBool::Number,
+            None if self.nullable_inner(&ty).is_some() => NonBool::Nullable,
+            None if matches!(self.container_through_aliases(&ty, 0), Some(("Option", _))) => NonBool::Option,
+            None if !self.assign_incompatible(&ty, &Ty::Prim(Primitive::Bool)) => return None,
+            None if !matches!(ty, Ty::UnknownTop | Ty::Param { .. })
+                && !self.assign_incompatible(&ty, &Ty::Prim(Primitive::String)) =>
+            {
+                NonBool::String
+            }
+            None => NonBool::Other,
+        };
+        Some((kind, ty))
+    }
+
+    /// D99, G386: an operand of `&&`, `||` or `!`, or an `<if>`'s `cond`,
+    /// is a `bool`. JavaScript reads `0`, `""`, `null` and `NaN` as false
+    /// and every object (a `None` included) as true, so `requested || 3`
+    /// replaces a real `0` and `!s` is true for an empty string. Glyph has
+    /// `??` for a default and `==` for a test, so the rule costs a correct
+    /// program nothing. Judged where the operand's type is decided; `tsc`
+    /// accepts all of these, so the rule is Glyph's own (E0264).
+    fn judge_bool_operand(&mut self, operand: &Expr, slot: BoolSlot) {
+        let Some((kind, ty)) = self.non_bool_kind(operand) else {
+            return;
+        };
+        let src = crate::pending::expr_source(operand);
+        let named = !src.contains("...") && src.len() <= 60;
+        let shown = match named {
+            true => format!("`{src}`"),
+            false => "this operand".to_string(),
+        };
+        let ty_shown = non_bool_display(&ty);
+        let message = match slot {
+            BoolSlot::Not => format!("{shown} is of type `{ty_shown}`, and `!` takes a `bool`"),
+            BoolSlot::Logical(op, _) => format!("{shown} is of type `{ty_shown}`, and `{op}` takes `bool` operands"),
+            BoolSlot::IfCond => format!("`<if>`'s `cond` is {shown}, of type `{ty_shown}`, and it must be a `bool`"),
+        };
+        let negated = matches!(slot, BoolSlot::Not);
+        let test = bool_test(kind, named.then_some(src.as_str()), negated);
+        let why = match kind {
+            NonBool::Number | NonBool::BigInt => match slot {
+                BoolSlot::Logical("||", true) => " JavaScript reads `0` as false, so `||` replaces a real `0` with its right side.",
+                _ => " JavaScript reads `0` as false.",
+            },
+            NonBool::String => " JavaScript reads `\"\"` as false.",
+            _ => "",
+        };
+        let literal = matches!(operand, Expr::Number { .. } | Expr::String { .. } | Expr::TemplateString { .. });
+        let help = match (kind, test) {
+            (NonBool::Number | NonBool::BigInt | NonBool::String, _) if literal => "A literal is not a condition. For a default, `??` gives one to a value that can be absent (a `Nullable`); for a test, compare with `==`.".to_string(),
+            (NonBool::Nullable, _) => format!(
+                "A `Nullable` is `null` or a value. Give it a default with `??` ({}), or turn it into an `Option` with `nullable.to_option` from `std/nullable` and `match` on that.",
+                match named {
+                    true => format!("`{src} ?? fallback`"),
+                    false => "`value ?? fallback`".to_string(),
+                }
+            ),
+            (NonBool::Option, _) => format!(
+                "An `Option` is an object, which JavaScript reads as true even when it is `None`. `match` on it to test which it is: {}.",
+                match named {
+                    true => format!("`match {src} {{ Some(v) => ..., None => ... }}`"),
+                    false => "`match value { Some(v) => ..., None => ... }`".to_string(),
+                }
+            ),
+            (_, Some(test)) => format!("Write the test out: `{test}`.{why}"),
+            (_, None) => "Give it a `bool`: compare the value with `==`, or `match` on it.".to_string(),
+        };
+        self.errors.push(TypeError::NonBoolOperand {
+            message,
+            help,
+            span: operand.span(),
+        });
+    }
+
+    /// D99, G442: `{cond && <el/>}` as a JSX child. `<if cond={cond}>` is
+    /// the one spelling of conditional rendering, and a `&&` here renders
+    /// its left side when that is falsy, so a `number` shows `0` (React's
+    /// falsy-number bug). Refused whatever `cond` is; when `cond` is not a
+    /// `bool` the help writes the test `<if>` needs.
+    fn refuse_jsx_child_and(&mut self, left: &Expr, span: Span) {
+        let src = crate::pending::expr_source(left);
+        let named = !src.contains("...") && src.len() <= 60;
+        let shown = match named {
+            true => format!("`{{{src} && ...}}`"),
+            false => "this `&&`".to_string(),
+        };
+        let kind = self.non_bool_kind(left);
+        let cond = match (&kind, named) {
+            (Some((k, _)), true) => bool_test(*k, Some(src.as_str()), false),
+            (None, true) => Some(src.clone()),
+            (_, false) => None,
+        };
+        let cond = cond.unwrap_or_else(|| "...".to_string());
+        let extra = match &kind {
+            Some((NonBool::Number | NonBool::BigInt, ty)) => format!(
+                " The condition is of type `{}`, which this `&&` would render as `0`.",
+                non_bool_display(ty)
+            ),
+            Some((_, ty)) => format!(" The condition is of type `{}`, and `<if>` takes a `bool`.", non_bool_display(ty)),
+            None => String::new(),
+        };
+        self.errors.push(TypeError::NonBoolOperand {
+            message: format!("{shown} renders conditionally with `&&`; JSX in Glyph does that with `<if>`"),
+            help: format!(
+                "Write `<if cond={{{cond}}}>...</if>`, which renders its children when the condition holds and nothing otherwise.{extra}"
+            ),
+            span,
+        });
     }
 
     /// D38, G500: an arithmetic, bitwise or shift operator with a `bigint`
@@ -15798,6 +15965,51 @@ enum DeclKey {
 /// `extern_ts` or `typeof` body lowers to, keeps its declaration.
 fn is_transparent_body(body: &Ty) -> bool {
     matches!(body, Ty::Prim(_) | Ty::UnknownTop | Ty::Param { .. } | Ty::App { .. })
+}
+
+/// Where a `bool` is required (D99).
+#[derive(Clone, Copy)]
+enum BoolSlot {
+    /// The operand of `!`.
+    Not,
+    /// An operand of `&&` or `||`, carrying the operator and whether it is
+    /// the left one.
+    Logical(&'static str, bool),
+    /// An `<if>`'s `cond`.
+    IfCond,
+}
+
+/// What a refused non-`bool` operand is (D99), which picks the help.
+#[derive(Clone, Copy)]
+enum NonBool {
+    Nullable,
+    Option,
+    Number,
+    BigInt,
+    String,
+    Other,
+}
+
+/// A refused operand's type as the diagnostic names it: a type parameter
+/// by its own name, which `ty_display` leaves out of a bare position.
+fn non_bool_display(ty: &Ty) -> String {
+    match ty {
+        Ty::Param { name, .. } => name.to_string(),
+        _ => ty_display(ty),
+    }
+}
+
+/// The comparison a truthiness test on `src` stood for, `src != 0` (or
+/// `src == 0` under `!`), when there is one to write.
+fn bool_test(kind: NonBool, src: Option<&str>, negated: bool) -> Option<String> {
+    let src = src?;
+    let op = if negated { "==" } else { "!=" };
+    match kind {
+        NonBool::Number => Some(format!("{src} {op} 0")),
+        NonBool::BigInt => Some(format!("{src} {op} 0n")),
+        NonBool::String => Some(format!("{src} {op} \"\"")),
+        NonBool::Nullable | NonBool::Option | NonBool::Other => None,
+    }
 }
 
 /// Replace every `Ty::Param` named in `subst` with its bound type, walking
@@ -23699,6 +23911,7 @@ component View(props: { s: Status }) -> Component {
             template_depth: 0,
             absent_consumers: HashMap::new(),
             member_object: None,
+            jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
             recursive_transparent: RefCell::new(HashMap::new()),
             decl_ty_resolver: resolver,

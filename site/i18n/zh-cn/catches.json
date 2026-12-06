@@ -482,12 +482,6 @@
         "tr": "把记录放进 <code>\"Welcome back, ${user}!\"</code> 会打印出 <code>[object Object]</code>。"
       }
     },
-    "gap-g386-or-on-a-number": {
-      "summary": {
-        "en": "<code>requested || 3</code> turns a real <code>0</code> into <code>3</code>.",
-        "tr": "<code>requested || 3</code> 会把真实的 <code>0</code> 变成 <code>3</code>。"
-      }
-    },
     "gap-g387-sql-by-interpolation": {
       "summary": {
         "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",

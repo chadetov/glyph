@@ -482,12 +482,6 @@
         "tr": "レコードを入れた <code>\"Welcome back, ${user}!\"</code> は <code>[object Object]</code> を出力します。"
       }
     },
-    "gap-g386-or-on-a-number": {
-      "summary": {
-        "en": "<code>requested || 3</code> turns a real <code>0</code> into <code>3</code>.",
-        "tr": "<code>requested || 3</code> は、正当な <code>0</code> を <code>3</code> に変えてしまいます。"
-      }
-    },
     "gap-g387-sql-by-interpolation": {
       "summary": {
         "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",

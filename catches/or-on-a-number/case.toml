@@ -1,0 +1,6 @@
+code = "E0264"
+pillar = "verifiability"
+title = "|| on a number turns a real 0 into the default"
+kind = "refused"
+ts_output = "retries 3"
+fullconfig = "none"

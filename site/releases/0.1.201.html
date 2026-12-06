@@ -1,0 +1,18 @@
+---
+version: 0.1.201
+month: 2026-12
+date: 2026-12-06
+headline: glyph query impact answers "what if this function behaves differently?"
+---
+            <p><code>glyph query impact</code> could already answer what a rename, a removal, a new variant or a changed signature reaches. It had no answer for the most common edit: a function keeps its signature and does something different. 0.1.201 adds that as <code>change_behavior</code>:</p>
+<pre><code>glyph query impact --entity main::normalize --change change_behavior [--depth N]</code></pre>
+            <p>It applies to a <code>fn</code> or a <code>component</code>, and the MCP tool <code>glyph_impact</code> takes it as <code>change.kind = "change_behavior"</code>. The answer has two parts.</p>
+            <ul>
+              <li><code>impact</code> lists every caller the change can reach, walking calls, JSX elements and value reads outward from the function. Each site carries its <code>hop</code> (how many edges from the function) and <code>via</code> (which declaration it reaches through). A caller that passes the result on is <code>ABSORBS</code>; one that holds the function as a value and may or may not call it is <code>UNDETERMINED</code>.</li>
+              <li><code>examples</code> lists the tests that exercise the function or a caller of it, with the chain from the test down to the function. <code>uncovered</code> names the callers no test reaches, which is where a behaviour change can slip through unnoticed.</li>
+            </ul>
+            <p><code>--depth N</code> keeps the sites within N hops and reports <code>complete: false</code> when it cut something off. The answer also names the callers no edge can see: a call through a function-typed field or parameter, an interface method, npm or TypeScript code calling back into Glyph, and <code>main</code> run by the runtime.</p>
+            <p>Asking it about a type or a constant exits 2 and names the change kinds that entity does take.</p>
+
+            <h3>Breaking</h3>
+            <p>No. It is a new change kind, and every existing kind gives byte-identical output under 0.1.200 and 0.1.201. The corpus script's 380 programs show no exit-code change.</p>

@@ -5,12 +5,10 @@
 //! so the tiers, the order, the refusals and the `not_searched` counts are
 //! what an agent gets, not what an in-process call would.
 //!
-//! Two tests are marked as tightening later. On this base the relation does
-//! not compare a function value's parameters (G491) and does not check a bound
-//! where a call instantiates it (G264), so those candidates are
-//! `UNDETERMINED` here. When those releases land under this branch, each
-//! assertion is expected to fail and be replaced by the decided answer the
-//! comment beside it names.
+//! A function value's parameters are compared (G491) and a bound is checked
+//! where a call instantiates it (G264), so a callback of another type and a
+//! binding outside its bound each drop a candidate rather than leave it
+//! `UNDETERMINED`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -79,6 +77,12 @@ pub interface Shown {
 
 pub fn label<T: Shown>(x: T) -> string {
   return x.show()
+}
+
+pub type Named = { name: string }
+
+pub fn named<T: Named>(x: T) -> string {
+  return x.name
 }
 ";
 
@@ -287,35 +291,44 @@ fn the_verb_answers_what_the_tool_answers() {
     assert_eq!(stdout.trim_end_matches('\n'), tool);
 }
 
-/// Tightens after G491 (a function value's parameters are compared): the
-/// argument `fn(number) -> void` where `fn(string) -> void` is declared is
-/// refused then, and `text::each` drops out of the answer.
+/// G491: a function value's parameters are compared, so the argument
+/// `fn(number) -> void` where `fn(string) -> void` is declared is refused and
+/// `text::each` is not listed. The same callback type is `EXACT`.
 #[test]
-fn a_callback_parameter_pairing_is_undetermined_until_g491() {
+fn a_callback_parameter_of_another_type_is_not_listed() {
     let root = project("g491");
     let a = answer(&root, &["--type", "fn(fn(number) -> void) -> void", "--limit", "500"]);
-    let each = find(&matches(&a), "text::each").cloned().expect("listed on this base");
-    assert_eq!(each["tier"], "UNDETERMINED", "{each}");
-    assert!(each["because"].as_str().unwrap().contains("fn(number) -> void"), "{each}");
+    assert!(find(&matches(&a), "text::each").is_none(), "{a}");
 
-    // The same callback type is EXACT already, since identical types need no
-    // parameter comparison.
     let a = answer(&root, &["--type", "fn(fn(string) -> void) -> void"]);
     let each = find(&matches(&a), "text::each").cloned().unwrap();
     assert_eq!(each["tier"], "EXACT", "{each}");
 }
 
-/// Tightens after G264 (a bound is checked where it is instantiated):
-/// `label` with `T` bound to `Doc`, which has no `show`, is refused then and
-/// drops out of the answer.
+/// G264, D72: a bound is checked against the type the call binds, as a call
+/// checks it. `label` with `T` bound to `Doc`, which has no `show`, is not
+/// listed; `named` with `T` bound to `Named`, its own bound, is `ASSIGNABLE`
+/// and says so on a pairing of its own. No answer cites G264 as unchecked.
 #[test]
-fn a_bounded_candidate_is_undetermined_until_g264() {
+fn a_binding_outside_its_bound_is_not_listed() {
     let root = project("g264");
     let a = answer(&root, &["--type", "fn(Doc) -> string", "--path", "src/text.glyph"]);
-    let label = find(&matches(&a), "text::label").cloned().expect("listed on this base");
-    assert_eq!(label["tier"], "UNDETERMINED", "{label}");
-    assert_eq!(label["instantiation"], json!({ "T": "Doc" }), "{label}");
-    assert!(label["because"].as_str().unwrap().contains("G264"), "{label}");
+    assert!(find(&matches(&a), "text::label").is_none(), "{a}");
+
+    let a = answer(&root, &["--type", "fn(Named) -> string", "--path", "src/text.glyph"]);
+    let named = find(&matches(&a), "text::named").cloned().expect("listed");
+    assert_eq!(named["tier"], "ASSIGNABLE", "{named}");
+    assert_eq!(named["instantiation"], json!({ "T": "Named" }), "{named}");
+    let bound = named["pairings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["position"] == "the bound of `T`")
+        .cloned()
+        .expect("the bound is a pairing");
+    assert_eq!(bound["answer"], "COMPATIBLE", "{bound}");
+    assert_eq!(bound["declared"], "Named", "{bound}");
+    assert!(!a.to_string().contains("G264"), "{a}");
 }
 
 const ALIASES: &str = "module aliases
@@ -451,4 +464,22 @@ fn the_stdlib_with_no_signature_is_split_by_kind() {
         assert!(!f.contains(&not_a_function.to_string()), "{not_a_function} counted as a function");
     }
     assert!(!ns.iter().any(|n| n["class"] == "stdlib exports with no signature"), "{a}");
+}
+
+/// Record 216, section 1c: 0.1.198's `std/bigint` rows are candidates with
+/// their full signatures, and neither is counted as a stdlib export the
+/// search holds no signature for.
+#[test]
+fn the_bigint_conversions_are_candidates() {
+    let root = project("bigint");
+    let a = answer(&root, &["--type", "fn(number) -> Result<bigint, string>"]);
+    let from = find(&matches(&a), "std/bigint::from_number").cloned().expect("listed");
+    assert_eq!(from["tier"], "EXACT", "{from}");
+    let a = answer(&root, &["--type", "fn(bigint) -> Result<number, string>"]);
+    let to = find(&matches(&a), "std/bigint::to_number").cloned().expect("listed");
+    assert_eq!(to["tier"], "EXACT", "{to}");
+    for class in a["not_searched"].as_array().unwrap() {
+        let names = class["names"].as_array().cloned().unwrap_or_default();
+        assert!(!names.iter().any(|n| n.as_str().unwrap_or("").starts_with("std/bigint::")), "{class}");
+    }
 }

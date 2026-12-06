@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-527 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-131 are open. G144, the D28 boundary cast that never reached the returns a
+527 entries, 373 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+130 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16647,6 +16647,16 @@ and is the owner's to confirm.
   layout moved. The page still reloads, losing component state: a `.ts`
   module has no Fast Refresh boundary, and hot-swapping one is the Vite
   plugin's job (record 208, R8).
+
+  *Measured 2026-12-07 on the 0.1.204 build, against the published 0.1.203,
+  with the todo app's sources and no browser: under `glyph build . --out gen`
+  a rebuild with nothing changed rewrote 0 of the 19 files in `gen/` (0.1.203:
+  19 of 19), and editing one string in `app.glyph` rewrote `gen/app.ts` and
+  `gen/app.ts.map` and nothing else (0.1.203: all 19). The same edit under
+  `--watch` gave the same two files (0.1.203: all 19). The bytes written are
+  identical between the two builds. The 0.1.202 re-reproduction above, where
+  a watch rewrite touches every file with identical content, no longer holds
+  on this build.*
 
 - **G445. `glyph fmt` puts a JSX element's `{match ...}` children on one
   line.** A `<section>` whose children are two `{match ...}` expressions,

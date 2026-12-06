@@ -1,0 +1,24 @@
+---
+version: 0.1.200
+month: 2026-12
+date: 2026-12-06
+tags: breaking
+headline: An index read accepts the keys TypeScript accepts
+---
+            <p>Glyph emits every index read through a small helper so it can run its bounds check. Until now the helper was typed <code>__glyph_index&lt;C, K extends keyof C&gt;</code>, and <code>keyof</code> is narrower than what TypeScript allows in a direct <code>c[k]</code>. Three reads that <code>tsc</code> accepts were refused under full <code>check</code> with TS2345, while the same writes were fine:</p>
+            <ul>
+              <li><code>rs[1]</code> on a <code>Record&lt;string, V&gt;</code>, because <code>keyof</code> of a string-keyed record is <code>string</code> only;</li>
+              <li><code>v["0"]</code> on an array, because <code>keyof</code> of an array holds no numeric strings;</li>
+              <li><code>rn["1"]</code> on a <code>Record&lt;number, V&gt;</code>.</li>
+            </ul>
+
+            <p>A read is now emitted as the direct read, with only the key going through the check: <code>c[__glyph_key(c, k)]</code>. The check hands the key back with its own type, so <code>tsc</code> judges and types the read exactly as it would <code>c[k]</code>. A key now gets the same verdict whether it is read or written. All three reads above pass full <code>check</code> and run.</p>
+
+            <p>The container and the key are still evaluated once each, in source order. A container that is not a plain name is held in a temporary first, so a key that itself reads an index, or awaits, cannot disturb it. Reading past the end of an array still throws the same <code>RangeError</code>.</p>
+
+            <h3>How it was checked</h3>
+            <p>A new test compiles a table of 7 containers by 31 keys under <code>tsc --strict</code>, once as the emitted read and once as a direct <code>c[k]</code>, and requires the same error code and the same type in every cell. The containers include a tuple and a <code>ReadonlyArray</code>, so <code>t[0]</code> on a <code>[number, string]</code> stays a <code>number</code>. <code>"exec"</code> on a <code>Record&lt;Mode, V&gt;</code> is still refused. An overload-based helper was tried first and rejected because the table showed it accepting <code>"exec"</code> there and <code>v["01"]</code> on an array, which a direct read refuses.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, in one narrow case. The old helper accepted a literal index past the end of a tuple, which a direct read refuses. With <code>type Pair = extern_ts("[number, string]")</code>, <code>t[2]</code> passes full <code>check</code> under 0.1.199 and is TS2493 under 0.1.200. <code>check --no-tsc</code> is unchanged. Full <code>check</code> over the 32 example apps gives the same exit code under both versions, and the corpus script's 379 programs show no change.</p>
+            <p>If you compile the emitted TypeScript yourself with <code>noUncheckedIndexedAccess</code> turned on, index reads now type as <code>E | undefined</code> there, since <code>tsc</code> sees a direct read. The generated tsconfig leaves that flag off, and Glyph's bounds check is what guarantees the read is an <code>E</code>: a read past the end throws instead of returning <code>undefined</code>. The deployment guide now says this.</p>

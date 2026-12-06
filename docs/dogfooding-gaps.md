@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-524 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-128 are open. G144, the D28 boundary cast that never reached the returns a
+527 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+131 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18440,3 +18440,47 @@ and is the owner's to confirm.
   *Reproduced against 0.1.201 plus the signature-search branch (the release
   build, 2026-12-07): `check --no-tsc` exits 0; full `check` reports TS2345
   five times.*
+
+- **G705. Signature search leaves undecided a bound or a structural pairing
+  the call accepts.** With `by_name<T: HasName>(x: T)` (`interface HasName {
+  name: string }`), `maxof<T: Cmp<T>>(a: T) -> T` and `rec(p: { name: string,
+  })`, the calls `by_name(p)` on a `Person` record that has `name`,
+  `maxof(o)` on an `Ord` record whose `cmp` field satisfies `Cmp<Ord>`, and
+  `rec(p)` on a `Person` all pass full `check`. Signature search lists each as
+  `UNDETERMINED` instead of `ASSIGNABLE`: the relation has no accepting rule
+  for a declared record against an interface bound, an F-bound or an inline
+  record, so `call_fit` reads the pairing as having no rule. No claim is
+  false, since a refusal agrees with the checker under both import spellings.
+  The miss is the common case of a bound, a structural interface satisfied by
+  a record (D34). Found by record 222.
+
+  *Reproduced against 0.1.203 (the release build, 2026-12-07): `fn(Person) ->
+  string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as
+  `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where
+  `HasName` is its bound)"); `fn(Ord) -> Ord` lists `lib::maxof` as
+  `UNDETERMINED`; a module calling `by_name(p)`, `maxof(o)` and `rec(p)`
+  exits 0 under `check --no-tsc` and full `check`.*
+
+- **G706. A `where` type is undecided against every type, so signature search
+  fills a query that names one with unrelated candidates.** With `type Pos =
+  number where value > 0`, `glyph query signatures --type 'fn(Pos) -> number'`
+  gives one `EXACT` (`pos`) and 18 `UNDETERMINED`, among them `main::main`
+  ("no rule deciding argument 1 (a `Pos` where `Array<string>` is declared)")
+  and 15 stdlib rows of the same kind. The relation decides a refined type
+  against nothing, so each pairing with it is left open. Sound, but the list
+  tells the agent nothing. Found by record 222.
+
+  *Reproduced against 0.1.203 (the release build, 2026-12-07): exit 0, 1
+  `EXACT` and 18 `UNDETERMINED`, `main::main` and `lib::ident` ("a `Pos`
+  where `number` is declared") among them.*
+
+- **G707. A generic candidate's signature prints without its type-parameter
+  list.** Signature search prints `ident<T>(x: T) -> T` as `fn(T) -> T` in
+  both `signature` and `read_as`, and `only_mode<T: Mode>` the same way, so
+  the `T` is unbound on the page; `instantiation` is what makes it readable.
+  Hover prints `fn<S>`. One spelling per type: print `fn<T>(T) -> T`, as
+  hover does. Found by record 222.
+
+  *Reproduced against 0.1.203 (the release build, 2026-12-07): `fn(Mode) ->
+  Mode` lists `lib::ident` and `lib::only_mode` with `signature` and
+  `read_as` both `fn(T) -> T`.*

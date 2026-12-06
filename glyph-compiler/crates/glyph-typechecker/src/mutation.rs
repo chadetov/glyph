@@ -617,17 +617,7 @@ pub(crate) fn mutation_outside_mut(site: MutationSite, c: &CallText, ns: &ArrayN
                     "{link} changes {what}, which is not a name, a field or an index, so no `mut` line names what changes"
                 ),
             };
-            let help = match (code(&xs), code(&args_text)) {
-                (Some(x), Some(args)) => {
-                    format!("bind it with `let` first, `let s = {x}`, then write `mut s.{}({args})`", c.method)
-                }
-                (Some(x), None) => format!(
-                    "bind it with `let` first, `let s = {x}`, then call `{}` on `s` in a `mut` statement",
-                    c.method
-                ),
-                _ => format!("bind the {} with `let` first, then write the change as its own `mut` statement", noun(ty)),
-            };
-            (message, help)
+            (message, bind_first(&xs, c.method, &args_text, Some(ty)))
         }
         MutationSite::NotPlace => {
             let verb = verb(c.method);
@@ -666,18 +656,36 @@ pub(crate) fn mutation_outside_mut(site: MutationSite, c: &CallText, ns: &ArrayN
                     }
                 }
                 ("reverse", Some(x)) => format!("`{a}.reverse({x})` returns the reversed array{note}"),
-                (m, Some(x)) => match code(&args_text) {
-                    Some(args) => {
-                        format!("bind the array with `let` first, `let ys = {x}`, then write `mut ys.{m}({args})`")
-                    }
-                    None => format!("bind the array with `let` first, `let ys = {x}`, then call `{m}` on `ys` in a `mut` statement"),
-                },
+                (m, Some(x)) => bind_first(x, m, &args_text, None),
                 ("sort", None) => format!("`{a}.sort` returns the sorted array and leaves the original alone{note}"),
                 ("reverse", None) => format!("`{a}.reverse` returns the reversed array and leaves the original alone{note}"),
                 _ => "bind the array with `let` first, then write the change as its own `mut` statement".to_string(),
             };
             (message, help)
         }
+    }
+}
+
+/// E0240's help for a change on a receiver that is not a place (a call's
+/// result, a `?.` chain): bind the receiver with `let`, then write the
+/// change on the name. `stdlib` is the stdlib type's name (`"Set"`) for a
+/// state holder, `None` for an array. E0234's index spelling writes the
+/// same help (G425, record 221), so neither help writes a rewrite the other
+/// refuses.
+pub(crate) fn bind_first(recv: &str, method: &str, args: &str, stdlib: Option<&str>) -> String {
+    let (what, name) = match stdlib {
+        Some(_) => ("it", "s"),
+        None => ("the array", "ys"),
+    };
+    match (code(recv), code(args)) {
+        (Some(x), Some(args)) => format!("bind {what} with `let` first, `let {name} = {x}`, then write `mut {name}.{method}({args})`"),
+        (Some(x), None) => {
+            format!("bind {what} with `let` first, `let {name} = {x}`, then call `{method}` on `{name}` in a `mut` statement")
+        }
+        (None, _) => match stdlib {
+            Some(ty) => format!("bind the {} with `let` first, then write the change as its own `mut` statement", noun(ty)),
+            None => "bind the array with `let` first, then write the change as its own `mut` statement".to_string(),
+        },
     }
 }
 

@@ -3475,9 +3475,11 @@ impl Assigner<'_> {
                                     self.errors.push(TypeError::UncalledBuiltinMethod {
                                         method: m.name.to_string(),
                                         type_name: ty_display(&obj_ty),
+                                        bound: None,
                                         builtin: Some(receiver),
                                         spelling: crate::MethodReadSpelling::Dot,
-                                        key_names: Vec::new(),
+                                        mutates: m.mutates,
+                                        lead: None,
                                         call,
                                         lambda,
                                         span: *span,

@@ -316,7 +316,9 @@ fn every_builtin_receiver_and_key_spelling_is_judged() {
     assert!(found[1].2.starts_with("Read the method with a dot and call it where it is read, `xs.map(...)`."), "{}", found[1].2);
     assert!(found[2].2.starts_with("Write `n.toFixed(2)`."), "{}", found[2].2);
     assert!(found[3].2.starts_with("Write `ys.slice(0)`."), "{}", found[3].2);
-    assert!(found[4].2.starts_with("Read the method with a dot and call it where it is read, `xs.push(...)`."), "{}", found[4].2);
+    // A method that changes its receiver, read without a call, is written
+    // back as the `mut` statement: a call in a value position is E0240.
+    assert!(found[4].2.starts_with("Write `mut xs.push(...)`."), "{}", found[4].2);
 }
 
 /// Record 218's probe `c`: a key whose type can name two methods has no one
@@ -414,4 +416,55 @@ fn a_bool_method_by_index_is_e0234() {
     assert_eq!(found.len(), 1, "{:?}", diags(src));
     assert_eq!(found[0].1, "method `toString` of `bool` is called by index");
     assert!(found[0].2.starts_with("Write `b.toString()`."), "{}", found[0].2);
+}
+
+/// Record 221, fix 2: a type parameter's array is printed with the
+/// parameter named, `Array<T>`, and a receiver typed by a bounded parameter
+/// is named with the bound it is read through.
+#[test]
+fn a_type_parameter_receiver_is_printed_by_name() {
+    let src = "module k\n\
+               pub fn g<T: Array<number>>(xs: T) -> number {\n\
+               \x20 xs[\"push\"](1)\n\
+               \x20 return 0\n\
+               }\n\
+               pub fn h<T>(xs: Array<T>, v: T) -> number {\n\
+               \x20 xs[\"push\"](v)\n\
+               \x20 return 0\n\
+               }\n";
+    let found: Vec<(usize, String)> = method_reads(src).into_iter().map(|(l, m, _)| (l, m)).collect();
+    assert_eq!(
+        found,
+        vec![
+            (3, "method `push` of `T` (an `Array<number>`) is called by index".to_string()),
+            (7, "method `push` of `Array<T>` is called by index".to_string()),
+        ]
+    );
+}
+
+/// Record 221, fix 1: on a receiver that is not a place, a mutating
+/// method's help is E0240's bind-first help, never a `mut` statement E0240
+/// refuses. A place keeps the `mut` statement.
+#[test]
+fn a_receiver_that_is_not_a_place_gets_the_bind_first_help() {
+    let src = "module k\n\
+               type B = { xs: Array<number> }\n\
+               fn mk() -> Array<number> {\n\
+               \x20 return [1]\n\
+               }\n\
+               pub fn f(b: B) -> number {\n\
+               \x20 b.xs[\"push\"](1)\n\
+               \x20 mk()[\"push\"](2)\n\
+               \x20 mk()[\"slice\"](0)\n\
+               \x20 return 0\n\
+               }\n";
+    let helps: Vec<String> = method_reads(src).into_iter().map(|(_, _, h)| h).collect();
+    assert!(helps[0].starts_with("Write `mut b.xs.push(1)`."), "{}", helps[0]);
+    assert!(
+        helps[1].starts_with("Bind the array with `let` first, `let ys = mk()`, then write `mut ys.push(2)`."),
+        "{}",
+        helps[1]
+    );
+    // A method that changes nothing is called on the value as it is.
+    assert!(helps[2].starts_with("Write `mk().slice(0)`."), "{}", helps[2]);
 }

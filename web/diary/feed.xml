@@ -7,4 +7,12 @@
   <id>https://glyphlang.io/diary/</id>
   <updated>2026-12-06T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Why TypeScript accepts v["1e+21"] and rejects v["1e21"]</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/typescript-numeric-string-keys/" />
+    <id>https://glyphlang.io/diary/typescript-numeric-string-keys/</id>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down. Covers 0.1.184, 0.1.199 and 0.1.200.</summary>
+  </entry>
 </feed>

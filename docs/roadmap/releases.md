@@ -121,6 +121,35 @@ what the tool answers today, verbatim, and what the complete answer needs.
 relationship as if it were a compiler-proven one. `tests/exact-or-absent/` is
 the gate, and it grows a case per relation as each one lands.
 
+## Diary backlog
+
+The site's [diary](https://glyphlang.io/diary/) has one post per decision arc,
+written for a TypeScript engineer who has not met Glyph: the TypeScript behavior
+it starts from, the options, the one turned down and why, what it cost (measured
+by running both versions), and what is still open. Posts are dated the day they
+go up and name the releases they cover. Each line below is one post; a topic
+leaves this list when its post is published.
+
+Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
+`v["1e21"]`" (0.1.184, 0.1.199, 0.1.200; G439, G511, G576, D79).
+
+- A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
+- An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).
+- Reading a key that may not be there: E0224 and `record.get` instead of `noUncheckedIndexedAccess`, which was measured at 589 errors across the examples (0.1.66).
+- `==` on records: `===` silently meant reference equality, and what value equality on every type costs (0.1.66; D42).
+- One exception to "no linear types": the `owned` modifier for resource handles, and why it stays narrow (0.1.63, 0.1.72; D25).
+- An escape hatch in a language with no `any`: `extern_ts`, and why a name whose body is one is not judged (0.1.14, 0.1.189; D29).
+- `int` when TypeScript has no integer type: a runtime check at the boundary instead of a second number type in the checker (0.1.14; D31).
+- `z.infer<typeof schema>` without writing the type twice: `typeof` value-derived types (0.1.14, 0.1.189; D32).
+- `bigint` is its own type: refusing `number` where `bigint` is declared, then `std/bigint` conversions that return a `Result` where `BigInt(1.5)` throws and `Number(b)` loses precision (0.1.29, 0.1.183, 0.1.198; D38, G500, G571).
+- An interface across a module boundary: one interface, judged the same however its type is spelled or imported (0.1.190, 0.1.197; G536, G541).
+- Banning an import in the compiler instead of a lint rule, and why the `glyph` key in `package.json` became a closed schema (0.1.187; D74, E0115, E0116).
+- `unknown` is assignable only to `unknown`, at any depth, and what it refused that the checker used to let through (0.1.176; D65, G325).
+- Array methods that answer absence with `undefined`: refused in favor of one `Option` spelling through `std/*` (0.1.161; D56, G392).
+- A SQL query's text is fixed when the program is written: `sqlite.Sql` takes only a constant string expression, so input cannot reach the query text (0.1.155; D52, G387).
+- `[object Object]` in a template string: only a text-like value becomes text (0.1.157; D54, G385).
+- A write that straddles an `await`: E0225, and narrowing it until it fires only when a value read before the `await` reaches the write (0.1.180, 0.1.191, 0.1.192; D43).
+
 ## Shipped
 
 - **0.1.0–0.1.2** — first public preview: the language + Rust compiler, the

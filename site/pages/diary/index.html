@@ -1,0 +1,29 @@
+---
+title: Diary · how Glyph's design decisions were made · Glyph
+description: One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.
+layout: index
+nav: diary
+head: |
+  <link rel="alternate" type="application/atom+xml" title="Glyph diary" href="/diary/feed.xml" />
+---
+      <header class="page-hero">
+        <p class="eyebrow">Diary</p>
+        <h1>How the decisions <span class="accent">were made</span>.</h1>
+        <p class="lede">
+          Each post follows one decision from the TypeScript behavior it starts from to what
+          shipped: the options we had, the one we turned down and why, whether it broke
+          anyone's build, and what is still open. A post can span several releases; it says
+          which ones. You don't need to know Glyph to read them.
+        </p>
+        <p class="lede">
+          The release-by-release record is on <a href="/versions/">Versions</a>. Posts are
+          also in an <a href="/diary/feed.xml">Atom feed</a>.
+        </p>
+      </header>
+
+      <div class="ans-group">
+        <h2 class="block-label">Posts, newest first</h2>
+        <div class="ans-cards">
+{{diary:posts}}
+        </div>
+      </div>

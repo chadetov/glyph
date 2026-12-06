@@ -16,7 +16,7 @@ per-language sitemaps it names (generated from the page list), and
 every file under site/static/, copied to the same path under web/ byte for
 byte (the preview image, the raster icons; scripts/site_images.py draws them).
 Everything else in web/ (llms.txt, robots.txt, favicon.svg) is left alone,
-except web/versions/feed.xml, which it also writes. scripts/check_site_built.py
+except web/versions/feed.xml and web/diary/feed.xml, which it also writes. scripts/check_site_built.py
 fails when web/ and this script disagree.
 
     python3 scripts/build_site.py            # render into web/
@@ -38,6 +38,9 @@ takes the indented lines that follow it. Keys:
                          "label | href | icon | title | description | cta",
                          then each other step as "href | icon | title | description"
   head                   extra markup for <head> (|-block)
+  date, covers           a diary post's publication day and the releases it
+                         covers; only under site/pages/diary/<slug>/, and
+                         read by scripts/site_diary.py
 
 The page body is copied byte for byte, so <pre> blocks reach web/ exactly as
 written; the doc gates compile them from there. Two substitutions happen in a
@@ -78,6 +81,11 @@ is a hub listing the newest releases and linking into the month pages, and
 web/versions/feed.xml is the Atom feed. Every month page is its own
 canonical, so it is in the sitemap from the day it exists. Writing a release's notes
 is adding its file under site/releases/ and running this script.
+
+The diary is ordinary pages under site/pages/diary/, one per post, each with
+`date` and `covers` in its front matter. scripts/site_diary.py fills
+{{diary:posts}} (the cards on /diary/, newest first) and {{diary:dateline}}
+(a post's date and the releases it covers), and writes web/diary/feed.xml.
 
 sitemap.xml is a sitemap index naming one sitemap per language
 (sitemap-en.xml, sitemap-<locale>.xml); together they list every page that is its own canonical (a page whose
@@ -135,6 +143,7 @@ import re
 import sys
 
 import site_catches
+import site_diary
 import site_highlight
 import site_i18n
 import site_jsonld
@@ -154,7 +163,7 @@ CATCHES_PAGE = PAGES / "catches" / "index.html"
 
 LAYOUTS = {"home", "article", "wide", "index"}
 KEYS = {"title", "description", "canonical", "layout", "article_class", "nav",
-        "subnav", "prev", "next", "head", "next_steps"}
+        "subnav", "prev", "next", "head", "next_steps", "date", "covers"}
 
 
 class SiteError(Exception):
@@ -770,6 +779,11 @@ def render(path: pathlib.Path, site: dict, version: str, fm: dict, body: str, ur
         body = site_versions.expand_quotes(body, where, ctx.loc)
     except site_versions.VersionsError as e:
         raise SiteError(str(e)) from None
+    try:
+        site_diary.check_keys(fm, url, where)
+        body = site_diary.expand(body, url, where, parse_front)
+    except site_diary.DiaryError as e:
+        raise SiteError(str(e)) from None
     body = stack_wide_pairs(body)
     body = mark_wrapping_blocks(body)
     try:
@@ -1060,6 +1074,10 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
     try:
         files["versions/feed.xml"] = site_versions.feed()
     except site_versions.VersionsError as e:
+        raise SiteError(str(e)) from None
+    try:
+        files["diary/feed.xml"] = site_diary.feed(parse_front)
+    except site_diary.DiaryError as e:
         raise SiteError(str(e)) from None
     files["llms-pages.txt"] = site_markdown.listing(md_pages)
     # Pages served from outside site/pages/ (the playground, deployed from

@@ -10,7 +10,8 @@
         "teams",
         "agents",
         "design",
-        "pillars"
+        "pillars",
+        "diary"
       ],
       "columns": [
         {
@@ -62,6 +63,12 @@
               "href": "/design/vs-rescript-gleam-elm/",
               "icon": "compare",
               "desc": "JSDoc, Flow, ReScript, Elm, Dart and more, side by side"
+            },
+            {
+              "label": "Diary",
+              "href": "/diary/",
+              "icon": "file",
+              "desc": "How each decision was made, and what it cost"
             },
             {
               "label": "Glyph vs tooled TypeScript",

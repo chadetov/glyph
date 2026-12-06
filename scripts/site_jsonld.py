@@ -17,7 +17,7 @@ the VS Code Marketplace listing. The compiler (SoftwareApplication) is
 Every other page carries a BreadcrumbList built from its URL path and the
 titles of the pages along it. Articles (the answers, the pages for TypeScript
 developers, teams and agent builders, the design and pillar pages,
-/start/, and each TypeScript case's page under /catches/) add a TechArticle whose dateModified is the page's date from
+/start/, each TypeScript case's page under /catches/, and each diary post) add a TechArticle whose dateModified is the page's date from
 site/lastmod.json, and /answers/ adds a CollectionPage listing every answer
 in sub-nav order. Search engines read structured data one page at a time,
 so a page that names the site, the project or the language carries a
@@ -105,7 +105,7 @@ MENTIONS = {
 
 # URL prefixes whose pages are articles.
 ARTICLES = ("/answers/", "/from-typescript/", "/teams/", "/agents/", "/design/", "/pillars/", "/start/",
-            "/catches/")
+            "/catches/", "/diary/")
 
 
 def plain(text: str) -> str:
@@ -114,7 +114,7 @@ def plain(text: str) -> str:
 
 
 def is_article(url: str) -> bool:
-    return url not in ("/answers/", "/catches/") and url.startswith(ARTICLES)
+    return url not in ("/answers/", "/catches/", "/diary/") and url.startswith(ARTICLES)
 
 
 def site_nodes(version: str, languages: list[str]) -> list[dict]:

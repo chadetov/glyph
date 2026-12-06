@@ -1,0 +1,82 @@
+// A type parameter bound from a named string-literal union and a literal
+// holds both, as TypeScript infers it (G648, D92), and a callback's
+// parameter binds it only when nothing else does (G659). Every function
+// here is accepted by `tsc --strict` and by Glyph.
+module literal_join
+
+import std/io
+
+type Mode = "a" | "b"
+
+type Other = "x" | "y"
+
+type Abc = "a" | "b" | "c"
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+fn ap<T>(a: T, f: fn(T) -> void) -> T {
+  return a
+}
+
+fn ap2<T>(f: fn(T) -> void, a: T) -> T {
+  return a
+}
+
+fn two<T>(a: T, xs: Array<T>) -> T {
+  return a
+}
+
+pub fn joined(m: Mode) -> Abc {
+  return pair(m, "c")
+}
+
+pub fn either_order(m: Mode) -> Abc {
+  return pair("c", m)
+}
+
+pub fn covered(m: Mode) -> Mode {
+  return pair("a", m)
+}
+
+pub fn widened(m: Mode, s: string) -> string {
+  return pair(m, s)
+}
+
+pub fn two_names(m: Mode, o: Other) -> string {
+  return pair(m, o)
+}
+
+pub fn matched(m: Mode) -> string {
+  let j = pair(m, "c")
+  return match j {
+    "a" => "A",
+    "b" => "B",
+    "c" => "C",
+  }
+}
+
+pub fn callback_after(m: Mode) -> Mode {
+  let r: Mode = ap(m, fn(x: string) {
+    io.println(x)
+  })
+  return r
+}
+
+pub fn callback_before(m: Mode) -> Mode {
+  let r: Mode = ap2(fn(x: string) {
+    io.println(x)
+  }, m)
+  return r
+}
+
+pub fn callback_wider(m: Mode) -> Abc {
+  return ap(m, fn(x: Abc) {
+    io.println(x)
+  })
+}
+
+pub fn element_wider(m: Mode, ys: Array<Abc>) -> Abc {
+  return two(m, ys)
+}

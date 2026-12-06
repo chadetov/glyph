@@ -1,0 +1,20 @@
+// A type parameter is decided only from decided candidates (G675, record
+// 220). `loose()` returns an `extern_ts("any")`, a type the checker does
+// not read, so `pick(u, loose())` leaves `T` undecided rather than settling
+// it as `unknown`; `tsc --strict` infers `any` and accepts the `string`.
+module undecided_candidate
+
+type Loose = extern_ts("any")
+
+fn loose() -> Loose {
+  return extern_ts("({ length: 3 })")
+}
+
+fn pick<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn show(u: unknown) -> string {
+  let s: string = pick(u, loose())
+  return s
+}

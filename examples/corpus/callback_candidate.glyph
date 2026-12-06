@@ -1,0 +1,21 @@
+// A callback's parameter type does not replace the binding an argument
+// gave a type parameter (G659, record 219). `T` is `Mode` from `m`, and
+// `fn(x: string)` is then checked against `fn(Mode) -> void`, which it
+// satisfies. Accepted by `tsc --strict` and by every Glyph release; a
+// binder that let the callback rebind `T` to `string` refused it.
+module callback_candidate
+
+import std/io
+
+type Mode = "a" | "b"
+
+fn ap<T>(a: T, f: fn(T) -> void) -> T {
+  return a
+}
+
+pub fn v1(m: Mode) -> Mode {
+  let r: Mode = ap(m, fn(x: string) {
+    io.println(x)
+  })
+  return r
+}

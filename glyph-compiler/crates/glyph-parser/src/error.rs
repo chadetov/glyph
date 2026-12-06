@@ -114,6 +114,14 @@ pub enum ParseError {
     #[error("unexpected token: {found}")]
     Unexpected { found: String, span: Span },
 
+    /// `mut xs["push"](4)`: a `mut` statement holding a call through a
+    /// string index (G425, record 218). The grammar's method-call form is
+    /// `x.method(...)`, so this is E0002 as before; carried as its own
+    /// variant so the help writes the dot call E0234 asks for, `dot`, and
+    /// the parser and the checker give the same advice.
+    #[error("expected `=` after the assignment target, or a method call `x.method(...)` (D5), found a call through a string index")]
+    MutCallByIndex { dot: String, span: Span },
+
     #[error("expected end of file, but more tokens remain")]
     ExpectedEof { span: Span },
 
@@ -403,6 +411,7 @@ impl ParseError {
             ParseError::Lex { span, .. }
             | ParseError::Expected { span, .. }
             | ParseError::Unexpected { span, .. }
+            | ParseError::MutCallByIndex { span, .. }
             | ParseError::ExpectedEof { span }
             | ParseError::NotImplemented { span }
             | ParseError::NoConditionalKeyword { span, .. }
@@ -430,7 +439,7 @@ impl ParseError {
     pub fn code(&self) -> &'static str {
         match self {
             ParseError::Lex { .. } => "E0001",
-            ParseError::Expected { .. } => "E0002",
+            ParseError::Expected { .. } | ParseError::MutCallByIndex { .. } => "E0002",
             ParseError::Unexpected { .. } => "E0003",
             ParseError::ExpectedEof { .. } => "E0004",
             ParseError::NotImplemented { .. } => "E0005",
@@ -483,6 +492,9 @@ impl ParseError {
             ParseError::Unexpected { .. } => {
                 Cow::Borrowed("Remove or correct this token; it can't appear here.")
             }
+            ParseError::MutCallByIndex { dot, .. } => Cow::Owned(format!(
+                "To call the method, write `{dot}`. A method is called with a dot, and a string index that names one is refused (E0234), so a change to a value has one spelling for `grep` to find (D5)."
+            )),
             ParseError::ExpectedEof { .. } => Cow::Borrowed(
                 "Only declarations appear at the top level. Check for a missing brace or an extra token.",
             ),

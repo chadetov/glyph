@@ -1,0 +1,5 @@
+module neg
+
+pub fn retries(requested: number) -> number {
+  return requested || 3
+}

@@ -1288,6 +1288,19 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G386, G442, D99: an operand of `&&`, `||` or `!`, or the `cond` of an
+    /// `<if>`, that is not a `bool` (`requested || 3` with `requested:
+    /// number`, `!s` with `s: string`), and a JSX child written as
+    /// `{cond && <el/>}`, whose one spelling is `<if cond={cond}>`. Judged
+    /// where the operand's type is decided; an operand the checker cannot
+    /// type is not judged. A Glyph-only rule: `tsc` accepts every one.
+    #[error("{message}")]
+    NonBoolOperand {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G380, D5: `mut` before a call Glyph knows changes nothing: a method
     /// the generated rows mark non-mutating on an `Array<T>`, a `string` or a
     /// `number` (`mut xs.concat(ys)`, whose result is discarded), or a
@@ -2121,6 +2134,7 @@ impl TypeError {
             TypeError::BigIntOperator { span, .. } => *span,
             TypeError::EffectReturnsValue { span, .. } => *span,
             TypeError::HookCallOrder { span, .. } => *span,
+            TypeError::NonBoolOperand { span, .. } => *span,
             TypeError::AbsentBuiltinResult { span, .. } => *span,
             TypeError::DeprecatedBuiltinMember { span, .. } => *span,
             TypeError::NoTextForm { span, .. } => *span,
@@ -2188,6 +2202,7 @@ impl TypeError {
             TypeError::BigIntOperator { .. } => "E0258",
             TypeError::EffectReturnsValue { .. } => "E0261",
             TypeError::HookCallOrder { .. } => "E0262",
+            TypeError::NonBoolOperand { .. } => "E0264",
             TypeError::DeprecatedBuiltinMember { .. } => "E0244",
             TypeError::NoTextForm { .. } => "E0237",
             TypeError::TypeNameAsValue { .. } => "E0228",
@@ -2271,6 +2286,7 @@ impl TypeError {
         | TypeError::BigIntOperator { help, .. }
         | TypeError::EffectReturnsValue { help, .. }
         | TypeError::HookCallOrder { help, .. }
+        | TypeError::NonBoolOperand { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
             return Some(Cow::Owned(help.clone()));
@@ -2653,6 +2669,7 @@ impl TypeError {
             TypeError::BigIntOperator { .. } => unreachable!("answered above with its computed help"),
             TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookCallOrder { .. } => unreachable!("answered above with its computed help"),
+            TypeError::NonBoolOperand { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
         }))
     }

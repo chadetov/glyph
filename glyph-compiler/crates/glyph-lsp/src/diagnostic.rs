@@ -717,6 +717,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::BigIntOperator { .. }
         | T::EffectReturnsValue { .. }
         | T::HookCallOrder { .. }
+        | T::NonBoolOperand { .. }
         | T::DeprecatedBuiltinMember { .. }
         | T::NoTextForm { .. }
         | T::TypeNameAsValue { .. }

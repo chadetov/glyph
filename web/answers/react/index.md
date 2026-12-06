@@ -4,7 +4,7 @@
 
 # Does it work with React: components, hooks, and Context?
 
-Yes. A `component` compiles to a React function component, JSX lowers to `createElement`, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`. The gap worth knowing first: Glyph's own checker does not type what a hook returns, so `tsc` checks those values.
+Yes. A `component` compiles to a React function component, JSX lowers to `createElement`, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With `@types/react` 18 installed, Glyph's own checker types the common hooks, so `set_count("a")` on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`.
 
 counter.glyph, against react@18 and its types
 
@@ -34,7 +34,7 @@ React's real `useReducer`, with a reducer over a tagged union. Every action has 
 
 A lot of the code agents write is React. Glyph treats it as a first-class target, not a bolt-on: `component` is its own keyword (so `grep "^component "` audits your whole UI).
 
-React's hooks are imported from `react` and called with their real names and types, checked by `tsc` against React's own declarations.
+React's hooks are imported from `react` and called with their real names. `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` are typed by Glyph's checker from a table that CI holds to `@types/react` 18.3; everything else from React is checked by `tsc` against React's own declarations.
 
 ## Reducers and hooks
 
@@ -42,11 +42,11 @@ Add a `Double` action and the reducer stops compiling with `E0200` naming it, wh
 
 E0200
 
-Glyph's own checker does not type values that come from React, so a wrong argument to `dispatch` or a state setter is reported by `tsc` in the build, not by the editor or `--no-tsc`.
+A hook's pair is typed by Glyph's checker when `@types/react` 18 is installed: after `let [count, set_count] = useState(0)`, `set_count("a")` and `dispatch(5)` on a reducer over `Act` are E0211 in the editor and under `--no-tsc`. With React 19's types, or none, they are reported by `tsc` in the build only, and hover on the hook says so.
 
 **Details how the hook's pair is destructured **
 
-The pair is destructured with `let [count, dispatch]`, and the emitted TypeScript adds `satisfies readonly [unknown, unknown]`, so `tsc` proves the hook returned a pair and still infers each element's type.
+The pair is destructured with `let [count, dispatch]`, and the emitted TypeScript adds `satisfies readonly [unknown, unknown]`. Glyph counts the pattern against the hook's own pair, and `tsc` proves it again from React's declarations.
 
 ## Context and libraries
 
@@ -177,7 +177,7 @@ index.html, next to the two modules
 - Member-expression element names (`<Ctx.Provider>`)
 - JSX prop spread (`{...register()}`)
 - Props checked against the component before `tsc` under every import spelling
-- React's own hooks imported by name (`useState`, `useReducer`, `useEffect`) with tsc checking their types and their pairs destructured (`let [count, set_count] = useState(0)`)
+- React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18: `set_count("a")` on a number state is E0211 before `tsc` runs
 - `useReducer` with exhaustive tagged-union actions
 - `<match>`/`<case>` checked and lowered as a `match` with the arm's patterns
 - Context via `createContext`/`useContext`
@@ -189,7 +189,7 @@ index.html, next to the two modules
 ### On the way
 
 - Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in [What doesn't Glyph do for React yet?](https://glyphlang.io/answers/react-not-yet/)
-- Glyph's checker does not type a hook's result, so `set_count("x")` on a number state is a `tsc` error in the build rather than a Glyph one in the editor.
+- `useContext`, `useId`, `useTransition` and the other hooks outside the table, `useState()` with no argument, and reading a hook's pair by index are still checked by `tsc` alone.
 - `std/dom` stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.
 - An effect has to be written `fn() -> void { ... }`, because a lambda returns its last expression and React would call it as a cleanup.
 - A props type written inline still shows as `record` in these messages; a named one shows its name.

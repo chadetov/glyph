@@ -602,9 +602,12 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
                 ));
             }
         }
+        // The resolver's help is the part an agent acts on (record 222): for
+        // `Promise` it names `async fn`, which is how Glyph spells it.
+        let help = err.help().map(|h| format!(" {h}")).unwrap_or_default();
         return Err(format!(
             "`{name}` does not resolve {}: {err}. The query is read exactly as an annotation \
-             is written there.",
+             is written there.{help}",
             match &anchor_module {
                 Some(m) => format!("in module `{m}`"),
                 None => "with no `path`, where only prelude types are in scope".to_string(),

@@ -513,6 +513,12 @@ side that can itself be missing (a `?.` chain, a field declared `f?:`) takes
 `?? None`, which is typed as the `Option`: `match b.o ?? None {
 Some(n) => n, None => 0 }`.
 
+`&&`, `||` and `!` take `bool` operands (E0264, D99). `n || 5` on a number is
+refused, because a real `0` would become `5`, and so is `!s` on a string. Write
+the test out (`n != 0`, `s == ""`), give a `Nullable` its default with `??`,
+and `match` on an `Option`, which JavaScript reads as true even when it is
+`None`.
+
 ### Record literals and sum types
 
 ```glyph
@@ -568,9 +574,12 @@ There is **no object-literal shorthand** (`{ email }` is rejected; write
 
 `component` declarations emit React function components. JSX control flow uses a
 **restricted set of directives** — `<if>`, `<else>`, `<for>`, `<match>`,
-`<case>` — not arbitrary `{cond && ...}` expressions. A component takes no
-parameter or one props record, which is the object its element's attributes
-build: `component Greeting(name: string)` is E0229.
+`<case>` — not arbitrary `{cond && ...}` expressions: a `{cond && <el/>}` child
+is E0264, whose help writes the `<if>`. An `<if>`'s `cond` is a `bool`, as every
+operand of `&&`, `||` and `!` is (D99), so a number is tested with `!= 0` and a
+string with `!= ""`. A component takes no parameter or one props record, which
+is the object its element's attributes build: `component Greeting(name:
+string)` is E0229.
 
 ```glyph needs-react
 module greeting
@@ -2412,6 +2421,7 @@ written. The full catalogue:
 | E0261 | The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by the return its signature carries, which for a lambda bound by `let` is what its body returns (D98, G595). A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged | Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }` |
 | E0262 | A call of a React hook, or of a Glyph function that calls one, that may not run exactly once per render (G596, D84): inside a `match` arm, a `for`, a `loop`, a lambda, a `defer` or the children of `<if>`, `<else>`, `<case>` or `<for>`, or after a statement in the same body that can return early (a `match` or a loop holding a `return`, or a `?`), in a `component` or a hook. React matches hook calls by their order. A Glyph function is a hook when its body calls one, at any depth and across modules; names decide nothing. A Glyph-only rule: `tsc` does not check it | Call the hook at the top of the component and use its value inside the arm or the lambda; for a list, move the item into a component of its own that calls the hook |
 | E0263 | A name written twice in one list (D94): an element's attributes (a control element's included, on a DOM element compared after the `class`/`className` and `on_click`/`onClick` remap, and `children` given as an attribute beside children written between the tags), an object literal's keys, a record type's fields or an interface's members, a parameter list, or a type parameter list. `tsc` refuses each on the emitted TypeScript (TS1117, TS2300) except a control element's attribute, which the emitter drops without a word. A key or an attribute written before a spread whose type declares that field required is written twice too (G645, TS2783), since the spread's value is kept. A key after a spread, a field the spread declares optional, children in a spread, and an object pattern reading a key twice are not refused | Keep one. In a type or a parameter list, rename one if both are meant. Before a spread that sets the key, move the key after the spread or delete it |
+| E0264 | An operand of `&&`, `\|\|` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `""` as false and every object as true, so `n \|\| 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged | Write the test out: `n != 0`, `s != ""`, `b != 0n`. Give a `Nullable` a default with `??`, and `match` on an `Option`. In JSX, write `<if cond={...}>` with a `bool` condition |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |

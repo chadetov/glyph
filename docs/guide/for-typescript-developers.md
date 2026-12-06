@@ -28,6 +28,7 @@ in the right-hand column.
 | `try`/`finally` cleanup | `defer expr` | Cleanup runs on every exit path, greppable |
 | backtick templates | `"${expr}"` in normal strings, newlines included | Two forms: `"..."` decodes escapes, `"""..."""` is raw; both interpolate |
 | `function Card({ title }: Props)` | `component Card(props: Props)` | One props record, read as `props.title`; the element is checked against it before `tsc` |
+| `n \|\| 5`, `!s`, `{n && <p/>}` | `n != 0`, `s == ""`, `??`, `<if cond={...}>` | `&&`, `\|\|` and `!` take a `bool`, so a real `0` or `""` is never read as false |
 
 The rest of this page expands each.
 
@@ -343,6 +344,28 @@ runs: `<Card title="Q3" />` is E0211 naming the missing `count`, a misspelled
 prop is E0210, and a `?` prop like `note` may be left out. An element whose
 name is dotted, such as `<ui.Card />` under `import ui`, is a component
 whatever the case of its first letter, the same rule TypeScript applies.
+
+Conditional rendering is the `<if>` directive, with an `<else>` beside it when
+there is one. `{count && <Badge />}` is E0264 in Glyph, whatever `count` is:
+with a number it renders `0` when the count is zero, which is the bug
+TypeScript lets through. The condition is a `bool`, so a number is compared:
+
+```glyph needs-react
+module badge
+
+pub component Unread(props: { count: number }) {
+  return <div>
+    <if cond={props.count != 0}>
+      <span>{props.count} unread</span>
+    </if>
+  </div>
+}
+```
+
+The same holds outside JSX. Each operand of `&&` and `||`, and the operand of
+`!`, is a `bool`, so `retries || 3` on a number is refused: a caller asking for
+zero retries would get three. Write `retries != 0` for a test, give a
+`Nullable` its default with `??`, and `match` on an `Option`.
 
 ## Async is the same, with two differences
 

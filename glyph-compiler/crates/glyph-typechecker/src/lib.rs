@@ -930,17 +930,32 @@ pub enum TypeError {
     /// A call is never refused (`s.toUpperCase()`, `mut xs.push(x)`), and
     /// neither is a data property (`xs.length`): only a member the generated
     /// method table holds, outside a callee's position.
-    #[error("method `{method}` of `{type_name}` is read without being called")]
+    #[error("{}", uncalled_method_message(*.spelling, .method, .type_name))]
     ///
     /// `.bind`, `.call` and `.apply` on the read are refused with it (record
     /// 88): what they return is untyped in Glyph, and a lambda says the same
     /// thing checked. `call` is the call as the help writes it back
     /// (`s.toUpperCase()`), and `lambda` the lambda that wraps it, when the
     /// method takes no argument and its result has a type.
+    ///
+    /// The index spelling is the same read (G425): `xs["push"](1)` and
+    /// `let f = xs["map"]` name a method with a string key, and are refused
+    /// called or not, so a method has one spelling, the dot, and a call that
+    /// changes its receiver cannot escape `mut` (D5). It covers a `bool`'s
+    /// methods and the members of `set.Set`, `store.Store` and
+    /// `collections.Deque` as well. `spelling` says which form was written.
     UncalledBuiltinMethod {
         method: String,
         type_name: String,
-        builtin: BuiltinReceiver,
+        /// The built-in receiver, or `None` for a `bool` or a stdlib state
+        /// holder (`set.Set`, `store.Store`, `collections.Deque`), which
+        /// only the index spelling reaches.
+        builtin: Option<BuiltinReceiver>,
+        spelling: MethodReadSpelling,
+        /// Every method an index key's type can name, when it can name more
+        /// than one (`xs[m](4)` with `m: "push" | "unshift"`): there is then
+        /// no one call to write back. Empty otherwise.
+        key_names: Vec<String>,
         call: String,
         lambda: Option<String>,
         span: Span,
@@ -1567,6 +1582,28 @@ pub enum NullableReadKind {
     ChainEscapes,
 }
 
+/// Which spelling of a built-in method read E0234 refuses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MethodReadSpelling {
+    /// `s.toUpperCase` read without being called.
+    Dot,
+    /// `xs["push"]` or `s["toUpperCase"]`: a string key naming a method
+    /// (G425). `called` is whether the read is a call's callee.
+    Index { called: bool },
+}
+
+fn uncalled_method_message(spelling: MethodReadSpelling, method: &str, type_name: &str) -> String {
+    match spelling {
+        MethodReadSpelling::Dot => format!("method `{method}` of `{type_name}` is read without being called"),
+        MethodReadSpelling::Index { called: true } => {
+            format!("method `{method}` of `{type_name}` is called by index")
+        }
+        MethodReadSpelling::Index { called: false } => {
+            format!("method `{method}` of `{type_name}` is read by index without being called")
+        }
+    }
+}
+
 /// Which prelude tagged type a `?.` was written on (E0236).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaggedContainer {
@@ -2157,24 +2194,43 @@ impl TypeError {
         }
         if let TypeError::UncalledBuiltinMethod {
             builtin,
+            spelling,
+            key_names,
             call,
             lambda,
             ..
         } = self
         {
+            let why = match call.starts_with("mut ") {
+                true => "A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for, and a call that changes its receiver is a `mut` statement (D5); `tsc` accepts the index form.",
+                false => "A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for; `tsc` accepts the index form.",
+            };
+            if let [first, second, ..] = key_names.as_slice() {
+                let names = match key_names.len() {
+                    2 => format!("`{first}` or `{second}`"),
+                    _ => format!("`{first}`, `{second}` or another method"),
+                };
+                return Some(Cow::Owned(format!(
+                    "The key can name {names}, so no one call replaces it: call the method by name with a dot, `{call}`, and choose between the methods with a `match` on the key. {why}",
+                )));
+            }
+            if let MethodReadSpelling::Index { called: true } = spelling {
+                return Some(Cow::Owned(format!("Write `{call}`. {why}")));
+            }
             let wrap = match lambda {
                 Some(l) => format!("wrap the call in a lambda, `{l}`"),
                 None => format!("wrap the call in a lambda that calls `{call}`"),
             };
-            let std = match builtin.std_module() {
-                Some(m) => format!(
-                    " `{m}` holds Glyph's own functions over {}, which can be passed as values.",
-                    builtin.runtime_name()
-                ),
+            let std = match builtin.and_then(|b| Some((b.std_module()?, b.runtime_name()))) {
+                Some((m, runtime)) => format!(" `{m}` holds Glyph's own functions over {runtime}, which can be passed as values."),
                 None => String::new(),
             };
+            let read = match spelling {
+                MethodReadSpelling::Index { .. } => "Read the method with a dot and call it where it is read",
+                MethodReadSpelling::Dot => "Call the method where it is read",
+            };
             return Some(Cow::Owned(format!(
-                "Call the method where it is read, `{call}`. To hand it on as a value, {wrap}; `.bind` and `.call` are refused like the read itself, because what they return is untyped in Glyph.{std}",
+                "{read}, `{call}`. To hand it on as a value, {wrap}; `.bind` and `.call` are refused like the read itself, because what they return is untyped in Glyph.{std}",
             )));
         }
         if let TypeError::NoTextForm { help, .. } | TypeError::CoalesceOnTagged { help, .. } = self {
@@ -2441,7 +2497,7 @@ impl TypeError {
                 "The type could be a literal union these arms cover, or a plain `string` they never can. Without its declaration the checker cannot tell which, and a match it cannot prove covers every value is not accepted.",
             ),
             TypeError::UncalledBuiltinMethod { .. } => Some(
-                "A method reads its receiver from `this`, which a call through the member supplies. Read alone, the method is a bare function, and an ES module is strict, so calling it later runs it with `this` undefined and throws a TypeError. `tsc` accepts the read.",
+                "A method reads its receiver from `this`, which a call through the member supplies. Read alone, the method is a bare function, and an ES module is strict, so calling it later runs it with `this` undefined and throws a TypeError. `tsc` accepts the read. A string index naming the method (`xs[\"push\"]`) is the same read in a second spelling, and is refused called or not, so a method has one spelling.",
             ),
             TypeError::NoTextForm { .. } => Some(
                 "A value becomes text in three places: a `${}`, a `+` with a string, and `string.from`. Only a string, a number or a bool has a text form; anything else prints JavaScript's default, such as `[object Object]`, and `tsc` accepts all three.",

@@ -1164,7 +1164,20 @@ pub fn explain(code: &str) -> Option<&'static str> {
             without calling it, and what they return is untyped in Glyph. They \
             run correctly, and `tsc` accepts them, but the lambda says the same \
             thing and is checked. `.apply` is the same read.\n\n\
-            A call is never refused for its form: `s.toUpperCase()`, \
+            A string index naming a method is the same read in a second \
+            spelling, and is refused called or not (G425):\n\n\
+            xs[\"push\"](4)                // E0234: write `mut xs.push(4)`\n\
+            let f = xs[\"map\"]            // E0234\n\n\
+            `tsc` accepts both. The called one runs as the method, so it \
+            changed `xs` with no `mut` line for a search to find (D5). The \
+            key is judged by its type, so a name typed by a string-literal \
+            union with a method among its members is refused too. The methods \
+            of a `bigint` and a `bool`, and the members of a `set.Set`, a \
+            `store.Store` and a `collections.Deque`, are judged the same way \
+            through an index. A data property \
+            (`xs[\"length\"]`), a numeric name (`v[\"0\"]`) and a key of a \
+            `Record` map are not.\n\n\
+            A call with a dot is never refused for its form: `s.toUpperCase()`, \
             `mut xs.push(x)` and `xs.map(f)` are all legal, and so is a data \
             property (`xs.length`). The methods are read from a table generated \
             out of TypeScript's library, which also types each call: \
@@ -2794,8 +2807,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0234",
         phase: "typechecker",
-        meaning: "A method of an `Array<T>`, a `string` or a `number` read without being called: `let up = s.toUpperCase`, or `xs.map(s.trim)`. The read hands on a bare function, and an ES module is strict, so calling it later runs it with `this` undefined and throws a TypeError. `tsc` accepts the read. A call is never refused (`s.toUpperCase()`, `mut xs.push(x)`), and neither is a data property (`xs.length`). The methods are the ones in the table generated from TypeScript's library, which also types each call's arguments and result (G312). `.bind`, `.call` and `.apply` on the read are refused too: their results are untyped in Glyph, and `tsc` accepts them",
-        fix: "Call the method where it is read, `s.toUpperCase()`; to hand it on as a value, wrap the call in a lambda, `fn() -> string { return s.toUpperCase() }`, or pass the `std/array`, `std/string` or `std/math` function. Not `.bind` or `.call`",
+        meaning: "A method of an `Array<T>`, a `string` or a `number` read without being called: `let up = s.toUpperCase`, or `xs.map(s.trim)`. The read hands on a bare function, and an ES module is strict, so calling it later runs it with `this` undefined and throws a TypeError. `tsc` accepts the read. A call is never refused (`s.toUpperCase()`, `mut xs.push(x)`), and neither is a data property (`xs.length`). The methods are the ones in the table generated from TypeScript's library, which also types each call's arguments and result (G312). `.bind`, `.call` and `.apply` on the read are refused too: their results are untyped in Glyph, and `tsc` accepts them. A string index naming one of these methods, a `bigint`'s or a `bool`'s, or a member of a `set.Set`, a `store.Store` or a `collections.Deque`, is the same read in a second spelling (G425) and is refused called or not: `xs[\"push\"](4)`, `s[\"toUpperCase\"]()`, `let f = xs[\"map\"]`, `seen[\"add\"](x)`, and a key whose type is a string-literal union with a method among its members. `tsc` accepts all of these, and since 0.1.200 a called one runs as the method, so `xs[\"push\"](4)` changed `xs` with no `mut` (D5). The help writes the dot call, with `mut` for a method that changes its receiver (`mut xs.push(4)`); a key that can name more than one method gets the advice to call each by name. `mut xs[\"push\"](4)` is E0002, whose help names the same statement. A data property (`xs[\"length\"]`), a numeric name (`v[\"0\"]`), a key of a `Record` map and a record field holding a function (`r[\"f\"](1)`) are not refused",
+        fix: "Call the method where it is read, `s.toUpperCase()`; to hand it on as a value, wrap the call in a lambda, `fn() -> string { return s.toUpperCase() }`, or pass the `std/array`, `std/string` or `std/math` function. Not `.bind` or `.call`. For the index spelling, write the dot call, `mut xs.push(4)`",
     },
     CodeEntry {
         code: "E0235",

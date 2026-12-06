@@ -1220,3 +1220,56 @@ fn a_deferred_mutating_call_is_written_through_a_function() {
         &program("  let undo = fn() -> void {\n    mut xs.push(1)\n  }\n  defer undo()"),
     );
 }
+
+/// G425 and G579 (record 218): each of the nine mutating methods called by
+/// a string index. Since 0.1.200 emits a read as an element-access call,
+/// `xs["push"](4)` ran as the method and changed `xs` with no `mut` and no
+/// diagnostic in either mode. It is E0234 now, with full `check` agreeing,
+/// the help writes the `mut` statement, and `glyph run` refuses to build,
+/// so the array is never changed by an index-spelled call.
+#[test]
+fn a_mutating_method_called_by_index_is_e0234_and_never_runs() {
+    for (method, args) in NINE {
+        let src = program(&format!("  xs[\"{method}\"]({args})"));
+        let (message, help) = one(&src, "E0234");
+        assert_eq!(message, format!("method `{method}` of `Array<number>` is called by index"));
+        assert!(help.starts_with(&format!("Write `mut xs.{method}({args})`.")), "{help}");
+        let full = check(&project("full", &src), false);
+        let codes: Vec<String> = errors(&full).iter().map(|d| d["code"].as_str().unwrap_or("").to_string()).collect();
+        assert_eq!(codes, vec!["E0234".to_string()], "{method}: {full:#}");
+    }
+    // The coordinator's program, run: the build fails and nothing prints.
+    let dir = project(
+        "run",
+        "module main\n\
+         \n\
+         import std/io\n\
+         \n\
+         fn main(argv: Array<string>) -> number {\n\
+         \x20 let xs: Array<number> = [1, 2, 3]\n\
+         \x20 xs[\"push\"](4)\n\
+         \x20 io.println(\"after ${xs.length}\")\n\
+         \x20 return 0\n\
+         }\n",
+    );
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(&dir)
+        .args(["run", "src/main.glyph"])
+        .output()
+        .expect("run glyph run");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "glyph run built an index-spelled push:\n{stdout}\n{stderr}");
+    assert!(!stdout.contains("after"), "{stdout}");
+    assert!(stderr.contains("E0234") || stdout.contains("E0234"), "{stdout}\n{stderr}");
+}
+
+/// The parser's E0002 on `mut xs["push"](4)` names the statement E0234
+/// asks for, so the two give the same advice.
+#[test]
+fn mut_before_a_call_by_index_names_the_dot_call() {
+    let found = refusals(&program("  mut xs[\"push\"](4)"));
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].0, "E0002");
+    assert!(found[0].2.starts_with("To call the method, write `mut xs.push(4)`."), "{}", found[0].2);
+}

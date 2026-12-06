@@ -35,13 +35,14 @@
 //! emitted as `c[__glyph_key(c, k)]`, which `tsc` judges as the direct
 //! `c[k]` (G576).
 
-use glyph_ast::Expr;
+use glyph_ast::{Expr, Span};
 
 use super::{ty_is_decidable, Assigner, KeyDomain};
-use crate::builtin_members::BuiltinReceiver;
+use crate::builtin_members::{BooleanMembers, BuiltinMethod, BuiltinReceiver};
+use crate::mutation::MemberClass;
 use crate::pending::expr_source;
 use crate::ty::{ty_display, Primitive, Ty};
-use crate::TypeError;
+use crate::{MethodReadSpelling, TypeError};
 
 /// What the key of one index expression is held to.
 enum IndexKey {
@@ -114,6 +115,103 @@ impl Assigner<'_> {
         });
     }
 
+    /// E0234 in its index spelling (G425, record 218): a string key that
+    /// names a method, `xs["push"](4)`, `s["toUpperCase"]()` or
+    /// `let f = xs["map"]`. Reported at the index expression, read or
+    /// called, and the read is left untyped. `tsc` accepts every one. Since
+    /// 0.1.200 emits a read as an element-access call, the called form runs
+    /// as the method, so `xs["push"](4)` changed `xs` with no `mut` (D5);
+    /// the one not called hands on a bare method that throws when it runs.
+    ///
+    /// The receivers are the built-in ones (an `Array<T>`, a `string`, a
+    /// `number`, a `bigint`, a `bool`) and the stdlib state holders the checker models
+    /// (`set.Set`, `store.Store`, `collections.Deque`). The key is judged by
+    /// its type, so a name whose type is a string-literal union with a method
+    /// among its members is the same read. A data property (`xs["length"]`),
+    /// a numeric name (`v["0"]`) and a key of a `Record` map or a record
+    /// name no method and are not this rule's. Returns whether it reported.
+    pub(super) fn judge_indexed_method(&mut self, object: &Expr, index: &Expr, span: Span, obj_ty: &Ty) -> bool {
+        let key = self.tm.get(index.span()).clone();
+        if !ty_is_decidable(&key) || key.is_unknown() {
+            return false;
+        }
+        let key = self.canonicalize_aliases(&key);
+        let Some(values) = self.string_literal_union_values(&key) else {
+            return false;
+        };
+        // Each method the key can name: its name, whether a call changes the
+        // receiver, and the call's built-in row when it has one.
+        let (builtin, elem, named): (Option<BuiltinReceiver>, Ty, Vec<IndexedMethod>) =
+            match self.builtin_receiver_elem(obj_ty) {
+                Some((receiver, elem)) => {
+                    let named = values
+                        .iter()
+                        .filter_map(|v| receiver.method(v))
+                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m) })
+                        .collect();
+                    (Some(receiver), elem, named)
+                }
+                // A `bool` is not a `BuiltinReceiver` (its dot reads are
+                // G507's), but its methods are generated rows all the same.
+                None if matches!(self.resolve_alias_chain(obj_ty), Ty::Prim(Primitive::Bool)) => {
+                    let named = values
+                        .iter()
+                        .filter_map(|v| BooleanMembers::method(v))
+                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m) })
+                        .collect();
+                    (None, Ty::Unknown, named)
+                }
+                None => {
+                    let named = values
+                        .iter()
+                        .filter_map(|v| match self.stdlib_member(object, v) {
+                            Some(((module, ty, name, class), _)) if is_state_holder(module, ty) => Some(IndexedMethod {
+                                name,
+                                mutates: class == MemberClass::Mutating,
+                                row: None,
+                            }),
+                            _ => None,
+                        })
+                        .collect();
+                    (None, Ty::Unknown, named)
+                }
+            };
+        let Some(first) = named.first() else {
+            return false;
+        };
+        let called = self.call_callee == Some(span);
+        let recv = expr_source(object);
+        let args = match &self.index_callee_args {
+            Some((at, args)) if *at == span && !args.contains("...") => args.clone(),
+            _ => "...".to_string(),
+        };
+        let single = named.len() == 1;
+        let (call, lambda) = match first.row {
+            // A read not called: the help that E0234's dot spelling gives.
+            Some(m) if single && !called => self.method_call_help(object, m, &elem),
+            _ => {
+                let mark = if first.mutates { "mut " } else { "" };
+                let args = if called && single { args } else { "...".to_string() };
+                (format!("{mark}{recv}.{}({args})", first.name), None)
+            }
+        };
+        let key_names = match single {
+            true => Vec::new(),
+            false => named.iter().map(|m| m.name.to_string()).collect(),
+        };
+        self.errors.push(TypeError::UncalledBuiltinMethod {
+            method: first.name.to_string(),
+            type_name: ty_display(obj_ty),
+            builtin,
+            spelling: MethodReadSpelling::Index { called },
+            key_names,
+            call,
+            lambda,
+            span,
+        });
+        true
+    }
+
     /// The key domain of a container type: an array, or a `Record` map whose
     /// key type is one this rule decides. `None` for anything else.
     fn index_key(&self, ty: &Ty) -> Option<IndexKey> {
@@ -135,6 +233,20 @@ impl Assigner<'_> {
             None => false,
         }
     }
+}
+
+/// A method an index key names (G425).
+struct IndexedMethod {
+    name: &'static str,
+    mutates: bool,
+    /// The built-in method's row; `None` for a stdlib state holder's member.
+    row: Option<&'static BuiltinMethod>,
+}
+
+/// The stdlib state holders whose members an index key can name (record
+/// 218): the three types whose writes E0240 holds to `mut`.
+fn is_state_holder(module: &str, ty: &str) -> bool {
+    matches!((module, ty), ("set", "Set") | ("store", "Store") | ("collections", "Deque"))
 }
 
 /// `K` of a `Record<K, V>` written directly, with no alias to see through.

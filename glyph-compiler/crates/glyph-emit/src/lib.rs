@@ -3439,12 +3439,46 @@ impl<'a> Emitter<'a> {
         }
     }
 
-/// An assignment target, rendered without the bounds check a read gets.
+    /// A read `c[k]`, with `obj` the already rendered container.
     ///
-    /// `mut xs[i] = v` has to emit `xs[i] = v`; wrapping the target would
-    /// produce `__glyph_index(xs, i) = v`, which is not assignable. Writing
-    /// past the end of an array is also not the bug G30 is about: it grows the
-    /// array rather than handing back a value that was never there.
+    /// It is written `c[__glyph_key(c, k)]`: the helper runs the G30 bounds
+    /// check and hands the key back, so `tsc` sees the direct read and
+    /// accepts exactly the keys `c[k]` accepts, with `c[k]`'s type (G576).
+    /// A helper typed `<C, K extends keyof C>(c: C, k: K): C[K]` cannot: it
+    /// refused `rs[1]` on a `Record<string, V>` and `v["0"]` on an array,
+    /// which `tsc` accepts at the same write.
+    ///
+    /// The container is named twice, so it must be evaluated once. A plain
+    /// name is read twice, both before the key runs, which is one value. Any
+    /// other container is held first, `(__glyph_held = c)[__glyph_key(
+    /// __glyph_held, k)]`; the holder is read back before `k` is evaluated, so
+    /// a read nested in `k` that reuses it cannot disturb this one. The key
+    /// call is marked with the key's span, so a `tsc` error at the key lands
+    /// on the key.
+    fn index_read(&self, object: &Expr, obj: String, index: &Expr) -> Result<String, EmitError> {
+        let key = self.expr(index)?;
+        let (base, again) = match object {
+            Expr::Ident { name, span } if !self.is_json_named_parse(name, *span) => {
+                (obj, name.to_string())
+            }
+            _ => (
+                format!("(__glyph_held = {obj})"),
+                "__glyph_held".to_string(),
+            ),
+        };
+        let check = self.wrap_mark(
+            format!("__glyph_key({again}, {key})"),
+            index.span(),
+            MappedKind::Expr,
+        );
+        Ok(format!("{base}[{check}]"))
+    }
+
+    /// An assignment target, rendered without the bounds check a read gets.
+    ///
+    /// `mut xs[i] = v` emits `xs[i] = v`, with no key check: writing past the
+    /// end of an array is not the bug G30 is about. It grows the array rather
+    /// than handing back a value that was never there.
     fn lvalue(&mut self, e: &Expr) -> Result<String, EmitError> {
         match e {
             Expr::Index { object, index, .. } => Ok(format!(
@@ -4042,7 +4076,7 @@ impl<'a> Emitter<'a> {
                         let pairs = match self.iter_shape(&f.iter) {
                             IterShape::Array => format!("{iter}.entries()"),
                             IterShape::Record => format!("{}.entries({iter})", self.g("Object")),
-                            // Written bare, like `__glyph_index` and
+                            // Written bare, like `__glyph_key` and
                             // `__glyph_eq`: a Glyph runtime global the bootstrap
                             // installs, not a JS one a module could shadow.
                             IterShape::Unknown => format!("__glyph_pairs({iter})"),
@@ -9765,10 +9799,7 @@ impl<'a> Emitter<'a> {
             }
             Expr::Index { object, index, .. } => {
                 let (obj, awaited) = self.emit_await_spine(object)?;
-                Ok((
-                    format!("__glyph_index({obj}, {})", self.expr(index)?),
-                    awaited,
-                ))
+                Ok((self.index_read(object, obj, index)?, awaited))
             }
             // Spine bottom (an identifier, a literal, a parenthesized
             // expression): no call here, so no `await` is inserted.
@@ -9927,11 +9958,8 @@ impl<'a> Emitter<'a> {
             // A read goes through the bounds check (G30); an assignment target
             // does not, and is emitted by `lvalue` below.
             Expr::Index { object, index, .. } => {
-                format!(
-                    "__glyph_index({}, {})",
-                    self.expr(object)?,
-                    self.expr(index)?
-                )
+                let obj = self.expr(object)?;
+                self.index_read(object, obj, index)?
             }
             // Glyph async is colorless: a call's declared type is its awaited
             // type and `await` may syntactically wrap a whole method chain
@@ -12954,6 +12982,46 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
     /// A declared `unknown` iterand has no settled shape any more than an
     /// untyped one: the value may be an array, and the record form bound a
     /// string index, so `i + 1` gave `"01"`. It defers to the run time.
+    /// A read is the direct `c[k]` with its key checked (G576), so `tsc`
+    /// judges and types it as the direct read. A plain name is repeated; it
+    /// is read twice before the key runs, which is one value.
+    #[test]
+    fn a_read_of_a_name_checks_the_key_in_place() {
+        let ts = emit(
+            "module m\n\
+             fn f(rs: Record<string, unknown>, v: Array<string>) -> unknown {\n\
+             \x20 let a = rs[1]\n\
+             \x20 return v[\"0\"]\n\
+             }\n",
+        );
+        assert!(ts.contains("let a = rs[__glyph_key(rs, 1)];"), "got:\n{ts}");
+        assert!(ts.contains("return v[__glyph_key(v, \"0\")];"), "got:\n{ts}");
+        assert!(!ts.contains("__glyph_index"), "got:\n{ts}");
+    }
+
+    /// Any other container is held before its key runs, so it is evaluated
+    /// once and in source order, a read nested in the key included. An
+    /// assignment target is still written bare.
+    #[test]
+    fn a_read_of_anything_else_holds_the_container_once() {
+        let ts = emit(
+            "module m\n\
+             type Box = { xs: Array<number> }\n\
+             fn f(b: Box, g: Array<Array<number>>) -> number {\n\
+             \x20 mut g[0][1] = 2\n\
+             \x20 return b.xs[g[0][1]]\n\
+             }\n",
+        );
+        assert!(ts.contains("g[__glyph_key(g, 0)][1] = 2;"), "got:\n{ts}");
+        assert!(
+            ts.contains(
+                "return (__glyph_held = b.xs)[__glyph_key(__glyph_held, \
+                 (__glyph_held = g[__glyph_key(g, 0)])[__glyph_key(__glyph_held, 1)])];"
+            ),
+            "got:\n{ts}"
+        );
+    }
+
     /// Contextual typing (D55) made this reachable from an omitted lambda
     /// annotation: `01_validator`'s `parse: fn(input) { .. }` types `input`
     /// as the slot's declared `unknown`.

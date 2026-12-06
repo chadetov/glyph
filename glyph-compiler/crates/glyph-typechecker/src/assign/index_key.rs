@@ -31,8 +31,9 @@
 //! Not judged: a container the checker does not read as one of these, a key
 //! type that is none of these (a type parameter, an interop type), and a key
 //! whose own type the checker does not know. Every refusal here is one `tsc`
-//! makes, at the write (TS7053, TS7015, TS2538) or through the emitted
-//! `__glyph_index` helper at a read (TS2345).
+//! makes (TS7053, TS7015, TS2538), at a write and at a read alike: a read is
+//! emitted as `c[__glyph_key(c, k)]`, which `tsc` judges as the direct
+//! `c[k]` (G576).
 
 use glyph_ast::Expr;
 

@@ -17,6 +17,13 @@ npx tsc                     # dist/*.ts -> dist/*.js, per your tsconfig
 node dist/main.js
 ```
 
+Glyph checks the emitted code with `noUncheckedIndexedAccess` off, as the
+tsconfig it generates has it. An index read `xs[i]` on an `Array<E>` is an `E`
+because Glyph's read throws a `RangeError` out of range instead of handing back
+`undefined`. Under a tsconfig of your own that turns the flag on, `tsc` types the
+same read as `E | undefined` and refuses the uses that expect an `E`, so leave
+the flag off for the emitted files, or compile them with their own tsconfig.
+
 What you deploy is ordinary JavaScript. Nothing about it announces that it came
 from Glyph, which is the point: your ops story is your existing JavaScript ops
 story.

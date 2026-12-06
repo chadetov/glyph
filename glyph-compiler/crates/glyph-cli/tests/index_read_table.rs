@@ -30,7 +30,7 @@ use std::process::Command;
 
 /// The containers, each named by a plain parameter (emitted
 /// `c[__glyph_key(c, k)]`) and reached through a field (emitted with the
-/// container held, `(__glyph_held = box.c)[...]`).
+/// container held, `(__glyph$held = box.c)[...]`).
 const CONTAINERS: &[(&str, &str)] = &[
     ("v", "Array<string>"),
     ("rs", "Record<string, number>"),
@@ -460,5 +460,54 @@ fn a_read_evaluates_its_container_once_and_keeps_the_bounds_check() {
         stderr.contains("RangeError: index 3 is out of range for an array of length 3"),
         "{stderr}"
     );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+const HELD2: &str = "module main\n\
+\n\
+import std/io\n\
+import std/json\n\
+\n\
+type Box = {\n\
+\x20 xs: Array<number>,\n\
+}\n\
+\n\
+fn main(argv: Array<string>) -> number {\n\
+\x20 let __glyph_held: unknown = 7\n\
+\x20 let b: Box = { xs: [1, 2], }\n\
+\x20 let a = b.xs[1]\n\
+\x20 let s = json.stringify(__glyph_held)\n\
+\x20 io.println(\"${a} ${s}\")\n\
+\x20 return 0\n\
+}\n";
+
+/// Record 217's `held2`: the holder a held read writes is a name Glyph
+/// cannot spell (`$` is E0002), so a user's `__glyph_held` keeps its value
+/// across a read through it. With the holder named `__glyph_held` the
+/// emitted read wrote into the user's own local and this printed `2 [1,2]`
+/// with both checks green.
+#[test]
+fn a_held_read_leaves_a_users_name_alone() {
+    if !glyph_cli::test_support::js_toolchain_available() {
+        return;
+    }
+    let root = std::env::temp_dir().join(format!("glyph_index_read_held2_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("src")).expect("mkdir");
+    std::fs::write(
+        root.join("package.json"),
+        "{ \"name\": \"held2\", \"version\": \"0.0.0\", \"glyph\": {} }\n",
+    )
+    .expect("write package.json");
+    std::fs::write(root.join("src").join("main.glyph"), HELD2).expect("write module");
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .args(["run", "."])
+        .current_dir(&root)
+        .output()
+        .expect("run glyph run");
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+    assert!(out.status.success(), "{stdout}{stderr}");
+    assert_eq!(stdout, "2 7\n", "stderr:\n{stderr}");
     let _ = std::fs::remove_dir_all(&root);
 }

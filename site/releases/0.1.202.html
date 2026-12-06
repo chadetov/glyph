@@ -1,0 +1,20 @@
+---
+version: 0.1.202
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: A method named by a string key is refused
+---
+            <p>Since 0.1.200, a method called through a string key, such as <code>xs["push"](4)</code>, ran as the method. On a <code>let</code> array that changed the array with no <code>mut</code>, and neither Glyph nor <code>tsc</code> reported it, while <code>xs.push(4)</code> written with a dot is refused until it is a <code>mut</code> statement. Before 0.1.200 the same call threw at run time. The 0.1.200 notes list this as a known issue.</p>
+
+            <p>A string key that names a built-in method is now refused with E0234, whether the method is read or called. This covers arrays, strings, numbers, bigints, bools and the stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code>, and a key typed as a union of literals counts when any member names a method. The help writes the dot form:</p>
+<pre><code>error[E0234]: method `push` of `Array&lt;number&gt;` is called by index
+  help: Write `mut xs.push(4)`.</code></pre>
+            <p>A non-mutating method gets the plain dot form (<code>xs.slice(0)</code>). When the receiver is not something a name holds, as in <code>mk()["push"](1)</code>, the help says to bind it with <code>let</code> first, because <code>mut mk().push(1)</code> would be refused too. A receiver that is a type parameter prints by name, as in <code>Array&lt;T&gt;</code>.</p>
+
+            <p>These still pass: data properties such as <code>xs["length"]</code>, numeric keys, keys of a <code>Record</code> or a record type (including a field that holds a function and happens to be called <code>push</code>). A key whose type comes from <code>extern_ts</code> or <code>typeof</code> is not judged, and neither are <code>decimal.Decimal</code> and <code>sqlite.Db</code> receivers.</p>
+
+            <p>A new catch case runs the original program through <code>glyph run</code> and fails the build if an index-spelled write ever compiles again, so the next emitter change that opens a hole like this one turns CI red.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. <code>xs["push"](4)</code> exits 0 under 0.1.201's <code>check --no-tsc</code> and full <code>check</code> (and <code>glyph run</code> prints the changed array) and exits 1 under 0.1.202. Across the corpus script's 381 programs, only the new catch case changes.</p>

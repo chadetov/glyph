@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-06. -->
+<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 For teams
 
@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.201, 200 in all, and 3 of them shipped between 1 Dec 2026 and 6 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 75 entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.202, 201 in all, and 4 of them shipped between 1 Dec 2026 and 7 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 76 entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.202](https://glyphlang.io/versions/2026-12/#0.1.202): The note does not say.
 - [0.1.200](https://glyphlang.io/versions/2026-12/#0.1.200): “Full `check` over the 32 example apps gives the same exit code under both versions, and the corpus script's 379 programs show no change.”
 - [0.1.199](https://glyphlang.io/versions/2026-12/#0.1.199): The note does not say.
 - [0.1.197](https://glyphlang.io/versions/2026-11/#0.1.197): The note does not say.
 - [0.1.196](https://glyphlang.io/versions/2026-11/#0.1.196): The note does not say.
 - [0.1.194](https://glyphlang.io/versions/2026-11/#0.1.194): The note does not say.
-- [0.1.193](https://glyphlang.io/versions/2026-11/#0.1.193): The note does not say.
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

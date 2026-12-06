@@ -1,0 +1,18 @@
+---
+version: 0.1.203
+month: 2026-12
+date: 2026-12-07
+headline: Find an existing function by its signature
+---
+            <p>Before writing a helper, it helps to know whether one already exists. <code>glyph query signatures</code> searches the project and the standard library for declarations that fit a function type:</p>
+<pre><code>glyph query signatures --type 'fn(string) -> string' [--path src/main.glyph] [--limit N]</code></pre>
+            <p>The same search is available to agents as the MCP tool <code>glyph_signatures</code>, which brings the tool count to twelve.</p>
+
+            <p>Each match has a tier, not a score. <code>EXACT</code> means the declaration has exactly the queried type. <code>ASSIGNABLE</code> means a call with arguments of the queried parameter types type-checks and returns something the queried result accepts, with any type parameters filled in and shown. <code>UNDETERMINED</code> lists a candidate the checker cannot decide either way, with the reason. Every <code>EXACT</code> and <code>ASSIGNABLE</code> answer is a claim that the call compiles; in review, each one was written out and compiled under full <code>check</code>, and none failed.</p>
+
+            <p>A candidate with a bounded type parameter is checked against its bound: <code>fn by_name&lt;T: HasName&gt;</code> drops out of a query whose argument has no <code>name</code>. The query can name a type alias, which is read through to its function type, and a project type when <code>--path</code> says where to resolve it. A query for <code>Promise&lt;string&gt;</code> is refused with the reminder that an <code>async fn</code> returns its value directly.</p>
+
+            <p>Some answers are less complete than they could be. A record that satisfies an interface bound, an F-bound or an inline record parameter is reported as <code>UNDETERMINED</code> even when the call compiles (G705). A query that names a refined <code>where</code> type lists many unrelated candidates as undecided (G706). Generic signatures print without their type-parameter list (G707). The translated agents pages still say eleven tools.</p>
+
+            <h3>Breaking</h3>
+            <p>No. It adds a query and a tool, and changes no checker rule. The corpus script's programs give the same exit codes as under 0.1.202.</p>

@@ -14924,7 +14924,7 @@ and is the owner's to confirm.
   the checker holds. On the catch case, `check --no-tsc` exits 0 under the
   published 0.1.152 and 1 here, with E0237.
 
-- **G386. `||`, `&&` and `!` accept numbers and strings.** `return requested || 3` with `requested: number` returns `3` for a real `0`,
+- **G386. [FIXED] `||`, `&&` and `!` accept numbers and strings.** `return requested || 3` with `requested: number` returns `3` for a real `0`,
   and `match !discount_pct { ... }` treats `0` as false and gives `90`. Glyph has
   `??` for a default and `==` for a test, so requiring `bool` operands costs a
   correct program nothing.
@@ -14952,6 +14952,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.209 (the release build): `return requested || 3` with `requested: number` and `match !discount_pct { true => 90, false => 100, }` are no diagnostics under `--no-tsc`, `tsc --strict` passes; `glyph run` prints `3` and `90` for inputs `0` and `0`.*
 
   *Reproduced against 0.1.215 (the release build): `return requested || 3` with `requested: number` and `match !discount_pct { true => 90, false => 100, }` are no diagnostics under `--no-tsc`, `tsc --strict` passes; `glyph run` prints `3` and `90` for inputs `0` and `0`.*
+
+  Fixed in 0.1.220 (D99, record 216). Each operand of `&&` and `||`, and the
+  operand of `!`, must be a `bool`; a `number`, an `int`, a `bigint`, a
+  `string`, a `Nullable`, an `Option`, a record, an array, `unknown` and an
+  unbounded type parameter are E0264, judged where the operand's type is
+  decided. The help writes the test the operand stood for (`requested != 0`,
+  `s == ""`, `b == 0n`), names `??` for a `Nullable` and writes the `match`
+  for an `Option`. The probe above, `requested || 3` with `requested = 0`
+  and `!""`, exits 0 and prints `3 true` under the published 0.1.200, and is
+  E0264 at both lines under this build, with and without `tsc`. The catch
+  case is a `refused` case now, `or-on-a-number`.
 
 - **G387. [FIXED] `std/sqlite` accepts a query built by interpolation.** `db.query("SELECT * FROM users WHERE name = '${name}'", [])` checks clean, so
   the stdlib's own database API takes an injectable string. `std/taint` exists
@@ -16969,7 +16980,7 @@ and is the owner's to confirm.
   The read and G501's `mut` write take the element type from one helper,
   `indexed_element_ty` (record 203).
 
-- **G442. `{cond && <el/>}` with a number `cond` passes both checkers and
+- **G442. [FIXED] `{cond && <el/>}` with a number `cond` passes both checkers and
   renders `0`.** `component A(props: { n: number }) { return
   <div>{props.n && <p>x</p>}</div> }` is `no diagnostics` under `check
   --no-tsc` and under full `check`, and the emitted `&&` renders `0` when
@@ -17001,6 +17012,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.208 (the release build): `<div>{props.n && <p>x</p>}</div>` with `n: number` is `no diagnostics` under `check --no-tsc` and passes `tsc --strict` under full `check`, emitting `(props.n && React.createElement("p", null, "x"))`; `<if cond={props.n}>` is also accepted and emits a ternary.*
 
   *Reproduced against 0.1.214 (the release build): `<div>{props.n && <p>x</p>}</div>` with `n: number` is `no diagnostics` under `check --no-tsc` and passes `tsc --strict` under full `check`, emitting `(props.n && __glyph_el("p", { children: "x" }))` (the published 0.1.213 emits the same `__glyph_el` spelling); `<if cond={props.n}>` is also accepted and emits a ternary.*
+
+  Fixed in 0.1.220 (D99, record 216), which decided for the sentence in
+  `AGENTS.md`. A JSX child written as `{cond && <el/>}` is E0264 whatever
+  `cond` is, with a help that writes `<if cond={...}>`: `<if
+  cond={props.flag}>` for a `bool`, `<if cond={props.n != 0}>` for a
+  `number`. An `<if>`'s `cond` must be a `bool`, so `<if cond={props.n}>` is
+  E0264 too, with the help `props.n != 0`. A `&&` inside an attribute value
+  is an ordinary operator and is judged by its operands. Both probes exit 0
+  under the published 0.1.200 and 1 under this build, with and without
+  `tsc`.
 
 - **G443. A ternary inside JSX is a parse error at the wrong token.**
   `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` stops with ``[E0003]
@@ -20239,3 +20260,17 @@ and is the owner's to confirm.
   at `a`'s `type Issue`.*
 
   *Reproduced against 0.1.218 (the release build): the two-module program above (module `a` declaring `pub type Issue = { id: string, title: string }`, `main` returning `json.parse<Array<string>>(text)` as `Result<Array<string>, Array<a.Issue>>`) exits 0 under `check --no-tsc` with no diagnostic and 1 under full `check` with TS2322, `Type 'Issue' is missing the following properties from type 'Issue': id, title`.*
+
+- **G672. `<if n>` with a positional attribute is E0300 "not implemented
+  yet".** `<div><if n><p>x</p></if></div>` stops with ``[E0300] emit: TS
+  emission for a directive missing its required attribute is not
+  implemented yet``, with the help "Rewrite using a construct the v1
+  emitter supports". Nothing is missing from the emitter: `<if>` takes its
+  condition as `cond={...}`, and the positional form is not part of D6 for
+  `<if>`. The refusal should come from the checker, name `cond`, and write
+  `<if cond={n}>` (with D99's comparison when `n` is not a `bool`). Found by
+  the 0.1.220 builder, probing record 216's `<if n>`.
+
+  *Reproduced against 0.1.200 (the release build, 2026-12-06): `let n =
+  props.n` then `<if n>` exits 1 under `check --no-tsc` with the E0300
+  above.*

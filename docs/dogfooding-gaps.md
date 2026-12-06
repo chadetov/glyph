@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-519 entries, 370 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-125 are open. G144, the D28 boundary cast that never reached the returns a
+520 entries, 372 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+124 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -15890,7 +15890,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.201 (the release build) with record 151's probe `y01`: `fn f(ys: Array<number>) -> number { mut ys.push(4) }` exits 0 under `check --no-tsc` with only unused-name warnings; full `check` reports TS2355.*
 
-- **G425. A method read by index escapes E0234; since 0.1.200 a call through it changes the receiver without `mut`.**
+- **G425. [FIXED] A method read by index escapes E0234; since 0.1.200 a call through it changes the receiver without `mut`.**
   `xs["push"](1)` passes `check` and `tsc --strict`, then throws
   `TypeError: Cannot convert undefined or null to object` at run time: the
   index read hands on the bare method, as G312's `let f = xs.push` did
@@ -15916,6 +15916,38 @@ and is the owner's to confirm.
   *Reproduced against 0.1.195 (the release build) with record 151's probe `p07_index_callee`: `xs["push"](1)` gets no diagnostics under `check --no-tsc` beyond an unused-import warning, full `check` reports `tsc --strict passed.`, and `glyph run` throws `TypeError: Cannot convert undefined or null to object`.*
 
   *Reproduced against 0.1.201 (the release build), changed by 0.1.200: an index read is now emitted as the direct read (`xs[__glyph_key(xs, "push")](4)`), so the receiver stays bound and the call no longer throws. With `let xs: Array<number> = [1, 2, 3]`, `xs["push"](4)` passes `check --no-tsc` and full `check` (`tsc --strict passed`) and `glyph run` prints `after 4`: the call changes a `let` binding with no `mut` and no diagnostic, where `xs.push(4)` is E0240. The same holds on the published 0.1.200 for `xs[m](4)` with `m: "push" | "unshift"`, `xs["sort"]()` and `s["toUpperCase"]()`; `mut xs["push"](4)` is E0002. Decision record 218 moves the fix to 0.1.202: E0234 refuses the index spelling of a built-in method, read or called.*
+
+  *Since 0.1.200 (note added 2026-12-06, record 218), the call no longer
+  throws: it changes the array with no `mut`. 0.1.200 emits a read as
+  `xs[__glyph_key(xs, "push")](4)`, an element-access call, so the method
+  keeps its receiver, and a `let` binding is changed in place with no line
+  a search for `mut` finds, where `xs.push(4)` is E0240 (D5). Reproduced
+  against the published 0.1.200 with record 218's probes:*
+
+  | probe | `check --no-tsc` | full `check` | `glyph run` |
+  |---|---|---|---|
+  | `a`: `xs["push"](4)` on `let xs: Array<number> = [1, 2, 3]` | 0 | 0 | `after 4` |
+  | `b`: `mut xs["push"](4)` | 1, E0002 with the generic help | 1, E0002 | (no build) |
+  | `c`: `xs[m](4)`, `m: M`, `type M = "push" \| "unshift"` | 0 | 0 | `after 4` |
+  | `d`: `xs["sort"]()` and `s["toUpperCase"]()` | 0 | 0 | `1 AB` (sorted in place) |
+
+  Fixed in 0.1.202 (records 216 and 218): a string key that names a method
+  is E0234, read or called. The receivers are an `Array<T>`, a `string`, a
+  `number`, a `bigint`, a `bool`, and the members of a `set.Set`, a `store.Store` and
+  a `collections.Deque`. The key is judged by its type, so a name typed by a
+  string-literal union with a method among its members is the same read.
+  `xs["push"](4)` is ``method `push` of `Array<number>` is called by
+  index`` with the help ``Write `mut xs.push(4)`.``; a non-mutating method
+  gets the plain call (`s.toUpperCase()`), and a key that can name two
+  methods gets the advice to call the method by name and choose with a
+  `match`. `mut xs["push"](4)` stays E0002, and its help now names
+  `mut xs.push(4)`. E0240 does not learn the index spelling. A data
+  property (`xs["length"]`), a numeric name (`v["0"]`), a key of a `Record`
+  map and a record field holding a function (`r["f"](1)`) are not this
+  rule's. It is a refusal `tsc` does not make, justified as E0234's
+  existing rule in its second spelling: a method has one spelling, the
+  dot, and the write it hid is held to `mut` again. A `bool`'s dot reads stay
+  unjudged (G507); its index spelling is refused like the others.
 
 - **G426. The value-position help for an optional mutating call drops the
   `?.`.** `let n = s.opt?.pop()` on `type S = { opt?: Array<number>, }` is
@@ -18261,3 +18293,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.200 (the release build, 2026-12-06): `check
   --no-tsc` exits 0, full `check` exits 1 with `[TS2532] Object is
   possibly 'undefined'` at main:12:10.*
+
+- **G579. [FIXED] An emission change opened a D5 bypass that no gate
+  measured.** 0.1.200 changed how an index read is emitted (G576), and
+  with it `xs["push"](4)` went from a run-time `TypeError` to a working
+  write with no `mut` (G425). Every gate passed, because nothing ran an
+  index-spelled mutating call. Filed by record 218.
+
+  Fixed in 0.1.202: the catch corpus has a `refused` case,
+  `catches/method-called-by-index`, whose Glyph half is
+  `items["push"](fee)` in a helper and must fail to build with E0234, and
+  `glyph-cli/tests/mutation_needs_mut.rs` calls each of the nine mutating
+  array methods by index, requires E0234 under `check --no-tsc` and full
+  `check`, and runs `xs["push"](4)` through `glyph run`, requiring the
+  build to fail and nothing to print. An emitter change that lets an
+  index-spelled write run again fails both.

@@ -58,7 +58,7 @@ function print(message: string): void {
 // The check returns the key, and the emitter writes the read as
 // `c[__glyph_key(c, k)]`, so `tsc` sees the direct read `c[k]` and accepts and
 // types exactly what it would (G576). A container that is not a plain name is
-// held in `__glyph_held` first, so it is evaluated once and before the key.
+// held in `__glyph$held` first, so it is evaluated once and before the key.
 function __glyph_key<K>(container: unknown, key: K): K {
   if (Array.isArray(container) && typeof key === "number") {
     if (!Number.isInteger(key) || key < 0 || key >= container.length) {
@@ -119,5 +119,5 @@ g.print = print;
 g.assert = assert;
 g.__glyph_eq = __glyph_eq;
 g.__glyph_key = __glyph_key;
-g.__glyph_held = undefined;
+g["__glyph$held"] = undefined;
 g.__glyph_pairs = __glyph_pairs;

@@ -33,9 +33,11 @@ declare function __glyph_eq(a: unknown, b: unknown): boolean;
 declare function __glyph_key<K extends {} | null | undefined>(container: unknown, key: K): K;
 
 /// Holds a container that is not a plain name while its key is checked,
-/// written `(__glyph_held = c)[__glyph_key(__glyph_held, k)]`, so `c` is
+/// written `(__glyph$held = c)[__glyph_key(__glyph$held, k)]`, so `c` is
 /// evaluated once and before `k` (G576). It is read back before `k` runs.
-declare var __glyph_held: unknown;
+/// The `$` is one Glyph's lexer refuses in a name (E0002), so a program's own
+/// binding can never be the holder (record 217).
+declare var __glyph$held: unknown;
 
 /// The key/value pairs of a `for k, v in it` whose iterand type the emitter
 /// could not settle statically. An array yields a numeric index, a record a

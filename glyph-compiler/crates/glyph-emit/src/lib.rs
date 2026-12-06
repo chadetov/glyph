@@ -3450,9 +3450,12 @@ impl<'a> Emitter<'a> {
     ///
     /// The container is named twice, so it must be evaluated once. A plain
     /// name is read twice, both before the key runs, which is one value. Any
-    /// other container is held first, `(__glyph_held = c)[__glyph_key(
-    /// __glyph_held, k)]`; the holder is read back before `k` is evaluated, so
-    /// a read nested in `k` that reuses it cannot disturb this one. The key
+    /// other container is held first, `(__glyph$held = c)[__glyph_key(
+    /// __glyph$held, k)]`; the holder is read back before `k` is evaluated, so
+    /// a read nested in `k` that reuses it cannot disturb this one. The `$`
+    /// keeps the holder out of the user's reach: the lexer refuses it in an
+    /// identifier (E0002), so no Glyph binding can be the holder and have
+    /// its value overwritten by a read (record 217). The key
     /// call is marked with the key's span, so a `tsc` error at the key lands
     /// on the key.
     fn index_read(&self, object: &Expr, obj: String, index: &Expr) -> Result<String, EmitError> {
@@ -3462,8 +3465,8 @@ impl<'a> Emitter<'a> {
                 (obj, name.to_string())
             }
             _ => (
-                format!("(__glyph_held = {obj})"),
-                "__glyph_held".to_string(),
+                format!("(__glyph$held = {obj})"),
+                "__glyph$held".to_string(),
             ),
         };
         let check = self.wrap_mark(
@@ -13015,8 +13018,8 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         assert!(ts.contains("g[__glyph_key(g, 0)][1] = 2;"), "got:\n{ts}");
         assert!(
             ts.contains(
-                "return (__glyph_held = b.xs)[__glyph_key(__glyph_held, \
-                 (__glyph_held = g[__glyph_key(g, 0)])[__glyph_key(__glyph_held, 1)])];"
+                "return (__glyph$held = b.xs)[__glyph_key(__glyph$held, \
+                 (__glyph$held = g[__glyph_key(g, 0)])[__glyph_key(__glyph$held, 1)])];"
             ),
             "got:\n{ts}"
         );

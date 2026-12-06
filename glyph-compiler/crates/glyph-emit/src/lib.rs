@@ -4873,6 +4873,15 @@ impl<'a> Emitter<'a> {
             Ty::Named { path, .. } if self.named_alias_is_narrowable(ty) => {
                 Some(path.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join("."))
             }
+            // A join the checker's binder formed (G648): each member as it is
+            // re-stated on its own, so `Mode | "c"` reads as the set `tsc`
+            // inferred. A member that cannot be re-stated leaves the value
+            // as it was.
+            Ty::LiteralJoin(members) => members
+                .iter()
+                .map(|m| self.narrowable_union_ts(m))
+                .collect::<Option<Vec<_>>>()
+                .map(|parts| parts.join(" | ")),
             _ => None,
         }
     }
@@ -4978,7 +4987,7 @@ impl<'a> Emitter<'a> {
             // `int` and `bigint` are named types over a primitive, and a
             // string-literal union is a set of strings; all compare correctly
             // with `===`.
-            Ty::Prim(_) | Ty::StringLiteralUnion(_) => true,
+            Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => true,
             // A string-literal union declared in another module is the same
             // set of strings (G233); the declaration is what holds it.
             Ty::Imported { module, name } => imported_string_literal_union_values(

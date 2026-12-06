@@ -268,7 +268,9 @@ pub component C() {
 }
 
 /// A pattern of another length is refused, as `tsc` refuses the emitted
-/// `satisfies readonly [unknown, unknown, unknown]` (TS1360).
+/// `satisfies readonly [unknown, unknown, unknown]` (TS1360) and the third
+/// element (TS2493). Record 223's `destr3`: the published 0.1.203 passed it
+/// under `--no-tsc`.
 #[test]
 fn a_pattern_of_another_length_is_refused() {
     let src = r#"module main
@@ -283,7 +285,53 @@ pub component C() {
     let dir = project("length", Some("18.3.31"), src);
     let (code, diags) = check(&dir);
     assert_eq!(code, Some(1));
-    assert_eq!(diags.iter().map(|d| d.0.as_str()).collect::<Vec<_>>(), vec!["E0230"], "{diags:?}");
+    assert_eq!(diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(), vec![("E0230", 6)], "{diags:?}");
+    assert!(diags[0].2.contains("the pattern takes 3 elements, and the array has 2"), "{}", diags[0].2);
+}
+
+/// A hook pair used as a value is counted wherever it goes: passed through a
+/// generic `id` it still destructures, and it passes where `Array<unknown>`,
+/// an `extern_ts` tuple or `unknown` is declared. `tsc` accepts all of it.
+/// Record 223's `asval`: the published 0.1.203 refused the destructuring with
+/// a false E0230 ("this value is `?`").
+#[test]
+fn a_hook_pair_used_as_a_value_still_destructures() {
+    let src = r#"module main
+
+import react { useState, Dispatch, SetStateAction }
+
+type Pair = extern_ts("[number, Dispatch<SetStateAction<number>>]")
+
+fn id<T>(x: T) -> T {
+  return x
+}
+
+fn all(xs: Array<unknown>) -> number {
+  return xs.length
+}
+
+fn use_counter() -> Pair {
+  return useState(0)
+}
+
+fn use_any() -> unknown {
+  return useState(0)
+}
+
+pub component AsVal() {
+  let p = useState(0)
+  let q = id(p)
+  let [a, b] = q
+  b(a + 1)
+  let n = all(p)
+  let c = use_counter()
+  let u = use_any()
+  return <div>{n}{a}</div>
+}
+"#;
+    let dir = project("asval", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!((code, diags.clone()), (Some(0), Vec::new()), "{diags:?}");
 }
 
 /// Hover answers the hook result's types, and says why a hook is not typed.

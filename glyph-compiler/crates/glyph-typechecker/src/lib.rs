@@ -930,7 +930,7 @@ pub enum TypeError {
     /// A call is never refused (`s.toUpperCase()`, `mut xs.push(x)`), and
     /// neither is a data property (`xs.length`): only a member the generated
     /// method table holds, outside a callee's position.
-    #[error("{}", uncalled_method_message(*.spelling, .method, .type_name))]
+    #[error("{}", uncalled_method_message(*.spelling, .method, .type_name, .bound.as_deref()))]
     ///
     /// `.bind`, `.call` and `.apply` on the read are refused with it (record
     /// 88): what they return is untyped in Glyph, and a lambda says the same
@@ -947,15 +947,26 @@ pub enum TypeError {
     UncalledBuiltinMethod {
         method: String,
         type_name: String,
+        /// The bound a type parameter receiver is read through (`T` bounded
+        /// by `Array<number>`), shown beside its name: "of `T` (an
+        /// `Array<number>`)". `None` for any other receiver.
+        bound: Option<String>,
         /// The built-in receiver, or `None` for a `bool` or a stdlib state
         /// holder (`set.Set`, `store.Store`, `collections.Deque`), which
         /// only the index spelling reaches.
         builtin: Option<BuiltinReceiver>,
         spelling: MethodReadSpelling,
-        /// Every method an index key's type can name, when it can name more
-        /// than one (`xs[m](4)` with `m: "push" | "unshift"`): there is then
-        /// no one call to write back. Empty otherwise.
-        key_names: Vec<String>,
+        /// Whether the method changes its receiver (D5), which decides
+        /// whether the help's reason names `mut`.
+        mutates: bool,
+        /// The index spelling's first help sentence, computed where the
+        /// receiver is known: the dot call (`Write `mut xs.push(4)`.`),
+        /// E0240's bind-first help for a receiver that is not a place, or
+        /// the advice to call each method by name for a key that can name
+        /// more than one. `None` for the dot spelling and for a
+        /// non-mutating method read by index without a call, which get the
+        /// read help.
+        lead: Option<String>,
         call: String,
         lambda: Option<String>,
         span: Span,
@@ -1592,14 +1603,16 @@ pub enum MethodReadSpelling {
     Index { called: bool },
 }
 
-fn uncalled_method_message(spelling: MethodReadSpelling, method: &str, type_name: &str) -> String {
+fn uncalled_method_message(spelling: MethodReadSpelling, method: &str, type_name: &str, bound: Option<&str>) -> String {
+    let receiver = match bound {
+        Some(b) => format!("`{type_name}` (an `{b}`)"),
+        None => format!("`{type_name}`"),
+    };
     match spelling {
-        MethodReadSpelling::Dot => format!("method `{method}` of `{type_name}` is read without being called"),
-        MethodReadSpelling::Index { called: true } => {
-            format!("method `{method}` of `{type_name}` is called by index")
-        }
+        MethodReadSpelling::Dot => format!("method `{method}` of {receiver} is read without being called"),
+        MethodReadSpelling::Index { called: true } => format!("method `{method}` of {receiver} is called by index"),
         MethodReadSpelling::Index { called: false } => {
-            format!("method `{method}` of `{type_name}` is read by index without being called")
+            format!("method `{method}` of {receiver} is read by index without being called")
         }
     }
 }
@@ -2195,27 +2208,19 @@ impl TypeError {
         if let TypeError::UncalledBuiltinMethod {
             builtin,
             spelling,
-            key_names,
+            mutates,
+            lead,
             call,
             lambda,
             ..
         } = self
         {
-            let why = match call.starts_with("mut ") {
+            let why = match mutates {
                 true => "A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for, and a call that changes its receiver is a `mut` statement (D5); `tsc` accepts the index form.",
                 false => "A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for; `tsc` accepts the index form.",
             };
-            if let [first, second, ..] = key_names.as_slice() {
-                let names = match key_names.len() {
-                    2 => format!("`{first}` or `{second}`"),
-                    _ => format!("`{first}`, `{second}` or another method"),
-                };
-                return Some(Cow::Owned(format!(
-                    "The key can name {names}, so no one call replaces it: call the method by name with a dot, `{call}`, and choose between the methods with a `match` on the key. {why}",
-                )));
-            }
-            if let MethodReadSpelling::Index { called: true } = spelling {
-                return Some(Cow::Owned(format!("Write `{call}`. {why}")));
+            if let Some(lead) = lead {
+                return Some(Cow::Owned(format!("{lead} {why}")));
             }
             let wrap = match lambda {
                 Some(l) => format!("wrap the call in a lambda, `{l}`"),

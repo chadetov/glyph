@@ -39,7 +39,7 @@ use glyph_ast::{Expr, Span};
 
 use super::{ty_is_decidable, Assigner, KeyDomain};
 use crate::builtin_members::{BooleanMembers, BuiltinMethod, BuiltinReceiver};
-use crate::mutation::MemberClass;
+use crate::mutation::{bind_first, MemberClass};
 use crate::pending::expr_source;
 use crate::ty::{ty_display, Primitive, Ty};
 use crate::{MethodReadSpelling, TypeError};
@@ -147,7 +147,7 @@ impl Assigner<'_> {
                     let named = values
                         .iter()
                         .filter_map(|v| receiver.method(v))
-                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m) })
+                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m), holder: None })
                         .collect();
                     (Some(receiver), elem, named)
                 }
@@ -157,7 +157,7 @@ impl Assigner<'_> {
                     let named = values
                         .iter()
                         .filter_map(|v| BooleanMembers::method(v))
-                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m) })
+                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m), holder: None })
                         .collect();
                     (None, Ty::Unknown, named)
                 }
@@ -169,6 +169,7 @@ impl Assigner<'_> {
                                 name,
                                 mutates: class == MemberClass::Mutating,
                                 row: None,
+                                holder: Some(ty),
                             }),
                             _ => None,
                         })
@@ -182,29 +183,70 @@ impl Assigner<'_> {
         let called = self.call_callee == Some(span);
         let recv = expr_source(object);
         let args = match &self.index_callee_args {
-            Some((at, args)) if *at == span && !args.contains("...") => args.clone(),
+            Some((at, args)) if *at == span && called => args.clone(),
             _ => "...".to_string(),
         };
         let single = named.len() == 1;
-        let (call, lambda) = match first.row {
-            // A read not called: the help that E0234's dot spelling gives.
-            Some(m) if single && !called => self.method_call_help(object, m, &elem),
-            _ => {
-                let mark = if first.mutates { "mut " } else { "" };
-                let args = if called && single { args } else { "...".to_string() };
-                (format!("{mark}{recv}.{}({args})", first.name), None)
+        // A method that changes its receiver is written back as a `mut`
+        // statement only on a receiver E0240 accepts there, a place (a name,
+        // a field, an index); anything else gets E0240's bind-first help, so
+        // the help never writes a rewrite E0240 refuses (record 221).
+        let stdlib = first.holder;
+        let place = object.is_place();
+        let rewrite = |m: &str, args: &str| -> String {
+            match (first.mutates, place) {
+                (true, true) => format!("Write `mut {recv}.{m}({args})`."),
+                (true, false) => format!("{}.", capitalized(&bind_first(&recv, m, args, stdlib))),
+                (false, _) => format!("Write `{recv}.{m}({args})`."),
             }
         };
-        let key_names = match single {
-            true => Vec::new(),
-            false => named.iter().map(|m| m.name.to_string()).collect(),
+        let (call, lambda, lead) = match first.row {
+            // A non-mutating method read and not called: the help E0234's
+            // dot spelling gives, which wraps the call in a lambda.
+            Some(m) if single && !called && !first.mutates => {
+                let (call, lambda) = self.method_call_help(object, m, &elem);
+                (call, lambda, None)
+            }
+            _ if single => {
+                let lead = rewrite(first.name, &args);
+                (format!("{recv}.{}({args})", first.name), None, Some(lead))
+            }
+            _ => {
+                let names = match named.as_slice() {
+                    [a, b] => format!("`{}` or `{}`", a.name, b.name),
+                    [a, b, ..] => format!("`{}`, `{}` or another method", a.name, b.name),
+                    _ => format!("`{}`", first.name),
+                };
+                let one = match (first.mutates, place) {
+                    (true, true) => format!("call the method by name with a dot, `mut {recv}.{}(...)`", first.name),
+                    (true, false) => format!("{} for each method", bind_first(&recv, first.name, "...", stdlib)),
+                    (false, _) => format!("call the method by name with a dot, `{recv}.{}(...)`", first.name),
+                };
+                let lead = format!(
+                    "The key can name {names}, so no one call replaces it: {one}, and choose between the methods with a `match` on the key."
+                );
+                (format!("{recv}.{}(...)", first.name), None, Some(lead))
+            }
+        };
+        // A type parameter is named as written, with the bound it is read
+        // through beside it (record 221): `T` (an `Array<number>`), and
+        // `Array<T>` for a parameter's array.
+        let written = self.tm.get(object.span()).clone();
+        let (type_name, bound) = match self.rigid_bound(&written) {
+            Some(_) => (
+                ty_display(&self.named_params(&written)),
+                Some(ty_display(&self.named_params(obj_ty))),
+            ),
+            None => (ty_display(&self.named_params(obj_ty)), None),
         };
         self.errors.push(TypeError::UncalledBuiltinMethod {
             method: first.name.to_string(),
-            type_name: ty_display(obj_ty),
+            type_name,
+            bound,
             builtin,
             spelling: MethodReadSpelling::Index { called },
-            key_names,
+            mutates: first.mutates,
+            lead,
             call,
             lambda,
             span,
@@ -241,6 +283,18 @@ struct IndexedMethod {
     mutates: bool,
     /// The built-in method's row; `None` for a stdlib state holder's member.
     row: Option<&'static BuiltinMethod>,
+    /// The state holder's type name (`"Set"`), for E0240's bind-first help.
+    holder: Option<&'static str>,
+}
+
+/// `s` with its first letter in upper case, for a help sentence that
+/// starts with another help's clause.
+fn capitalized(s: &str) -> String {
+    let mut chars = s.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
 }
 
 /// The stdlib state holders whose members an index key can name (record

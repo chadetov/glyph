@@ -1273,3 +1273,117 @@ fn mut_before_a_call_by_index_names_the_dot_call() {
     assert_eq!(found[0].0, "E0002");
     assert!(found[0].2.starts_with("To call the method, write `mut xs.push(4)`."), "{}", found[0].2);
 }
+
+/// Each E0234 index-spelling help, applied to the line it is reported on,
+/// as a statement or as E0240's bind-first pair. `None` when the help writes
+/// no rewrite this test can apply.
+fn apply_index_help(src: &str, line: usize, help: &str) -> Option<String> {
+    let between = |s: &str, from: &str| -> Option<String> {
+        let rest = &s[s.find(from)? + from.len()..];
+        Some(rest[..rest.find('`')?].to_string())
+    };
+    let lines: Vec<&str> = src.lines().collect();
+    let indent: String = lines[line - 1].chars().take_while(|c| c.is_whitespace()).collect();
+    let replacement = if help.starts_with("Write `") {
+        format!("{indent}{}", between(help, "Write `")?)
+    } else if help.starts_with("Bind ") {
+        let bind = between(help, ", `")?;
+        let write = between(help, "then write `")?;
+        format!("{indent}{bind}\n{indent}{write}")
+    } else {
+        return None;
+    };
+    let mut out: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
+    out[line - 1] = replacement;
+    Some(out.join("\n") + "\n")
+}
+
+/// Record 221: an E0234 help never writes a rewrite E0240 refuses. On a
+/// place it is the `mut` statement; on a call's result or a `?.` chain it is
+/// E0240's own bind-first help. Every help in the E0234 catch cases and in
+/// record 221's `chain` and `opt` probes is applied and checked again under
+/// `--no-tsc`: neither E0234 nor E0240 may remain. `opt` keeps its E0235,
+/// which the original program has as well (its receiver is a `Nullable`).
+#[test]
+fn every_index_spelling_help_applied_compiles() {
+    let catches = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../catches");
+    let mut programs: Vec<(String, String)> = Vec::new();
+    for entry in std::fs::read_dir(&catches).expect("catches") {
+        let dir = entry.expect("entry").path();
+        let Ok(meta) = std::fs::read_to_string(dir.join("case.toml")) else { continue };
+        if meta.lines().any(|l| l.trim() == "code = \"E0234\"") {
+            let src = std::fs::read_to_string(dir.join("glyph.glyph")).expect("glyph.glyph");
+            programs.push((dir.display().to_string(), src));
+        }
+    }
+    let catch_cases = programs.len();
+    let chain = "module main\n\
+                 \n\
+                 type B = { xs: Array<number> }\n\
+                 type A = { b: B }\n\
+                 \n\
+                 fn mk() -> Array<number> {\n\
+                 \x20 return [1]\n\
+                 }\n\
+                 \n\
+                 fn main(argv: Array<string>) -> number {\n\
+                 \x20 let a: A = { b: { xs: [1], }, }\n\
+                 \x20 a.b.xs[\"push\"](1)\n\
+                 \x20 mk()[\"push\"](1)\n\
+                 \x20 print(\"${a.b.xs.length}\")\n\
+                 \x20 return 0\n\
+                 }\n";
+    let opt = "module main\n\
+               \n\
+               type O = { xs: Array<number> }\n\
+               \n\
+               fn main(argv: Array<string>) -> number {\n\
+               \x20 let o: Nullable<O> = { xs: [1], }\n\
+               \x20 o?.xs[\"push\"](1)\n\
+               \x20 return 0\n\
+               }\n";
+    programs.push(("chain".to_string(), chain.to_string()));
+    programs.push(("opt".to_string(), opt.to_string()));
+    let mut applied_in_catches = 0;
+    for (i, (label, src)) in programs.into_iter().enumerate() {
+        // Apply one help at a time, from the last line up, so earlier line
+        // numbers stay put. Only the index spelling's helps are this
+        // test's; a catch case of the dot spelling is passed over.
+        let mut current = src.clone();
+        let mut applied = 0;
+        loop {
+            let v = check(&project("help", &current), true);
+            let hit = errors(&v)
+                .into_iter()
+                .rev()
+                .find(|d| d["code"] == "E0234" && d["message"].as_str().unwrap_or("").contains(" by index"));
+            let Some(d) = hit else { break };
+            applied += 1;
+            let line = d["range"]["start"]["line"].as_u64().expect("line") as usize;
+            let help = d["help"].as_str().unwrap_or("");
+            current = apply_index_help(&current, line, help)
+                .unwrap_or_else(|| panic!("{label}: no rewrite in the help at line {line}: {help}"));
+        }
+        if i < catch_cases {
+            if applied == 0 {
+                continue;
+            }
+            applied_in_catches += 1;
+        }
+        let left: Vec<String> = errors(&check(&project("help", &current), true))
+            .iter()
+            .map(|d| d["code"].as_str().unwrap_or("").to_string())
+            .filter(|c| label != "opt" || c != "E0235")
+            .collect();
+        assert!(left.is_empty(), "{label}: the applied help leaves {left:?}:\n{current}");
+    }
+    assert!(applied_in_catches > 0, "no catch case spells a method by index");
+    // The two helps record 221 named, as written.
+    let helps: Vec<String> = errors(&check(&project("chain", chain), true))
+        .iter()
+        .filter(|d| d["code"] == "E0234")
+        .map(|d| d["help"].as_str().unwrap_or("").to_string())
+        .collect();
+    assert!(helps[0].starts_with("Write `mut a.b.xs.push(1)`."), "{}", helps[0]);
+    assert!(helps[1].starts_with("Bind the array with `let` first, `let ys = mk()`, then write `mut ys.push(1)`."), "{}", helps[1]);
+}

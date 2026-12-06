@@ -18570,7 +18570,7 @@ and is the owner's to confirm.
   'string' is not assignable to type 'RedirectPolicy'."; the `fetch` spelling
   gives the same on 0.1.211.*
 
-- **G648. A named union, then a literal, binds first-wins where `tsc` joins
+- **G648. [FIXED] A named union, then a literal, binds first-wins where `tsc` joins
   them.** With `type Mode = "a" | "b"`, `fn pair<T>(a: T, b: T) -> T` and
   `m: Mode`, `pair(m, "c")` is E0211 at `"c"` (expected `Mode`, found
   `"c"`). `tsc` infers `T` as `Mode | "c"` and accepts the call, returned
@@ -18596,6 +18596,36 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
 
   *Reproduced against 0.1.211 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
+  Fixed in 0.1.215 (record 216; D92 amended). The call binder reads every
+  candidate through its literal set, so a named string-literal union, local
+  or imported under either spelling, joins with a literal as a written union
+  does. The join keeps `Mode` by name in a new checker-only type, so
+  `pair(m, "c")` binds `T` to `Mode | "c"` and is accepted under both modes,
+  and `let x: Mode = pair(m, "c")` is E0204 "expected `Mode`, found `Mode |
+  "c"`", as `tsc` reports TS2322 with the same type. `pair(m, 5)` is still
+  E0211, the D92 rows are unchanged, and `mb(m, "c")` under `T: Mode` stays
+  E0211 at `"c"`: the join is compared with the bound and never widened past
+  it. A binding its bound refuses is read as the bound afterwards, as `tsc`
+  reads it, so `mb("c", m)` is one E0211 at `"c"` with no second one at `m`
+  and no E0204 at the `-> Mode` return, `tsc`'s single TS2345. The same rule
+  closes `pair("a", m)`, `pair(m, s)` with `s: string` and `pair(m, o)` with
+  two named unions, each a false E0211 on 0.1.200.
+
+- **G657. A value-position `match` whose arms are a named union and a
+  literal has no type.** With `type Mode = "a" | "b"` and `m: Mode`, `let x =
+  match b { true => m, false => "c", }` then `return x` under `-> Mode` passes
+  `check --no-tsc`; full `check` refuses it (TS2322, `string` against `Mode`,
+  since TypeScript's `let` widens the arms' `Mode | "c"`). The arms are joined
+  by `join_ty`, which joins two written literal sets and nothing else, so the
+  binding is `Unknown` and nothing compares it. A missed refusal, not a false
+  one. Found by the G648 builder: G648 joins these candidates at a call, and
+  the arm join is the second place the same pair of types meets.
+
+  *Reproduced against 0.1.200 (the published release) and the 0.1.215 build:
+  exit 0 under `check --no-tsc --no-test` and exit 1 (TS2322) under full
+  `check --no-test`, both binaries. An annotated `let x: Mode = match ...` is
+  E0204 at `"c"` under both, since each arm is compared with the
+  annotation.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

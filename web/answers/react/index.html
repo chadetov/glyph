@@ -486,10 +486,11 @@
       <p class="short-answer">
         Yes. A <code>component</code> compiles to a React function component, JSX lowers to
         <code>createElement</code>, React's own hooks are imported by name and their pairs
-        destructured, and reducer state gets exhaustiveness plain TypeScript does not have. The
-        page itself (its title, the mount point, saved state) is reached through
-        <code>std/dom</code> and <code>std/storage</code>. The gap worth knowing first: Glyph's
-        own checker does not type what a hook returns, so <code>tsc</code> checks those values.
+        destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With
+        <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so
+        <code>set_count("a")</code> on a number state is an error in the editor, not only in the
+        build. The page itself (its title, the mount point, saved state) is reached through
+        <code>std/dom</code> and <code>std/storage</code>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -536,8 +537,11 @@
         audits your whole UI).
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React's hooks are imported from <code>react</code> and called
-        with their real names and types, checked by <code>tsc</code> against React's own
-        declarations.</p></div>
+        with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>,
+        <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and
+        <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to
+        <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code>
+        against React's own declarations.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Reducers and hooks<a class="ak-anchor" href="#reducers-and-hooks" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -545,14 +549,18 @@
         <code>E0200</code> naming it, which a plain TypeScript <code>switch</code> would let ship.
       </p>
       <div class="ak-chips"><span class="chip code">E0200</span></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph's own checker
-        does not type values that come from React, so a wrong argument to <code>dispatch</code> or a state setter is
-        reported by <code>tsc</code> in the build, not by the editor or <code>--no-tsc</code>.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A hook's pair is typed
+        by Glyph's checker when <code>@types/react</code> 18 is installed: after
+        <code>let [count, set_count] = useState(0)</code>, <code>set_count("a")</code> and
+        <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under
+        <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code>
+        in the build only, and hover on the hook says so.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how the hook's pair is destructured</span></summary><div class="body">
         <p>
           The pair is destructured with <code>let [count, dispatch]</code>, and the emitted
-          TypeScript adds <code>satisfies readonly [unknown, unknown]</code>, so <code>tsc</code>
-          proves the hook returned a pair and still infers each element's type.
+          TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the
+          pattern against the hook's own pair, and <code>tsc</code> proves it again from React's
+          declarations.
         </p>
       </div></details>
 
@@ -717,7 +725,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Member-expression element names (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX prop spread (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Props checked against the component before <code>tsc</code> under every import spelling</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React's own hooks imported by name (<code>useState</code>, <code>useReducer</code>, <code>useEffect</code>) with tsc checking their types and their pairs destructured (<code>let [count, set_count] = useState(0)</code>)</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count("a")</code> on a number state is E0211 before <code>tsc</code> runs</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> with exhaustive tagged-union actions</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> checked and lowered as a <code>match</code> with the arm's patterns</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context via <code>createContext</code>/<code>useContext</code></span></span></li>
@@ -732,7 +740,7 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> On the way</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in <a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Glyph's checker does not type a hook's result, so <code>set_count("x")</code> on a number state is a <code>tsc</code> error in the build rather than a Glyph one in the editor.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">An effect has to be written <code>fn() -&gt; void { ... }</code>, because a lambda returns its last expression and React would call it as a cleanup.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A props type written inline still shows as <code>record</code> in these messages; a named one shows its name.</span></span></li>

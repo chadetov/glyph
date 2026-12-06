@@ -285,7 +285,8 @@ A `let` can destructure a fixed-length array (D48), which is how a React hook's
 pair is written: `let [count, set_count] = useState(0)`. The pattern holds
 names, `_`, nested `[...]` patterns and a trailing `...rest`, and nothing that
 can fail to match. The length must be provable: a written array literal is
-counted, an `Array<T>` is refused (E0230) because it may be shorter, and an npm
+counted, an `Array<T>` is refused (E0230) because it may be shorter, a React
+hook's pair is counted from the hook's own type (below), and any other npm
 value is emitted with a `satisfies` clause so `tsc` proves it. A `const` binds
 one name and cannot destructure.
 
@@ -1942,6 +1943,20 @@ pub component App() {
   </main>
 }
 ```
+
+With `@types/react` 18 installed, Glyph's own checker types React's hooks
+(D82): `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`,
+`useEffect` and `useLayoutEffect`. In the app above `name` is a `string` and
+`set_name` a `Dispatch<SetStateAction<string>>`, so `set_name(5)` is E0211 and
+`let n: number = name` is E0204 under `--no-tsc` and in the editor, not only
+under `tsc`. A setter takes the state's type or an updater,
+`set_count(fn(c: number) -> number { return c + 1 })`, and passes where
+`fn(number) -> void` is declared. `useRef(0)` is a `MutableRefObject<number>`
+whose `current` is written with `mut r.current = 1`. `Dispatch`,
+`SetStateAction` and `MutableRefObject` can be imported from `react` for an
+annotation. The other hooks (`useContext`, `useId`, `useTransition` and the
+rest), `useState()` with no argument, and every hook under another
+`@types/react` major are typed by `tsc` alone, and hover on the hook says so.
 
 `main.glyph` finds the mount point through `std/dom` and hands it to
 react-dom's `createRoot`. It imports `App` from the sibling module by its bare

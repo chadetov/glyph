@@ -55,7 +55,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-529 entries, 375 are fixed, 11 are partly fixed, 13 are decided or resolved, and
+530 entries, 376 are fixed, 11 are partly fixed, 13 are decided or resolved, and
 130 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -10531,7 +10531,7 @@ and is the owner's to confirm.
   Fixed in 0.1.128: E0104 names the nearest real `std/` module, under `check
   --no-tsc`, the build and the editor alike.
 
-- **G257. Glyph's checker does not type values that come from React.** A state
+- **G257. [FIXED] Glyph's checker does not type values that come from React.** A state
   setter called with the wrong type, `set_count("x")` for a number state,
   passes `--no-tsc` and is TS2345 under `tsc`, underlined across the whole
   `return` line rather than at `"x"`. Hover on the hook's result answers
@@ -10581,6 +10581,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.197 (the release build): `set_count("x")` on a `useState(0)` pair is `no diagnostics` under `--no-tsc`; with `tsc` it is TS2345 (`'string' is not assignable to parameter of type 'SetStateAction<number>'`), at `"x"`. `glyph query hover` and the editor's `textDocument/hover` answer `null` on `count`, `set_count` and `useState`.*
 
   *Reproduced against 0.1.203 (the release build): `set_count("x")` on a `useState(0)` pair is `no diagnostics` under `--no-tsc`; with `tsc` it is TS2345 (`'string' is not assignable to parameter of type 'SetStateAction<number>'`), at `"x"`. `glyph query hover` and the editor's `textDocument/hover` answer `null` on `count`, `set_count` and `useState`.*
+
+  Fixed in 0.1.206 (decision record 208, R1; D82): with `@types/react`
+  18 installed, the checker types `useState`, `useReducer`, `useMemo`,
+  `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` from a modeled
+  table held to the pinned declarations by `scripts/check_react_model.py`.
+  `set_count("x")` on a `useState(0)` pair is E0211 at `"x"` under `--no-tsc`,
+  and hover answers `number` on `count` and `Dispatch<SetStateAction<number>>`
+  on `set_count`. Under `@types/react` 19 or none every hook is still `tsc`'s,
+  and hover on the hook says so. A hook result read by index (`p[0]` on
+  `let p = useState(0)`) is still `tsc`'s; G591 holds it.
 
 - **G258. [FIXED] AGENTS.md names the `<for>` directive and never shows its syntax.**
   The dogfood agent guessed `<for each={todos} as={todo}>` and drew E0103 five
@@ -18668,3 +18678,23 @@ and is the owner's to confirm.
   be canonicalized. `sourcesContent` is kept. A scratch check
   with the `source-map` npm package resolves a position in `dist/main.ts` to
   `../src/main.glyph` at the line written there.
+
+- **G591. A hook result read by index is not typed, and an index past its
+  end is not refused.** With `@types/react` 18 and `let p = useState(0)`,
+  G257's table types the pair only through a destructuring `let`. `p[0]`,
+  `p[1]`, `p["0"]` and `p[i]` are undecided under `check --no-tsc`: `let a:
+  string = p[0]` and `let n: string = useState(0)[0]` pass it, and full
+  `check` reports TS2322 on both. `let t = p[2]` passes `--no-tsc` too, and
+  `tsc` refuses it with TS2493 (`Tuple type '[number,
+  Dispatch<SetStateAction<number>>]' of length '2' has no element at index
+  '2'`). Glyph types `Array<E>[i]` since G439 but leaves every other
+  receiver undecided, and the pair is one. Nothing is refused that `tsc`
+  accepts: `p[0]`, `p[1]`, `p["0"]` and `p[i]` with `i: number` draw no E0234
+  and pass full `check`. Filed by decision record 216 (section 1e) from R1's
+  range.
+
+  *Reproduced against 0.1.206 (the branch build, 2026-12-07), with
+  `@types/react` 18.3.31: `p[2]` exits 0 under `--no-tsc` and 1 under full
+  `check` (TS2493 at 7:13); `let n: string = useState(0)[0]` and `let m:
+  string = p[0]` exit 0 under `--no-tsc` and 1 under full `check` (TS2322
+  at 6:3 and 8:3). Hover on `let h = p[0]` answers `null`.*

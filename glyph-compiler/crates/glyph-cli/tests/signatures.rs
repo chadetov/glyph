@@ -243,6 +243,24 @@ fn a_query_that_cannot_be_read_exits_two_with_the_reason() {
     }
 }
 
+/// Record 222, fix 1: an unresolved name carries the resolver's help, so a
+/// query written with `Promise` is pointed at `async fn`, Glyph's spelling,
+/// with and without a scope.
+#[test]
+fn a_promise_in_the_query_points_to_async_fn() {
+    let root = project("promise");
+    for path in [Some("src/main.glyph"), None] {
+        let mut args = vec!["--type", "fn(string) -> Promise<string>"];
+        if let Some(p) = path {
+            args.extend(["--path", p]);
+        }
+        let (code, stdout, stderr) = query(&root, &args);
+        assert_eq!(code, 2, "answered: {stdout}");
+        assert!(stderr.contains("`Promise` does not resolve"), "{stderr}");
+        assert!(stderr.contains("async fn"), "{path:?}: {stderr}");
+    }
+}
+
 #[test]
 fn what_is_not_searched_is_counted_and_a_broken_file_is_named() {
     let root = project("not_searched");

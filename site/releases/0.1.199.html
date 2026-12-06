@@ -1,0 +1,22 @@
+---
+version: 0.1.199
+month: 2026-12
+date: 2026-12-06
+tags: breaking
+headline: An index key is checked against the key type
+---
+            <p>Glyph used to leave the key of an index expression alone. <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code>, where <code>Mode</code> is <code>"read" | "write"</code>, passed <code>check --no-tsc</code> and only failed later, when <code>tsc</code> reported TS7053 against the generated TypeScript. Reads were the same: <code>u["exec"]</code> on a <code>Record&lt;Mode, unknown&gt;</code> got through the checker because the value type is <code>unknown</code>.</p>
+
+            <p>Every index key, on a read or a write, is now compared with the container's key type: <code>K</code> on a <code>Record&lt;K, V&gt;</code>, <code>number</code> on an <code>Array&lt;E&gt;</code>. A wrong key is E0204, underlined at the key, with a note saying what the keys are:</p>
+<pre><code>error[E0204]: type mismatch: expected `Mode`, found `"exec"`
+  note: `m`'s keys are `Mode`</code></pre>
+            <p>On an array the note is "an array is indexed by a number". This applies through nested reads too, so <code>g[0]["exec"]</code> on an <code>Array&lt;Record&lt;Mode, V&gt;&gt;</code> is checked.</p>
+
+            <h3>Numeric strings</h3>
+            <p>TypeScript lets you index an array or a number-keyed map with a string that spells a number, and Glyph follows its rule exactly: a string <code>s</code> counts when <code>String(Number(s)) === s</code>. So <code>v["0"]</code>, <code>v["1.5"]</code>, <code>v["1e+21"]</code>, <code>v["NaN"]</code> and <code>v["Infinity"]</code> are accepted, and <code>v["01"]</code>, <code>v["1e3"]</code>, <code>v["1.0"]</code>, <code>v["+1"]</code> and <code>v["-0"]</code> are refused, as <code>tsc</code> refuses them. A test checks fifteen keys against the verdicts <code>tsc</code> 6.0.3 gives. A map keyed by <code>string</code> also takes a number, and when it refuses a key the message says <code>expected string | number</code>.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code> exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199. Full <code>check</code> already exited 1 on these programs, through <code>tsc</code>, so a project that runs full <code>check</code> sees the same result with a Glyph error in place of a TypeScript one. Across the 379 programs the corpus script measures, no exit code changes.</p>
+
+            <h3>Known edge</h3>
+            <p>Some reads that <code>tsc</code> accepts as a direct <code>c[k]</code> still fail full <code>check</code>, because the helper Glyph emits for a read is typed more narrowly: <code>rs[1]</code> on a <code>Record&lt;string, V&gt;</code>, <code>v["0"]</code> on an array, and <code>rn["1"]</code> on a <code>Record&lt;number, V&gt;</code>. Writes with the same keys are fine. This was already the case before this release, and it is next on the roadmap (G576).</p>

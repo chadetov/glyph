@@ -551,9 +551,9 @@ mod tests {
         // playground. A case that gained a second module, a `tsc` code or a
         // kind other than `refused` would leave the picker silently, so the
         // count is pinned: adding or dropping a refusal changes it here on
-        // purpose. 34 of the 36 refusals: `typo-nobody-sees` is a `tsc` code
+        // purpose. 35 of the 37 refusals: `typo-nobody-sees` is a `tsc` code
         // and `one-function-many-names` has two modules.
-        assert_eq!(shown, 34, "every catch should be in the picker and refused here");
+        assert_eq!(shown, 35, "every catch should be in the picker and refused here");
     }
 
     #[test]

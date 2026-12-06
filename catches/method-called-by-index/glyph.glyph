@@ -1,0 +1,15 @@
+module main
+
+// show
+fn add_fee(items: Array<number>, fee: number) -> void {
+  items["push"](fee)
+}
+
+// end show
+
+fn main(argv: Array<string>) -> number {
+  let cart = [10, 20]
+  add_fee(cart, 5)
+  print("cart has ${cart.length} items")
+  return 0
+}

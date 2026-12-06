@@ -1,0 +1,10 @@
+{
+  "ts": {
+    "command": "tsx ts.ts",
+    "output": "cart has 3 items"
+  },
+  "glyph": {
+    "command": "glyph build",
+    "output": "[E0234] Error: typecheck: method `push` of `Array<number>` is called by index\nHelp: Write `mut items.push(fee)`. A string index reads a key, and a method is reached with a dot, so a method call has one spelling to search for, and a call that changes its receiver is a `mut` statement (D5); `tsc` accepts the index form."
+  }
+}

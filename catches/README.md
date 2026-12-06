@@ -11,9 +11,9 @@ The cases are also the source for the "mistakes TypeScript lets through" page.
 A case with a `section` is on that page, so the page cannot claim something the
 compiler stopped doing.
 
-There are 54 cases. By pillar, 46 are evidence for verifiability, 3 for
+There are 55 cases. By pillar, 46 are evidence for verifiability, 4 for
 greppability and 5 for abstraction. None is evidence for diff stability, and the
-check prints that zero rather than leaving it off. By kind, 36 are refused, 3
+check prints that zero rather than leaving it off. By kind, 37 are refused, 3
 warned, 10 checked at the boundary, 2 stopped at run time, and 3 are gaps Glyph
 does not catch yet. The check prints these counts on every run.
 
@@ -294,6 +294,14 @@ G429 in 0.1.162: `array.find(...) ?? 3000` is refused with `E0236`, because an
 `Option` is never null or undefined and the default never applies. The help
 writes the `match` that gives the value or `3000`. The TypeScript half uses the
 same tagged shape Glyph emits, and it prints `listening on [object Object]`.
+
+`method-called-by-index` is a `refused` case off the page, added with G425
+and G579 in 0.1.202: `items["push"](fee)` in a helper is refused with `E0234`,
+because a method named by a string index is a second spelling of the dot call,
+and since 0.1.200 it runs and changes the caller's array with no `mut` line for
+a search to find. The help writes `mut items.push(fee)`. The TypeScript prints
+`cart has 3 items`. The case is the gate G579 asked for: an emitter change that
+lets an index-spelled write run again fails here.
 
 ## Adding one
 

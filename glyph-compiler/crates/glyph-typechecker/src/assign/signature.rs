@@ -45,6 +45,12 @@ pub struct CallFit {
     /// Each type parameter the call instantiates, in the callee's order, with
     /// the type the binder bound it to, or `None` when nothing bound it.
     pub instantiation: Vec<(Ident, Option<Ty>)>,
+    /// Each bound the call checks (G264, D72): the type a type parameter was
+    /// bound to against the bound its declaration writes, with every
+    /// parameter the call binds put in. A parameter with no bound, one the
+    /// checker does not read, and one nothing bound are not here, as a call
+    /// does not judge them either.
+    pub bounds: Vec<(Ident, PairFit)>,
 }
 
 /// Does a call of `callee` with arguments of the types `args` type-check, and
@@ -117,7 +123,7 @@ pub fn call_fit(
         .iter()
         .map(|k| (k.1.clone(), subst.get(k).cloned().filter(|t| !t.is_unknown())))
         .collect();
-    let mut at = subst;
+    let mut at = subst.clone();
     for k in &keys {
         at.entry(k.clone()).or_insert(Ty::Unknown);
     }
@@ -132,10 +138,21 @@ pub fn call_fit(
         .map(|(p, a)| pair(a, &substitute_type_params(&p.ty, &at)))
         .collect();
     let ret = pair(&substitute_type_params(return_ty, &at), declared_return);
+    // The bounds, checked the way `check_call_bounds` checks them at a call:
+    // a binding the call could not type is not judged.
+    let bounds = keys
+        .iter()
+        .filter_map(|k| {
+            let bound_to = subst.get(k).filter(|t| !t.is_unknown())?;
+            let (_, applied) = assigner.instantiated_bound(k, &subst)?;
+            Some((k.1.clone(), pair(bound_to, &applied)))
+        })
+        .collect();
     Some(CallFit {
         args,
         ret,
         instantiation,
+        bounds,
     })
 }
 

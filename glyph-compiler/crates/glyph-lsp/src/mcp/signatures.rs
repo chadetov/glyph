@@ -303,28 +303,6 @@ fn is_generic(ty: &Ty) -> bool {
     }
 }
 
-/// The written bounds of a project `fn`'s type parameters, as source text.
-fn written_bounds(decl: &Decl, text: &str) -> Vec<String> {
-    let Decl::Fn(f) = decl else {
-        return Vec::new();
-    };
-    f.generics
-        .iter()
-        .filter(|g| !g.bounds.is_empty())
-        .map(|g| {
-            let bounds: Vec<&str> = g
-                .bounds
-                .iter()
-                .map(|b| {
-                    let span = b.span();
-                    text.get(span.start as usize..span.end as usize).unwrap_or("?")
-                })
-                .collect();
-            format!("`{}: {}`", g.name, bounds.join(" + "))
-        })
-        .collect()
-}
-
 /// A project candidate's signature as its declaration writes it, so a type
 /// name the author chose (`int`, a second name) is kept where the checker's
 /// reading would replace it (record 210, section 4). A `fn` renders as a
@@ -388,9 +366,7 @@ fn pairing_value(position: &str, fit: &glyph_typechecker::PairFit) -> Value {
 }
 
 /// Decide one candidate against the query, or `None` when it does not fit.
-#[allow(clippy::too_many_arguments)]
 fn judge(
-    db: &dyn Db,
     probe_ast: &glyph_ast::Module,
     probe_resolved: &ResolvedModule,
     prelude: &Prelude,
@@ -461,7 +437,15 @@ fn judge(
         .map(|(i, p)| pairing_value(&format!("argument {}", i + 1), p))
         .collect();
     pairings.push(pairing_value("result", &fit.ret));
-    let all = || fit.args.iter().chain(std::iter::once(&fit.ret));
+    for (param, bound) in &fit.bounds {
+        pairings.push(pairing_value(&format!("the bound of `{param}`"), bound));
+    }
+    let all = || {
+        fit.args
+            .iter()
+            .chain(std::iter::once(&fit.ret))
+            .chain(fit.bounds.iter().map(|(_, b)| b))
+    };
     if all().any(|p| p.answer == Assignability::Incompatible) {
         return None;
     }
@@ -492,6 +476,13 @@ fn judge(
                 display_ty(&fit.ret.expected)
             )
         }))
+        .chain(fit.bounds.iter().filter(|(_, b)| b.answer == Assignability::NoRule).map(|(param, b)| {
+            format!(
+                "the bound of `{param}` (`{}` bound where `{}` is its bound)",
+                display_ty(&b.found),
+                display_ty(&b.expected)
+            )
+        }))
         .collect();
     let unbound: Vec<String> = fit
         .instantiation
@@ -513,23 +504,6 @@ fn judge(
             ));
         }
         return Some((Tier::Undetermined, because, Value::Array(pairings), instantiation));
-    }
-    if let Home::Project { decl, file } = &candidate.home {
-        let bounds = written_bounds(decl, file.source_text(db));
-        if !bounds.is_empty() {
-            return Some((
-                Tier::Undetermined,
-                format!(
-                    "every pairing of a call with the query's parameter types is accepted, and \
-                     the candidate bounds its type parameters ({}), which this compiler does \
-                     not check where a call instantiates them (G264), so whether the \
-                     instantiation satisfies the bound is not decided here",
-                    bounds.join(", ")
-                ),
-                Value::Array(pairings),
-                instantiation,
-            ));
-        }
     }
     Some((
         Tier::Assignable,
@@ -832,14 +806,14 @@ pub(super) fn tool_signatures(args: &Value, server: &mut Server) -> Result<Strin
                         Home::Stdlib => Home::Stdlib,
                     },
                 };
-                if judge(db, probe_ast, probe_resolved, prelude, &decls, &query, &flipped).is_some() {
+                if judge(probe_ast, probe_resolved, prelude, &decls, &query, &flipped).is_some() {
                     async_only.push(format!("{}::{}", candidate.module, candidate.name));
                 }
                 continue;
             }
         }
         let Some((tier, because, pairings, instantiation)) =
-            judge(db, probe_ast, probe_resolved, prelude, &decls, &query, candidate)
+            judge(probe_ast, probe_resolved, prelude, &decls, &query, candidate)
         else {
             continue;
         };

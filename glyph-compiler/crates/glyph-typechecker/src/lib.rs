@@ -382,6 +382,8 @@ pub fn display_ty(ty: &Ty) -> String {
             .map(|v| format!("\"{v}\""))
             .collect::<Vec<_>>()
             .join(" | "),
+        // The members as they were joined, a named one by its name (G648).
+        Ty::LiteralJoin(members) => members.iter().map(display_ty).collect::<Vec<_>>().join(" | "),
         // The bare name: the same declaration hovers identically whether it is
         // read locally or through any of the three import spellings.
         Ty::Imported { name, .. } => name.to_string(),

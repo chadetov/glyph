@@ -6860,6 +6860,7 @@ fn imported_body(decls: &dyn DeclTyResolver, module: &str, name: &str) -> NamedB
         | Ty::UnknownTop
         | Ty::Never
         | Ty::Param { .. }
+        | Ty::LiteralJoin(_)
         | Ty::Pending(_) => NamedBody::Other("a body that is neither a tagged union nor a record"),
     }
 }
@@ -6974,7 +6975,9 @@ fn classify_argument(ty: &Ty, scope: &CellScope<'_>) -> ArgKind {
             _ => ArgKind::Other,
         },
         Ty::Record { .. } | Ty::Fn { .. } => ArgKind::Structural,
-        Ty::StringLiteralUnion(_) => ArgKind::StringLiteralUnion,
+        // A join the binder formed (G648) is a string-literal set, as each
+        // of its members is.
+        Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => ArgKind::StringLiteralUnion,
         Ty::Pending(_) => ArgKind::Pending,
         Ty::UnknownTop => ArgKind::Top,
         Ty::Never | Ty::Param { .. } | Ty::Union { .. } => ArgKind::Other,
@@ -10668,6 +10671,7 @@ fn signature_generics(ty: &Ty) -> Vec<String> {
             | Ty::Never
             | Ty::Named { .. }
             | Ty::StringLiteralUnion(_)
+            | Ty::LiteralJoin(_)
             | Ty::Imported { .. } => {}
         }
     }

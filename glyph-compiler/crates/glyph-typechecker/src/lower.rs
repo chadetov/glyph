@@ -941,6 +941,16 @@ impl ExportLowerer<'_> {
                     .collect(),
             },
             Ty::Pending(inner) => Ty::Pending(Arc::new(self.export_inferred(inner))),
+            // Each member as a consumer reads it. A member that does not
+            // cross the edge leaves the join without its name, and a join
+            // with a member missing is not the set the program holds.
+            Ty::LiteralJoin(members) => {
+                let members: Vec<Ty> = members.iter().map(|m| self.export_inferred(m)).collect();
+                match members.iter().any(Ty::is_unknown) {
+                    true => Ty::Unknown,
+                    false => Ty::LiteralJoin(members),
+                }
+            }
             Ty::Unknown
             | Ty::Prim(_)
             | Ty::UnknownTop

@@ -2672,7 +2672,7 @@ impl Assigner<'_> {
         for ((p, a), d) in params.iter().zip(args).zip(deferred) {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys);
+                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
             }
         }
         if let Some((key, field)) = self.stdlib_callee(callee) {
@@ -2720,7 +2720,7 @@ impl Assigner<'_> {
                 self.register_lambda_context(a, &expected);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys);
+                collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
             } else {
                 self.walk_expr(a);
             }
@@ -3875,11 +3875,11 @@ impl Assigner<'_> {
                             false => found,
                         };
                         let mut own: Subst = HashMap::new();
-                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys);
+                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &self.literal_sets());
                         for (k, t) in own {
                             bound_by.entry(k).or_default().push((i, t));
                         }
-                        collect_type_param_bindings(&p.ty, &found, &mut subst, &keys);
+                        collect_type_param_bindings(&p.ty, &found, &mut subst, &keys, &self.literal_sets());
                     }
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
@@ -3992,7 +3992,8 @@ impl Assigner<'_> {
                             subst.entry(k.clone()).or_insert(Ty::Unknown);
                         }
                     }
-                    self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, args);
+                    let refused_bounds =
+                        self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, args);
                     let written_subst: Subst = written_args
                         .iter()
                         .filter_map(|(k, _)| Some((k.clone(), subst.get(k)?.clone())))
@@ -4081,8 +4082,17 @@ impl Assigner<'_> {
                     }
                     let returned = match mentions_any_param(return_ty, &refused_params) {
                         true => Ty::Unknown,
-                        false => return_override
-                            .unwrap_or_else(|| substitute_type_params(return_ty, &subst)),
+                        false => return_override.unwrap_or_else(|| {
+                            // A parameter whose binding its bound refused
+                            // returns as the bound, which is what `tsc`
+                            // infers once a candidate fails the constraint:
+                            // `mb(m, "c")` under `T: Mode` returns a `Mode`,
+                            // and the refusal at `"c"` is the call's only one
+                            // (G648).
+                            let mut at = subst.clone();
+                            at.extend(refused_bounds.iter().cloned());
+                            substitute_type_params(return_ty, &at)
+                        }),
                     };
                     // D51: calling an async callee starts it and hands back a
                     // pending value, which is what the emitted `Promise<T>`
@@ -5169,6 +5179,7 @@ impl Assigner<'_> {
             // case that cannot be written rather than a reachable path.
             Ty::Prim(_)
             | Ty::StringLiteralUnion(_)
+            | Ty::LiteralJoin(_)
             | Ty::Union { .. }
             | Ty::Fn { .. }
             | Ty::Pending(_) => {
@@ -8415,6 +8426,12 @@ impl Assigner<'_> {
         matches!(&td.body, TypeExpr::Record { .. } | TypeExpr::Fn { .. })
     }
 
+    /// `string_literal_union_values` as the function the call binder reads
+    /// literal sets through (G648).
+    fn literal_sets(&self) -> impl Fn(&Ty) -> Option<Vec<String>> + '_ {
+        move |t| self.string_literal_union_values(t)
+    }
+
     /// The literal set of a string-literal-union type, resolving a named alias
     /// (`type Tier = "free" | "pro"`) to its declaration body. Returns `None` for
     /// any other type, so a `match` scrutinee that is not a literal union falls
@@ -8425,6 +8442,19 @@ impl Assigner<'_> {
         // http.RedirectPolicy`. Reading only the name's own body answered
         // `None` for every one of them, so a match over `P` was held to an
         // unbounded `string` while a match over `Mode` was held to its values.
+        // A join the binder formed (G648) holds its members' literals, each
+        // once, in the order the members list them.
+        if let Ty::LiteralJoin(members) = ty {
+            let mut out: Vec<String> = Vec::new();
+            for m in members {
+                for v in self.string_literal_union_values(m)? {
+                    if !out.contains(&v) {
+                        out.push(v);
+                    }
+                }
+            }
+            return Some(out);
+        }
         let end = self.resolve_alias_chain(ty);
         let ty = &end;
         if let Ty::StringLiteralUnion(values) = ty {
@@ -8545,7 +8575,9 @@ impl Assigner<'_> {
                 }
                 let elem = match elem_ty {
                     Ty::Prim(Primitive::Number) => ElemKind::Number,
-                    Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) => ElemKind::String,
+                    Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
+                        ElemKind::String
+                    }
                     _ => ElemKind::Other,
                 };
                 // G388: a sort with no comparator over values that are not
@@ -8726,7 +8758,9 @@ impl Assigner<'_> {
         let mut current = elem.clone();
         for _ in 0..16 {
             current = match &current {
-                Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) => return Some(true),
+                Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
+                    return Some(true)
+                }
                 Ty::Prim(_) | Ty::UnknownTop | Ty::Record { .. } | Ty::Fn { .. } | Ty::Union { .. } => {
                     return Some(false)
                 }
@@ -9139,7 +9173,7 @@ impl Assigner<'_> {
                 return Some((BuiltinReceiver::Array, elem));
             }
             current = match &current {
-                Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) => {
+                Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
                     return Some((BuiltinReceiver::String, Ty::Unknown))
                 }
                 Ty::Prim(Primitive::Number) => return Some((BuiltinReceiver::Number, Ty::Unknown)),
@@ -10480,7 +10514,8 @@ impl Assigner<'_> {
     /// that type argument; one the arguments inferred is E0211 at the
     /// argument that bound it, with the bound as the expected type and a
     /// note naming the parameter. A binding the checker could not type, and
-    /// a bound it does not read, are not judged.
+    /// a bound it does not read, are not judged. Returns each inferred
+    /// binding the bound refused, paired with the bound it is read as after.
     fn check_call_bounds(
         &mut self,
         callee: &Expr,
@@ -10489,7 +10524,8 @@ impl Assigner<'_> {
         bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
         written: &[(ParamKey, &TypeExpr)],
         args: &[Expr],
-    ) {
+    ) -> Vec<(ParamKey, Ty)> {
+        let mut refused = Vec::new();
         for key in keys {
             // A binding the checker could not type is not judged; the
             // relation decides everything else, an imported type and the
@@ -10516,6 +10552,10 @@ impl Assigner<'_> {
                 });
                 continue;
             }
+            // An inferred binding the bound refuses is read as the bound
+            // from here on, as `tsc` reads it (G648). A written type argument
+            // stays the type the program named.
+            refused.push((key.clone(), applied.clone()));
             // The first argument whose own binding is outside the bound, else
             // the first that bound the parameter: a join of candidates each
             // inside the bound is inside it, so the fallback is for an
@@ -10560,6 +10600,7 @@ impl Assigner<'_> {
                 span: arg.span(),
             });
         }
+        refused
     }
 
     /// The bound of one of the enclosing body's own parameters, when it
@@ -10667,7 +10708,12 @@ impl Assigner<'_> {
     fn distinct_from_rigid_param(&self, ty: &Ty, depth: usize) -> bool {
         match ty {
             Ty::Prim(Primitive::Void) => false,
-            Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::Record { .. } | Ty::Fn { .. } | Ty::Union { .. } => true,
+            Ty::Prim(_)
+            | Ty::StringLiteralUnion(_)
+            | Ty::LiteralJoin(_)
+            | Ty::Record { .. }
+            | Ty::Fn { .. }
+            | Ty::Union { .. } => true,
             Ty::Param { .. } => self.rigid_param(ty).is_some(),
             Ty::Named { .. } | Ty::Imported { .. } | Ty::App { .. } => {
                 if self.prelude_container(ty).is_some()
@@ -11490,6 +11536,11 @@ impl Assigner<'_> {
             // `string | number | symbol`), so it falls to `Undecided` below.
             Ty::Prim(Primitive::Number) => KeyDomain::Number,
             Ty::StringLiteralUnion(values) => KeyDomain::Literals(values.iter().cloned().collect()),
+            // A join's domain is its literal set (G648).
+            Ty::LiteralJoin(_) => match self.string_literal_union_values(ty) {
+                Some(values) => KeyDomain::Literals(values.into_iter().collect()),
+                None => KeyDomain::Undecided,
+            },
             Ty::Param { name, owner } if self.is_own_param(name, owner) => KeyDomain::Param(name.clone()),
             Ty::Named { .. } => {
                 let end = self.resolve_alias_chain(ty);
@@ -11579,6 +11630,7 @@ impl Assigner<'_> {
             Ty::Prim(_)
             | Ty::Never
             | Ty::StringLiteralUnion(_)
+            | Ty::LiteralJoin(_)
             | Ty::Record { .. }
             | Ty::Fn { .. }
             | Ty::Union { .. } => true,
@@ -11692,7 +11744,7 @@ impl Assigner<'_> {
         // `sqlite.from_trusted(name)` from laundering a plain `string` into a
         // query under `--no-tsc`.
         if is_taint_wrapper(expected)
-            && matches!(found, Ty::Prim(_) | Ty::StringLiteralUnion(_))
+            && matches!(found, Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
             && !matches!(found, Ty::Prim(Primitive::Void))
         {
             return true;
@@ -12128,7 +12180,7 @@ impl Assigner<'_> {
         let keys = self.call_param_keys(found, Some(own));
         let mut subst: Subst = HashMap::new();
         for (f, s) in fp.iter().zip(sp.iter()) {
-            collect_type_param_bindings(&f.ty, &s.ty, &mut subst, &keys);
+            collect_type_param_bindings(&f.ty, &s.ty, &mut subst, &keys, &self.literal_sets());
         }
         if keys.iter().any(|k| !subst.contains_key(k)) {
             return None;
@@ -14308,7 +14360,7 @@ fn produces_fresh_literal(e: &Expr) -> bool {
 /// `Array<Mode>` is `TS2322`.
 fn widen_literals(ty: &Ty) -> Ty {
     match ty {
-        Ty::StringLiteralUnion(_) => Ty::Prim(Primitive::String),
+        Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => Ty::Prim(Primitive::String),
         Ty::App { base, args } => Ty::App {
             base: Arc::new(widen_literals(base)),
             args: args.iter().map(widen_literals).collect(),
@@ -14706,20 +14758,26 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
 /// `Param` positions and zips `App` arguments — enough for the common
 /// generic call shapes.
 ///
-/// Two exceptions to "first wins". A string-literal candidate joins one bound
-/// earlier, so `"a"` then `"b"` bind `"a" | "b"` (G307). And a `string`
-/// candidate supersedes a string-literal one bound earlier. `array.fold(xs, "", fn(out: string, ..)
-/// -> string { .. })` binds `A` from the `""` first, and TypeScript, which
-/// takes every candidate, infers `string` from the two. Keeping `""` would
-/// make the callback's `string` return a mismatch against a literal set, on a
-/// program `tsc --strict` accepts.
+/// Two exceptions to "first wins", both read through the literal set a
+/// candidate holds (`lits`), so a written literal, a named string-literal
+/// union and a join the binder formed are one kind of candidate.
+///
+/// - A string-literal candidate joins one bound earlier (G307, G648): `"a"`
+///   then `"b"` bind `"a" | "b"`, and `m: Mode` then `"c"` bind `Mode | "c"`,
+///   with `Mode` kept by name ([`join_literal_candidates`]).
+/// - A `string` candidate supersedes a string-literal one bound earlier.
+///   `array.fold(xs, "", fn(out: string, ..) -> string { .. })` binds `A`
+///   from the `""` first, and TypeScript, which takes every candidate, infers
+///   `string` from the two. Keeping `""` would make the callback's `string`
+///   return a mismatch against a literal set, on a program `tsc --strict`
+///   accepts.
 ///
 /// Only a parameter in `keys` is bound, by owner and name (G314): the ones
 /// the call instantiates. A parameter of the enclosing body that the
 /// callee's type names (`f(x)` with `f: fn(T) -> T` a parameter of `fn
 /// g<T>`) is not the call's to choose, so it is never bound, and a binding
 /// for one declaration's `T` never answers for another's.
-fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[ParamKey]) {
+fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[ParamKey], lits: &LiteralSets<'_>) {
     match (param, arg) {
         // A pending argument is E0238 where it is passed (D51), and it binds
         // nothing: `id(save(1))` would otherwise return a pending value and
@@ -14730,24 +14788,22 @@ fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[Pa
             if !keys.contains(&key) {
                 return;
             }
-            let bound = out.entry(key).or_insert_with(|| concrete.clone());
-            match (&mut *bound, concrete) {
-                (Ty::StringLiteralUnion(_), Ty::Prim(Primitive::String)) => {
-                    *bound = concrete.clone();
-                }
-                // Two literal candidates join (G307, D92):
-                // `array.concat(["a"], ["b"])` binds `T` to `"a" | "b"`,
-                // which is what `tsc` infers from the two, where keeping the
-                // first refused the second array on a program it accepts.
-                (Ty::StringLiteralUnion(have), Ty::StringLiteralUnion(more)) => {
-                    for m in more {
-                        if !have.contains(m) {
-                            have.push(m.clone());
-                        }
-                    }
-                }
-                _ => {}
+            let Some(have) = out.get(&key) else {
+                out.insert(key, concrete.clone());
+                return;
+            };
+            let Some(have_set) = lits(have) else {
+                return;
+            };
+            if matches!(concrete, Ty::Prim(Primitive::String)) {
+                out.insert(key, concrete.clone());
+                return;
             }
+            let Some(more_set) = lits(concrete) else {
+                return;
+            };
+            let joined = join_literal_candidates(have, &have_set, concrete, &more_set, lits);
+            out.insert(key, joined);
         }
         // A callback's declared return type binds a parameter the same way a
         // container's element type does. `array.map(xs, fn(x: T) -> U { .. })`
@@ -14758,17 +14814,112 @@ fn collect_type_param_bindings(param: &Ty, arg: &Ty, out: &mut Subst, keys: &[Pa
             Ty::Fn { params: aparams, return_ty: aret, .. },
         ) => {
             for (pp, ap) in pparams.iter().zip(aparams.iter()) {
-                collect_type_param_bindings(&pp.ty, &ap.ty, out, keys);
+                collect_type_param_bindings(&pp.ty, &ap.ty, out, keys, lits);
             }
-            collect_type_param_bindings(pret, aret, out, keys);
+            collect_type_param_bindings(pret, aret, out, keys, lits);
         }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
-            collect_type_param_bindings(pbase, abase, out, keys);
+            collect_type_param_bindings(pbase, abase, out, keys, lits);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
-                collect_type_param_bindings(p, a, out, keys);
+                collect_type_param_bindings(p, a, out, keys, lits);
             }
         }
         _ => {}
+    }
+}
+
+/// The literal set of a string-literal type, read through every name it is
+/// reached by (the checker's `string_literal_union_values`); `None` for any
+/// other type. The binder takes it as a function so it stays a free function
+/// over the types it is handed.
+type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
+
+/// Two string-literal candidates for one type parameter, joined the way `tsc`
+/// joins them (D92, G648): the union of the two, each member kept as it was
+/// written.
+///
+/// A candidate the binding already covers changes nothing, so `m: Mode` then
+/// `"a"` stays `Mode`; a binding the candidate covers gives way to it, so
+/// `"a"` then `m` is `Mode`. Two written literal sets merge into one, as they
+/// always did: `"a"` then `"b"` is `"a" | "b"`. Anything else is a
+/// `Ty::LiteralJoin` whose named members keep their names: `m` then `"c"` is
+/// `Mode | "c"`, never the flattened `"a" | "b" | "c"`, so a diagnostic that
+/// later compares the binding names `Mode` (the G75 rule, record 216).
+fn join_literal_candidates(
+    have: &Ty,
+    have_set: &[String],
+    more: &Ty,
+    more_set: &[String],
+    lits: &LiteralSets<'_>,
+) -> Ty {
+    if more_set.iter().all(|v| have_set.contains(v)) {
+        return have.clone();
+    }
+    if have_set.iter().all(|v| more_set.contains(v)) {
+        return more.clone();
+    }
+    // The members of both, in the order they were met. A join is flattened
+    // into its members; the loose literals gather into one member, placed
+    // where the first of them was met.
+    let mut named: Vec<(Ty, Vec<String>)> = Vec::new();
+    let mut loose: Vec<String> = Vec::new();
+    let mut loose_at: Option<usize> = None;
+    let mut order: Vec<Option<usize>> = Vec::new();
+    let members = |t: &Ty| -> Vec<Ty> {
+        match t {
+            Ty::LiteralJoin(ms) => ms.clone(),
+            other => vec![other.clone()],
+        }
+    };
+    for m in members(have).into_iter().chain(members(more)) {
+        match m {
+            Ty::StringLiteralUnion(values) => {
+                for v in values {
+                    if !loose.contains(&v) {
+                        loose.push(v);
+                    }
+                }
+                if loose_at.is_none() {
+                    loose_at = Some(order.len());
+                    order.push(None);
+                }
+            }
+            other => {
+                if named.iter().any(|(t, _)| *t == other) {
+                    continue;
+                }
+                let Some(set) = lits(&other) else {
+                    continue;
+                };
+                order.push(Some(named.len()));
+                named.push((other, set));
+            }
+        }
+    }
+    // A named member another named member covers says nothing the other
+    // does not, and neither does a loose literal a named member holds.
+    let covered: Vec<bool> = (0..named.len())
+        .map(|i| {
+            named.iter().enumerate().any(|(j, (_, other))| {
+                j != i
+                    && named[i].1.iter().all(|v| other.contains(v))
+                    && (named[i].1.len() < other.len() || j < i)
+            })
+        })
+        .collect();
+    loose.retain(|v| !named.iter().enumerate().any(|(i, (_, set))| !covered[i] && set.contains(v)));
+    let mut out: Vec<Ty> = Vec::new();
+    for slot in order {
+        match slot {
+            Some(i) if !covered[i] => out.push(named[i].0.clone()),
+            Some(_) => {}
+            None if !loose.is_empty() => out.push(Ty::StringLiteralUnion(loose.clone())),
+            None => {}
+        }
+    }
+    match out.len() {
+        1 => out.remove(0),
+        _ => Ty::LiteralJoin(out),
     }
 }
 
@@ -29512,6 +29663,148 @@ pub fn f() -> number {
             diags.iter().map(|(l, c, _)| (*l, *c)).collect::<Vec<_>>(),
             vec![(17, "E0211")],
             "{diags:?}"
+        );
+    }
+
+    /// Every diagnostic a G648 program draws from the relation and the
+    /// `match` checks, by line, code and message.
+    fn join_diags(src: &str) -> Vec<(usize, &'static str, String)> {
+        let mut out: Vec<(usize, &'static str, String)> = errors_of(src)
+            .iter()
+            .filter(|e| matches!(e.code(), "E0200" | "E0204" | "E0211" | "E0220"))
+            .map(|e| {
+                let line = src[..e.span().start as usize].matches('\n').count() + 1;
+                (line, e.code(), e.to_string())
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    const G648_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = \"x\" | \"y\"\n\
+         fn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn mb<T: Mode>(a: T, b: T) -> T {\n  return a\n}\n";
+
+    /// G648, D92. A named string-literal union and a literal join as `tsc`
+    /// joins them, in either order, and so do two named unions; a `string`
+    /// candidate supersedes a named union as it does a written one. Each of
+    /// these was E0211 on 0.1.200 and `tsc` accepts every one.
+    #[test]
+    fn a_named_union_and_a_literal_join_in_either_order() {
+        let src = format!(
+            "{G648_DECLS}\
+             pub fn f(m: Mode, o: Other, s: string) -> string {{\n\
+             \x20 let a: string = pair(m, \"c\")\n\
+             \x20 let b: string = pair(\"c\", m)\n\
+             \x20 let c: string = pair(m, s)\n\
+             \x20 let d: string = pair(m, o)\n\
+             \x20 let e: Mode = pair(\"a\", m)\n\
+             \x20 let g: Mode = pair(m, \"a\")\n\
+             \x20 return a + b + c + d + e + g\n\
+             }}\n"
+        );
+        assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+    }
+
+    /// G648, record 216. The joined binding keeps `Mode` by name: comparing
+    /// it with a `Mode` is E0204 found `Mode | "c"`, where `tsc` reports
+    /// TS2322 "Type 'Mode | "c"' is not assignable to type 'Mode'". A
+    /// candidate that is not a literal set is still compared with the first,
+    /// as D92 says.
+    #[test]
+    fn a_joined_binding_is_compared_under_its_names() {
+        let src = format!(
+            "{G648_DECLS}\
+             pub fn f(m: Mode) -> number {{\n\
+             \x20 let x: Mode = pair(m, \"c\")\n\
+             \x20 let y: \"a\" = pair(\"c\", m)\n\
+             \x20 let z = pair(m, 5)\n\
+             \x20 return 1\n\
+             }}\n"
+        );
+        assert_eq!(
+            join_diags(&src),
+            vec![
+                (11, "E0204", "type mismatch: expected `Mode`, found `Mode | \"c\"`".to_string()),
+                (12, "E0204", "type mismatch: expected `\"a\"`, found `\"c\" | Mode`".to_string()),
+                (13, "E0211", "argument type mismatch: expected `Mode`, found `number`".to_string()),
+            ],
+            "{:?}",
+            join_diags(&src)
+        );
+    }
+
+    /// G648 against a bound (record 214's G264 row). The join is compared
+    /// with the bound and never widened past it, so `mb(m, "c")` and
+    /// `mb("c", m)` under `T: Mode` are each refused once, at `"c"`, which is
+    /// `tsc`'s one TS2345. The reverse order no longer draws a second E0211
+    /// at `m`, and the call returns the bound, so the `-> Mode` return draws
+    /// no E0204 either.
+    #[test]
+    fn a_join_past_a_bound_is_refused_once_at_the_literal() {
+        let src = format!(
+            "{G648_DECLS}\
+             pub fn f(m: Mode) -> Mode {{\n  return mb(m, \"c\")\n}}\n\
+             pub fn g(m: Mode) -> Mode {{\n  return mb(\"c\", m)\n}}\n\
+             pub fn h(m: Mode) -> Mode {{\n  return mb(m, \"a\")\n}}\n"
+        );
+        let expected = "argument type mismatch: expected `Mode`, found `\"c\"`".to_string();
+        assert_eq!(
+            join_diags(&src),
+            vec![(11, "E0211", expected.clone()), (14, "E0211", expected)],
+            "{:?}",
+            join_diags(&src)
+        );
+    }
+
+    /// G648. A `match` over a joined value is held to the joined set: all
+    /// three literals need no `else`, a missing `"c"` is E0200, and a literal
+    /// outside the join is E0220 naming the join.
+    #[test]
+    fn a_match_over_a_join_is_held_to_the_joined_set() {
+        let src = format!(
+            "{G648_DECLS}\
+             pub fn f(m: Mode) -> string {{\n\
+             \x20 let j = pair(m, \"c\")\n\
+             \x20 let full = match j {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n    \"c\" => \"3\",\n  }}\n\
+             \x20 let part = match j {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n  }}\n\
+             \x20 let odd = match j {{\n    \"d\" => \"4\",\n    else => \"5\",\n  }}\n\
+             \x20 return full + part + odd\n\
+             }}\n"
+        );
+        let diags = join_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(17, "E0200"), (22, "E0220")], "{diags:?}");
+        assert!(diags[1].2.contains("`Mode | \"c\"`"), "{diags:?}");
+    }
+
+    /// G648. The binding itself: a named union then a literal is a
+    /// `Ty::LiteralJoin` holding `Mode` by name and the loose literal, and
+    /// two written literals still merge into one `"a" | "b"` (D92's row).
+    #[test]
+    fn the_join_holds_the_named_member_and_two_literals_still_merge() {
+        let (m, _, tm) = type_map_of(&format!(
+            "{G648_DECLS}fn f(m: Mode) -> void {{\n  let j = pair(m, \"c\")\n  return void\n}}\n"
+        ));
+        match tm.get(first_let_value_span_anywhere(&m)) {
+            Ty::LiteralJoin(members) => {
+                assert_eq!(members.len(), 2, "{members:?}");
+                assert!(
+                    matches!(&members[0], Ty::Named { path, .. } if path.last().map(|s| s.as_ref()) == Some("Mode")),
+                    "{members:?}"
+                );
+                assert_eq!(members[1], Ty::StringLiteralUnion(vec!["c".to_string()]));
+            }
+            other => panic!("expected a join, got {other:?}"),
+        }
+        let (m, _, tm) = type_map_of(&format!(
+            "{G648_DECLS}fn f() -> void {{\n  let j = pair(\"a\", \"b\")\n  return void\n}}\n"
+        ));
+        assert_eq!(
+            tm.get(first_let_value_span_anywhere(&m)),
+            &Ty::StringLiteralUnion(vec!["a".to_string(), "b".to_string()])
         );
     }
 }

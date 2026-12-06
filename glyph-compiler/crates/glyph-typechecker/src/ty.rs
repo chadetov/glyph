@@ -106,6 +106,22 @@ pub enum Ty {
     /// through `imported_string_literal_union_values` (G233).
     StringLiteralUnion(Vec<String>),
 
+    /// The join of string-literal candidates when at least one of them is a
+    /// named string-literal union (G648, D92). `pair(m, "c")` with `m: Mode`
+    /// binds `T` to `Mode | "c"`, as `tsc` infers it. The members are kept,
+    /// `Mode` by name, so a diagnostic that later compares the binding says
+    /// "found `Mode | "c"`" rather than a flattened `"a" | "b" | "c"` (the
+    /// G75 rule).
+    ///
+    /// Only the call binder builds one; no source spelling lowers to it. Each
+    /// member is a named string-literal union (a `Ty::Named` or a
+    /// `Ty::Imported` whose declaration is one) or a single
+    /// `Ty::StringLiteralUnion` holding the loose literals. A join is never a
+    /// member of another, it holds at least two members, and no member covers
+    /// another. Its literal set is the union of its members' sets, and every
+    /// relation reads it through that set.
+    LiteralJoin(Vec<Ty>),
+
     /// A type whose declaration lives in another module (`import catalog { Sheet }`,
     /// `catalog.Sheet`, or `c.Sheet` through an alias). Identified by the
     /// *source* module's path and the type's own name, never by a `SymbolRef`:
@@ -852,6 +868,10 @@ fn display_in(ty: &Ty, named: &[Ident]) -> String {
             .map(|v| format!("{v:?}"))
             .collect::<Vec<_>>()
             .join(" | "),
+        // A join names its named members (G648): `Mode | "c"`, never the
+        // flattened `"a" | "b" | "c"`, so a diagnostic names the type the
+        // program wrote.
+        Ty::LiteralJoin(members) => members.iter().map(ty_display).collect::<Vec<_>>().join(" | "),
         // The bare name, not `catalog.Sheet`: it is identical under all three
         // import spellings and identical to what the same declaration renders
         // as when it lives in the consuming file, so a type's diagnostics do

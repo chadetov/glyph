@@ -482,12 +482,6 @@
         "tr": "레코드를 넣은 <code>\"Welcome back, ${user}!\"</code>는 <code>[object Object]</code>를 출력합니다."
       }
     },
-    "gap-g386-or-on-a-number": {
-      "summary": {
-        "en": "<code>requested || 3</code> turns a real <code>0</code> into <code>3</code>.",
-        "tr": "<code>requested || 3</code>은 실제 값인 <code>0</code>을 <code>3</code>으로 바꿉니다."
-      }
-    },
     "gap-g387-sql-by-interpolation": {
       "summary": {
         "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",

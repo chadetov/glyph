@@ -482,12 +482,6 @@
         "tr": "<code>\"Welcome back, ${user}!\"</code> con un record imprime <code>[object Object]</code>."
       }
     },
-    "gap-g386-or-on-a-number": {
-      "summary": {
-        "en": "<code>requested || 3</code> turns a real <code>0</code> into <code>3</code>.",
-        "tr": "<code>requested || 3</code> convierte un <code>0</code> legítimo en <code>3</code>."
-      }
-    },
     "gap-g387-sql-by-interpolation": {
       "summary": {
         "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",

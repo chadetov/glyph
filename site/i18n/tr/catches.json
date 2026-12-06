@@ -482,12 +482,6 @@
         "tr": "Bir record ile <code>\"Welcome back, ${user}!\"</code>, <code>[object Object]</code> yazdırır."
       }
     },
-    "gap-g386-or-on-a-number": {
-      "summary": {
-        "en": "<code>requested || 3</code> turns a real <code>0</code> into <code>3</code>.",
-        "tr": "<code>requested || 3</code>, gerçek bir <code>0</code>'ı <code>3</code>'e çevirir."
-      }
-    },
     "gap-g387-sql-by-interpolation": {
       "summary": {
         "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",

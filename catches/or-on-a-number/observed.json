@@ -1,0 +1,10 @@
+{
+  "ts": {
+    "command": "tsx ts.ts",
+    "output": "retries 3"
+  },
+  "glyph": {
+    "command": "glyph build",
+    "output": "[E0264] Error: typecheck: `requested` is of type `number`, and `||` takes `bool` operands\nHelp: Write the test out: `requested != 0`. JavaScript reads `0` as false, so `||` replaces a real `0` with its right side."
+  }
+}

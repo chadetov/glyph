@@ -13,8 +13,8 @@ compiler stopped doing.
 
 There are 55 cases. By pillar, 46 are evidence for verifiability, 4 for
 greppability and 5 for abstraction. None is evidence for diff stability, and the
-check prints that zero rather than leaving it off. By kind, 37 are refused, 3
-warned, 10 checked at the boundary, 2 stopped at run time, and 3 are gaps Glyph
+check prints that zero rather than leaving it off. By kind, 38 are refused, 3
+warned, 10 checked at the boundary, 2 stopped at run time, and 2 are gaps Glyph
 does not catch yet. The check prints these counts on every run.
 
 A case that stops being demonstrable gets deleted, not softened. Six have been.
@@ -236,7 +236,6 @@ the day its gap closes:
 |---|---|---|---|
 | G381 | `gap-g381-member-read-on-unknown` | a field read on `unknown`, refused only by the `tsc` pass (`TS18046`) | lint `no-unsafe-member-access` |
 | G382 | `gap-g382-string-plus-number` | `input + 1` on a string returned as a number, refused only by the `tsc` pass (`TS2322`) | lint `restrict-plus-operands` |
-| G386 | `gap-g386-or-on-a-number` | `requested \|\| 3`, turning a real `0` into `3` | nothing |
 
 `null-in-optional-field` was the G391 gap case until 0.1.152 closed it. It is
 a `boundary` case now and off the page: `json.parse<Opts>` of
@@ -302,6 +301,12 @@ and since 0.1.200 it runs and changes the caller's array with no `mut` line for
 a search to find. The help writes `mut items.push(fee)`. The TypeScript prints
 `cart has 3 items`. The case is the gate G579 asked for: an emitter change that
 lets an index-spelled write run again fails here.
+
+`or-on-a-number` was the G386 gap case until 0.1.220 closed it. It is a
+`refused` case now, with `E0264`, and off the page: `return requested || 3` is
+refused because `||` takes `bool` operands, with the help to write the test
+out as `requested != 0`, where the TypeScript prints `retries 3` for a
+requested `0`.
 
 ## Adding one
 

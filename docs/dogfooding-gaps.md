@@ -55,8 +55,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-517 entries, 369 are fixed, 10 are partly fixed, 13 are decided or resolved, and
-125 are open. G144, the D28 boundary cast that never reached the returns a
+517 entries, 370 are fixed, 10 are partly fixed, 13 are decided or resolved, and
+124 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18079,7 +18079,7 @@ and is the owner's to confirm.
   record 215's `p2l/` prints "type argument `CBad` does not satisfy the
   bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`".*
 
-- **G576. An index read refuses under `tsc` a key the same write accepts.**
+- **G576. [FIXED] An index read refuses under `tsc` a key the same write accepts.**
   `rs[1]` on `rs: Record<string, unknown>`, `v["0"]` on `v: Array<string>`
   and `rn["1"]` on `rn: Record<number, unknown>` pass `check --no-tsc`, and
   full `check` reports TS2345 at each: the emitter writes a read as
@@ -18122,3 +18122,24 @@ and is the owner's to confirm.
   exits 0; full `check` exits 1 with TS2345 twice.*
 
   *Reproduced against 0.1.198 (the published build) and the 0.1.199 release build, 2026-12-06: the reads `rs[1]` on `Record<string, unknown>`, `v["0"]` on `Array<string>` and `rn["1"]` on `Record<number, unknown>` pass `check --no-tsc` (exit 0) and fail full `check` (exit 1) with TS2345 at each, under both binaries; the same three writes get no diagnostic. Unchanged.*
+
+  Fixed in 0.1.200 (record 210, Option B): a read is emitted as the direct
+  read with its key passed through the bounds check,
+  `c[__glyph_key(c, k)]`. `__glyph_key<const K>(c: unknown, k: K): K` runs
+  the G30 check and hands the key back with its own type, so `tsc` judges
+  the key and types the element as it does `c[k]`. A container that is not
+  a plain name is held first, `(__glyph_held = c)[__glyph_key(__glyph_held,
+  k)]`, and read back before the key runs, so it is evaluated once and
+  before the key, a read nested in the key included. `__glyph_index` is
+  gone. The table picked the key check: an overload set accepts `"exec"`
+  on a `Record<Mode, V>` (implicit index signature) and `"01"` on an array
+  (`${number}`), both of which the direct read refuses. The gate is
+  `glyph-cli/tests/index_read_table.rs`: 7 containers (`Array<E>`,
+  `Record<string, V>`, `Record<number, V>`, `Record<Mode, V>`, a record
+  type, a tuple and a `ReadonlyArray<E>` through `extern_ts`), each named
+  and reached through a field, by 31 keys, through `tsc` as the emitted
+  read and as `c[k]`, with identical error codes and declared types in
+  every cell; it also runs a program that checks the evaluation order and
+  the `RangeError`. One read the old helper let through is now refused, as
+  the direct read refuses it: a literal index past a tuple's end (`t[2]`
+  on `[number, string]`, TS2493).

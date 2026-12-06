@@ -17214,7 +17214,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.197 (the release build) with record 201's `key.glyph`: `check --no-tsc` exits 0, and full `check` exits 1 with TS7053, TS2345 and TS7015.*
 
-  Fixed in the next batch (D79): the key of every index, read or written by
+  Fixed in 0.1.199 (D79): the key of every index, read or written by
   `mut`, is held to `K` on a `Record<K, V>` and to `number` on an
   `Array<E>`, as E0204 at the key with the note record 201 specifies. All
   three lines of `key.glyph` are E0204 under `check --no-tsc`. A string map
@@ -17223,8 +17223,8 @@ and is the owner's to confirm.
   array's member (`v["length"]`) is not judged, since `tsc` accepts those
   writes. `v["01"]`, `v["1e3"]` and `v["-0"]` are not numeric names and are
   refused, as `tsc` refuses them (record 210). A map keyed by a refined type or a type parameter
-  is not judged. An element read by index (`g[0]["exec"]`) is judged once
-  G439 types it.
+  is not judged. Since G439 types an element read, `g[0]["exec"]` on an
+  `Array<Record<Mode, V>>` is judged too, read or written.
 
 - **G512. [FIXED] A `let` over an unannotated `const` holds the `const`'s
   literal type.** With `const DIR = "out"`, `let d = DIR` held `"out"`,

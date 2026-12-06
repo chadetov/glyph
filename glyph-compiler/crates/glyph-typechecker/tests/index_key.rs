@@ -3,10 +3,10 @@
 //! `Record<K, V>` map, `number` on an `Array<E>`. A wrong key is E0204 at
 //! the key, with a note naming the key type.
 //!
-//! Every refusal below is one `tsc` makes: TS7053 or TS7015 at a write,
-//! TS2538 for a key that is no index type at all, and TS2345 at a read,
-//! through the emitted `__glyph_index<C, K extends keyof C>`. The accepted
-//! cases are ones `tsc` accepts at the write the emitter produces.
+//! Every refusal below is one `tsc` makes: TS7053 or TS7015, and TS2538 for
+//! a key that is no index type at all, at a write and at a read alike, since
+//! a read is emitted as `c[__glyph_key(c, k)]` (G576). The accepted cases
+//! are ones `tsc` accepts at the read and the write the emitter produces.
 
 use glyph_resolver::{build_prelude, collect_module_symbols, resolve_module};
 use glyph_typechecker::{assign_types, TypeError};

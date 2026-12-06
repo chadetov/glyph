@@ -21,9 +21,16 @@ declare function print(message: string): void;
 /// operator means; `===` alone made it reference equality for those.
 declare function __glyph_eq(a: unknown, b: unknown): boolean;
 
-/// A bounds-checked read (G30). Typed to preserve exactly what `c[k]` would
-/// have, so wrapping an index changes when it fails and not what it is.
-declare function __glyph_index<C, K extends keyof C>(container: C, index: K): C[K];
+/// The key of a read `c[k]`, bounds-checked against `c` (G30) and handed
+/// back unchanged. The emitter writes a read as `c[__glyph_key(c, k)]`, so
+/// `tsc` judges the key and types the element exactly as it does the direct
+/// read `c[k]` (G576): `K` is the key's own type, kept literal by `const`.
+declare function __glyph_key<const K>(container: unknown, key: K): K;
+
+/// Holds a container that is not a plain name while its key is checked,
+/// written `(__glyph_held = c)[__glyph_key(__glyph_held, k)]`, so `c` is
+/// evaluated once and before `k` (G576). It is read back before `k` runs.
+declare var __glyph_held: unknown;
 
 /// The key/value pairs of a `for k, v in it` whose iterand type the emitter
 /// could not settle statically. An array yields a numeric index, a record a

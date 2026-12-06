@@ -8352,8 +8352,8 @@ impl Assigner<'_> {
     /// This answers what the slot holds, not whether reading it is allowed:
     /// a map read is still subject to E0224 (`map_read`). Matches `tsc`
     /// with `noUncheckedIndexedAccess` off, as the generated tsconfig has
-    /// it: `__glyph_index`'s `C[K]` is `E` on an `E[]` and `V` on a
-    /// `Record<K, V>`, with no `| undefined`.
+    /// it: the emitted read `c[__glyph_key(c, k)]` is `E` on an `E[]` and
+    /// `V` on a `Record<K, V>`, with no `| undefined`.
     fn indexed_element_ty(&self, container: &Ty) -> Option<(Ty, IndexedContainer)> {
         match self.builtin_receiver_elem(container) {
             Some((BuiltinReceiver::Array, elem)) => Some((elem, IndexedContainer::Array)),

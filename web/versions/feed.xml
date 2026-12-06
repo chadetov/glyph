@@ -8,6 +8,13 @@
   <updated>2026-12-06T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.201</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.201" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.201</id>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>glyph query impact answers "what if this function behaves differently?"</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.200 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.200" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.200</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.172</id>
     <updated>2026-11-23T00:00:00Z</updated>
     <summary>Inside a generic function, its own T is a type of its own</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.171</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.171" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.171</id>
-    <updated>2026-11-23T00:00:00Z</updated>
-    <summary>Each type parameter knows the declaration it belongs to</summary>
   </entry>
 </feed>

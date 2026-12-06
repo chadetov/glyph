@@ -18382,6 +18382,11 @@ and is the owner's to confirm.
   branch): the methods count is reported under `not_searched` and no method is
   a match.*
 
+  *Reproduced against 0.1.201 plus the signature-search branch (the release
+  build, 2026-12-07): `fn(string) -> string` lists `std/string::trim` and
+  `std/string::upper` but no method; `not_searched` counts 105 methods of
+  `string`, `Array` and `number`.*
+
 - **G562. A function value where a non-function type is declared passes.**
   With `f: fn(number) -> void`, `let a: Array<number> = f` and `let o:
   Option<number> = f` pass `check --no-tsc`; full `check` reports TS2322 for
@@ -18395,6 +18400,10 @@ and is the owner's to confirm.
   *Reproduced against 0.1.183 (main at cc9eeda41): `check --no-tsc` exits 0;
   full `check` reports TS2322 twice.*
 
+  *Reproduced against 0.1.201 plus the signature-search branch (the release
+  build, 2026-12-07): `check --no-tsc` exits 0; full `check` reports TS2322
+  for both.*
+
 - **G563. A modeled stdlib type where a primitive is declared passes.** With
   `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
   reports `TS2322 Type 'Timer' is not assignable to type 'string'`. A stdlib
@@ -18405,6 +18414,10 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.183 (main at cc9eeda41): `check --no-tsc` exits 0;
   full `check` reports TS2322.*
+
+  *Reproduced against 0.1.201 plus the signature-search branch (the release
+  build, 2026-12-07): `check --no-tsc` exits 0; full `check` reports TS2322;
+  `std/timers::unref` is `UNDETERMINED` for `fn(string) -> string`.*
 
 - **G564. A record, a container or a primitive where a function type or a
   modeled stdlib type is declared passes.** The reverse of G562 and G563.
@@ -18423,3 +18436,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.183 (main at cc9eeda41 plus the signature-search
   branch): `check --no-tsc` exits 0; full `check` reports TS2345 five times.*
+
+  *Reproduced against 0.1.201 plus the signature-search branch (the release
+  build, 2026-12-07): `check --no-tsc` exits 0; full `check` reports TS2345
+  five times.*

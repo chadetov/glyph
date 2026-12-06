@@ -293,12 +293,45 @@ fn parse_mut(p: &mut Cursor) -> Result<MutStmt, ParseError> {
                 span: Span::new(mut_span.start, end),
             })
         }
-        other => Err(ParseError::Expected {
-            expected: "`=` after the assignment target, or a method call `x.method(...)` (D5)",
-            found: format!("{other:?}"),
-            span: p.peek_span(),
-        }),
+        // `mut xs["push"](4)`: the help writes the dot call back (G425).
+        _ => match indexed_method_dot(p, &target) {
+            Some(dot) => Err(ParseError::MutCallByIndex {
+                dot,
+                span: target.span(),
+            }),
+            None => Err(ParseError::Expected {
+                expected: "`=` after the assignment target, or a method call `x.method(...)` (D5)",
+                found: format!("{:?}", p.peek()),
+                span: p.peek_span(),
+            }),
+        },
     }
+}
+
+/// `mut xs.push(4)` for the target `xs["push"](4)`: a call whose callee is
+/// an index by a string literal that spells a name. The receiver and the
+/// arguments are copied from the source as written.
+fn indexed_method_dot(p: &Cursor, target: &Expr) -> Option<String> {
+    let Expr::Call { callee, args, .. } = target else {
+        return None;
+    };
+    let Expr::Index { object, index, .. } = callee.as_ref() else {
+        return None;
+    };
+    let Expr::String { value, .. } = index.as_ref() else {
+        return None;
+    };
+    let mut chars = value.chars();
+    let starts = chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_');
+    if !starts || !chars.all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return None;
+    }
+    let recv = p.slice(object.span().start, object.span().end);
+    let args = match (args.first(), args.last()) {
+        (Some(first), Some(last)) => p.slice(first.span().start, last.span().end),
+        _ => "",
+    };
+    Some(format!("mut {recv}.{value}({args})"))
 }
 
 /// Whether `e` is a method call a `mut` statement may hold: a call whose

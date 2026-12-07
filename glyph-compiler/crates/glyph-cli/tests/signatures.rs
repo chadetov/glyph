@@ -349,6 +349,65 @@ fn a_binding_outside_its_bound_is_not_listed() {
     assert!(!a.to_string().contains("G264"), "{a}");
 }
 
+const BINDS: &str = "module binds
+
+pub type Mode = \"a\" | \"b\"
+
+pub type Wide = \"a\" | \"b\" | \"c\"
+
+pub type Other2 = \"x\" | \"y\"
+
+pub type Loose = extern_ts(\"any\")
+
+pub fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn ap<T>(a: T, f: fn(T) -> void) -> T {
+  return a
+}
+
+pub fn take<T>(f: fn(T) -> void) -> Array<T> {
+  return []
+}
+";
+
+fn binds_project(prefix: &str) -> PathBuf {
+    let root = project(prefix);
+    std::fs::write(root.join("src/binds.glyph"), BINDS).expect("write binds");
+    root
+}
+
+fn listed(root: &Path, ty: &str, entity: &str) -> Option<Value> {
+    let a = answer(root, &["--type", ty, "--path", "src/binds.glyph", "--limit", "1000"]);
+    find(&matches(&a), entity).cloned()
+}
+
+/// Record 222's rows for G648, G659 and G675: the search binds a candidate
+/// through the checker's binder, so it lists what a call accepts. A named
+/// union and a literal or a second union join and the instantiation names
+/// them; a covering candidate replaces; a callback's parameter binds only a
+/// parameter no argument bound; and an undecided candidate never makes a
+/// claim with `T = unknown`.
+#[test]
+fn a_candidate_binds_as_the_call_binds_it() {
+    let root = binds_project("binds");
+    let tier_and_t = |ty: &str, entity: &str| {
+        let m = listed(&root, ty, entity).unwrap_or_else(|| panic!("{entity} is listed for {ty}"));
+        (m["tier"].as_str().unwrap().to_string(), m["instantiation"]["T"].clone())
+    };
+    let assignable = |t: &str| ("ASSIGNABLE".to_string(), json!(t));
+    assert_eq!(tier_and_t("fn(Mode, string) -> string", "binds::pair"), assignable("string"));
+    assert_eq!(tier_and_t("fn(Mode, Wide) -> Wide", "binds::pair"), assignable("Wide"));
+    assert_eq!(tier_and_t("fn(Mode, Other2) -> string", "binds::pair"), assignable("Mode | Other2"));
+    assert_eq!(tier_and_t("fn(Mode, \"c\") -> string", "binds::pair"), assignable("Mode | \"c\""));
+    assert_eq!(tier_and_t("fn(Mode, fn(string) -> void) -> Mode", "binds::ap"), assignable("Mode"));
+    assert_eq!(tier_and_t("fn(fn(string) -> void) -> Array<string>", "binds::take"), assignable("string"));
+    let (tier, t) = tier_and_t("fn(unknown, Loose) -> unknown", "binds::pair");
+    assert_eq!(tier, "UNDETERMINED");
+    assert_eq!(t, Value::Null);
+}
+
 const ALIASES: &str = "module aliases
 
 pub type Fx = fn(string) -> string

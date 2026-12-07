@@ -18,8 +18,8 @@ use glyph_ast::{Ident, Module};
 use glyph_resolver::{Prelude, ResolvedModule};
 
 use super::{
-    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, split_type_app,
-    stdlib_param_key, substitute_type_params, sql_query, Assignability, Assigner, DeclTyResolver,
+    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, merge_contravariant,
+    split_type_app, stdlib_param_key, substitute_type_params, sql_query, Assignability, Assigner, DeclTyResolver,
     FileFieldUses, FileMatchCoverage, Sinks, Subst, TypeError, TypeMap,
 };
 use crate::ty::{FnParam, ParamOwner, RecordField, Ty, UnionVariant};
@@ -110,9 +110,14 @@ pub fn call_fit(
     );
     let keys = assigner.call_param_keys(callee, type_params.as_deref());
     let mut subst: Subst = HashMap::new();
+    let mut contra: Subst = HashMap::new();
     for (p, a) in params.iter().zip(args) {
-        collect_type_param_bindings(&p.ty, a, &mut subst, &keys);
+        collect_type_param_bindings(&p.ty, a, &mut subst, &mut contra, &keys, &assigner.binder_reads());
     }
+    // The call's own order (G659, G675): a contravariant candidate binds only
+    // a parameter no covariant one bound, and a parameter an undecided
+    // candidate reached is left open, so it is never claimed as `unknown`.
+    merge_contravariant(&mut subst, contra);
     if let Some((key, field)) = stdlib {
         for (name, unwritten) in crate::stdlib::explicit_type_params(key, field) {
             let k = stdlib_param_key(&keys, key, field, name);

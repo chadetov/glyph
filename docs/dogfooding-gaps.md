@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-570 entries, 403 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+574 entries, 406 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+140 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -17786,10 +17786,11 @@ and is the owner's to confirm.
   and `let h: fn(number) -> string = fn(x) { x }` is E0204, each
   "expected `fn(number) -> string`, found `fn(number) -> number`: the return:
   the function returns a `number`, where the slot declares `string`", at the
-  lambda where `tsc` reports TS2345 and TS2322. Not covered: returns that do
-  not join (`tsc` compares their union, Glyph leaves the return undecided),
-  an `async` lambda (G661), and a `void` return where a value is declared
-  (G662).
+  lambda where `tsc` reports TS2345 and TS2322. Returns that do not join
+  are each held to a return the position declares (record 229, F1): `return
+  1` and `return "a"` where `fn(number) -> number` is declared is E0204 at
+  `"a"`. Not covered: an `async` lambda (G661), and a `void` return where a
+  value is declared (G662).
 
 - **G504. A member read on an unbounded type parameter passes.** `x.name` on
   `fn n4<T>(x: T)` passes `check --no-tsc`; `tsc` refuses it (TS2339).
@@ -18912,7 +18913,9 @@ and is the owner's to confirm.
   declared type (`const t = ap(() => "a")` is a `string`). The same holds
   for `let ys: Array<Mode> = array.map(xs, fn(x) { "a" })`. A false
   refusal, though not a new one: 0.1.215 refused both as "found `void`"
-  (G406). Found by the 0.1.216 builder.
+  (G406). It reaches ordinary React code: `let m: Mode = useMemo(fn() {
+  "light" }, [])` is the same refusal (record 229). Found by the 0.1.216
+  builder; scheduled as 0.1.217.
 
   *Reproduced against 0.1.214 (the published release), the 0.1.215 build
   and the 0.1.216 build before its version bump: `let t: Mode = ap(fn() { "a" })`
@@ -18951,6 +18954,22 @@ and is the owner's to confirm.
   *Reproduced against 0.1.214 (the published release), the 0.1.215 build
   and the 0.1.216 build before its version bump: exit 0 under `check --no-tsc`
   and 1 under full `check` with that TS2322 on all three.*
+
+- **G723. An arithmetic or `+` result is untyped, so `let s: string = x * 2`
+  passes the checker.** With `x: number`, `let n = x * 2` then `let s:
+  string = n`, and `let m = x + 1` then `let t: string = m`, pass `check
+  --no-tsc`; full `check` refuses both (TS2322 "Type 'number' is not
+  assignable to type 'string'"). Binary arithmetic on plain `number` gives
+  `Unknown` (`bigint_operator` types only `bigint` operands), so a lambda
+  whose tail is arithmetic binds nothing either: `array.map(xs, fn(x) { x *
+  2 })` into an `Array<string>` passes. G395 is about `int`'s identity and
+  does not cover it. Filed by record 229 from the 0.1.216 builder's `arith`
+  probe; scheduled right after G395, from fork F4's table.
+
+  *Reproduced against 0.1.214 (the published release), the 0.1.215 build
+  and the 0.1.216 build before its version bump: `arith` exits 0 under
+  `check --no-tsc` and 1 under full `check`, with two TS2322 "Type 'number'
+  is not assignable to type 'string'.", on all three.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

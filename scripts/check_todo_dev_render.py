@@ -106,9 +106,11 @@ def main() -> int:
     glyph = glyph_bin.resolve()
     dist = APP / "dist"
     shutil.rmtree(dist, ignore_errors=True)
+    shutil.rmtree(APP / "gen", ignore_errors=True)
 
-    # 1. The todo app, under React's development build.
-    if not run([str(glyph), "build", ".", "--out", "dist/gen"], APP):
+    # 1. The todo app, under React's development build. Its page imports
+    # `./gen/main.ts`, the layout `check_todo_renders.py` builds too.
+    if not run([str(glyph), "build", ".", "--out", "gen"], APP):
         return 1
     if not bundle(APP, dist / "web-dev"):
         return 1

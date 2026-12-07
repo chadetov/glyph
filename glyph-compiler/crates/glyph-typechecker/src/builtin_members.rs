@@ -2,8 +2,8 @@
 //! checks on them (G288).
 //!
 //! An `Array<T>` emits as a JavaScript array, a `string` as a JavaScript
-//! string, a `number` as a JavaScript number and a `bigint` as a JavaScript
-//! bigint, so a member read on one
+//! string, a `number` as a JavaScript number, a `bigint` as a JavaScript
+//! bigint and a `bool` as a JavaScript boolean, so a member read on one
 //! (`xs.length`, `mut xs.push(x)`, `s.toUpperCase()`, `n.toFixed(2)`) is legal
 //! exactly when TypeScript's library declares the member. Nothing in Glyph declares these types, so before this table a
 //! misspelled member (`xs.lenght`) was checked by `tsc` alone: `glyph check
@@ -13,8 +13,7 @@
 //! The lists are the property names of TypeScript's apparent type for
 //! `string[]`, `string`, `number`, `boolean` and `bigint` under `lib: ["esnext", "dom"]`, plus
 //! the members every object inherits from `Object` (`hasOwnProperty`,
-//! `constructor`, ...), which `tsc` also accepts on each. The `boolean` list is
-//! read by the relation alone, to compare a `bool` with an interface (G502). Read with TypeScript 6.0.3's checker API
+//! `constructor`, ...), which `tsc` also accepts on each. Read with TypeScript 6.0.3's checker API
 //! (`getPropertiesOfType(getApparentType(t))`), not written from memory.
 //!
 //! The emitted tsconfig asks for `es2022` (`glyph-cli/src/runtime.rs`), and the
@@ -39,6 +38,11 @@ pub enum BuiltinReceiver {
     /// TypeScript's `BigInt` interface plus `Object`'s, so `n.toFixed(2)`,
     /// a number's member, is refused on one (G500).
     BigInt,
+    /// `bool`, emitted as a JavaScript boolean. Its members are TypeScript's
+    /// `Boolean` interface (only `valueOf`) plus `Object`'s, so `b.nope` and
+    /// `b.to_string()` are refused on one (G431), and the relation reads the
+    /// same list to compare a `bool` with an interface (G502).
+    Bool,
 }
 
 impl BuiltinReceiver {
@@ -50,6 +54,7 @@ impl BuiltinReceiver {
             BuiltinReceiver::String => STRING_MEMBERS,
             BuiltinReceiver::Number => NUMBER_MEMBERS,
             BuiltinReceiver::BigInt => BIGINT_MEMBERS,
+            BuiltinReceiver::Bool => BOOLEAN_MEMBERS,
         }
     }
 
@@ -65,30 +70,32 @@ impl BuiltinReceiver {
             BuiltinReceiver::String => "a JavaScript string",
             BuiltinReceiver::Number => "a JavaScript number",
             BuiltinReceiver::BigInt => "a JavaScript bigint",
+            BuiltinReceiver::Bool => "a JavaScript boolean",
         }
     }
 
     /// The standard-library module holding Glyph's functions over the value,
-    /// or `None` when the standard library has none (a `bigint`).
+    /// or `None` when the standard library has none (a `bigint`, a `bool`).
     pub fn std_module(self) -> Option<&'static str> {
         match self {
             BuiltinReceiver::Array => Some("std/array"),
             BuiltinReceiver::String => Some("std/string"),
             BuiltinReceiver::Number => Some("std/math"),
-            BuiltinReceiver::BigInt => None,
+            BuiltinReceiver::BigInt | BuiltinReceiver::Bool => None,
         }
     }
 
     /// Every method the receiver has, sorted by name, with the signature
     /// generated from TypeScript's library (G312). The members not here are
     /// its data properties: `length` on an array and a string, and
-    /// `constructor` on all four.
+    /// `constructor` on all five.
     pub fn methods(self) -> &'static [BuiltinMethod] {
         match self {
             BuiltinReceiver::Array => crate::builtin_methods::ARRAY_METHODS,
             BuiltinReceiver::String => crate::builtin_methods::STRING_METHODS,
             BuiltinReceiver::Number => crate::builtin_methods::NUMBER_METHODS,
             BuiltinReceiver::BigInt => crate::builtin_methods::BIGINT_METHODS,
+            BuiltinReceiver::Bool => crate::builtin_methods::BOOLEAN_METHODS,
         }
     }
 
@@ -381,10 +388,7 @@ const NUMBER_MEMBERS: &[&str] = &[
 ];
 
 /// `bool`'s members: `Boolean.prototype` under `esnext` (only `valueOf`),
-/// plus `Object`'s. Read by one rule only: a `bool` compared with an
-/// interface through its apparent members (G502). A member read on a `bool`
-/// is not checked against this list (G507), so it is not a
-/// [`BuiltinReceiver`], and `has` and `method` below are its whole surface.
+/// plus `Object`'s.
 const BOOLEAN_MEMBERS: &[&str] = &[
     "constructor",
     "hasOwnProperty",
@@ -394,29 +398,6 @@ const BOOLEAN_MEMBERS: &[&str] = &[
     "toString",
     "valueOf",
 ];
-
-/// The apparent members of a `bool` (G502): what a JavaScript boolean has,
-/// for comparing one with an interface. Kept apart from [`BuiltinReceiver`]
-/// on purpose, because every reader of a `BuiltinReceiver` checks member
-/// reads, and a `bool`'s reads are not checked yet (G507).
-pub struct BooleanMembers;
-
-impl BooleanMembers {
-    /// Whether a JavaScript boolean has the member `name`.
-    pub fn has(name: &str) -> bool {
-        BOOLEAN_MEMBERS.binary_search(&name).is_ok()
-    }
-
-    /// The method `name`, with the signature generated from TypeScript's
-    /// library, when a boolean has a method by that name.
-    pub fn method(name: &str) -> Option<&'static BuiltinMethod> {
-        let methods = crate::builtin_methods::BOOLEAN_METHODS;
-        methods
-            .binary_search_by(|m| m.name.cmp(name))
-            .ok()
-            .map(|i| &methods[i])
-    }
-}
 
 /// `bigint`'s members: `BigInt.prototype` under `esnext`, plus `Object`'s.
 const BIGINT_MEMBERS: &[&str] = &[
@@ -435,26 +416,9 @@ mod tests {
 
     /// `has` binary-searches, so a list out of order answers "no member" for
     /// a member that is there: a false E0210 on correct code.
-    /// The `bool` list against its generated rows, as the test below holds
-    /// the other three: every member a method or `constructor`, every row a
-    /// member, and both sorted, since both are binary-searched.
-    #[test]
-    fn boolean_members_are_its_rows_and_constructor() {
-        assert!(BOOLEAN_MEMBERS.windows(2).all(|w| w[0] < w[1]));
-        let rows = crate::builtin_methods::BOOLEAN_METHODS;
-        assert!(rows.windows(2).all(|w| w[0].name < w[1].name));
-        for m in rows {
-            assert!(BooleanMembers::has(m.name), "`{}` is a row and not a member", m.name);
-            assert!(!m.mutates, "a boolean is immutable: `{}`", m.name);
-        }
-        for name in BOOLEAN_MEMBERS {
-            assert_eq!(BooleanMembers::method(name).is_some(), *name != "constructor", "`{name}`");
-        }
-    }
-
     #[test]
     fn member_lists_are_sorted_and_unique() {
-        for r in [BuiltinReceiver::Array, BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt] {
+        for r in [BuiltinReceiver::Array, BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt, BuiltinReceiver::Bool] {
             let m = r.members();
             assert!(m.windows(2).all(|w| w[0] < w[1]), "{r:?} is not sorted and unique");
         }
@@ -469,7 +433,7 @@ mod tests {
     /// the rows are sorted as well.
     #[test]
     fn method_rows_are_the_members_less_the_data_properties() {
-        for r in [BuiltinReceiver::Array, BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt] {
+        for r in [BuiltinReceiver::Array, BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt, BuiltinReceiver::Bool] {
             let rows = r.methods();
             assert!(rows.windows(2).all(|w| w[0].name < w[1].name), "{r:?} rows are not sorted and unique");
             for m in rows {
@@ -497,7 +461,7 @@ mod tests {
             mutating,
             ["copyWithin", "fill", "pop", "push", "reverse", "shift", "sort", "splice", "unshift"]
         );
-        for r in [BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt] {
+        for r in [BuiltinReceiver::String, BuiltinReceiver::Number, BuiltinReceiver::BigInt, BuiltinReceiver::Bool] {
             assert!(r.methods().iter().all(|m| !m.mutates), "{r:?}");
         }
     }
@@ -514,6 +478,7 @@ mod tests {
         assert_eq!(absent(BuiltinReceiver::String), ["at", "codePointAt", "match"]);
         assert!(absent(BuiltinReceiver::Number).is_empty());
         assert!(absent(BuiltinReceiver::BigInt).is_empty());
+        assert!(absent(BuiltinReceiver::Bool).is_empty());
     }
 
     /// The `deprecated` column (G389, E0244): read off `lib.d.ts`, so this

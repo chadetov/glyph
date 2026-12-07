@@ -9750,6 +9750,7 @@ impl Assigner<'_> {
                 }
                 Ty::Prim(Primitive::Number) => return Some((BuiltinReceiver::Number, Ty::Unknown)),
                 Ty::Prim(Primitive::BigInt) => return Some((BuiltinReceiver::BigInt, Ty::Unknown)),
+                Ty::Prim(Primitive::Bool) => return Some((BuiltinReceiver::Bool, Ty::Unknown)),
                 Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,
                 Ty::App { base, args } => self.alias_body(base, args)?,
                 _ => return None,
@@ -10426,12 +10427,12 @@ impl Assigner<'_> {
     /// directly or through second names. The element type comes back beside
     /// it, for the rows that name the array's `T`. `None` for every other
     /// type, a `void` included.
-    fn apparent_receiver(&self, ty: &Ty) -> Option<(ApparentReceiver, Ty)> {
-        if let Some((r, elem)) = self.builtin_receiver_elem(ty) {
-            return Some((ApparentReceiver::Builtin(r), elem));
+    fn apparent_receiver(&self, ty: &Ty) -> Option<(BuiltinReceiver, Ty)> {
+        if let Some(found) = self.builtin_receiver_elem(ty) {
+            return Some(found);
         }
         matches!(self.expand_transparent(ty), Ty::Prim(Primitive::Bool))
-            .then_some((ApparentReceiver::Boolean, Ty::Unknown))
+            .then_some((BuiltinReceiver::Bool, Ty::Unknown))
     }
 
     /// The type of the member `name` on an apparent receiver, read from the
@@ -10439,24 +10440,14 @@ impl Assigner<'_> {
     /// has no such member, and `Ty::Unknown` when the table has the member
     /// and gives it no type (a row the mapping rules leave untyped, or
     /// `constructor`), which the relation reads as undecided.
-    fn apparent_member_ty(&self, recv: ApparentReceiver, elem: &Ty, name: &str) -> Option<Ty> {
-        let method = match recv {
-            ApparentReceiver::Builtin(r) => {
-                if !r.has(name) {
-                    return None;
-                }
-                if name == "length" {
-                    return Some(Ty::Prim(Primitive::Number));
-                }
-                r.method(name)
-            }
-            ApparentReceiver::Boolean => {
-                if !crate::builtin_members::BooleanMembers::has(name) {
-                    return None;
-                }
-                crate::builtin_members::BooleanMembers::method(name)
-            }
-        };
+    fn apparent_member_ty(&self, recv: BuiltinReceiver, elem: &Ty, name: &str) -> Option<Ty> {
+        if !recv.has(name) {
+            return None;
+        }
+        if name == "length" {
+            return Some(Ty::Prim(Primitive::Number));
+        }
+        let method = recv.method(name);
         Some(match method {
             Some(m) => builtin_method_ty(&m.sig, elem, |t| self.array_ty(t)),
             None => Ty::Unknown,
@@ -14413,17 +14404,6 @@ fn is_irrefutable_pattern(p: &Pattern) -> bool {
 /// `missing_fields` is the declared record's required fields the value's
 /// record lacks, when the value is a structural record and the declared type
 /// has a field set to compare it against. Empty otherwise.
-/// A receiver whose apparent members the relation reads when it compares a
-/// primitive or an array with an interface (G502).
-#[derive(Debug, Clone, Copy)]
-enum ApparentReceiver {
-    /// An array, a string or a number: the member lists a member read is
-    /// checked against too (G288).
-    Builtin(crate::builtin_members::BuiltinReceiver),
-    /// A `bool`, whose list only this rule reads (G507).
-    Boolean,
-}
-
 /// The first member that keeps a primitive or an array from standing where an
 /// interface is declared (G502).
 #[derive(Debug, Clone)]
@@ -29656,6 +29636,44 @@ fn f(a: Answer) -> number {
              fn id<T>(x: T) -> T { return x }\n\
              fn outside(r: Rec) -> string { return id(r).name }\n";
         assert!(errors_of(src).is_empty(), "{:?}", errors_of(src));
+    }
+
+    /// G431 (record 216). A `bool` is a built-in receiver: a member
+    /// TypeScript's library does not give a JavaScript boolean is E0210
+    /// naming `bool` (TS2339), through a second name and a bound too, and
+    /// the members it does have are typed from the generated rows.
+    #[test]
+    fn a_member_read_on_a_bool_is_checked() {
+        for (body, member) in [
+            ("fn f(b: bool) -> unknown { return b.nope }", "nope"),
+            ("fn f(b: bool) -> string { return b.to_string() }", "to_string"),
+            ("fn f(b: bool) -> number { return b.length }", "length"),
+            ("type Flag = bool\nfn f(b: Flag) -> unknown { return b.nope }", "nope"),
+            ("fn f<T: bool>(b: T) -> unknown { return b.nope }", "nope"),
+            ("fn f() -> unknown {\n  let same: bool = 1 == 2\n  return same.nope\n}", "nope"),
+        ] {
+            let errs = errors_of(&format!("module m\n{body}\n"));
+            match &errs[..] {
+                [e @ TypeError::UnknownField { field, builtin, fields, .. }] => {
+                    assert_eq!(field, member, "{body}");
+                    assert_eq!(*builtin, Some(BuiltinReceiver::Bool), "{body}");
+                    assert_eq!(fields.len(), 7, "{body}: {fields:?}");
+                    assert_eq!(e.code(), "E0210");
+                    assert!(e.help().expect("help").contains("a JavaScript boolean"), "{body}");
+                }
+                other => panic!("{body}: expected one E0210, got {other:?}"),
+            }
+        }
+        let ok = "module m\n\
+             fn a(b: bool) -> bool { return b.valueOf() }\n\
+             fn c(b: bool) -> string { return b.toString() }\n\
+             fn d(b: bool) -> string { return b.toLocaleString() }\n\
+             fn e(b: bool) -> bool { return b.hasOwnProperty(\"x\") }\n\
+             fn g(b: bool) -> unknown { return b.constructor }\n";
+        assert!(errors_of(ok).is_empty(), "{:?}", errors_of(ok));
+        // The rows type the call: `valueOf` returns a `bool`.
+        let typed = "module m\nfn a(b: bool) -> number { return b.valueOf() }\n";
+        assert_eq!(codes_of(typed), ["E0204"], "{:?}", errors_of(typed));
     }
 
     /// G263 (record 182). A member read, a method call and a `for` over a

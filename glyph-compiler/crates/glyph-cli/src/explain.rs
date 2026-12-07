@@ -1167,8 +1167,8 @@ pub fn explain(code: &str) -> Option<&'static str> {
             directly. TypeScript reports these as TS2558, TS2314 and TS2315; it \
             accepts the `json.parse` value form.",
         "E0234" => "E0234: a built-in method read without being called\n\n\
-            A method of a JavaScript array, string or number is read and not \
-            called on the spot.\n\n\
+            A method of a JavaScript array, string, number, bigint or boolean \
+            is read and not called on the spot.\n\n\
             let up = s.toUpperCase       // E0234\n\
             return up()\n\n\
             The read hands on a bare function. A method finds its receiver in \
@@ -1202,8 +1202,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             (`xs[\"length\"]`), a numeric name (`v[\"0\"]`) and a key of a \
             `Record` map are not. Not judged: a key whose type is an \
             `extern_ts` or `typeof` body, and a `decimal.Decimal` or \
-            `sqlite.Db` receiver. A `bool` is judged by index only; its dot \
-            reads are not checked yet (G507). On a receiver that is not a \
+            `sqlite.Db` receiver. A `bool` is judged in both spellings, \
+            `let f = b.valueOf` as `b[\"valueOf\"]` is, since its members \
+            are checked (G431). On a receiver that is not a \
             name, a field or an index (`mk()[\"push\"](1)`), the help is \
             E0240's: bind it with `let`, then write the `mut` statement.\n\n\
             A call with a dot is never refused for its form: `s.toUpperCase()`, \

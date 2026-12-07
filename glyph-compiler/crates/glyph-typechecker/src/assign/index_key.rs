@@ -38,7 +38,7 @@
 use glyph_ast::{Expr, Span};
 
 use super::{ty_is_decidable, Assigner, KeyDomain};
-use crate::builtin_members::{BooleanMembers, BuiltinMethod, BuiltinReceiver};
+use crate::builtin_members::{BuiltinMethod, BuiltinReceiver};
 use crate::mutation::{bind_first, MemberClass};
 use crate::pending::expr_source;
 use crate::ty::{ty_display, Primitive, Ty};
@@ -150,16 +150,6 @@ impl Assigner<'_> {
                         .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m), holder: None })
                         .collect();
                     (Some(receiver), elem, named)
-                }
-                // A `bool` is not a `BuiltinReceiver` (its dot reads are
-                // G507's), but its methods are generated rows all the same.
-                None if matches!(self.resolve_alias_chain(obj_ty), Ty::Prim(Primitive::Bool)) => {
-                    let named = values
-                        .iter()
-                        .filter_map(|v| BooleanMembers::method(v))
-                        .map(|m| IndexedMethod { name: m.name, mutates: m.mutates, row: Some(m), holder: None })
-                        .collect();
-                    (None, Ty::Unknown, named)
                 }
                 None => {
                     let named = values

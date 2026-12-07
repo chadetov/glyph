@@ -88,7 +88,7 @@ pub enum BuildError {
     #[error("source directory contains no `.glyph` files: {0}")]
     NoSources(PathBuf),
     #[error(
-        "React {version} is installed at {path}, and Glyph compiles JSX to `react/jsx-runtime`, which React has shipped since 17. Upgrade `react` and `react-dom` to 17 or later."
+        "React {version} is installed at {path}, and it has no `react/jsx-runtime`, which Glyph compiles JSX to. React has shipped it since 16.14; upgrade `react` and `react-dom` to 16.14 or later."
     )]
     ReactTooOld { version: String, path: PathBuf },
 }
@@ -1008,34 +1008,44 @@ fn build_project_inner_with(
     Ok(report)
 }
 
-/// Refuse a build that renders elements against a React older than 17, the
-/// first release with `react/jsx-runtime` (D86). No React at all is not this
-/// error: `tsc` names the missing module, and `--no-tsc` is asked to emit
-/// without one.
+/// Refuse a build that renders elements against a React without
+/// `react/jsx-runtime` (D86), which React has shipped since 16.14. The test is
+/// whether the module resolves from the project, not the version number: the
+/// package's `exports` names `./jsx-runtime`, or, with no `exports`, the file
+/// `jsx-runtime.js` is there. `check`, `build` and `run` all reach this, since
+/// they share this pipeline. No React at all is not this error: `tsc` names the
+/// missing module, and `--no-tsc` is asked to emit without one.
 fn check_react_has_jsx_runtime(resolve_from: &Path) -> Result<(), BuildError> {
     let Some(node_modules) = crate::runtime::find_project_node_modules(resolve_from) else {
         return Ok(());
     };
-    let manifest = node_modules.join("react").join("package.json");
-    let Ok(text) = std::fs::read_to_string(&manifest) else {
+    let react = node_modules.join("react");
+    let Ok(text) = std::fs::read_to_string(react.join("package.json")) else {
         return Ok(());
     };
     let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) else {
         return Ok(());
     };
-    let Some(version) = json.get("version").and_then(|v| v.as_str()) else {
+    if react_resolves_jsx_runtime(&react, &json) {
         return Ok(());
-    };
-    let major = version
-        .split('.')
-        .next()
-        .and_then(|m| m.trim_start_matches(|c: char| !c.is_ascii_digit()).parse::<u32>().ok());
-    match major {
-        Some(m) if m < 17 => Err(BuildError::ReactTooOld {
-            version: version.to_string(),
-            path: node_modules.join("react"),
-        }),
-        _ => Ok(()),
+    }
+    let version = json.get("version").and_then(|v| v.as_str()).unwrap_or("(no version)");
+    Err(BuildError::ReactTooOld {
+        version: version.to_string(),
+        path: react,
+    })
+}
+
+/// Whether `react/jsx-runtime` resolves from the installed `react` package, as
+/// Node's resolver would: through `exports` when the manifest has one, and as a
+/// file beside the manifest when it does not.
+fn react_resolves_jsx_runtime(react: &Path, manifest: &serde_json::Value) -> bool {
+    match manifest.get("exports") {
+        Some(serde_json::Value::Object(map)) if map.keys().any(|k| k.starts_with('.')) => {
+            map.contains_key("./jsx-runtime") || map.contains_key("./jsx-runtime.js")
+        }
+        Some(_) => false,
+        None => react.join("jsx-runtime.js").is_file() || react.join("jsx-runtime").join("index.js").is_file(),
     }
 }
 

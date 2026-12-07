@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-568 entries, 402 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+569 entries, 402 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+140 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18754,7 +18754,11 @@ and is the owner's to confirm.
   constraint). An unannotated `let` reading an unannotated `const` that
   holds a join (`const J = pair(M0, "c")`) is a `string` too, as G512
   already made it for a `const` of written literals. A type parameter
-  inside the return (`-> Array<T>`, an `async fn`'s `T`) is G721.
+  inside the return (`-> Array<T>`, an `async fn`'s `T`) is G721. A
+  literal-only `match` with no `else` over a widened binding is E0218, as
+  over any `string` (record 228), and its help names the binding, the call
+  and the set, and says to write the type, match the call itself, or add an
+  `else` arm.
 
 - **G721. A type parameter inside a generic's return keeps a written
   literal `tsc` widens when it infers the parameter.** With `fn wrap<T>(a:
@@ -18782,6 +18786,26 @@ and is the owner's to confirm.
   three; `await pick(m, "c")` then `mut j = "d"` is E0204 on 0.1.214 and
   0.1.215 (E0211 at `"c"` on 0.1.213). `tsc` 6.0.3 accepts the first and
   third and refuses the second.*
+
+- **G722. A TLS-deadline test's wall-clock budget includes compile and
+  type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
+  (`glyph-cli/tests/integration.rs`) runs `glyph run` on a program whose
+  `tls.connect` has a 500 ms deadline and fails if the whole run takes more
+  than 30 seconds, with the panic "the program never exited: a dial that
+  cannot complete left the event loop pinned". The 30 seconds also cover
+  compiling the program and a cold `tsc` type-check in a fresh directory,
+  so under load the test blames a hang that did not happen. The fix (record
+  228) is to build first with no bound and bound only the run of the built
+  program; raising the budget would give up the fast report the test's own
+  comment defends. Test infrastructure, not a compiler defect. Filed by
+  record 228 from the G658 builder's suite runs.
+
+  *Reproduced against 0.1.215 (this build, before its version bump): four full
+  `cargo test --workspace` runs at the default thread count, with a load
+  average of 9 to 12, each failed this one test with that panic (the
+  integration binary alone failed the same way); the test passes alone (three
+  runs, about 1.5 s each), with the integration binary at `--test-threads=4`,
+  and in the full suite at `RUST_TEST_THREADS=8`.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

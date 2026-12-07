@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-574 entries, 407 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+574 entries, 408 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+138 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19860,7 +19860,7 @@ and is the owner's to confirm.
   (npx cache) and the R5 build, `check --no-tsc`: `d1`, `d2`, `d5`, `c2` and
   `c3` exit 0 on 0.1.185 and 1 with E0263 on R5; `c1` exits 0 on both.*
 
-- **G645. A key written before a spread that carries it is refused only by
+- **G645. [FIXED] A key written before a spread that carries it is refused only by
   `tsc`.** `let o = { a: 5, ...base }` with `base: { a: number, b: number }`,
   and `<C a={1} {...base} />` with `base` carrying `a`, pass Glyph's checker;
   `tsc` refuses the emitted object with TS2783 ("'a' is specified more than
@@ -19873,6 +19873,22 @@ and is the owner's to confirm.
   build: both programs exit 0 under `check --no-tsc` and 1 under full `check` (TS2783).*
 
   *Reproduced against 0.1.212 (the release build): `let o = { a: 5, ...base }` and `<C a={1} {...base} />`, with `base` carrying a required `a`, both exit 0 under `check --no-tsc` and 1 under full `check` (TS2783).*
+
+  Fixed in 0.1.218 by D94 as amended: E0263 at a key or an attribute
+  written before a spread whose type declares that field required, with the
+  spread as the second label and the spread's type named. The type is read
+  from a record, a record literal, an imported record under either import
+  spelling, an interface, or a bounded type parameter's bound. A field
+  declared optional is not refused, as `tsc` accepts it, and a spread whose
+  type the checker does not hold is left to `tsc`. On an element names are
+  compared after the DOM remap, `key` counts like any other attribute, and
+  the overwritten attribute is not compared with the props.
+  *Probes against 0.1.215 (npx) and the 0.1.217 build, `check --no-tsc`:
+  both programs above, R5's `e5`, `e8` and `kidspread`, an imported record,
+  a bounded parameter and an intrinsic `id`/`className` exit 0 on both and 1
+  with E0263 here; full `check` exits 1 (TS2783) on all three. The optional
+  field, the all-optional record and the key after the spread exit 0/0 on
+  all three.*
 
 - **G708. A generic component's type parameter is inferred as `unknown` on
   the emitted call, so `tsc` refuses an element TSX accepts.** With

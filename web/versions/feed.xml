@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.210 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.210" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.210</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Element refs are checked against the element</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.209 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.209" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.209</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.181</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>The arguments of a mut method call are checked</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.180 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.180" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.180</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>A lost update across an await is caught on elements and map entries too</summary>
   </entry>
 </feed>

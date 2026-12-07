@@ -1,0 +1,27 @@
+---
+version: 0.1.223
+month: 2026-12
+date: 2026-12-08
+tags: breaking
+headline: Reading a field off a bare type parameter or a bool is checked
+---
+            <p>Two kinds of member read slipped past Glyph's own checker and were left to <code>tsc</code>. A generic function could read <code>x.name</code> off a type parameter <code>T</code> that declares no bound, although a caller may pass any type at all. And <code>b.length</code> or <code>b.to_string()</code> on a <code>bool</code> went unchecked, because Glyph had no list of a boolean's members. From 0.1.223, both are error E0210:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+fn name&lt;T&gt;(x: T) -&gt; string {
+  return x.name
+}
+// E0210: type `T` has no field `name`
+// Help: `T` writes no bound, so a caller may choose any type for it, and
+// nothing can be read off it. Give it a bound that declares the member.
+
+fn flag(b: bool) -&gt; number {
+  return b.length
+}
+// E0210: type `bool` has no field `length`</code></pre>
+            <p>A bounded type parameter reads through its bound as before, so <code>&lt;T: HasName&gt;</code> with <code>interface HasName { name: string }</code> makes <code>x.name</code> valid. A type parameter bounded by <code>unknown</code> counts as unbounded. On a <code>bool</code>, the members TypeScript declares still work: <code>valueOf()</code>, <code>toString()</code>, <code>toLocaleString()</code>.</p>
+            <p>Reading a <code>bool</code> method without calling it, as in <code>let f = b.valueOf</code>, is now E0234, the rule that already covered strings, arrays and numbers. The method loses its <code>this</code>, and calling <code>f()</code> later throws in JavaScript.</p>
+            <p>One case is not covered yet. The result of a comparison such as <code>1 == 2</code> is not typed as <code>bool</code> until 0.1.224, so a member read on it still passes here.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. Measured against 0.1.222: the field reads above go from passing <code>check --no-tsc</code> to E0210, and each was already refused by <code>tsc</code> under full <code>check</code> (TS2339). An uncalled method read on a <code>bool</code> goes from passing to E0234 under both modes; that refusal is Glyph's own. None of the example apps is affected. To fix one, bound the type parameter or use the concrete type, call <code>toString()</code> rather than inventing a member, and wrap an uncalled method in a lambda: <code>fn() { b.valueOf() }</code>.</p>

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-580 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-134 are open. G144, the D28 boundary cast that never reached the returns a
+587 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+141 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19397,6 +19397,100 @@ and is the owner's to confirm.
   is not assignable to type 'string'.", on all three.*
 
   *Reproduced against 0.1.220 (the release build): `arith` exits 0 under `check --no-tsc` (one E0107 unused-variable warning only) and 1 under full `check`, with two TS2322 "Type 'number' is not assignable to type 'string'." at the `let s: string = n` and `let t: string = m` lines.*
+
+- **G680. A plain value given to a `Nullable<T>` slot binds nothing.** With
+  `fn g<T>(p0: Nullable<T>, p1: T) -> T`, `g(await af(), M)` (with `af()` a
+  `string` and `M: Mode`) is E0211 "expected `Nullable<Mode>`, found
+  `string`": the plain `string` collects no candidate, `M` decides `T`, and the
+  `string` is then refused against `Nullable<Mode>`. `tsc` infers `T` from
+  `T | null` and accepts the call. The miss side is the same defect: where a
+  `Nullable<T>` slot is the only one that could bind `T`, the call answers
+  the callee's own `T` on hover ("unbound") and its arguments are not
+  compared, where `tsc` refuses. A false refusal. Found by the inference
+  generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 926, 174 and 824 are false refusals (Glyph E0211,
+  `tsc` accepts), and 113 and 501 are unbound (hover `T`, `tsc` refuses); each
+  reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 319 false refusals and
+  384 unbound calls.*
+
+- **G724. An object literal given to a record-alias slot binds nothing from
+  its fields.** With `type Box<T> = { v: T }` and `fn g<T: Mode>(p0: Box<T>,
+  p1: Box<T>) -> T`, `const K: Other = g({ v: O, }, { v: M, })` passes
+  `check --no-tsc`, and hover on the call answers the callee's own `T`: no
+  candidate reached it, so neither the bound nor the second argument is
+  judged. `tsc` infers `T` from `v` and refuses (TS2322). Found by the
+  inference generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 0, 20 and 34 pass `check --no-tsc` with hover `T`
+  on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In
+  seed 1's 50,000 programs: 725 unbound calls with a `Box<T>` slot.*
+
+- **G725. The candidates' common supertype is not what binds.** When the
+  candidates for a type parameter include a supertype of the others, `tsc`
+  binds the supertype; Glyph keeps the first candidate and refuses the rest.
+  The cases: `unknown` beside a decided candidate (`g("c", U, M)` is E0211
+  "expected `"c" | Mode`, found `unknown`"), `string` beside a literal or a
+  named set, a wider record, and `U: T` bound by the wider candidate. The
+  E0220 and E0200 that cascade from the narrow binding (`match g("c", U) {
+  "a" => .., "b" => .. }`) are the same gap. A false refusal. Found by the
+  inference generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 1165, 2267, 752, 181 and 223 are refused by Glyph
+  and accepted by `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000
+  programs: 534 false refusals.*
+
+- **G726. With no common supertype among the covariant candidates, the
+  contravariant one does not bind.** `tsc` binds a type parameter from its
+  covariant candidates and, when those have no common supertype and a
+  contravariant candidate exists, falls back to it. Glyph refuses the second
+  covariant candidate instead: `g(fn(x: unknown) { }, R, ["a", "c"])` with
+  `fn g<T>(p0: fn(T) -> void, p1: T, p2: T) -> T` is E0211 "expected `Rec`,
+  found `Array<string>`", and `tsc` binds `unknown` and accepts. This refines
+  record 219's variance rule. A false refusal. Found by the inference
+  generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 656 and 1351 are refused by Glyph and accepted by
+  `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 110 false
+  refusals.*
+
+- **G727. E0235 judges a `Nullable` whose inner type is undecided.** With
+  `fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T>`, `g(loose(), R).name`
+  (with `loose()` an `extern_ts("any")`) is E0235 "`.name` reads through a
+  `Nullable<?>`, which may be null". To `tsc` the inner type is `any`, `any |
+  null` is `any`, and the read is accepted. E0235 must not judge a `Nullable`
+  whose inner type is undecided. A false refusal. Found by the inference
+  generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 99 and 745 are E0235 under Glyph and accepted by
+  `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 68 false
+  refusals.*
+
+- **G728. An argument is not compared with the binding once `T` is bound.**
+  Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
+  -> T`, an array element) beside a binding from another argument
+  (`g(fn() { Circle(2) }, R)` binds `Shape` and accepts `R`); a bound
+  (`unknown`, a literal set, a record) checked only against the whole-slot
+  argument; an object literal's excess property against the bound `T`
+  (TS2353); and the TS2322 that follows at the result site. Each passes
+  `check --no-tsc` with a decided type on the call, and `tsc` refuses it.
+  Found by the inference generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 315, 278, 631, 1832, 2326, 162 and 117 pass `check
+  --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed
+  1's 50,000 programs: 1,035 decided disagreements.*
+
+- **G729. A `match` arm of another kind than the scrutinee is not refused.**
+  A `true`/`false` arm on a string-literal set, or a variant pattern
+  (`Circle(k)`) on a record, passes `check --no-tsc`; `tsc` gives TS2678 on
+  the arm, and the emitted `.tag`/`.value` read gives TS2339. Not an
+  inference gap: `match o { true => .., false => .. }` with a declared `o:
+  Other` is silent too. G305 covers only string arms outside the set. Found
+  by the inference generator's first long run (record 237).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check`
+  refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 277
+  decided disagreements.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

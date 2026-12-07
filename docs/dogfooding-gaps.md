@@ -19260,7 +19260,7 @@ and is the owner's to confirm.
   Glyph and that `tsc` checks it, with the reason when it is known (an
   `extern_ts` or `typeof` value, an npm value). Filed by record 234.
 
-  *Reproduced against 0.1.214 (the unbumped 0.1.221 build): `glyph query hover` on `p` in `let p
+  *Reproduced against 0.1.221 (the release build): `glyph query hover` on `p` in `let p
   = opt(u, loose())`, with `type Loose = extern_ts("any")`, prints `null`.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**

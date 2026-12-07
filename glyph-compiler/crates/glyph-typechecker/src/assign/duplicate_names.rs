@@ -59,6 +59,7 @@ impl Assigner<'_> {
                         self.errors.push(TypeError::NameWrittenTwice {
                             name: name.to_string(),
                             list,
+                            written_as: None,
                             first: *at,
                             span,
                         });
@@ -95,7 +96,7 @@ impl Assigner<'_> {
             JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } | JsxAttr::Spread { .. } => None,
         });
         let named: Vec<(&str, Span)> = named.collect();
-        self.refuse_rewritten_names(NameList::ElementAttributes, named.iter().copied());
+        self.refuse_rewritten_attrs(j.kind() == JsxKind::Intrinsic, &named);
         if !matches!(j.kind(), JsxKind::Intrinsic | JsxKind::Component) {
             return;
         }
@@ -111,6 +112,37 @@ impl Assigner<'_> {
                 first: jsx_child_span(child),
                 span: *attr,
             });
+        }
+    }
+
+    /// An element's attribute names, compared as the props object's keys
+    /// (G711). On an intrinsic element the emitter writes `class` as
+    /// `className` and `on_click` as `onClick` (`react_dom_prop`), so
+    /// `class="a" className="b"` is one key written twice, and `tsc` would
+    /// refuse the emitted object (TS1117). When the two spellings differ the
+    /// message names both.
+    fn refuse_rewritten_attrs(&mut self, is_intrinsic: bool, named: &[(&str, Span)]) {
+        let mut first: HashMap<String, (&str, Span)> = HashMap::new();
+        for &(written, span) in named {
+            let key = glyph_ast::react_dom_prop(written, is_intrinsic);
+            match first.get(&key) {
+                None => {
+                    first.insert(key, (written, span));
+                }
+                Some(&(first_written, at)) => {
+                    if self.rewritten.insert(span) {
+                        let written_as = (first_written != written)
+                            .then(|| Box::new((first_written.to_string(), written.to_string())));
+                        self.errors.push(TypeError::NameWrittenTwice {
+                            name: key,
+                            list: NameList::ElementAttributes,
+                            written_as,
+                            first: at,
+                            span,
+                        });
+                    }
+                }
+            }
         }
     }
 

@@ -4466,6 +4466,12 @@ impl Assigner<'_> {
         // `children` field (D86), and the check reads its type.
         self.walk_jsx_children(&j.children);
         self.check_jsx_component_attrs(j);
+        // An intrinsic element's props are React's, so nothing else is judged
+        // against them; a spread carrying `key` is refused all the same
+        // (G712), as a Glyph rule `tsc` does not make.
+        if j.kind() == JsxKind::Intrinsic {
+            self.check_jsx_spread_keys(j, None);
+        }
     }
 
     fn walk_jsx_children(&mut self, children: &[JsxChild]) {
@@ -4629,7 +4635,7 @@ impl Assigner<'_> {
         let Some((props_ty, shape)) = self.jsx_component_props_shape(j) else {
             return;
         };
-        self.check_jsx_spread_keys(j, &props_ty);
+        self.check_jsx_spread_keys(j, Some(&props_ty));
         for attr in &j.attrs {
             // A positional attribute belongs to a directive, and a spread's
             // object is checked where it is written, not against one field.
@@ -4845,14 +4851,15 @@ impl Assigner<'_> {
         joined.unwrap_or(Ty::Unknown)
     }
 
-    /// A spread into a component element's props whose type carries a `key`
-    /// field (record 209). React reads an element's key from the element, not
-    /// from its props object, so a `key` arriving in a spread does not key the
-    /// element, and the emitted props argument (`P & { key?: never }`) is
-    /// refused by `tsc`. Refused here at the spread so the reason is Glyph's.
-    /// A spread whose type the checker does not hold (an npm value) is left to
-    /// `tsc`'s TS2769.
-    fn check_jsx_spread_keys(&mut self, j: &JsxElement, props_ty: &Ty) {
+    /// A spread into an element's props whose type carries a `key` field
+    /// (records 209 and 224). React warns when a key arrives in spread props,
+    /// and the key it then uses depends on attribute order. On a component the
+    /// emitted props argument (`P & { key?: never }`) is refused by `tsc` as
+    /// well; on an intrinsic element (`props_ty` is `None`) the refusal is
+    /// Glyph's alone (G712). A spread whose type the checker does not hold (an
+    /// npm value) is left to `tsc`'s TS2769 on a component, and to React's
+    /// warning on an intrinsic element.
+    fn check_jsx_spread_keys(&mut self, j: &JsxElement, props_ty: Option<&Ty>) {
         for attr in &j.attrs {
             let JsxAttr::Spread { value, span } = attr else {
                 continue;
@@ -4868,7 +4875,7 @@ impl Assigner<'_> {
             self.errors.push(TypeError::JsxSpreadCarriesKey {
                 element: j.name.to_string(),
                 spread: field_owner_display(&widen_literals(&found)),
-                props: field_owner_display(props_ty),
+                props: props_ty.map(field_owner_display),
                 component,
                 span: *span,
             });
@@ -25851,11 +25858,60 @@ fn f(a: Answer) -> number {
         // not (record 212), and the component is the declaration at fault.
         assert_eq!(
             errs[0].to_string(),
-            "the spread into `<Button>` carries `key`: its type `Keyed` has a `key` field, and React reads `key` from the element, not from the props"
+            "the spread into `<Button>` carries `key`: its type `Keyed` has a `key` field. React warns when a key arrives in spread props, and the key it uses then depends on attribute order"
         );
         assert_eq!(errs[0].cause(), Some(&DiagnosticDecl::Local { name: "Button".to_string() }));
         assert_eq!(errs[0].expected(), Some("Props"));
         assert_eq!(errs[0].actual(), Some("Keyed"));
+    }
+
+    /// G712 (record 224). A spread carrying `key` into an intrinsic element
+    /// is refused too, at the spread, with the same help: React warns about
+    /// it and the key depends on attribute order. `tsc` accepts it, so this
+    /// is Glyph's own rule, and there is no props type to name. A `key`
+    /// written as its own attribute beside a keyless spread is fine.
+    #[test]
+    fn a_spread_that_carries_key_into_an_intrinsic_element_is_refused() {
+        let errs = errors_of(
+            "type Row = { key: string, id: string }\n\
+             type Plain = { id: string }\n\
+             component App(a: { r: Row, p: Plain }) -> Component {\n\
+             \x20 return <ul>\n\
+             \x20   <li {...a.r}>x</li>\n\
+             \x20   <li {...a.p} key=\"b\">y</li>\n\
+             \x20 </ul>\n\
+             }\n",
+        );
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].code(), "E0211");
+        assert_eq!(
+            errs[0].to_string(),
+            "the spread into `<li>` carries `key`: its type `Row` has a `key` field. React warns when a key arrives in spread props, and the key it uses then depends on attribute order"
+        );
+        assert!(errs[0].help().expect("help").starts_with("`key` is not a prop"));
+        assert_eq!(errs[0].expected(), None);
+        assert_eq!(errs[0].cause(), None);
+    }
+
+    /// G711 (record 224). On an intrinsic element `class` is emitted as
+    /// `className` and `on_click` as `onClick`, so two spellings of one prop
+    /// are E0263, and the message names both. On a component nothing is
+    /// remapped, so `class` and `className` there are two props.
+    #[test]
+    fn two_spellings_of_one_dom_prop_are_written_twice() {
+        let errs = errors_of(
+            "component C(p: { class: string, className: string }) -> Component {\n  return <b>x</b>\n}\n\
+             component App() -> Component {\n  return <div class=\"a\" className=\"b\" on_click={fn() -> void {}} onClick={fn() -> void {}}><C class=\"a\" className=\"b\" /></div>\n}\n",
+        );
+        let msgs: Vec<String> = errs.iter().map(|e| format!("{} {}", e.code(), e)).collect();
+        assert_eq!(
+            msgs,
+            vec![
+                "E0263 `className` is written twice in this element's attributes: as `class` and as `className`".to_string(),
+                "E0263 `onClick` is written twice in this element's attributes: as `on_click` and as `onClick`".to_string(),
+            ],
+            "{errs:?}"
+        );
     }
 
     /// An inline spread type and an inline props record print their fields,
@@ -25866,7 +25922,7 @@ fn f(a: Answer) -> number {
         assert_eq!(errs.len(), 1, "{errs:?}");
         assert_eq!(
             errs[0].to_string(),
-            "the spread into `<Plain>` carries `key`: its type `{ title: string, key: string }` has a `key` field, and React reads `key` from the element, not from the props"
+            "the spread into `<Plain>` carries `key`: its type `{ title: string, key: string }` has a `key` field. React warns when a key arrives in spread props, and the key it uses then depends on attribute order"
         );
         assert_eq!(errs[0].expected(), Some("{ title: string }"));
         assert_eq!(errs[0].cause(), Some(&DiagnosticDecl::Local { name: "Plain".to_string() }));

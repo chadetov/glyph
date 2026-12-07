@@ -400,6 +400,15 @@ pub enum NameList {
     TypeParameters,
 }
 
+/// The tail of E0263's sentence when the two occurrences are spelled
+/// differently: ": as `class` and as `className`".
+fn written_as_tail(written_as: &Option<Box<(String, String)>>) -> String {
+    match written_as.as_deref() {
+        Some((a, b)) => format!(": as `{a}` and as `{b}`"),
+        None => String::new(),
+    }
+}
+
 impl std::fmt::Display for NameList {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
@@ -864,25 +873,29 @@ pub enum TypeError {
         span: Span,
     },
 
-    /// A spread into a component element's props whose type has a `key` field
-    /// (D86, record 209).
+    /// A spread into an element's props whose type has a `key` field (D86,
+    /// records 209 and 224, G712), on a component or an intrinsic element.
     ///
     /// The emitter passes `key` as the element's own argument, outside the
-    /// props object, as TypeScript's `react-jsx` transform does, and React
-    /// reads the key from there. A `key` that arrives inside a spread is a
-    /// prop the element ignores as its key, and the props argument the
-    /// emitted helper takes (`P & { key?: never }`) is refused by `tsc` too.
-    /// The code is E0211 because the props object is the argument refused;
-    /// the sentence says why, since the two types alone ("expected `Props`,
-    /// found `Row`") do not.
-    #[error("the spread into `<{element}>` carries `key`: its type `{spread}` has a `key` field, and React reads `key` from the element, not from the props")]
+    /// props object, as TypeScript's `react-jsx` transform does. A `key` that
+    /// arrives inside a spread draws React's development warning ("A props
+    /// object containing a \"key\" prop is being spread into JSX"), and which
+    /// key the element then gets depends on the order of its attributes. On a
+    /// component the emitted helper's `P & { key?: never }` makes `tsc` refuse
+    /// it too; on an intrinsic element `tsc` accepts it, since React's DOM
+    /// props include `key`, so there the refusal is Glyph's own. The code is
+    /// E0211 because the props object is the argument refused; the sentence
+    /// says why, since the two types alone ("expected `Props`, found `Row`")
+    /// do not.
+    #[error("the spread into `<{element}>` carries `key`: its type `{spread}` has a `key` field. React warns when a key arrives in spread props, and the key it uses then depends on attribute order")]
     JsxSpreadCarriesKey {
         /// The element as written, `Card` or `ui.Card`.
         element: String,
         /// The spread value's type: its name, or its fields when it has none.
         spread: String,
-        /// The component's props type, the same way.
-        props: String,
+        /// The component's props type, the same way; `None` on an intrinsic
+        /// element, whose props are React's.
+        props: Option<String>,
         /// The component being rendered, which is what refuses the `key`:
         /// a local component, or one imported from another project module.
         /// `None` only for a component reached through a value binding.
@@ -897,10 +910,15 @@ pub enum TypeError {
     /// control element's attribute, which the emitter drops without a word.
     /// `span` is the second occurrence and `first` the first, which is the
     /// one the checker types.
-    #[error("`{name}` is written twice in this {list}")]
+    ///
+    /// On an intrinsic element two spellings can name one prop (`class` and
+    /// `className`, G711): `name` is the prop and `written_as` the two
+    /// spellings, first then second.
+    #[error("`{name}` is written twice in this {list}{}", written_as_tail(written_as))]
     NameWrittenTwice {
         name: String,
         list: NameList,
+        written_as: Option<Box<(String, String)>>,
         first: Span,
         span: Span,
     },
@@ -2778,7 +2796,7 @@ impl TypeError {
             | TypeError::ArgumentTypeMismatch { expected, .. }
             | TypeError::IndexKeyMismatch { expected, .. } => Some(expected),
             TypeError::TypeArgumentBound { bound, .. } => Some(bound),
-            TypeError::JsxSpreadCarriesKey { props, .. } => Some(props),
+            TypeError::JsxSpreadCarriesKey { props, .. } => props.as_deref(),
             // `?` propagates an `E` to the enclosing function's `Result<_, E>`;
             // the expected side is that `E`.
             TypeError::QuestionErrorTypeMismatch { expected, .. } => Some(expected),

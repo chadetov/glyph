@@ -1,0 +1,11 @@
+module neg
+
+// Record 224 (G712). A `key` that arrives inside a spread into an intrinsic
+// element draws React's development warning, and the key the element gets
+// then depends on the order of its attributes. `tsc` accepts it, since React's
+// DOM props include `key`, so this refusal is Glyph's own.
+type Row = { key: string, id: string }
+
+pub component List(props: { row: Row }) {
+  return <ul><li {...props.row}>x</li></ul>
+}

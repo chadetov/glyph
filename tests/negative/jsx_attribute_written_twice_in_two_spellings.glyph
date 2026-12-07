@@ -1,0 +1,9 @@
+module neg
+
+// Record 224 (G711). On an intrinsic element `class` is emitted as
+// `className`, so writing both is one prop written twice: the emitted object
+// would keep the second and drop the first, and `tsc` refuses it there
+// (TS1117). D94 compares the names after that remap.
+pub component Page() {
+  return <div class="a" className="b">x</div>
+}

@@ -872,6 +872,38 @@ pub enum JsxAttr {
     Spread { value: Expr, span: Span },
 }
 
+/// The prop name an attribute of a JSX element is emitted under. On an
+/// intrinsic (DOM) element Glyph's snake_case idiom maps to React's names:
+/// `class` becomes `className`, and `on_<event>` becomes the camelCased
+/// `on<Event>` (`on_click` -> `onClick`, `on_mouse_down` -> `onMouseDown`).
+/// Hyphenated attributes (`data-testid`, `aria-label`) pass through as written.
+/// On a component every attribute is a prop name of the component's own, so
+/// nothing is remapped. The emitter writes the props object with it and the
+/// checker compares attribute names with it (D94, G711), so the two read one
+/// definition of which spellings name the same prop.
+pub fn react_dom_prop(name: &str, is_intrinsic: bool) -> String {
+    if !is_intrinsic {
+        return name.to_string();
+    }
+    if name == "class" {
+        return "className".to_string();
+    }
+    if let Some(event) = name.strip_prefix("on_") {
+        if !event.is_empty() {
+            let mut out = String::from("on");
+            for part in event.split('_') {
+                let mut chars = part.chars();
+                if let Some(first) = chars.next() {
+                    out.extend(first.to_uppercase());
+                    out.push_str(chars.as_str());
+                }
+            }
+            return out;
+        }
+    }
+    name.to_string()
+}
+
 /// The text a JSX text child renders, following the JSX whitespace rules (Babel's
 /// `cleanJSXElementLiteralChild`): split into lines, strip leading whitespace
 /// on every line after the first and trailing whitespace on every line before

@@ -16,7 +16,6 @@ Each row was reproduced against the published compiler in a project with React 1
 
 | Element refs | `useRef(null)` is E0103, because Glyph has no `null`; the empty value is spelled `nullable.from_option(None)`. `<input ref={useRef(0)} />` passes both Glyph and `tsc`. | Write `useRef(nullable.from_option(None))`, or use a callback ref and unwrap the element with `nullable.to_option`, as in the module below. | [G630](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Children | `<Card title="x">hello</Card>` is E0211 when `Card` declares `children: ReactNode`. Written children are not part of the props object Glyph checks, so a required `children` is never filled. | Declare `children?: ReactNode`, or pass the children as an attribute: `children={<p>hello</p>}`. | [G631](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) (its fix files it as G603) |
-| Rules of hooks | A hook called inside a `match` arm or a loop compiles, and `tsc` has no rule against it either. React matches hooks by call order, so the component breaks at run time once the order changes between renders. | Call every hook at the top of the component and use its values inside the arms. | [G632](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) (its fix files it as G596) |
 | forwardRef | `ref` on a `component` is E0210, which matches React 18. `forwardRef(fn(props: { label: string }, ref) { ... })` compiles, but only `tsc` checks the props of the component it returns. | Use `forwardRef` and rely on the full check for its props. | [G634](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Context | `createContext`, `<Theme.Provider>` and `useContext` work. Glyph's checker does not type the context value, so `let n: number = useContext(Theme)` is caught by `tsc` only. How Context and custom hooks should look in Glyph is [open question Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition). | Use React's API as it is, with the full check. | [G635](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md), [Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition) |
 | Other hooks | Glyph's checker types `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` (G257). `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useImperativeHandle` and `useContext` are outside it and stay checked by `tsc` only. | Call them as in TypeScript; the full check covers them. | [G636](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
@@ -74,7 +73,7 @@ A row leaves this page in the same pull request that closes its gap, so the page
 
 ### On the way
 
-- The rules of hooks (G632) and element refs (G630).
+- Element refs (G630).
 - Written children filling a required `children` (G631), and a Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 

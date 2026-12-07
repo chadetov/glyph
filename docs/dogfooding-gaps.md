@@ -19881,7 +19881,7 @@ and is the owner's to confirm.
   spelling, an interface, or a bounded type parameter's bound. A field
   declared optional is not refused, as `tsc` accepts it, and a spread whose
   type the checker does not hold is left to `tsc`. On an element names are
-  compared after the DOM remap, `key` counts like any other attribute, and
+  compared after the DOM remap, `key` is left to D86's E0211 (record 230), and
   the overwritten attribute is not compared with the props.
   *Probes against 0.1.215 (npx) and the 0.1.217 build, `check --no-tsc`:
   both programs above, R5's `e5`, `e8` and `kidspread`, an imported record,

@@ -1,0 +1,22 @@
+---
+version: 0.1.208
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: Hooks must run once per render
+---
+            <p>React matches each hook call to its state by the order the calls happen in during a render. A hook called inside a branch, a loop or a nested function can run a different number of times from one render to the next, and React then hands state to the wrong hook. React's lint rule catches this; <code>tsc</code> does not, and neither did Glyph.</p>
+
+            <p>A hook call that may not run exactly once per render is now refused with E0262. That covers a call:</p>
+            <ul>
+              <li>inside a <code>match</code> arm or an <code>&lt;if&gt;</code> element's children;</li>
+              <li>inside a <code>for</code> loop;</li>
+              <li>inside a lambda;</li>
+              <li>after an early <code>return</code>.</li>
+            </ul>
+            <p>Custom hooks named <code>use_*</code> count as hooks, so <code>use_counter()</code> inside an arm is refused too. A hook used through an index, such as <code>useState(0)[0]</code> in a <code>match</code> arm, is still a hook call and is judged the same way. Hooks from npm libraries (<code>useQuery</code>, <code>useNavigate</code>) are not recognised yet.</p>
+
+            <p>The rule does not depend on React's type version, so it applies with <code>@types/react</code> 18 and 19.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. <code>useState(1)[0]</code> as a <code>match</code> arm's value exits 0 under 0.1.206's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.208. <code>tsc</code> accepts it, so this is a Glyph rule (D84). The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>

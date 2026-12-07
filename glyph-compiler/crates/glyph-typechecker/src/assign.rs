@@ -29,6 +29,7 @@ mod coalesce;
 mod duplicate_names;
 mod element_ref;
 mod index_key;
+mod prelude_issue;
 mod signature;
 mod sql_query;
 mod text;
@@ -10461,8 +10462,9 @@ impl Assigner<'_> {
             // unknown` gets the same help the written word does.
             r.unknown_value =
                 !self.assign_incompatible(&unknown_top_unread(&self.canonicalize_aliases(found)), expected);
-            r.interface_reason =
-                self.interface_reason(found, expected, &r.found, &ty_display(&r.expected));
+            r.interface_reason = self
+                .interface_reason(found, expected, &r.found, &ty_display(&r.expected))
+                .or_else(|| self.prelude_issue_reason(found, expected));
             r.fn_cause = self.fn_cause(found, expected);
             return Some(r);
         }
@@ -12567,6 +12569,13 @@ impl Assigner<'_> {
         {
             return true;
         }
+        // G647 (D49, D95). The prelude `Issue` against a record or union the
+        // program declares is decided by which side it is on, never by the
+        // file the declaration is in: as the value it is another declaration,
+        // and where it is declared a record value is compared field by field.
+        if let Some(verdict) = self.prelude_issue_verdict(&found, &expected) {
+            return verdict;
+        }
         // G215, G226. An imported declaration is decided like a local one.
         // Read after canonicalization, because a local second name for an
         // import is the `Ty::Imported` it names by now, and that is the form
@@ -13040,6 +13049,17 @@ impl Assigner<'_> {
             return matches!(expected, Ty::Prim(Primitive::String)).then_some(
                 "every literal a string-literal union accepts is a `string` (D30), so a \
                  value of one stands where a `string` is declared",
+            );
+        }
+        // G647. A record value where the prelude `Issue` is declared, when
+        // every field the prelude declares is accepted by a rule that looked.
+        if prelude_issue::is_prelude_issue_ty(&expected)
+            && self.issue_fit(&found) == Some(prelude_issue::IssueFit::Fits)
+        {
+            return Some(
+                "a record where the prelude `Issue` is declared is compared field by field \
+                 (D49, G647): its `path` is an array of strings or numbers, its `message` \
+                 a string, and its `code`, if it declares one, fits the prelude's",
             );
         }
         match (&found, &expected) {

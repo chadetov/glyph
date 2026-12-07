@@ -23,7 +23,7 @@ Each row was reproduced against the published compiler in a project with React 1
 | Class components | Not planned. Glyph has no classes, so `class Old extends Component` is E0003. | Write function components. A class component from npm still renders: `react-error-boundary`'s `ErrorBoundary` passes a full check as an element, and covers error boundaries, which React only offers as a class. | [G639](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Server components | Not planned before 1.0. A module cannot start with `"use client"` (E0003), and a component cannot be `async` (E0002). | Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as [the embedding answer](https://glyphlang.io/answers/embedding/) describes. | [G640](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 
-A `key` inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, `tsc` refuses the `key` instead, as TS2769. Either way, write `key={...}` as its own attribute.
+A `key` inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, `tsc` refuses the `key` instead, as TS2769, on a component; on a DOM element such as `<li>` nothing refuses it, and React's development build warns about it at run time. Either way, write `key={...}` as its own attribute.
 
 ## The spellings that work
 

@@ -458,16 +458,10 @@
         "tr": "<code>xs.sort(...)</code> dentro de um helper reordena o array de quem chamou, e nenhum <code>mut</code> marca isso."
       }
     },
-    "gap-g381-member-read-on-unknown": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> em uma string, <code>users.find(...).name</code> e a leitura de um campo em <code>unknown</code> só são detectados pela etapa do <code>tsc</code>, não pelo checker do próprio Glyph, então o editor e as ferramentas de agente não os veem."
-      }
-    },
     "gap-g382-string-plus-number": {
       "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> em uma string, <code>users.find(...).name</code> e a leitura de um campo em <code>unknown</code> só são detectados pela etapa do <code>tsc</code>, não pelo checker do próprio Glyph, então o editor e as ferramentas de agente não os veem."
+        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
+        "tr": "<code>input + 1</code> sobre uma string, retornado como número, só é pego pela etapa do <code>tsc</code>, não pelo próprio checker do Glyph, então o editor e as ferramentas de agentes não o veem."
       }
     },
     "gap-g384-dropped-async-call": {
@@ -1102,8 +1096,8 @@
         "tr": "<b>Não existe <code>any</code>.</b> Dados que ninguém verificou são <code>unknown</code>; <code>json.parse&lt;User&gt;</code> dá um tipo a eles."
       },
       "page_note": {
-        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).",
-        "tr": "<code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. A recusa aqui vem da etapa do <code>tsc</code> que <code>glyph check</code> e <code>glyph build</code> rodam; o checker do próprio Glyph ainda não vê isso (G381)."
+        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
+        "tr": "<code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. O próprio checker do Glyph recusa a leitura (E0265), então o editor e as ferramentas de agentes também a veem, e a ajuda aponta para <code>json.parse&lt;User&gt;</code>."
       }
     },
     "unvalidated-boundary-read": {

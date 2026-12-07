@@ -458,16 +458,10 @@
         "tr": "<code>xs.sort(...)</code> ภายใน helper เรียงลำดับ array ของผู้เรียกใหม่ โดยไม่มี <code>mut</code> กำกับ"
       }
     },
-    "gap-g381-member-read-on-unknown": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> กับ string, <code>users.find(...).name</code> และการอ่าน field จากค่า <code>unknown</code> ถูกจับได้เฉพาะในขั้น <code>tsc</code> เท่านั้น ไม่ใช่โดยตัวตรวจของ Glyph เอง editor และเครื่องมือของเอเจนต์จึงมองไม่เห็น"
-      }
-    },
     "gap-g382-string-plus-number": {
       "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "<code>input + 1</code> กับ string, <code>users.find(...).name</code> และการอ่าน field จากค่า <code>unknown</code> ถูกจับได้เฉพาะในขั้น <code>tsc</code> เท่านั้น ไม่ใช่โดยตัวตรวจของ Glyph เอง editor และเครื่องมือของเอเจนต์จึงมองไม่เห็น"
+        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
+        "tr": "<code>input + 1</code> บนสตริงที่คืนค่าเป็นตัวเลข ถูกจับได้เฉพาะในขั้นตอน <code>tsc</code> ไม่ใช่โดยตัวตรวจของ Glyph เอง เอดิเตอร์และเครื่องมือของเอเจนต์จึงพลาดไป"
       }
     },
     "gap-g384-dropped-async-call": {
@@ -1102,8 +1096,8 @@
         "tr": "<b>ไม่มี <code>any</code></b> ข้อมูลที่ยังไม่มีใครตรวจเป็น <code>unknown</code> และ <code>json.parse&lt;User&gt;</code> ให้ type กับมัน"
       },
       "page_note": {
-        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).",
-        "tr": "<code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> การปฏิเสธในกรณีนี้มาจากขั้น <code>tsc</code> ที่ <code>glyph check</code> และ <code>glyph build</code> รัน ตัวตรวจของ Glyph เองยังมองไม่เห็น (G381)"
+        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
+        "tr": "<code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> ตัวตรวจของ Glyph เองปฏิเสธการอ่านนี้ (E0265) เอดิเตอร์และเครื่องมือของเอเจนต์จึงเห็นด้วย และคำแนะนำชี้ไปที่ <code>json.parse&lt;User&gt;</code>"
       }
     },
     "unvalidated-boundary-read": {

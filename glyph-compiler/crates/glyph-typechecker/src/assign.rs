@@ -3779,6 +3779,14 @@ impl Assigner<'_> {
                     optional: *optional,
                 };
                 if self.refuse_unknown_top_use(object, &obj_ty, field_use, *span) {
+                    // Still a site that spells the field: named as unkeyed,
+                    // like a map read E0224 refuses, so the field relation
+                    // does not drop it.
+                    let access = match self.assign_target == Some(*span) {
+                        true => FieldAccess::Write,
+                        false => FieldAccess::Read,
+                    };
+                    self.unresolved_field_use(&obj_ty, field, *span, access);
                     self.tm.insert(*span, Ty::Unknown);
                     return;
                 }

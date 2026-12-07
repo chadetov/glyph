@@ -423,6 +423,50 @@ fn regen_refreshes_generated_files_from_the_spec() {
 }
 
 #[test]
+fn a_generated_openapi_client_imports_std_fetch_and_checks() {
+    // G646: the client imported `std/http`, which loads `node:http`, so a
+    // generated client passed `glyph build` and then failed a browser bundle.
+    // It now imports `std/fetch`, and the emitted module reaches no `std/http`
+    // runtime file. With `--handlers` too, `Response` is imported once (from
+    // `std/fetch`; `std/http`'s is the same type, D96), so the combined module
+    // checks rather than hitting E0100 on a second `Response`.
+    let spec_json = r#"{"openapi":"3.0.0","info":{"title":"t","version":"1"},
+      "paths":{"/tickets/{id}":{"get":{"operationId":"getTicket",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "responses":{}}}},
+      "components":{"schemas":{"Ticket":{"type":"object","required":["id"],
+        "properties":{"id":{"type":"integer"}}}}}}"#;
+    for handlers in [false, true] {
+        let root = unique_tmp(if handlers { "g646_both" } else { "g646_client" });
+        let spec = root.join("spec.json");
+        std::fs::write(&spec, spec_json).unwrap();
+        glyph_cli::gen::openapi(
+            &spec,
+            &root.join("src"),
+            true,
+            handlers,
+            &glyph_cli::gen::Renames::new(),
+        )
+        .expect("gen openapi --client");
+        let glyph = std::fs::read_to_string(root.join("src/spec.glyph")).unwrap();
+        assert!(glyph.contains("import std/fetch { get, Response, HttpError }"), "{glyph}");
+        let imports_response =
+            glyph.lines().filter(|l| l.starts_with("import ") && l.contains("Response")).count();
+        assert_eq!(imports_response, 1, "{glyph}");
+
+        let (code, _, stderr) = glyph_in(&root, &["build", "{src}", "--out", "{out}", "--no-tsc"]);
+        assert_eq!(code, 0, "the generated module builds:\n{stderr}\n{glyph}");
+        let ts = std::fs::read_to_string(root.join("out/spec.ts")).unwrap();
+        assert!(ts.contains(".glyph-runtime/std/fetch"), "{ts}");
+        assert_eq!(
+            ts.contains(".glyph-runtime/std/http"),
+            handlers,
+            "only the handlers reach std/http:\n{ts}"
+        );
+    }
+}
+
+#[test]
 fn regen_reports_when_nothing_is_generated() {
     let root = unique_tmp("regen_empty");
     write_file(

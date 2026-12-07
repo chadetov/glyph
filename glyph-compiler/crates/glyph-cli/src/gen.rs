@@ -104,7 +104,8 @@ pub struct GenReport {
 
 /// Generate Glyph types from an OpenAPI / JSON-Schema document at `spec_path`,
 /// writing one `.glyph` file into `out_dir`. With `client`, also emit a typed
-/// client function per operation over `std/http`.
+/// client function per operation over `std/fetch`, which loads in a browser
+/// page as well as under node.
 pub fn openapi(
     spec_path: &Path,
     out_dir: &Path,
@@ -1129,7 +1130,7 @@ impl Generator {
             return e;
         }
         for op in ops {
-            e.http_verb(&op.verb);
+            e.fetch(&op.verb);
             let mut sig = vec!["base: string".to_string()];
             for (name, ty) in &op.path_params {
                 sig.push(format!("{name}: {ty}"));
@@ -1151,8 +1152,8 @@ impl Generator {
                 verb = op.verb,
             ));
         }
-        e.http("Response");
-        e.http("HttpError");
+        e.fetch("Response");
+        e.fetch("HttpError");
         e.result("Result");
         e.banner = "// Typed client, one function per operation. Each returns the HTTP\n\
              // Response; validate its `unknown` body with the matching type's\n\
@@ -1913,7 +1914,7 @@ fn merge_import_blocks(blocks: &[&str]) -> String {
 struct Op {
     /// Upper-case HTTP method, e.g. `GET`.
     method: String,
-    /// The `std/http` client verb: get/post/put/patch/del.
+    /// The `std/fetch` client verb: get/post/put/patch/del.
     verb: String,
     /// The generated function name (deduped).
     op_id: String,
@@ -1929,7 +1930,11 @@ struct Op {
 /// text, kept separate so client and handler passes can be merged.
 #[derive(Default)]
 struct Emitted {
-    /// `std/http` names to import, in first-seen order.
+    /// `std/fetch` names to import, in first-seen order. The client imports
+    /// from here, so a generated client bundles for a page (G646).
+    fetch: Vec<String>,
+    /// `std/http` names to import, in first-seen order. The handlers import
+    /// from here.
     http: Vec<String>,
     /// `std/result` names to import, in first-seen order.
     result: Vec<String>,
@@ -1945,8 +1950,10 @@ impl Emitted {
             self.http.push(name.to_string());
         }
     }
-    fn http_verb(&mut self, verb: &str) {
-        self.http(verb);
+    fn fetch(&mut self, name: &str) {
+        if !self.fetch.iter().any(|n| n == name) {
+            self.fetch.push(name.to_string());
+        }
     }
     fn result(&mut self, name: &str) {
         if !self.result.iter().any(|n| n == name) {
@@ -1957,15 +1964,31 @@ impl Emitted {
 
 /// Merge one or more codegen passes into `(imports, trailer)` for the module:
 /// union the imports, concatenate each pass's banner + body.
+///
+/// A name both modules export is imported once, from `std/fetch`. With
+/// `--client --handlers` both passes need `Response`, and `std/http`'s
+/// `Response` is a second name for `std/fetch`'s (D96), so one import serves
+/// the client and the handlers alike; importing it from both is E0100.
 fn assemble_extras(parts: &[Emitted]) -> (String, String) {
+    let mut fetch: Vec<String> = Vec::new();
     let mut http: Vec<String> = Vec::new();
     let mut result: Vec<String> = Vec::new();
     for p in parts {
         if p.body.is_empty() {
             continue;
         }
+        for n in &p.fetch {
+            if !fetch.contains(n) {
+                fetch.push(n.clone());
+            }
+        }
+    }
+    for p in parts {
+        if p.body.is_empty() {
+            continue;
+        }
         for n in &p.http {
-            if !http.contains(n) {
+            if !http.contains(n) && !fetch.contains(n) {
                 http.push(n.clone());
             }
         }
@@ -1976,6 +1999,9 @@ fn assemble_extras(parts: &[Emitted]) -> (String, String) {
         }
     }
     let mut imports = String::new();
+    if !fetch.is_empty() {
+        imports.push_str(&format!("import std/fetch {{ {} }}\n", fetch.join(", ")));
+    }
     if !http.is_empty() {
         imports.push_str(&format!("import std/http {{ {} }}\n", http.join(", ")));
     }
@@ -2380,8 +2406,11 @@ mod tests {
             true,
             false,
         );
-        // Imports only the verbs actually used.
-        assert!(out.contains("import std/http { get, post, del, Response, HttpError }"), "got:\n{out}");
+        // Imports only the verbs actually used, from `std/fetch`, so the client
+        // bundles for a page (G646). Nothing comes from `std/http`, which
+        // loads `node:http`.
+        assert!(out.contains("import std/fetch { get, post, del, Response, HttpError }"), "got:\n{out}");
+        assert!(!out.contains("std/http"), "got:\n{out}");
         // Named operation with a typed body.
         assert!(out.contains("async fn createTask(base: string, body: NewTask) -> Result<Response, HttpError>"), "got:\n{out}");
         // Typed path param (an `integer` schema → `int`) and interpolated URL.
@@ -2433,6 +2462,10 @@ mod tests {
         assert!(out.contains("[\"tasks\", id] => getTask(req, id)"), "got:\n{out}");
         // The body-parse hint for the POST stub.
         assert!(out.contains("NewTask.parse(req.body)"), "got:\n{out}");
+        // The handlers stay on the server module, and import nothing from
+        // `std/fetch` when no client is generated.
+        assert!(out.contains("import std/http { Request, Response, json, segments }"), "got:\n{out}");
+        assert!(!out.contains("std/fetch"), "got:\n{out}");
     }
 
     #[test]
@@ -2446,6 +2479,14 @@ mod tests {
         assert!(out.contains("async fn ping(base: string)"), "client; got:\n{out}");
         assert!(out.contains("fn handle_ping(req: Request)"), "prefixed handler; got:\n{out}");
         assert!(out.contains("=> handle_ping(req)"), "router calls prefixed; got:\n{out}");
+        // Both passes need `Response`. It is imported once, from `std/fetch`
+        // (a second import from `std/http` would be E0100); `std/http`'s
+        // `Response` is the same type (D96), so the handlers use it as is.
+        assert!(out.contains("import std/fetch { get, Response, HttpError }"), "got:\n{out}");
+        assert!(out.contains("import std/http { Request, json, segments }"), "got:\n{out}");
+        let imports_response =
+            out.lines().filter(|l| l.starts_with("import ") && l.contains("Response")).count();
+        assert_eq!(imports_response, 1, "got:\n{out}");
     }
 
     #[test]

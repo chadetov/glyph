@@ -175,14 +175,15 @@ impl Assigner<'_> {
                 accepted: None,
                 missing_fields: Vec::new(),
                 no_common_field: false,
-                children_between_tags: false,
                 sql_escape: false,
                 record_key: None,
                 unknown_value: false,
                 interface_reason: Some(reason),
+                fn_cause: None,
                 kind_help: Some(format!(
                     "React writes the `<{tag}>`'s `{interface}` into its ref. Declare the ref for the element it is attached to: `let r = useRef<{element}>(nullable.none())`, then `<{tag} ref={{r}}>`. A ref declared for another tag that renders an `{interface}` fits too, and a callback ref takes a `{element}`.{shared}"
                 )),
+                bound: None,
                 span,
             });
         }

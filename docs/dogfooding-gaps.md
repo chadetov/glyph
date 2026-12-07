@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-537 entries, 378 are fixed, 11 are partly fixed, 14 are decided or resolved, and
-134 are open. G144, the D28 boundary cast that never reached the returns a
+537 entries, 378 are fixed, 11 are partly fixed, 15 are decided or resolved, and
+133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18074,31 +18074,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.207 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
 
-- **G632. A hook call inside a `match` arm or a loop is not refused.** React
-  matches hook calls by their order, so a hook that runs on some renders and
-  not others breaks the component at run time. `let [n, set_n] =
-  useState(0)` inside a `match` arm passes `check --no-tsc` and full `check`;
-  `tsc` has no such rule either. Filed for the "React: not yet" answer page,
-  from decision record 208 (R3), which specifies the rule as a Glyph-only
-  check.
-
-  *Reproduced against 0.1.183 (the published release): a component returning
-  a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc
-  --strict passed`.*
-
-  G632 is the same problem as G596, which the release that fixes it
-  (R3, with D84) files on its own branch. Decision record 212 makes G596
-  the canonical number. Whichever of the two branches merges second marks
-  this entry `[DUPLICATE of G596]`, folds its reproduction into G596, and
-  points the "React: not yet" row at G596.
-
-  *Reproduced against 0.1.189 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
-
-  *Reproduced against 0.1.195 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
-
-  *Reproduced against 0.1.201 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
-
-  *Reproduced against 0.1.207 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
+- **G632. [DUPLICATE of G596] A hook call inside a `match` arm or a loop is
+  not refused.** Filed for the "React: not yet" answer page from decision
+  record 208, for the problem R3 filed as G596. Decision record 212 makes
+  G596 the canonical number; this entry's reproductions are in G596, and the
+  page's row went with the fix in 0.1.208.
 
 - **G633. [DUPLICATE of G594] An effect lambda that returns its last
   expression passes Glyph's checker.** Filed for the "React: not yet" answer
@@ -18857,10 +18837,27 @@ and is the owner's to confirm.
   *Reproduced against 0.1.183 (the published release): `check --no-tsc` and
   full `check` both exit 0.*
 
-  Fixed on its branch (decision record 208, R3; D84): a hook call that may
+  Fixed in 0.1.208 (decision record 208, R3; D84): a hook call that may
   not run once per render is E0262 at the call, in a component and in a
   hook's own body. A Glyph function is a hook when its body calls one, read
   as a fixpoint over the calls each function makes, across modules.
+
+  Filed again as G632 for the "React: not yet" answer page (decision record
+  208), which noted that calling every hook at the top of the component and
+  using its values inside the arms passes. Its reproductions, moved here when
+  it was closed as a duplicate:
+
+  *Reproduced against 0.1.183 (the published release): a component returning
+  a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc
+  --strict passed`.*
+
+  *Reproduced against 0.1.189 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
+
+  *Reproduced against 0.1.195 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
+
+  *Reproduced against 0.1.201 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
+
+  *Reproduced against 0.1.207 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
 
 - **G597. A hook call that a short-circuit operator can skip is not
   refused.** `let n = props.on && use_flag()` and `x ?? use_default()` call

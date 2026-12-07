@@ -609,9 +609,9 @@ useEffect(<span class="k">fn</span>() {
   &lt;/<span class="t">div</span>&gt;
 }
 
-<span class="add"><span class="c">// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`</span>
+<span class="add"><span class="c">// E0211 argument type mismatch: expected `CardProps`, found `{ title: string }`: missing field `count`</span>
 <span class="c">// E0210 type `CardProps` has no field `cout`; did you mean `count`?</span>
-<span class="c">// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`</span></span></pre>
+<span class="c">// E0211 argument type mismatch: expected `CardProps`, found `{ title: string, cout: number }`: missing field `count`</span></span></pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Bunları yalnızca tam bir build'de değil, editörde ve MCP üzerinden de görürsünüz.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">--json içinde missing_fields ve tek bir props record'u (E0229)</span></summary><div class="body">

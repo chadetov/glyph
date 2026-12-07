@@ -4,7 +4,7 @@
 
 # Does it work with React: components, hooks, and Context?
 
-Yes. A `component` compiles to a React function component, JSX lowers to `createElement`, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With `@types/react` 18 installed, Glyph's own checker types the common hooks, so `set_count("a")` on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`.
+Yes. A `component` compiles to a React function component, JSX lowers to `react/jsx-runtime` the way TSX does, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With `@types/react` 18 installed, Glyph's own checker types the common hooks, so `set_count("a")` on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`.
 
 counter.glyph, against react@18 and its types
 
@@ -125,16 +125,16 @@ pub component App() {
   </div>
 }
 
-// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`
+// E0211 argument type mismatch: expected `CardProps`, found `{ title: string }`: missing field `count`
 // E0210 type `CardProps` has no field `cout`; did you mean `count`?
-// E0211 argument type mismatch: expected `CardProps`, found `record`: missing field `count`
+// E0211 argument type mismatch: expected `CardProps`, found `{ title: string, cout: number }`: missing field `count`
 ```
 
 You see them in the editor and over MCP, not only in a full build.
 
 **Details missing_fields in --json, and one props record (E0229) **
 
-`--json` carries the missing names as a `missing_fields` list, so an agent can add the props without parsing the message. A component also has to take its props as one record: `component Greeting(name: string)` is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with `fn`.
+`--json` carries the missing names as a `missing_fields` list, so an agent can add the props without parsing the message. A component also has to take its props as one record: `component Greeting(name: string)` is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with `fn`. Children written between the tags are the `children` prop, as in TSX. `<Card title="x">hello</Card>` fills a required `children: Component`, a lone `{expr}` child is checked against the declared type (E0211), and a component whose props declare no `children` refuses them (E0210). A spread that carries a `key` field is E0211: React reads the key from the element, never from its props, so write `key={...}` as its own attribute.
 
 ## Is a <match> in JSX checked like a match?
 
@@ -228,7 +228,7 @@ index.html, next to the two modules
 - Components, JSX, fragments (`<>...</>`)
 - Member-expression element names (`<Ctx.Provider>`)
 - JSX prop spread (`{...register()}`)
-- Props checked against the component before `tsc` under every import spelling
+- Props checked against the component before `tsc` under every import spelling, children written between the tags included
 - React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18: `set_count("a")` on a number state is E0211 before `tsc` runs
 - `useReducer` with exhaustive tagged-union actions
 - An effect that returns a value instead of nothing or a cleanup is `E0261` at that value

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-563 entries, 398 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-138 are open. G144, the D28 boundary cast that never reached the returns a
+567 entries, 401 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+139 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18631,6 +18631,11 @@ and is the owner's to confirm.
   E0204 at `"c"` under both, since each arm is compared with the
   annotation.*
 
+  *Reproduced against 0.1.214 (the release build) and the published 0.1.213:
+  the same program exits 0 under `check --no-tsc --no-test` and 1 under full
+  `check --no-test` on both, with TS2322 "Type 'string' is not assignable to
+  type 'Mode'." at the `return`.*
+
 - **G658. An unannotated `let` keeps a literal set `tsc` widens to
   `string`.** `let j = pair(m, "c")` holds `Mode | "c"` and `let j =
   pair("a", "b")` holds `"a" | "b"` (D92, since 0.1.194), where TypeScript's
@@ -18653,6 +18658,14 @@ and is the owner's to confirm.
   "c")`, then `mut j = "d"`) is E0204 "expected `Mode | "c"`, found `"d"`"
   and `w1` (`let k: Abc = j`) exits 0 under `--no-tsc` and 1 (TS2322) under
   full `check`.*
+
+  *Reproduced against 0.1.214 (the release build) and the published 0.1.213:
+  `w4` is E0204 "expected `"a" | "b"`, found `"d"`" on both, exit 1 under
+  `check --no-tsc` and full `check`. On 0.1.214, `w3` is E0204 "expected
+  `Mode | "c"`, found `"d"`" and `w1` exits 0 under `--no-tsc` and 1 under
+  full `check` with TS2322 "Type 'string' is not assignable to type 'Abc'."
+  at both `let k: Abc = j` lines; 0.1.213 refuses the `pair(m, "c")` calls
+  themselves (E0211), so only its pure-literal form shows the gap.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

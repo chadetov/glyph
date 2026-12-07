@@ -1,0 +1,29 @@
+// An undecided argument in a nested slot leaves the type parameters its slot
+// mentions undecided (G676, record 233), as a whole-slot one does (G675).
+// `loose()` returns an `extern_ts("any[]")`, a type the checker does not
+// read, so `array.concat(u, loose())` and `cat(u, loose())` leave `T`
+// undecided rather than settling it as `unknown` from `u`; `tsc --strict`
+// infers `any` and accepts the `Array<string>`.
+module undecided_nested
+
+import std/array
+
+type Loose = extern_ts("any[]")
+
+fn loose() -> Loose {
+  return extern_ts("[\"abc\"]")
+}
+
+fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {
+  return b
+}
+
+pub fn joined(u: Array<unknown>) -> Array<string> {
+  let all: Array<string> = array.concat(u, loose())
+  return all
+}
+
+pub fn caught(u: Array<unknown>) -> Array<string> {
+  let all: Array<string> = cat(u, loose())
+  return all
+}

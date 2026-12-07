@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.205</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.205" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.205</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Stack traces and source maps point at your .glyph file</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.204</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.204" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.204</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.176</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>An unknown value is refused where another type is declared</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.175 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.175" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.175</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>is Array and is Record arms narrow their value</summary>
   </entry>
 </feed>

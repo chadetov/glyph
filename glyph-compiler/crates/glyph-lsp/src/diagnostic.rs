@@ -718,6 +718,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::EffectReturnsValue { .. }
         | T::HookCallOrder { .. }
         | T::NonBoolOperand { .. }
+        | T::UnknownTopUse { .. }
         | T::DeprecatedBuiltinMember { .. }
         | T::NoTextForm { .. }
         | T::TypeNameAsValue { .. }

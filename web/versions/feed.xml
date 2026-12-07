@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.214</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.214" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.214</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A union type and a string literal can meet in one generic call</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.213</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.213" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.213</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.185</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>A function value's parameters are compared, and function types are printed</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.184 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.184" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.184</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>An index read has its element's type</summary>
   </entry>
 </feed>

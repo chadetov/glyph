@@ -5311,7 +5311,13 @@ impl Assigner<'_> {
                 continue;
             }
             let component = self.jsx_component_decl(j);
+            // React takes the spread's `key` over the element's own, wherever
+            // the attribute is written (record 230).
+            let element_key = j.attrs.iter().any(|a| {
+                matches!(a, JsxAttr::String { name, .. } | JsxAttr::Expr { name, .. } if name.as_ref() == "key")
+            });
             self.errors.push(TypeError::JsxSpreadCarriesKey {
+                element_key,
                 element: j.name.to_string(),
                 spread: field_owner_display(&widen_literals(&found)),
                 props: props_ty.map(field_owner_display),
@@ -27108,7 +27114,7 @@ fn f(a: Answer) -> number {
     /// read from; each is TS2783 under `tsc` 6.0.3.
     #[test]
     fn a_key_before_a_spread_that_always_sets_it_is_e0263() {
-        let cases: [(&str, &str); 8] = [
+        let cases: [(&str, &str); 7] = [
             (
                 "module m\ntype B = { a: number, b: number }\nfn f(base: B) -> number {\n  let o = { a: 5, ...base }\n  return 1\n}\n",
                 "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `B` has a required `a`",
@@ -27137,10 +27143,6 @@ fn f(a: Answer) -> number {
                 "module m\ntype L = { className: string }\ncomponent App(props: { li: L }) -> Component {\n  return <div class=\"x\" {...props.li} />\n}\n",
                 "`className` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `L` has a required `className`",
             ),
-            (
-                "module m\ntype K = { key: string, b: number }\ncomponent D(props: { b: number }) -> Component {\n  return <p>{props.b}</p>\n}\ncomponent App(props: { k: K }) -> Component {\n  return <D key=\"a\" {...props.k} />\n}\n",
-                "`key` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `K` has a required `key`",
-            ),
         ];
         for (src, message) in cases {
             let errs = e0263(src);
@@ -27154,6 +27156,27 @@ fn f(a: Answer) -> number {
                 Some("Write it after the spread if it should win, or delete it, since the spread's value is the one kept. A field the spread's type declares optional (`f?:`) is not refused."),
             );
         }
+    }
+
+    /// Record 230: a `key` written before a spread that carries one is one
+    /// mistake, and R5's E0211 at the spread names its cause (D86), whether
+    /// the spread's `key` is required or optional. So E0263 never counts
+    /// `key`, and E0211's help says the element's own `key` is overwritten
+    /// when the element writes one. A spread with no `key` attribute beside
+    /// it keeps the plain help.
+    #[test]
+    fn a_key_before_a_spread_carrying_key_is_one_e0211() {
+        let src = "module m\ntype RowR = { label: string, key: string }\ntype RowO = { label: string, key?: string }\ncomponent Item(props: { label: string }) -> Component {\n  return <li>{props.label}</li>\n}\ncomponent A(props: { r: RowR, o: RowO }) -> Component {\n  return <ul>\n    <Item key=\"k1\" {...props.r} />\n    <Item key=\"k2\" {...props.o} />\n    <li key=\"k3\" {...props.r}>x</li>\n    <li key=\"k4\" {...props.o}>x</li>\n    <Item {...props.r} />\n  </ul>\n}\n";
+        let errs = errors_of(src);
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, ["E0211"; 5], "{errs:?}");
+        let overwritten = "The element's own `key` would be overwritten by the spread's.";
+        for e in &errs[..4] {
+            let help = e.help().expect("help");
+            assert!(help.ends_with(overwritten), "{help}");
+        }
+        let help = errs[4].help().expect("help");
+        assert!(!help.contains(overwritten), "{help}");
     }
 
     /// What `tsc` accepts beside a spread stays legal: a field the spread's

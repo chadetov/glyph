@@ -421,7 +421,7 @@
       <header class="page-hero">
         <p class="eyebrow">Casos que o TypeScript deixa passar</p>
         <h1>Detectado antes de ir para produção</h1>
-        <p class="lede">No total são 44 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 2 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas).</p>
+        <p class="lede">No total são 43 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 1 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas).</p>
         <p class="lede">Todos os exemplos de TypeScript da lista passam no <code>tsc --strict</code> sem erros. Cada um também é verificado contra um projeto configurado no máximo: todas as flags do compilador mais rígidas que <code>--strict</code>, mais o typescript-eslint <code>strictTypeChecked</code>. Em 21 dos 37 casos, nada nessa configuração detecta o problema. Uma flag do compilador que vem desativada por padrão detecta 5, e uma regra de lint detecta 11. Um projeto precisa ativar cada uma delas, e um agente pode desativá-la de novo. No Glyph, nenhuma delas é uma opção de configuração.</p>
         <p class="lede">
           Cada entrada são dois programas em <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>, e a saída embaixo de cada um é o que as ferramentas imprimiram. Um gate do build, <a href="https://github.com/chadetov/glyph/blob/main/scripts/check_catches.py">scripts/check_catches.py</a>, roda cada caso de novo e falha se qualquer uma das metades deixar de fazer o que a página diz. A configuração completa de TypeScript usada na comparação está nesse script.
@@ -880,13 +880,12 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b>Não existe <code>any</code>.</b> Dados que ninguém verificou são <code>unknown</code>; <code>json.parse&lt;User&gt;</code> dá um tipo a eles.</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. A recusa aqui vem da etapa do <code>tsc</code> que <code>glyph check</code> e <code>glyph build</code> rodam; o checker do próprio Glyph ainda não vê isso (G381).</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copiar link</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Discorda da nota?</a></p>
+        <p class="c-note"><code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. O próprio checker do Glyph recusa a leitura (E0265), então o editor e as ferramentas de agentes também a veem, e a ajuda aponta para <code>json.parse&lt;User&gt;</code>.</p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copiar link</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Abrir no playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Discorda da nota?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1482,10 +1481,10 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">O que o Glyph ainda não detecta</h2>
         <p class="group-sub">
-          2 falhas que o Glyph ainda não fecha. Cada uma compila em Glyph hoje e faz a mesma coisa errada que em TypeScript. Todas têm uma reprodução em <code>catches/</code> e um número de gap aberto, e o gate falha quando uma correção entra, para que a entrada não sobreviva à falha.
+          1 falhas que o Glyph ainda não fecha. Cada uma compila em Glyph hoje e faz a mesma coisa errada que em TypeScript. Todas têm uma reprodução em <code>catches/</code> e um número de gap aberto, e o gate falha quando uma correção entra, para que a entrada não sobreviva à falha.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> em uma string, <code>users.find(...).name</code> e a leitura de um campo em <code>unknown</code> só são detectados pela etapa do <code>tsc</code>, não pelo checker do próprio Glyph, então o editor e as ferramentas de agente não os veem. <span>G381, G382</span></li>
+        <li><code>input + 1</code> sobre uma string, retornado como número, só é pego pela etapa do <code>tsc</code>, não pelo próprio checker do Glyph, então o editor e as ferramentas de agentes não o veem. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

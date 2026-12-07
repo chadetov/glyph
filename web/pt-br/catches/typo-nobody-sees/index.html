@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Um erro de digitação que ninguém vê em TypeScript","item":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#article","headline":"Um erro de digitação que ninguém vê em TypeScript","description":"Ler um campo de uma resposta. res.json() é any, então nada nele é verificado.","url":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/","inLanguage":"pt-BR","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Um erro de digitação que ninguém vê em TypeScript","item":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#article","headline":"Um erro de digitação que ninguém vê em TypeScript","description":"Ler um campo de uma resposta. res.json() é any, então nada nele é verificado.","url":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/","inLanguage":"pt-BR","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-nobody-sees/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-nobody-sees/" />
@@ -435,17 +435,16 @@
             <p class="c-cfg lint"><b>Só lint</b>detectado pela regra de lint <code>no-unsafe-member-access</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">recusado no build</span><span class="c-verdict">recusado pelo glyph check</span><code class="c-ecode">TS18046</code></div>
+            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">recusado no build</span><span class="c-verdict">recusado pelo glyph check</span><code class="c-ecode">E0265</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b>Não existe <code>any</code>.</b> Dados que ninguém verificou são <code>unknown</code>; <code>json.parse&lt;User&gt;</code> dá um tipo a eles.</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. A recusa aqui vem da etapa do <code>tsc</code> que <code>glyph check</code> e <code>glyph build</code> rodam; o checker do próprio Glyph ainda não vê isso (G381).</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Discorda da nota?</a></p>
+        <p class="c-note"><code>any</code> desliga a verificação de tipos em tudo que toca, e se espalha: <code>data.usr</code> também é <code>any</code>. O Glyph não tem <code>any</code>. O próprio checker do Glyph recusa a leitura (E0265), então o editor e as ferramentas de agentes também a veem, e a ajuda aponta para <code>json.parse&lt;User&gt;</code>.</p>
+        <p class="c-links"><a class="c-play" href="/playground/#example=typo-nobody-sees">Abrir no playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Discorda da nota?</a></p>
       </article>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/catches/connection-left-open/">

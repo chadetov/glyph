@@ -427,7 +427,7 @@
       <header class="page-hero">
         <p class="eyebrow">Cases TypeScript lets through</p>
         <h1>Caught before it ships</h1>
-        <p class="lede">There are 44 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 2 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps).</p>
+        <p class="lede">There are 43 checked cases: 37 TypeScript cases, 5 JavaScript traps that do not exist in Glyph, and 1 holes Glyph does not close yet. Glyph refuses 28 of them when you build (23 TypeScript cases and 5 traps).</p>
         <p class="lede">Every TypeScript example on the list passes <code>tsc --strict</code> with no errors. Each one is also checked against a fully configured project: every compiler flag stricter than <code>--strict</code>, plus typescript-eslint <code>strictTypeChecked</code>. For 21 of the 37 cases, nothing in that setup catches it. A compiler flag that is off by default catches 5, and a lint rule catches 11. A project has to turn each of those on, and an agent can turn it off again. In Glyph none of them is a setting.</p>
         <p class="lede">
           Each entry is two programs in <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>,
@@ -890,13 +890,12 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b>There is no <code>any</code>.</b> Data nobody has checked is <code>unknown</code>; <code>json.parse&lt;User&gt;</code> gives it a type.</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copy link</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Disagree with this score?</a></p>
+        <p class="c-note"><code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.</p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copy link</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Open in playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Disagree with this score?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1494,13 +1493,13 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">What Glyph does not catch yet</h2>
         <p class="group-sub">
-          2 holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as
+          1 holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as
           in TypeScript. Every one has a reproduction in <code>catches/</code>
           and an open gap number, and the gate fails when a fix lands so the
           entry cannot outlive the hole.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them. <span>G381, G382</span></li>
+        <li><code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

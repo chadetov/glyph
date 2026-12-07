@@ -421,7 +421,7 @@
       <header class="page-hero">
         <p class="eyebrow">Casos que TypeScript deja pasar</p>
         <h1>Detectado antes de llegar a producción</h1>
-        <p class="lede">En total hay 44 casos comprobados: 37 casos de TypeScript, 5 trampas de JavaScript que no existen en Glyph y 2 huecos que Glyph aún no cierra. Glyph rechaza 28 de ellos al compilar (23 casos de TypeScript y 5 trampas).</p>
+        <p class="lede">En total hay 43 casos comprobados: 37 casos de TypeScript, 5 trampas de JavaScript que no existen en Glyph y 1 huecos que Glyph aún no cierra. Glyph rechaza 28 de ellos al compilar (23 casos de TypeScript y 5 trampas).</p>
         <p class="lede">Todos los ejemplos de TypeScript de la lista pasan <code>tsc --strict</code> sin errores. Cada uno se comprueba además contra un proyecto configurado al máximo: todos los flags del compilador más estrictos que <code>--strict</code>, más typescript-eslint <code>strictTypeChecked</code>. En 21 de los 37 casos, nada de esa configuración lo detecta. Un flag del compilador que viene desactivado por defecto detecta 5, y una regla de lint detecta 11. Un proyecto tiene que activar cada uno de ellos, y un agente puede volver a desactivarlo. En Glyph ninguno es una opción de configuración.</p>
         <p class="lede">
           Cada entrada son dos programas en <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a>, y la salida bajo cada uno es lo que imprimieron las herramientas. Una comprobación en el build, <a href="https://github.com/chadetov/glyph/blob/main/scripts/check_catches.py">scripts/check_catches.py</a>, vuelve a ejecutar cada caso y falla si alguna de las dos mitades deja de hacer lo que dice la página. La configuración completa de TypeScript contra la que comprueba está en ese script.
@@ -880,13 +880,12 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b>No existe <code>any</code>.</b> Los datos que nadie ha comprobado son <code>unknown</code>; <code>json.parse&lt;User&gt;</code> les da un tipo.</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> desactiva la comprobación de tipos en todo lo que toca, y se propaga: <code>data.usr</code> también es <code>any</code>. Glyph no tiene <code>any</code>. El rechazo aquí viene del paso de <code>tsc</code> que ejecutan <code>glyph check</code> y <code>glyph build</code>; el checker propio de Glyph todavía no lo ve (G381).</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copiar enlace</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">¿No estás de acuerdo con la puntuación?</a></p>
+        <p class="c-note"><code>any</code> desactiva la comprobación de tipos en todo lo que toca, y se propaga: <code>data.usr</code> también es <code>any</code>. Glyph no tiene <code>any</code>. El propio checker de Glyph rechaza la lectura (E0265), así que el editor y las herramientas de agentes también la ven, y la ayuda apunta a <code>json.parse&lt;User&gt;</code>.</p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Copiar enlace</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Abrir en el playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1482,10 +1481,10 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Lo que Glyph todavía no detecta</h2>
         <p class="group-sub">
-          2 huecos que Glyph todavía no cierra. Cada uno compila hoy en Glyph y hace lo mismo mal que en TypeScript. Todos tienen una reproducción en <code>catches/</code> y un número de gap abierto, y la comprobación falla cuando llega un arreglo, así que la entrada no puede sobrevivir al hueco.
+          1 huecos que Glyph todavía no cierra. Cada uno compila hoy en Glyph y hace lo mismo mal que en TypeScript. Todos tienen una reproducción en <code>catches/</code> y un número de gap abierto, y la comprobación falla cuando llega un arreglo, así que la entrada no puede sobrevivir al hueco.
         </p>
       <ul class="c-gaps">
-        <li><code>input + 1</code> sobre un string, <code>users.find(...).name</code> y la lectura de un campo de <code>unknown</code> solo los detecta el paso de <code>tsc</code>, no el checker propio de Glyph, así que el editor y las herramientas de agentes no los ven. <span>G381, G382</span></li>
+        <li><code>input + 1</code> sobre un string, devuelto como número, solo lo detecta el paso de <code>tsc</code>, no el propio checker de Glyph, así que el editor y las herramientas de agentes no lo ven. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">

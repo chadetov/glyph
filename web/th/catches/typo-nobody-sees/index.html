@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"คำผิดที่ไม่มีใครเห็น ใน TypeScript","item":"https://glyphlang.io/th/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#article","headline":"คำผิดที่ไม่มีใครเห็น ใน TypeScript","description":"อ่าน field จาก response res.json() เป็น any จึงไม่มีอะไรเกี่ยวกับมันถูกตรวจเลย","url":"https://glyphlang.io/th/catches/typo-nobody-sees/","inLanguage":"th","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"คำผิดที่ไม่มีใครเห็น ใน TypeScript","item":"https://glyphlang.io/th/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#article","headline":"คำผิดที่ไม่มีใครเห็น ใน TypeScript","description":"อ่าน field จาก response res.json() เป็น any จึงไม่มีอะไรเกี่ยวกับมันถูกตรวจเลย","url":"https://glyphlang.io/th/catches/typo-nobody-sees/","inLanguage":"th","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-nobody-sees/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-nobody-sees/" />
@@ -437,17 +437,16 @@
             <p class="c-cfg lint"><b>จับได้เฉพาะ lint</b>จับได้ด้วยกฎ lint <code>no-unsafe-member-access</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><span class="c-verdict">ถูกปฏิเสธโดย glyph check</span><code class="c-ecode">TS18046</code></div>
+            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><span class="c-verdict">ถูกปฏิเสธโดย glyph check</span><code class="c-ecode">E0265</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b>ไม่มี <code>any</code></b> ข้อมูลที่ยังไม่มีใครตรวจเป็น <code>unknown</code> และ <code>json.parse&lt;User&gt;</code> ให้ type กับมัน</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> การปฏิเสธในกรณีนี้มาจากขั้น <code>tsc</code> ที่ <code>glyph check</code> และ <code>glyph build</code> รัน ตัวตรวจของ Glyph เองยังมองไม่เห็น (G381)</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-note"><code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> ตัวตรวจของ Glyph เองปฏิเสธการอ่านนี้ (E0265) เอดิเตอร์และเครื่องมือของเอเจนต์จึงเห็นด้วย และคำแนะนำชี้ไปที่ <code>json.parse&lt;User&gt;</code></p>
+        <p class="c-links"><a class="c-play" href="/playground/#example=typo-nobody-sees">เปิดใน Playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/connection-left-open/">

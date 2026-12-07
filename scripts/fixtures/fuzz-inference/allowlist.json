@@ -1,15 +1,17 @@
 {
-  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule.",
+  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule. `requires: binding-matches-tsc` holds a row to programs where Glyph's type for the call equals tsc's (record 237, choice 3).",
   "allow": [
     {
       "code": "E0218",
       "cite": "D9, record 228",
-      "note": "A literal-only match over a `string` or `number` with no `else`. tsc does not check a switch for exhaustiveness; the emitted default throws at run time."
+      "note": "A literal-only match over a `string` or `number` with no `else`. tsc does not check a switch for exhaustiveness; the emitted default throws at run time. Counted only when nothing at the call is refused (E0211, E0204) and Glyph's type for the call is tsc's, checked by a probe (record 237).",
+      "requires": "binding-matches-tsc"
     },
     {
       "code": "E0200",
       "cite": "D9",
-      "note": "A match over a tagged union or a string-literal union missing a member. The same exhaustiveness rule as E0218, over a bounded set; tsc does not check it."
+      "note": "A match over a tagged union or a string-literal union missing a member. The same exhaustiveness rule as E0218, over a bounded set; tsc does not check it. Counted only when nothing at the call is refused (E0211, E0204) and Glyph's type for the call is tsc's, checked by a probe (record 237).",
+      "requires": "binding-matches-tsc"
     },
     {
       "code": "E0234",

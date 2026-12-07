@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.215 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.215" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.215</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A let holding a generic call's literal result is a string, as in TypeScript</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.214</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.214" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.214</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.186</id>
     <updated>2026-11-25T00:00:00Z</updated>
     <summary>Calls inside an @example are call sites</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.185 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.185" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.185</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>A function value's parameters are compared, and function types are printed</summary>
   </entry>
 </feed>

@@ -1,0 +1,32 @@
+---
+version: 0.1.211
+month: 2026-12
+date: 2026-12-07
+headline: std/fetch, an HTTP client that also runs in a page
+---
+            <p>Glyph's HTTP client lived in <code>std/http</code>, next to the server, and the server loads <code>node:http</code>. A page that imported the client passed <code>glyph check</code> and then failed to bundle. 0.1.211 adds <code>std/fetch</code>: the same client, with the same names, signatures and defaults, built on the host's <code>fetch</code> and importing nothing from Node. Vite bundles it for the browser, and <code>glyph run</code> runs it unchanged.</p>
+<pre><code>module issues
+
+import std/fetch
+import std/result { Result, Ok, Err }
+
+pub type Ticket = { id: int, title: string }
+
+pub async fn load(url: string) -&gt; Result&lt;Ticket, string&gt; {
+  return match await fetch.get(url) {
+    Ok(r) =&gt; match Ticket.parse(r.body) {
+      Ok(t) =&gt; Ok(t),
+      Err(_) =&gt; Err("the server sent a ticket of the wrong shape"),
+    },
+    Err(e) =&gt; Err(e.message),
+  }
+}</code></pre>
+            <p><code>std/http</code> keeps working. Its five client types are now second names for the <code>std/fetch</code> ones, so an <code>http.Response</code> is a <code>fetch.Response</code> and a value passes between the two modules without conversion. Moving a client module over means changing the import and the prefix. Any module a browser loads should use <code>std/fetch</code>.</p>
+
+            <h3>In a browser</h3>
+            <p>Most behaviour matches Node. One difference: a browser hides where a <code>manual</code> redirect points, so the result is an <code>Err</code> with <code>kind: "status"</code> and the message <code>a browser hides a redirect's target; use "follow" or "error"</code>. It used to be an <code>Err</code> with an empty message. A CORS refusal or an offline host is <code>kind: "network"</code>, as before.</p>
+            <p>The stdlib reference lists which modules run on any host. A new test bundles each of them with esbuild for the browser, so the list can't claim a module that pulls in Node.</p>
+            <p>A bare <code>fetch</code> call is still E0103, and its help now suggests <code>import std/fetch</code>.</p>
+
+            <h3>Breaking</h3>
+            <p>No. The corpus script's 395 programs give the same exit codes under 0.1.210 and 0.1.211, and the emitted TypeScript is byte-identical. Some messages that name a client type now print it as <code>fetch.Response</code> rather than <code>http.Response</code>.</p>

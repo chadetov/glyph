@@ -96,7 +96,7 @@ fn the_element_ref_spelling_is_accepted_and_emits_reacts_form() {
     assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
     let ts = emitted(&dir);
     assert!(ts.contains(r#"useRef<HTMLElementTagNameMap["input"] | null>(null)"#), "{ts}");
-    assert!(ts.contains(r#"React.createElement("input", { ref: input"#), "{ts}");
+    assert!(ts.contains(r#"__glyph_el("input", { ref: input"#), "{ts}");
 }
 
 /// The named-import spellings reach the same types and the same emit.
@@ -307,7 +307,7 @@ fn a_narrower_element_in_a_wider_ref_names_both_tags() {
 
 /// The ref's content is checked whatever the element: a `number` ref, a
 /// string ref and an anchor ref on an input are each E0211, which `tsc`
-/// also refuses once intrinsic props are typed through
+/// also refuses (TS2769), since `__glyph_el` types intrinsic props through
 /// `JSX.IntrinsicElements`.
 #[test]
 fn a_ref_of_the_wrong_content_is_refused() {

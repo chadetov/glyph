@@ -4779,7 +4779,9 @@ impl Assigner<'_> {
                 record_key: r.record_key,
                 unknown_value: r.unknown_value,
                 interface_reason: r.interface_reason,
+                fn_cause: r.fn_cause,
                 kind_help: None,
+                bound: None,
                 span: r.span,
             });
         }
@@ -10533,7 +10535,6 @@ impl Assigner<'_> {
                 accepted: None,
                 missing_fields: Vec::new(),
                 no_common_field: false,
-                children_between_tags: false,
                 sql_escape: false,
                 record_key: None,
                 unknown_value: false,

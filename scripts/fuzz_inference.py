@@ -49,7 +49,9 @@ refused program is its verdict on the projection's emitted TypeScript.
 The projection is held to the real emission: for every program Glyph accepts,
 `tsc` runs on both, and a program where the two verdicts differ fails the run
 as a harness fault. So the projection cannot drift from what the emitter
-writes without this check saying so.
+writes without this check saying so. Refused programs are a different
+population, so `--ts-cross-check` (long runs; not CI) also writes each one as
+plain TypeScript from the same plan and holds the projection to it.
 
 How each program is classified (record 236)
 -------------------------------------------
@@ -60,16 +62,27 @@ How each program is classified (record 236)
                                signature is in the known-findings table.
   Glyph silent, tsc refuses    a miss. Allowed when hover on the generic call
                                answers undecided (no type, or a type holding
-                               `?`): the binder said "I don't know". A decided
-                               type is an unexplained disagreement and fails,
-                               unless the signature is a known finding.
+                               `?`): the binder said "I don't know". A hover
+                               that answers the callee's own `T` is "unbound":
+                               no candidate reached the parameter, and it
+                               fails unless a known row names its gap. A
+                               decided type is an unexplained disagreement
+                               and fails, unless a known row names it.
   both refuse                  agreement; whether the two point at the same
                                part of the program is recorded, not judged.
   both accept                  agreement.
 
+An allowlisted `match` exhaustiveness code (E0200, E0218) counts only when
+nothing at the call is refused and Glyph's type for the call is `tsc`'s; a
+probe in the projection holds the hover type and `tsc`'s type to each other
+(record 237, choice 3).
+
 The allowlist and the known-findings table live in
-scripts/fixtures/fuzz-inference/. A known finding is deleted when its gap
-ships, so the release that fixes the gap proves the fix here.
+scripts/fixtures/fuzz-inference/. Known findings are one row per program of
+the CI seed, keyed by the digest of the generated program and naming its gap,
+so a new failure of the same mechanism is not absorbed. A known finding is
+deleted when its gap ships, so the release that fixes the gap proves the fix
+here.
 
 Runs
 ----
@@ -321,6 +334,8 @@ class Program:
     projection: str = ""
     call_line: int = 0  # 0-based, in both texts
     call_col: int = 0  # 0-based column of the call's `(` in the original
+    call_text: str = ""  # the call as written, `await` included
+    needs_async: bool = False
     roles: dict[int, str] = dataclasses.field(default_factory=dict)
     proj_roles: dict[int, str] = dataclasses.field(default_factory=dict)
 
@@ -694,6 +709,177 @@ def render(prog: Program) -> None:
     m = re.search(r"(?<![A-Za-z0-9_])g\(", line)
     assert m, line
     prog.call_col = m.start() + 1
+    prog.call_text = call
+    prog.needs_async = needs_async
+
+
+# ---------------------------------------------------------------------------
+# The plain-TypeScript rendering: each program as an engineer would write it
+# in TypeScript, from the same plan, without Glyph's emitter in the way.
+# Long runs compare `tsc`'s verdict on it with its verdict on the projection
+# for every program Glyph refuses (record 237, choice 1), so a projection
+# whose verdict depends on the refused population shows up as a harness
+# fault.
+
+PRELUDE_TS = """type Mode = "a" | "b";
+type Other = "x" | "y";
+type Rec = { name: string; n: number };
+type Shape = { tag: "Circle"; value: number } | { tag: "Empty" };
+function Circle(value: number): Shape { return { tag: "Circle", value }; }
+type Box<T> = { v: T };
+type Option<T> = { tag: "Some"; value: T } | { tag: "None" };
+function Some<T>(value: T): Option<T> { return { tag: "Some", value }; }
+type Loose = any;
+type LooseArr = any[];
+const SEED: string = "q";
+type Seed = typeof SEED;
+const S: string = "s";
+const N: number = 1;
+const B: boolean = true;
+const U: unknown = 1;
+const M: Mode = "a";
+const O: Other = "x";
+const R: Rec = { name: "r", n: 1 };
+const SH: Shape = Circle(1);
+const XS: Array<string> = ["a", "b"];
+const SD: Seed = SEED;
+function loose(): Loose { return 1; }
+function loose_arr(): LooseArr { return [1]; }
+async function af(): Promise<string> { return "s"; }
+async function am(): Promise<Mode> { return "a"; }
+function jn<T>(a: T, b: T): T { return a; }
+"""
+
+
+def render_arg_ts(a: Arg) -> str:
+    expr, annot, _ = VALUES[a.value]
+    f = a.form
+    if f == "direct":
+        return expr
+    if f == "element":
+        return f"[{expr}]"
+    if f == "some":
+        return f"Some({expr})"
+    if f == "field":
+        return f"{{ v: {expr} }}"
+    if f == "lambda":
+        return f"() => {{ return {expr}; }}"
+    if f == "annotated-lambda":
+        return f"(): {annot.ts()} => {{ return {expr}; }}"
+    if f == "async-lambda":
+        return f"async () => {{ return {expr}; }}"
+    if f == "callback":
+        return "(x) => { }"
+    if f == "annotated-callback":
+        return f"(x: {annot.ts()}) => {{ }}"
+    raise ValueError(f)
+
+
+def render_plain_ts(prog: Program) -> str:
+    shape, ret_tp = prog.ret.split(":")
+    ret_ty = wrap(shape, Ty("param", ret_tp)).ts()
+    tps = []
+    for tp in prog.tps:
+        if tp == "T" and prog.bound != "none":
+            tps.append(f"T extends {BOUND_TY[prog.bound].ts()}")
+        elif tp == "U":
+            tps.append("U extends T")
+        else:
+            tps.append(tp)
+    ps = ", ".join(f"p{i}: {p.ty().ts()}" for i, p in enumerate(prog.params))
+    kw = "async function" if prog.is_async else "function"
+    r = f"Promise<{ret_ty}>" if prog.is_async else ret_ty
+    out = [PRELUDE_TS, f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
+    t = prog.target.ts() if prog.target else "void"
+    if prog.site == "argument":
+        out.append(f"function takes(x: {t}): void {{ }}")
+    call = "g(" + ", ".join(render_arg_ts(a) for a in prog.args) + ")"
+    if prog.is_async:
+        call = f"(await {call})"
+    needs_async = prog.is_async or any(VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    site, follow, extra = prog.site, prog.follow, prog.extra
+    fkw = "export async function" if needs_async else "export function"
+
+    def wrapret(x: str) -> str:
+        return f"Promise<{x}>" if needs_async else x
+
+    if site == "const":
+        out.append(f"const K: {t} = {call};" if follow == "annotated" else f"const K = {call};")
+        body = {
+            "annotated": ["let _k = K;"],
+            "unannotated-read": [f"let _k: {t} = K;"],
+        }.get(follow, ["let k = K;", f"k = {extra};"])
+        out.append(f"{fkw} site(): {wrapret('void')} {{\n  " + "\n  ".join(body) + "\n}")
+        return "\n".join(out) + "\n"
+    ret = t if (site == "return" or follow == "return") else "void"
+    body = []
+    if site == "let":
+        body.append(f"let j = {call};")
+        body.append({
+            "mut": f"j = {extra};",
+            "annotated-read": f"let _k: {t} = j;",
+            "return": "return j;",
+        }.get(follow, f"let _n = j.{extra};"))
+    elif site == "let-annotated":
+        body.append(f"let _x: {t} = {call};")
+    elif site == "return":
+        body.append(f"return {call};")
+    elif site == "argument":
+        body.append(f"takes({call});")
+    elif site == "member":
+        body.append(f"let _n = {call}.{extra};")
+    elif site == "match":
+        arms = extra.split(",")
+        body.append(f"const __m = {call};")
+        if "Circle" in arms or "Empty" in arms:
+            body.append("switch (__m.tag) {")
+        else:
+            body.append("switch (__m) {")
+        for i, arm in enumerate(arms):
+            if arm == "else":
+                body.append("  default: break;")
+            elif arm == "Circle":
+                body.append('  case "Circle": { const _k = __m.value; break; }')
+            elif arm == "Empty":
+                body.append('  case "Empty": break;')
+            elif arm in ("true", "false", "1"):
+                body.append(f"  case {arm}: break;")
+            else:
+                body.append(f'  case "{arm}": break;')
+        body.append("}")
+    out.append(f"{fkw} site(): {wrapret(ret)} {{\n  " + "\n  ".join(body) + "\n}")
+    return "\n".join(out) + "\n"
+
+
+TSCONFIG_PLAIN = {
+    "compilerOptions": {
+        "strict": True, "noEmit": True, "target": "es2022", "lib": ["es2022"],
+        "module": "esnext", "moduleResolution": "bundler", "moduleDetection": "force",
+        "skipLibCheck": True, "types": [], "noUnusedLocals": False,
+    },
+    "include": ["*.ts"],
+}
+
+TSC_LINE = re.compile(r"^(?P<file>[^(\s]+)\((?P<line>\d+),(?P<col>\d+)\): error (?P<code>TS\d+): (?P<msg>.*)$")
+
+
+def plain_tsc(progs: list[Program], work: pathlib.Path) -> dict[str, list[Diag]]:
+    """`tsc --strict` on the plain-TypeScript rendering of each program."""
+    d = work / "plain"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    (d / "tsconfig.json").write_text(json.dumps(TSCONFIG_PLAIN))
+    for p in progs:
+        (d / f"{p.module}.ts").write_text(render_plain_ts(p))
+    r = subprocess.run(["tsc", "-p", str(d / "tsconfig.json")], capture_output=True, text=True, cwd=d)
+    out: dict[str, list[Diag]] = {p.module: [] for p in progs}
+    for line in r.stdout.splitlines():
+        m = TSC_LINE.match(line.strip())
+        if m:
+            mod = pathlib.Path(m["file"]).stem
+            out.setdefault(mod, []).append(Diag(m["code"], "tsc", int(m["line"]), int(m["col"]), m["msg"]))
+    return out
 
 
 def esc(s: str) -> str:
@@ -723,8 +909,11 @@ class Verdict:
     emitted_tsc: list[Diag] | None = None
     hover: str | None = None
     hover_asked: bool = False
-    glyph_text: str = ""
-    tsc_text: str = ""
+    # Whether Glyph's type for the call is `tsc`'s (choice 3 of record 237):
+    # None when not asked, else the probe's verdict and what it saw.
+    binding_matches: bool | None = None
+    binding_probe: str = ""
+    plain_tsc: list[Diag] | None = None
 
 
 def write_project(d: pathlib.Path, files: dict[str, str]) -> None:
@@ -765,7 +954,8 @@ def errors_by_module(report: dict) -> dict[str, list[Diag]]:
     return out
 
 
-def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path) -> dict[str, Verdict]:
+def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
+                cross_check: bool = False) -> dict[str, Verdict]:
     verdicts = {p.module: Verdict() for p in progs}
     by_mod = {p.module: p for p in progs}
 
@@ -820,7 +1010,7 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path) -
     # Each program is asked about in a project of its own: a query analyses
     # the whole project it is pointed at, and one module is all it needs.
     for m, v in verdicts.items():
-        if not v.glyph and v.tsc:
+        if (not v.glyph and v.tsc) or any(d.code in MATCH_CODES for d in v.glyph):
             p = by_mod[m]
             h = work / "hover" / m
             write_project(h, {m: p.glyph})
@@ -837,7 +1027,104 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path) -
                 v.hover = json.loads(r.stdout)
             except json.JSONDecodeError:
                 v.hover = None
+
+    # 5. Where Glyph refuses a `match` for exhaustiveness, whether the type it
+    # holds for the call is the one `tsc` infers: the rule is Glyph's own only
+    # when it judges the same type (record 237, choice 3).
+    probes = {}
+    for m, v in verdicts.items():
+        if any(d.code in MATCH_CODES for d in v.glyph):
+            p = by_mod[m]
+            text = probe_program(p, v.hover)
+            if text is None:
+                v.binding_matches = False
+                v.binding_probe = f"hover {json.dumps(v.hover)} is not a type the probe can write"
+            else:
+                probes[m] = text
+    if probes:
+        d = work / "probe"
+        write_project(d, {m: t for m, (t, _) in probes.items()})
+        errs = errors_by_module(run_check(glyph, d, tsc=True))
+        if any(dg.stage != "tsc" for ds in errs.values() for dg in ds):
+            # One module Glyph refuses keeps tsc from the rest: probe each.
+            errs = {}
+            for m, (t, _) in probes.items():
+                dd = work / "probe1" / m
+                write_project(dd, {m: t})
+                errs.update(errors_by_module(run_check(glyph, dd, tsc=True)))
+        for m, (_, lines) in probes.items():
+            ds = errs.get(m, [])
+            bad = [dg for dg in ds if dg.stage != "tsc" or dg.line in lines]
+            verdicts[m].binding_matches = not bad
+            verdicts[m].binding_probe = "; ".join(f"{dg.code} {dg.message}" for dg in bad) or "same type"
+
+    # 6. Long runs: tsc on the plain-TypeScript rendering of each program
+    # Glyph refuses, to hold the projection to it.
+    if cross_check:
+        refused = [by_mod[m] for m, v in verdicts.items() if v.glyph]
+        if refused:
+            plain = plain_tsc(refused, work)
+            for p in refused:
+                verdicts[p.module].plain_tsc = plain.get(p.module, [])
     return verdicts
+
+
+MATCH_CODES = ("E0200", "E0218")
+
+
+def display_to_ts(h: str) -> str | None:
+    """A type as hover prints it, written as TypeScript, or None when it is
+    not one the probe can write (undecided, the callee's own parameter, a
+    function type)."""
+    if undecided(h) or leaked(h) or "fn(" in h or "\n" in h:
+        return None
+    t = re.sub(r"\bbool\b", "boolean", h)
+    while (m := re.search(r"\bNullable<", t)):
+        i, depth = m.end(), 1
+        while depth and i < len(t):
+            depth += {"<": 1, ">": -1}.get(t[i], 0)
+            i += 1
+        t = t[: m.start()] + f"({t[m.end(): i - 1]} | null)" + t[i:]
+    return t
+
+
+def probe_program(p: Program, hover: object) -> tuple[str, set[int]] | None:
+    """The projection with the site replaced by two lines that hold `tsc`'s
+    type for the call and Glyph's hover type to each other, both ways; ->
+    (text, the probe lines, 1-based)."""
+    if not isinstance(hover, str):
+        return None
+    h = display_to_ts(hover)
+    if h is None:
+        return None
+    lines = p.projection.rstrip("\n").split("\n")
+    start = next(i for i, l in enumerate(lines) if re.match(r"pub (async )?fn site\(", l))
+    head = lines[:start]
+    if not p.needs_async:
+        # A module `const` keeps the call's literal types, as `tsc` infers
+        # them; a `let` would widen them.
+        body = [
+            f"const PROBE_P = {p.call_text}",
+            f'const PROBE_A: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof PROBE_P)")',
+            f'const PROBE_B: extern_ts("typeof PROBE_P") = extern_ts("(undefined as any as {esc(h)})")',
+        ]
+        first = len(head) + 2
+    else:
+        body = [
+            "pub async fn probe_site() -> void {",
+            f"  let probe_p = {p.call_text}",
+            f'  let _a: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof probe_p)")',
+            f'  let _b: extern_ts("typeof probe_p") = extern_ts("(undefined as any as {esc(h)})")',
+            "}",
+        ]
+        first = len(head) + 3
+    return "\n".join(head + body) + "\n", {first, first + 1}
+
+
+def leaked(hover: object) -> bool:
+    """Hover answers the callee's own type parameter: no candidate bound it
+    (record 234, G677), so it is neither decided nor undecided."""
+    return isinstance(hover, str) and bool(re.search(r"\b[TU]\b", hover))
 
 
 # ---------------------------------------------------------------------------
@@ -861,6 +1148,10 @@ def load_table(path: pathlib.Path, key: str) -> list[dict]:
 
 
 def row_matches(row: dict, prog: Program, codes: list[str]) -> bool:
+    if "digest" in row:
+        # A row keyed by one program: the generator's output for it, byte
+        # for byte (record 237, section 4).
+        return row["digest"] == prog.digest()
     sig = prog.signature()
     for k, want in row.get("match", {}).items():
         have = sig.get(k, "")
@@ -882,13 +1173,20 @@ def row_matches_diags(row: dict, prog: Program, ds: list[Diag], projection: bool
     return not roles or all(role_of(prog, d.line, projection) in roles for d in ds)
 
 
-def allowed(d: Diag, prog: Program, allow: list[dict]) -> dict | None:
+def allowed(d: Diag, prog: Program, v: "Verdict", allow: list[dict]) -> dict | None:
     """The allowlist row that names this refusal as a Glyph-only rule."""
     for row in allow:
         if row["code"] != d.code:
             continue
         if "message" in row and not re.search(row["message"], d.message):
             continue
+        if row.get("requires") == "binding-matches-tsc":
+            # The rule judges the type Glyph bound. It is Glyph's own only
+            # when that is `tsc`'s type and nothing at the call was refused
+            # (record 237, choice 3).
+            at_call = [x for x in v.glyph if x.code in ("E0211", "E0204") and role_of(prog, x.line, False) == "call"]
+            if at_call or v.binding_matches is not True:
+                continue
         if all(
             any(re.fullmatch(a, prog.signature().get(k, "")) for a in (w if isinstance(w, list) else [w]))
             for k, w in row.get("when", {}).items()
@@ -907,7 +1205,7 @@ class Outcome:
 
     @property
     def fails(self) -> bool:
-        return self.kind in ("false-refusal", "disagreement", "harness")
+        return self.kind in ("false-refusal", "disagreement", "unbound", "harness")
 
 
 def role_of(prog: Program, line1: int, projection: bool) -> str:
@@ -936,6 +1234,12 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
             "tsc's verdict on the projection differs from its verdict on the emitted program, "
             "so the projection does not stand for the emission here",
         )
+    if v.plain_tsc is not None and bool(v.plain_tsc) != bool(v.proj_tsc):
+        return Outcome(
+            prog, v, "harness",
+            "tsc's verdict on the plain-TypeScript rendering differs from its verdict on the projection "
+            f"(plain {sorted({d.code for d in v.plain_tsc})}, projection {sorted({d.code for d in v.proj_tsc})})",
+        )
     g_codes = sorted({d.code for d in v.glyph})
     t_codes = sorted({d.code for d in v.tsc})
     if not v.glyph and not v.tsc:
@@ -946,7 +1250,7 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
         same = "same-site" if g_roles & t_roles else "different-site"
         return Outcome(prog, v, "agree-refuse", f"{same}: Glyph {g_codes} at {sorted(g_roles)}, tsc {t_codes} at {sorted(t_roles)}")
     if v.glyph:
-        rows = [allowed(d, prog, allow) for d in v.glyph]
+        rows = [allowed(d, prog, v, allow) for d in v.glyph]
         if all(rows):
             cites = sorted({f"{r['code']} ({r['cite']})" for r in rows})
             return Outcome(prog, v, "allowlisted", "; ".join(cites))
@@ -956,9 +1260,12 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
         return Outcome(prog, v, "false-refusal", f"Glyph {g_codes}, tsc accepts")
     if undecided(v.hover):
         return Outcome(prog, v, "miss-undecided", f"tsc {t_codes}; hover on the call: {json.dumps(v.hover)}")
+    kind = "unbound" if leaked(v.hover) else "disagreement"
     for row in known:
-        if row.get("outcome") == "disagreement" and row_matches_diags(row, prog, v.tsc, False):
+        if row.get("outcome") == kind and row_matches_diags(row, prog, v.tsc, False):
             return Outcome(prog, v, "known", f"{row['gap']}: {row.get('note', '')}")
+    if kind == "unbound":
+        return Outcome(prog, v, "unbound", f"tsc {t_codes}; hover on the call answers the callee's own parameter {json.dumps(v.hover)}: no candidate bound it")
     return Outcome(prog, v, "disagreement", f"tsc {t_codes}; hover on the call answers decided {json.dumps(v.hover)}")
 
 
@@ -1005,6 +1312,10 @@ def report_failure(o: Outcome, full: bool) -> str:
         out += ["  Glyph on the projection:", show_diags(v.proj_glyph)]
     if v.hover_asked:
         out.append(f"  hover at line {p.call_line + 1}, column {p.call_col + 1} (the generic call): {json.dumps(v.hover)}")
+    if v.binding_matches is not None:
+        out.append(f"  Glyph's type for the call against tsc's: {v.binding_probe}")
+    if v.plain_tsc is not None:
+        out += ["  tsc --strict on the plain-TypeScript rendering:", show_diags(v.plain_tsc)]
     out += ["  projection (the declarations Glyph would judge, behind extern_ts):",
             site_excerpt(p.projection, PRELUDE_END)]
     return "\n".join(out)
@@ -1014,7 +1325,8 @@ def report_failure(o: Outcome, full: bool) -> str:
 # Driving a run.
 
 
-def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pathlib.Path | None) -> list[Outcome]:
+def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pathlib.Path | None,
+        cross_check: bool = False) -> list[Outcome]:
     allow = load_table(ALLOWLIST, "allow")
     known = load_table(KNOWN, "known")
     progs = [generate(seed, i) for i in indexes]
@@ -1023,7 +1335,7 @@ def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pat
     outcomes: list[Outcome] = []
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            futs = [pool.submit(check_batch, glyph, b, base / f"batch{n:04d}") for n, b in enumerate(batches)]
+            futs = [pool.submit(check_batch, glyph, b, base / f"batch{n:04d}", cross_check) for n, b in enumerate(batches)]
             for b, fut in zip(batches, futs):
                 verdicts = fut.result()
                 for p in b:
@@ -1126,6 +1438,9 @@ def main() -> int:
     ap.add_argument("--control-bin", type=pathlib.Path,
                     help="with --control, a compiler already built with the control's patch applied")
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
+    ap.add_argument("--ts-cross-check", action="store_true",
+                    help="also check every refused program's plain-TypeScript rendering against its "
+                         "projection (long runs; not in CI)")
     ap.add_argument("--print", dest="print_only", action="store_true",
                     help="print the program(s) --only names and their projections, and run nothing")
     args = ap.parse_args()
@@ -1152,7 +1467,7 @@ def main() -> int:
         indexes = [int(x) for x in args.only.split(",")]
     else:
         indexes = list(range(args.count))
-    outcomes = run(glyph, args.seed, indexes, args.jobs, args.keep)
+    outcomes = run(glyph, args.seed, indexes, args.jobs, args.keep, args.ts_cross_check)
     elapsed = time.time() - started
 
     failing = [o for o in outcomes if o.fails]
@@ -1188,6 +1503,8 @@ def main() -> int:
                 "glyph": [dataclasses.asdict(d) for d in o.verdict.glyph],
                 "tsc": [dataclasses.asdict(d) for d in o.verdict.tsc],
                 "tsc_source": o.verdict.tsc_source, "hover": o.verdict.hover,
+                "binding_matches": o.verdict.binding_matches, "binding_probe": o.verdict.binding_probe,
+                "plain_tsc": None if o.verdict.plain_tsc is None else [dataclasses.asdict(d) for d in o.verdict.plain_tsc],
             }
             for o in outcomes
         ], indent=1))

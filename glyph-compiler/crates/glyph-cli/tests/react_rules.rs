@@ -289,6 +289,23 @@ pub component Page(props: { on: bool, }) {\n\
     assert_eq!(found, vec![("E0262".to_string(), 23)], "{found:?}");
 }
 
+/// A hook call read by index is still a hook call (record 223): `useState(0)[0]`
+/// inside a `match` arm, or after a statement that can return early, is
+/// E0262 at the call, and the index read itself draws nothing.
+#[test]
+fn an_indexed_hook_call_is_still_a_call() {
+    let probes: &[(&str, Vec<u64>)] = &[
+        ("  match props.on {\n    true => { let v = useState(0)[0] },\n    false => {},\n  }", vec![13]),
+        ("  match props.on {\n    true => { return <p/> },\n    false => {},\n  }\n  let v = useState(0)[0]", vec![16]),
+        ("  let v = useState(0)[0]", vec![]),
+    ];
+    for (body, lines) in probes {
+        let found = hook_codes(&with_hook(body), Some("18.3.31"));
+        let want: Vec<(String, u64)> = lines.iter().map(|l| ("E0262".to_string(), *l)).collect();
+        assert_eq!(found, want, "{body}");
+    }
+}
+
 /// The rule is React's at run time, not a type: it holds whichever
 /// `@types/react` is installed, or none.
 #[test]

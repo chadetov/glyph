@@ -23024,3 +23024,260 @@ fn an_enclosing_parameter_is_decided_under_every_import_spelling() {
         );
     }
 }
+
+/// The E0204 messages of a build, for the G647 tests below.
+fn g647_mismatches(src: &Path, root: &Path) -> Vec<String> {
+    let report = build_project_inner(src, &root.join("dist"), false).expect("build ok");
+    report
+        .structured
+        .iter()
+        .filter(|d| d.code == "E0204")
+        .map(|d| d.message.clone())
+        .collect()
+}
+
+/// Records declared once and used by every G647 test: `tsc --strict` accepts
+/// `A2`, `PInt`, `PLit` and `PExtra` where the prelude `Issue` is declared
+/// and refuses the rest (TS2322, TS2741).
+const G647_RECORDS: &str = r#"pub type A1 = { message: string }
+
+pub type A2 = { path: Array<string>, message: string }
+
+pub type A3 = { id: string, title: string }
+
+pub type A4 = { path: Array<string>, message: string, code: string }
+
+pub type NMsgNum = { path: Array<string>, message: number }
+
+pub type NPathBool = { path: Array<bool>, message: string }
+
+pub type NNoPath = { message: string, id: string }
+
+pub type Nope = "nope" | "other"
+
+pub type NCode = { path: Array<string>, message: string, code: Nope }
+
+pub type NPathOpt = { path?: Array<string>, message: string }
+
+pub type Lit = "a" | "b"
+
+pub type Codes = "missing" | "type"
+
+pub type PInt = { path: Array<int>, message: string }
+
+pub type PLit = { path: Array<number>, message: Lit }
+
+pub type PExtra = { id: string, path: Array<string>, message: string, code: Codes }
+
+pub type U = | One | Two({ n: number })
+"#;
+
+/// A function per record returning it where the prelude `Issue` is declared.
+const G647_DECLARED_SIDE: &str = r#"
+pub fn a1(x: Array<A1>) -> Array<schema.Issue> { return x }
+
+pub fn a2(x: Array<A2>) -> Array<schema.Issue> { return x }
+
+pub fn a3(x: Array<A3>) -> Array<schema.Issue> { return x }
+
+pub fn a4(x: Array<A4>) -> Array<schema.Issue> { return x }
+
+pub fn n1(x: NMsgNum) -> schema.Issue { return x }
+
+pub fn n2(x: NPathBool) -> schema.Issue { return x }
+
+pub fn n3(x: NNoPath) -> schema.Issue { return x }
+
+pub fn n4(x: NCode) -> schema.Issue { return x }
+
+pub fn n5(x: NPathOpt) -> schema.Issue { return x }
+
+pub fn n6(x: U) -> schema.Issue { return x }
+
+pub fn p1(x: PInt) -> schema.Issue { return x }
+
+pub fn p2(x: PLit) -> schema.Issue { return x }
+
+pub fn p3(x: PExtra) -> schema.Issue { return x }
+"#;
+
+/// The refusals the declared side draws, one per record `tsc` refuses, each
+/// naming the field it failed on. Nothing for `A2`, `PInt`, `PLit`, `PExtra`.
+const G647_DECLARED_REFUSALS: [&str; 9] = [
+    "found `Array<A1>`: `A1` has no field `path`, which `Issue` requires",
+    "found `Array<A3>`: `A3` has no field `path`, which `Issue` requires",
+    "found `Array<A4>`: the field `code` of `A4` does not fit the `code` `Issue` declares",
+    "found `NMsgNum`: the field `message` of `NMsgNum` does not fit the `message` `Issue` declares",
+    "found `NPathBool`: the field `path` of `NPathBool` does not fit the `path` `Issue` declares",
+    "found `NNoPath`: `NNoPath` has no field `path`, which `Issue` requires",
+    "found `NCode`: the field `code` of `NCode` does not fit the `code` `Issue` declares",
+    "found `NPathOpt`: the field `path` of `NPathOpt` is optional, and `Issue` requires it",
+    "found `U`: `U` is a tagged union, and `Issue` is a record",
+];
+
+fn g647_assert_declared_side(label: &str, got: &[String]) {
+    assert_eq!(got.len(), G647_DECLARED_REFUSALS.len(), "{label}: {got:#?}");
+    for want in G647_DECLARED_REFUSALS {
+        assert!(got.iter().any(|m| m.contains(want)), "{label}: no `{want}` in {got:#?}");
+    }
+}
+
+#[test]
+fn a_record_where_the_prelude_issue_is_declared_is_compared_field_by_field() {
+    // G647 (D49, record 231). No descriptor validates an issue, so a record
+    // value where the prelude `Issue` is declared is compared as `tsc`
+    // compares it: `path` an array of strings or numbers, `message` a string,
+    // `code` within the prelude's literal set if declared, other fields free.
+    // The verdict is the same for a local record and for an imported one.
+    let root = unique_tmp("g647decl");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        &format!("module main\n\nimport std/schema\n\n{G647_RECORDS}{G647_DECLARED_SIDE}"),
+    );
+    g647_assert_declared_side("local", &g647_mismatches(&src, &root));
+
+    let root = unique_tmp("g647declimp");
+    let src = root.join("src");
+    write_file(&src, "a.glyph", &format!("module a\n\n{G647_RECORDS}"));
+    write_file(
+        &src,
+        "main.glyph",
+        &format!(
+            "module main\n\nimport std/schema\nimport a {{ A1, A2, A3, A4, NMsgNum, NPathBool, NNoPath, NCode, NPathOpt, U, PInt, PLit, PExtra }}\n{G647_DECLARED_SIDE}"
+        ),
+    );
+    g647_assert_declared_side("imported", &g647_mismatches(&src, &root));
+}
+
+#[test]
+fn the_prelude_issue_as_a_value_is_another_declaration_whatever_the_shape() {
+    // G647 (D49, record 231). Where a record or union of the program is
+    // declared, the prelude `Issue` is another declaration: `A1.parse` of an
+    // issue fails on the keys `A1` does not declare. The same verdict for a
+    // local declaration, a named import and a namespace import, including
+    // `A1` and `A2`, which `tsc` accepts or refuses by shape.
+    let body = |q: &str| {
+        format!(
+            "\npub fn b1(x: Array<Issue>) -> Array<{q}A1> {{ return x }}\n\
+             \npub fn b2(x: Array<Issue>) -> Array<{q}A2> {{ return x }}\n\
+             \npub fn b3(x: Array<Issue>) -> Array<{q}A3> {{ return x }}\n\
+             \npub fn b4(x: Array<Issue>) -> Array<{q}A4> {{ return x }}\n\
+             \npub fn b5(x: Issue) -> {q}U {{ return x }}\n"
+        )
+    };
+    let root = unique_tmp("g647value");
+    let src = root.join("src");
+    write_file(&src, "a.glyph", &format!("module a\n\n{G647_RECORDS}"));
+    write_file(&src, "loc.glyph", &format!("module loc\n\n{G647_RECORDS}{}", body("")));
+    write_file(&src, "ns.glyph", &format!("module ns\n\nimport a\n{}", body("a.")));
+    write_file(
+        &src,
+        "named.glyph",
+        &format!("module named\n\nimport a {{ A1, A2, A3, A4, U }}\n{}", body("")),
+    );
+    let got = g647_mismatches(&src, &root);
+    assert_eq!(got.len(), 15, "{got:#?}");
+    for name in ["A1", "A2", "A3", "A4", "U"] {
+        let tail = format!("`Issue` is the issue every parser reports, and it is another declaration than `{name}` whatever their fields (D49)");
+        let n = got.iter().filter(|m| m.contains(&tail)).count();
+        assert_eq!(n, 3, "{name}: {got:#?}");
+    }
+}
+
+#[test]
+fn a_parser_error_returned_as_an_imported_issue_is_refused_under_both_spellings() {
+    // G647, the reference app's `fetch_issues`. With `pub type Issue` in
+    // module `a`, `json.parse`'s `Array<schema.Issue>` returned where
+    // `Array<a.Issue>` is declared passed `check --no-tsc` and only `tsc`
+    // refused it. With `{ message: string }` `tsc` accepts it and the
+    // runtime's `Issue.parse` does not, so that one is Glyph's own (D49).
+    for (label, a_body) in [
+        ("tracker", "{ id: string, title: string }"),
+        ("message only", "{ message: string }"),
+    ] {
+        let root = unique_tmp("g647fetch");
+        let src = root.join("src");
+        write_file(&src, "a.glyph", &format!("module a\n\npub type Issue = {a_body}\n"));
+        write_file(
+            &src,
+            "named.glyph",
+            "module named\n\nimport std/json\nimport a { Issue }\n\n\
+             pub fn fetch_issues(text: string) -> Result<Array<string>, Array<Issue>> {\n\
+             \x20 return json.parse<Array<string>>(text)\n}\n",
+        );
+        write_file(
+            &src,
+            "ns.glyph",
+            "module ns\n\nimport std/json\nimport a\n\n\
+             pub fn fetch_issues(text: string) -> Result<Array<string>, Array<a.Issue>> {\n\
+             \x20 return json.parse<Array<string>>(text)\n}\n",
+        );
+        let got = g647_mismatches(&src, &root);
+        assert_eq!(got.len(), 2, "{label}: {got:#?}");
+        // The named import binds `Issue`, so the prelude prints qualified (D95).
+        assert!(
+            got.iter().any(|m| m.contains("found `Result<Array<string>, Array<schema.Issue>>`: `schema.Issue` is the issue every parser reports, and it is another declaration than `Issue`")),
+            "{label}: {got:#?}"
+        );
+        // Under the namespace import nothing binds `Issue`, so both print
+        // bare in the head (G652), and the tail qualifies the sibling's.
+        assert!(
+            got.iter().any(|m| m.contains("`Issue` is the issue every parser reports, and it is another declaration than `a.Issue`")),
+            "{label}: {got:#?}"
+        );
+    }
+}
+
+#[test]
+fn a_module_with_its_own_issue_compares_it_with_the_prelude_one_by_direction() {
+    // G647 in a module that declares `Issue` (D95): the prelude's
+    // `Array<schema.Issue>` returned as `Array<Issue>` is refused naming
+    // `schema.Issue`, the author's `Issue` where `schema.Issue` is declared
+    // is compared by field, and a record of the prelude's shape passes.
+    let root = unique_tmp("g647own");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\nimport std/json\nimport std/schema\n\n\
+         pub type Issue = { id: string, title: string }\n\n\
+         pub type Good = { path: Array<string>, message: string }\n\n\
+         pub fn bad(text: string) -> Result<Array<string>, Array<Issue>> {\n\
+         \x20 let r: Result<Array<string>, Array<schema.Issue>> = json.parse<Array<string>>(text)\n\
+         \x20 return r\n}\n\n\
+         pub fn rev(xs: Array<Issue>) -> Array<schema.Issue> { return xs }\n\n\
+         pub fn good(xs: Array<Good>) -> Array<schema.Issue> { return xs }\n",
+    );
+    let got = g647_mismatches(&src, &root);
+    assert_eq!(got.len(), 2, "{got:#?}");
+    assert!(got.iter().any(|m| m.contains(
+        "expected `Result<Array<string>, Array<Issue>>`, found `Result<Array<string>, Array<schema.Issue>>`: `schema.Issue` is the issue every parser reports"
+    )), "{got:#?}");
+    assert!(got.iter().any(|m| m.contains(
+        "expected `Array<schema.Issue>`, found `Array<Issue>`: `Issue` has no field `path`, which `schema.Issue` requires"
+    )), "{got:#?}");
+}
+
+#[test]
+fn an_unread_field_and_an_open_record_keep_their_g647_verdicts() {
+    // G647. A field whose type the checker does not read (`extern_ts`) leaves
+    // the declared side undecided for `tsc`, never refused; and `@open` on a
+    // record changes nothing on the value side, which is nominal (D49).
+    let root = unique_tmp("g647edges");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\n\nimport std/schema\n\n\
+         pub type M = extern_ts(\"string\")\n\n\
+         pub type W = { path: Array<string>, message: M }\n\n\
+         pub fn w(x: W) -> schema.Issue { return x }\n\n\
+         @open\npub type Loose = { message: string }\n\n\
+         pub fn l(x: Array<Issue>) -> Array<Loose> { return x }\n",
+    );
+    let got = g647_mismatches(&src, &root);
+    assert_eq!(got.len(), 1, "{got:#?}");
+    assert!(got[0].contains("another declaration than `Loose`"), "{got:#?}");
+}

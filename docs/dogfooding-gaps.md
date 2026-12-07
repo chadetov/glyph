@@ -15619,7 +15619,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.212 (the release build): unchanged, `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`; the published 0.1.211 answers the same.*
 
-- **G406. An unannotated sync lambda is typed as returning `void` whatever
+- **G406. [FIXED] An unannotated sync lambda is typed as returning `void` whatever
   its tail is.** `let f = fn() { 5 }` then `let n: number = f()` is
   ``E0204: type mismatch: expected `number`, found `void` ``, while the
   emitter returns the tail (`() => { return 5; }`) and the program would
@@ -15654,6 +15654,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.206 (the release build): unchanged, `let f = fn() { 5 }` then `let n: number = f()` is E0204 `expected number, found void` at main:5:19 under both `check --no-tsc` and full `check`, exit 1; the published 0.1.205 answers the same.*
 
   *Reproduced against 0.1.212 (the release build): unchanged, `let f = fn() { 5 }` then `let n: number = f()` is E0204 `expected number, found void` at main:5:19 under both `check --no-tsc` and full `check`, exit 1; the published 0.1.211 answers the same.*
+
+  Fixed in 0.1.216 (record 216; D98). A sync lambda with no written return
+  type returns what its tail and every `return` value join to, so `let f =
+  fn() { 5 }` is a `fn() -> number` and `let n: number = f()` passes both
+  modes. `array.map(xs, fn(x) { x })` binds `U` to `number` where it bound
+  `void`, so `let ys: Array<number> = ..` stops being a false E0204 and `let
+  ys: Array<string> = ..` is E0204 "found `Array<number>`". A bare `return`
+  or a body that can end without a tail adds `void`; values that do not join
+  (`return 1` and `return "a"`), an undecided one, and a pending one (E0238,
+  G384) leave the return `Unknown`. An `async` lambda's return is unchanged
+  (G661).
 
 - **G407. [FIXED] An async lambda with no return type escapes G99's async-callback
   refusal.** `array.map(xs, async fn(x: number) { await save(x) })` passes
@@ -17748,7 +17759,7 @@ and is the owner's to confirm.
   and a `bool` against `interface Shows { fn toString() -> string }` pass, as
   `tsc` accepts them.
 
-- **G503. An unannotated lambda's returned value is not compared with the
+- **G503. [FIXED] An unannotated lambda's returned value is not compared with the
   function type its position declares.** `c(fn(x) { return x })` with
   `c(f: fn(number) -> string)` and `let h: fn(number) -> string = fn(x) { x }`
   pass `check --no-tsc`; `tsc` refuses them (TS2345, TS2322). Neighbours G406.
@@ -17768,6 +17779,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.208 (the release build) with a minimal probe of record 196's gap functions: `c(fn(x) { return x })` and `let h: fn(number) -> string = fn(x) { x }` exit 0 under `check --no-tsc`; full `check` reports TS2345 and TS2322.*
 
   *Reproduced against 0.1.214 (the release build) with the 0.1.208 minimal probe of record 196's gap functions: `c(fn(x) { return x })` and `let h: fn(number) -> string = fn(x) { x }` exit 0 under `check --no-tsc`; full `check` reports TS2345 and TS2322.*
+
+  Fixed in 0.1.216 (record 216; D98), with G406: the lambda's signature
+  carries the return its body hands back, and the function-type relation
+  0.1.185 ships compares it with the slot. `c(fn(x) { return x })` is E0211
+  and `let h: fn(number) -> string = fn(x) { x }` is E0204, each
+  "expected `fn(number) -> string`, found `fn(number) -> number`: the return:
+  the function returns a `number`, where the slot declares `string`", at the
+  lambda where `tsc` reports TS2345 and TS2322. Not covered: returns that do
+  not join (`tsc` compares their union, Glyph leaves the return undecided),
+  an `async` lambda (G661), and a `void` return where a value is declared
+  (G662).
 
 - **G504. A member read on an unbounded type parameter passes.** `x.name` on
   `fn n4<T>(x: T)` passes `check --no-tsc`; `tsc` refuses it (TS2339).
@@ -18879,6 +18901,57 @@ and is the owner's to confirm.
   runs, about 1.5 s each), with the integration binary at `--test-threads=4`,
   and in the full suite at `RUST_TEST_THREADS=8`.*
 
+- **G660. A generic call's declared type does not reach a lambda's
+  returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =
+  "a" | "b"`, `let t: Mode = ap(fn() { "a" })` is E0204 "expected `Mode`,
+  found `string`"; `tsc` accepts it, because the call's contextual type
+  `Mode` instantiates the lambda's contextual return before its literal is
+  widened (the return mapper), so `T` is `"a"`. Glyph's binder reads no
+  type from the position the call stands in, and D98 widens a lone literal
+  under an unbounded type parameter, as `tsc` does when the call has no
+  declared type (`const t = ap(() => "a")` is a `string`). The same holds
+  for `let ys: Array<Mode> = array.map(xs, fn(x) { "a" })`. A false
+  refusal, though not a new one: 0.1.215 refused both as "found `void`"
+  (G406). Found by the 0.1.216 builder.
+
+  *Reproduced against 0.1.214 (the published release), the 0.1.215 build
+  and the 0.1.216 build before its version bump: `let t: Mode = ap(fn() { "a" })`
+  exits 1 under `check --no-tsc` and full `check` on all three, E0204 "found
+  `string`" on the 0.1.216 build and "found `void`" on the other two; `tsc`
+  6.0.3 accepts the same TypeScript.*
+
+- **G661. An unannotated `async` lambda's return is not compared with the
+  function type its position declares.** `let h: async fn() -> string =
+  async fn() { 5 }` passes `check --no-tsc`; full `check` refuses it (TS2322
+  "Type '() => Promise<number>' is not assignable to type '() =>
+  Promise<string>'"). D98 reads a sync lambda's return off its body; an
+  `async` one still lowers to `async fn() -> void`, and the relation skips a
+  `void` return, so only D40's kind rules judge it. Reading it means
+  settling a returned pending value as `return` does in an `async fn`
+  (D51). Found by the 0.1.216 builder.
+
+  *Reproduced against 0.1.214 (the published release), the 0.1.215 build
+  and the 0.1.216 build before its version bump: exit 0 under `check --no-tsc`
+  and 1 under full `check` with that TS2322 on all three.*
+
+- **G662. A function returning `void` where one returning a value is
+  declared is not refused.** `let h: fn() -> number = fn() {
+  io.println("x") }` passes `check --no-tsc`; full `check` refuses it
+  (TS2322 "Type '() => void' is not assignable to type '() => number'"), and
+  so does a named `fn tick() { .. }` passed where `fn() -> number` is
+  declared. The function-type relation skips a `void` return on either side
+  (G274). The skip on the declared side is right, since a value-returning
+  function stands where a `void` one is declared; the skip on the value's
+  side guarded against an unannotated lambda's return, which lowered to
+  `void` whatever it returned until D98, and now hides a real mismatch.
+  Removing it refuses every `void` function, named or written in place,
+  where a value-returning one is declared, so it is its own release. Found
+  by the 0.1.216 builder.
+
+  *Reproduced against 0.1.214 (the published release), the 0.1.215 build
+  and the 0.1.216 build before its version bump: exit 0 under `check --no-tsc`
+  and 1 under full `check` with that TS2322 on all three.*
+
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,
   `let r: Mode = ap2(fn(x: string) { .. }, m)` was E0204 "expected `Mode`,
@@ -19496,7 +19569,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.201 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
 
-- **G595. A lambda bound by `let` and passed to `useEffect` by name is not
+- **G595. [FIXED] A lambda bound by `let` and passed to `useEffect` by name is not
   judged.** `let effect = fn() { storage.set("k", "v") }` followed by
   `useEffect(effect, [])` exits 0 under `check --no-tsc`; full `check`
   reports TS2345 against `EffectCallback`. E0261 reads a lambda written in
@@ -19512,6 +19585,13 @@ and is the owner's to confirm.
   0.1.203 and this build; full `check` reports TS2345 at 8:13 under both.*
 
   *Reproduced against 0.1.213 (the release build), with `@types/react` 18.3.32: `check --no-tsc` exits 0 under both the published 0.1.212 and this build; full `check` reports TS2345 against `EffectCallback` at 8:13 under both.*
+
+  Fixed in 0.1.216 (D98, with G406): the binding's signature returns what the
+  lambda's body returns, and D83 judges an effect passed by name by that
+  return, so `let effect = fn() { storage.set("k", "v") }` then
+  `useEffect(effect, [])` is E0261 "`effect` returns `Result<void,
+  storage.StorageError>`, and React calls what an effect returns as its
+  cleanup" under `check --no-tsc`, at the TS2345 `tsc` reports.
 
 - **G596. [FIXED] A hook called inside a `match` arm or a loop passes.**
   `useState` in a `match` arm, a hook inside a `for`, and a hook after a

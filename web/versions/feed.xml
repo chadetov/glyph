@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.220 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.220" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.220</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>&amp;&amp;, || and ! take a bool</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.219 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.219" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.219</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.191</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>E0225 fires only when a stale value reaches the write</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.190 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.190" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.190</id>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <summary>An interface value is judged the same however its type is written</summary>
   </entry>
 </feed>

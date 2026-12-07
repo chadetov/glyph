@@ -1,0 +1,38 @@
+---
+version: 0.1.220
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: &&, || and ! take a bool
+---
+            <p>In JavaScript, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> accept any value and test whether it is truthy. That is where a handful of familiar bugs come from. <code>requested || 3</code> replaces a real <code>0</code> with <code>3</code>. <code>!name</code> is true for an empty string. An <code>Option</code> is an object, so it is truthy even when it is <code>None</code>. In JSX, <code>{count &amp;&amp; &lt;p/&gt;}</code> renders a stray <code>0</code>.</p>
+            <p>From 0.1.220, Glyph requires a <code>bool</code> on each side (decision D99, error E0264). The help names the test the value stood for:</p>
+<pre data-check="expect-error E0264"><code>module main
+
+fn price(requested: number) -&gt; number {
+  return requested || 3
+}
+// E0264: `requested` is of type `number`, and `||` takes `bool` operands
+// Help: Write the test out: `requested != 0`. JavaScript reads `0` as false,
+// so `||` replaces a real `0` with its right side.</code></pre>
+
+            <h3>Conditional rendering</h3>
+            <p>A JSX child written as <code>{cond &amp;&amp; &lt;el/&gt;}</code> is refused whatever <code>cond</code> is, including a <code>bool</code>. A <code>bool</code> there is not wrong. The rule is about spelling: conditional rendering is written one way, <code>&lt;if cond={...}&gt;...&lt;/if&gt;</code>, so it can be found by searching for <code>&lt;if</code>. For a number the help writes <code>&lt;if cond={n != 0}&gt;</code>, which also stops the stray <code>0</code>. Inside an attribute value, such as <code>disabled={a &amp;&amp; b}</code>, <code>&amp;&amp;</code> is an ordinary operator.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under both <code>check --no-tsc</code> and full <code>check</code>. TypeScript accepts these programs, so each refusal is Glyph's own, made under D99. Measured against 0.1.219, the programs that change are the operators above with a non-<code>bool</code> operand and every JSX <code>{cond &amp;&amp; ...}</code> child. None of the example apps is affected. How to rewrite each kind of operand:</p>
+            <table>
+              <thead><tr><th>Operand</th><th>Write instead</th></tr></thead>
+              <tbody>
+                <tr><td><code>number</code> or <code>int</code></td><td><code>n != 0</code>, and <code>n == 0</code> for <code>!n</code>. For a default value, use a <code>Nullable</code> with <code>??</code>, not <code>||</code></td></tr>
+                <tr><td><code>bigint</code></td><td><code>b != 0n</code></td></tr>
+                <tr><td><code>string</code></td><td><code>s != ""</code>, and <code>s == ""</code> for <code>!s</code></td></tr>
+                <tr><td>a set of string literals with no <code>""</code>, like <code>Mode</code></td><td>The test always passed. Write the comparison you meant, <code>m == "a"</code></td></tr>
+                <tr><td><code>Nullable&lt;T&gt;</code></td><td><code>x ?? fallback</code>, or <code>nullable.to_option</code> and a <code>match</code></td></tr>
+                <tr><td><code>Option&lt;T&gt;</code></td><td><code>match o { Some(v) =&gt; ..., None =&gt; ... }</code></td></tr>
+                <tr><td>a record, an array, <code>unknown</code>, or an unbounded type parameter</td><td>The test you meant: <code>xs.length &gt; 0</code>, an <code>is</code> check, or a bound <code>T: bool</code></td></tr>
+                <tr><td>JSX <code>{cond &amp;&amp; &lt;el/&gt;}</code>, <code>bool</code> included</td><td><code>&lt;if cond={...}&gt;...&lt;/if&gt;</code></td></tr>
+                <tr><td><code>&lt;if cond={n}&gt;</code></td><td><code>&lt;if cond={n != 0}&gt;</code></td></tr>
+              </tbody>
+            </table>
+            <p>An operand whose type Glyph cannot work out, such as a value from an npm package, is not judged. Full <code>check</code> still runs <code>tsc</code> over it.</p>

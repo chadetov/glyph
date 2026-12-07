@@ -1,0 +1,57 @@
+// An unannotated `let` over a generic call holds `string` where the call took
+// a literal from a written one, as TypeScript's `let` widens it, and keeps
+// the type of literals that arrived through names (G658). Every function
+// here is accepted by `tsc --strict` and by Glyph.
+module let_widening
+
+type Mode = "a" | "b"
+
+type Abc = "a" | "b" | "c"
+
+const M0: Mode = "a"
+
+const J = pair(M0, "c")
+
+const K = "c"
+
+fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn id<T>(a: T) -> T {
+  return a
+}
+
+pub fn widened(m: Mode) -> string {
+  let j1 = pair(m, "c")
+  mut j1 = "d"
+  let j2 = pair("a", "b")
+  mut j2 = "d"
+  let j3 = id(pair(m, "c"))
+  mut j3 = "d"
+  let j4 = pair(m, K)
+  mut j4 = "d"
+  let j5 = J
+  mut j5 = "d"
+  let j6 = id("a")
+  mut j6 = "d"
+  return "${j1}${j2}${j3}${j4}${j5}${j6}"
+}
+
+pub fn kept(m: Mode, q: "a" | "b") -> Abc {
+  let g1 = id(m)
+  let k1: Mode = g1
+  let g2 = pair(m, "a")
+  let k2: Mode = g2
+  let g3 = id(q)
+  let k3: "a" | "b" = g3
+  let k4: Abc = J
+  let k5: Abc = pair(m, "c")
+  return match k1 {
+    "a" => k2,
+    "b" => match k3 {
+      "a" => k4,
+      "b" => k5,
+    },
+  }
+}

@@ -1482,6 +1482,12 @@ struct Assigner<'a> {
     /// The calls an enclosing `await` applies to, by span (D51). A call to an
     /// async callee is a pending value everywhere except here.
     awaited_calls: HashSet<Span>,
+    /// The calls whose result is a literal set that took a member from a
+    /// written literal, by span (G658, record 219): `pair(m, "c")` and
+    /// `pair("a", "b")`, never `id(m)` or `pair(m, "a")`. An unannotated
+    /// `let` holds `string` for one, as TypeScript's `let` widens the fresh
+    /// literal its inferred type parameter carries.
+    written_literal_calls: HashSet<Span>,
     /// Sync lambdas with no written return type whose tail is a pending
     /// value, by span: E0238 refuses the tail, and nothing else refuses the
     /// lambda for the same mistake.
@@ -1642,6 +1648,7 @@ impl<'a> Assigner<'a> {
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
+            written_literal_calls: HashSet::new(),
             refused_lambdas: HashSet::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
@@ -2831,7 +2838,8 @@ impl Assigner<'_> {
                     Some(te) => self.lowerer.lower(te),
                     None => {
                         let ty = self.widen_fresh_literals(&l.value, self.tm.get(l.value.span()).clone());
-                        self.widen_unannotated_const(&l.value, ty)
+                        let ty = self.widen_unannotated_const(&l.value, ty);
+                        self.widen_written_literal_call(&l.value, ty)
                     }
                 };
                 // G149: an explicit annotation that disagrees with the
@@ -3256,6 +3264,7 @@ impl Assigner<'_> {
         match sub {
             Pattern::Ident { span, .. } => {
                 let widened = self.widen_fresh_literals(e, ty);
+                let widened = self.widen_written_literal_call(e, widened);
                 if !widened.is_unknown() {
                     self.tm.insert(*span, widened.clone());
                     self.local_tys.insert(span.start, widened);
@@ -4098,6 +4107,14 @@ impl Assigner<'_> {
                         false => return_override
                             .unwrap_or_else(|| substitute_type_params(return_ty, &subst)),
                     };
+                    // G658: a result that took a literal from a written one,
+                    // which an unannotated `let` widens to `string`.
+                    if type_args.is_empty()
+                        && !*is_async
+                        && self.takes_written_literals(return_ty, &returned, &keys, &subst, &bound_by, args)
+                    {
+                        self.written_literal_calls.insert(*span);
+                    }
                     // D51: calling an async callee starts it and hands back a
                     // pending value, which is what the emitted `Promise<T>`
                     // is. Typing the call as `T` claimed a value the program
@@ -11303,17 +11320,34 @@ impl Assigner<'_> {
     /// `const M: Mode = "read"` then `let m = M` stays a `Mode` (G512). Any
     /// other initializer, and a `const` whose annotation cannot be read, keeps
     /// `ty`.
+    ///
+    /// A `const` holding a join a generic call formed (`const J = pair(M,
+    /// "c")`) is read the same way: `tsc` widens its loose literal, and
+    /// `string` takes in the named member with it (G658).
     fn widen_unannotated_const(&self, value: &Expr, ty: Ty) -> Ty {
-        if !matches!(self.canonicalize_aliases(&ty), Ty::StringLiteralUnion(_)) {
+        if !matches!(
+            self.canonicalize_aliases(&ty),
+            Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_)
+        ) {
             return ty;
         }
+        match self.const_annotated(value) {
+            Some(false) => Ty::Prim(Primitive::String),
+            _ => ty,
+        }
+    }
+
+    /// Whether `value` names a module `const` (local, imported by name or
+    /// read through a namespace) and that `const` is annotated; `None` when it
+    /// names no `const`, or one whose annotation cannot be read.
+    fn const_annotated(&self, value: &Expr) -> Option<bool> {
         let module_key = |path: &glyph_ast::ModulePath| {
             path.segments.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join("/")
         };
-        let annotated = match value {
+        match value {
             Expr::Ident { span, .. } => {
                 let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
-                    return ty;
+                    return None;
                 };
                 match self.resolved.symbols.table.get(id).map(|s| &s.kind) {
                     Some(SymbolKind::Const { decl_idx }) => match self.module.items.get(*decl_idx as usize) {
@@ -11327,9 +11361,9 @@ impl Assigner<'_> {
                 }
             }
             Expr::Member { object, field, optional: false, .. } => {
-                let Expr::Ident { span, .. } = object.as_ref() else { return ty };
+                let Expr::Ident { span, .. } = object.as_ref() else { return None };
                 let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
-                    return ty;
+                    return None;
                 };
                 match self.resolved.symbols.table.get(id).map(|s| &s.kind) {
                     Some(SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. }) => self
@@ -11339,10 +11373,105 @@ impl Assigner<'_> {
                 }
             }
             _ => None,
-        };
-        match annotated {
-            Some(false) => Ty::Prim(Primitive::String),
+        }
+    }
+
+    /// An unannotated `let` over a call whose result took a literal from a
+    /// written one holds `string` (G658, record 219), as TypeScript's `let`
+    /// widens the fresh literal the call's type parameter was inferred from:
+    /// `let j = pair(m, "c")` and `let j = pair("a", "b")` are each a
+    /// `string`. The named member of a join goes with it, since `string`
+    /// takes in `Mode`. A call whose literals all arrived through names
+    /// (`id(m)`, `pair(m, q)` with `q: "a" | "b"`) keeps its type, as a
+    /// `const` and an annotated `let` do.
+    fn widen_written_literal_call(&self, value: &Expr, ty: Ty) -> Ty {
+        match value {
+            Expr::Call { span, .. }
+                if self.written_literal_calls.contains(span)
+                    && matches!(ty, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_)) =>
+            {
+                Ty::Prim(Primitive::String)
+            }
             _ => ty,
+        }
+    }
+
+    /// Whether a generic call's result took a literal member from a written
+    /// literal (G658): the declared return is the type parameter itself, the
+    /// call binds it to a literal set with no written type argument and no
+    /// bound, and one of the literals an argument bound it with was written
+    /// rather than reached through a name, and no argument reached through a
+    /// name holds it too.
+    ///
+    /// Each clause is TypeScript's. Only a type parameter at the top of the
+    /// return keeps a fresh literal for `let` to widen; a bound of a
+    /// primitive or literal type keeps the literal regular (`let x = mb("a")`
+    /// under `T: Mode` stays `"a"`), and a written type argument infers
+    /// nothing. A fresh literal a regular one also supplies is the regular
+    /// one: `pair(m, "a")` is a `Mode` everywhere.
+    fn takes_written_literals(
+        &self,
+        return_ty: &Ty,
+        returned: &Ty,
+        keys: &[ParamKey],
+        subst: &Subst,
+        bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
+        args: &[Expr],
+    ) -> bool {
+        let Ty::Param { name, owner } = return_ty else {
+            return false;
+        };
+        let key = (owner.clone(), name.clone());
+        if !keys.contains(&key)
+            || !matches!(returned, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
+            || self.instantiated_bound(&key, subst).is_some()
+        {
+            return false;
+        }
+        let mut written: Vec<String> = Vec::new();
+        let mut named: Vec<String> = Vec::new();
+        for (i, own) in bound_by.get(&key).map(Vec::as_slice).unwrap_or_default() {
+            let Some(arg) = args.get(*i) else { continue };
+            let (w, n) = self.written_literal_split(arg, own);
+            written.extend(w);
+            named.extend(n);
+        }
+        written.iter().any(|v| !named.contains(v))
+    }
+
+    /// The literals `own`, what `arg` bound a type parameter with, holds,
+    /// split into those taken from a written literal and those reached
+    /// through a name. A written literal, array or object (a `match` of
+    /// them too) is written through. A call that took a written literal, and
+    /// an unannotated `const` holding literals, are written in their loose
+    /// literals and named in a join's named member: `pair(m, "c")` holds
+    /// `"c"` as written and `Mode` by name. Anything else is a name.
+    fn written_literal_split(&self, arg: &Expr, own: &Ty) -> (Vec<String>, Vec<String>) {
+        let lits = |t: &Ty| self.string_literal_union_values(t).unwrap_or_default();
+        if produces_fresh_literal(arg) {
+            return (lits(own), Vec::new());
+        }
+        let carries = match arg {
+            Expr::Call { span, .. } => self.written_literal_calls.contains(span),
+            _ => self.const_annotated(arg) == Some(false),
+        };
+        if !carries {
+            return (Vec::new(), lits(own));
+        }
+        match own {
+            Ty::StringLiteralUnion(values) => (values.clone(), Vec::new()),
+            Ty::LiteralJoin(members) => {
+                let mut written = Vec::new();
+                let mut named = Vec::new();
+                for m in members {
+                    match m {
+                        Ty::StringLiteralUnion(values) => written.extend(values.iter().cloned()),
+                        other => named.extend(lits(other)),
+                    }
+                }
+                (written, named)
+            }
+            other => (Vec::new(), lits(other)),
         }
     }
 
@@ -22999,6 +23128,7 @@ component View(props: { s: Status }) -> Component {
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
+            written_literal_calls: HashSet::new(),
             refused_lambdas: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
@@ -29852,22 +29982,22 @@ pub fn f() -> number {
 
     /// G648. A `match` over a joined value is held to the joined set: all
     /// three literals need no `else`, a missing `"c"` is E0200, and a literal
-    /// outside the join is E0220 naming the join.
+    /// outside the join is E0220 naming the join. The scrutinee is the call
+    /// itself, since an unannotated `let` holding it is a `string` (G658).
     #[test]
     fn a_match_over_a_join_is_held_to_the_joined_set() {
         let src = format!(
             "{G648_DECLS}\
              pub fn f(m: Mode) -> string {{\n\
-             \x20 let j = pair(m, \"c\")\n\
-             \x20 let full = match j {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n    \"c\" => \"3\",\n  }}\n\
-             \x20 let part = match j {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n  }}\n\
-             \x20 let odd = match j {{\n    \"d\" => \"4\",\n    else => \"5\",\n  }}\n\
+             \x20 let full = match pair(m, \"c\") {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n    \"c\" => \"3\",\n  }}\n\
+             \x20 let part = match pair(m, \"c\") {{\n    \"a\" => \"1\",\n    \"b\" => \"2\",\n  }}\n\
+             \x20 let odd = match pair(m, \"c\") {{\n    \"d\" => \"4\",\n    else => \"5\",\n  }}\n\
              \x20 return full + part + odd\n\
              }}\n"
         );
         let diags = join_diags(&src);
         let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
-        assert_eq!(codes, vec![(17, "E0200"), (22, "E0220")], "{diags:?}");
+        assert_eq!(codes, vec![(16, "E0200"), (21, "E0220")], "{diags:?}");
         // Both name the join, not the flattened `"a" | "b" | "c"` (record
         // 219, fix 3).
         assert!(diags[0].2.contains("non-exhaustive match on `Mode | \"c\"`"), "{diags:?}");
@@ -29984,5 +30114,135 @@ pub fn f() -> number {
             tm.get(first_let_value_span_anywhere(&m)),
             &Ty::StringLiteralUnion(vec!["a".to_string(), "b".to_string()])
         );
+    }
+
+    const G658_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Abc = \"a\" | \"b\" | \"c\"\n\
+         const M0: Mode = \"a\"\n\
+         const J = pair(M0, \"c\")\n\
+         const K = \"c\"\n\
+         fn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn id<T>(a: T) -> T {\n  return a\n}\n\
+         fn one<T: Mode>(a: T) -> T {\n  return a\n}\n";
+
+    /// G658, record 219. An unannotated `let` holds `string` where its
+    /// initializer is a call that took a literal from a written one, as
+    /// TypeScript's `let` widens it: a `mut` writing another string is
+    /// accepted (it was E0204 "expected `Mode | "c"`, found `"d"`"), and the
+    /// binding no longer stands where an `Abc` is declared (TS2322 under
+    /// `tsc`). The forms: a join's loose literal, two written literals (D92),
+    /// one written literal, a nested call, an unannotated `const` holding a
+    /// literal, an unannotated `const` holding a join, and a destructured
+    /// element.
+    #[test]
+    fn an_unannotated_let_widens_a_literal_the_call_took_from_a_written_one() {
+        let src = format!(
+            "{G658_DECLS}\
+             pub fn f(m: Mode) -> string {{\n\
+             \x20 let j1 = pair(m, \"c\")\n\
+             \x20 mut j1 = \"d\"\n\
+             \x20 let j2 = pair(\"a\", \"b\")\n\
+             \x20 mut j2 = \"d\"\n\
+             \x20 let j3 = id(\"a\")\n\
+             \x20 mut j3 = \"d\"\n\
+             \x20 let j4 = id(pair(m, \"c\"))\n\
+             \x20 mut j4 = \"d\"\n\
+             \x20 let j5 = pair(m, K)\n\
+             \x20 mut j5 = \"d\"\n\
+             \x20 let j6 = J\n\
+             \x20 mut j6 = \"d\"\n\
+             \x20 let [j7] = [pair(m, \"c\")]\n\
+             \x20 mut j7 = \"d\"\n\
+             \x20 return j1 + j2 + j3 + j4 + j5 + j6 + j7\n\
+             }}\n\
+             pub fn g(m: Mode) -> Abc {{\n\
+             \x20 let j = pair(m, \"c\")\n\
+             \x20 let k: Abc = j\n\
+             \x20 let h = pair(\"a\", \"b\")\n\
+             \x20 let l: Abc = h\n\
+             \x20 return k\n\
+             }}\n"
+        );
+        let diags = join_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(35, "E0204"), (37, "E0204")], "{diags:?}");
+        for d in &diags {
+            assert!(d.2.contains("expected `Abc`, found `string`"), "{diags:?}");
+        }
+    }
+
+    /// G658, record 219. Literals that reached the call through names are
+    /// kept, as `tsc` keeps them: a named union (`let g = id(m)` stays
+    /// `Mode`), a written literal the named union already holds (`pair(m,
+    /// "a")` is a `Mode`), a written inline union, a named union with an
+    /// inline one, and a written literal an inline union already holds
+    /// (`pair(q, "a")` stays `"a" | "b"`). A `mut` writing a string outside the kept type is still
+    /// E0204.
+    #[test]
+    fn a_let_keeps_the_literals_that_arrived_through_names() {
+        let src = format!(
+            "{G658_DECLS}\
+             pub fn f(m: Mode, q: \"a\" | \"b\") -> Mode {{\n\
+             \x20 let g1 = id(m)\n\
+             \x20 let k1: Mode = g1\n\
+             \x20 let g2 = pair(m, \"a\")\n\
+             \x20 let k2: Mode = g2\n\
+             \x20 let g3 = pair(\"a\", m)\n\
+             \x20 let k3: Mode = g3\n\
+             \x20 let g4 = id(q)\n\
+             \x20 let k4: \"a\" | \"b\" = g4\n\
+             \x20 let g5 = pair(m, q)\n\
+             \x20 let k5: Mode = g5\n\
+             \x20 let g7 = pair(q, \"a\")\n\
+             \x20 let k7: \"a\" | \"b\" = g7\n\
+             \x20 let g6 = id(m)\n\
+             \x20 mut g6 = \"d\"\n\
+             \x20 return k1\n\
+             }}\n"
+        );
+        let diags = join_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(30, "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `Mode`, found `\"d\"`"), "{diags:?}");
+    }
+
+    /// G658, record 219. Only an unannotated `let` widens. A `const` keeps
+    /// the join, so it stands where an `Abc` is declared; an annotated `let`
+    /// holds its annotation; and a bounded parameter keeps the literal, as
+    /// `tsc` keeps one under a constraint of a literal type (`let j = one("a")`
+    /// then `mut j = "b"` is TS2322).
+    #[test]
+    fn a_const_an_annotated_let_and_a_bounded_call_keep_their_literals() {
+        let src = format!(
+            "{G658_DECLS}\
+             pub fn f(m: Mode) -> Abc {{\n\
+             \x20 let a: Abc = pair(m, \"c\")\n\
+             \x20 mut a = \"d\"\n\
+             \x20 let j = one(\"a\")\n\
+             \x20 mut j = \"b\"\n\
+             \x20 let k: Abc = J\n\
+             \x20 return k\n\
+             }}\n"
+        );
+        let diags = join_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(18, "E0204"), (20, "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `Abc`, found `\"d\"`"), "{diags:?}");
+        assert!(diags[1].2.contains("expected `\"a\"`, found `\"b\"`"), "{diags:?}");
+    }
+
+    /// G658. The binding's own type, which hover reads: `string` for the
+    /// join and for two written literals, while the call expression keeps
+    /// the join it bound.
+    #[test]
+    fn the_widened_let_binding_is_a_string_and_the_call_keeps_the_join() {
+        for (init, call_ty) in [("pair(m, \"c\")", "Mode | \"c\""), ("pair(\"a\", \"b\")", "\"a\" | \"b\"")] {
+            let src = format!("{G658_DECLS}fn f(m: Mode) -> string {{\n  let j = {init}\n  return j\n}}\n");
+            let (m, _, tm) = type_map_of(&src);
+            assert_eq!(ty_display(tm.get(first_let_value_span_anywhere(&m))), call_ty);
+            let read = (src.rfind("return j").unwrap() + "return ".len()) as u32;
+            assert_eq!(tm.get(glyph_ast::Span::new(read, read + 1)), &Ty::Prim(Primitive::String), "{init}");
+        }
     }
 }

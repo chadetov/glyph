@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-543 entries, 383 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-133 are open. G144, the D28 boundary cast that never reached the returns a
+551 entries, 389 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -10919,6 +10919,21 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.203 (the release build): `fn s() -> string { return <p>hi</p> }` is `no diagnostics` under `--no-tsc`, and TS2322 with `tsc`; `component A() -> string` over the same JSX is `no diagnostics` under `--no-tsc` and TS2322 with `tsc`. The generic forms `fn sg<T>(x: T) -> string`, `component G<T>(p: { v: T }) -> string` and the bounded `component B<T: Named>(p: { v: T }) -> string` over JSX are `no diagnostics` under `--no-tsc` too, and TS2322 each with `tsc`.*
 
+  *Reproduced against 0.1.209 (this build) and 0.1.206 (the published
+  release), record 224: since D86 a child written between a component's tags
+  is its `children` field, and a lone text or `{expression}` child is checked
+  against it, but an element or a directive child is not judged, because a
+  JSX value has no type in the checker. With `component Txt(props: {
+  children: string })`, each of these is `no diagnostics` under `--no-tsc` on
+  this build and TS2769 under full `check`: `matchkid` (a `<match>` of text
+  cases as the child), `elemstr` (`<Txt><i>x</i></Txt>`), `ifonly` (an `<if>`
+  with no `<else>`, `string | null`), `ifmulti` (an `<if>` whose branch is
+  `a{"b"}`, with an `<else>`), and `forstr` (a `<for>` of `{x}`). 0.1.206
+  refused all five as a missing `children`, before D86. The two directives
+  lower a text body differently: a `<case>` text body becomes a
+  `React.Fragment` element, and an `<if>` text body stays a string, which the
+  typing this entry asks for has to reconcile.*
+
 - **G266. A declared `children` type is never compared with what is written
   between the tags.** With `children?: string`, `<Kids title="t">{5}</Kids>`
   passes Glyph and `tsc` alike, because `createElement` children are
@@ -19059,3 +19074,120 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.206 (the published release) and the 0.1.209
   build: both programs exit 0 under `check --no-tsc` and 1 under full `check` (TS2783).*
+
+- **G708. A generic component's type parameter is inferred as `unknown` on
+  the emitted call, so `tsc` refuses an element TSX accepts.** With
+  `component Box<T>(props: { item: T, show: fn(T) -> string })`,
+  `<Box item={3} show={fn(n: number) { return "${n}" }} />` passes Glyph's
+  checker and is TS2769 under full `check`, on the `React.createElement`
+  emission of 0.1.206 and on D86's `__glyph_el` alike: on the emitted call `T`
+  is inferred as `unknown`, where TSX's JSX inference gets `number` (record
+  224's `tsx/gen.tsx` exits 0). A false refusal through `tsc` on code nobody
+  wrote. Two ways to fix it, for a decision: write the type arguments on the
+  emitted call from Glyph's own inference (G264's machinery), or give the
+  helper an overload for generic constructors. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release) and the 0.1.209
+  build: `check --no-tsc` exits 0 and full `check` exits 1 with TS2769 on
+  both.*
+
+- **G709. [FIXED] A keyed `<for>` whose body is two or more elements drops
+  the key.** `<for x in={xs} key={x}><dt/><dd/></for>` emitted
+  `xs.map((x) => [dt, dd])`, with the key nowhere, so React reconciled the
+  pairs by index and warned in development. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release): the emitted map has
+  no key, and the dev render check's reorder fixture fails under its emission
+  (four nodes rewritten in place, and React's key warning).*
+
+  Fixed: a keyed `<for>` body that is not one intrinsic, component or
+  fragment element is grouped in a keyed Fragment,
+  `__glyph_el(React.Fragment, { children }, key)`, or `__glyph_els` for two or
+  more children. The dev render check reorders a keyed list of each shape and
+  requires every DOM node to move with its item.
+
+- **G710. [FIXED] A keyed `<for>` over a lone `<if>` or `<match>` panics the
+  emitter.** `<for x in={xs} key={x}><if cond={…}>…</if></for>`, and the same
+  with a `<match>` body, exited 101 with "internal error: entered unreachable
+  code: directives route through emit_jsx", under `check --no-tsc` too. Filed
+  by record 224.
+
+  *Reproduced against 0.1.206 (the published release): `forif` and
+  `formatch` exit 101 under `check --no-tsc` and full `check`.*
+
+  Fixed with G709: such a body is a keyed Fragment. `forif` and `formatch`
+  build, and pass full `check`.
+
+- **G711. [FIXED] Two spellings of one DOM prop are not E0263.** `<div
+  class="a" className="b" on_click={…} onClick={…}>` passed `--no-tsc`, and
+  full `check` failed with TS1117 twice on the emitted object, because D94
+  compared the names as written while the emitter writes `class` as
+  `className` and `on_click` as `onClick`. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release): exit 0 under
+  `check --no-tsc`, and TS1117 twice under full `check`.*
+
+  Fixed: on an intrinsic element D94 compares names after that remap, which
+  the emitter and the checker now read from one function
+  (`glyph_ast::react_dom_prop`), and the message names both spellings:
+  "`className` is written twice in this element's attributes: as `class` and
+  as `className`".
+
+- **G712. [FIXED] A spread carrying `key` into an intrinsic element is
+  accepted.** With `type Row = { key: string, id: string }`, `<li
+  {...props.row}>x</li>` passes both checkers, and under D86's emission React
+  18.3's development build warns "A props object containing a "key" prop is
+  being spread into JSX". D86 said such a spread is refused, and only a
+  component's was. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release): exit 0 under
+  `check --no-tsc` and full `check`.*
+
+  Fixed: E0211 at the spread on an intrinsic element too, with the same help.
+  This one is Glyph's own rule, since `tsc` accepts it (React's DOM props
+  include `key`). The reason, in the message and in D86, is that React warns
+  when a key arrives in spread props, and the key it uses then depends on
+  attribute order. A spread whose type the checker does not hold is left to
+  React's warning on an intrinsic element.
+
+- **G713. [FIXED] React 16.14 is refused, at `check` too.** The first D86
+  build refused any React below 17 ("`react/jsx-runtime`, which React has
+  shipped since 17"), under `check --no-tsc` as well as `build`. React 16.14.0
+  ships `jsx-runtime.js`. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release), which exits 0 with
+  `react@16.14.0` installed, where the first 0.1.209 build exited 2 with that
+  message under `check --no-tsc`.*
+
+  Fixed: the floor is whether `react/jsx-runtime` resolves from the project,
+  through the package's `exports` or as the file beside its manifest. React
+  16.14 passes `check`, `build` and `glyph run`; a React without the module is
+  refused by all three, with a message that names 16.14.
+
+- **G714. [FIXED] Full `check` fails on `@types/react` 18.2.x below 18.2.59,
+  inside Glyph's runtime file.** The element helpers imported `jsx` and
+  `jsxs` from `react/jsx-runtime` and `JSX` from `react`, which `@types/react`
+  did not declare before 18.2.59, so a project with an `@types/react` from
+  late 2023 got TS2724 twice at `.glyph-runtime/internal/react.ts`, a path no
+  source maps to. Filed by record 224.
+
+  *Reproduced against 0.1.206 (the published release), which passes full
+  `check` on the `oldty` probe with `@types/react` 18.2.40, where the first
+  0.1.209 build exited 1 (TS2724 ×2).*
+
+  Fixed: the helper imports the runtime as a namespace and gives `jsx` and
+  `jsxs` a local typed view, and reaches React's intrinsic table through
+  `ElementType` and `ComponentProps`, which every `@types/react` it supports
+  declares. `P extends {}` and `& { key?: never }` stay. It compiles against
+  every `@types/react` from 17.0.80 to 19.1.2 that record 224 sampled, and
+  `check_runtime_ts_floor.py` now runs the todo app's full `check` across an
+  `@types/react` matrix under this build and the published 0.1.206.
+
+- **G715. Two spellings of a DOM prop are both accepted.** On an intrinsic
+  element Glyph accepts `class` and `className`, and `on_click` and
+  `onClick`, as spellings of one prop. Whether both should be legal is a
+  one-spelling question for a later decision; parked by record 224.
+
+  *Reproduced against 0.1.206 (the published release) and the 0.1.209 build:
+  `<div className="a" onClick={fn() -> void {}}>` and `<div class="a"
+  on_click={fn() -> void {}}>` each pass `check --no-tsc` and full `check`.*

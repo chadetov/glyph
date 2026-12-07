@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-537 entries, 378 are fixed, 11 are partly fixed, 15 are decided or resolved, and
+543 entries, 383 are fixed, 11 are partly fixed, 16 are decided or resolved, and
 133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18104,32 +18104,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.207 (the release build), in a project with react@18 and @types/react 18.3.32: `let input = useRef(null)` is E0103; `<input ref={useRef(0)} />` is `no diagnostics` and `tsc --strict passed`, though D82 now types the hook; `useRef(nullable.from_option(None))` with `<input ref={input} />` passes `check --no-tsc` and full `check`.*
 
-- **G631. Children written between the tags do not fill a required
-  `children` field.** `component Card(props: { title: string, children:
-  ReactNode })` with `<Card title="x">hello</Card>` is E0211 "missing field
-  `children`". React puts written children in the props object, so idiomatic
-  React code that declares `children` as required is refused. Declaring it
-  `children?: ReactNode`, or passing `children={...}` as an attribute, both
-  compile. G253 fixed the help text, not the pattern. Filed for the "React:
-  not yet" answer page, from decision record 208 (R5).
-
-  *Reproduced against 0.1.183 (the published release): the element above is
-  E0211 under `check --no-tsc` and full `check`; both workarounds pass full
-  `check`.*
-
-  G631 is the same problem as G603, which the release that fixes it
-  (R5, with D86) files on its own branch. Decision record 212 makes G603
-  the canonical number. Whichever of the two branches merges second marks
-  this entry `[DUPLICATE of G603]`, folds its reproduction into G603, and
-  points the "React: not yet" row at G603.
-
-  *Reproduced against 0.1.189 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
-
-  *Reproduced against 0.1.195 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
-
-  *Reproduced against 0.1.201 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
-
-  *Reproduced against 0.1.207 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
+- **G631. [DUPLICATE of G603] Children written between the tags do not fill a
+  required `children` field.** Filed for the "React: not yet" answer page from
+  decision record 208, for the problem R5 filed as G603. Decision record 212
+  makes G603 the canonical number; this entry's reproductions are in G603, and
+  the page's row went with the fix in 0.1.209.
 
 - **G632. [DUPLICATE of G596] A hook call inside a `match` arm or a loop is
   not refused.** Filed for the "React: not yet" answer page from decision
@@ -18967,6 +18946,28 @@ and is the owner's to confirm.
   field: a required one is filled, a lone child is checked against its type
   (E0211), and children given to a props record with no `children` are E0210.
 
+  Filed again as G631 for the "React: not yet" answer page (decision record
+  208), with `children: ReactNode` and the two workarounds of the time
+  (`children?: ReactNode`, or `children={...}` as an attribute). Its
+  reproductions, moved here when it was closed as a duplicate:
+
+  *Reproduced against 0.1.183 (the published release): the element above is
+  E0211 under `check --no-tsc` and full `check`; both workarounds pass full
+  `check`.*
+
+  *Reproduced against 0.1.189 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
+
+  *Reproduced against 0.1.195 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
+
+  *Reproduced against 0.1.201 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
+
+  *Reproduced against 0.1.207 (the release build): `<Card title="x">hello</Card>` with a required `children: ReactNode` is E0211 under `check --no-tsc` and full `check`; both workarounds (`children?: ReactNode`, `children={"hello"}`) pass full `check`.*
+
+  *Reproduced against 0.1.206 (the published release) and the 0.1.209
+  build: with `children: ReactNode` imported from `react`, `<Card title="x">hello</Card>`
+  and `<Card title="y"><b>a</b>{"b"}</Card>` are E0211 under 0.1.206's
+  `check --no-tsc` and full `check`, and pass both under this build.*
+
 - **G604. [FIXED] The todo app's render check runs production React, which
   prints no warnings.** `check_todo_renders.py` fails on any console warning,
   but it bundles for production, where React strips its warnings, so a missing
@@ -19046,3 +19047,15 @@ and is the owner's to confirm.
   pinned to keep `tsc`'s TS1117 on the emitted object. *Probes against 0.1.185
   (npx cache) and the R5 build, `check --no-tsc`: `d1`, `d2`, `d5`, `c2` and
   `c3` exit 0 on 0.1.185 and 1 with E0263 on R5; `c1` exits 0 on both.*
+
+- **G645. A key written before a spread that carries it is refused only by
+  `tsc`.** `let o = { a: 5, ...base }` with `base: { a: number, b: number }`,
+  and `<C a={1} {...base} />` with `base` carrying `a`, pass Glyph's checker;
+  `tsc` refuses the emitted object with TS2783 ("'a' is specified more than
+  once, so this usage will be overwritten"), and only when the spread's field
+  is required. Telling the two apart needs the spread's type, so D94's E0263
+  leaves it to `tsc`. Named by record 213 and filed by record 214; it reuses
+  R5's reading of a typed spread.
+
+  *Reproduced against 0.1.206 (the published release) and the 0.1.209
+  build: both programs exit 0 under `check --no-tsc` and 1 under full `check` (TS2783).*

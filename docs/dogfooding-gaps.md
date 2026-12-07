@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-563 entries, 397 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+563 entries, 398 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+138 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18478,7 +18478,7 @@ and is the owner's to confirm.
   same module under `glyph run` prints the same lines from a local server.
   The reference app's own move waits for `next-react-app`.
 
-- **G646. `glyph gen openapi --client` writes `std/http`, so a generated client
+- **G646. [FIXED] `glyph gen openapi --client` writes `std/http`, so a generated client
   does not bundle for a page.** The generated module imports
   `std/http { get, Response, HttpError }`, and `std/http` loads `node:http`
   and `node:net`, so the client passes `glyph build` and `tsc --strict` and
@@ -18493,6 +18493,18 @@ and is the owner's to confirm.
   `esbuild gen/spec.ts --bundle --platform=browser` exits 1 with
   `Could not resolve "node:http"` and `Could not resolve "node:net"`; with
   the import changed to `std/fetch` the same bundle exits 0.*
+
+  *Fixed in 0.1.213:* the generated client imports its verbs, `Response` and
+  `HttpError` from `std/fetch`. The handlers `--handlers` writes stay on
+  `std/http`; with both flags, `Response` is imported once, from `std/fetch`,
+  since a second import of the same name is E0100 and `std/http`'s
+  `Response` is the same type (D96). Output without `--client` is
+  byte-identical. Verified against the 0.1.213 release build: the same spec's
+  client bundles with `esbuild --platform=browser` (exit 0); a consumer
+  written against the old client passes full `check` against the new one
+  with byte-identical emission, and `glyph run` against a local server prints
+  the same `Ok` line. An integration test builds the generated module, with
+  and without `--handlers`, and pins which runtime files it reaches.
 
 - **G718. A stdlib `Response`'s `headers[k]` is not E0224, so an absent
   header reads as `undefined` typed `string`.** `Response.headers` on

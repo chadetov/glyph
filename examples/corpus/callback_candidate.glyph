@@ -14,8 +14,6 @@ fn ap<T>(a: T, f: fn(T) -> void) -> T {
 }
 
 pub fn v1(m: Mode) -> Mode {
-  let r: Mode = ap(m, fn(x: string) {
-    io.println(x)
-  })
+  let r: Mode = ap(m, fn(x: string) { io.println(x) })
   return r
 }

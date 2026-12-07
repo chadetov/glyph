@@ -1,7 +1,7 @@
 ---
 title: TypeScript'ten geliyorsanız · Glyph'te neler değişiyor · Glyph
 description: Glyph neredeyse TypeScript gibi okunur ve ona derlenir. Değişenler: birkaç sözdizimi farkı, any, as ya da ! yok, grep'lenebilen tek bir kaçış yolu ve npm'in nasıl çalıştığı.
-source_hash: 7953c266df09fb67
+source_hash: 75a7537f244149b3
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | TypeScript'in neleri geçirdiğini görün | Her vaka <code>tsc --strict</code> altında ve Glyph altında, hatasıyla birlikte çalıştırıldı. | Yakaladıklarını görün
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           Glyph yarısı daha uzun, çoğunlukla her dal ayrı bir öğe olduğu için. Bir <code>&lt;match&gt;</code> her değeri kapsamak zorundadır: buradan <code>&lt;case else&gt;</code> öğesini çıkarırsanız build <code>E0218</code> ile durur. Bir union üzerinde her varyantı kapsamak zorundadır (<code>E0200</code>); fazladan satırlar asıl orada işe yarar: <a href="/answers/react/">React ile çalışıyor mu?</a> hook'lar ve Context ile bir örnek gösteriyor.
         </p>
         <p>
-          Editör desteği ve hata ayıklamanın kendi cevapları var: <a href="/answers/tooling/">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href="/answers/debugging/">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>glyph build --watch</code>, bir <code>.glyph</code> dosyasını her kaydettiğinizde TypeScript'i yeniden derler. Bu çıktıyı import eden bir Vite dev sunucusu her yeniden derlemeden sonra bileşeni sıcak değiştirmek yerine sayfanın tamamını yeniden yükler, bu yüzden bileşenin state'i sıfırlanır; kendi <code>.tsx</code> dosyalarınız Vite'ın hot reload'unu korur. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez.
+          Editör desteği ve hata ayıklamanın kendi cevapları var: <a href="/answers/tooling/">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href="/answers/debugging/">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>@glyphlang/vite-plugin</code>, <code>glyph build --watch</code>'u Vite'ın dev sunucusunun içinde çalıştırır. Glyph bileşenlerinden oluşan bir modülü kaydettiğinizde React Fast Refresh onları yerinde değiştirir ve state'leri korunur; bir Glyph hatası da Vite'ın overlay'inde <code>.glyph</code> satırıyla görünür. Eklenti olmadan <code>glyph build --watch</code> her kayıtta yine yeniden derler, ama Vite sayfanın tamamını yeniden yükler ve bileşenlerin state'i sıfırlanır. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 ---
 title: Para quem vem do TypeScript · o que muda no Glyph · Glyph
 description: Glyph se lê quase como TypeScript e compila para ele. O que muda: algumas diferenças de sintaxe, nada de any, as ou !, uma única válvula de escape que dá para buscar com grep, e como o npm funciona.
-source_hash: 7953c266df09fb67
+source_hash: 75a7537f244149b3
 next_steps: |
   Por onde seguir
   Recomendado | /catches/ | catches | Veja o que o TypeScript deixa passar | Cada caso rodado no <code>tsc --strict</code> e no Glyph, com o erro. | Ver o que ele detecta
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           A metade em Glyph é mais longa, sobretudo porque cada ramo é um elemento próprio. Um <code>&lt;match&gt;</code> precisa cobrir todos os valores: tire o <code>&lt;case else&gt;</code> daqui e o build para com <code>E0218</code>. Sobre uma union, ele precisa cobrir todas as variantes (<code>E0200</code>), e é aí que as linhas a mais se pagam: <a href="/answers/react/">Funciona com React?</a> mostra um caso, com hooks e Context.
         </p>
         <p>
-          Suporte a editor e depuração têm respostas próprias: <a href="/answers/tooling/">a resposta sobre ferramentas</a> trata do language server e da extensão para VS Code, e <a href="/answers/debugging/">a resposta sobre depuração</a> trata dos source maps de volta ao arquivo <code>.glyph</code>. No ciclo de desenvolvimento, <code>glyph build --watch</code> recompila o TypeScript sempre que você salva um arquivo <code>.glyph</code>. Um dev server do Vite que importa essa saída recarrega a página inteira depois de cada recompilação em vez de trocar o componente a quente, então o estado do componente se perde; seus próprios arquivos <code>.tsx</code> continuam com o hot reload do Vite. Grave a saída fora do diretório de build do Vite (<code>dist/</code> por padrão), porque o dev server não observa esse diretório.
+          Suporte a editor e depuração têm respostas próprias: <a href="/answers/tooling/">a resposta sobre ferramentas</a> trata do language server e da extensão para VS Code, e <a href="/answers/debugging/">a resposta sobre depuração</a> trata dos source maps de volta ao arquivo <code>.glyph</code>. No ciclo de desenvolvimento, <code>@glyphlang/vite-plugin</code> roda <code>glyph build --watch</code> dentro do dev server do Vite. Ao salvar um módulo de componentes Glyph, o React Fast Refresh troca os componentes a quente e o estado deles se mantém, e um erro do Glyph aparece no overlay do Vite na linha do <code>.glyph</code>. Sem o plugin, <code>glyph build --watch</code> continua recompilando a cada salvamento, mas o Vite recarrega a página inteira e o estado dos componentes se perde. Grave a saída fora do diretório de build do Vite (<code>dist/</code> por padrão), porque o dev server não observa esse diretório.
         </p>
       </div>
 

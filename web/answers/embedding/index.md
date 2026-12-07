@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/embedding/, generated from the same source as the page. Last changed 2026-11-22. -->
+<!-- Markdown copy of https://glyphlang.io/answers/embedding/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 10 · Inside your app
 
@@ -44,10 +44,10 @@ This isn't a hypothetical: an outside engineer [built a React Kanban board this 
 - Emitted output drops into a host project unchanged: relative specifiers throughout, prelude types carried by the code itself.
 - Verified against a stock Vite scaffold, host `tsc --strict`, esbuild, and `tsx`.
 - The [deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md) documents the hybrid layout.
+- With `@glyphlang/vite-plugin`, Vite's dev server runs `glyph build --watch` itself, shows a Glyph error in its overlay at the `.glyph` line, and swaps a module of Glyph components in place with their state kept. Keep the output outside Vite's build directory (`dist/` by default), which its dev server does not watch.
 
 ### On the way
 
-- `glyph build --watch` rebuilds on every save of a `.glyph` file, but beside a Vite dev server a Glyph change reloads the whole page rather than hot-swapping the component. Keep the output outside Vite's build directory (`dist/` by default), which its dev server does not watch.
 - Modules using `std/fs` or `std/net` need `@types/node` in the host, like any Node-touching TypeScript.
 
-Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 22 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.211 on every build. Last changed 7 Dec 2026.

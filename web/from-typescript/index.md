@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-11-22. -->
+<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 Coming from TypeScript
 
@@ -102,7 +102,7 @@ pub component InviteList(props: { invites: Array<Invite> }) {
 
 The Glyph half is longer, mostly because each branch is its own element. A `<match>` has to cover every value: drop `<case else>` here and the build stops with `E0218`. Over a union, it has to cover every variant (`E0200`), which is where it pays for the extra lines: [Does it work with React?](https://glyphlang.io/answers/react/) shows one, with hooks and Context.
 
-Editor support and debugging have their own answers: [the tooling answer](https://glyphlang.io/answers/tooling/) covers the language server and the VS Code extension, and [the debugging answer](https://glyphlang.io/answers/debugging/) covers source maps back to the `.glyph` file. For the dev loop, `glyph build --watch` rebuilds the TypeScript each time you save a `.glyph` file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own `.tsx` files keep Vite's hot reload. Write the output outside Vite's build directory (`dist/` by default), because its dev server does not watch that directory.
+Editor support and debugging have their own answers: [the tooling answer](https://glyphlang.io/answers/tooling/) covers the language server and the VS Code extension, and [the debugging answer](https://glyphlang.io/answers/debugging/) covers source maps back to the `.glyph` file. For the dev loop, `@glyphlang/vite-plugin` runs `glyph build --watch` inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its `.glyph` line. Without the plugin, `glyph build --watch` still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (`dist/` by default), because its dev server does not watch that directory.
 
 "Agents" on this site means AI coding assistants such as Claude, Copilot and Cursor. Glyph helps them most, but the checks are the same whether a person or a model wrote the code. If you already run strict TypeScript with zod and eslint, [here is what a language adds over that](https://glyphlang.io/answers/vs-tooled-ts/).
 

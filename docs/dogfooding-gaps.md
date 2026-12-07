@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-556 entries, 394 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+559 entries, 397 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -12841,6 +12841,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.205 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.211 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
+
 - **G329. A lex error inside a generic-call lookahead is replaced by an E0003
   on valid code.** `let x = f<a, "\q">(x)` reports ``unexpected token: Comma``
   at the `,`. The parser's lookahead for a generic call reaches the invalid
@@ -13384,6 +13386,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.205 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`.*
 
+  *Reproduced against 0.1.211 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`.*
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -13442,6 +13446,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.199 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
   *Reproduced against 0.1.205 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
+
+  *Reproduced against 0.1.211 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,
@@ -14258,6 +14264,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.199 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
   *Reproduced against 0.1.205 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
+
+  *Reproduced against 0.1.211 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
 - **G376. [FIXED] A lambda parameter annotated `unknown` is emitted without its
   type.** `let f = fn(w: unknown) -> string { return "x" }` emits `let f =
@@ -15327,6 +15335,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.205 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
+  *Reproduced against 0.1.211 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
+
 - **G401. `record.keys`'s published signature says `Array<K>` for every key.**
   Since 0.1.153 the checker types `record.keys(r)` as `Array<K>` for a
   string-like key and `Array<string>` for an `int` or `number` key, and the
@@ -15361,6 +15371,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.199 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401).*
 
   *Reproduced against 0.1.205 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401).*
+
+  *Reproduced against 0.1.211 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401).*
 
 - **G402. `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
@@ -15926,6 +15938,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.205 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
+  *Reproduced against 0.1.211 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
+
 - **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
@@ -15956,6 +15970,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.199 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.205 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.211 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
@@ -17409,6 +17425,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.205 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` (the index read is emitted as `c[__glyph_key(c, k)]` since 0.1.200; the published 0.1.204 prints the same) and `TypeError: u.name.toUpperCase is not a function`.*
 
+  *Reproduced against 0.1.211 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =
   extern_ts("\"read\"")`, `fn f(r: Raw) -> Mode { return r }` is
@@ -18323,34 +18341,13 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.207 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
 
-- **G638. An edit to an emitted module reloads the page under Vite, even
-  when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
-  Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is
-  edited, and Vite logs `page reload gen/app.ts`. The plugin gives a `.ts`
-  module Fast Refresh only when it imports React's JSX runtime, and the
-  emitter calls `React.createElement`. So fixing G444 (watch mode rewriting
-  every output file) does not by itself keep component state. Filed for the
-  "React: not yet" answer page; decision record 208's R8 (a Vite plugin) is
-  the planned fix.
-
-  *Reproduced against 0.1.183 (the published release), driven in Playwright
-  with Chromium: under `glyph build src --out gen --watch`, editing a label
-  in `src/app.glyph` gave two page loads and a counter at 0; editing the
-  same string in `gen/app.ts` directly, with no watch running, did the same.*
-
-  G638 is the same problem as G609, which the release that fixes it
-  (R8, with D88) files on its own branch. Decision record 212 makes G609
-  the canonical number. Whichever of the two branches merges second marks
-  this entry `[DUPLICATE of G609]`, folds its reproduction into G609, and
-  points the "React: not yet" row at G609.
-
-  *Reproduced against 0.1.189 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.195 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.201 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.207 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote only `gen/app.ts` and its map but still gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+- **G638. [DUPLICATE of G609] An edit to an emitted module reloads the page
+  under Vite, even when it is the only file that changed.** Filed for the
+  "React: not yet" answer page from decision record 208, for the problem R8
+  filed as G609. Decision record 212 makes G609 the canonical number; this
+  entry's reproductions are in G609. Its G444 half (watch mode rewriting
+  every output file) was closed by R7 in 0.1.204, and the page's row went
+  with the Vite plugin in 0.1.211.
 
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record
@@ -18428,6 +18425,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.199 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
 
   *Reproduced against 0.1.205 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
+
+  *Reproduced against 0.1.211 (the release build): `return pair(m, "c")` under `-> string` is E0211, expected `Mode`, found `"c"`, under both `check --no-tsc` and full `check`, exit 1 under each; `tsc` 6.0.3 `--strict` accepts the same function in TypeScript under `: string` and under `: Mode | "c"`. The reverse order `mb("c", m)` under `T: Mode` still gives E0211 at `"c"` and a second E0211 at `m`, expected `"c"`, found `Mode`.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that
@@ -18844,6 +18843,106 @@ and is the owner's to confirm.
   `read_as` both `fn(T) -> T`.*
 
   *Reproduced against 0.1.209 (the release build): `fn(Mode) -> Mode` lists `lib::ident` and `lib::only_mode` with `signature` and `read_as` both `fn(T) -> T`. The entry's premise that hover prints `fn<S>` did not reproduce: `glyph query hover` and the editor's `textDocument/hover` on `ident` (declaration, a value read, a call) print `fn(T) -> T` on 0.1.209 and 0.1.208, so the one-spelling fix has to cover hover as well.*
+
+- **G609. [FIXED] A Glyph component edit under Vite loses the component's
+  state.** With G444 fixed, saving `app.glyph` beside a Vite dev server
+  rewrites `gen/app.ts` alone, and Vite logs `page reload gen/app.ts`: the
+  page reloads and a counter clicked to 2 reads 0. `@vitejs/plugin-react`
+  gives a `.ts` module Fast Refresh only when it imports React's JSX
+  runtime, which an emitted module does not (it calls
+  `React.createElement`), and the module's `pub type Todo` emits a runtime
+  companion that plugin-react reads as a non-component export that changed.
+
+  *Reproduced against the G444 branch build (0.1.183 plus record 208's R7),
+  with a browser: the todo app under Vite 5.4.21 and `@vitejs/plugin-react`
+  4.3.4, beside `glyph build . --out gen --watch`, driven in headless
+  Chromium. After the edit the counter read 0 and the page had fired two
+  `load` events.*
+
+  Fixed by decision record 208, R8 (D88): `@glyphlang/vite-plugin` runs the
+  watch build inside Vite, adds the JSX runtime's import to the dev-served
+  code of a module that exports a component, and names the type companions
+  through plugin-react's ignored-exports hook. The same edit now hot-swaps
+  `Counter` with the count still 2 and no second `load`. Both halves are
+  needed: with either one removed, the acceptance test
+  (`npm/vite-plugin/test/hmr.spec.ts`) fails on the count.
+
+  Filed again as G638 for the "React: not yet" answer page (decision record
+  208), with `@vitejs/plugin-react` 4 and Vite 5.4 and an edit to
+  `gen/app.ts` alone. Its G444 half, watch mode rewriting every output file,
+  was closed by R7 in 0.1.204. Its reproductions, moved here when it was
+  closed as a duplicate:
+
+  *Reproduced against 0.1.183 (the published release), driven in Playwright
+  with Chromium: under `glyph build src --out gen --watch`, editing a label
+  in `src/app.glyph` gave two page loads and a counter at 0; editing the
+  same string in `gen/app.ts` directly, with no watch running, did the same.*
+
+  *Reproduced against 0.1.189 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.195 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.201 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.207 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote only `gen/app.ts` and its map but still gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against the 0.1.211 build, rebased on R4's emission (0.1.210 plus R8, with the
+  plugin's basename fallback removed): `npm/vite-plugin/test/hmr.spec.ts`
+  passes, the counter still reading 2 after the label edit with one page
+  load; with the plugin's `refreshTail` returning nothing it fails at the
+  count (expected "2", received "0").*
+
+- **G610. [FIXED] A Glyph error during `vite` dev never reaches the page.**
+  Under `glyph build --watch` beside Vite, a type error is printed in the
+  compiler's terminal, the failing module's output is removed, and the page
+  shows nothing at the `.glyph` line.
+
+  *Reproduced against the G444 branch build: `let left: string =
+  remaining(todos)` in the todo app's `app.glyph` prints E0204 at
+  `app.glyph:84:22` in the watch terminal, and `gen/app.ts` is deleted until
+  the next clean build.*
+
+  Fixed by decision record 208, R8 (D88): the plugin reads each build's
+  `--json` report, puts the first error in Vite's overlay with its `.glyph`
+  file, line and column and a code frame, keeps serving the module's last
+  good code while the build fails, and clears the overlay on the next clean
+  build, also when the fix restores bytes Vite already had.
+
+- **G628. [FIXED] Nothing checked that a position in running code comes back
+  to its `.glyph` line.** The emitter writes a map per module, the Vite plugin
+  serves it, Vite and Rollup chain it into the bundle's map, and `glyph run`
+  hands it to Node. Each link had a unit test of its own or none, and no test
+  followed a position from a minified bundle or a dev-served module back to
+  the `.glyph` file. A link that broke (a plugin that served the module
+  without its map, a `sources` path that resolved against the wrong
+  directory) would still leave every build green. Filed by decision record
+  208 (R17).
+
+  *Reproduced against the R8 and R9 branch builds: with the plugin's `load`
+  hook serving `gen/app.ts` without its map, `vite build --sourcemap` and
+  `vite` dev both build and run, and the bundle's map sends the click
+  handler's throw to `gen/app.ts:180:25`.*
+
+  Fixed: a `sourcemaps` workflow runs `npm/vite-plugin/test/sourcemaps.spec.ts`
+  on changes to the plugin, the emitter, `build.rs`, `run.rs`,
+  `sourcemap.rs` or the todo app, and nightly. It resolves positions with the
+  pinned `source-map` package: `gen/app.ts` from the Vite dev server maps
+  `Counter`'s `+` button to `src/app.glyph` at its line; a `vite build
+  --sourcemap` bundle whose `+` handler throws, clicked in Chromium, resolves
+  the minified stack to the throw's line and the handler's line in
+  `src/app.glyph`; and `glyph run` prints `boom` and `main` at
+  `src/main.glyph:6` and `:11`. A frame that resolves to `gen/`, `dist/`, a
+  temp path or a file that does not exist fails the job. Under `glyph run`
+  only the entrypoint shim (`glyph-run-cache/<key>/__glyph_run.ts`), Node's
+  `node:internal/*` frames and the `tsx` loader's are exempt (record 212, §8);
+  any other file in the run cache fails it, and every other frame's path must
+  exist on disk, the check that would have caught R9's phantom
+  `/private/Users/...` path before 0.1.205 fixed it. On the 0.1.211 build
+  (0.1.210 plus R8, with the plugin's basename fallback removed) all three
+  checks pass. With the map removed from the plugin's `load` hook the first
+  two fail (the dev map resolves to `gen/app.ts`, the bundle's frames to "an
+  emitted file under gen/"); under the published 0.1.203, which lacks R9, the
+  third does (`at boom (.../glyph-run-cache/<key>/main.ts:6:44)`).
 
 - **G613. [FIXED] `glyph run` prints stack frames in the temp cache.** A throw
   in `boom` printed `at boom (/private/var/folders/.../glyph-run-cache/<hash>/main.ts:6:44)`

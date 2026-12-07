@@ -24,6 +24,8 @@ npm/
     package.json          bin: glyph -> bin/glyph.js; optionalDependencies on the 5 platform packages
     bin/glyph.js          resolves the platform binary and execs it
     bin/resolve.js        platform -> @glyphlang/<platform> mapping (unit-tested)
+  vite-plugin/            @glyphlang/vite-plugin: runs the compiler inside Vite (see its README)
+    test/                 its acceptance test, a private harness that is never published
   platform/<key>/         one package per platform (@glyphlang/<key>); binary staged at release time
     package.json          os/cpu filters so npm installs only the matching one
     bin/glyph             the prebuilt binary (staged by CI, gitignored)
@@ -43,20 +45,23 @@ on a `v*` tag push:
 1. Builds `glyph` in release mode on a native runner for each platform.
 2. Stages each binary into `npm/platform/<key>/bin/` via `stage.mjs`.
 3. Publishes the five `@glyphlang/<platform>` packages, then the `glyph` launcher
-   (platform packages first, so the launcher's optional deps already exist).
+   (platform packages first, so the launcher's optional deps already exist),
+   then `@glyphlang/vite-plugin`, which pins the launcher exactly as a peer.
 
-Publishing uses npm trusted publishing, with no stored token. Each of the six
+Publishing uses npm trusted publishing, with no stored token. Each of the seven
 packages has a trusted publisher on npmjs.com for this repository's
 `release.yml`, and the publish job exchanges its GitHub OIDC token for a
 short-lived publish credential. Before the first real publish, the job
-dry-runs all six packages at verbose log level and requires npm's
+dry-runs all seven packages at verbose log level and requires npm's
 `oidc Successfully retrieved and set token` line from each, so a missing or
 mismatched trusted publisher stops the release before anything reaches the
 registry.
 
 To cut a release: bump the `version` in `npm/glyph/package.json`, the five
-`npm/platform/*/package.json`, and the launcher's `optionalDependencies` to the
-same number, then push a matching `vX.Y.Z` tag.
+`npm/platform/*/package.json`, `npm/vite-plugin/package.json`, the launcher's
+`optionalDependencies` and the plugin's `@glyphlang/glyph` peer pin to the same
+number, then push a matching `vX.Y.Z` tag. `scripts/check_versions.py` lists
+every string that has to agree.
 
 ## Local development
 

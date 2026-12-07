@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.211</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.211" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.211</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A Vite plugin with React Fast Refresh</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.210 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.210" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.210</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.182</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>A primitive and an interface are compared</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.181 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.181" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.181</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>The arguments of a mut method call are checked</summary>
   </entry>
 </feed>

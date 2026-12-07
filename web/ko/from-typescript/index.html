@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/from-typescript/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript 사용자라면","item":"https://glyphlang.io/ko/from-typescript/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/from-typescript/#article","headline":"TypeScript 사용자라면 · Glyph에서 바뀌는 것","description":"Glyph는 TypeScript와 거의 똑같이 읽히고 TypeScript로 컴파일됩니다. 바뀌는 것은 몇 가지 문법 차이, any와 as와 !가 없다는 점, grep으로 찾을 수 있는 탈출구 하나, 그리고 npm을 쓰는 방식입니다.","url":"https://glyphlang.io/ko/from-typescript/","inLanguage":"ko","dateModified":"2026-11-22","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/from-typescript/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/from-typescript/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript 사용자라면","item":"https://glyphlang.io/ko/from-typescript/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/from-typescript/#article","headline":"TypeScript 사용자라면 · Glyph에서 바뀌는 것","description":"Glyph는 TypeScript와 거의 똑같이 읽히고 TypeScript로 컴파일됩니다. 바뀌는 것은 몇 가지 문법 차이, any와 as와 !가 없다는 점, grep으로 찾을 수 있는 탈출구 하나, 그리고 npm을 쓰는 방식입니다.","url":"https://glyphlang.io/ko/from-typescript/","inLanguage":"ko","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/from-typescript/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/from-typescript/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/from-typescript/" />
@@ -65,7 +65,7 @@
       <nav class="site-nav" aria-label="주 메뉴">
         <div class="nav-brand">
           <a href="/ko/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.210</a>
+          <a href="/versions/" class="nav-version" title="릴리스 노트">v0.1.211</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -534,7 +534,7 @@
           Glyph 쪽이 더 깁니다. 주로 분기마다 요소가 하나씩 필요하기 때문입니다. <code>&lt;match&gt;</code>은 모든 값을 다뤄야 해서, 여기서 <code>&lt;case else&gt;</code>를 빼면 빌드가 <code>E0218</code>로 멈춥니다. union에서는 모든 variant를 다뤄야 하고(<code>E0200</code>), 늘어난 줄이 값을 하는 곳이 바로 거기입니다. <a href="/ko/answers/react/">React와 함께 쓸 수 있나요?</a>에 hooks와 Context를 쓴 예가 있습니다.
         </p>
         <p>
-          에디터 지원과 디버깅은 따로 답이 있습니다. <a href="/ko/answers/tooling/">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href="/ko/answers/debugging/">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>glyph build --watch</code>가 <code>.glyph</code> 파일을 저장할 때마다 TypeScript를 다시 빌드합니다. 그 출력을 import하는 Vite 개발 서버는 다시 빌드할 때마다 컴포넌트를 핫 스왑하지 않고 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 직접 작성한 <code>.tsx</code> 파일에는 Vite의 핫 리로드가 그대로 적용됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다.
+          에디터 지원과 디버깅은 따로 답이 있습니다. <a href="/ko/answers/tooling/">도구에 관한 답</a>은 언어 서버와 VS Code 확장을, <a href="/ko/answers/debugging/">디버깅에 관한 답</a>은 <code>.glyph</code> 파일로 돌아가는 소스 맵을 다룹니다. 개발 중에는 <code>@glyphlang/vite-plugin</code>이 Vite 개발 서버 안에서 <code>glyph build --watch</code>를 실행합니다. Glyph 컴포넌트 모듈을 저장하면 React Fast Refresh가 컴포넌트를 그 자리에서 교체하고 state는 유지되며, Glyph 오류는 Vite 오버레이에 <code>.glyph</code> 줄과 함께 표시됩니다. 플러그인 없이도 <code>glyph build --watch</code>는 저장할 때마다 다시 빌드하지만, Vite가 페이지 전체를 새로 고치므로 컴포넌트 state가 초기화됩니다. 출력은 Vite의 빌드 디렉터리(기본값 <code>dist/</code>) 밖에 두세요. 개발 서버가 그 디렉터리를 감시하지 않습니다.
         </p>
       </div>
 

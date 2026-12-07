@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "zh-cn",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "Glyph 这一半更长，主要因为每个分支都是一个单独的元素。<code>&lt;match&gt;</code> 必须覆盖所有值：在这里去掉 <code>&lt;case else&gt;</code>，构建就会以 <code>E0218</code> 停下。对 union 来说，它必须覆盖每个变体（<code>E0200</code>），多出来的行数正是在这里值回成本：<a href=\"/answers/react/\">能和 React 一起用吗？</a> 里有一个例子，包括 hooks 和 Context。"
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "编辑器支持和调试各有专门的回答：<a href=\"/answers/tooling/\">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href=\"/answers/debugging/\">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>glyph build --watch</code> 会在你每次保存 <code>.glyph</code> 文件时重新构建 TypeScript。导入这份输出的 Vite 开发服务器在每次重新构建后会整页刷新，而不是热替换组件，所以组件状态会重置；你自己的 <code>.tsx</code> 文件仍然有 Vite 的热重载。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。"
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "编辑器支持和调试各有专门的回答：<a href=\"/answers/tooling/\">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href=\"/answers/debugging/\">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>@glyphlang/vite-plugin</code> 在 Vite 开发服务器里运行 <code>glyph build --watch</code>。保存一个由 Glyph 组件组成的模块，React Fast Refresh 会原地替换这些组件并保留它们的状态；Glyph 错误会显示在 Vite 的错误浮层里，并标出 <code>.glyph</code> 中的行。不用这个插件时，<code>glyph build --watch</code> 仍会在每次保存时重新构建，但 Vite 会整页刷新，组件状态会重置。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。"
     },
     {
       "id": "h-40accee4",

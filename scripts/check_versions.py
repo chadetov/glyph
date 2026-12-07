@@ -2,9 +2,11 @@
 """Publish discipline: every version in the repo must agree, and the published
 npm package should not fall behind.
 
-Hard-fails (exit 1) when the workspace Cargo version, the six npm package.json
-versions, and the launcher's five optionalDependencies pins are not all equal.
-A mismatch there is how a broken or half-published release happens.
+Hard-fails (exit 1) when the workspace Cargo version, the seven published npm
+package.json versions, the launcher's five optionalDependencies pins and the
+Vite plugin's peer pin on the compiler are not all equal. A mismatch there is
+how a broken or half-published release happens. A private package.json under
+npm/ (the Vite plugin's test harness) is never published and is not counted.
 
 Also hard-fails when a version written outside a manifest points at something
 other than the current release: the Socket badge URLs in the two READMEs, the
@@ -45,15 +47,37 @@ def cargo_version() -> str:
     return m.group(1)
 
 
-def npm_versions() -> dict[str, str]:
-    """Every version string across the six package.json files, labeled by source."""
-    out: dict[str, str] = {}
+def published_manifests() -> list[pathlib.Path]:
+    """The package.json of every package the release publishes.
+
+    An installed `node_modules` tree (the Vite plugin's test harness has one)
+    holds hundreds of package.json files that are not ours, and a private
+    package is never published, so neither is a version this release carries.
+    """
+    out = []
     for p in sorted((ROOT / "npm").rglob("package.json")):
+        if "node_modules" in p.relative_to(ROOT).parts:
+            continue
+        if json.loads(p.read_text()).get("private") is True:
+            continue
+        out.append(p)
+    return out
+
+
+def npm_versions() -> dict[str, str]:
+    """Every version string across the published package.json files, labeled by source."""
+    out: dict[str, str] = {}
+    for p in published_manifests():
         data = json.loads(p.read_text())
         rel = p.relative_to(ROOT)
         out[f"{rel}:version"] = data["version"]
         for dep, ver in (data.get("optionalDependencies") or {}).items():
             out[f"{rel}:optionalDependencies.{dep}"] = ver
+        # The Vite plugin runs the project's compiler and reads its JSON, so
+        # the two are released together and the peer pin is exact.
+        for dep, ver in (data.get("peerDependencies") or {}).items():
+            if dep.startswith("@glyphlang/"):
+                out[f"{rel}:peerDependencies.{dep}"] = ver
     return out
 
 

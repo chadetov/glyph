@@ -1,0 +1,21 @@
+{
+  "name": "glyph-vite-plugin-test",
+  "private": true,
+  "type": "module",
+  "description": "The acceptance test for @glyphlang/vite-plugin: the todo app under Vite dev, driven in headless Chromium.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.59.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "source-map": "0.7.6",
+    "typescript": "^5.6.3",
+    "vite": "5.4.21"
+  }
+}

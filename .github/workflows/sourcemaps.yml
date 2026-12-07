@@ -1,0 +1,96 @@
+name: Source maps
+
+# The source-map chain, end to end (npm/vite-plugin/test/sourcemaps.spec.ts):
+# a position in code that runs has to come back to the `.glyph` line it was
+# written on. Three checks, each resolved with the pinned `source-map` package:
+#
+#   1. Vite dev: `gen/app.ts` from the dev server maps a line inside `Counter`
+#      to `src/app.glyph` at that line.
+#   2. `vite build --sourcemap`: a button handler throws at a known `.glyph`
+#      line; Chromium clicks it and the minified stack, resolved through the
+#      bundle's map the way an error tracker would, lands on that line.
+#   3. `glyph run`: a throw prints its frames at `src/main.glyph` on stderr.
+#
+# Any frame that resolves to `gen/`, `dist/`, a temp path or a file that does
+# not exist fails the job. Under `glyph run` only the entrypoint shim
+# (`glyph-run-cache/<key>/__glyph_run.ts`), `node:internal/*` and the `tsx`
+# loader are exempt; no other file in the run cache is. The maps come from the emitter, the build and run commands and
+# the Vite plugin, so a change to any of them runs it. Nightly catches a new
+# Vite, Rollup or Chromium that changes how a map is read.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "npm/vite-plugin/**"
+      - "glyph-compiler/crates/glyph-emit/**"
+      - "glyph-compiler/crates/glyph-cli/src/sourcemap.rs"
+      - "glyph-compiler/crates/glyph-cli/src/build.rs"
+      - "glyph-compiler/crates/glyph-cli/src/run.rs"
+      - "examples/apps/todo/**"
+      - ".github/workflows/sourcemaps.yml"
+  pull_request:
+    paths:
+      - "npm/vite-plugin/**"
+      - "glyph-compiler/crates/glyph-emit/**"
+      - "glyph-compiler/crates/glyph-cli/src/sourcemap.rs"
+      - "glyph-compiler/crates/glyph-cli/src/build.rs"
+      - "glyph-compiler/crates/glyph-cli/src/run.rs"
+      - "examples/apps/todo/**"
+      - ".github/workflows/sourcemaps.yml"
+  schedule:
+    - cron: "53 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sourcemaps:
+    name: Source maps from Vite dev, a production bundle and glyph run
+    # Pinned for the same reason as ci.yml's test job: Playwright 1.59.1 does
+    # not install Chromium on ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Restore only: ci.yml's test job owns this cache and saves it from main.
+      - name: Restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            glyph-compiler/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-${{ hashFiles('glyph-compiler/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-
+
+      - name: Build the compiler
+        working-directory: glyph-compiler
+        run: cargo build --locked -p glyph-cli
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # `glyph run` starts the program with `tsx`, found by name, from the same
+      # locked tree ci.yml uses.
+      - name: Install tsx
+        working-directory: .github/ci-tools
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          echo "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin" >> "$GITHUB_PATH"
+
+      # The Vite plugin's harness: Vite, plugin-react, React, Playwright and
+      # `source-map`, pinned by its committed lockfile.
+      - name: Install the test harness
+        working-directory: npm/vite-plugin/test
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npx playwright install --with-deps chromium
+
+      - name: Source maps
+        working-directory: npm/vite-plugin/test
+        env:
+          GLYPH_BINARY: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: npx playwright test sourcemaps.spec.ts

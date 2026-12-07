@@ -1,7 +1,7 @@
 ---
 title: TypeScript から来た人へ · Glyph で何が変わるか · Glyph
 description: Glyph はほぼ TypeScript のように読めて、TypeScript にコンパイルされます。変わるのは、いくつかの構文の違い、any・as・! がないこと、grep できる唯一の抜け道、そして npm の扱い方です。
-source_hash: 7953c266df09fb67
+source_hash: 75a7537f244149b3
 next_steps: |
   次に読むもの
   おすすめ | /catches/ | catches | TypeScript が通してしまうものを見る | 各ケースを <code>tsc --strict</code> と Glyph の両方で実行し、エラーとともに示します。 | 検出できるものを見る
@@ -122,7 +122,7 @@ pub component InviteList(props: { invites: Array&lt;Invite&gt; }) {
           Glyph 側のほうが長くなります。主に、分岐ごとに要素が 1 つずつ必要だからです。<code>&lt;match&gt;</code> はすべての値を扱う必要があり、ここで <code>&lt;case else&gt;</code> を外すとビルドは <code>E0218</code> で止まります。union に対してはすべてのバリアントを扱う必要があり (<code>E0200</code>)、増えた行数が役に立つのはそこです。<a href="/answers/react/">React で使えますか?</a> に、フックと Context を使った例があります。
         </p>
         <p>
-          エディタ対応とデバッグにはそれぞれ回答があります。<a href="/answers/tooling/">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href="/answers/debugging/">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>glyph build --watch</code> が <code>.glyph</code> ファイルを保存するたびに TypeScript を再ビルドします。その出力を import する Vite の開発サーバーは、再ビルドのたびにコンポーネントを差し替えるのではなくページ全体を再読み込みするので、コンポーネントの state はリセットされます。自分で書いた <code>.tsx</code> ファイルには Vite のホットリロードがそのまま効きます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。
+          エディタ対応とデバッグにはそれぞれ回答があります。<a href="/answers/tooling/">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href="/answers/debugging/">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>@glyphlang/vite-plugin</code> が Vite の開発サーバーの中で <code>glyph build --watch</code> を動かします。Glyph のコンポーネントのモジュールを保存すると、React Fast Refresh がその場で差し替え、state はそのまま残ります。Glyph のエラーは Vite のオーバーレイに <code>.glyph</code> の行付きで表示されます。プラグインなしでも <code>glyph build --watch</code> は保存のたびに再ビルドしますが、Vite はページ全体を再読み込みし、コンポーネントの state はリセットされます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。
         </p>
       </div>
 

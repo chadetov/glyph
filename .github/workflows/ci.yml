@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Publish discipline: the workspace Cargo version, the six npm
-      # package.json versions, and the launcher's optionalDependencies pins must
-      # all agree, or a release ships half-bumped. Also flags (non-fatally) when
+      # Publish discipline: the workspace Cargo version, the seven npm
+      # package.json versions, the launcher's optionalDependencies pins and the
+      # Vite plugin's peer pin must all agree, or a release ships half-bumped. Also flags (non-fatally) when
       # the published npm `latest` has fallen behind the repo.
       - name: Check version consistency
         run: python3 scripts/check_versions.py

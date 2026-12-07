@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "ja",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "Glyph 側のほうが長くなります。主に、分岐ごとに要素が 1 つずつ必要だからです。<code>&lt;match&gt;</code> はすべての値を扱う必要があり、ここで <code>&lt;case else&gt;</code> を外すとビルドは <code>E0218</code> で止まります。union に対してはすべてのバリアントを扱う必要があり (<code>E0200</code>)、増えた行数が役に立つのはそこです。<a href=\"/answers/react/\">React で使えますか?</a> に、フックと Context を使った例があります。"
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "エディタ対応とデバッグにはそれぞれ回答があります。<a href=\"/answers/tooling/\">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href=\"/answers/debugging/\">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>glyph build --watch</code> が <code>.glyph</code> ファイルを保存するたびに TypeScript を再ビルドします。その出力を import する Vite の開発サーバーは、再ビルドのたびにコンポーネントを差し替えるのではなくページ全体を再読み込みするので、コンポーネントの state はリセットされます。自分で書いた <code>.tsx</code> ファイルには Vite のホットリロードがそのまま効きます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。"
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "エディタ対応とデバッグにはそれぞれ回答があります。<a href=\"/answers/tooling/\">ツールの回答</a> は言語サーバーと VS Code 拡張を、<a href=\"/answers/debugging/\">デバッグの回答</a> は <code>.glyph</code> ファイルに戻るソースマップを扱っています。開発中は、<code>@glyphlang/vite-plugin</code> が Vite の開発サーバーの中で <code>glyph build --watch</code> を動かします。Glyph のコンポーネントのモジュールを保存すると、React Fast Refresh がその場で差し替え、state はそのまま残ります。Glyph のエラーは Vite のオーバーレイに <code>.glyph</code> の行付きで表示されます。プラグインなしでも <code>glyph build --watch</code> は保存のたびに再ビルドしますが、Vite はページ全体を再読み込みし、コンポーネントの state はリセットされます。出力先は Vite のビルドディレクトリ (デフォルトは <code>dist/</code>) の外にしてください。開発サーバーはそのディレクトリを監視しません。"
     },
     {
       "id": "h-40accee4",

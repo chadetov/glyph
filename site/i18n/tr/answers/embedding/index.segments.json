@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/embedding/index.html",
   "locale": "tr",
-  "source_hash": "44473fdf285d315a",
+  "source_hash": "fbac7de071748676",
   "segments": [
     {
       "id": "title",
@@ -155,16 +155,16 @@
       "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md\">Deploy rehberi</a> hibrit düzeni anlatıyor."
     },
     {
+      "id": "h-a7d46293",
+      "kind": "html",
+      "en": "With <code>@glyphlang/vite-plugin</code>, Vite's dev server runs <code>glyph build --watch</code> itself, shows a Glyph error in its overlay at the <code>.glyph</code> line, and swaps a module of Glyph components in place with their state kept. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
+      "tr": "<code>@glyphlang/vite-plugin</code> ile Vite'ın dev sunucusu <code>glyph build --watch</code>'u kendisi çalıştırır, bir Glyph hatasını overlay'inde <code>.glyph</code> satırıyla gösterir ve Glyph bileşenlerinden oluşan bir modülü state'lerini koruyarak yerinde değiştirir. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışında tutun, dev sunucusu orayı izlemez."
+    },
+    {
       "id": "h-b63a305d",
       "kind": "html",
       "en": "On the way",
       "tr": "Yolda olanlar"
-    },
-    {
-      "id": "h-a9a4fcb1",
-      "kind": "html",
-      "en": "<code>glyph build --watch</code> rebuilds on every save of a <code>.glyph</code> file, but beside a Vite dev server a Glyph change reloads the whole page rather than hot-swapping the component. Keep the output outside Vite's build directory (<code>dist/</code> by default), which its dev server does not watch.",
-      "tr": "<code>glyph build --watch</code> her <code>.glyph</code> dosyası kaydında yeniden derler, ama bir Vite dev sunucusunun yanında Glyph'teki bir değişiklik bileşeni sıcak değiştirmek yerine sayfanın tamamını yeniden yükler. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışında tutun; dev sunucusu o dizini izlemez."
     },
     {
       "id": "h-19a4b124",

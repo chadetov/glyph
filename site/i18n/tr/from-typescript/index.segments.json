@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "tr",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "75a7537f244149b3",
   "segments": [
     {
       "id": "title",
@@ -143,10 +143,10 @@
       "tr": "Glyph yarısı daha uzun, çoğunlukla her dal ayrı bir öğe olduğu için. Bir <code>&lt;match&gt;</code> her değeri kapsamak zorundadır: buradan <code>&lt;case else&gt;</code> öğesini çıkarırsanız build <code>E0218</code> ile durur. Bir union üzerinde her varyantı kapsamak zorundadır (<code>E0200</code>); fazladan satırlar asıl orada işe yarar: <a href=\"/answers/react/\">React ile çalışıyor mu?</a> hook'lar ve Context ile bir örnek gösteriyor."
     },
     {
-      "id": "h-708040f1",
+      "id": "h-09746082",
       "kind": "html",
-      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>glyph build --watch</code> rebuilds the TypeScript each time you save a <code>.glyph</code> file. A Vite dev server that imports that output reloads the whole page after each rebuild instead of hot-swapping the component, so component state resets, while your own <code>.tsx</code> files keep Vite's hot reload. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
-      "tr": "Editör desteği ve hata ayıklamanın kendi cevapları var: <a href=\"/answers/tooling/\">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href=\"/answers/debugging/\">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>glyph build --watch</code>, bir <code>.glyph</code> dosyasını her kaydettiğinizde TypeScript'i yeniden derler. Bu çıktıyı import eden bir Vite dev sunucusu her yeniden derlemeden sonra bileşeni sıcak değiştirmek yerine sayfanın tamamını yeniden yükler, bu yüzden bileşenin state'i sıfırlanır; kendi <code>.tsx</code> dosyalarınız Vite'ın hot reload'unu korur. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez."
+      "en": "Editor support and debugging have their own answers: <a href=\"/answers/tooling/\">the tooling answer</a> covers the language server and the VS Code extension, and <a href=\"/answers/debugging/\">the debugging answer</a> covers source maps back to the <code>.glyph</code> file. For the dev loop, <code>@glyphlang/vite-plugin</code> runs <code>glyph build --watch</code> inside Vite's dev server. Saving a module of Glyph components swaps them in place through React Fast Refresh, with their state kept, and a Glyph error shows in Vite's overlay at its <code>.glyph</code> line. Without the plugin, <code>glyph build --watch</code> still rebuilds on each save, but Vite reloads the whole page and component state resets. Write the output outside Vite's build directory (<code>dist/</code> by default), because its dev server does not watch that directory.",
+      "tr": "Editör desteği ve hata ayıklamanın kendi cevapları var: <a href=\"/answers/tooling/\">araçlar cevabı</a> dil sunucusunu ve VS Code eklentisini, <a href=\"/answers/debugging/\">hata ayıklama cevabı</a> ise <code>.glyph</code> dosyasına geri dönen source map'leri anlatıyor. Geliştirme döngüsünde <code>@glyphlang/vite-plugin</code>, <code>glyph build --watch</code>'u Vite'ın dev sunucusunun içinde çalıştırır. Glyph bileşenlerinden oluşan bir modülü kaydettiğinizde React Fast Refresh onları yerinde değiştirir ve state'leri korunur; bir Glyph hatası da Vite'ın overlay'inde <code>.glyph</code> satırıyla görünür. Eklenti olmadan <code>glyph build --watch</code> her kayıtta yine yeniden derler, ama Vite sayfanın tamamını yeniden yükler ve bileşenlerin state'i sıfırlanır. Çıktıyı Vite'ın build dizininin (varsayılan olarak <code>dist/</code>) dışına yazın, çünkü dev sunucusu o dizini izlemez."
     },
     {
       "id": "h-40accee4",

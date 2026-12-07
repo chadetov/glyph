@@ -165,6 +165,35 @@ fn a_lambda_bound_by_let_and_passed_by_name_is_judged() {
     );
 }
 
+/// G660, record 229. A declared type at `useMemo`'s result reaches its `T`
+/// before the factory's literal widens, as `tsc`'s return-type inference
+/// does: `let m: Mode = useMemo(fn() { "light" }, [])` is accepted, where it
+/// was E0204 "found `string`". A literal outside the set is still refused,
+/// naming it (TS2322 `"dim"`), and an unannotated `let` still widens.
+#[test]
+fn a_declared_type_reaches_the_literal_a_memo_factory_returns() {
+    let src = "module main\n\nimport react { useMemo }\n\ntype Mode = \"light\" | \"dark\"\n\n\
+               pub component Page(props: { dark: bool, }) {\n  \
+               let m: Mode = useMemo(fn() { \"light\" }, [])\n  \
+               let n: Mode = useMemo(fn() { match props.dark {\n    true => \"dark\",\n    false => \"light\",\n  } }, [props.dark])\n  \
+               let w: Mode = useMemo(fn() { \"dim\" }, [])\n  \
+               let u = useMemo(fn() { \"light\" }, [])\n  \
+               let u2: Mode = u\n  \
+               return <div>{m}{n}{w}{u2}</div>\n}\n";
+    let dir = project("memo", Some("18.3.31"), src);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1), "{diags:?}");
+    let found: Vec<(&str, u64, &str)> = diags.iter().map(|(c, l, m, _)| (c.as_str(), *l, m.as_str())).collect();
+    assert_eq!(
+        found,
+        vec![
+            ("E0204", 13, "type mismatch: expected `Mode`, found `\"dim\"`"),
+            ("E0204", 15, "type mismatch: expected `Mode`, found `string`"),
+        ],
+        "{diags:?}"
+    );
+}
+
 /// What `tsc` accepts passes: a cleanup that returns nothing, a `match`
 /// whose arms produce nothing, a cleanup through a declared function type,
 /// a named effect returning `void`, and an `async` effect, which D40 refuses

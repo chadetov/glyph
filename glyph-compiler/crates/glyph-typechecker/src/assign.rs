@@ -4537,6 +4537,9 @@ impl Assigner<'_> {
                         f;
                     self.walk_expr(value);
                 }
+                // A key a later spread always overwrites (G645) reads the
+                // spreads' types, so it waits for the walk above.
+                self.check_keys_before_spreads(fields);
                 // Synthesize the record type the literal writes, so the value
                 // is compared against what it was written for (G232). Until
                 // this, an object literal was `Ty::Unknown`: `let g: string =
@@ -4894,6 +4897,9 @@ impl Assigner<'_> {
                 JsxAttr::String { .. } | JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } => {}
             }
         }
+        // An attribute a later spread always overwrites (G645), before the
+        // attributes are compared with the props, which skip it.
+        self.check_attrs_before_spreads(j);
         // The children are walked first: a lone `{expr}` child is the
         // `children` field (D86), and the check reads its type.
         self.walk_jsx_children(&j.children);
@@ -27094,6 +27100,107 @@ fn f(a: Answer) -> number {
             let errs = e0263(src);
             assert!(errs.is_empty(), "{src}\n{errs:?}");
         }
+    }
+
+    /// G645 (D94 as amended): a key or an attribute written before a spread
+    /// whose type declares that field required is E0263 at the key, with the
+    /// spread as the second label. One case per place the spread's type is
+    /// read from; each is TS2783 under `tsc` 6.0.3.
+    #[test]
+    fn a_key_before_a_spread_that_always_sets_it_is_e0263() {
+        let cases: [(&str, &str); 8] = [
+            (
+                "module m\ntype B = { a: number, b: number }\nfn f(base: B) -> number {\n  let o = { a: 5, ...base }\n  return 1\n}\n",
+                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `B` has a required `a`",
+            ),
+            (
+                "module m\nfn f() -> number {\n  let o = { a: 5, ...{ a: 1 } }\n  return 1\n}\n",
+                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `{ a: number }` has a required `a`",
+            ),
+            (
+                "module m\ninterface HasA {\n  a: number\n}\nfn f<T: HasA>(t: T) -> number {\n  let o = { a: 5, ...t }\n  return 1\n}\n",
+                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `T` has a required `a`",
+            ),
+            (
+                "module m\ntype B = { a: Nullable<number>, b: number }\nfn f(base: B, n: Nullable<number>) -> number {\n  let o = { a: n, ...base }\n  return 1\n}\n",
+                "`a` is written before a spread that always sets it, so this key is overwritten: the spread's type `B` has a required `a`",
+            ),
+            (
+                "module m\ntype B = { a: number, b: number }\ncomponent C(props: { a: number, b: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App(props: { base: B }) -> Component {\n  return <C a={1} {...props.base} />\n}\n",
+                "`a` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `B` has a required `a`",
+            ),
+            (
+                "module m\ntype L = { id: string }\ncomponent App(props: { li: L }) -> Component {\n  return <div id=\"x\" {...props.li} />\n}\n",
+                "`id` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `L` has a required `id`",
+            ),
+            (
+                "module m\ntype L = { className: string }\ncomponent App(props: { li: L }) -> Component {\n  return <div class=\"x\" {...props.li} />\n}\n",
+                "`className` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `L` has a required `className`",
+            ),
+            (
+                "module m\ntype K = { key: string, b: number }\ncomponent D(props: { b: number }) -> Component {\n  return <p>{props.b}</p>\n}\ncomponent App(props: { k: K }) -> Component {\n  return <D key=\"a\" {...props.k} />\n}\n",
+                "`key` is written before a spread that always sets it, so this attribute is overwritten: the spread's type `K` has a required `key`",
+            ),
+        ];
+        for (src, message) in cases {
+            let errs = e0263(src);
+            assert_eq!(errs.len(), 1, "{src}\n{errs:?}");
+            assert_eq!(errs[0].to_string(), message, "{src}");
+            let (own, spread, other) = errs[0].labels().expect("two labels");
+            assert_eq!((own, other), ("overwritten by the spread", "this spread always sets it"));
+            assert!(spread.start > errs[0].span().start, "{src}");
+            assert_eq!(
+                errs[0].help().as_deref(),
+                Some("Write it after the spread if it should win, or delete it, since the spread's value is the one kept. A field the spread's type declares optional (`f?:`) is not refused."),
+            );
+        }
+    }
+
+    /// What `tsc` accepts beside a spread stays legal: a field the spread's
+    /// type declares optional (a record of only optional fields included), a
+    /// key written after the spread, a key the spread's type does not have,
+    /// and a spread whose type the checker does not hold.
+    #[test]
+    fn a_key_a_spread_may_not_set_is_not_e0263() {
+        let ok = [
+            "module m\ntype O = { a?: number, b: number }\nfn f(base: O) -> number {\n  let o = { a: 5, ...base }\n  return 1\n}\n",
+            "module m\ntype P = { a?: number, b?: number }\nfn f(base: P) -> number {\n  let o = { a: 5, b: 6, ...base }\n  return 1\n}\n",
+            "module m\ntype B = { a: number, b: number }\nfn f(base: B) -> number {\n  let o = { ...base, a: 5 }\n  return o.a\n}\n",
+            "module m\ntype B = { b: number }\nfn f(base: B) -> number {\n  let o = { a: 5, ...base }\n  return 1\n}\n",
+            "module m\nfn f<T>(t: T) -> number {\n  let o = { a: 5, ...t }\n  return 1\n}\n",
+            "module m\ntype O = { a?: number, b: number }\ncomponent C(props: { a: number, b: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App(props: { base: O }) -> Component {\n  return <C a={1} {...props.base} />\n}\n",
+            "module m\ntype B = { a: number, b: number }\ncomponent C(props: { a: number, b: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App(props: { base: B }) -> Component {\n  return <C {...props.base} a={1} />\n}\n",
+        ];
+        for src in ok {
+            let errs = e0263(src);
+            assert!(errs.is_empty(), "{src}\n{errs:?}");
+        }
+    }
+
+    /// Each key is refused once, naming the first spread that sets it, and
+    /// only where a spread after it sets it: the counts `tsc` gives.
+    #[test]
+    fn each_overwritten_key_is_refused_once() {
+        let src = "module m\ntype B = { a: number, b: number }\ntype O = { a?: number, b?: number }\nfn f(base: B, opt: O) -> number {\n  let o = { a: 5, b: 6, ...opt, ...base }\n  let q = { ...opt, a: 1, ...base, b: 2 }\n  return 1\n}\n";
+        let errs = e0263(src);
+        let names: Vec<String> = errs
+            .iter()
+            .map(|e| match e {
+                TypeError::KeyOverwrittenBySpread { name, .. } => name.clone(),
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(names, ["a", "b", "a"], "{errs:?}");
+    }
+
+    /// The overwritten attribute is not compared with the props: the spread's
+    /// value is the one kept, and `tsc` gives TS2783 alone there too, so one
+    /// span never carries E0263 and a mismatch.
+    #[test]
+    fn an_overwritten_attribute_is_not_also_typed() {
+        let errs = errors_of("module m\ntype B = { a: number, b: number }\ncomponent C(props: { a: number, b: number }) -> Component {\n  return <p>{props.a}</p>\n}\ncomponent App(props: { base: B }) -> Component {\n  return <C a=\"x\" {...props.base} />\n}\n");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].code(), "E0263");
     }
 
     /// A missing required prop names the props type and the object the

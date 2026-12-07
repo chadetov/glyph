@@ -1,0 +1,14 @@
+module neg
+
+// D94 as amended (G645). The spread's type declares `a` required, so it
+// overwrites the attribute written before it. `tsc` refuses the emitted
+// props object (TS2783), as it refuses the TSX.
+type B = { a: number, b: number }
+
+component C(props: { a: number, b: number }) {
+  return <p>{props.a}</p>
+}
+
+pub component App(props: { base: B }) {
+  return <C a={1} {...props.base} />
+}

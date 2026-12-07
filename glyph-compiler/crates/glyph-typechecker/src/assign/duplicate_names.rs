@@ -11,8 +11,7 @@
 //!   the tags (TSX's TS2710). Children carried in a spread, and a body that is
 //!   only whitespace, are not refused, since `tsc` accepts both;
 //! - an object literal's keys (TS1117). A spread is not counted, so
-//!   `{ ...base, a: 5 }` stays legal; a key written before a spread that
-//!   carries it needs the spread's type and is left to `tsc` (G645);
+//!   `{ ...base, a: 5 }` stays legal;
 //! - a record type's fields, a variant's payload record among them, and an
 //!   interface's members, where two methods of one name are overloads `tsc`
 //!   accepts (TS2300);
@@ -21,6 +20,16 @@
 //!
 //! An object pattern is not a list here: `tsc` accepts a key destructured
 //! twice. Two top-level declarations or two variants of one name are E0100.
+//!
+//! A key or an attribute written before a spread that always sets it is
+//! written twice too, and the spread wins (G645, TS2783): `{ a: 5, ...base }`
+//! with `base: { a: number }`, and `<C a={1} {...base} />`. That one needs the
+//! spread's type, so it is read after the values are walked, and only where
+//! `tsc` decides it: a field the spread's type declares required, read off a
+//! record, an imported record, an interface, or a bounded type parameter's
+//! bound. An optional field (`a?:`) may be absent at run time, so it does not
+//! overwrite for certain and `tsc` accepts it; a spread whose type the
+//! checker does not hold is left to `tsc`.
 //!
 //! A typecheck rule rather than a parse or resolve one, because an error in
 //! either earlier phase hides every type error in the module, and one stray
@@ -32,12 +41,20 @@
 use std::collections::HashMap;
 
 use glyph_ast::{
-    GenericParam, InterfaceMember, JsxAttr, JsxElement, JsxKind, LambdaParam, ObjectField, Param,
-    RecordTypeField, Span,
+    Expr, GenericParam, InterfaceMember, JsxAttr, JsxElement, JsxKind, LambdaParam, ObjectField,
+    Param, RecordTypeField, Span,
 };
 
-use super::{jsx_child_span, jsx_written_children, Assigner};
+use super::{jsx_child_span, jsx_written_children, widen_literals, Assigner};
+use crate::ty::{field_owner_display, Ty};
 use crate::{NameList, TypeError};
+
+/// One entry of a list whose later spreads can overwrite its earlier keys:
+/// a key with its span, or a spread's value with the spread's span.
+enum Written<'a> {
+    Key(String, Span),
+    Spread(&'a Expr, Span),
+}
 
 impl Assigner<'_> {
     /// Report the second occurrence of each name in `names`, in source order.
@@ -84,6 +101,95 @@ impl Assigner<'_> {
                 ObjectField::Spread { .. } => None,
             }),
         );
+    }
+
+    /// G645: an object literal's key written before a spread that always
+    /// sets it. Called after the values are walked, since it reads the
+    /// spreads' types.
+    pub(super) fn check_keys_before_spreads(&mut self, fields: &[ObjectField]) {
+        let written = fields.iter().map(|f| match f {
+            ObjectField::KeyValue { key, key_span, .. } => Written::Key(key.to_string(), *key_span),
+            ObjectField::Spread { value, span } => Written::Spread(value, *span),
+        });
+        let written: Vec<Written> = written.collect();
+        self.refuse_overwritten_keys(NameList::ObjectLiteral, &written);
+    }
+
+    /// G645 on an element: an attribute written before a spread that always
+    /// sets the prop. Names are compared as the props object's keys, so on an
+    /// intrinsic element `class` is `className` (G711); a spread's fields are
+    /// emitted as they are named. `key` is counted like any other attribute:
+    /// React takes a spread's `key` over the attribute's, and TSX refuses the
+    /// pair with TS2783 as well (the spread itself is E0211, D86).
+    pub(super) fn check_attrs_before_spreads(&mut self, j: &JsxElement) {
+        let is_intrinsic = match j.kind() {
+            JsxKind::Intrinsic => true,
+            JsxKind::Component => false,
+            _ => return,
+        };
+        let written = j.attrs.iter().filter_map(|a| match a {
+            JsxAttr::String { name, span, .. } | JsxAttr::Expr { name, span, .. } => Some(
+                Written::Key(glyph_ast::react_dom_prop(name, is_intrinsic), *span),
+            ),
+            JsxAttr::Spread { value, span } => Some(Written::Spread(value, *span)),
+            JsxAttr::Positional { .. } | JsxAttr::Pattern { .. } => None,
+        });
+        let written: Vec<Written> = written.collect();
+        self.refuse_overwritten_keys(NameList::ElementAttributes, &written);
+    }
+
+    /// E0263 at each key a later spread always overwrites, naming the first
+    /// such spread. A field is always set when the spread's type declares it
+    /// without `?`, as `tsc` reads it (TS2783). A second occurrence E0263 has
+    /// already refused is not counted again, and a refused key is recorded in
+    /// `rewritten`, so the rules comparing an attribute with a declared field
+    /// skip it: the spread's value is the one the object keeps.
+    fn refuse_overwritten_keys(&mut self, list: NameList, written: &[Written]) {
+        let mut keys: Vec<(&str, Span)> = Vec::new();
+        for item in written {
+            match item {
+                Written::Key(name, span) => {
+                    if !self.rewritten.contains(span) && !keys.iter().any(|(n, _)| n == name) {
+                        keys.push((name.as_str(), *span));
+                    }
+                }
+                Written::Spread(value, spread_span) => {
+                    if keys.is_empty() {
+                        continue;
+                    }
+                    let found = self.tm.get(value.span()).clone();
+                    let read = self.read_through_bound(&found);
+                    let Some(shape) = self.props_record_of(&read) else {
+                        continue;
+                    };
+                    // A bounded parameter is named as written: every type
+                    // it stands for has the bound's required fields.
+                    let spread = match &found {
+                        Ty::Param { name, .. } => name.to_string(),
+                        _ => field_owner_display(&widen_literals(&found)),
+                    };
+                    let mut kept = Vec::with_capacity(keys.len());
+                    for (name, span) in keys {
+                        let sets = shape
+                            .fields
+                            .iter()
+                            .any(|f| f.name.as_ref() == name && !f.optional);
+                        if sets && self.rewritten.insert(span) {
+                            self.errors.push(TypeError::KeyOverwrittenBySpread {
+                                name: name.to_string(),
+                                list,
+                                spread: spread.clone(),
+                                spread_span: *spread_span,
+                                span,
+                            });
+                        } else if !sets {
+                            kept.push((name, span));
+                        }
+                    }
+                    keys = kept;
+                }
+            }
+        }
     }
 
     /// An element's named attributes, and `children` given both as an

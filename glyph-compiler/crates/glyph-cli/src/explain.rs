@@ -1739,11 +1739,23 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Not refused, because `tsc` accepts them: a key written after a \
             spread (`{ ...base, a: 5 }`), a body between the tags that is only \
             whitespace, children carried in a spread, and an object pattern \
-            that reads one key twice. A key written before a spread that \
-            carries it (`{ a: 5, ...base }`) needs the spread's type and is \
-            left to `tsc` (TS2783). Two interface methods of one name are \
+            that reads one key twice. Two interface methods of one name are \
             overloads and are accepted. Two top-level declarations or two \
-            variants of one name are E0100.",
+            variants of one name are E0100.\n\n\
+            A key or an attribute written before a spread that always sets it \
+            is written twice too, and the spread's value is the one kept \
+            (G645). The spread always sets a field its type declares required, \
+            so this is refused with `base: { a: number, b: number }`:\n\n\
+            { a: 5, ...base }        `a` is overwritten\n\
+            <C a={1} {...base} />    the attribute `a` is overwritten\n\n\
+            Write the key after the spread if it should win (`{ ...base, a: 5 }`), \
+            or delete it. The spread's type is read wherever it is declared: \
+            a record, an imported record, an interface, or a bounded type \
+            parameter's bound. A field the spread's type declares optional \
+            (`a?: number`) may be absent at run time, so it is not refused, \
+            and `tsc` accepts it too; a spread whose type the checker does \
+            not hold is left to `tsc` (TS2783). `key` counts like any other \
+            attribute, since React takes a spread's `key` over the element's.",
 
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
@@ -3004,8 +3016,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0263",
         phase: "typechecker",
-        meaning: "A name written twice in one list (D94): an element's attributes (a control element's included, on a DOM element compared after the `class`/`className` and `on_click`/`onClick` remap, and `children` given as an attribute beside children written between the tags), an object literal's keys, a record type's fields or an interface's members, a parameter list, or a type parameter list. `tsc` refuses each on the emitted TypeScript (TS1117, TS2300) except a control element's attribute, which the emitter drops without a word. A key after a spread, children in a spread, and an object pattern reading a key twice are not refused",
-        fix: "Keep one. In a type or a parameter list, rename one if both are meant",
+        meaning: "A name written twice in one list (D94): an element's attributes (a control element's included, on a DOM element compared after the `class`/`className` and `on_click`/`onClick` remap, and `children` given as an attribute beside children written between the tags), an object literal's keys, a record type's fields or an interface's members, a parameter list, or a type parameter list. `tsc` refuses each on the emitted TypeScript (TS1117, TS2300) except a control element's attribute, which the emitter drops without a word. A key or an attribute written before a spread whose type declares that field required is written twice too (G645, TS2783), since the spread's value is kept. A key after a spread, a field the spread declares optional, children in a spread, and an object pattern reading a key twice are not refused",
+        fix: "Keep one. In a type or a parameter list, rename one if both are meant. Before a spread that sets the key, move the key after the spread or delete it",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

@@ -118,9 +118,10 @@ impl Assigner<'_> {
     /// G645 on an element: an attribute written before a spread that always
     /// sets the prop. Names are compared as the props object's keys, so on an
     /// intrinsic element `class` is `className` (G711); a spread's fields are
-    /// emitted as they are named. `key` is counted like any other attribute:
-    /// React takes a spread's `key` over the attribute's, and TSX refuses the
-    /// pair with TS2783 as well (the spread itself is E0211, D86).
+    /// emitted as they are named. `key` is not counted (record 230): a spread
+    /// whose type carries `key` is E0211 under D86 whether that field is
+    /// required or optional, and that refusal names the cause, so a second
+    /// diagnostic at the attribute would point at the wrong fix.
     pub(super) fn check_attrs_before_spreads(&mut self, j: &JsxElement) {
         let is_intrinsic = match j.kind() {
             JsxKind::Intrinsic => true,
@@ -128,6 +129,9 @@ impl Assigner<'_> {
             _ => return,
         };
         let written = j.attrs.iter().filter_map(|a| match a {
+            JsxAttr::String { name, .. } | JsxAttr::Expr { name, .. } if name.as_ref() == "key" => {
+                None
+            }
             JsxAttr::String { name, span, .. } | JsxAttr::Expr { name, span, .. } => Some(
                 Written::Key(glyph_ast::react_dom_prop(name, is_intrinsic), *span),
             ),

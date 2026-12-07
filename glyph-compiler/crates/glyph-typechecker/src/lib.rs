@@ -415,6 +415,9 @@ fn written_as_tail(written_as: &Option<Box<(String, String)>>) -> String {
     }
 }
 
+/// E0211's help for a spread carrying `key` (D86).
+const JSX_SPREAD_KEY_HELP: &str = "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread.";
+
 /// What one entry of a list a spread can overwrite is called: an object
 /// literal's key, an element's attribute.
 fn overwritten_noun(list: NameList) -> &'static str {
@@ -920,6 +923,9 @@ pub enum TypeError {
         /// a local component, or one imported from another project module.
         /// `None` only for a component reached through a value binding.
         component: Option<DiagnosticDecl>,
+        /// The element also writes `key=`, which the spread's `key` overwrites
+        /// (record 230); the help says so.
+        element_key: bool,
         span: Span,
     },
 
@@ -2224,6 +2230,12 @@ impl TypeError {
                 b.bound, b.param
             )));
         }
+        if let TypeError::JsxSpreadCarriesKey { element_key: true, .. } = self {
+            return Some(Cow::Owned(format!(
+                "{} The element's own `key` would be overwritten by the spread's.",
+                JSX_SPREAD_KEY_HELP
+            )));
+        }
         if let TypeError::NonExhaustiveValueMatch { widened_let: Some(note), .. } = self {
             return Some(Cow::Owned(note.clone()));
         }
@@ -2568,9 +2580,7 @@ impl TypeError {
             TypeError::ChildrenGivenTwice { .. } => {
                 "Pass the children one way: delete the attribute, or delete the children between the tags."
             }
-            TypeError::JsxSpreadCarriesKey { .. } => {
-                "`key` is not a prop: React reads it from the element, outside the props object. Write `key={…}` as its own attribute, and leave it out of the spread."
-            }
+            TypeError::JsxSpreadCarriesKey { .. } => JSX_SPREAD_KEY_HELP,
             TypeError::ArgumentCountMismatch { .. } => {
                 "Supply exactly one argument per parameter. Glyph has no optional or variadic parameters."
             }

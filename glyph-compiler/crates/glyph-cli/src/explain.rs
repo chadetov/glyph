@@ -1754,8 +1754,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             parameter's bound. A field the spread's type declares optional \
             (`a?: number`) may be absent at run time, so it is not refused, \
             and `tsc` accepts it too; a spread whose type the checker does \
-            not hold is left to `tsc` (TS2783). `key` counts like any other \
-            attribute, since React takes a spread's `key` over the element's.",
+            not hold is left to `tsc` (TS2783). `key` is not counted here: a \
+            spread whose type carries `key` is E0211 (D86), which covers a \
+            key written before it.",
 
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \

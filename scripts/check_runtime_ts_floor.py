@@ -34,6 +34,19 @@ and both must pass under `typescript@4.9.5`:
      it is left out of the first two passes and compiled here against the
      `@types/react` the todo app's lockfile pins.
 
+  4. The `@types/react` matrix (records 224, G714). The helpers once imported
+     `jsx` and `jsxs` from `react/jsx-runtime` and `JSX` from `react`, which
+     `@types/react` did not declare before 18.2.59, so full `check` broke on
+     lockfiles from late 2023 with the errors inside Glyph's own runtime file.
+     This pass builds the todo app's full `check` against each `@types/react`
+     in `REACT_TYPES` (16 and 17 at their latest, 18.2.8, 18.2.40, 18.2.58,
+     the todo app's pinned 18.3, and 19 at its latest), once with the
+     compiler under test and once with the published `BASELINE`, the last
+     release that emitted `React.createElement`. A version where the baseline
+     passes and the build under test fails is a regression and fails the
+     check. A version that fails under both is reported as pre-existing and
+     does not.
+
 Both passes set `types` and `typeRoots` explicitly. TypeScript before 6 loads
 every `@types/*` it finds in an ancestor `node_modules`, so a check that left
 them unset would pass on a machine with an `@types/node` in the home directory
@@ -144,6 +157,86 @@ def run_pass(tsc: pathlib.Path, where: pathlib.Path, files: list[pathlib.Path],
     return r.returncode == 0 and not out, out
 
 
+# The last release whose emission is `React.createElement` (before D86). The
+# matrix holds every later emission to what this one compiled against.
+BASELINE = "0.1.206"
+
+# `@types/react` versions the matrix runs, with the React and `@types/react-dom`
+# each is installed beside.
+REACT_TYPES = [
+    ("16", "16.14.0", "16"),
+    ("17", "17", "17"),
+    ("18.2.8", "18.3.1", "18"),
+    ("18.2.40", "18.3.1", "18"),
+    ("18.2.58", "18.3.1", "18"),
+    ("pinned", "18.3.1", "18"),
+    ("19", "19", "19"),
+]
+TODO = ROOT / "examples" / "apps" / "todo"
+
+
+def react_matrix(cache: pathlib.Path, pinned: str) -> bool:
+    """Pass 4: the todo app's full `check` per `@types/react`, under the
+    compiler being tested and under `BASELINE`. True when no version that
+    passes under the baseline fails under the build."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import glyph_bin
+
+    new = glyph_bin.resolve()
+    base_prefix = cache / f"glyph-{BASELINE}"
+    old = base_prefix / "node_modules" / ".bin" / "glyph"
+    if not install(base_prefix, f"@glyphlang/glyph@{BASELINE}", old):
+        return False
+    ok = True
+    rows = []
+    for types, react, dom in REACT_TYPES:
+        version = pinned if types == "pinned" else types
+        where = cache / "react-matrix" / f"types-react-{version}"
+        probe = where / "node_modules" / "@types" / "react" / "package.json"
+        if not probe.is_file():
+            if where.exists():
+                shutil.rmtree(where)
+            (where / "src").mkdir(parents=True)
+            manifest = {
+                "name": "matrix", "private": True, "type": "module", "glyph": {},
+                "dependencies": {
+                    "react": react, "react-dom": react,
+                    "@types/react": version, "@types/react-dom": dom,
+                },
+            }
+            (where / "package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            r = subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=where,
+                               capture_output=True, text=True, timeout=600)
+            if r.returncode != 0 or not probe.is_file():
+                print(f"could not install @types/react@{version}; this check needs the network.")
+                print(r.stderr.strip() or r.stdout.strip())
+                return False
+        installed = json.loads(probe.read_text())["version"]
+        for f in ("app.glyph", "main.glyph"):
+            shutil.copy(TODO / f, where / "src" / f)
+        verdicts = []
+        for binary in (old, new):
+            r = subprocess.run([str(binary), "check", "--no-test", "src"], cwd=where,
+                               capture_output=True, text=True, timeout=600)
+            verdicts.append((r.returncode == 0, (r.stdout + r.stderr).strip()))
+        (old_ok, _), (new_ok, new_out) = verdicts
+        if old_ok and not new_ok:
+            ok = False
+            label = "REGRESSION"
+        elif not old_ok and not new_ok:
+            label = "pre-existing (fails under both)"
+        else:
+            label = "ok"
+        rows.append((installed, old_ok, new_ok, label, new_out))
+    print(f"pass @types/react matrix (todo app, full check, {BASELINE} against this build):")
+    for installed, old_ok, new_ok, label, out in rows:
+        print(f"  @types/react {installed:9} {BASELINE}: {'pass' if old_ok else 'fail'}  "
+              f"this build: {'pass' if new_ok else 'fail'}  {label}")
+        if label == "REGRESSION":
+            print("\n".join("    " + line for line in out.splitlines()[-20:]))
+    return ok
+
+
 def main() -> int:
     if shutil.which("npm") is None or shutil.which("node") is None:
         print("npm and node are needed; this check installs and runs TypeScript.")
@@ -199,10 +292,14 @@ def main() -> int:
             print(f"pass {label}: the runtime does not compile on TypeScript {FLOOR}, the documented floor:\n")
             print(out)
             print()
+    if not react_matrix(cache, types_react):
+        failed = True
+        print("pass @types/react matrix: the build fails a version the baseline passes.\n")
     if failed:
         return 1
     print(f"runtime floor OK: {len(sources) + 1} runtime files compile under TypeScript {FLOOR} "
-          f"(--strict), with and without @types/node, and the JSX helpers against @types/react.")
+          f"(--strict), with and without @types/node, the JSX helpers against @types/react, and "
+          f"the todo app passes full check on every @types/react in the matrix that {BASELINE} passes.")
     return 0
 
 

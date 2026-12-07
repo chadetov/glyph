@@ -17189,6 +17189,12 @@ export declare namespace JSX {
     [tag: string]: { [attribute: string]: unknown };
   }
 }
+export type ElementType = Extract<keyof JSX.IntrinsicElements, string> | JSXElementConstructor<any>;
+export type ComponentProps<T> = T extends JSXElementConstructor<infer P>
+  ? P
+  : T extends keyof JSX.IntrinsicElements
+    ? JSX.IntrinsicElements[T]
+    : {};
 export declare function createElement(
   type: string | typeof Fragment,
   props?: object | null,

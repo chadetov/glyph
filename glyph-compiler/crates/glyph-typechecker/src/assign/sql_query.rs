@@ -775,6 +775,13 @@ fn several_statements(pieces: &[Piece]) -> bool {
     false
 }
 
+/// A call as written, for a help that writes it back: its callee and its
+/// arguments through [`render`], or `None` when one of them does not render.
+pub(super) fn render_call(callee: &Expr, args: &[Expr]) -> Option<String> {
+    let args: Option<Vec<String>> = args.iter().map(render).collect();
+    Some(format!("{}({})", render(callee)?, args?.join(", ")))
+}
+
 /// An expression as the help can write it back, or `None` for a form this
 /// does not render (a lambda, a `match`, a literal holding interpolation).
 fn render(e: &Expr) -> Option<String> {

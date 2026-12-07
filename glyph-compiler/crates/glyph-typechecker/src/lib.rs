@@ -1093,7 +1093,15 @@ pub enum TypeError {
     /// makes `match` the only conditional, so an open value match is a real gap.
     /// `type_name` is `number` or `string`.
     #[error("non-exhaustive match on `{type_name}`: no catch-all for the other values")]
-    NonExhaustiveValueMatch { type_name: String, span: Span },
+    ///
+    /// `widened_let` is the help for a scrutinee that is a name whose
+    /// unannotated `let` widened a generic call's literals to `string` (G658,
+    /// record 228): it says how to keep the set.
+    NonExhaustiveValueMatch {
+        type_name: String,
+        widened_let: Option<String>,
+        span: Span,
+    },
 
     /// A `match` with literal-value arms and no catch-all over a named type
     /// declared in a module this compile cannot read: a sibling that is not
@@ -2179,6 +2187,9 @@ impl TypeError {
                 "Pass a value whose type has every member `{}` requires; `{}` is the type of the value passed here.",
                 b.bound, b.param
             )));
+        }
+        if let TypeError::NonExhaustiveValueMatch { widened_let: Some(note), .. } = self {
+            return Some(Cow::Owned(note.clone()));
         }
         if let TypeError::TypeArgumentBound { param, bound, owner, application, .. } = self {
             return Some(Cow::Owned(match application {

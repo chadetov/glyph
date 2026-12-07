@@ -326,9 +326,10 @@ enum GenTarget {
         /// Directory to write the generated `.glyph` file into.
         #[arg(long, value_name = "DIR")]
         out: std::path::PathBuf,
-        /// Also emit a typed `std/http` client function per operation
-        /// (`--client`), or server handler stubs plus a `route` dispatcher
-        /// (`--handlers`); both may be combined.
+        /// Also emit a typed `std/fetch` client function per operation
+        /// (`--client`), which bundles for a browser page, or server handler
+        /// stubs plus a `route` dispatcher (`--handlers`); both may be
+        /// combined.
         #[arg(long)]
         client: bool,
         #[arg(long)]

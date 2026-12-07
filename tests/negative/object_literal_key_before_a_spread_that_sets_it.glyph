@@ -1,0 +1,11 @@
+module neg
+
+// D94 as amended (G645). `base` always sets `a`, so the `a: 5` written
+// before it is dropped without a word. `tsc` refuses the emitted literal
+// (TS2783).
+type B = { a: number, b: number }
+
+pub fn f(base: B) -> number {
+  let o = { a: 5, ...base }
+  return o.a
+}

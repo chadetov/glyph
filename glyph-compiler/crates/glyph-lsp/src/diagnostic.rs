@@ -695,6 +695,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::JsxSpreadCarriesKey { .. }
         | T::NameWrittenTwice { .. }
         | T::ChildrenGivenTwice { .. }
+        | T::KeyOverwrittenBySpread { .. }
         | T::ArgumentCountMismatch { .. }
         | T::TypeArgumentCountMismatch { .. }
         | T::TypeArgumentBound { .. }

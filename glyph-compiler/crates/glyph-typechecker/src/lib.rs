@@ -415,6 +415,15 @@ fn written_as_tail(written_as: &Option<Box<(String, String)>>) -> String {
     }
 }
 
+/// What one entry of a list a spread can overwrite is called: an object
+/// literal's key, an element's attribute.
+fn overwritten_noun(list: NameList) -> &'static str {
+    match list {
+        NameList::ElementAttributes => "attribute",
+        _ => "key",
+    }
+}
+
 impl std::fmt::Display for NameList {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
@@ -931,6 +940,23 @@ pub enum TypeError {
         list: NameList,
         written_as: Option<Box<(String, String)>>,
         first: Span,
+        span: Span,
+    },
+
+    /// A key of an object literal, or an attribute of an element, written
+    /// before a spread whose type declares that field required (D94 as
+    /// amended, G645). The spread always sets it, so the written value is
+    /// dropped without a word; `tsc` refuses it as TS2783 ("'a' is specified
+    /// more than once, so this usage will be overwritten"). An optional field
+    /// does not overwrite for certain, and `tsc` accepts it. `span` is the
+    /// key or attribute and `spread_span` the first spread that sets it.
+    #[error("`{name}` is written before a spread that always sets it, so this {} is overwritten: the spread's type `{spread}` has a required `{name}`", overwritten_noun(*list))]
+    KeyOverwrittenBySpread {
+        name: String,
+        list: NameList,
+        /// The spread value's type: its name, or its fields when it has none.
+        spread: String,
+        spread_span: Span,
         span: Span,
     },
 
@@ -2099,7 +2125,9 @@ impl TypeError {
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
             TypeError::JsxSpreadCarriesKey { span, .. } => *span,
-            TypeError::NameWrittenTwice { span, .. } | TypeError::ChildrenGivenTwice { span, .. } => *span,
+            TypeError::NameWrittenTwice { span, .. }
+            | TypeError::ChildrenGivenTwice { span, .. }
+            | TypeError::KeyOverwrittenBySpread { span, .. } => *span,
             TypeError::ArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentCountMismatch { span, .. } => *span,
             TypeError::TypeArgumentBound { span, .. } => *span,
@@ -2162,7 +2190,9 @@ impl TypeError {
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
-            TypeError::NameWrittenTwice { .. } | TypeError::ChildrenGivenTwice { .. } => "E0263",
+            TypeError::NameWrittenTwice { .. }
+            | TypeError::ChildrenGivenTwice { .. }
+            | TypeError::KeyOverwrittenBySpread { .. } => "E0263",
             TypeError::MutateConst { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
@@ -2532,6 +2562,9 @@ impl TypeError {
                 ..
             } => "Keep one. The emitted object would keep the last and drop the first without a word.",
             TypeError::NameWrittenTwice { .. } => "Keep one, or rename one.",
+            TypeError::KeyOverwrittenBySpread { .. } => {
+                "Write it after the spread if it should win, or delete it, since the spread's value is the one kept. A field the spread's type declares optional (`f?:`) is not refused."
+            }
             TypeError::ChildrenGivenTwice { .. } => {
                 "Pass the children one way: delete the attribute, or delete the children between the tags."
             }
@@ -2953,11 +2986,15 @@ impl TypeError {
     /// The labels a diagnostic draws when it points at two places: its own
     /// label in place of the message, and a second span with its label. Only
     /// E0263 has one, where the second occurrence is "written again here" and
-    /// the first is "first written here" (D94).
+    /// the first is "first written here" (D94), or a key is "overwritten by
+    /// the spread" and the spread "always sets it" (G645).
     pub fn labels(&self) -> Option<(&'static str, Span, &'static str)> {
         match self {
             TypeError::NameWrittenTwice { first, .. } | TypeError::ChildrenGivenTwice { first, .. } => {
                 Some(("written again here", *first, "first written here"))
+            }
+            TypeError::KeyOverwrittenBySpread { spread_span, .. } => {
+                Some(("overwritten by the spread", *spread_span, "this spread always sets it"))
             }
             _ => None,
         }

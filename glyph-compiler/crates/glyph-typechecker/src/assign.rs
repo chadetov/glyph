@@ -4285,7 +4285,7 @@ impl Assigner<'_> {
                         }
                         collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
                     }
-                    merge_contravariant(&mut subst, contra);
+                    let undecided = merge_contravariant(&mut subst, contra);
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
                     // (`json.parse`'s `T`, G289; `json.parse_with`'s, G298) is
@@ -4492,10 +4492,18 @@ impl Assigner<'_> {
                     // `mb("c", m)` under `T: Mode` draws nothing at a `->
                     // Mode` return and `label(o).id` nothing at the read.
                     refused_params.extend(refused_bounds);
+                    // A parameter an undecided argument reached is `?` in the
+                    // result (G675, G676): `cat(u, loose())` is an
+                    // `Array<?>`, not an `Array<T>` naming the callee's own
+                    // parameter. A written type argument still decides it.
+                    let mut result_subst = subst.clone();
+                    for k in undecided {
+                        result_subst.entry(k).or_insert(Ty::Unknown);
+                    }
                     let returned = match mentions_any_param(return_ty, &refused_params) {
                         true => Ty::Unknown,
                         false => return_override
-                            .unwrap_or_else(|| substitute_type_params(return_ty, &subst)),
+                            .unwrap_or_else(|| substitute_type_params(return_ty, &result_subst)),
                     };
                     // G658: a result that took a literal from a written one,
                     // which an unannotated `let` widens to `string`.
@@ -15633,14 +15641,8 @@ fn bind_candidates(
         // polarity, so a covariant `unknown` still outranks a contravariant
         // `?` (`ap(u, fn(x: Loose) {})` binds `unknown`). `merge_contravariant`
         // leaves such a parameter open once every argument is read.
-        (Ty::Param { name, owner }, undecided) if (reads.undecided)(undecided) => {
-            let key = (owner.clone(), name.clone());
-            if keys.contains(&key) {
-                match flipped {
-                    true => contra.insert(key, Ty::Unknown),
-                    false => out.insert(key, Ty::Unknown),
-                };
-            }
+        (param @ Ty::Param { .. }, undecided) if (reads.undecided)(undecided) => {
+            mark_undecided(param, out, contra, keys, flipped);
         }
         (Ty::Param { name, owner }, concrete) => {
             let key = (owner.clone(), name.clone());
@@ -15688,6 +15690,65 @@ fn bind_candidates(
                 bind_candidates(p, a, out, contra, keys, reads, flipped);
             }
         }
+        // An undecided argument in a slot that is not a parameter on its own
+        // (G676, record 233): `array.concat(u, loose())` with `u:
+        // Array<unknown>` and `loose()` an `extern_ts("any")`. The `?` cannot
+        // be read into `Array<T>`, but it is still a candidate for `T`, so it
+        // leaves `T` undecided rather than letting `u`'s `unknown` settle it.
+        // Every parameter the slot mentions is marked, at its own position's
+        // variance, so record 219's order holds one level down too.
+        (slot, undecided) if (reads.undecided)(undecided) => {
+            mark_undecided(slot, out, contra, keys, flipped);
+        }
+        _ => {}
+    }
+}
+
+/// Every type parameter `slot` mentions, marked undecided (G676): `Ty::Unknown`
+/// among the covariant candidates for one in a covariant position (an element
+/// of `Array<T>` or `Option<T>`, a record field, a variant payload, a
+/// function-typed slot's return), and among the contravariant candidates for
+/// one under an odd number of function parameters. The mark sticks exactly as
+/// a whole-slot `?` does (G675): a later decided candidate in the same
+/// polarity does not replace it, and a contravariant mark does not displace a
+/// decided covariant candidate, because [`merge_contravariant`] reads the
+/// covariant set first.
+fn mark_undecided(slot: &Ty, out: &mut Subst, contra: &mut Subst, keys: &[ParamKey], flipped: bool) {
+    match slot {
+        Ty::Param { name, owner } => {
+            let key = (owner.clone(), name.clone());
+            if keys.contains(&key) {
+                match flipped {
+                    true => contra.insert(key, Ty::Unknown),
+                    false => out.insert(key, Ty::Unknown),
+                };
+            }
+        }
+        Ty::App { base, args } => {
+            mark_undecided(base, out, contra, keys, flipped);
+            for a in args {
+                mark_undecided(a, out, contra, keys, flipped);
+            }
+        }
+        Ty::Fn { params, return_ty, .. } => {
+            for p in params {
+                mark_undecided(&p.ty, out, contra, keys, !flipped);
+            }
+            mark_undecided(return_ty, out, contra, keys, flipped);
+        }
+        Ty::Record { fields } => {
+            for f in fields {
+                mark_undecided(&f.ty, out, contra, keys, flipped);
+            }
+        }
+        Ty::Union { variants } => {
+            for v in variants {
+                if let Some(p) = &v.payload {
+                    mark_undecided(p, out, contra, keys, flipped);
+                }
+            }
+        }
+        Ty::Pending(inner) => mark_undecided(inner, out, contra, keys, flipped),
         _ => {}
     }
 }
@@ -15696,15 +15757,19 @@ fn bind_candidates(
 /// candidate bound. Called once a call's arguments have all been read, so a
 /// covariant candidate later in the argument list still wins.
 ///
-/// A parameter an undecided candidate reached (G675) is then dropped, so it
-/// is left open exactly as a parameter no candidate reached is: the
+/// A parameter an undecided candidate reached (G675, G676) is then dropped,
+/// so it is left open exactly as a parameter no candidate reached is: the
 /// `Ty::Unknown` the binder holds for it only keeps later candidates from
-/// deciding it while the arguments are read.
-fn merge_contravariant(out: &mut Subst, contra: Subst) {
+/// deciding it while the arguments are read. The dropped parameters are
+/// returned, so a call's result can read each one as `?` rather than as the
+/// callee's own `T`.
+fn merge_contravariant(out: &mut Subst, contra: Subst) -> Vec<ParamKey> {
     for (k, t) in contra {
         out.entry(k).or_insert(t);
     }
+    let undecided = out.iter().filter(|(_, t)| t.is_unknown()).map(|(k, _)| k.clone()).collect();
     out.retain(|_, t| !t.is_unknown());
+    undecided
 }
 
 /// What the call binder asks the checker, as functions so the binder stays a
@@ -31006,6 +31071,73 @@ pub fn f() -> number {
         );
         let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
         assert_eq!(codes, vec![(13, "E0204"), (17, "E0204")], "{:?}", join_diags(&src));
+    }
+
+    const G676_DECLS: &str = "module x\n\
+         import std/array\n\
+         type Loose = extern_ts(\"any\")\n\
+         fn loose() -> Loose {\n  return extern_ts(\"[]\")\n}\n\
+         fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {\n  return b\n}\n\
+         fn opt<T>(a: T, b: Option<T>) -> T {\n  return a\n}\n\
+         fn ap2<T>(a: T, f: fn() -> T) -> T {\n  return a\n}\n\
+         fn apa<T>(a: T, f: fn(Array<T>) -> void) -> T {\n  return a\n}\n\
+         fn ap3<T>(f: fn(T) -> void, b: Array<T>) -> T {\n  return extern_ts(\"1\")\n}\n";
+
+    /// G676, record 233. An undecided argument in a slot that mentions a
+    /// type parameter below its top (`Array<T>`, `Option<T>`, a function
+    /// slot's return) leaves that parameter undecided, as G675 does for a
+    /// whole-slot `T`. `array.concat(u, loose())` into an `Array<string>`
+    /// was E0204 "found `Array<unknown>`" since 0.1.217 (`j6b`), and `tsc`
+    /// accepts it when the `?` is an `any[]`. Each of these was the same
+    /// false E0204, one level down from G675's `f6d65`.
+    #[test]
+    fn an_undecided_argument_in_a_nested_slot_leaves_the_binding_undecided() {
+        let src = format!(
+            "{G676_DECLS}\
+             pub fn f(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = array.concat(u, loose())\n  return all\n}}\n\
+             pub fn g(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = cat(u, loose())\n  return all\n}}\n\
+             pub fn h(u: unknown) -> string {{\n  let s: string = opt(u, loose())\n  return s\n}}\n\
+             pub fn k(u: unknown) -> string {{\n  let s: string = ap2(u, loose())\n  return s\n}}\n\
+             pub fn m(u: unknown) -> string {{\n  let s: string = ap2(u, fn() -> Loose {{\n    return loose()\n  }})\n  return s\n}}\n"
+        );
+        assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+    }
+
+    /// G676. The parameter an undecided argument reached is `?` in the
+    /// call's result, not the callee's own `T`: hover on `cat(u, loose())`
+    /// answers `Array<?>`, and a whole-slot `pick(u, loose())` (G675) is `?`.
+    #[test]
+    fn a_parameter_an_undecided_argument_reached_is_undecided_in_the_result() {
+        let src = format!(
+            "{G676_DECLS}\
+             fn pick<T>(a: T, b: T) -> T {{\n  return b\n}}\n\
+             pub fn f(u: Array<unknown>) -> void {{\n  let all = cat(u, loose())\n  return void\n}}\n\
+             pub fn g(u: unknown) -> void {{\n  let p = opt(u, loose())\n  return void\n}}\n\
+             pub fn h(u: unknown) -> void {{\n  let p = pick(u, loose())\n  return void\n}}\n"
+        );
+        assert_eq!(crate::display_ty(&object_ty(&src, "cat(u, loose())")), "Array<?>");
+        assert_eq!(object_ty(&src, "opt(u, loose())"), Ty::Unknown);
+        assert_eq!(object_ty(&src, "pick(u, loose())"), Ty::Unknown);
+    }
+
+    /// G676 keeps record 219's order one level down. A `?` in a
+    /// contravariant nested position (`fn(Array<T>) -> void`'s parameter)
+    /// does not displace a decided covariant candidate, so `apa(u, fn(xs:
+    /// Loose) {..})` still binds `unknown` and is E0204 against a `string`,
+    /// as `tsc` refuses it. A `?` in a covariant nested position does
+    /// outrank a decided contravariant one: `ap3(fn(x: string) {..},
+    /// loose())` is undecided. Every candidate decided, `cat(u, ls)` with
+    /// `ls: Array<string>` still binds `unknown` and is E0204.
+    #[test]
+    fn a_nested_undecided_candidate_keeps_the_variance_order() {
+        let src = format!(
+            "{G676_DECLS}\
+             pub fn f(u: unknown) -> string {{\n  let s: string = apa(u, fn(xs: Loose) {{\n    return void\n  }})\n  return s\n}}\n\
+             pub fn g(u: Array<unknown>, ls: Array<string>) -> Array<string> {{\n  let all: Array<string> = cat(u, ls)\n  return all\n}}\n\
+             pub fn h() -> number {{\n  let n: number = ap3(fn(x: string) {{\n    return void\n  }}, loose())\n  return n\n}}\n"
+        );
+        let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(23, "E0204"), (29, "E0204")], "{:?}", join_diags(&src));
     }
 
     /// Record 219, ruling 2. A binding its bound refuses leaves the part of

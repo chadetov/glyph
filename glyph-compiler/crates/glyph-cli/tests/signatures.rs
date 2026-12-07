@@ -370,6 +370,10 @@ pub fn ap<T>(a: T, f: fn(T) -> void) -> T {
 pub fn take<T>(f: fn(T) -> void) -> Array<T> {
   return []
 }
+
+pub fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {
+  return b
+}
 ";
 
 fn binds_project(prefix: &str) -> PathBuf {
@@ -383,7 +387,7 @@ fn listed(root: &Path, ty: &str, entity: &str) -> Option<Value> {
     find(&matches(&a), entity).cloned()
 }
 
-/// Record 222's rows for G648, G659 and G675: the search binds a candidate
+/// Record 222's rows for G648, G659, G675 and G676: the search binds a candidate
 /// through the checker's binder, so it lists what a call accepts. A named
 /// union and a literal or a second union join and the instantiation names
 /// them; a covering candidate replaces; a callback's parameter binds only a
@@ -406,6 +410,14 @@ fn a_candidate_binds_as_the_call_binds_it() {
     let (tier, t) = tier_and_t("fn(unknown, Loose) -> unknown", "binds::pair");
     assert_eq!(tier, "UNDETERMINED");
     assert_eq!(t, Value::Null);
+    // G676: one level down, the same. A `?` inside `Array<T>` leaves `T`
+    // undecided, and a contravariant `?` does not displace the covariant
+    // `unknown`, which `ap` still binds.
+    let (tier, t) = tier_and_t("fn(Array<unknown>, Loose) -> Array<unknown>", "binds::cat");
+    assert_eq!(tier, "UNDETERMINED");
+    assert_eq!(t, Value::Null);
+    let (_, t) = tier_and_t("fn(unknown, fn(Loose) -> void) -> unknown", "binds::ap");
+    assert_eq!(t, json!("unknown"));
 }
 
 const ALIASES: &str = "module aliases

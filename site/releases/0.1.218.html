@@ -1,0 +1,20 @@
+---
+version: 0.1.218
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: A key written before a spread that overwrites it is an error
+---
+            <p>In <code>{ a: 5, ...base }</code>, if <code>base</code>'s type has a required <code>a</code>, the spread always replaces the <code>5</code>. The key you wrote does nothing. TypeScript reports this as TS2783, so it surfaced only under full <code>check</code>. From 0.1.218 Glyph reports it itself:</p>
+<pre><code>type Base = { a: number, b: number }
+
+return { a: 5, ...base }
+// E0263: `a` is written before a spread that always sets it, so this key is
+// overwritten: the spread's type `Base` has a required `a`
+
+return { ...base, a: 5 }   // fine: the key after the spread wins</code></pre>
+            <p>It applies to object literals and to JSX attributes on components and HTML elements, where <code>class</code> before a spread carrying <code>className</code> counts as the same attribute. A field the spread's type marks optional is not refused, because the spread may not set it. TypeScript makes the same distinction.</p>
+            <p><code>key</code> is the exception. A spread whose type carries <code>key</code> has been an error since 0.1.209, and that error is the one you see. Its help now adds that the element's own <code>key</code> would be overwritten by the spread's.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> with TS2783 under full <code>check</code> on 0.1.217, so nothing that passed full <code>check</code> fails now. To fix one, move the key after the spread, or delete it.</p>

@@ -1,0 +1,17 @@
+---
+version: 0.1.212
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: Names starting with __ belong to the compiler, and Issue is yours again
+---
+            <p>The compiled TypeScript uses a few helper names of its own: <code>__glyph_el</code> and <code>__glyph_els</code> for JSX, <code>__glyph_key</code> for index reads, <code>__GlyphResult</code> and <code>__GlyphIssue</code> for validators. Until now nothing stopped a program from declaring one of them. Depending on where it was declared, that program failed with a TypeScript error about the generated file, or quietly replaced the helper with its own value.</p>
+            <p>From 0.1.212, a name that starts with two underscores is E0110 wherever you declare or bind it: a type, a function, a variant, an import alias, a local, a parameter, a type parameter or a pattern binding.</p>
+<pre><code>[E0110] Error: collect: `__glyph_el`: names beginning with `__` are the compiler's own, and the emitted module uses them</code></pre>
+            <p>Record field names are not covered, so a JSON field like <code>__typename</code> still works.</p>
+
+            <h3>You can name a type Issue</h3>
+            <p><code>Issue</code> was reserved because every generated validator uses the prelude's <code>Issue</code> type for its error list, so <code>pub type Issue = { id: string, title: string }</code> was refused with E0110. That is a common name in an issue tracker. Now, when a module declares or imports its own <code>Issue</code>, the compiler writes the prelude's as <code>__GlyphIssue</code> in that module's output, and the rest of the module is unchanged. This is also why <code>__</code> names needed reserving: the compiler has to know no user name will collide with the ones it picks.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, for programs that declare a <code>__</code> name. Measured against 0.1.211: <code>pub type __GlyphIssue</code> and a local named <code>__glyph_el</code> both passed <code>check --no-tsc</code> on 0.1.211 and are E0110 on 0.1.212. Rename the binding. The corpus script's 395 programs give the same exit codes on both versions, since none of them used such a name, and the emitted TypeScript is byte-identical.</p>

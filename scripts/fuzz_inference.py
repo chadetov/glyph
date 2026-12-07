@@ -226,14 +226,29 @@ type Seed = typeof SEED
 
 const S: string = "s"
 const N: number = 1
-const B: bool = true
+const B: bool = yes()
 const U: unknown = 1
-const M: Mode = "a"
-const O: Other = "x"
+const M: Mode = mode_a()
+const O: Other = other_x()
 const R: Rec = { name: "r", n: 1, }
 const SH: Shape = Circle(1)
 const XS: Array<string> = ["a", "b"]
 const SD: Seed = SEED
+
+// A union-typed name is initialized through a call, so `tsc` does not
+// narrow it to its initializer at module level (`const M: Mode = "a"` is
+// `"a"` to `tsc` in a module `const`), where Glyph holds the declared type.
+fn mode_a() -> Mode {
+  return "a"
+}
+
+fn other_x() -> Other {
+  return "x"
+}
+
+fn yes() -> bool {
+  return true
+}
 
 fn loose() -> Loose {
   return extern_ts("1")
@@ -735,10 +750,13 @@ const SEED: string = "q";
 type Seed = typeof SEED;
 const S: string = "s";
 const N: number = 1;
-const B: boolean = true;
+function mode_a(): Mode { return "a"; }
+function other_x(): Other { return "x"; }
+function yes(): boolean { return true; }
+const B: boolean = yes();
 const U: unknown = 1;
-const M: Mode = "a";
-const O: Other = "x";
+const M: Mode = mode_a();
+const O: Other = other_x();
 const R: Rec = { name: "r", n: 1 };
 const SH: Shape = Circle(1);
 const XS: Array<string> = ["a", "b"];
@@ -913,6 +931,8 @@ class Verdict:
     # None when not asked, else the probe's verdict and what it saw.
     binding_matches: bool | None = None
     binding_probe: str = ""
+    probe_relation: str | None = None  # equal, tsc-wider, glyph-wider, different
+    probe_tsc_type: str | None = None
     plain_tsc: list[Diag] | None = None
 
 
@@ -1010,7 +1030,7 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
     # Each program is asked about in a project of its own: a query analyses
     # the whole project it is pointed at, and one module is all it needs.
     for m, v in verdicts.items():
-        if (not v.glyph and v.tsc) or any(d.code in MATCH_CODES for d in v.glyph):
+        if bool(v.glyph) != bool(v.tsc):
             p = by_mod[m]
             h = work / "hover" / m
             write_project(h, {m: p.glyph})
@@ -1028,12 +1048,14 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
             except json.JSONDecodeError:
                 v.hover = None
 
-    # 5. Where Glyph refuses a `match` for exhaustiveness, whether the type it
-    # holds for the call is the one `tsc` infers: the rule is Glyph's own only
-    # when it judges the same type (record 237, choice 3).
+    # 5. For every program where the two disagree, whether the type Glyph
+    # holds for the call (hover) is the one `tsc` infers. It decides whether
+    # an allowlisted E0200 or E0218 is Glyph's own rule (record 237, choice
+    # 3), and it is the first split when a finding is assigned a gap (record
+    # 238, section d).
     probes = {}
     for m, v in verdicts.items():
-        if any(d.code in MATCH_CODES for d in v.glyph):
+        if bool(v.glyph) != bool(v.tsc):
             p = by_mod[m]
             text = probe_program(p, v.hover)
             if text is None:
@@ -1052,11 +1074,33 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
                 dd = work / "probe1" / m
                 write_project(dd, {m: t})
                 errs.update(errors_by_module(run_check(glyph, dd, tsc=True)))
-        for m, (_, lines) in probes.items():
+        for m, (_, (line_a, line_b, line_c)) in probes.items():
+            v = verdicts[m]
             ds = errs.get(m, [])
-            bad = [dg for dg in ds if dg.stage != "tsc" or dg.line in lines]
-            verdicts[m].binding_matches = not bad
-            verdicts[m].binding_probe = "; ".join(f"{dg.code} {dg.message}" for dg in bad) or "same type"
+            if any(dg.stage != "tsc" for dg in ds):
+                v.binding_matches = False
+                v.binding_probe = "Glyph refused the probe: " + "; ".join(dg.message for dg in ds if dg.stage != "tsc")
+                continue
+            a = [dg for dg in ds if dg.line == line_a]
+            b = [dg for dg in ds if dg.line == line_b]
+            v.probe_relation = {
+                (False, False): "equal",
+                (True, False): "tsc-wider",
+                (False, True): "glyph-wider",
+                (True, True): "different",
+            }[(bool(a), bool(b))]
+            v.probe_tsc_type = probe_tsc_type(a, b) or v.hover
+            if any(dg.line == line_c for dg in ds):
+                v.probe_relation, v.probe_tsc_type = "different", "any"
+            elif v.probe_relation == "glyph-wider" and _bare(widened(v.probe_tsc_type)) == _bare(display_to_ts(v.hover)):
+                # Glyph has no `true`/`false` or number literal types, and
+                # the probe's `const` keeps them where `tsc` has them.
+                v.probe_relation = "equal"
+            v.binding_matches = v.probe_relation == "equal"
+            v.binding_probe = (
+                "same type" if v.binding_matches
+                else f"{v.probe_relation}: Glyph {json.dumps(v.hover)}, tsc {json.dumps(v.probe_tsc_type)}"
+            )
 
     # 6. Long runs: tsc on the plain-TypeScript rendering of each program
     # Glyph refuses, to hold the projection to it.
@@ -1088,7 +1132,19 @@ def display_to_ts(h: str) -> str | None:
     return t
 
 
-def probe_program(p: Program, hover: object) -> tuple[str, set[int]] | None:
+def probe_tsc_type(a: list[Diag], b: list[Diag]) -> str | None:
+    """`tsc`'s type for the call, read out of the probe's TS2322: line A
+    says "Type '<tsc>' is not assignable to type '<glyph>'", line B the
+    reverse."""
+    for ds, group in ((a, 1), (b, 2)):
+        for d in ds:
+            m = re.match(r"Type '(.*)' is not assignable to type '(.*)'\.?$", d.message)
+            if m:
+                return m.group(group)
+    return None
+
+
+def probe_program(p: Program, hover: object) -> tuple[str, tuple[int, int, int]] | None:
     """The projection with the site replaced by two lines that hold `tsc`'s
     type for the call and Glyph's hover type to each other, both ways; ->
     (text, the probe lines, 1-based)."""
@@ -1107,6 +1163,8 @@ def probe_program(p: Program, hover: object) -> tuple[str, set[int]] | None:
             f"const PROBE_P = {p.call_text}",
             f'const PROBE_A: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof PROBE_P)")',
             f'const PROBE_B: extern_ts("typeof PROBE_P") = extern_ts("(undefined as any as {esc(h)})")',
+            # `any` is assignable both ways, so it is asked about on its own.
+            'const PROBE_C: extern_ts("0 extends (1 & typeof PROBE_P) ? never : 0") = extern_ts("0")',
         ]
         first = len(head) + 2
     else:
@@ -1115,10 +1173,29 @@ def probe_program(p: Program, hover: object) -> tuple[str, set[int]] | None:
             f"  let probe_p = {p.call_text}",
             f'  let _a: extern_ts("{esc(h)}") = extern_ts("(undefined as any as typeof probe_p)")',
             f'  let _b: extern_ts("typeof probe_p") = extern_ts("(undefined as any as {esc(h)})")',
+            '  let _c: extern_ts("0 extends (1 & typeof probe_p) ? never : 0") = extern_ts("0")',
             "}",
         ]
         first = len(head) + 3
-    return "\n".join(head + body) + "\n", {first, first + 1}
+    return "\n".join(head + body) + "\n", (first, first + 1, first + 2)
+
+
+def _bare(t: str | None) -> str | None:
+    return None if t is None else " | ".join(sorted(t.replace("(", "").replace(")", "").split(" | ")))
+
+
+def widened(t: str | None) -> str | None:
+    """`tsc`'s type with boolean and number literals widened, as Glyph has
+    them."""
+    if t is None:
+        return None
+    t = re.sub(r"\b(true|false)\b", "boolean", t)
+    t = re.sub(r"(?<![\w\"'])-?\d+(\.\d+)?(?![\w\"'])", "number", t)
+    parts = []
+    for x in t.split(" | "):
+        if x not in parts:
+            parts.append(x)
+    return " | ".join(parts)
 
 
 def leaked(hover: object) -> bool:
@@ -1270,6 +1347,102 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
 
 
 # ---------------------------------------------------------------------------
+# Which open gap a finding belongs to (record 238, section d). This writes
+# the known table (`--propose-known`); it never decides whether a run passes.
+# The first split is the probe: is Glyph's type for the call `tsc`'s? A
+# finding no rule matches is unmatched, a failure for triage, and never a
+# fallthrough into an existing gap.
+
+D40_MESSAGE = "the function is `async` and the slot is not"
+ARG_CODES = {"TS2345", "TS2322", "TS2353", "TS2739", "TS2740", "TS2741"}
+
+
+def _plain_into_nullable(p: Program) -> bool:
+    return any(q.shape == "nullable" and a.form == "direct" for q, a in zip(p.params, p.args))
+
+
+def _has_callback(p: Program) -> bool:
+    return any(q.shape == "cb" for q in p.params)
+
+
+def _object_union(t: str | None) -> bool:
+    """`tsc` built a union of unrelated candidates (an array or an object
+    among its members), not a join of literals."""
+    return bool(t) and " | " in t and ("[" in t or "{" in t)
+
+
+def _binding_gap(o: "Outcome", names_nullable: bool) -> str | None:
+    """The three predicates for a binding disagreement, in record 238's
+    order."""
+    p, v = o.prog, o.verdict
+    if names_nullable and _plain_into_nullable(p):
+        return "G680"
+    if _has_callback(p) or _object_union(v.probe_tsc_type):
+        return "G726"
+    if v.probe_relation == "tsc-wider":
+        return "G725"
+    return None
+
+
+def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
+    """-> (the gaps a finding belongs to, or None when unmatched; why)."""
+    p, v = o.prog, o.verdict
+    kind = o.kind
+    if kind == "known":
+        return None, "already known"
+    if kind == "unbound":
+        shapes = {q.shape for q in p.params}
+        gaps = [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
+        return (gaps or None), "unbound: by slot kind"
+    if kind == "false-refusal":
+        d40 = [d for d in v.glyph if d.code == "E0211" and D40_MESSAGE in d.message]
+        rest = [d for d in v.glyph if d not in d40]
+        if d40 and rest and all(
+            d.code in ("E0211", "E0204")
+            and ("expected `void`" in d.message or "expected `Nullable<void>`" in d.message)
+            for d in rest
+        ):
+            return ["G733"], "D40 refusal plus its `void` cascade"
+        codes = {d.code for d in v.glyph}
+        if codes <= set(MATCH_CODES) and undecided(v.hover):
+            return ["G734"], "exhaustiveness judged over an undecided call"
+        if codes == {"E0235"} and undecided(v.hover):
+            return ["G727"], "E0235 through an undecided Nullable"
+        if v.probe_relation == "equal":
+            return None, "false refusal with the types equal"
+        if v.probe_relation is None and not undecided(v.hover):
+            return None, f"false refusal with no probe ({v.binding_probe})"
+        # An undecided Glyph type is not `tsc`'s, which is always decided.
+        names = any("Nullable<" in d.message for d in v.glyph)
+        g = _binding_gap(o, names)
+        return ([g] if g else None), f"binding disagreement ({v.probe_relation})"
+    if kind == "disagreement":
+        if v.probe_relation not in (None, "equal"):
+            g = _binding_gap(o, True)
+            return ([g] if g else None), f"binding disagreement ({v.probe_relation})"
+        if v.probe_relation is None:
+            return None, f"missed refusal with no probe ({v.binding_probe})"
+        gaps = []
+        for d in v.tsc:
+            role = role_of(p, d.line, False)
+            g = None
+            if d.code in ARG_CODES:
+                g = "G728"
+            elif p.site == "match" and d.code == "TS18046":
+                g = "G732" if v.hover == "unknown" else None
+            elif p.site == "match" and d.code in ("TS2678", "TS2339", "TS2551"):
+                g = "G729"
+            elif d.code in ("TS2339", "TS2551") and v.hover == "Shape" and role in ("call", "follow"):
+                g = "G731"
+            if g is None:
+                return None, f"{d.code} at {role} with the types equal"
+            if g not in gaps:
+                gaps.append(g)
+        return gaps, "types equal"
+    return None, kind
+
+
+# ---------------------------------------------------------------------------
 # Reporting.
 
 
@@ -1326,9 +1499,10 @@ def report_failure(o: Outcome, full: bool) -> str:
 
 
 def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pathlib.Path | None,
-        cross_check: bool = False) -> list[Outcome]:
+        cross_check: bool = False, known: list[dict] | None = None) -> list[Outcome]:
     allow = load_table(ALLOWLIST, "allow")
-    known = load_table(KNOWN, "known")
+    if known is None:
+        known = load_table(KNOWN, "known")
     progs = [generate(seed, i) for i in indexes]
     batches = [progs[i : i + BATCH] for i in range(0, len(progs), BATCH)]
     base = keep or pathlib.Path(tempfile.mkdtemp(prefix="glyph-inference-"))
@@ -1427,6 +1601,52 @@ def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path 
         shutil.rmtree(scratch, ignore_errors=True)
 
 
+KEPT_GAPS = ("G721",)  # gaps whose rows predate the predicates, kept as they are
+
+
+def propose_known(seed: int, count: int, jobs: int) -> int:
+    table = json.loads(KNOWN.read_text())
+    # A kept row follows its program by index: the plan is the seed's, and
+    # the digest moves only when the generator's text does.
+    kept = [dict(r, digest=generate(r["seed"], r["index"]).digest())
+            for r in table["known"] if r["gap"] in KEPT_GAPS and r["seed"] == seed]
+    outcomes = run(glyph_bin.resolve(), seed, list(range(count)), jobs, None, known=kept)
+    rows, unmatched = list(kept), []
+    for o in outcomes:
+        if not o.fails:
+            continue
+        gaps, why = proposed_gaps(o)
+        if not gaps:
+            unmatched.append((o, why))
+            continue
+        rows.append({"gap": ", ".join(gaps), "outcome": o.kind, "seed": seed, "index": o.prog.index,
+                     "digest": o.prog.digest()})
+    rows.sort(key=lambda r: (r["gap"], r["index"]))
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r["gap"]] = counts.get(r["gap"], 0) + 1
+    print(f"seed {seed}, {count} program(s): {len(rows)} row(s)")
+    for g, n in sorted(counts.items()):
+        print(f"  {g:12} {n}")
+    for o, why in unmatched:
+        print(report_failure(o, full=False))
+        print(f"  unmatched: {why}")
+        print()
+    if unmatched:
+        print(f"{len(unmatched)} finding(s) match no rule. They get no row, so the run keeps failing on "
+              "them until triage names their gap.")
+    if seed != CI_SEED or count != CI_COUNT:
+        print("not the CI seed and count; the table was not rewritten.")
+        return 1 if unmatched else 0
+    lines = ",\n".join("    " + json.dumps(r) for r in rows)
+    head = {k: v for k, v in table.items() if k != "known"}
+    text = json.dumps(head, indent=2)[:-2] + ',\n  "known": [\n' + lines + "\n  ]\n}\n"
+    json.loads(text)
+    KNOWN.write_text(text)
+    print(f"wrote {KNOWN.relative_to(ROOT)}")
+    return 1 if unmatched else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--seed", type=int, default=CI_SEED)
@@ -1438,6 +1658,11 @@ def main() -> int:
     ap.add_argument("--control-bin", type=pathlib.Path,
                     help="with --control, a compiler already built with the control's patch applied")
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
+    ap.add_argument("--propose-known", action="store_true",
+                    help="run the seed against the table's rows for gaps not reassigned here (G721), "
+                         "assign every other finding its gap by record 238's rules, and rewrite the "
+                         "known table (CI seed and count only); a finding no rule matches gets no "
+                         "row, and the mode exits 1")
     ap.add_argument("--ts-cross-check", action="store_true",
                     help="also check every refused program's plain-TypeScript rendering against its "
                          "projection (long runs; not in CI)")
@@ -1456,6 +1681,9 @@ def main() -> int:
 
     if args.control:
         return control(args.control, args.seed, args.count, args.jobs, args.control_bin)
+
+    if args.propose_known:
+        return propose_known(args.seed, args.count, args.jobs)
 
     if shutil.which("tsc") is None:
         print("tsc is not on PATH; this check compares Glyph with `tsc --strict` and cannot run without it.")
@@ -1504,6 +1732,8 @@ def main() -> int:
                 "tsc": [dataclasses.asdict(d) for d in o.verdict.tsc],
                 "tsc_source": o.verdict.tsc_source, "hover": o.verdict.hover,
                 "binding_matches": o.verdict.binding_matches, "binding_probe": o.verdict.binding_probe,
+                "probe_relation": o.verdict.probe_relation, "probe_tsc_type": o.verdict.probe_tsc_type,
+                "gaps": proposed_gaps(o)[0] if o.fails or o.kind == "known" else None,
                 "plain_tsc": None if o.verdict.plain_tsc is None else [dataclasses.asdict(d) for d in o.verdict.plain_tsc],
             }
             for o in outcomes

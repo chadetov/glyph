@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-12-07. -->
 
 28 · Caught earlier
 
@@ -269,6 +269,10 @@ An agent wrote exactly that while building a CSV query tool. It is `E0236` now, 
 
 The emitter writes the `unknown` out, so `tsc` refuses it, and since 0.1.176 Glyph's own checker refuses it too: an `unknown` stands only where `unknown` is declared, at any depth. `--no-tsc` and the editor report `Result<unknown, ...>` written where `Result<User, ...>` is declared as `E0204`, and the help points at `json.parse<T>`, `T.parse` or an `is` pattern.
 
+Reading from the unchecked value is refused too, since 0.1.222. `match json.parse(text) { Ok(data) => data.usr.name, ... }` is `E0265`:  `data` is `unknown`, so `.usr` cannot be read off it . A member read, an index or a call on any value declared `unknown` gets the same answer under `--no-tsc` and in the editor, where before only the `tsc` step of a full build said `TS18046`. A value Glyph has no type for, such as a member of an npm package or an `extern_ts` type, is not `unknown` and is left to `tsc`.
+
+E0265
+
 `Some(u)` written where `Option<User>` is declared still gets past Glyph's checker, because the payload of `Some` is compared only when it is written out. `tsc` refuses it. That is G436, on the [release roadmap](https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md).
 
 G436
@@ -529,4 +533,4 @@ Every code
 
   Separately, the read-site pin that keeps a `bool` or string-literal-union binding matchable follows a type alias only inside the module being emitted, so `pub type Ready = bool` in one module and `let r: catalog.Ready = false` in another still reaches `tsc` as `TS2678`. String-literal unions are covered across modules in all three import spellings, and since 0.1.123 the diagnostic names the declaration (expected `Mode`) under every spelling instead of printing its literal set under one of them.
 
-Code examples on this page are checked against Glyph 0.1.221 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.221 on every build. Last changed 7 Dec 2026.

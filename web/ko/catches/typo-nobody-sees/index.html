@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 보지 못하는 오타","item":"https://glyphlang.io/ko/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#article","headline":"TypeScript의 아무도 보지 못하는 오타","description":"응답에서 필드를 읽는 경우. res.json()은 any이므로, 그에 관한 어떤 것도 검사되지 않습니다.","url":"https://glyphlang.io/ko/catches/typo-nobody-sees/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 보지 못하는 오타","item":"https://glyphlang.io/ko/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#article","headline":"TypeScript의 아무도 보지 못하는 오타","description":"응답에서 필드를 읽는 경우. res.json()은 any이므로, 그에 관한 어떤 것도 검사되지 않습니다.","url":"https://glyphlang.io/ko/catches/typo-nobody-sees/","inLanguage":"ko","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-nobody-sees/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-nobody-sees/" />
@@ -437,17 +437,16 @@
             <p class="c-cfg lint"><b>lint로만</b>lint 규칙 <code>no-unsafe-member-access</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><span class="c-verdict">glyph check가 거부</span><code class="c-ecode">TS18046</code></div>
+            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><span class="c-verdict">glyph check가 거부</span><code class="c-ecode">E0265</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b><code>any</code>가 없습니다.</b> 아무도 검사하지 않은 데이터는 <code>unknown</code>이고, <code>json.parse&lt;User&gt;</code>가 여기에 타입을 부여합니다.</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code>는 닿는 모든 것의 타입 검사를 끄고, 퍼져 나갑니다. <code>data.usr</code>도 <code>any</code>입니다. Glyph에는 <code>any</code>가 없습니다. 여기서의 거부는 <code>glyph check</code>와 <code>glyph build</code>가 실행하는 <code>tsc</code> 단계에서 나옵니다. Glyph 자체 검사기는 아직 이를 보지 못합니다(G381).</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">점수에 동의하지 않나요?</a></p>
+        <p class="c-note"><code>any</code>는 닿는 모든 것의 타입 검사를 끄고, 퍼져 나갑니다. <code>data.usr</code>도 <code>any</code>입니다. Glyph에는 <code>any</code>가 없습니다. Glyph 자체 검사기가 이 읽기를 거부하므로(E0265) 에디터와 에이전트 도구에서도 보이며, 도움말은 <code>json.parse&lt;User&gt;</code>를 가리킵니다.</p>
+        <p class="c-links"><a class="c-play" href="/playground/#example=typo-nobody-sees">플레이그라운드에서 열기</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">점수에 동의하지 않나요?</a></p>
       </article>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/connection-left-open/">

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の誰も気づかないタイポ","item":"https://glyphlang.io/ja/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#article","headline":"TypeScript の誰も気づかないタイポ","description":"レスポンスからフィールドを読む。 res.json() は any なので、何も検査されません。","url":"https://glyphlang.io/ja/catches/typo-nobody-sees/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の誰も気づかないタイポ","item":"https://glyphlang.io/ja/catches/typo-nobody-sees/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#article","headline":"TypeScript の誰も気づかないタイポ","description":"レスポンスからフィールドを読む。 res.json() は any なので、何も検査されません。","url":"https://glyphlang.io/ja/catches/typo-nobody-sees/","inLanguage":"ja","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/typo-nobody-sees/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-nobody-sees/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-nobody-sees/" />
@@ -437,17 +437,16 @@
             <p class="c-cfg lint"><b>lint のみ</b>lint ルール <code>no-unsafe-member-access</code> で検出されます</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><span class="c-verdict">glyph check で拒否</span><code class="c-ecode">TS18046</code></div>
+            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><span class="c-verdict">glyph check で拒否</span><code class="c-ecode">E0265</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="k">match</span> json.parse(text) {
   <span class="t">Ok</span>(data) <span class="op">=&gt;</span> data.usr.name,
   <span class="t">Err</span>(_) <span class="op">=&gt;</span> <span class="s">"unreadable"</span>,
-}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[TS18046] Error: tsc: 'data' is of type 'unknown'.</span>
-<span class="h">Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.</span></pre></div>
+}</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0265] Error: typecheck: `data` is `unknown`, so `.usr` cannot be read off it</span></pre></div>
             <p class="c-result"><b><code>any</code> はありません。</b>誰も検査していないデータは <code>unknown</code> で、<code>json.parse&lt;User&gt;</code> が型を与えます。</p>
           </div>
         </div>
-        <p class="c-note"><code>any</code> は触れるものすべての型検査を無効にし、しかも広がります。<code>data.usr</code> も <code>any</code> です。Glyph には <code>any</code> がありません。ここでの拒否は、<code>glyph check</code> と <code>glyph build</code> が実行する <code>tsc</code> のステップから来ています。Glyph 自身の型検査はまだこれを検出しません（G381）。</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">この評価に異論がありますか？</a></p>
+        <p class="c-note"><code>any</code> は触れるものすべての型検査を無効にし、しかも広がります。<code>data.usr</code> も <code>any</code> です。Glyph には <code>any</code> がありません。Glyph 自身の型検査がこの読み取りを拒否する（E0265）ので、エディタとエージェントのツールにも見え、ヘルプは <code>json.parse&lt;User&gt;</code> を示します。</p>
+        <p class="c-links"><a class="c-play" href="/playground/#example=typo-nobody-sees">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">この評価に異論がありますか？</a></p>
       </article>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/connection-left-open/">

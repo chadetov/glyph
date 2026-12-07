@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/early-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Why does Glyph catch what tsc catches, but earlier?","item":"https://glyphlang.io/answers/early-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/early-errors/#article","headline":"Why does Glyph catch what tsc catches, but earlier?","description":"Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.","url":"https://glyphlang.io/answers/early-errors/","inLanguage":"en","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/early-errors/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/early-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Why does Glyph catch what tsc catches, but earlier?","item":"https://glyphlang.io/answers/early-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/early-errors/#article","headline":"Why does Glyph catch what tsc catches, but earlier?","description":"Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.","url":"https://glyphlang.io/answers/early-errors/","inLanguage":"en","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/early-errors/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/early-errors/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/early-errors/" />
@@ -967,6 +967,16 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
         <code>Result&lt;unknown, ...&gt;</code> written where <code>Result&lt;User, ...&gt;</code>
         is declared as <code>E0204</code>, and the help points at <code>json.parse&lt;T&gt;</code>,
         <code>T.parse</code> or an <code>is</code> pattern.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Reading from the
+        unchecked value is refused too, since 0.1.222. <code>match json.parse(text) { Ok(data)
+        =&gt; data.usr.name, ... }</code> is <code>E0265</code>: <code>`data` is `unknown`, so
+        `.usr` cannot be read off it</code>. A member read, an index or a call on any value
+        declared <code>unknown</code> gets the same answer under <code>--no-tsc</code> and in the
+        editor, where before only the <code>tsc</code> step of a full build said
+        <code>TS18046</code>. A value Glyph has no type for, such as a member of an npm package
+        or an <code>extern_ts</code> type, is not <code>unknown</code> and is left to
+        <code>tsc</code>.</p></div>
+      <div class="ak-chips"><span class="chip code">E0265</span></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>Some(u)</code> written where
         <code>Option&lt;User&gt;</code> is declared still gets past Glyph's checker, because
         the payload of <code>Some</code> is compared only when it is written out. <code>tsc</code> refuses it. That is G436,
@@ -1334,7 +1344,7 @@ fn wrong() -&gt; Cfg { return { mode: "nope" } }
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.221 on every build. Last changed <time datetime="2026-11-25">25 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.221 on every build. Last changed <time datetime="2026-12-07">7 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/tooling/">
           <span class="dir">&larr; Previous</span>

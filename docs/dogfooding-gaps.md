@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-577 entries, 413 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+579 entries, 414 are fixed, 12 are partly fixed, 18 are decided or resolved, and
+135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16515,8 +16515,8 @@ and is the owner's to confirm.
   map and a record field holding a function (`r["f"](1)`) are not this
   rule's. It is a refusal `tsc` does not make, justified as E0234's
   existing rule in its second spelling: a method has one spelling, the
-  dot, and the write it hid is held to `mut` again. A `bool`'s dot reads stay
-  unjudged (G507); its index spelling is refused like the others.
+  dot, and the write it hid is held to `mut` again. A `bool`'s dot reads
+  stayed unjudged then (G507); since 0.1.223 they are checked too (G431).
 
 - **G426. The value-position help for an optional mutating call drops the
   `?.`.** `let n = s.opt?.pop()` on `type S = { opt?: Array<number>, }` is
@@ -16688,7 +16688,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.221 (the release build) with the 0.1.209 stamp's probe g430: in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the file unchanged.*
 
-- **G431. A member Glyph's checker does not know on a `boolean` passes
+- **G431. [HALF FIXED] A member Glyph's checker does not know on a `boolean` passes
   without `tsc`.** `let same = 1 == 2` then `same.to_string()` is `no
   diagnostics` under `check --no-tsc`; full `check` reports `[TS2339]
   Property 'to_string' does not exist on type 'boolean'`. The generated
@@ -16719,6 +16719,24 @@ and is the owner's to confirm.
   *Reproduced against 0.1.215 (the release build) with the 0.1.209 stamp's probe g431: `let same = 1 == 2` then `same.to_string()`: `--no-tsc` reports no diagnostics; full `check` reports TS2339 on `to_string` (and TS2367 on `1 == 2`).*
 
   *Reproduced against 0.1.221 (the release build) with the 0.1.209 stamp's probe g431: `let same = 1 == 2` then `same.to_string()`: `--no-tsc` reports no diagnostics; full `check` reports TS2339 on `to_string` (and TS2367 on `1 == 2`).*
+
+  Folded in from G507, its second number (record 196's probe `boolm.glyph`):
+  `b.nope` on a declared `bool` drew nothing under `check --no-tsc` while
+  `n.nope` on a `number` was E0210, reproduced on every release build from
+  0.1.178 to 0.1.220. Since 0.1.182 the generated table held `bool`'s list
+  (seven members, read from TypeScript 6.0.3) for G502's relation alone.
+
+  The receiver half is fixed in 0.1.223 (records 216 and 235). A `bool` is a
+  built-in receiver: a member TypeScript's library does not give a
+  JavaScript boolean is E0210 naming `bool` (TS2339), so `b.nope`,
+  `b.to_string()` and `b.length` on a declared `bool` are refused, through a
+  second name and a `T: bool` bound too, and `b.valueOf()` and
+  `b.toString()` pass, typed from the generated rows. A method read without
+  being called (`let f = b.valueOf`) is E0234, as on a `bigint`. What
+  remains is this entry's own reproduction: `let same = 1 == 2` leaves
+  `same` untyped, because a comparison's result is, so `same.to_string()`
+  still passes `check --no-tsc`. That is G678, scheduled for 0.1.224; this
+  entry closes with it.
 
 - **G432. A `??` default that disagrees with a `Nullable` or optional left
   side is left unchecked.** On `n: Nullable<number>`, `let z: string = n ??
@@ -18019,7 +18037,7 @@ and is the owner's to confirm.
   `"a"`. Not covered: an `async` lambda (G661), and a `void` return where a
   value is declared (G662).
 
-- **G504. A member read on an unbounded type parameter passes.** `x.name` on
+- **G504. [FIXED] A member read on an unbounded type parameter passes.** `x.name` on
   `fn n4<T>(x: T)` passes `check --no-tsc`; `tsc` refuses it (TS2339).
   Record 182's N4, numbered by decision record 196.
 
@@ -18039,6 +18057,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.214 (the release build) with the 0.1.208 minimal probe of record 196's gap function: `x.name` on `fn n4<T>(x: T)` exits 0 under `check --no-tsc`; full `check` reports TS2339.*
 
   *Reproduced against 0.1.220 (the release build) with the 0.1.208 minimal probe of record 196's gap function: `x.name` on `fn n4<T>(x: T)` exits 0 under `check --no-tsc`; full `check` reports TS2339.*
+
+  Fixed in 0.1.223 (record 216; D58 amended). A member read on one of the
+  body's own type parameters is E0210 when nothing in its bound declares a
+  member: no bound, a bound of `unknown` (directly or through a second
+  name), or a bound that is another such parameter. `tsc` 6 gives that
+  parameter no members, `Object`'s included, so `x.toString()`,
+  `x.valueOf()`, `x.hasOwnProperty("a")` and `x.constructor` are refused as
+  `x.name` is (TS2339 on each). It reaches the parameter through an array's
+  element, a `?.` into a `Nullable<T>` and inside a lambda. A bound the
+  checker reads is still read as itself (G263), and an `extern_ts` or
+  `typeof` bound is left to `tsc`. E0265 still skips `T: unknown`; that read
+  is this E0210 on `T`. An index or a call on the same parameter is G679.
 
 - **G505. [FIXED] The arguments of a `mut` method call are never checked.** On an
   `Array<string>`, `mut v.push(5)`, `mut v.push("a", 5)`, `mut v.unshift(5)`,
@@ -18090,31 +18120,11 @@ and is the owner's to confirm.
   `not_indexed`. `glyph_dependencies` reads the same view. The probe now lists
   three entries, the third at line 3 with `context: "example"` and E0103.
 
-- **G507. A member read on a `bool` is not checked.** `b.nope` on a `bool`
-  passes `check --no-tsc`, while `n.nope` on a `number` is E0210. The
-  `boolean` receiver has no apparent-member list in the generated table.
-  Filed by decision record 196.
-
-  *Reproduced against 0.1.178 (the published release) by record 196's probe
-  `boolm.glyph`: `b.nope` exits 0 under `check --no-tsc`.*
-
-  *Reproduced against 0.1.184 (the release build) by record 196's probe `boolm.glyph`: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  Since 0.1.182 the generated table holds `bool`'s list (seven members, read
-  from TypeScript 6.0.3), used by the interface rule only (G502). A member
-  read on a `bool` is still not checked against it.
-
-  *Reproduced against 0.1.190 (the release build) by record 196's probe `boolm.glyph`: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  *Reproduced against 0.1.196 (the release build) by record 196's probe `boolm.glyph`: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  *Reproduced against 0.1.202 (the release build) by a fresh `boolm.glyph` (record 196's probe was lost in the machine move): `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  *Reproduced against 0.1.208 (the release build) by a fresh `boolm.glyph`-style probe: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  *Reproduced against 0.1.214 (the release build) by the 0.1.208 `boolm.glyph`-style probe: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
-
-  *Reproduced against 0.1.220 (the release build) by the 0.1.208 `boolm.glyph`-style probe: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
+- **G507. [DUPLICATE of G431] A member read on a `bool` is not checked.**
+  `b.nope` on a `bool` passed `check --no-tsc`, while `n.nope` on a `number`
+  is E0210. Filed by decision record 196 for the problem G431 had filed.
+  Record 216 makes G431 the canonical number; this entry's reproductions are
+  in G431, and the receiver half it describes closed there in 0.1.223.
 
 - **G511. [FIXED] An index expression's key is not compared with the key type.**
   On reads and writes, for maps and arrays. With `type Mode = "read" |
@@ -19368,6 +19378,44 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.221 (the release build): `glyph query hover` on `p` in `let p
   = opt(u, loose())`, with `type Loose = extern_ts("any")`, prints `null`.*
+
+- **G678. A comparison's result and `!`'s are untyped.** `let same = 1 ==
+  2` leaves `same` with no type, so `same.to_string()` passes `check
+  --no-tsc` (G431's reproduction), and so does `let n: number = a == b`;
+  `tsc` types each result `boolean` and refuses both (TS2339, TS2322). The
+  checker types `==`, `!=`, `<`, `>`, `<=`, `>=`, `&&`, `||` and unary `!`
+  as `Unknown`, although D99 holds the operands of `&&`, `||` and `!` to
+  `bool`. Filed by record 235. The fix it specifies: the six comparisons
+  and `!` give `bool` always, whatever the operands, as `tsc` gives
+  `boolean` for each with `any` operands too; `&&` and `||` give `bool`
+  only when both operands are `bool`, and stay undecided when an operand is
+  undecided (`tsc` types `x && y` with `x: any` as the operand union) or is
+  refused by E0264 (one mistake, one diagnostic: record 148); `??` is
+  unchanged. Acceptance: G431's reproduction is E0210 ("did you mean
+  `toString`") and G431 closes; `let n: number = a == b` is E0204;
+  `fn(x) { x > 1 }` where `fn(number) -> number` is declared is E0211;
+  `match a > b` with both arms passes and with `false` missing is E0200;
+  both `or-on-a-number` units keep exactly one diagnostic (E0264); `x && y`
+  with an npm `x` stays undecided; hover on `same` shows `bool`; record
+  222's signature rows, `sound.py`, record 229's `wid` and `map2`, the
+  corpus, the 32 apps and the suite still pass.
+
+  *Reproduced against 0.1.221 (the 0.1.223 build, before its version bump): `let same = 1 == 2` then
+  `same.to_string()` exits 0 under `check --no-tsc`; full `check` reports
+  TS2339 on `to_string` (and TS2367 on `1 == 2`).*
+
+- **G679. An index or a call on an unbounded type parameter is not
+  judged.** In `fn f<T>(x: T)`, and with `T: unknown`, `x[0]` and `x()` pass
+  `check --no-tsc`; full `check` reports TS7053 ("can't be used to index
+  type 'unknown'") and TS2349 ("This expression is not callable"). G504
+  refuses a member read on the same parameter; an index read goes through
+  D79's key helper and a call through the call checker, each with its own
+  refusal shape, so record 235 keeps them out of that release and files
+  them as one gap.
+
+  *Reproduced against 0.1.221 (the 0.1.223 build, before its version bump): `return x[0]` and
+  `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check
+  --no-tsc` and 1 under full `check`, with TS7053 and TS2349.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

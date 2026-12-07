@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-574 entries, 406 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-140 are open. G144, the D28 boundary cast that never reached the returns a
+574 entries, 407 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+139 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18924,7 +18924,7 @@ and is the owner's to confirm.
   runs, about 1.5 s each), with the integration binary at `--test-threads=4`,
   and in the full suite at `RUST_TEST_THREADS=8`.*
 
-- **G660. A generic call's declared type does not reach a lambda's
+- **G660. [FIXED] A generic call's declared type does not reach a lambda's
   returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =
   "a" | "b"`, `let t: Mode = ap(fn() { "a" })` is E0204 "expected `Mode`,
   found `string`"; `tsc` accepts it, because the call's contextual type
@@ -18944,6 +18944,23 @@ and is the owner's to confirm.
   exits 1 under `check --no-tsc` and full `check` on all three, E0204 "found
   `string`" on the 0.1.216 build and "found `void`" on the other two; `tsc`
   6.0.3 accepts the same TypeScript.*
+
+  Fixed in 0.1.217, with the rule record 229 gave: a type the call's
+  position declares for its result reaches a callee type parameter the
+  arguments leave unbound, through the callee's return (`tsc`'s return-type
+  inference), and where it holds a literal set the lambda keeps the literal
+  it returns. `let t: Mode = ap(fn() { "a" })` binds `"a"` and passes both
+  modes; `let ys: Array<Mode> = mapx(xs, fn(x) { "a" })` binds `U` the same
+  way; `memo` passes `check --no-tsc` and full `check`. The positions that
+  declare it are an annotated `let` or `const`, a `return` under a declared
+  return, a `mut` target, a record field, an array element, an argument slot
+  (a generic one through its type arguments and the arguments before it, so
+  `let g: Mode = takesg(m, ap(fn() { "a" }))` passes), and a call a lambda
+  returns where that lambda's return is known. The literal is kept, not
+  trusted: `let t: Mode = ap(fn() { "c" })` is E0204 "found `"c"`", which is
+  `tsc`'s TS2322. Where nothing declares the result it widens as before, so
+  `let t6b = ap(fn() { "a" })` read as a `Mode` stays refused (a.ts t6c) and
+  `mut` of `"d"` into it stays accepted (c.ts t2), as `tsc` has them (D98).
 
 - **G661. An unannotated `async` lambda's return is not compared with the
   function type its position declares.** `let h: async fn() -> string =

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-587 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-141 are open. G144, the D28 boundary cast that never reached the returns a
+591 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+145 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19352,7 +19352,9 @@ and is the owner's to confirm.
   `async` one still lowers to `async fn() -> void`, and the relation skips a
   `void` return, so only D40's kind rules judge it. Reading it means
   settling a returned pending value as `return` does in an `async fn`
-  (D51). Found by the 0.1.216 builder.
+  (D51). Found by the 0.1.216 builder. G733, the `void` an async lambda
+  refused under D40 still binds, ships with it (record 238): both are the
+  async lambda's lowering to `async fn() -> void`.
 
   *Reproduced against 0.1.214 (the published release), the 0.1.215 build
   and the 0.1.216 build before its version bump: exit 0 under `check --no-tsc`
@@ -19414,6 +19416,8 @@ and is the owner's to confirm.
   reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 319 false refusals and
   384 unbound calls.*
 
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 909 (195 of them shared with G724) findings in seed 1's 50,000 programs name G680.*
+
 - **G724. An object literal given to a record-alias slot binds nothing from
   its fields.** With `type Box<T> = { v: T }` and `fn g<T: Mode>(p0: Box<T>,
   p1: Box<T>) -> T`, `const K: Other = g({ v: O, }, { v: M, })` passes
@@ -19425,6 +19429,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.222 (the release build): seed 1 programs 0, 20 and 34 pass `check --no-tsc` with hover `T`
   on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In
   seed 1's 50,000 programs: 725 unbound calls with a `Box<T>` slot.*
+
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 724 (195 shared with G680) findings in seed 1's 50,000 programs name G724.*
 
 - **G725. The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
@@ -19440,6 +19446,8 @@ and is the owner's to confirm.
   and accepted by `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000
   programs: 534 false refusals.*
 
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 398 findings in seed 1's 50,000 programs name G725.*
+
 - **G726. With no common supertype among the covariant candidates, the
   contravariant one does not bind.** `tsc` binds a type parameter from its
   covariant candidates and, when those have no common supertype and a
@@ -19454,6 +19462,8 @@ and is the owner's to confirm.
   `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 110 false
   refusals.*
 
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 295 findings in seed 1's 50,000 programs name G726.*
+
 - **G727. E0235 judges a `Nullable` whose inner type is undecided.** With
   `fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T>`, `g(loose(), R).name`
   (with `loose()` an `extern_ts("any")`) is E0235 "`.name` reads through a
@@ -19465,6 +19475,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.222 (the release build): seed 1 programs 99 and 745 are E0235 under Glyph and accepted by
   `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 68 false
   refusals.*
+
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 68 findings in seed 1's 50,000 programs name G727.*
 
 - **G728. An argument is not compared with the binding once `T` is bound.**
   Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
@@ -19480,7 +19492,12 @@ and is the owner's to confirm.
   --no-tsc` and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed
   1's 50,000 programs: 1,035 decided disagreements.*
 
-- **G729. A `match` arm of another kind than the scrutinee is not refused.**
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 339 (15 shared with G729, 9 with G731) findings in seed 1's 50,000 programs name G728.*
+
+- **G729. A union or `unknown` value used as something it is not is not
+  refused.** The scope record 238 gave it: a `match` arm of another kind than
+  the scrutinee (this entry), a variant arm over an `unknown` scrutinee
+  (G732), and a field read on a tagged union (G731), which ship together.
   A `true`/`false` arm on a string-literal set, or a variant pattern
   (`Circle(k)`) on a record, passes `check --no-tsc`; `tsc` gives TS2678 on
   the arm, and the emitted `.tag`/`.value` read gives TS2339. Not an
@@ -19491,6 +19508,62 @@ and is the owner's to confirm.
   *Reproduced against 0.1.222 (the release build): seed 1 programs 87 and 538 pass `check --no-tsc` and full `check`
   refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 277
   decided disagreements.*
+
+  *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 198 (15 shared with G728) findings in seed 1's 50,000 programs name G729.*
+
+- **G731. A field read on a tagged union passes.** With `type Shape =
+  Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
+  `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call
+  returns the union; `tsc` refuses both (TS2339 "Property 'n' does not exist on type
+  'Shape'"). Not an inference gap. A read of a field on a value whose type is
+  a tagged union (D8) should be E0210 unless every variant's payload has that
+  field. Ships with G729 (record 238). Found by the inference generator.
+
+  *Reproduced against 0.1.222 (the release build): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on
+  the call and full `check` refuses it (TS2339); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.
+  Record 238's probe file `linus238/m` shows the declared-`const` case. In
+  seed 1's 50,000 programs: 42 findings name G731 (9 shared with G728).*
+
+- **G732. A variant arm over an `unknown` scrutinee is not refused.**
+  `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
+  `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and
+  `tsc` refuses it (TS18046 "'__m0' is of type 'unknown'"). G381's family.
+  It is general, not only a generic call's result. Ships with G729 (record
+  238). Found by the inference generator.
+
+  *Reproduced against 0.1.222 (the release build): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on
+  the call, and full `check` refuses it with TS18046; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.
+  In seed 1's 50,000 programs: 9 findings name G732.*
+
+- **G733. An async lambda refused under D40 still binds its type parameter
+  as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },
+  async fn() { Circle(2) })` draws D40's E0211 at the async lambda, which is
+  right and Glyph's own, and a second E0211 "expected `void`, found
+  `unknown`" at the other argument: the refused lambda, lowered to `async
+  fn() -> void` (G661), still contributed `void` as a candidate. One mistake
+  gives two diagnostics, which record 148 forbids. A refused argument must
+  contribute no candidate. The generator counts these programs as D40
+  (allowlisted) plus this gap. Ships with G661 (record 238).
+
+  *Reproduced against 0.1.222 (the release build): seed 1 program 14251 draws both E0211s and `tsc` accepts the
+  program; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 5 findings
+  name G733.*
+
+- **G734. Exhaustiveness is judged over a call whose type is undecided.**
+  With `SD: typeof SEED`, `match g(SD, S) { "a" => .., "b" => .., "c" => .. }`
+  hovers `Nullable<?>` at the call (G676 leaves `T` undecided) and
+  is still E0218 "non-exhaustive match on `string`". The checker gives one
+  expression two types: hover reads the call's binding, and exhaustiveness
+  reads something else. `tsc` accepts the program, and no rule names the
+  refusal: a false refusal. The fix is that exhaustiveness and every other
+  check read the call's own binding, the type hover shows, and that a `?`
+  scrutinee is not judged for coverage. Ships with G680 and G727 (record
+  238), which withdrew record 237's reading of this program as correct.
+
+  *Reproduced against 0.1.222 (the release build): seed 1 program 1 is E0218 with hover `Nullable<?>` on the call and
+  `tsc` accepts it; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 198
+  findings name G734 (exhaustiveness refused with Glyph's type for the call
+  undecided).*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

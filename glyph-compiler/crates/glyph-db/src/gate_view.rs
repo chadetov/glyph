@@ -27,7 +27,7 @@ use std::sync::Arc;
 
 use glyph_ast::{Annotation, Decl};
 use glyph_lexer::{tokenize, Token};
-use glyph_resolver::{collect_module_symbols, resolve_module};
+use glyph_resolver::{collect_module_symbols_with, resolve_module};
 use glyph_typechecker::assign_types_with_relations;
 
 use crate::{parse_module, type_map, Db, ParsedModule, Resolved, SalsaDeclTy, SourceFile, Types};
@@ -342,7 +342,12 @@ pub fn test_view(db: &dyn Db, file: SourceFile) -> TestView {
             )
         }
     };
-    let symbols = match collect_module_symbols(&augmented) {
+    // The appended `__glyph_example_N` / `__glyph_run_N` functions carry the
+    // compiler's `__` prefix, so this copy admits a top-level `fn` with it, as
+    // the gate's own database does (G643, D95). The file's own queries have
+    // already refused an author's `__` function, and every other declaration
+    // and local, the fence's code included, is still held to the rule.
+    let symbols = match collect_module_symbols_with(&augmented, true) {
         Ok(s) => s,
         Err(_) => {
             return give_up(

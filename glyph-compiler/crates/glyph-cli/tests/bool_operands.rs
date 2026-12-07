@@ -185,6 +185,32 @@ fn a_literal_set_is_not_a_bool_and_has_no_empty_string_test() {
 }
 
 #[test]
+fn a_literal_set_with_and_without_the_empty_string_gets_its_own_help() {
+    // Record 232's `lit` probe: the two kinds of literal set stay apart.
+    let src = "module main\n\
+               \n\
+               type M = \"a\" | \"b\"\n\
+               type E = \"\" | \"a\"\n\
+               \n\
+               pub fn work(m: M, e: E, flag: bool) -> bool {\n\
+               \x20 let r = m && flag\n\
+               \x20 let q = e && flag\n\
+               \x20 return r\n\
+               }\n";
+    let found = refusals(src);
+    assert_eq!(found.len(), 2, "{found:?}");
+    let m = found.iter().find(|f| f.1.starts_with("`m`")).expect("the set without `\"\"`");
+    assert_eq!(m.0, "E0264");
+    assert!(
+        m.2.starts_with("Every value of `M` is a string that is not empty, which JavaScript reads as true, so the test passes whatever the value is."),
+        "{m:?}"
+    );
+    let e = found.iter().find(|f| f.1.starts_with("`e`")).expect("the set with `\"\"`");
+    assert_eq!(e.0, "E0264");
+    assert!(e.2.starts_with("Write the test out: `e != \"\"`."), "{e:?}");
+}
+
+#[test]
 fn a_joined_literal_operand_is_refused_by_its_name() {
     // `pair(m, "c")` is a `Ty::LiteralJoin` holding `Mode` by name and the
     // loose literal: it is judged, and the diagnostic names the join.

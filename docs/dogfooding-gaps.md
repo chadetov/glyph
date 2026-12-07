@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-556 entries, 394 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+558 entries, 395 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18403,6 +18403,45 @@ and is the owner's to confirm.
   changes no verdict for `Array` and keeps the class whole. `glyph query assignable`
   answers WILL_FAIL for all six pairings, held by the G536 exact-or-absent
   case.
+
+- **G642. [FIXED] A browser page cannot fetch.** The global `fetch` was E0103
+  (unresolved name), and `std/http`, the only client, failed a Vite browser
+  bundle on `node:http` and `node:net` while `glyph check` passed the page:
+  `"createServer" is not exported by "__vite-browser-external"`. The client
+  half of `http.ts` used only `fetch`, `AbortController`, `setTimeout` and
+  `JSON`, all on every host; the server half's imports came with it. The
+  reference app worked around it with `timers.sleep` and seed JSON. Filed by
+  record 213.
+
+  *Fixed by D96 in 0.1.212:* `std/fetch` owns the client (the nine functions
+  and the five types, same names, same defaults) and imports nothing from
+  node; `std/http` keeps its whole surface, its client types are second names
+  for `std/fetch`'s and its client functions call them. A browser `manual`
+  redirect is an `Err` of `kind: "status"` naming the policies that work. A
+  suite test bundles every module the stdlib reference lists under "Any host"
+  with `esbuild --platform=browser`, so the host table is checked. The
+  unresolved `fetch` global now points at `std/fetch`. Verified against the
+  0.1.212 release build: a page over `std/fetch` bundles with Vite (exit 0),
+  renders the fetched JSON and the 404 `Err` in headless Chromium, and the
+  same module under `glyph run` prints the same lines from a local server.
+  The reference app's own move waits for `next-react-app`.
+
+- **G646. `glyph gen openapi --client` writes `std/http`, so a generated client
+  does not bundle for a page.** The generated module imports
+  `std/http { get, Response, HttpError }`, and `std/http` loads `node:http`
+  and `node:net`, so the client passes `glyph build` and `tsc --strict` and
+  then fails a browser bundle. The same file with the import changed to
+  `std/fetch` bundles, since the names and signatures are the same and
+  `std/http`'s five client types are second names for `std/fetch`'s (D96).
+  The generator's output changes, so it is its own release. Filed by decision
+  record 214 at G642's merge.
+
+  *Reproduced against 0.1.208 (the 0.1.212 branch build, before the version
+  bump): a one-operation OpenAPI 3 spec through `gen openapi --client`, then
+  `glyph build` (exit 0, `tsc --strict` passed), then
+  `esbuild gen/spec.ts --bundle --platform=browser` exits 1 with
+  `Could not resolve "node:http"` and `Could not resolve "node:net"`; with
+  the import changed to `std/fetch` the same bundle exits 0.*
 
 - **G648. A named union, then a literal, binds first-wins where `tsc` joins
   them.** With `type Mode = "a" | "b"`, `fn pair<T>(a: T, b: T) -> T` and

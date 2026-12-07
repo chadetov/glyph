@@ -19400,7 +19400,7 @@ and is the owner's to confirm.
   222's signature rows, `sound.py`, record 229's `wid` and `map2`, the
   corpus, the 32 apps and the suite still pass.
 
-  *Reproduced against 0.1.221 (the 0.1.223 build, before its version bump): `let same = 1 == 2` then
+  *Reproduced against 0.1.223 (the release build): `let same = 1 == 2` then
   `same.to_string()` exits 0 under `check --no-tsc`; full `check` reports
   TS2339 on `to_string` (and TS2367 on `1 == 2`).*
 
@@ -19413,7 +19413,7 @@ and is the owner's to confirm.
   refusal shape, so record 235 keeps them out of that release and files
   them as one gap.
 
-  *Reproduced against 0.1.221 (the 0.1.223 build, before its version bump): `return x[0]` and
+  *Reproduced against 0.1.223 (the release build): `return x[0]` and
   `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check
   --no-tsc` and 1 under full `check`, with TS7053 and TS2349.*
 

@@ -22212,9 +22212,8 @@ fn main(argv: Array<string>) -> number {
 /// emits is declared `[any, any]`, so this program passed both checks on the
 /// release branch and `glyph run` crashed with `s.toUpperCase is not a
 /// function` on `[10, 20]`. Glyph's checker refuses the index where a
-/// `string` or a `number` is declared (G325, D65), without `tsc`; full
-/// `check` refuses a method called on it (TS18046), which Glyph's checker
-/// does not judge (G381).
+/// `string` or a `number` is declared (G325, D65), without `tsc`, and a
+/// method called on it is E0265 (G381), where `tsc` says TS18046.
 #[test]
 fn a_declared_unknown_loop_binding_is_unknown_to_tsc() {
     let text = r#"module main
@@ -22261,7 +22260,12 @@ fn walk(v: unknown) -> string {
         spawn_glyph(&[std::ffi::OsStr::new("check"), std::ffi::OsStr::new("--no-test"), main.as_os_str()]);
     assert_eq!(code, 1, "{stdout}\n{stderr}");
     let all = format!("{stdout}\n{stderr}");
-    assert!(all.contains("[TS18046] Error: tsc: 'i' is of type 'unknown'."), "{all}");
+    // Since 0.1.222 Glyph's own checker refuses the read (E0265, G381) at
+    // the site where `tsc` said TS18046, so the check stops before `tsc`.
+    assert!(
+        all.contains("[E0265] Error: typecheck: `i` is `unknown`, so `.toUpperCase` cannot be read off it"),
+        "{all}"
+    );
 }
 
 /// `examples/01_validator.glyph` passes full `check`, `tsc` included, now that

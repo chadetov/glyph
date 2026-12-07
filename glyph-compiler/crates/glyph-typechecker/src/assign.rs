@@ -20513,9 +20513,10 @@ fn run(r: Result<number, E>) -> number {
 
     #[test]
     fn generic_call_with_unknown_argument_leaves_param_open() {
-        // When the argument type is Unknown nothing is bound, so the return
-        // stays the open `Ty::Param` (no worse than before instantiation,
-        // and not falsely pinned to Unknown). Here `pick`'s argument is a
+        // When the argument type is Unknown nothing is bound, and the return
+        // is undecided (`Ty::Unknown`, the checker's `?`): never pinned to a
+        // decided type such as `unknown`, and never the callee's own `T`
+        // leaking into the caller (G675, G676). Here `pick`'s argument is a
         // call through a member access, which types as Unknown.
         let (m, _, tm) = type_map_of(
             "module x\n\
@@ -20524,8 +20525,8 @@ fn run(r: Result<number, E>) -> number {
         );
         let call = nth_decl_first_let_span(&m, 1);
         assert!(
-            matches!(tm.get(call), Ty::Param { .. }),
-            "unknown arg should leave T open as Ty::Param; got {:?}",
+            matches!(tm.get(call), Ty::Unknown),
+            "unknown arg should leave T undecided; got {:?}",
             tm.get(call)
         );
     }

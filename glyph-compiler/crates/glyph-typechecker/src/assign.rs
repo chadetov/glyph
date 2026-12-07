@@ -17052,19 +17052,21 @@ mod tests {
         let errs = errors_of(
             "module m\nfn e(v: unknown) -> number {\n  return match v { is Array<string> => 1, else => v.lenght, }\n}\n",
         );
-        assert!(errs.is_empty(), "{errs:?}");
+        // The `else` arm keeps `unknown`, so the read is E0265 (G381), not
+        // E0210 against an `Array<string>`.
+        assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0265"], "{errs:?}");
     }
 
     /// `Option`, `Result` and `Nullable` have no `is` check (E0300 at emit),
-    /// so an arm naming one does not narrow, and the checker adds nothing
-    /// beside the emitter's refusal.
+    /// so an arm naming one does not narrow: the name stays `unknown`, and a
+    /// read off it is E0265 (G381), not E0210 against the container.
     #[test]
     fn g415_an_is_arm_on_a_container_with_no_check_does_not_narrow() {
         for t in ["Option<string>", "Result<string, string>", "Nullable<string>"] {
             let errs = errors_of(&format!(
                 "module m\nfn a(v: unknown) -> unknown {{\n  return match v {{ is {t} => v.zzz, else => v, }}\n}}\n"
             ));
-            assert!(errs.is_empty(), "{t}: {errs:?}");
+            assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0265"], "{t}: {errs:?}");
         }
     }
 
@@ -18993,13 +18995,14 @@ component View(props: { s: Load }) -> Component {
     fn undecidable_scrutinee_recovers_union_from_arms_and_flags_missing() {
         // BUG-01: a `match` whose scrutinee has an undecidable static type (a
         // member access through a value the checker cannot resolve — here
-        // `state.value` on an `unknown`, standing in for a `.d.ts`
+        // `state.value` on an `extern_ts` handle, standing in for a `.d.ts`
         // `StateHandle<Filter>`) must still be checked for exhaustiveness by
         // recovering the union from the arm patterns. Before the fix this
         // silently passed (and miscompiled the nullary arm as a binding).
         let src = r#"module x
 type Filter = | All | Active | Done
-fn run(state: unknown) -> string {
+type Handle = extern_ts("any")
+fn run(state: Handle) -> string {
   return match state.value {
     All => "all",
   }
@@ -19023,7 +19026,8 @@ fn run(state: unknown) -> string {
         // the undecidable-scrutinee match type-checks clean.
         let src = r#"module x
 type Filter = | All | Active | Done
-fn run(state: unknown) -> string {
+type Handle = extern_ts("any")
+fn run(state: Handle) -> string {
   return match state.value {
     All => "all",
     Active => "active",

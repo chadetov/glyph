@@ -152,22 +152,29 @@ fn required_children_written_between_tags_pass_tsc() {
     assert!(ok, "{text}");
 }
 
-/// `react/jsx-runtime` arrived in React 17, so a build that renders an
-/// element against React 16 is refused with a message, not left to fail at
-/// load. A build that renders nothing does not look at React at all.
+/// A build that renders an element needs `react/jsx-runtime`, which React has
+/// shipped since 16.14 (G713). The floor is whether the module resolves, not
+/// the major version: React 16.14's `jsx-runtime.js` is accepted, and a React
+/// without it is refused with a message rather than left to fail at load. A
+/// build that renders nothing does not look at React at all.
 #[test]
-fn a_build_that_renders_elements_refuses_react_older_than_17() {
+fn a_build_that_renders_elements_needs_react_jsx_runtime() {
     let root = std::env::temp_dir().join(format!("glyph_react16_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let src = root.join("src");
     std::fs::create_dir_all(&src).unwrap();
     std::fs::create_dir_all(root.join("node_modules/react")).unwrap();
-    std::fs::write(root.join("node_modules/react/package.json"), "{ \"name\": \"react\", \"version\": \"16.14.0\" }\n").unwrap();
+    std::fs::write(root.join("node_modules/react/package.json"), "{ \"name\": \"react\", \"version\": \"16.13.1\" }\n").unwrap();
     std::fs::write(src.join("app.glyph"), "module app\n\npub component App() {\n  return <p>hi</p>\n}\n").unwrap();
     let err = glyph_cli::build::build_project_inner(&src, &root.join("out"), false)
-        .expect_err("React 16 is refused");
+        .expect_err("a React with no jsx-runtime is refused");
     let msg = err.to_string();
-    assert!(msg.contains("React 16.14.0") && msg.contains("17 or later"), "{msg}");
+    assert!(msg.contains("React 16.13.1") && msg.contains("16.14 or later"), "{msg}");
+
+    std::fs::write(root.join("node_modules/react/package.json"), "{ \"name\": \"react\", \"version\": \"16.14.0\" }\n").unwrap();
+    std::fs::write(root.join("node_modules/react/jsx-runtime.js"), "module.exports = {};\n").unwrap();
+    let report = glyph_cli::build::build_project_inner(&src, &root.join("out16"), false).expect("React 16.14 ships jsx-runtime");
+    assert_eq!(report.error_count, 0);
 
     std::fs::write(src.join("app.glyph"), "module app\n\npub fn n() -> number {\n  return 1\n}\n").unwrap();
     let report = glyph_cli::build::build_project_inner(&src, &root.join("out2"), false).expect("no element, no React check");

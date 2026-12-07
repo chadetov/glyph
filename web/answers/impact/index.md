@@ -235,4 +235,4 @@ The `examples` list is every `@example` whose calls reach the change, with the c
 - The editor's rename does not reach tests yet, so it leaves an `@example` spelling the old name (G546). A field access or a `match` inside a test is not listed; those searches name the case under `not_indexed` (G547).
 - `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.
 
-Code examples on this page are checked against Glyph 0.1.219 on every build. Last changed 6 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.220 on every build. Last changed 6 Dec 2026.

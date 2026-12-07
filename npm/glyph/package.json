@@ -1,6 +1,6 @@
 {
   "name": "@glyphlang/glyph",
-  "version": "0.1.208",
+  "version": "0.1.209",
   "description": "TypeScript your AI agents can't quietly break: a statically typed language that transpiles to TypeScript, with no any, exhaustive matching, and runtime-checked types.",
   "bin": {
     "glyph": "bin/glyph.js"
@@ -15,11 +15,11 @@
     "node": ">=18"
   },
   "optionalDependencies": {
-    "@glyphlang/darwin-x64": "0.1.208",
-    "@glyphlang/darwin-arm64": "0.1.208",
-    "@glyphlang/linux-x64": "0.1.208",
-    "@glyphlang/linux-arm64": "0.1.208",
-    "@glyphlang/win32-x64": "0.1.208"
+    "@glyphlang/darwin-x64": "0.1.209",
+    "@glyphlang/darwin-arm64": "0.1.209",
+    "@glyphlang/linux-x64": "0.1.209",
+    "@glyphlang/linux-arm64": "0.1.209",
+    "@glyphlang/win32-x64": "0.1.209"
   },
   "repository": {
     "type": "git",

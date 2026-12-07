@@ -1,0 +1,1203 @@
+#!/usr/bin/env python3
+"""Generated programs that test Glyph's type inference against `tsc`.
+
+Every inference rule the checker has was found by hand, late, in a builder's
+probes (Linus records 219, 220, 228, 229, 233, 234). This generator writes
+Glyph programs from a small grammar of generic calls, runs each through Glyph's
+own checker (`glyph check --no-tsc`) and through `tsc --strict`, and compares
+the two verdicts. The specification is Linus record 236, section 2.
+
+The grammar
+-----------
+
+One generic function `g` per program, called once at one result position:
+
+  parameter positions  the whole slot `T`; `Array<T>`, `Option<T>`,
+                       `Nullable<T>`, a record field (`Box<T>`, `{ v: T }`),
+                       `fn() -> T`; a callback `fn(T) -> void`; two or three
+                       parameters of the same `T`; a second parameter `U`
+  arguments            primitives, written literals, named literal unions, a
+                       join (`jn(M, "c")`), records (named and written),
+                       tagged unions (named and constructed), arrays (named
+                       and written), annotated and unannotated lambdas, async
+                       lambdas, `await` of an async function, and undecided
+                       values: `extern_ts("any")`, `extern_ts("any[]")`, a
+                       `typeof` type
+  bounds               none, `unknown`, a record, a literal set, and another
+                       parameter (`U: T`)
+  result positions     an unannotated `let` (then a `mut`, an annotated read,
+                       a `return` or a member read), a module `const`
+                       (annotated or not), an annotated `let`, a `return`
+                       under a declared type, a call argument, a member read,
+                       and a `match`
+  callee shape         sync or `async`, returning `T`, `Array<T>` or
+                       `Nullable<T>`
+
+How a verdict is taken
+----------------------
+
+Glyph's verdict is `glyph check --no-tsc` on the program. `tsc`'s verdict is
+`tsc --strict` on the emitted TypeScript, through `glyph check`'s own `tsc`
+pass. Glyph emits nothing for a module it refuses, so a refused program has no
+emitted TypeScript of its own. For those, the generator also writes the
+program's *projection*: the same program with every type Glyph would judge at
+the call moved behind `extern_ts` (the generic callee, the declared types at
+the result position, the `takes` helper), which Glyph accepts without judging
+and emits as the same TypeScript the call would have had. `tsc`'s verdict on a
+refused program is its verdict on the projection's emitted TypeScript.
+
+The projection is held to the real emission: for every program Glyph accepts,
+`tsc` runs on both, and a program where the two verdicts differ fails the run
+as a harness fault. So the projection cannot drift from what the emitter
+writes without this check saying so.
+
+How each program is classified (record 236)
+-------------------------------------------
+
+  Glyph refuses, tsc accepts   false refusal. Fails, unless every refusal code
+                               is in the allowlist (a Glyph-only rule, each
+                               row citing its decision), or the program's
+                               signature is in the known-findings table.
+  Glyph silent, tsc refuses    a miss. Allowed when hover on the generic call
+                               answers undecided (no type, or a type holding
+                               `?`): the binder said "I don't know". A decided
+                               type is an unexplained disagreement and fails,
+                               unless the signature is a known finding.
+  both refuse                  agreement; whether the two point at the same
+                               part of the program is recorded, not judged.
+  both accept                  agreement.
+
+The allowlist and the known-findings table live in
+scripts/fixtures/fuzz-inference/. A known finding is deleted when its gap
+ships, so the release that fixes the gap proves the fix here.
+
+Runs
+----
+
+  python3 scripts/fuzz_inference.py                 the CI run: fixed seed, fixed count
+  python3 scripts/fuzz_inference.py --seed 7 --count 5000
+  python3 scripts/fuzz_inference.py --seed 7 --only 1234    one program, both outputs
+  python3 scripts/fuzz_inference.py --control g659  the broken-rule control (below)
+
+Program `i` of seed `s` depends on nothing but `s` and `i`, so `--only` gives
+the same program the long run saw. Every failure prints its seed, its index,
+the one-command repro, the program, its projection and both outputs.
+
+The broken-rule control
+-----------------------
+
+A harness that cannot see a regression is not a gate (record 236, acceptance
+1). `--control NAME` checks out this commit into a temporary git worktree,
+applies `scripts/fixtures/fuzz-inference/control-NAME.patch` (each reverts one
+shipped binder rule: `g659` the variance order, `g675` the whole-slot arm),
+builds that compiler, runs the CI seed against it and against this tree's
+compiler, and exits 0 only if some program passes on this tree and FAILS on
+the reverted one (`--control-bin` takes a compiler already built with the
+patch). `control.json` names programs of the CI seed the reverted builds were
+measured failing on; the normal run checks that the CI seed still
+generates each of them, byte for byte, so a change to the generator that
+drops the control's coverage fails the gate instead of passing it quietly.
+
+Needs a built compiler (scripts/glyph_bin.py, or GLYPH_BIN) and `tsc` on PATH.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import dataclasses
+import hashlib
+import json
+import os
+import pathlib
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+import glyph_bin
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIXTURES = ROOT / "scripts" / "fixtures" / "fuzz-inference"
+ALLOWLIST = FIXTURES / "allowlist.json"
+KNOWN = FIXTURES / "known-findings.json"
+CONTROL = FIXTURES / "control.json"
+
+# The CI run. Sized to stay under five minutes on the CI runner with the debug
+# compiler CI builds; measured, not guessed (see the CI step's comment).
+CI_SEED = 236
+CI_COUNT = 5000
+BATCH = 150
+
+# ---------------------------------------------------------------------------
+# Types, as the generator holds them. One structure renders to Glyph source,
+# to TypeScript (for the projection), and to the signature.
+
+
+@dataclasses.dataclass(frozen=True)
+class Ty:
+    kind: str  # prim, name, lit, param, array, option, nullable, box, thunk, cb, pending
+    name: str = ""
+    inner: "Ty | None" = None
+
+    def glyph(self) -> str:
+        k = self.kind
+        if k in ("prim", "name", "lit", "param"):
+            return self.name
+        i = self.inner.glyph() if self.inner else ""
+        return {
+            "array": f"Array<{i}>",
+            "option": f"Option<{i}>",
+            "nullable": f"Nullable<{i}>",
+            "box": f"Box<{i}>",
+            "thunk": f"fn() -> {i}",
+            "cb": f"fn({i}) -> void",
+        }[k]
+
+    def ts(self) -> str:
+        k = self.kind
+        if k == "prim":
+            return {"bool": "boolean"}.get(self.name, self.name)
+        if k in ("name", "lit", "param"):
+            return self.name
+        i = self.inner.ts() if self.inner else ""
+        return {
+            "array": f"Array<{i}>",
+            "option": f"Option<{i}>",
+            "nullable": f"{i} | null",
+            "box": f"Box<{i}>",
+            "thunk": f"() => {i}",
+            "cb": f"(a0: {i}) => void",
+        }[k]
+
+    def ts_wrapped(self) -> str:
+        """The TypeScript text, parenthesized where it is a union or a
+        function so it can sit inside another type."""
+        t = self.ts()
+        return f"({t})" if self.kind in ("nullable", "thunk", "cb") else t
+
+
+def prim(n: str) -> Ty:
+    return Ty("prim", n)
+
+
+def named(n: str) -> Ty:
+    return Ty("name", n)
+
+
+def wrap(shape: str, inner: Ty) -> Ty:
+    return inner if shape == "whole" else Ty(shape, inner=inner)
+
+
+STRING, NUMBER, BOOL, UNKNOWN = prim("string"), prim("number"), prim("bool"), prim("unknown")
+MODE, OTHER, REC, SHAPE = named("Mode"), named("Other"), named("Rec"), named("Shape")
+LOOSE, LOOSE_ARR, SEED_T = named("Loose"), named("LooseArr"), named("Seed")
+STR_ARRAY = Ty("array", inner=STRING)
+
+# ---------------------------------------------------------------------------
+# The fixed prelude every program carries. Each program is one module and
+# stands alone, so `--only` reproduces it without anything around it.
+
+PRELUDE = '''type Mode = "a" | "b"
+type Other = "x" | "y"
+type Rec = { name: string, n: number }
+type Shape = Circle(number) | Empty
+type Box<T> = { v: T }
+type Loose = extern_ts("any")
+type LooseArr = extern_ts("any[]")
+const SEED: string = "q"
+type Seed = typeof SEED
+
+const S: string = "s"
+const N: number = 1
+const B: bool = true
+const U: unknown = 1
+const M: Mode = "a"
+const O: Other = "x"
+const R: Rec = { name: "r", n: 1, }
+const SH: Shape = Circle(1)
+const XS: Array<string> = ["a", "b"]
+const SD: Seed = SEED
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+fn loose_arr() -> LooseArr {
+  return extern_ts("[1]")
+}
+
+async fn af() -> string {
+  return "s"
+}
+
+async fn am() -> Mode {
+  return "a"
+}
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn keep_opt(o: Option<number>) -> Option<number> {
+  return o
+}
+'''
+
+# ---------------------------------------------------------------------------
+# Argument values. (kind, Glyph expression, the type a lambda annotation
+# writes for it, group). `group` is what the signature reports.
+
+VALUES = {
+    "string": ("S", STRING, "primitive"),
+    "number": ("N", NUMBER, "primitive"),
+    "bool": ("B", BOOL, "primitive"),
+    "unknown": ("U", UNKNOWN, "primitive"),
+    "lit_a": ('"a"', STRING, "literal"),
+    "lit_c": ('"c"', STRING, "literal"),
+    "lit_num": ("1", NUMBER, "literal"),
+    "lit_true": ("true", BOOL, "literal"),
+    "mode": ("M", MODE, "named-union"),
+    "other": ("O", OTHER, "named-union"),
+    "join": ('jn(M, "c")', STRING, "join"),
+    "rec": ("R", REC, "record"),
+    "rec_lit": ('{ name: "x", n: 2, }', REC, "record"),
+    "shape": ("SH", SHAPE, "tagged-union"),
+    "shape_ctor": ("Circle(2)", SHAPE, "tagged-union"),
+    "xs": ("XS", STR_ARRAY, "array"),
+    "xs_lit": ('["a", "c"]', STR_ARRAY, "array"),
+    "await_string": ("await af()", STRING, "await"),
+    "await_mode": ("await am()", MODE, "await"),
+    "any": ("loose()", LOOSE, "undecided"),
+    "any_arr": ("loose_arr()", LOOSE_ARR, "undecided"),
+    "typeof": ("SD", SEED_T, "undecided"),
+}
+VALUE_KINDS = sorted(VALUES)
+
+SHAPES = ("whole", "array", "option", "nullable", "box", "thunk", "cb")
+BOUNDS = ("none", "unknown", "record", "literal-set")
+BOUND_TY = {"unknown": UNKNOWN, "record": REC, "literal-set": MODE}
+SITES = ("let", "const", "let-annotated", "return", "argument", "member", "match")
+LET_FOLLOW = ("mut", "annotated-read", "return", "member")
+MUT_VALUES = ('"d"', '"a"', "S", "M", "N")
+ARRAY_MUT_VALUES = ('["d"]', '["a"]', "XS", "[M]", "[N]")
+
+
+@dataclasses.dataclass
+class Param:
+    shape: str
+    tp: str  # "T" or "U"
+
+    def ty(self) -> Ty:
+        return wrap(self.shape, Ty("param", self.tp))
+
+
+@dataclasses.dataclass
+class Arg:
+    value: str
+    form: str  # how the value is put in the slot (see render_arg)
+
+
+@dataclasses.dataclass
+class Program:
+    seed: int
+    index: int
+    is_async: bool
+    tps: list[str]
+    bound: str
+    params: list[Param]
+    ret: str
+    args: list[Arg]
+    site: str
+    follow: str
+    target: Ty
+    extra: str  # mut value, member name, or match arm set
+
+    # Filled by render().
+    glyph: str = ""
+    projection: str = ""
+    call_line: int = 0  # 0-based, in both texts
+    call_col: int = 0  # 0-based column of the call's `(` in the original
+    roles: dict[int, str] = dataclasses.field(default_factory=dict)
+    proj_roles: dict[int, str] = dataclasses.field(default_factory=dict)
+
+    @property
+    def module(self) -> str:
+        return f"p{self.index:06d}"
+
+    def signature(self) -> dict[str, str]:
+        """The features a known-findings row matches on."""
+        groups = sorted({VALUES[a.value][2] for a in self.args})
+        return {
+            "callee": "async" if self.is_async else "sync",
+            "bound": self.bound,
+            "second_param": "U: T" if "U" in self.tps else "none",
+            "params": ",".join(f"{p.shape}:{p.tp}" for p in self.params),
+            "return": self.ret,
+            "args": ",".join(f"{a.value}@{a.form}" for a in self.args),
+            "arg_groups": ",".join(groups),
+            "site": self.site,
+            "follow": self.follow or "none",
+            "target": self.target.glyph() if self.target else "none",
+            "extra": self.extra or "none",
+        }
+
+    def signature_text(self) -> str:
+        return "; ".join(f"{k}={v}" for k, v in self.signature().items())
+
+    def digest(self) -> str:
+        return hashlib.sha256(self.glyph.encode()).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------------------
+# Generation.
+
+
+def generate(seed: int, index: int) -> Program:
+    rnd = random.Random(f"glyph-inference:{seed}:{index}")
+    is_async = rnd.random() < 0.15
+    tps = ["T", "U"] if rnd.random() < 0.12 else ["T"]
+    bound = rnd.choice(BOUNDS) if rnd.random() < 0.45 else "none"
+
+    nparams = rnd.choice((1, 2, 2, 2, 3, 3))
+    params: list[Param] = []
+    for i in range(nparams):
+        shape = rnd.choice(SHAPES) if rnd.random() < 0.55 else "whole"
+        params.append(Param(shape, "T"))
+    if "U" in tps:
+        if len(params) == 1:
+            params.append(Param("whole", "U"))
+        else:
+            params[-1].tp = "U"
+    ret_tp = "U" if "U" in tps and rnd.random() < 0.5 else "T"
+    ret = rnd.choice(("whole",) * 6 + ("array", "array", "nullable"))
+
+    site = rnd.choice(SITES)
+    # A module `const` cannot `await`. Values a site cannot hold are re-drawn
+    # (`pick_arg`), never filtered out afterwards, so every index is a program.
+    module_level = site == "const"
+    if module_level:
+        is_async = False
+
+    args: list[Arg] = []
+    for p in params:
+        args.append(pick_arg(rnd, p, allow_await=not module_level))
+
+    target = pick_target(rnd, ret, ret_tp, args, params)
+    follow = ""
+    extra = ""
+    if site == "let":
+        follow = rnd.choice(LET_FOLLOW)
+    elif site == "const":
+        follow = rnd.choice(("annotated", "unannotated-read", "unannotated-let-mut"))
+    if follow == "mut" or follow == "unannotated-let-mut":
+        # A value of the shape the call returns, so a refusal is about the
+        # type the binding took and not about the shape.
+        extra = rnd.choice(ARRAY_MUT_VALUES if ret == "array" else MUT_VALUES)
+    if site == "member" or follow == "member":
+        extra = rnd.choice(("length", "name", "n", "length"))
+    if site == "match":
+        extra = match_arms(rnd, natural(args, params, ret_tp))
+
+    prog = Program(seed, index, is_async, tps, bound, params, f"{ret}:{ret_tp}", args, site, follow, target, extra)
+    render(prog)
+    return prog
+
+
+def match_arms(rnd: random.Random, nat: Ty) -> str:
+    """Arms that fit the type the call most likely returns, most of the time,
+    so a `match` probes what the call binds rather than the arm patterns."""
+    if rnd.random() < 0.85:
+        if nat in (MODE, OTHER, STRING, SEED_T, LOOSE) or nat.kind == "lit":
+            names = {"Mode": "a,b", "Other": "x,y"}.get(nat.name, "a,b")
+            return rnd.choice((names, names + ",else", "a,c,else", "a,b,c", "a,b,c,else"))
+        if nat == SHAPE:
+            return "Circle,Empty"
+        if nat == BOOL:
+            return "true,false"
+        if nat == NUMBER:
+            return "1,else"
+    return rnd.choice(("a,b", "a,b,else", "a,c,else", "a,b,c", "Circle,Empty", "true,false", "1,else"))
+
+
+def pick_arg(rnd: random.Random, p: Param, allow_await: bool) -> Arg:
+    while True:
+        value = rnd.choice(VALUE_KINDS)
+        group = VALUES[value][2]
+        if group == "await" and not allow_await:
+            continue
+        if p.shape == "whole":
+            form = "direct"
+        elif value == "any" and rnd.random() < 0.5:
+            # An undecided value standing for the whole slot (G676). Only
+            # `any` fits every slot; `any[]` stands for an array slot below,
+            # and a `typeof` (a `string`) only for a whole one.
+            form = "direct"
+        elif p.shape == "array":
+            fits = group == "array" or value == "any_arr"
+            form = "direct" if fits and rnd.random() < 0.5 else "element"
+        elif p.shape == "option":
+            form = "some"
+        elif p.shape == "nullable":
+            form = "direct"
+        elif p.shape == "box":
+            form = "field"
+        elif p.shape == "thunk":
+            form = rnd.choice(("lambda", "lambda", "annotated-lambda", "async-lambda"))
+        else:  # cb
+            form = rnd.choice(("callback", "annotated-callback", "annotated-callback"))
+        if group == "await" and form in ("lambda", "annotated-lambda", "callback", "annotated-callback"):
+            continue
+        if form == "async-lambda" and not allow_await:
+            continue
+        return Arg(value, form)
+
+
+def natural(args: list[Arg], params: list[Param], tp: str) -> Ty:
+    """The type of the first argument that reaches parameter `tp` covariantly,
+    as an annotation would name it."""
+    for a, p in zip(args, params):
+        if p.tp != tp or p.shape == "cb":
+            continue
+        t = VALUES[a.value][1]
+        if a.form == "direct" and p.shape == "array" and t.kind == "array":
+            return t.inner
+        return t
+    for a, p in zip(args, params):
+        if p.tp == tp:
+            return VALUES[a.value][1]
+    return STRING
+
+
+def pick_target(rnd: random.Random, ret: str, ret_tp: str, args: list[Arg], params: list[Param]) -> Ty:
+    pool = [STRING, NUMBER, UNKNOWN, MODE, OTHER, REC, SHAPE, BOOL, Ty("lit", '"a"')]
+    base = natural(args, params, ret_tp) if rnd.random() < 0.75 else rnd.choice(pool)
+    # A written literal is also declared as its own literal type some of the
+    # time (`let x: "a" = g("a")`, `-> Array<"c">`), which is where a binding
+    # that kept or widened the literal shows (G658, G660, G721).
+    lits = [VALUES[a.value][0] for a, p in zip(args, params) if p.tp == ret_tp and a.value in ("lit_a", "lit_c")]
+    if lits and rnd.random() < 0.3:
+        base = Ty("lit", lits[0])
+    if base.kind == "array" and ret == "array" and rnd.random() < 0.5:
+        base = base.inner
+    return wrap(ret, base) if ret != "whole" else base
+
+
+# ---------------------------------------------------------------------------
+# Rendering. The original and the projection are rendered line by line from
+# the same plan, so a line index means the same thing in both.
+
+
+def render_arg(a: Arg, p: Param) -> str:
+    expr, annot, _ = VALUES[a.value]
+    f = a.form
+    if f == "direct":
+        return expr
+    if f == "element":
+        return f"[{expr}]"
+    if f == "some":
+        return f"Some({expr})"
+    if f == "field":
+        return f"{{ v: {expr}, }}"
+    if f == "lambda":
+        return f"fn() {{ {expr} }}"
+    if f == "annotated-lambda":
+        return f"fn() -> {annot.glyph()} {{ {expr} }}"
+    if f == "async-lambda":
+        return f"async fn() {{ {expr} }}"
+    if f == "callback":
+        return "fn(x) { }"
+    if f == "annotated-callback":
+        return f"fn(x: {annot.glyph()}) {{ }}"
+    raise ValueError(f)
+
+
+def generic_signature_ts(prog: Program) -> str:
+    tps = []
+    for tp in prog.tps:
+        if tp == "T" and prog.bound != "none":
+            tps.append(f"T extends {BOUND_TY[prog.bound].ts()}")
+        elif tp == "U":
+            tps.append("U extends T")
+        else:
+            tps.append(tp)
+    ps = ", ".join(f"p{i}: {p.ty().ts()}" for i, p in enumerate(prog.params))
+    shape, tp = prog.ret.split(":")
+    r = wrap(shape, Ty("param", tp)).ts()
+    if prog.is_async:
+        r = f"Promise<{r}>"
+    return f"<{', '.join(tps)}>({ps}) => {r}"
+
+
+def render(prog: Program) -> None:
+    shape, ret_tp = prog.ret.split(":")
+    ret_ty = wrap(shape, Ty("param", ret_tp))
+
+    def gen_decl(opaque: bool) -> list[str]:
+        if opaque:
+            impl = "(async (...a: any[]) => a[0])" if prog.is_async else "((...a: any[]) => a[0])"
+            return [
+                f'type GFn = extern_ts("{esc(generic_signature_ts(prog))}")',
+                f'const g: GFn = extern_ts("{esc(impl)}")',
+                "",
+            ]
+        tps = []
+        for tp in prog.tps:
+            if tp == "T" and prog.bound != "none":
+                tps.append(f"T: {BOUND_TY[prog.bound].glyph()}")
+            elif tp == "U":
+                tps.append("U: T")
+            else:
+                tps.append(tp)
+        ps = ", ".join(f"p{i}: {p.ty().glyph()}" for i, p in enumerate(prog.params))
+        kw = "async fn" if prog.is_async else "fn"
+        return [
+            f"{kw} g<{', '.join(tps)}>({ps}) -> {ret_ty.glyph()} {{",
+            '  return extern_ts("undefined as any")',
+            "}",
+        ]
+
+    def ty_at_site(t: Ty, opaque: bool) -> str:
+        return f'extern_ts("{esc(t.ts())}")' if opaque else t.glyph()
+
+    def takes_decl(opaque: bool) -> list[str]:
+        if opaque:
+            return [
+                f'type TakesFn = extern_ts("{esc(f"(x: {prog.target.ts()}) => void")}")',
+                'const takes: TakesFn = extern_ts("((x: any) => {})")',
+                "",
+            ]
+        return [f"fn takes(x: {prog.target.glyph()}) -> void {{", "}", ""]
+
+    args = ", ".join(render_arg(a, p) for a, p in zip(prog.args, prog.params))
+    call = f"g({args})"
+    if prog.is_async:
+        call = f"await {call}"
+    needs_async = prog.is_async or any(VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    fkw = "pub async fn" if needs_async else "pub fn"
+
+    def body(opaque: bool) -> tuple[list[str], list[str], dict[int, str]]:
+        """-> (module-level lines, site function lines, line roles relative
+        to the site function's first line, negative for module-level)."""
+        T = lambda t: ty_at_site(t, opaque)  # noqa: E731
+        top: list[str] = []
+        fn: list[str] = []
+        roles: dict[int, str] = {}
+        site, follow, extra = prog.site, prog.follow, prog.extra
+        if site == "const":
+            if follow == "annotated":
+                top.append(f"const K: {T(prog.target)} = {call}")
+            else:
+                top.append(f"const K = {call}")
+            roles[-1] = "call"
+            fn.append(f"{fkw} site() -> void {{")
+            if follow == "annotated":
+                fn.append("  let _k = K")
+            elif follow == "unannotated-read":
+                fn.append(f"  let _k: {T(prog.target)} = K")
+                roles[1] = "follow"
+            else:
+                fn.append("  let k = K")
+                fn.append(f"  mut k = {extra}")
+                roles[2] = "follow"
+            fn.append("}")
+            return top, fn, roles
+        ret = "void"
+        if site == "return" or follow == "return":
+            ret = T(prog.target)
+        fn.append(f"{fkw} site() -> {ret} {{")
+        if site == "let":
+            fn.append(f"  let j = {call}")
+            roles[1] = "call"
+            if follow == "mut":
+                fn.append(f"  mut j = {extra}")
+            elif follow == "annotated-read":
+                fn.append(f"  let _k: {T(prog.target)} = j")
+            elif follow == "return":
+                fn.append("  return j")
+            else:
+                fn.append(f"  let _n = j.{extra}")
+            roles[2] = "follow"
+        elif site == "let-annotated":
+            fn.append(f"  let _x: {T(prog.target)} = {call}")
+            roles[1] = "call"
+        elif site == "return":
+            fn.append(f"  return {call}")
+            roles[1] = "call"
+        elif site == "argument":
+            fn.append(f"  takes({call})")
+            roles[1] = "call"
+        elif site == "member":
+            fn.append(f"  let _n = {call}.{extra}")
+            roles[1] = "call"
+        elif site == "match":
+            fn.append(f"  let _r = match {call} {{")
+            roles[1] = "call"
+            arms = extra.split(",")
+            if opaque and "else" not in arms:
+                arms = arms + ["else"]
+            for i, arm in enumerate(arms):
+                pat = {
+                    "Circle": "Circle(k)",
+                    "Empty": "Empty",
+                    "true": "true",
+                    "false": "false",
+                    "1": "1",
+                    "else": "else",
+                }.get(arm, f'"{arm}"')
+                fn.append(f"    {pat} => {i},")
+                roles[len(fn) - 1] = "arm"
+            fn.append("  }")
+        fn.append("}")
+        return top, fn, roles
+
+    def assemble(opaque: bool) -> tuple[str, int, dict[int, str]]:
+        lines = [f"module {prog.module}", ""]
+        lines += PRELUDE.rstrip("\n").split("\n")
+        lines.append("")
+        # The generic and `takes` take the same number of lines in both
+        # renderings, so the site lines line up.
+        decl = gen_decl(opaque)
+        lines += decl
+        lines.append("")
+        if prog.site == "argument":
+            lines += takes_decl(opaque)
+        else:
+            lines += ["", "", ""]
+        top, fn, rel = body(opaque)
+        roles: dict[int, str] = {}
+        for k, v in rel.items():
+            if k < 0:
+                roles[len(lines) + (-k - 1)] = v
+        # One line for a module-level `const`, or a blank one in its place.
+        lines += top if top else [""]
+        lines.append("")
+        start = len(lines)
+        for k, v in rel.items():
+            if k >= 0:
+                roles[start + k] = v
+        lines += fn
+        call_line = next(i for i, v in roles.items() if v == "call")
+        return "\n".join(lines) + "\n", call_line, roles
+
+    prog.glyph, prog.call_line, prog.roles = assemble(False)
+    prog.projection, proj_call_line, prog.proj_roles = assemble(True)
+    assert proj_call_line == prog.call_line, "the two renderings drifted apart"
+    # Hover is asked at the call's `(`: the call expression is the narrowest
+    # span there (the callee name and the arguments do not cover it). The
+    # callee is the first `g(` not preceded by an identifier character, so
+    # not the tail of `loose_arr(` or a lambda's text.
+    line = prog.glyph.split("\n")[prog.call_line]
+    m = re.search(r"(?<![A-Za-z0-9_])g\(", line)
+    assert m, line
+    prog.call_col = m.start() + 1
+
+
+def esc(s: str) -> str:
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+# ---------------------------------------------------------------------------
+# Running the compiler.
+
+
+@dataclasses.dataclass
+class Diag:
+    code: str
+    stage: str
+    line: int  # 1-based
+    col: int  # 1-based
+    message: str
+
+
+@dataclasses.dataclass
+class Verdict:
+    glyph: list[Diag] = dataclasses.field(default_factory=list)
+    tsc: list[Diag] = dataclasses.field(default_factory=list)  # from the real emission or the projection
+    tsc_source: str = ""  # "emitted" or "projection"
+    proj_glyph: list[Diag] = dataclasses.field(default_factory=list)  # must stay empty
+    proj_tsc: list[Diag] = dataclasses.field(default_factory=list)
+    emitted_tsc: list[Diag] | None = None
+    hover: str | None = None
+    hover_asked: bool = False
+    glyph_text: str = ""
+    tsc_text: str = ""
+
+
+def write_project(d: pathlib.Path, files: dict[str, str]) -> None:
+    if d.exists():
+        shutil.rmtree(d)
+    (d / "src").mkdir(parents=True)
+    (d / "package.json").write_text('{ "name": "inference-fuzz", "private": true, "type": "module", "glyph": {} }\n')
+    for name, text in files.items():
+        (d / "src" / f"{name}.glyph").write_text(text)
+
+
+def run_check(glyph: pathlib.Path, d: pathlib.Path, tsc: bool) -> dict:
+    cmd = [str(glyph), "check", "--json", "--no-test"]
+    if not tsc:
+        cmd.append("--no-tsc")
+    cmd.append(".")
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=d)
+    try:
+        return json.loads(r.stdout)
+    except json.JSONDecodeError:
+        raise SystemExit(
+            f"glyph check did not answer JSON (exit {r.returncode}) in {d}:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}"
+        )
+
+
+def errors_by_module(report: dict) -> dict[str, list[Diag]]:
+    out: dict[str, list[Diag]] = {}
+    for x in report.get("diagnostics", []):
+        if x.get("severity") != "error":
+            continue
+        mod = x.get("module") or pathlib.Path(x.get("file") or "?").stem
+        start = (x.get("range") or {}).get("start") or {}
+        d = Diag(x.get("code") or "?", x.get("stage") or "?", start.get("line", 0), start.get("col", 0), x.get("message") or "")
+        # `tsc` reports some errors twice (once per program it is part of);
+        # one copy is the fact.
+        if d not in out.setdefault(mod, []):
+            out[mod].append(d)
+    return out
+
+
+def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path) -> dict[str, Verdict]:
+    verdicts = {p.module: Verdict() for p in progs}
+    by_mod = {p.module: p for p in progs}
+
+    # 1. Glyph's own verdict on every original.
+    a = work / "orig"
+    write_project(a, {p.module: p.glyph for p in progs})
+    for mod, diags in errors_by_module(run_check(glyph, a, tsc=False)).items():
+        if mod in verdicts:
+            verdicts[mod].glyph = diags
+
+    # 2. tsc on every projection. A projection Glyph refuses is a harness
+    # fault; it is reported and taken out so the rest still reach tsc.
+    pending = dict((p.module, p.projection) for p in progs)
+    b = work / "proj"
+    for _ in range(3):
+        write_project(b, pending)
+        report = run_check(glyph, b, tsc=True)
+        errs = errors_by_module(report)
+        bad = {m for m, ds in errs.items() if any(d.stage != "tsc" for d in ds)}
+        if bad:
+            for m in bad:
+                verdicts[m].proj_glyph = errs[m]
+                pending.pop(m, None)
+            continue
+        for m in pending:
+            verdicts[m].proj_tsc = errs.get(m, [])
+        break
+
+    # 3. tsc on the real emission of every original Glyph accepts.
+    accepted = {m: by_mod[m].glyph for m, v in verdicts.items() if not v.glyph}
+    if accepted:
+        c = work / "emit"
+        write_project(c, accepted)
+        errs = errors_by_module(run_check(glyph, c, tsc=True))
+        for m in accepted:
+            ds = errs.get(m, [])
+            if any(d.stage != "tsc" for d in ds):
+                # Glyph refused under the full check what it accepted under
+                # --no-tsc: report it as Glyph's refusal.
+                verdicts[m].glyph = [d for d in ds if d.stage != "tsc"]
+                continue
+            verdicts[m].emitted_tsc = ds
+
+    for m, v in verdicts.items():
+        if v.emitted_tsc is not None:
+            v.tsc, v.tsc_source = v.emitted_tsc, "emitted"
+        else:
+            v.tsc, v.tsc_source = v.proj_tsc, "projection"
+
+    # 4. Hover on the generic call, for every program Glyph passes and tsc
+    # refuses.
+    # Each program is asked about in a project of its own: a query analyses
+    # the whole project it is pointed at, and one module is all it needs.
+    for m, v in verdicts.items():
+        if not v.glyph and v.tsc:
+            p = by_mod[m]
+            h = work / "hover" / m
+            write_project(h, {m: p.glyph})
+            r = subprocess.run(
+                [
+                    str(glyph), "query", "--root", str(h), "hover",
+                    "--path", f"src/{m}.glyph",
+                    "--line", str(p.call_line), "--character", str(p.call_col),
+                ],
+                capture_output=True, text=True,
+            )
+            v.hover_asked = True
+            try:
+                v.hover = json.loads(r.stdout)
+            except json.JSONDecodeError:
+                v.hover = None
+    return verdicts
+
+
+# ---------------------------------------------------------------------------
+# Classification.
+
+UNDECIDED_MARK = re.compile(r"(?:^|[<(,|\s\[])\?(?=$|[>),|\s\[])")
+
+
+def undecided(hover: object) -> bool:
+    if hover is None:
+        return True
+    if not isinstance(hover, str):
+        return False
+    return hover.strip() == "?" or bool(UNDECIDED_MARK.search(hover))
+
+
+def load_table(path: pathlib.Path, key: str) -> list[dict]:
+    if not path.exists():
+        return []
+    return json.loads(path.read_text())[key]
+
+
+def row_matches(row: dict, prog: Program, codes: list[str]) -> bool:
+    sig = prog.signature()
+    for k, want in row.get("match", {}).items():
+        have = sig.get(k, "")
+        alts = want if isinstance(want, list) else [want]
+        if not any(re.fullmatch(a, have) for a in alts):
+            return False
+    if "codes" in row and not set(codes) <= set(row["codes"]):
+        return False
+    return True
+
+
+def row_matches_diags(row: dict, prog: Program, ds: list[Diag], projection: bool) -> bool:
+    """`row_matches`, and every diagnostic at one of the row's `roles` (the
+    part of the program it points at: `call`, `follow`, `arm`,
+    `declaration`), when the row names any."""
+    if not row_matches(row, prog, sorted({d.code for d in ds})):
+        return False
+    roles = row.get("roles")
+    return not roles or all(role_of(prog, d.line, projection) in roles for d in ds)
+
+
+def allowed(d: Diag, prog: Program, allow: list[dict]) -> dict | None:
+    """The allowlist row that names this refusal as a Glyph-only rule."""
+    for row in allow:
+        if row["code"] != d.code:
+            continue
+        if "message" in row and not re.search(row["message"], d.message):
+            continue
+        if all(
+            any(re.fullmatch(a, prog.signature().get(k, "")) for a in (w if isinstance(w, list) else [w]))
+            for k, w in row.get("when", {}).items()
+        ):
+            return row
+    return None
+
+
+@dataclasses.dataclass
+class Outcome:
+    prog: Program
+    verdict: Verdict
+    kind: str  # agree-accept, agree-refuse, false-refusal, allowlisted, miss-undecided,
+    # disagreement, known, harness
+    detail: str = ""
+
+    @property
+    def fails(self) -> bool:
+        return self.kind in ("false-refusal", "disagreement", "harness")
+
+
+def role_of(prog: Program, line1: int, projection: bool) -> str:
+    roles = prog.proj_roles if projection else prog.roles
+    return roles.get(line1 - 1, "declaration")
+
+
+def comparable(prog: Program, ds: list[Diag]) -> list[Diag]:
+    """The diagnostics the projection is held to. At a `match` the emitter
+    pins a union-typed scrutinee to the type Glyph inferred (`(g(true) as
+    boolean)`, `narrowable_union_ts`), so `tsc` compares the arms with Glyph's
+    type, and a refused program has no type to pin. The projection's TS2678
+    (an arm not comparable to the scrutinee) at a `match` is therefore not
+    compared with the emission's."""
+    if prog.site != "match":
+        return ds
+    return [d for d in ds if d.code != "TS2678"]
+
+
+def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) -> Outcome:
+    if v.proj_glyph:
+        return Outcome(prog, v, "harness", "Glyph refused the projection, so tsc's verdict on the refused program is unknown")
+    if v.emitted_tsc is not None and bool(comparable(prog, v.emitted_tsc)) != bool(comparable(prog, v.proj_tsc)):
+        return Outcome(
+            prog, v, "harness",
+            "tsc's verdict on the projection differs from its verdict on the emitted program, "
+            "so the projection does not stand for the emission here",
+        )
+    g_codes = sorted({d.code for d in v.glyph})
+    t_codes = sorted({d.code for d in v.tsc})
+    if not v.glyph and not v.tsc:
+        return Outcome(prog, v, "agree-accept")
+    if v.glyph and v.tsc:
+        g_roles = {role_of(prog, d.line, False) for d in v.glyph}
+        t_roles = {role_of(prog, d.line, v.tsc_source == "projection") for d in v.tsc}
+        same = "same-site" if g_roles & t_roles else "different-site"
+        return Outcome(prog, v, "agree-refuse", f"{same}: Glyph {g_codes} at {sorted(g_roles)}, tsc {t_codes} at {sorted(t_roles)}")
+    if v.glyph:
+        rows = [allowed(d, prog, allow) for d in v.glyph]
+        if all(rows):
+            cites = sorted({f"{r['code']} ({r['cite']})" for r in rows})
+            return Outcome(prog, v, "allowlisted", "; ".join(cites))
+        for row in known:
+            if row.get("outcome") == "false-refusal" and row_matches_diags(row, prog, v.glyph, False):
+                return Outcome(prog, v, "known", f"{row['gap']}: {row.get('note', '')}")
+        return Outcome(prog, v, "false-refusal", f"Glyph {g_codes}, tsc accepts")
+    if undecided(v.hover):
+        return Outcome(prog, v, "miss-undecided", f"tsc {t_codes}; hover on the call: {json.dumps(v.hover)}")
+    for row in known:
+        if row.get("outcome") == "disagreement" and row_matches_diags(row, prog, v.tsc, False):
+            return Outcome(prog, v, "known", f"{row['gap']}: {row.get('note', '')}")
+    return Outcome(prog, v, "disagreement", f"tsc {t_codes}; hover on the call answers decided {json.dumps(v.hover)}")
+
+
+# ---------------------------------------------------------------------------
+# Reporting.
+
+
+def show_diags(ds: list[Diag]) -> str:
+    if not ds:
+        return "    (none: accepted)"
+    return "\n".join(f"    {d.code} [{d.stage}] line {d.line}:{d.col}: {d.message}" for d in ds)
+
+
+def numbered(text: str) -> str:
+    return "\n".join(f"  {i + 1:3} | {line}" for i, line in enumerate(text.rstrip("\n").split("\n")))
+
+
+def site_excerpt(text: str, prelude_lines: int) -> str:
+    """The program after the prelude, numbered with its real line numbers."""
+    lines = text.rstrip("\n").split("\n")
+    return "\n".join(f"  {i + 1:3} | {lines[i]}" for i in range(prelude_lines, len(lines)))
+
+
+PRELUDE_END = 2 + len(PRELUDE.rstrip("\n").split("\n"))
+
+
+def report_failure(o: Outcome, full: bool) -> str:
+    p, v = o.prog, o.verdict
+    out = [
+        f"=== {o.kind.upper()}: seed {p.seed}, program {p.index} ({p.module})",
+        f"  {o.detail}",
+        f"  repro: python3 scripts/fuzz_inference.py --seed {p.seed} --only {p.index}",
+        f"  signature: {p.signature_text()}",
+        "  program" + (":" if full else " (the fixed prelude is omitted; --only prints it whole):"),
+        numbered(p.glyph) if full else site_excerpt(p.glyph, PRELUDE_END),
+        "  Glyph (check --no-tsc):",
+        show_diags(v.glyph),
+        f"  tsc --strict (on the {'emitted program' if v.tsc_source == 'emitted' else 'projection, since Glyph emits nothing for a refused module'}):",
+        show_diags(v.tsc),
+    ]
+    if v.tsc_source == "emitted":
+        out += ["  tsc --strict on the projection:", show_diags(v.proj_tsc)]
+    if v.proj_glyph:
+        out += ["  Glyph on the projection:", show_diags(v.proj_glyph)]
+    if v.hover_asked:
+        out.append(f"  hover at line {p.call_line + 1}, column {p.call_col + 1} (the generic call): {json.dumps(v.hover)}")
+    out += ["  projection (the declarations Glyph would judge, behind extern_ts):",
+            site_excerpt(p.projection, PRELUDE_END)]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Driving a run.
+
+
+def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pathlib.Path | None) -> list[Outcome]:
+    allow = load_table(ALLOWLIST, "allow")
+    known = load_table(KNOWN, "known")
+    progs = [generate(seed, i) for i in indexes]
+    batches = [progs[i : i + BATCH] for i in range(0, len(progs), BATCH)]
+    base = keep or pathlib.Path(tempfile.mkdtemp(prefix="glyph-inference-"))
+    outcomes: list[Outcome] = []
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            futs = [pool.submit(check_batch, glyph, b, base / f"batch{n:04d}") for n, b in enumerate(batches)]
+            for b, fut in zip(batches, futs):
+                verdicts = fut.result()
+                for p in b:
+                    outcomes.append(classify(p, verdicts[p.module], allow, known))
+    finally:
+        if keep is None:
+            shutil.rmtree(base, ignore_errors=True)
+    return outcomes
+
+
+def summarize(outcomes: list[Outcome]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for o in outcomes:
+        counts[o.kind] = counts.get(o.kind, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def check_control_coverage(seed: int, count: int) -> list[str]:
+    """The control's programs are still generated by the CI seed, unchanged."""
+    if not CONTROL.exists():
+        return [f"{CONTROL.relative_to(ROOT)} is missing"]
+    data = json.loads(CONTROL.read_text())
+    problems = []
+    for name, ctl in data["controls"].items():
+        if ctl["seed"] != seed:
+            continue
+        for item in ctl["programs"]:
+            i = item["index"]
+            if i >= count:
+                problems.append(f"control {name}: program {i} is beyond --count {count}")
+                continue
+            if generate(seed, i).digest() != item["digest"]:
+                problems.append(
+                    f"control {name}: program {i} of seed {seed} is no longer the program the reverted "
+                    f"build failed on (digest {item['digest']}); re-run --control {name} and update {CONTROL.name}"
+                )
+    return problems
+
+
+def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path | None) -> int:
+    """Run the seeded programs against a compiler with one shipped rule
+    reverted, and against this tree's compiler. The control holds when some
+    program the real compiler passes fails against the reverted one: the run
+    sees the regression, whatever else it already reports."""
+    patch = FIXTURES / f"control-{name}.patch"
+    if not patch.exists():
+        print(f"no control patch {patch.relative_to(ROOT)}")
+        return 2
+    real = glyph_bin.resolve()
+    scratch = pathlib.Path(tempfile.mkdtemp(prefix=f"glyph-control-{name}-"))
+    tree = scratch / "tree"
+    try:
+        if prebuilt:
+            binary = prebuilt
+        else:
+            subprocess.run(["git", "worktree", "add", "--detach", str(tree), "HEAD"], cwd=ROOT, check=True,
+                           capture_output=True)
+            subprocess.run(["git", "apply", str(patch)], cwd=tree, check=True)
+            print(f"control {name}: building the compiler with {patch.name} applied ...", flush=True)
+            target = os.environ.get("GLYPH_CONTROL_TARGET_DIR")
+            env = dict(os.environ)
+            if target:
+                env["CARGO_TARGET_DIR"] = target
+            subprocess.run(["cargo", "build", "--release", "-q", "-p", "glyph-cli"],
+                           cwd=tree / "glyph-compiler", check=True, env=env)
+            binary = pathlib.Path(target or tree / "glyph-compiler" / "target") / "release" / "glyph"
+        indexes = list(range(count))
+        base = {o.prog.index: o for o in run(real, seed, indexes, jobs, None)}
+        broken = run(binary, seed, indexes, jobs, None)
+        print(f"control {name}: this tree's compiler: {summarize(list(base.values()))}")
+        print(f"control {name}: with {patch.name}:   {summarize(broken)}")
+        new = [o for o in broken if o.fails and not base[o.prog.index].fails]
+        if not new:
+            print(f"control {name}: FAILED. No program fails against the compiler with {patch.name} applied "
+                  "that passes against this tree's, so the run cannot see that regression.")
+            return 1
+        for o in new[:3]:
+            print(report_failure(o, full=False))
+            print(f"  (against this tree's compiler: {base[o.prog.index].kind})")
+            print()
+        print(f"control {name}: ok. {len(new)} program(s) of seed {seed} pass against this tree's compiler "
+              f"and fail against the reverted rule: {[o.prog.index for o in new]}")
+        print(json.dumps({"seed": seed, "programs": [{"index": o.prog.index, "digest": o.prog.digest()}
+                                                     for o in new]}, indent=2))
+        return 0
+    finally:
+        if tree.exists():
+            subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, capture_output=True)
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--seed", type=int, default=CI_SEED)
+    ap.add_argument("--count", type=int, default=CI_COUNT)
+    ap.add_argument("--only", type=str, help="comma-separated program indexes; prints each whole")
+    ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
+    ap.add_argument("--keep", type=pathlib.Path, help="keep the generated projects in this directory")
+    ap.add_argument("--control", choices=("g659", "g675"), help="the broken-rule control: must FAIL")
+    ap.add_argument("--control-bin", type=pathlib.Path,
+                    help="with --control, a compiler already built with the control's patch applied")
+    ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
+    ap.add_argument("--print", dest="print_only", action="store_true",
+                    help="print the program(s) --only names and their projections, and run nothing")
+    args = ap.parse_args()
+
+    if args.print_only:
+        for i in [int(x) for x in (args.only or "0").split(",")]:
+            p = generate(args.seed, i)
+            print(f"// seed {args.seed}, program {i}\n// signature: {p.signature_text()}\n")
+            print(p.glyph)
+            print("// projection\n")
+            print(p.projection)
+        return 0
+
+    if args.control:
+        return control(args.control, args.seed, args.count, args.jobs, args.control_bin)
+
+    if shutil.which("tsc") is None:
+        print("tsc is not on PATH; this check compares Glyph with `tsc --strict` and cannot run without it.")
+        return 1
+    glyph = glyph_bin.resolve()
+
+    started = time.time()
+    if args.only:
+        indexes = [int(x) for x in args.only.split(",")]
+    else:
+        indexes = list(range(args.count))
+    outcomes = run(glyph, args.seed, indexes, args.jobs, args.keep)
+    elapsed = time.time() - started
+
+    failing = [o for o in outcomes if o.fails]
+    if args.only:
+        for o in outcomes:
+            print(report_failure(o, full=True))
+            print()
+    else:
+        for o in failing:
+            print(report_failure(o, full=False))
+            print()
+
+    counts = summarize(outcomes)
+    agree = [o for o in outcomes if o.kind == "agree-refuse"]
+    same = sum(1 for o in agree if o.detail.startswith("same-site"))
+    print(f"seed {args.seed}, {len(outcomes)} program(s) in {elapsed:.0f}s with {glyph}")
+    for k, n in counts.items():
+        print(f"  {k:16} {n}")
+    if agree:
+        print(f"  both refuse at the same part of the program: {same} of {len(agree)}")
+
+    problems = []
+    if not args.only and args.seed == CI_SEED:
+        problems = check_control_coverage(args.seed, args.count)
+        for msg in problems:
+            print(msg)
+
+    if args.report:
+        args.report.write_text(json.dumps([
+            {
+                "seed": o.prog.seed, "index": o.prog.index, "kind": o.kind, "detail": o.detail,
+                "signature": o.prog.signature(),
+                "glyph": [dataclasses.asdict(d) for d in o.verdict.glyph],
+                "tsc": [dataclasses.asdict(d) for d in o.verdict.tsc],
+                "tsc_source": o.verdict.tsc_source, "hover": o.verdict.hover,
+            }
+            for o in outcomes
+        ], indent=1))
+
+    if failing or problems:
+        print(f"FAILED: {len(failing)} program(s) Glyph and tsc disagree on without a recorded reason.")
+        return 1
+    print("ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

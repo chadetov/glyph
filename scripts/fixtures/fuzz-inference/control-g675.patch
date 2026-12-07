@@ -1,0 +1,14 @@
+diff --git a/glyph-compiler/crates/glyph-typechecker/src/assign.rs b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+index fe8a7a7a9..ac2c45459 100644
+--- a/glyph-compiler/crates/glyph-typechecker/src/assign.rs
++++ b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+@@ -15641,9 +15641,6 @@ fn bind_candidates(
+         // polarity, so a covariant `unknown` still outranks a contravariant
+         // `?` (`ap(u, fn(x: Loose) {})` binds `unknown`). `merge_contravariant`
+         // leaves such a parameter open once every argument is read.
+-        (param @ Ty::Param { .. }, undecided) if (reads.undecided)(undecided) => {
+-            mark_undecided(param, out, contra, keys, flipped);
+-        }
+         (Ty::Param { name, owner }, concrete) => {
+             let key = (owner.clone(), name.clone());
+             if !keys.contains(&key) {

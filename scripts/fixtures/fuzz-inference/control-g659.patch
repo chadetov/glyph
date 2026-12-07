@@ -1,0 +1,15 @@
+diff --git a/glyph-compiler/crates/glyph-typechecker/src/assign.rs b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+index fe8a7a7a9..41c482b31 100644
+--- a/glyph-compiler/crates/glyph-typechecker/src/assign.rs
++++ b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+@@ -15649,10 +15649,6 @@ fn bind_candidates(
+             if !keys.contains(&key) {
+                 return;
+             }
+-            if flipped {
+-                contra.entry(key).or_insert_with(|| concrete.clone());
+-                return;
+-            }
+             let Some(have) = out.get(&key) else {
+                 out.insert(key, concrete.clone());
+                 return;

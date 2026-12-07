@@ -652,6 +652,11 @@ pub enum TypeError {
         /// return (G434). Printed after both signatures. `None` everywhere
         /// else.
         fn_cause: Option<String>,
+        /// The function type declared where a lambda with no written return
+        /// type stands, when this value is one of its returned values that
+        /// do not join and is held to that type's return (D98, record 229).
+        /// Named in the note. `None` everywhere else.
+        lambda_slot: Option<String>,
         span: Span,
     },
 
@@ -2623,6 +2628,12 @@ impl TypeError {
     }
 
     pub fn note(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::TypeMismatch { lambda_slot: Some(f), .. } = self {
+            return Some(Cow::Owned(format!(
+                "the lambda returns values of more than one type, and its position declares `{f}`, \
+                 so each value it returns is held to that return"
+            )));
+        }
         if let TypeError::ArgumentTypeMismatch { bound: Some(b), .. } = self {
             return Some(Cow::Owned(b.note()));
         }

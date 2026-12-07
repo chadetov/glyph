@@ -1,0 +1,71 @@
+// A lambda with no written return type returns what its body hands back, so
+// a call of it is typed by that and not by `void` (G406, D98), and a literal
+// it returns widens as `tsc` widens an inferred return. Every function here
+// is accepted by `tsc --strict` and by Glyph.
+module lambda_return
+
+type Mode = "a" | "b"
+
+type Row = { mode: Mode }
+
+fn pair<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn ap<T>(f: fn() -> T) -> T {
+  return f()
+}
+
+fn apb<T: Mode>(f: fn() -> T) -> T {
+  return f()
+}
+
+fn map_all<T, U>(xs: Array<T>, f: fn(T) -> U) -> Array<U> {
+  let out: Array<U> = []
+  for x in xs {
+    mut out.push(f(x))
+  }
+  return out
+}
+
+pub fn tail(xs: Array<number>) -> number {
+  let five = fn() { 5 }
+  let n: number = five()
+  let same: Array<number> = map_all(xs, fn(x) { x })
+  return n + same.length
+}
+
+pub fn returns(b: bool) -> number {
+  let pick = fn(x: number) {
+    match b {
+      true => { return x },
+      false => {},
+    }
+    x
+  }
+  return pick(1)
+}
+
+pub fn widened() -> string {
+  let a = ap(fn() { "a" })
+  mut a = "d"
+  let label = fn() { "a" }
+  let s: string = label()
+  return a + s
+}
+
+pub fn kept(m: Mode, b: bool) -> Mode {
+  let g: fn() -> Mode = fn() { "a" }
+  let _row: fn() -> Row = fn() { { mode: "b" } }
+  let both = fn() {
+    match b {
+      true => "a",
+      false => "b",
+    }
+  }
+  let _k: Mode = both()
+  let _one = apb(fn() { "a" })
+  let j = ap(fn() { pair(m, "c") })
+  mut j = "d"
+  return g()
+}

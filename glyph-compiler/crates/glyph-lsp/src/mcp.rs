@@ -17840,7 +17840,7 @@ pub fn f() -> number {
 
     /// The same cell, undecided. The comparison recurses into the arguments,
     /// and a function returning `void` where one returning a value is
-    /// declared is where it stops: the relation skips a `void` return (G406),
+    /// declared is where it stops: the relation skips a `void` return (G662),
     /// so neither side of the pairing is established and the cell names what
     /// is missing.
     #[test]

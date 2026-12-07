@@ -1,0 +1,145 @@
+{
+  "_comment": "Programs of the CI seed that fail against a compiler with one shipped binder rule reverted (the patch named) and pass against this tree's compiler, as measured by `scripts/fuzz_inference.py --control NAME`. The normal run checks the CI seed still generates each of them unchanged, so the gate keeps the coverage the control measured. Re-run the control and replace a list whenever the generator changes.",
+  "controls": {
+    "g659": {
+      "patch": "control-g659.patch",
+      "seed": 236,
+      "programs": [
+        {
+          "index": 935,
+          "digest": "be0288d5268aef9b"
+        },
+        {
+          "index": 1143,
+          "digest": "318f5d18d48eff65"
+        },
+        {
+          "index": 1147,
+          "digest": "c180a5c90fb22a5a"
+        },
+        {
+          "index": 1759,
+          "digest": "ceecc4d72d3598a4"
+        },
+        {
+          "index": 2304,
+          "digest": "52c28f9b10b3e9bd"
+        },
+        {
+          "index": 2852,
+          "digest": "16110af56d950b91"
+        },
+        {
+          "index": 3002,
+          "digest": "d3d1ba0b657a234d"
+        }
+      ]
+    },
+    "g675": {
+      "patch": "control-g675.patch",
+      "seed": 236,
+      "programs": [
+        {
+          "index": 13,
+          "digest": "3a541f5078989b49"
+        },
+        {
+          "index": 19,
+          "digest": "e1756ae2f3c9cb0e"
+        },
+        {
+          "index": 32,
+          "digest": "e1a91cf930a2f03d"
+        },
+        {
+          "index": 67,
+          "digest": "dcde97a239b116c4"
+        },
+        {
+          "index": 86,
+          "digest": "72c48434e83bb113"
+        },
+        {
+          "index": 90,
+          "digest": "e2b8281af5ea71d3"
+        },
+        {
+          "index": 106,
+          "digest": "371180940b1f3761"
+        },
+        {
+          "index": 114,
+          "digest": "5f81e53f4fe17743"
+        },
+        {
+          "index": 117,
+          "digest": "97a0ac40281c5540"
+        },
+        {
+          "index": 126,
+          "digest": "6c27aa07a16a1de5"
+        },
+        {
+          "index": 132,
+          "digest": "8507b1f4f8e548a1"
+        },
+        {
+          "index": 136,
+          "digest": "5e1b447dc645647b"
+        },
+        {
+          "index": 155,
+          "digest": "d4d51bed645f3f09"
+        },
+        {
+          "index": 157,
+          "digest": "8547021c1fb58b60"
+        },
+        {
+          "index": 158,
+          "digest": "abd8b5b4962715fe"
+        },
+        {
+          "index": 167,
+          "digest": "4455c5d318eb0c95"
+        },
+        {
+          "index": 244,
+          "digest": "f3e82187fdbeadbd"
+        },
+        {
+          "index": 246,
+          "digest": "40894c92467bf152"
+        },
+        {
+          "index": 266,
+          "digest": "e7b20ea6b5a9c83a"
+        },
+        {
+          "index": 271,
+          "digest": "ce7bfe6d28fc934c"
+        },
+        {
+          "index": 274,
+          "digest": "ed78bcb0da63cfdb"
+        },
+        {
+          "index": 300,
+          "digest": "ac5230df496f83ac"
+        },
+        {
+          "index": 308,
+          "digest": "0feecbf355ca4671"
+        },
+        {
+          "index": 357,
+          "digest": "7a5c786f33604ce6"
+        },
+        {
+          "index": 376,
+          "digest": "795f5fa7a547d0a3"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "_comment": "Findings scripts/fuzz_inference.py reproduces that are open gaps. A program whose signature matches a row does not fail the run. `outcome` is `false-refusal` (Glyph refuses, tsc accepts) or `disagreement` (Glyph silent with a decided type, tsc refuses); `match` holds regular expressions over the signature keys, and `codes` limits the row to those diagnostic codes. Delete a row in the release that ships its gap, so the run proves the fix.",
+  "known": [
+    {
+      "gap": "G721",
+      "outcome": "false-refusal",
+      "codes": [
+        "E0204"
+      ],
+      "roles": [
+        "follow"
+      ],
+      "match": {
+        "return": "(array|nullable):[TU]",
+        "arg_groups": ".*literal.*",
+        "follow": "(mut|unannotated-let-mut)"
+      },
+      "note": "A type parameter inside the return (`-> Array<T>`, `-> Nullable<T>`) keeps a written literal tsc widens, so a later `mut` of another value is a false E0204 (the entry's `wrap` program)."
+    },
+    {
+      "gap": "G721",
+      "outcome": "false-refusal",
+      "codes": [
+        "E0204"
+      ],
+      "roles": [
+        "follow"
+      ],
+      "match": {
+        "callee": "async",
+        "arg_groups": ".*literal.*",
+        "follow": "(mut|unannotated-let-mut)"
+      },
+      "note": "An async generic's `T` is inside `Promise<T>` to tsc, which widens the literal; `await pick(m, \"c\")` then `mut j = \"d\"` is a false E0204 (the entry's second program)."
+    },
+    {
+      "gap": "G721",
+      "outcome": "disagreement",
+      "codes": [
+        "TS2322"
+      ],
+      "roles": [
+        "follow"
+      ],
+      "match": {
+        "return": "(array|nullable):[TU]",
+        "arg_groups": ".*literal.*",
+        "site": "const",
+        "follow": "unannotated-read"
+      },
+      "note": "`const XS = wrap(\"a\")` read under a literal type passes `--no-tsc`; tsc widened `T` and refuses (TS2322), the entry's `const XS` program."
+    }
+  ]
+}

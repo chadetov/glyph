@@ -1,0 +1,31 @@
+{
+  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule.",
+  "allow": [
+    {
+      "code": "E0218",
+      "cite": "D9, record 228",
+      "note": "A literal-only match over a `string` or `number` with no `else`. tsc does not check a switch for exhaustiveness; the emitted default throws at run time."
+    },
+    {
+      "code": "E0200",
+      "cite": "D9",
+      "note": "A match over a tagged union or a string-literal union missing a member. The same exhaustiveness rule as E0218, over a bounded set; tsc does not check it."
+    },
+    {
+      "code": "E0234",
+      "cite": "G425, record 235",
+      "note": "A method read without being called loses `this` at run time; tsc accepts the read."
+    },
+    {
+      "code": "E0264",
+      "cite": "D99",
+      "note": "An operand of `&&`, `||` or `!` that is not a `bool`; tsc accepts truthiness."
+    },
+    {
+      "code": "E0211",
+      "message": "the function is `async` and the slot is not",
+      "cite": "D40",
+      "note": "An async function where a sync function type is declared. D40 holds `fn() -> T` and `async fn() -> T` apart; tsc binds `T` to the `Promise` instead."
+    }
+  ]
+}

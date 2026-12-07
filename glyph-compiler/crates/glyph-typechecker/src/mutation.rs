@@ -726,7 +726,7 @@ fn gives(receiver: BuiltinReceiver, m: &BuiltinMethod) -> Gives {
             | "toLocaleUpperCase", _) => Gives::NewString,
             _ => Gives::Other,
         },
-        BuiltinReceiver::Number | BuiltinReceiver::BigInt => Gives::Other,
+        BuiltinReceiver::Number | BuiltinReceiver::BigInt | BuiltinReceiver::Bool => Gives::Other,
     }
 }
 

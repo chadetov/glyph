@@ -2,10 +2,11 @@
 """The checker's array, string, number, boolean and bigint member lists must be TypeScript's.
 
 `glyph-typechecker/src/builtin_members.rs` holds every member a JavaScript
-array, string, number and bigint have, and the checker refuses a member read
-on `Array<T>`, `string`, `number` or `bigint` whose name is not in them
-(G288, E0210; `bigint` since G500). The boolean list is read by the relation
-alone (G502). The lists were
+array, string, number, bigint and boolean have, and the checker refuses a member read
+on `Array<T>`, `string`, `number`, `bigint` or `bool` whose name is not in
+them (G288, E0210; `bigint` since G500, `bool` since G431). The boolean list
+is also what the relation compares a `bool` with an interface through
+(G502). The lists were
 read out of TypeScript's checker once, and a list read once is a snapshot: the
 next TypeScript that adds a method to `Array.prototype` makes Glyph refuse a
 program `tsc` accepts, and nothing in the Rust suite can notice, because the
@@ -297,10 +298,9 @@ console.log(JSON.stringify(result));
 # only as the whole call of a `mut` statement (E0240), and `mut` before a
 # non-mutating one is E0241, so a row in the wrong set is either a false
 # refusal or a write the `^\s*mut ` audit misses.
-# The five receivers. `boolean` is read for one rule only: a `bool` compared
-# with an interface through its apparent members (G502, decision record 196).
-# A member read on a `bool` is not checked against it (G507). `bigint` is a
-# receiver of its own (G500, D38).
+# The five receivers. A member read on a `bool` is checked against `boolean`'s
+# list (G431), and the relation compares a `bool` with an interface through
+# it (G502). `bigint` is a receiver of its own (G500, D38).
 KINDS = ("array", "string", "number", "boolean", "bigint")
 
 MUTATING = {

@@ -1783,6 +1783,23 @@ pub fn explain(code: &str) -> Option<&'static str> {
             result of a comparison or another operator, which it leaves \
             untyped).",
 
+        "E0265" => "E0265: a member read, an index or a call on an `unknown` value\n\n\
+            `unknown` says nothing about a value, so nothing is known to be \
+            on it: no field, no element, no call. `tsc` refuses the same \
+            reads (TS18046, TS2571); Glyph's checker refuses them too, so the \
+            editor and the agent tools see them without a full build (G381, \
+            D65). It applies to the written `unknown`, a second name of it, a \
+            slot or field declared `unknown`, and `json.parse(text)` with no \
+            type argument.\n\n\
+            Before:  match json.parse(text) { Ok(data) => data.usr.name, Err(_) => \"\" }\n\
+            After:   match json.parse<Doc>(text) { Ok(d) => d.usr.name, Err(_) => \"\" }\n\n\
+            Before:  fn label(v: unknown) -> string { v.name }\n\
+            After:   fn label(v: unknown) -> string { match v { is Named => v.name, else => \"\" } }\n\n\
+            Not judged: a value the checker has no type for, such as a \
+            member of a package it does not read, an `extern_ts` or `typeof` \
+            type, or a lambda parameter nothing typed. A full `check` still \
+            runs `tsc` over those.",
+
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
             `substr`, `trimLeft`, `trimRight`, and the 13 HTML methods \
@@ -3050,6 +3067,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "An operand of `&&`, `||` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `\"\"` as false and every object as true, so `n || 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged",
         fix: "Write the test out: `n != 0`, `s != \"\"`, `b != 0n`. Give a `Nullable` a default with `??`, and `match` on an `Option`. In JSX, write `<if cond={...}>` with a `bool` condition",
+    },
+    CodeEntry {
+        code: "E0265",
+        phase: "typechecker",
+        meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. `tsc` refuses the same reads (TS18046, TS2571). A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
+        fix: "Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

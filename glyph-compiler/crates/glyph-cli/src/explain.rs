@@ -1683,7 +1683,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             After:   useEffect(fn() { return fn() -> void { storage.set(\"k\", \"\") } }, [])\n\n\
             A cleanup is judged the same way: it takes nothing, is not \
             `async`, and returns nothing. An effect passed by name is judged \
-            by its declared return.\n\n\
+            by the return its signature carries, so `let effect = fn() { \
+            storage.set(\"k\", v) }` passed as `useEffect(effect, [v])` is \
+            refused as the lambda written in place is.\n\n\
             Not judged: a value the checker cannot type (an npm value), an \
             `async` effect (D40 refuses it already), and every effect when the \
             project's `@types/react` is not version 18, where `tsc` alone \
@@ -2990,7 +2992,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0261",
         phase: "typechecker",
-        meaning: "The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses, not the `void` its signature lowers to. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by its declared return. A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged",
+        meaning: "The effect given to React's `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns something other than nothing or a cleanup `fn() -> void` (G594, D83). React calls what an effect returns as its cleanup, and `tsc` refuses it (TS2345 against `EffectCallback`). The value judged is the one the emitted lambda returns: an unannotated lambda's last expression and every `return`, read through the tail rule the emitter uses. A cleanup that takes a parameter, is `async` or returns a value is refused the same way, and an effect passed by name is judged by the return its signature carries, which for a lambda bound by `let` is what its body returns (D98, G595). A value the checker cannot type, an `async` effect, and any project whose `@types/react` is not version 18 are not judged",
         fix: "Annotate the effect `-> void` so its last expression runs for effect, or return a cleanup written `fn() -> void { ... }`",
     },
     CodeEntry {

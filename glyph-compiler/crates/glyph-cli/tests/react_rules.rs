@@ -2,9 +2,10 @@
 //!
 //! E0261 (G594, D83): an effect returns nothing or a cleanup `fn() -> void`,
 //! since React calls what an effect returns as its cleanup. `tsc` refuses the
-//! other returns too (TS2345 against `EffectCallback`), but only Glyph sees
-//! the value an unannotated lambda returns, because its signature lowers that
-//! return to `void` (G406).
+//! other returns too (TS2345 against `EffectCallback`); Glyph refuses them
+//! under `--no-tsc` and in the editor, reading the value an unannotated lambda
+//! returns off its body, or off the return its signature carries (D98) when
+//! the lambda is passed by name.
 //!
 //! E0262 (G596, D84): a hook runs exactly once per render, since React tells
 //! hooks apart by the order they are called in. A Glyph-only rule; `tsc`
@@ -142,6 +143,26 @@ pub component Page(props: { on: bool, }) {\n\
     let lines: Vec<u64> = found.iter().map(|(_, l)| *l).collect();
     assert!(found.iter().all(|(c, _)| c == "E0261"), "{found:?}");
     assert_eq!(lines, vec![13, 14, 14, 15, 16, 17, 18, 19], "{found:?}");
+}
+
+/// G595, D98. A lambda bound by `let` and passed by name is judged by the
+/// return its signature carries, which is what its body returns: a `Result`
+/// tail is E0261 at the name, the TS2345 `tsc` reports there, and a lambda
+/// whose tail is a `void` call, or that is written `-> void`, passes.
+#[test]
+fn a_lambda_bound_by_let_and_passed_by_name_is_judged() {
+    let body = "  let effect = fn() { storage.set(\"k\", \"v\") }\n  useEffect(effect, [])\n  \
+                let quiet = fn() { io.println(\"x\") }\n  useEffect(quiet, [])\n  \
+                let typed = fn() -> void { storage.set(\"k\", \"v\") }\n  useEffect(typed, [])";
+    let dir = project("byname", Some("18.3.31"), &component(body));
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1), "{diags:?}");
+    let found: Vec<(&str, u64)> = diags.iter().map(|(c, l, _, _)| (c.as_str(), *l)).collect();
+    assert_eq!(found, vec![("E0261", 9)], "{diags:?}");
+    assert_eq!(
+        diags[0].2,
+        "`effect` returns `Result<void, storage.StorageError>`, and React calls what an effect returns as its cleanup"
+    );
 }
 
 /// What `tsc` accepts passes: a cleanup that returns nothing, a `match`

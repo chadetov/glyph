@@ -1494,6 +1494,18 @@ struct Assigner<'a> {
     /// value, by span: E0238 refuses the tail, and nothing else refuses the
     /// lambda for the same mistake.
     refused_lambdas: HashSet<Span>,
+    /// Whether the function type the position declares for a sync lambda
+    /// with no written return type keeps the literals it returns, by the
+    /// lambda's span start (D98). Filled by `register_lambda_context`, and by
+    /// `walk_contextual_args` for a slot whose return is a callee type
+    /// parameter nothing has bound yet. A lambda with no entry stands in no
+    /// position that declares a return, and its returned literals widen.
+    lambda_return_contexts: HashMap<u32, bool>,
+    /// Sync lambdas with no written return type whose returned literal set
+    /// came from written literals only, by span (D98): `fn() { "a" }`, `fn()
+    /// { pair(m, "c") }`. As an argument one is a written literal to the
+    /// G658 rule, so `let j = ap(fn() { pair(m, "c") })` holds `string`.
+    written_literal_lambdas: HashSet<Span>,
     /// G387, D52: each local `let`'s initializer and the locals a `mut`
     /// reassigns, read to decide whether a `sqlite.Sql` value's text is fixed
     /// when the program is written. See `sql_query`.
@@ -1652,6 +1664,8 @@ impl<'a> Assigner<'a> {
             awaited_calls: HashSet::new(),
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
+            lambda_return_contexts: HashMap::new(),
+            written_literal_lambdas: HashSet::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -2529,7 +2543,25 @@ impl Assigner<'_> {
     /// context.
     fn register_lambda_context(&mut self, e: &Expr, expected: &Ty) {
         match e {
-            Expr::Lambda { params, span, .. } if params.iter().any(|p| p.ty.is_none()) => {
+            Expr::Lambda {
+                params,
+                span,
+                return_ty,
+                is_async,
+                ..
+            } => {
+                // D98: a declared return keeps the literals the lambda
+                // returns, as `tsc` keeps a literal its contextual return
+                // type holds; a position that declares nothing for the
+                // return (`Unknown`) leaves them to widen.
+                if return_ty.is_none() && !*is_async {
+                    if let Some(ret) = self.fn_return_of(expected) {
+                        self.lambda_return_contexts.insert(span.start, !ret.is_unknown());
+                    }
+                }
+                if !params.iter().any(|p| p.ty.is_none()) {
+                    return;
+                }
                 let Some(slots) = self.fn_params_of(expected) else {
                     return;
                 };
@@ -2729,6 +2761,7 @@ impl Assigner<'_> {
                     }
                 }
                 self.register_lambda_context(a, &expected);
+                self.note_type_parameter_return(a, &p.ty, &at, &keys);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
                 collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
@@ -2736,6 +2769,112 @@ impl Assigner<'_> {
                 self.walk_expr(a);
             }
         }
+    }
+
+    /// D98 (G406, G503): what a sync lambda with no written return type
+    /// returns, read off its body after the walk. The values are the tail,
+    /// which the emitter writes as a `return` (G457), and every `return`
+    /// value outside a nested lambda; a bare `return`, and a body that can
+    /// end without a tail, add `void`. They join as a `match`'s arms join, so
+    /// two that do not agree (`1` and `"a"`), or a `void` beside a value,
+    /// leave the return `Unknown`: Glyph cannot spell the union `tsc` infers,
+    /// and judges nothing it cannot spell. A pending value makes it `Unknown`
+    /// as well (E0238 refused it already).
+    ///
+    /// Literals widen as `tsc` widens an inferred return, unless the position
+    /// declares a return that keeps them (`keeps`): an object or array
+    /// literal's own literals, and a return that is one literal taken from a
+    /// written one (`fn() { "a" }` returns `string`, through the rule an
+    /// unannotated `let` reads, G658). A set of two or more literals is kept
+    /// (`fn() { pair(m, "c") }` returns `Mode | "c"`), as `tsc` keeps it.
+    fn lambda_return_ty(&self, body: &Block, keeps: bool) -> LambdaReturn {
+        let (mut values, mut ends_without_value) = lambda_return_statements(body);
+        match body.stmts.last() {
+            Some(Stmt::Expr(e)) if !match_diverges(e) => values.push(e),
+            Some(Stmt::Expr(_) | Stmt::Return(_)) => {}
+            _ => ends_without_value = true,
+        }
+        let undecided = |pending| LambdaReturn {
+            ty: Ty::Unknown,
+            pending,
+            written: false,
+        };
+        let mut joined = ends_without_value.then_some(Ty::Prim(Primitive::Void));
+        let mut pending = false;
+        let mut unknown = false;
+        for v in &values {
+            let mut t = self.tm.get(v.span()).clone();
+            if matches!(t, Ty::Pending(_)) {
+                pending = true;
+                continue;
+            }
+            if t.is_unknown() {
+                unknown = true;
+                continue;
+            }
+            if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. }) {
+                t = widen_fresh(v, t, self.tm);
+            }
+            joined = Some(match joined {
+                None => t,
+                Some(prev) => join_ty(&prev, &t),
+            });
+        }
+        if pending || unknown {
+            return undecided(pending);
+        }
+        let Some(ty) = joined.filter(|t| !t.is_unknown()) else {
+            return undecided(false);
+        };
+        let written = !values.is_empty()
+            && matches!(ty, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
+            && values.iter().all(|v| self.is_written_literal_source(v));
+        let ty = match &ty {
+            Ty::StringLiteralUnion(one) if one.len() == 1 && written && !keeps => Ty::Prim(Primitive::String),
+            _ => ty,
+        };
+        LambdaReturn { ty, pending: false, written }
+    }
+
+    /// Whether `v` hands on a literal it took from a written one: a written
+    /// literal (or an array, object or `match` of them), a call the G658 rule
+    /// records, or an unannotated `const` holding literals. The sources an
+    /// unannotated `let` widens.
+    fn is_written_literal_source(&self, v: &Expr) -> bool {
+        produces_fresh_literal(v)
+            || matches!(v, Expr::Call { span, .. } if self.written_literal_calls.contains_key(span))
+            || self.const_annotated(v) == Some(false)
+    }
+
+    /// D98: a lambda argument whose slot returns a callee type parameter
+    /// nothing has bound yet (`ap<T>(f: fn() -> T)`, `array.map`'s `U`)
+    /// keeps the literals it returns only when that parameter's bound holds
+    /// a `string` or a literal set, which is `tsc`'s rule for a contextual
+    /// return that is a type parameter: `ap(fn() { "a" })` binds `string`,
+    /// and under `T: Mode` it binds `"a"`. `expected` filled such a parameter
+    /// with `Unknown`, so this reads the slot's own return.
+    fn note_type_parameter_return(&mut self, arg: &Expr, slot: &Ty, at: &Subst, keys: &[ParamKey]) {
+        let Expr::Lambda {
+            return_ty: None,
+            is_async: false,
+            span,
+            ..
+        } = arg
+        else {
+            return;
+        };
+        let Some(Ty::Param { name, owner }) = self.fn_return_of(slot) else {
+            return;
+        };
+        let key = (owner, name);
+        if !keys.contains(&key) || at.get(&key).is_some_and(|t| !t.is_unknown()) {
+            return;
+        }
+        let keeps = self.instantiated_bound(&key, at).is_some_and(|(_, bound)| {
+            let bound = self.canonicalize_aliases(&bound);
+            matches!(bound, Ty::Prim(Primitive::String)) || self.string_literal_union_values(&bound).is_some()
+        });
+        self.lambda_return_contexts.insert(span.start, keeps);
     }
 
     fn walk_block(&mut self, b: &Block) {
@@ -4274,19 +4413,23 @@ impl Assigner<'_> {
                 self.walk_body(body, returns_tail(Callable::Lambda, return_ty.as_ref()));
                 self.return_stack.pop();
                 let mut ty = self.lowerer.lower_lambda_signature(params, return_ty.as_ref(), *is_async);
-                // A sync lambda with no written return type returns its tail
-                // (the emitter's rule) and lowers to `void`. When that tail is
-                // a pending value it is E0238 at the tail, and a call of the
-                // lambda then has no type worth claiming: `void` would make
-                // `let n: number = f()` a second, false refusal (record 133).
+                // D98 (G406): a sync lambda with no written return type
+                // returns its tail (the emitter's rule) and every `return`
+                // value, so its signature returns what those join to, not
+                // `void`. A returned pending value is E0238 there, and a
+                // call of the lambda then has no type worth claiming
+                // (record 133, G384), so it returns `Unknown`.
                 if return_ty.is_none() && !*is_async {
-                    let pending_tail = matches!(
-                        body.stmts.last(),
-                        Some(Stmt::Expr(e)) if matches!(self.tm.get(e.span()), Ty::Pending(_))
-                    );
-                    if let (true, Ty::Fn { return_ty, .. }) = (pending_tail, &mut ty) {
-                        *return_ty = Arc::new(Ty::Unknown);
+                    let keeps = self.lambda_return_contexts.remove(&span.start).unwrap_or(false);
+                    let inferred = self.lambda_return_ty(body, keeps);
+                    if inferred.pending {
                         self.refused_lambdas.insert(*span);
+                    }
+                    if inferred.written {
+                        self.written_literal_lambdas.insert(*span);
+                    }
+                    if let Ty::Fn { return_ty, .. } = &mut ty {
+                        *return_ty = Arc::new(inferred.ty);
                     }
                 }
                 // The signature carries what the parameters were typed as, so
@@ -6129,9 +6272,10 @@ impl Assigner<'_> {
     ///
     /// The values judged are the ones the emitter returns. An unannotated
     /// lambda returns its last expression (the tail rule G457 shares with
-    /// the emitter), though its signature lowers that return to `void`
-    /// (G406), so the tail and every `return` value are read off the body,
-    /// not off the signature. A lambda written `-> void` returns nothing
+    /// the emitter), and the tail and every `return` value are read off the
+    /// body, so the message can name the value and where it is returned,
+    /// which the signature's joined return (D98) cannot. A lambda written
+    /// `-> void` returns nothing
     /// and is not judged. A cleanup written as a lambda is read the same
     /// way, one level down. An effect passed as a value is judged by its
     /// declared return. A value the checker cannot type is not judged, nor
@@ -11497,6 +11641,8 @@ impl Assigner<'_> {
         }
         let carries = match arg {
             Expr::Call { span, .. } => self.written_literal_calls.contains_key(span),
+            // A lambda binds the parameter through its return (D98).
+            Expr::Lambda { span, .. } => self.written_literal_lambdas.contains(span),
             _ => self.const_annotated(arg) == Some(false),
         };
         if !carries {
@@ -12277,8 +12423,9 @@ impl Assigner<'_> {
     ///    `fn(unknown) -> void` is (D65: the slot may pass anything).
     /// 4. **Return** (G274), covariantly, with `void` on either side skipped:
     ///    a value-returning function stands where a `void` one is declared,
-    ///    and an unannotated lambda's return lowers to `void` (G406), which
-    ///    must not be trusted as a return type.
+    ///    and a `void` one where a value is declared is not judged yet
+    ///    (G662). An unannotated sync lambda returns what its body hands
+    ///    back (D98), so its return is compared like any other.
     ///
     /// A generic function value (`id` with `fn id<T>(x: T) -> T`) is first
     /// instantiated against the slot, by binding its type parameters against
@@ -12685,7 +12832,7 @@ impl Assigner<'_> {
             // slot passes, each slot parameter accepted where the function's
             // is declared, and the return accepted or a `void` declared. A
             // `void` returned where a value is declared is not, since the
-            // refusing rule skips it (G406), so its silence there is no rule.
+            // refusing rule skips it (G662), so its silence there is no rule.
             (Ty::Fn { .. }, Ty::Fn { .. }) => {
                 let found = self.instantiate_fn_value(&found, &expected)?;
                 let (
@@ -13880,9 +14027,10 @@ fn definitely_incompatible(found: &Ty, expected: &Ty) -> bool {
 ///
 /// Two functions of the same kind compare their returns covariantly, and
 /// `void` on either side is skipped: a value-returning function is assignable
-/// where a `void`-returning one is expected (callback contravariance), and an
-/// unannotated lambda's return currently infers to the `void` stub (G406),
-/// which must not be trusted as a real return type.
+/// where a `void`-returning one is expected (callback contravariance), and a
+/// `void`-returning one where a value is expected is not judged yet (G662).
+/// The skip was first a guard against an unannotated lambda's return, which
+/// lowered to `void` whatever it returned until D98 (G406).
 ///
 /// Two functions of different kinds are never the same value (D40): an
 /// `async fn(A) -> T` emits `(a: A) => Promise<T>`, so its return is a promise
@@ -14638,11 +14786,19 @@ fn weak_record_disjoint(found: &Ty, declared: &[RecordField]) -> bool {
 
 /// Whether a type parameter appears anywhere in `ty`.
 /// Whether `e` reads a contextual type (D55): a lambda with at least one
-/// parameter written without an annotation, or a record literal one of whose
-/// field values is such a lambda, at any depth.
+/// parameter written without an annotation or a sync one with no written
+/// return type (D98), or a record literal one of whose field values is such
+/// a lambda, at any depth.
 fn needs_context(e: &Expr) -> bool {
     match e {
-        Expr::Lambda { params, .. } => params.iter().any(|p| p.ty.is_none()),
+        // A sync lambda with no written return type reads the slot's return
+        // too, to decide whether the literals it returns widen (D98).
+        Expr::Lambda {
+            params,
+            return_ty,
+            is_async,
+            ..
+        } => params.iter().any(|p| p.ty.is_none()) || (return_ty.is_none() && !*is_async),
         Expr::Object { fields, .. } => fields.iter().any(|f| {
             matches!(f, ObjectField::KeyValue { value, .. } if needs_context(value))
         }),
@@ -15802,6 +15958,63 @@ fn tail_span_of(body: &Block) -> Option<Span> {
     }
 }
 
+/// What a sync lambda with no written return type returns (D98), from
+/// `Assigner::lambda_return_ty`.
+struct LambdaReturn {
+    ty: Ty,
+    /// A returned value is pending, which E0238 refused.
+    pending: bool,
+    /// The returned literal set came from written literals only, so an
+    /// unannotated `let` over a call this lambda binds widens it (G658).
+    written: bool,
+}
+
+/// The `return` statements of a lambda body outside a nested lambda: the
+/// values they return, and whether one returns nothing.
+fn lambda_return_statements(body: &Block) -> (Vec<&Expr>, bool) {
+    fn block<'a>(b: &'a Block, out: &mut Vec<&'a Expr>, bare: &mut bool) {
+        for s in &b.stmts {
+            if let Stmt::Return(r) = s {
+                match &r.value {
+                    Some(v) => out.push(v),
+                    None => *bare = true,
+                }
+            }
+            glyph_ast::visit::stmt_blocks(s, &mut |b| block(b, out, bare));
+            glyph_ast::visit::stmt_exprs(s, &mut |e| expr(e, out, bare));
+        }
+    }
+    fn expr<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>, bare: &mut bool) {
+        if matches!(e, Expr::Lambda { .. }) {
+            return;
+        }
+        glyph_ast::visit::child_blocks(e, &mut |b| block(b, out, bare));
+        glyph_ast::visit::child_exprs(e, &mut |x| expr(x, out, bare));
+    }
+    let mut out = Vec::new();
+    let mut bare = false;
+    block(body, &mut out, &mut bare);
+    (out, bare)
+}
+
+/// Whether `e` is a `match` none of whose arms ends with a value: each arm
+/// block ends in `return`, `break` or `continue`, or in such a `match`. As a
+/// lambda's tail it hands nothing back, and its arms' `return`s are what the
+/// lambda returns.
+fn match_diverges(e: &Expr) -> bool {
+    let Expr::Match { arms, .. } = e else {
+        return false;
+    };
+    arms.iter().all(|arm| match &arm.body {
+        MatchArmBody::Expr(e) => match_diverges(e),
+        MatchArmBody::Block(b) => match b.stmts.last() {
+            Some(Stmt::Return(_) | Stmt::Break(_) | Stmt::Continue(_)) => true,
+            Some(Stmt::Expr(e)) => match_diverges(e),
+            _ => false,
+        },
+    })
+}
+
 /// The values a lambda body hands back: every `return` value in it, at any
 /// depth except inside a nested lambda (whose `return`s are its own), and the
 /// last statement when it is an expression, which a lambda with no written
@@ -15999,7 +16212,7 @@ mod tests {
     /// The rule that outranks the rest: a pairing no rule reads comes back as
     /// no rule, never as an acceptance. A function returning `void` where one
     /// returning a value is declared is the shape of it, because the relation
-    /// skips a `void` return (G406); since G491 it reads every other position
+    /// skips a `void` return (G662); since G491 it reads every other position
     /// of two function types.
     #[test]
     fn assignability_reports_no_rule_where_the_relation_only_stayed_silent() {
@@ -23174,6 +23387,8 @@ component View(props: { s: Status }) -> Component {
             awaited_calls: HashSet::new(),
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
+            lambda_return_contexts: HashMap::new(),
+            written_literal_lambdas: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -30329,5 +30544,206 @@ pub fn f() -> number {
                 "Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.".to_string(),
             ]
         );
+    }
+
+    // ----- D98: an unannotated lambda returns its tail (G406, G503) -----
+
+    /// The 1-based line of the first occurrence of `needle` in `src`.
+    fn line_of(src: &str, needle: &str) -> usize {
+        let at = src.find(needle).unwrap_or_else(|| panic!("{needle} not in source"));
+        src[..at].matches('\n').count() + 1
+    }
+
+    /// Every error as `(line, code, message)`, warnings left out.
+    fn d98_diags(src: &str) -> Vec<(usize, &'static str, String)> {
+        let mut out: Vec<(usize, &'static str, String)> = errors_of(src)
+            .iter()
+            .filter(|e| e.severity() == crate::Severity::Error)
+            .map(|e| {
+                let line = src[..e.span().start as usize].matches('\n').count() + 1;
+                (line, e.code(), e.to_string())
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    const D98_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type R = { a: Mode, }\n\
+         const K = \"c\"\n\
+         fn none() {\n  return\n}\n\
+         fn id<T>(a: T) -> T {\n  return a\n}\n\
+         fn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn ap<T>(f: fn() -> T) -> T {\n  return f()\n}\n\
+         fn apb<T: Mode>(f: fn() -> T) -> T {\n  return f()\n}\n\
+         fn c(f: fn(number) -> string) -> string {\n  return f(1)\n}\n\
+         fn mapx<T, U>(xs: Array<T>, f: fn(T) -> U) -> Array<U> {\n  return []\n}\n";
+
+    /// G406. A sync lambda with no written return type returns what its tail
+    /// and its `return`s hand back, so a call of it has that type: `let n:
+    /// number = f()` was E0204 "found `void`". A lambda whose tail is a
+    /// `void` call returns `void`, and `array.map` binds its `U` from the
+    /// lambda's return, where it bound `void`.
+    #[test]
+    fn an_unannotated_lambda_returns_what_its_tail_and_returns_hand_back() {
+        let src = format!(
+            "{D98_DECLS}\
+             pub fn f(xs: Array<number>, b: bool) -> number {{\n\
+             \x20 let f1 = fn() {{ 5 }}\n\
+             \x20 let n1: number = f1()\n\
+             \x20 let f2 = fn(x: number) {{\n    match b {{\n      true => {{\n        return x\n      }},\n      false => {{}},\n    }}\n    x\n  }}\n\
+             \x20 let n2: number = f2(1)\n\
+             \x20 let ys: Array<number> = mapx(xs, fn(x) {{ x }})\n\
+             \x20 let f3 = fn() {{ none() }}\n\
+             \x20 let n3: number = f3()\n\
+             \x20 return n1 + n2\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(line_of(&src, "let n3"), "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `number`, found `void`"), "{diags:?}");
+        let (m, _, tm) = type_map_of(&src);
+        let f1 = first_let_value_span_anywhere(&m);
+        assert_eq!(ty_display(tm.get(f1)), "fn() -> number");
+    }
+
+    /// G503. The return a lambda's position declares is compared with what
+    /// the lambda returns, through the function-type relation (D40, G274):
+    /// at a call argument (E0211, `tsc`'s TS2345) and at an annotated `let`
+    /// (E0204, TS2322), each naming the return as the first position that
+    /// differs.
+    #[test]
+    fn the_declared_return_is_compared_with_what_the_lambda_returns() {
+        let src = format!(
+            "{D98_DECLS}\
+             pub fn f() -> string {{\n\
+             \x20 let a = c(fn(x) {{ return x }})\n\
+             \x20 let h: fn(number) -> string = fn(x) {{ x }}\n\
+             \x20 let ok = c(fn(x) {{ \"${{x}}\" }})\n\
+             \x20 return a + ok\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(
+            codes,
+            vec![(line_of(&src, "let a = "), "E0211"), (line_of(&src, "let h"), "E0204")],
+            "{diags:?}"
+        );
+        for d in &diags {
+            assert!(
+                d.2.contains("expected `fn(number) -> string`, found `fn(number) -> number`")
+                    && d.2.contains("the function returns a `number`, where the slot declares `string`"),
+                "{diags:?}"
+            );
+        }
+    }
+
+    /// What D98 leaves `Unknown`, so nothing is judged and `tsc` decides:
+    /// returns that do not join (`number` and `string`, which `tsc` reads as
+    /// a union Glyph cannot spell), a value beside a body that can end with
+    /// none, and a pending tail, which is E0238's one diagnostic (G384).
+    #[test]
+    fn a_return_that_does_not_join_or_is_pending_is_not_judged() {
+        let src = format!(
+            "{D98_DECLS}\
+             async fn load() -> number {{\n  return 1\n}}\n\
+             pub fn f(b: bool) -> number {{\n\
+             \x20 let f1 = fn() {{\n    match b {{\n      true => {{\n        return 1\n      }},\n      false => {{\n        return \"a\"\n      }},\n    }}\n  }}\n\
+             \x20 let s1: string = f1()\n\
+             \x20 let f2 = fn() {{\n    match b {{\n      true => {{\n        return 1\n      }},\n      false => {{}},\n    }}\n    let y = 2\n  }}\n\
+             \x20 let s2: string = f2()\n\
+             \x20 let f3 = fn() {{ load() }}\n\
+             \x20 let n3: number = f3()\n\
+             \x20 return 1\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(codes, vec![(line_of(&src, "fn() { load() }"), "E0238")], "{diags:?}");
+    }
+
+    /// D98's widening, each verdict the one `tsc` 6.0.3 gives the emitted
+    /// TypeScript. With no declared return, one literal from a written one
+    /// widens to `string` (a literal, `id("a")`, an unannotated `const`,
+    /// `pair("a", "a")`), and an object or array literal's literals widen;
+    /// under an unbound, unconstrained type parameter it widens before it
+    /// binds (`ap(fn() { "a" })` is a `string`); a bound of literals keeps it
+    /// (`apb(fn() { "a" })` stays `"a"`); a name keeps its type (`ap(fn() { m
+    /// })` is a `Mode`). Each refusal is TS2322 under `tsc`.
+    #[test]
+    fn a_lambda_s_returned_literal_widens_as_tsc_widens_it() {
+        let src = format!(
+            "{D98_DECLS}\
+             pub fn f(m: Mode) -> Mode {{\n\
+             \x20 let f1 = fn() {{ \"a\" }}\n\
+             \x20 let t1: Mode = f1()\n\
+             \x20 let f2 = fn() {{ id(\"a\") }}\n\
+             \x20 let t2: \"a\" = f2()\n\
+             \x20 let f3 = fn() {{ K }}\n\
+             \x20 let t3: \"c\" = f3()\n\
+             \x20 let f4 = fn() {{ {{ a: \"a\" }} }}\n\
+             \x20 let t4: R = f4()\n\
+             \x20 let f5 = fn() {{ [\"a\"] }}\n\
+             \x20 let t5: Array<Mode> = f5()\n\
+             \x20 let f6 = fn() {{ pair(\"a\", \"a\") }}\n\
+             \x20 let t6: \"a\" = f6()\n\
+             \x20 let g7 = ap(fn() {{ \"a\" }})\n\
+             \x20 let t7: Mode = g7\n\
+             \x20 let g8 = apb(fn() {{ \"a\" }})\n\
+             \x20 mut g8 = \"b\"\n\
+             \x20 let g9 = ap(fn() {{ m }})\n\
+             \x20 mut g9 = \"d\"\n\
+             \x20 return m\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        let want: Vec<(usize, &str)> = ["let t1", "let t2", "let t3", "let t4", "let t5", "let t6", "let t7", "mut g8", "mut g9"]
+            .iter()
+            .map(|n| (line_of(&src, n), "E0204"))
+            .collect();
+        assert_eq!(codes, want, "{diags:?}");
+        let found: Vec<&str> = diags
+            .iter()
+            .map(|(_, _, m)| m.split("found ").nth(1).unwrap_or(""))
+            .collect();
+        assert_eq!(
+            found,
+            vec!["`string`", "`string`", "`string`", "`record`", "`Array<string>`", "`string`", "`string`", "`\"b\"`", "`\"d\"`"],
+            "{diags:?}"
+        );
+    }
+
+    /// D98: what keeps its literals, each accepted by `tsc` 6.0.3. A declared
+    /// return keeps them (`fn() -> Mode`, a record of one, an array of one),
+    /// two or more literals are kept as a set (a `match` of two literals, a
+    /// join), and as an argument such a lambda is a written literal to the
+    /// G658 rule, so an unannotated `let` over the call holds `string` and
+    /// takes another string.
+    #[test]
+    fn a_declared_return_or_a_literal_set_keeps_the_lambda_s_literals() {
+        let src = format!(
+            "{D98_DECLS}\
+             pub fn f(m: Mode, b: bool) -> Mode {{\n\
+             \x20 let g1: fn() -> Mode = fn() {{ \"a\" }}\n\
+             \x20 let g2: fn() -> R = fn() {{ {{ a: \"a\" }} }}\n\
+             \x20 let g3: fn() -> Array<Mode> = fn() {{ [\"a\"] }}\n\
+             \x20 let f4 = fn() {{\n    match b {{\n      true => \"a\",\n      false => \"b\",\n    }}\n  }}\n\
+             \x20 let t4: Mode = f4()\n\
+             \x20 let f5 = fn() {{ pair(m, \"c\") }}\n\
+             \x20 let t5: \"a\" | \"b\" | \"c\" = f5()\n\
+             \x20 let j6 = ap(fn() {{\n    match b {{\n      true => \"a\",\n      false => \"b\",\n    }}\n  }})\n\
+             \x20 mut j6 = \"d\"\n\
+             \x20 let j7 = ap(fn() {{ pair(m, \"c\") }})\n\
+             \x20 mut j7 = \"d\"\n\
+             \x20 let t8: Mode = apb(fn() {{ \"a\" }})\n\
+             \x20 return g1()\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        assert!(diags.is_empty(), "{diags:?}");
     }
 }

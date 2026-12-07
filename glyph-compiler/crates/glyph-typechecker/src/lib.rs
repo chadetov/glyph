@@ -1227,9 +1227,10 @@ pub enum TypeError {
     /// returns as its cleanup, and `tsc` refuses it (TS2345 against
     /// `EffectCallback`). The value judged is the one the emitter returns:
     /// an unannotated lambda's last expression, read through the tail rule
-    /// G457 shares with the emitter, not the `void` its signature lowers to
-    /// (G406). A cleanup that returns a value is refused the same way. A
-    /// value the checker cannot type is not judged.
+    /// G457 shares with the emitter, and for an effect passed by name the
+    /// return its signature carries, which for a lambda bound by `let` is
+    /// what its body returns (D98, G595). A cleanup that returns a value is
+    /// refused the same way. A value the checker cannot type is not judged.
     #[error("{message}")]
     EffectReturnsValue {
         message: String,

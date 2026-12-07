@@ -458,16 +458,10 @@
         "tr": "ヘルパー内の <code>xs.sort(...)</code> が呼び出し元の配列を並べ替えますが、<code>mut</code> による印がありません。"
       }
     },
-    "gap-g381-member-read-on-unknown": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "文字列に対する <code>input + 1</code>、<code>users.find(...).name</code>、<code>unknown</code> に対するフィールドの読み取りは、<code>tsc</code> のステップでしか検出されず、Glyph 自身の型検査では検出されません。そのためエディタやエージェント向けツールでは見逃されます。"
-      }
-    },
     "gap-g382-string-plus-number": {
       "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "文字列に対する <code>input + 1</code>、<code>users.find(...).name</code>、<code>unknown</code> に対するフィールドの読み取りは、<code>tsc</code> のステップでしか検出されず、Glyph 自身の型検査では検出されません。そのためエディタやエージェント向けツールでは見逃されます。"
+        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
+        "tr": "文字列に対する <code>input + 1</code> を数値として返すコードは、Glyph 自身の型検査ではなく <code>tsc</code> のステップでしか検出されないため、エディタとエージェントのツールは見逃します。"
       }
     },
     "gap-g384-dropped-async-call": {
@@ -1102,8 +1096,8 @@
         "tr": "<b><code>any</code> はありません。</b>誰も検査していないデータは <code>unknown</code> で、<code>json.parse&lt;User&gt;</code> が型を与えます。"
       },
       "page_note": {
-        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).",
-        "tr": "<code>any</code> は触れるものすべての型検査を無効にし、しかも広がります。<code>data.usr</code> も <code>any</code> です。Glyph には <code>any</code> がありません。ここでの拒否は、<code>glyph check</code> と <code>glyph build</code> が実行する <code>tsc</code> のステップから来ています。Glyph 自身の型検査はまだこれを検出しません（G381）。"
+        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
+        "tr": "<code>any</code> は触れるものすべての型検査を無効にし、しかも広がります。<code>data.usr</code> も <code>any</code> です。Glyph には <code>any</code> がありません。Glyph 自身の型検査がこの読み取りを拒否する（E0265）ので、エディタとエージェントのツールにも見え、ヘルプは <code>json.parse&lt;User&gt;</code> を示します。"
       }
     },
     "unvalidated-boundary-read": {

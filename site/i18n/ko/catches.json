@@ -458,16 +458,10 @@
         "tr": "헬퍼 안의 <code>xs.sort(...)</code>는 호출한 쪽의 배열 순서를 바꾸는데, 이를 표시하는 <code>mut</code>가 없습니다."
       }
     },
-    "gap-g381-member-read-on-unknown": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "문자열에 대한 <code>input + 1</code>, <code>users.find(...).name</code>, <code>unknown</code>에서 필드 읽기는 Glyph 자체 검사기가 아니라 <code>tsc</code> 단계에서만 잡히므로, 에디터와 에이전트 도구는 이를 놓칩니다."
-      }
-    },
     "gap-g382-string-plus-number": {
       "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "문자열에 대한 <code>input + 1</code>, <code>users.find(...).name</code>, <code>unknown</code>에서 필드 읽기는 Glyph 자체 검사기가 아니라 <code>tsc</code> 단계에서만 잡히므로, 에디터와 에이전트 도구는 이를 놓칩니다."
+        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
+        "tr": "문자열에 대한 <code>input + 1</code>을 숫자로 반환하는 코드는 Glyph 자체 검사기가 아니라 <code>tsc</code> 단계에서만 잡히므로, 에디터와 에이전트 도구는 이를 놓칩니다."
       }
     },
     "gap-g384-dropped-async-call": {
@@ -1102,8 +1096,8 @@
         "tr": "<b><code>any</code>가 없습니다.</b> 아무도 검사하지 않은 데이터는 <code>unknown</code>이고, <code>json.parse&lt;User&gt;</code>가 여기에 타입을 부여합니다."
       },
       "page_note": {
-        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).",
-        "tr": "<code>any</code>는 닿는 모든 것의 타입 검사를 끄고, 퍼져 나갑니다. <code>data.usr</code>도 <code>any</code>입니다. Glyph에는 <code>any</code>가 없습니다. 여기서의 거부는 <code>glyph check</code>와 <code>glyph build</code>가 실행하는 <code>tsc</code> 단계에서 나옵니다. Glyph 자체 검사기는 아직 이를 보지 못합니다(G381)."
+        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
+        "tr": "<code>any</code>는 닿는 모든 것의 타입 검사를 끄고, 퍼져 나갑니다. <code>data.usr</code>도 <code>any</code>입니다. Glyph에는 <code>any</code>가 없습니다. Glyph 자체 검사기가 이 읽기를 거부하므로(E0265) 에디터와 에이전트 도구에서도 보이며, 도움말은 <code>json.parse&lt;User&gt;</code>를 가리킵니다."
       }
     },
     "unvalidated-boundary-read": {

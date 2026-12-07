@@ -11,10 +11,10 @@ The cases are also the source for the "mistakes TypeScript lets through" page.
 A case with a `section` is on that page, so the page cannot claim something the
 compiler stopped doing.
 
-There are 55 cases. By pillar, 46 are evidence for verifiability, 4 for
+There are 54 cases. By pillar, 45 are evidence for verifiability, 4 for
 greppability and 5 for abstraction. None is evidence for diff stability, and the
 check prints that zero rather than leaving it off. By kind, 38 are refused, 3
-warned, 10 checked at the boundary, 2 stopped at run time, and 2 are gaps Glyph
+warned, 10 checked at the boundary, 2 stopped at run time, and 1 is a gap Glyph
 does not catch yet. The check prints these counts on every run.
 
 A case that stops being demonstrable gets deleted, not softened. Six have been.
@@ -178,7 +178,7 @@ The page's other refusals:
 | 9 | `lost-update-across-await` | `E0225` | lint `require-atomic-updates` |
 | 13 | `number-accepted-as-enum` | `E0211` | lint `no-unsafe-enum-assignment` |
 | 14 | `connection-left-open` | `E0206` | nothing |
-| 15 | `typo-nobody-sees` | `TS18046`, from the `tsc` pass, not Glyph's checker | lint `no-unsafe-member-access` |
+| 15 | `typo-nobody-sees` | `E0265` | lint `no-unsafe-member-access` |
 | 17 | `typo-in-an-options-object` | `E0211` | nothing |
 | 20 | `template-prints-undefined` | `E0235` | lint `restrict-template-expressions` |
 | 21 | `number-that-is-not-a-number` | `E0204` | nothing |
@@ -234,7 +234,6 @@ the day its gap closes:
 
 | Gap | Case | What Glyph accepts | Fully configured TypeScript |
 |---|---|---|---|
-| G381 | `gap-g381-member-read-on-unknown` | a field read on `unknown`, refused only by the `tsc` pass (`TS18046`) | lint `no-unsafe-member-access` |
 | G382 | `gap-g382-string-plus-number` | `input + 1` on a string returned as a number, refused only by the `tsc` pass (`TS2322`) | lint `restrict-plus-operands` |
 
 `null-in-optional-field` was the G391 gap case until 0.1.152 closed it. It is
@@ -307,6 +306,15 @@ lets an index-spelled write run again fails here.
 refused because `||` takes `bool` operands, with the help to write the test
 out as `requested != 0`, where the TypeScript prints `retries 3` for a
 requested `0`.
+
+`gap-g381-member-read-on-unknown` was the G381 gap case until 0.1.222 closed
+it. It held the same program as `typo-nobody-sees`, so it was deleted rather
+than kept as a second refused copy: `data.usr.name` on `json.parse(text)`'s
+`unknown` is `E0265` from Glyph's own checker now, and `typo-nobody-sees`
+carries that code. The summary the two gap cases shared also named
+`users.find(...).name`, which Glyph's checker refuses with `E0242`
+(`find-method-without-option`), and `input + 1` on a string, which is still a
+gap: `gap-g382-string-plus-number`, whose arithmetic typing is G723's.
 
 ## Adding one
 

@@ -458,16 +458,10 @@
         "tr": "辅助函数里的 <code>xs.sort(...)</code> 会重排调用方的数组，却没有 <code>mut</code> 标记。"
       }
     },
-    "gap-g381-member-read-on-unknown": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "对字符串做 <code>input + 1</code>、<code>users.find(...).name</code>，以及在 <code>unknown</code> 上读取字段，这些只有 <code>tsc</code> 这一步能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具都会漏掉。"
-      }
-    },
     "gap-g382-string-plus-number": {
       "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "对字符串做 <code>input + 1</code>、<code>users.find(...).name</code>，以及在 <code>unknown</code> 上读取字段，这些只有 <code>tsc</code> 这一步能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具都会漏掉。"
+        "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
+        "tr": "对字符串做 <code>input + 1</code> 并作为数字返回，只有 <code>tsc</code> 步骤能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具会漏掉它。"
       }
     },
     "gap-g384-dropped-async-call": {
@@ -1102,8 +1096,8 @@
         "tr": "<b>没有 <code>any</code>。</b>没人检查过的数据是 <code>unknown</code>；<code>json.parse&lt;User&gt;</code> 给它一个类型。"
       },
       "page_note": {
-        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. The refusal here comes from the <code>tsc</code> step that <code>glyph check</code> and <code>glyph build</code> run; Glyph's own checker does not see it yet (G381).",
-        "tr": "<code>any</code> 会关掉它碰到的一切的类型检查，而且会扩散：<code>data.usr</code> 也是 <code>any</code>。Glyph 没有 <code>any</code>。这里的拒绝来自 <code>glyph check</code> 和 <code>glyph build</code> 运行的 <code>tsc</code> 步骤；Glyph 自己的检查器目前还看不到它（G381）。"
+        "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
+        "tr": "<code>any</code> 会关掉它碰到的一切的类型检查，而且会扩散：<code>data.usr</code> 也是 <code>any</code>。Glyph 没有 <code>any</code>。Glyph 自己的检查器会拒绝这次读取（E0265），所以编辑器和智能体工具也能看到，帮助信息指向 <code>json.parse&lt;User&gt;</code>。"
       }
     },
     "unvalidated-boundary-read": {

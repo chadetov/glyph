@@ -24,11 +24,18 @@ declare module "react" {
   };
 
   // What `internal/react.ts`, the element helpers JSX lowers to (D86), reads
-  // from React: the intrinsic element table, a component's type, a key and
-  // an element. Every intrinsic tag takes `ElementProps`.
+  // from React: a component's type, a key, an element, and the intrinsic
+  // table through `ElementType` and `ComponentProps` (G714). Every intrinsic
+  // tag takes `ElementProps`.
   export type Key = string | number;
   export type ReactElement = { type: unknown; props: unknown; key: Key | null };
   export type JSXElementConstructor<P> = (props: P) => ReactNode;
+  export type ElementType = string | JSXElementConstructor<any>;
+  export type ComponentProps<T> = T extends string
+    ? ElementProps
+    : T extends JSXElementConstructor<infer P>
+      ? P
+      : never;
   export namespace JSX {
     interface IntrinsicElements {
       [tag: string]: ElementProps;

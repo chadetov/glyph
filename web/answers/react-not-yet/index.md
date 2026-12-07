@@ -14,8 +14,7 @@ Each row was reproduced against the published compiler in a project with React 1
 
 |---|---|---|---|
 
-| Element refs | `useRef(null)` is E0103, because Glyph has no `null`; the empty value is spelled `nullable.from_option(None)`. `<input ref={useRef(0)} />` passes both Glyph and `tsc`. | Write `useRef(nullable.from_option(None))`, or use a callback ref and unwrap the element with `nullable.to_option`, as in the module below. | [G630](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
-| Children | `<Card title="x">hello</Card>` is E0211 when `Card` declares `children: ReactNode`. Written children are not part of the props object Glyph checks, so a required `children` is never filled. | Declare `children?: ReactNode`, or pass the children as an attribute: `children={<p>hello</p>}`. | [G631](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) (its fix files it as G603) |
+| Element refs | `useRef(null)` is E0103, because Glyph has no `null`; the empty value is spelled `nullable.from_option(None)`. `<input ref={useRef(0)} />` passes Glyph's checker, and `tsc` refuses it (TS2769). | Write `useRef(nullable.from_option(None))`, or use a callback ref and unwrap the element with `nullable.to_option`, as in the module below. | [G630](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | forwardRef | `ref` on a `component` is E0210, which matches React 18. `forwardRef(fn(props: { label: string }, ref) { ... })` compiles, but only `tsc` checks the props of the component it returns. | Use `forwardRef` and rely on the full check for its props. | [G634](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Context | `createContext`, `<Theme.Provider>` and `useContext` work. Glyph's checker does not type the context value, so `let n: number = useContext(Theme)` is caught by `tsc` only. How Context and custom hooks should look in Glyph is [open question Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition). | Use React's API as it is, with the full check. | [G635](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md), [Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition) |
 | Other hooks | Glyph's checker types `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` (G257). `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useImperativeHandle` and `useContext` are outside it and stay checked by `tsc` only. | Call them as in TypeScript; the full check covers them. | [G636](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
@@ -24,9 +23,11 @@ Each row was reproduced against the published compiler in a project with React 1
 | Class components | Not planned. Glyph has no classes, so `class Old extends Component` is E0003. | Write function components. A class component from npm still renders: `react-error-boundary`'s `ErrorBoundary` passes a full check as an element, and covers error boundaries, which React only offers as a class. | [G639](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Server components | Not planned before 1.0. A module cannot start with `"use client"` (E0003), and a component cannot be `async` (E0002). | Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as [the embedding answer](https://glyphlang.io/answers/embedding/) describes. | [G640](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 
+A `key` inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, `tsc` refuses the `key` instead, as TS2769. Either way, write `key={...}` as its own attribute.
+
 ## The spellings that work
 
-Three of the workarounds in one module: an optional `children`, an effect annotated `-> void`, and a callback ref. It passes `glyph check` with `tsc --strict` against React 18, and the site build compiles it again on every run.
+Three spellings in one module: an optional `children`, an effect annotated `-> void`, and a callback ref. It passes `glyph check` with `tsc --strict` against React 18, and the site build compiles it again on every run.
 
 app.glyph
 
@@ -74,7 +75,7 @@ A row leaves this page in the same pull request that closes its gap, so the page
 ### On the way
 
 - Element refs (G630).
-- Written children filling a required `children` (G631), and a Vite plugin with Fast Refresh (G638).
+- A Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 
 Code examples on this page are checked against Glyph 0.1.208 on every build. Last changed 7 Dec 2026.

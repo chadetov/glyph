@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-576 entries, 412 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+577 entries, 412 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19250,6 +19250,18 @@ and is the owner's to confirm.
   -> void` still binds `unknown` and is E0204, and `cat(u, ls)` with `ls:
   Array<string>` still binds `unknown`. `examples/corpus/undecided_nested.glyph`
   holds the accepted program.
+
+- **G677. Hover answers nothing on a value Glyph leaves undecided.** Since
+  G676 a call whose type parameter an undecided argument settled is `?`
+  (`opt(u, loose())`, `ap2(u, loose())`, G675's `pick(u, loose())`), and
+  hover filters out a bare `?`, so it returns no answer. Before G676 it
+  printed the callee's own `T`, which was wrong; nothing is no better for an
+  agent asking what the value is. Hover should say the type is not decided by
+  Glyph and that `tsc` checks it, with the reason when it is known (an
+  `extern_ts` or `typeof` value, an npm value). Filed by record 234.
+
+  *Reproduced against 0.1.214 (the unbumped 0.1.221 build): `glyph query hover` on `p` in `let p
+  = opt(u, loose())`, with `type Loose = extern_ts("any")`, prints `null`.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

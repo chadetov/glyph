@@ -476,8 +476,9 @@
       <p>
         A <code>key</code> inside a spread is E0211 when Glyph's checker can type the spread.
         When the spread is a value from npm that it cannot type, <code>tsc</code> refuses the
-        <code>key</code> instead, as TS2769. Either way, write <code>key={...}</code> as its own
-        attribute.
+        <code>key</code> instead, as TS2769, on a component; on a DOM element such as
+        <code>&lt;li&gt;</code> nothing refuses it, and React's development build warns about it
+        at run time. Either way, write <code>key={...}</code> as its own attribute.
       </p>
 
       <h2 class="ak-h" id="the-spellings-that-work">The spellings that work<a class="ak-anchor" href="#the-spellings-that-work" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

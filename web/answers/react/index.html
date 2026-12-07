@@ -682,8 +682,9 @@ useEffect(<span class="k">fn</span>() {
           <code>&lt;Card title="x"&gt;hello&lt;/Card&gt;</code> fills a required
           <code>children: Component</code>, a lone <code>{expr}</code> child is checked against
           the declared type (E0211), and a component whose props declare no <code>children</code>
-          refuses them (E0210). A spread that carries a <code>key</code> field is E0211: React
-          reads the key from the element, never from its props, so write <code>key={...}</code>
+          refuses them (E0210). A spread that carries a <code>key</code> field is E0211, on a
+          component or a DOM element: React warns when a key arrives in spread props, and the key
+          it uses then depends on the order of the attributes, so write <code>key={...}</code>
           as its own attribute.
         </p>
       </div></details>

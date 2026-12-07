@@ -1,0 +1,36 @@
+---
+version: 0.1.216
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: A lambda returns what its body returns, and that is checked
+---
+            <p>A lambda with no written return type was typed as returning <code>void</code>, whatever its body produced. So <code>let f = fn() { 5 }</code> followed by <code>let n: number = f()</code> was refused with "found <code>void</code>", and the reverse case passed: a lambda returning a <code>number</code> where a function returning <code>string</code> was declared went unnoticed until <code>tsc</code>.</p>
+            <p>From 0.1.216, an unannotated lambda returns the type of its last expression and of every <code>return</code> in it, and that type is compared with the slot it is passed to:</p>
+<pre><code>let f = fn() { 5 }
+let n: number = f()                              // accepted now
+
+let h: fn(number) -&gt; string = fn(x) { x }       // E0204: the function returns
+                                                 // a `number`, where the slot
+                                                 // declares `string`</code></pre>
+            <p>When the returns have different types, each one is checked against the declared return, and the error points at the one that does not fit:</p>
+<pre><code>let h: fn(number) -&gt; number = fn(x) {
+  match x &gt; 0 {
+    true =&gt; return 1,
+    false =&gt; return "a",      // E0204: expected `number`, found `string`
+  }
+}</code></pre>
+            <p>A literal a lambda returns widens to <code>string</code> where nothing declares the return, as TypeScript widens it, so <code>useState(fn() { "light" })</code> gives a <code>string</code> state and <code>set_theme("dark")</code> passes.</p>
+
+            <h3>React effects passed by name</h3>
+            <p>An effect written inline already had to return nothing or a cleanup function (E0261). Now the same rule applies when the effect is bound to a <code>let</code> first and passed to <code>useEffect</code> by name.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under <code>check --no-tsc</code> only. Each newly refused program was already refused by <code>tsc</code> under full <code>check</code> on 0.1.215, so nothing that passed full <code>check</code> fails now. Measured against 0.1.215, these go from passing <code>--no-tsc</code> to E0204, E0211 or E0261:</p>
+            <ul>
+              <li>a lambda whose return type differs from the one its slot declares, as in <code>c(fn(x) { return x })</code> where <code>c</code> takes <code>fn(number) -&gt; string</code>;</li>
+              <li>a lambda whose <code>return</code> statements disagree, where one does not fit the declared return;</li>
+              <li>an effect bound to a <code>let</code> that returns a value, passed to <code>useEffect</code>. Make it return nothing (<code>fn() -&gt; void { ... }</code>) or return a cleanup function.</li>
+            </ul>
+            <p>Some programs that were refused now pass: the <code>fn() { 5 }</code> case above, and code that used a lambda's result and got "found <code>void</code>".</p>
+            <p>One form is not checked yet. A lambda whose last expression is a single <code>match</code> with arms of different types, such as <code>fn(x) { match x &gt; 0 { true =&gt; 1, false =&gt; "a", } }</code>, still passes <code>--no-tsc</code>. Writing the arms as <code>return</code> statements gets the check above.</p>

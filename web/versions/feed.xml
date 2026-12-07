@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.216 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.216" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.216</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A lambda returns what its body returns, and that is checked</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.215 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.215" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.215</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.187</id>
     <updated>2026-11-25T00:00:00Z</updated>
     <summary>A project can ban an import path and name its own wrapper</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.186</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.186" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.186</id>
-    <updated>2026-11-25T00:00:00Z</updated>
-    <summary>Calls inside an @example are call sites</summary>
   </entry>
 </feed>

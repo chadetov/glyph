@@ -165,6 +165,16 @@ fn a_lambda_parameter_a_slot_types_unknown_is_refused() {
     assert_eq!(found[0].1, "`x` is `unknown`, so `.name` cannot be read off it");
 }
 
+/// A parameter bounded by `unknown` is D58's, not D65's: the read is E0210
+/// on `T` (G504), as `tsc` says TS2339 on `T`, and never E0265.
+#[test]
+fn a_parameter_bounded_by_unknown_is_the_rule_for_parameters() {
+    let found = refusals(&module("pub fn go<T: unknown>(x: T) -> unknown { return x.name }\n"));
+    let codes: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(codes, ["E0210"], "{found:?}");
+    assert_eq!(found[0].1, "type `T` has no field `name`");
+}
+
 /// None of these is the declared `unknown`, so none is judged here; a full
 /// `check` still runs `tsc` over each.
 #[test]
@@ -184,8 +194,6 @@ fn a_value_the_checker_has_no_type_for_is_not_judged() {
          \x20 let h = fn(z) { z() }\n\
          \x20 return true\n\
          }\n",
-        // A parameter bounded by `unknown` is the rule for parameters.
-        "pub fn go<T: unknown>(x: T) -> unknown { return x.name }\n",
         // A binding with an undecided candidate stays undecided (G675).
         "fn pick<T>(a: T, b: T) -> T { return b }\n\
          pub fn go(u: unknown) -> unknown {\n\

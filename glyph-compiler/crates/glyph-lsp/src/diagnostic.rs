@@ -1794,6 +1794,7 @@ mod tests {
                     record: None,
                     builtin: None,
                     tagged: None,
+                    param: None,
                     suggestion: suggestion.map(str::to_string),
                     literal: None,
                     span,

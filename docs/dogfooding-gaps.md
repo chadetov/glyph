@@ -12867,6 +12867,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.211 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.217 (the release build): `const s = "a"` in a function body is `[E0008] Error: parse: assignment requires `mut`` with the same help, under both `check --no-tsc` and full `check`.*
+
 - **G329. A lex error inside a generic-call lookahead is replaced by an E0003
   on valid code.** `let x = f<a, "\q">(x)` reports ``unexpected token: Comma``
   at the `,`. The parser's lookahead for a generic call reaches the invalid
@@ -13436,6 +13438,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.211 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`.*
 
+  *Reproduced against 0.1.217 (the release build): `r.value` after `let r = Ok(x)`, `Ok(x).value` and `Some(x).tag` all pass `--no-tsc` with no diagnostics, and all three pass full `check` with `tsc --strict passed.`.*
+
 - **G345. [HALF FIXED] An `Option` or a `Result` read through an index, a spread, an array
   element or an untyped lambda parameter is not checked.** `r["value"]`,
   `o["tag"]` and `{ ...r }` pass with `tsc` as well; `rs[0].value` on an
@@ -13496,6 +13500,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
   *Reproduced against 0.1.211 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
+
+  *Reproduced against 0.1.217 (the release build): the `o.map(keep)` help still reads `Open it with `match o { Some(n) => n.map(...), None => <default> }`` and mentions `Nullable<Note>`, and following it is `E0210 type `Note` has no field `map``. The call-receiver help is still `match parse(...) { ... }`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix still reads "Fix the field name / add it to the type".*
 
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,
@@ -14338,6 +14344,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
   *Reproduced against 0.1.211 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
+
+  *Reproduced against 0.1.217 (the release build) with probes rewritten from record 112's `q/a_nextline_let` and `q/a_bare` (`let o = h()` then `{ k: 2, }` on the next line; `{ k: 2, }`, `"dead"` and `42` as statements): each is `glyph check: 1 module(s) checked, no diagnostics.` under `--no-tsc`.*
 
 - **G376. [FIXED] A lambda parameter annotated `unknown` is emitted without its
   type.** `let f = fn(w: unknown) -> string { return "x" }` emits `let f =
@@ -15439,6 +15447,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.211 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
 
+  *Reproduced against 0.1.217 (the release build): with `t?: SMaybeRec` imported by name and `t?: s.SMaybeRec` through a namespace, `glyph run` prints `field `t` is null, and its type does not accept null` for both, while `t?: Nullable<s.SRec>` in the same module parses `Ok`.*
+
 - **G401. `record.keys`'s published signature says `Array<K>` for every key.**
   Since 0.1.153 the checker types `record.keys(r)` as `Array<K>` for a
   string-like key and `Array<string>` for an `int` or `number` key, and the
@@ -15475,6 +15485,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401).*
 
   *Reproduced against 0.1.211 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
+
+  *Reproduced against 0.1.217 (the release build): `glyph llms --json` still declares `fn(Record<K, V>) -> Array<K>`, and `check_stdlib_signatures.py` still records both directions of `std/record::keys` as known mismatches (G401), with 155 complete rows agreeing apart from those 2.*
 
 - **G402. `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
@@ -16071,6 +16083,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.211 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
+  *Reproduced against 0.1.217 (the release build): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
+
 - **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
@@ -16103,6 +16117,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.205 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.211 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
+  *Reproduced against 0.1.217 (the release build): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
@@ -17610,6 +17626,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.211 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
+  *Reproduced against 0.1.217 (the release build) with probes rewritten from record 183's `a4` and `a5`: `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: xs[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =
   extern_ts("\"read\"")`, `fn f(r: Raw) -> Mode { return r }` is
@@ -18724,6 +18742,8 @@ and is the owner's to confirm.
   program printing `r.headers[url]` after a `fetch.get` prints `undefined`
   under both binaries.*
 
+  *Reproduced against 0.1.217 (the release build): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`). `glyph run` of a program printing `r.headers[url]` after a `fetch.get` prints `undefined`.*
+
 - **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
   `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
   passed to `fetch.send(f)` (or the same with `http`) passes Glyph's checker,
@@ -18738,6 +18758,8 @@ and is the owner's to confirm.
   on both, with TS2345 "Types of property 'redirect' are incompatible. Type
   'string' is not assignable to type 'RedirectPolicy'."; the `fetch` spelling
   gives the same on 0.1.211.*
+
+  *Reproduced against 0.1.217 (the release build): the `http` and `fetch` spellings each exit 0 under `check --no-tsc` and 1 under full `check`, with TS2345 "Types of property 'redirect' are incompatible. Type 'string' is not assignable to type 'RedirectPolicy'."*
 
 - **G720. An E0211 against React's `SetStateAction<S>` shows the found type
   widened to `string`.** With `let [x, set_x] = useState<Mode>("a")` and

@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.217</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.217" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.217</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A declared type reaches the literal a callback returns</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.216 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.216" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.216</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.188</id>
     <updated>2026-11-25T00:00:00Z</updated>
     <summary>A generic interface's members are checked</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.187 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.187" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.187</id>
-    <updated>2026-11-25T00:00:00Z</updated>
-    <summary>A project can ban an import path and name its own wrapper</summary>
   </entry>
 </feed>

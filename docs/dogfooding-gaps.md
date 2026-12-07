@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-553 entries, 391 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+556 entries, 394 are fixed, 11 are partly fixed, 16 are decided or resolved, and
 135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18169,7 +18169,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.204 (the release build): `Sink<Mode>` returned where `Sink<string>` is declared, and an interface or a record whose `put` takes `"a" | "b"` returned where `SinkS` is declared, are all E0204 with no member named and no signatures, with the interfaces declared locally or imported.*
 
-- **G630. An element ref cannot be written, and a wrong one is not refused.**
+- **G630. [FIXED] An element ref cannot be written, and a wrong one is not refused.**
   React's element ref starts empty, `useRef<HTMLInputElement>(null)`, and
   Glyph has no way to write that initial value: `useRef(null)` is E0103
   (unresolved name `null`), and `std/nullable` has `to_option` but nothing
@@ -18192,6 +18192,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.201 (the release build), in a project with react@18 and @types/react 18.3.32: `let input = useRef(null)` is E0103; `<input ref={useRef(0)} />` is `no diagnostics` and `tsc --strict passed`; `useRef(nullable.from_option(None))` with `<input ref={input} />` passes `check --no-tsc` and full `check`.*
 
   *Reproduced against 0.1.207 (the release build), in a project with react@18 and @types/react 18.3.32: `let input = useRef(null)` is E0103; `<input ref={useRef(0)} />` is `no diagnostics` and `tsc --strict passed`, though D82 now types the hook; `useRef(nullable.from_option(None))` with `<input ref={input} />` passes `check --no-tsc` and full `check`.*
+
+  Fixed in 0.1.210 (decision records 212 and 213, R4; D85): an element ref is
+  written `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())` and
+  emits as `useRef<HTMLElementTagNameMap["input"] | null>(null)`, and a `ref`
+  on an intrinsic element is judged by the interface the tag renders (G601).
+  `<input ref={useRef(0)} />` is E0211 at the attribute under `check
+  --no-tsc`, the refusal `tsc` makes as TS2769. `useRef(null)` is still
+  E0103, since Glyph has no `null`.
 
 - **G631. [DUPLICATE of G603] Children written between the tags do not fill a
   required `children` field.** Filed for the "React: not yet" answer page from
@@ -19292,6 +19300,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.183 (the next-r4-refs branch build): `check --no-tsc` exits
   0; full `check` reports TS2339.*
+
+  *Reproduced against 0.1.210 (the dev-0.1.210 build, on R5's emission and
+  with G264's bound check in): `check --no-tsc` exits 0; full `check` reports
+  TS2339. G264 does not reach it, because the type lowers to undecided before
+  any bound is read.*
 
 - **G600. [FIXED] `dom.HtmlElement<Tag>` names a tag and not the interface
   it renders.** The generated tag list held only the keys of

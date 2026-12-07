@@ -14,7 +14,6 @@ Each row was reproduced against the published compiler in a project with React 1
 
 |---|---|---|---|
 
-| Element refs | `useRef(null)` is E0103, because Glyph has no `null`; the empty value is spelled `nullable.from_option(None)`. `<input ref={useRef(0)} />` passes Glyph's checker, and `tsc` refuses it (TS2769). | Write `useRef(nullable.from_option(None))`, or use a callback ref and unwrap the element with `nullable.to_option`, as in the module below. | [G630](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | forwardRef | `ref` on a `component` is E0210, which matches React 18. `forwardRef(fn(props: { label: string }, ref) { ... })` compiles, but only `tsc` checks the props of the component it returns. | Use `forwardRef` and rely on the full check for its props. | [G634](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Context | `createContext`, `<Theme.Provider>` and `useContext` work. Glyph's checker does not type the context value, so `let n: number = useContext(Theme)` is caught by `tsc` only. How Context and custom hooks should look in Glyph is [open question Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition). | Use React's API as it is, with the full check. | [G635](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md), [Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition) |
 | Other hooks | Glyph's checker types `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` (G257). `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useImperativeHandle` and `useContext` are outside it and stay checked by `tsc` only. | Call them as in TypeScript; the full check covers them. | [G636](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
@@ -59,7 +58,7 @@ pub component SignIn() {
 }
 ```
 
-The element in the callback is typed by `tsc` as `HTMLInputElement | null`, which is why it goes through `nullable.to_option` before `focus()`. Glyph's checker does not see that type, so a misspelled method there is a `tsc` error.
+The element in the callback takes its type from the tag, `Nullable<dom.HtmlElement<"input">>`, which `tsc` reads as `HTMLInputElement | null`; that is why it goes through `nullable.to_option` before `focus()`. Glyph's checker does not type an element's members, so a misspelled method there is a `tsc` error.
 
 ## How the list is kept
 
@@ -74,7 +73,6 @@ A row leaves this page in the same pull request that closes its gap, so the page
 
 ### On the way
 
-- Element refs (G630).
 - A Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 

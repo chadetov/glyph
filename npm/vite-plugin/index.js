@@ -341,16 +341,11 @@ export default function glyph(options = {}) {
   }
 
   function rebaseMap(map, tsFile) {
-    // A map's `sources` are relative to the map. Where an entry names no file
-    // that exists there, it is read as the `.glyph` source beside the module
-    // in `src`, which is the file the map was written from.
+    // A map's `sources` are relative to the map file (D89), so each entry
+    // resolves against the module's own directory to the `.glyph` file the
+    // map was written from.
     const dir = path.dirname(tsFile);
-    map.sources = (map.sources ?? []).map((s) => {
-      const direct = path.resolve(dir, s);
-      if (fs.existsSync(direct)) return direct;
-      const own = glyphSourceOf(tsFile);
-      return path.basename(own) === path.basename(s) ? own : direct;
-    });
+    map.sources = (map.sources ?? []).map((s) => path.resolve(dir, s));
     map.sourceRoot = undefined;
     return map;
   }

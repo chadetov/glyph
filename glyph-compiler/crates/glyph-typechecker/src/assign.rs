@@ -1501,6 +1501,16 @@ struct Assigner<'a> {
     /// parameter nothing has bound yet. A lambda with no entry stands in no
     /// position that declares a return, and its returned literals widen.
     lambda_return_contexts: HashMap<u32, ReturnContext>,
+    /// The type a call's position declares for the call's result, by the
+    /// call's span start (G660, D98): an annotated `let` or `const`, a
+    /// `return` under a declared return, a `mut` target, a record field, an
+    /// array element, an argument slot with no type parameter in it, and a
+    /// value a lambda returns where its return is known. Filled by
+    /// `register_result_context`, consumed when the call is walked. A
+    /// callee type parameter the arguments leave unbound reads it, as
+    /// `tsc`'s return-type inference does, to decide whether a lambda keeps
+    /// the literal it returns.
+    call_result_contexts: HashMap<u32, Ty>,
     /// Sync lambdas with no written return type whose returned literal set
     /// came from written literals only, by span (D98): `fn() { "a" }`, `fn()
     /// { pair(m, "c") }`. As an argument one is a written literal to the
@@ -1665,6 +1675,7 @@ impl<'a> Assigner<'a> {
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
+            call_result_contexts: HashMap::new(),
             written_literal_lambdas: HashSet::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
@@ -2561,11 +2572,15 @@ impl Assigner<'_> {
                         // what each returned value is held to when they do
                         // not join (record 229, F1).
                         let declared = (!ty_mentions_unknown(&ret)).then(|| (ty_display(expected), ret.clone()));
+                        // A call the lambda returns stands where that return
+                        // is declared (G660).
+                        let result = (!ret.is_unknown()).then(|| ret.clone());
                         self.lambda_return_contexts.insert(
                             span.start,
                             ReturnContext {
                                 keeps: !ret.is_unknown(),
                                 declared,
+                                result,
                             },
                         );
                     }
@@ -2595,7 +2610,35 @@ impl Assigner<'_> {
                     }
                 }
             }
+            Expr::Call { .. } => self.register_result_context(e, expected),
+            // An array literal's elements stand where its element type is
+            // declared. Only a call reads that here (G660); a lambda element
+            // gets no D55 context from it.
+            Expr::Array { elements, .. } => {
+                let Some(elem) = array_elem_ty(&self.canonicalize_aliases(expected)) else {
+                    return;
+                };
+                for el in elements {
+                    if let ArrayElem::Expr(el) = el {
+                        self.register_result_context(el, &elem);
+                    }
+                }
+            }
             _ => {}
+        }
+    }
+
+    /// Record the type `e`'s position declares for it when `e` is a call
+    /// (G660, D98). A type parameter of the callee that the arguments leave
+    /// unbound reads it through the callee's return, as `tsc`'s return-type
+    /// inference does, so `let t: Mode = ap(fn() { "a" })` keeps the literal
+    /// the lambda returns. A position that declares nothing (`Unknown`)
+    /// records nothing.
+    fn register_result_context(&mut self, e: &Expr, expected: &Ty) {
+        if let Expr::Call { span, .. } = e {
+            if !expected.is_unknown() {
+                self.call_result_contexts.insert(span.start, expected.clone());
+            }
         }
     }
 
@@ -2686,6 +2729,71 @@ impl Assigner<'_> {
         })
     }
 
+    /// G660: the type a generic call's argument slot declares for a call
+    /// passed there, read as `tsc` reads it: the callee's type parameters
+    /// bound by written type arguments and by the arguments before this one,
+    /// and one they leave unbound by the call's own declared result through
+    /// the callee's return. `let t: Mode = takesg(m, ap(fn() { "a" }))` reads
+    /// `Mode` there. `None` when a type parameter in the slot stays unbound.
+    fn generic_slot_context(
+        &self,
+        callee: &Expr,
+        type_args: &[TypeExpr],
+        before: &[Expr],
+        slot: &Ty,
+        result: Option<&Ty>,
+    ) -> Option<Ty> {
+        let callee_ty = self.tm.get(callee.span()).clone();
+        let Ty::Fn {
+            params,
+            type_params,
+            return_ty,
+            ..
+        } = &callee_ty
+        else {
+            return None;
+        };
+        let declared = self.callee_generics(callee).or_else(|| type_params.clone());
+        let keys = self.call_param_keys(&callee_ty, declared.as_deref());
+        let mut subst: Subst = HashMap::new();
+        let mut contra: Subst = HashMap::new();
+        if let Some(list) = declared.filter(|l| !type_args.is_empty() && l.len() == type_args.len()) {
+            for (name, t) in list.into_iter().zip(type_args) {
+                if let Some(k) = param_key_named(&keys, &name) {
+                    subst.insert(k, self.lowerer.lower(t));
+                }
+            }
+        }
+        if subst.is_empty() {
+            for (p, a) in params.iter().zip(before) {
+                let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
+                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
+            }
+            merge_contravariant(&mut subst, contra);
+        }
+        if let Some(r) = result {
+            let mut from_result: Subst = HashMap::new();
+            collect_type_param_bindings(
+                return_ty,
+                r,
+                &mut from_result,
+                &mut HashMap::new(),
+                &keys,
+                &self.binder_reads(),
+            );
+            for (k, t) in from_result {
+                if subst.get(&k).is_none_or(|b| b.is_unknown()) {
+                    subst.insert(k, t);
+                }
+            }
+        }
+        for k in &keys {
+            subst.entry(k.clone()).or_insert(Ty::Unknown);
+        }
+        let t = substitute_type_params(slot, &subst);
+        (!ty_mentions_unknown(&t) && !ty_has_param(&t)).then_some(t)
+    }
+
     /// Walk the arguments of a call that need a contextual type (D55), after
     /// every other argument has been walked. Each one is walked against its
     /// parameter's type with the callee's type parameters instantiated from
@@ -2701,10 +2809,14 @@ impl Assigner<'_> {
         type_args: &[TypeExpr],
         args: &[Expr],
         deferred: &[bool],
+        result: Option<&Ty>,
     ) {
         let callee_ty = self.tm.get(callee.span()).clone();
         let Ty::Fn {
-            params, type_params, ..
+            params,
+            type_params,
+            return_ty: callee_return,
+            ..
         } = &callee_ty
         else {
             for (i, (a, _)) in args.iter().zip(deferred).enumerate().filter(|(_, (_, d))| **d) {
@@ -2722,6 +2834,21 @@ impl Assigner<'_> {
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
         let mut subst: Subst = HashMap::new();
         let mut contra: Subst = HashMap::new();
+        // G660: the callee's return read against the type its position
+        // declares binds the type parameters there, `tsc`'s return-type
+        // inference. It binds nothing the call returns; it is the context a
+        // lambda reads for a parameter the arguments leave unbound.
+        let mut from_result: Subst = HashMap::new();
+        if let Some(r) = result {
+            collect_type_param_bindings(
+                callee_return,
+                r,
+                &mut from_result,
+                &mut HashMap::new(),
+                &keys,
+                &self.binder_reads(),
+            );
+        }
         for ((p, a), d) in params.iter().zip(args).zip(deferred) {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
@@ -2772,7 +2899,7 @@ impl Assigner<'_> {
                     }
                 }
                 self.register_lambda_context(a, &expected);
-                self.note_type_parameter_return(a, &p.ty, &at, &keys);
+                self.note_type_parameter_return(a, &p.ty, &at, &keys, &from_result);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
                 collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
@@ -2910,7 +3037,21 @@ impl Assigner<'_> {
     /// return that is a type parameter: `ap(fn() { "a" })` binds `string`,
     /// and under `T: Mode` it binds `"a"`. `expected` filled such a parameter
     /// with `Unknown`, so this reads the slot's own return.
-    fn note_type_parameter_return(&mut self, arg: &Expr, slot: &Ty, at: &Subst, keys: &[ParamKey]) {
+    ///
+    /// The type the call's position declares for its result reaches the
+    /// parameter first (G660, `from_result`, `tsc`'s return-type inference):
+    /// where it holds a literal set the lambda keeps the literal it returns,
+    /// so `let t: Mode = ap(fn() { "a" })` binds `"a"` and is accepted, and
+    /// `let t: Mode = ap(fn() { "c" })` binds `"c"` and is refused naming it.
+    /// A call the lambda returns stands where that type is declared.
+    fn note_type_parameter_return(
+        &mut self,
+        arg: &Expr,
+        slot: &Ty,
+        at: &Subst,
+        keys: &[ParamKey],
+        from_result: &Subst,
+    ) {
         let Expr::Lambda {
             return_ty: None,
             is_async: false,
@@ -2927,11 +3068,22 @@ impl Assigner<'_> {
         if !keys.contains(&key) || at.get(&key).is_some_and(|t| !t.is_unknown()) {
             return;
         }
-        let keeps = self.instantiated_bound(&key, at).is_some_and(|(_, bound)| {
+        let bound_keeps = self.instantiated_bound(&key, at).is_some_and(|(_, bound)| {
             let bound = self.canonicalize_aliases(&bound);
             matches!(bound, Ty::Prim(Primitive::String)) || self.string_literal_union_values(&bound).is_some()
         });
-        self.lambda_return_contexts.insert(span.start, ReturnContext { keeps, declared: None });
+        let result = from_result.get(&key).filter(|t| !t.is_unknown()).cloned();
+        let result_keeps = result
+            .as_ref()
+            .is_some_and(|t| self.string_literal_union_values(&self.canonicalize_aliases(t)).is_some());
+        self.lambda_return_contexts.insert(
+            span.start,
+            ReturnContext {
+                keeps: bound_keeps || result_keeps,
+                declared: None,
+                result,
+            },
+        );
     }
 
     fn walk_block(&mut self, b: &Block) {
@@ -3136,6 +3288,11 @@ impl Assigner<'_> {
                             self.walk_expr(other);
                             self.assign_target = outer;
                         }
+                    }
+                    // G660: a call written to a place stands where the
+                    // place's type is declared.
+                    if let Some((place_ty, _)) = self.mut_place(target) {
+                        self.register_result_context(value, &place_ty);
                     }
                     self.walk_expr(value);
                     if let Expr::Match { arms, .. } = value {
@@ -3967,11 +4124,24 @@ impl Assigner<'_> {
                     self.absent_consumers.insert(a.span(), consumer);
                 }
                 let deferred: Vec<bool> = args.iter().map(needs_context).collect();
-                for (a, _) in args.iter().zip(&deferred).filter(|(_, d)| !**d) {
+                // G660: what this call's position declares for its result,
+                // and for a call passed as an argument, the parameter's type
+                // when no type parameter is in it (`takes(ap(fn() { "a" }))`).
+                let result = self.call_result_contexts.remove(&span.start);
+                for (i, (a, _)) in args.iter().zip(&deferred).enumerate().filter(|(_, (_, d))| !**d) {
+                    match declared.get(i) {
+                        Some(t) if !ty_has_param(t) => self.register_result_context(a, t),
+                        Some(t) if matches!(a, Expr::Call { .. }) => {
+                            if let Some(t) = self.generic_slot_context(callee, type_args, &args[..i], t, result.as_ref()) {
+                                self.register_result_context(a, &t);
+                            }
+                        }
+                        _ => {}
+                    }
                     self.walk_expr(a);
                 }
                 if deferred.iter().any(|d| *d) {
-                    self.walk_contextual_args(callee, type_args, args, &deferred);
+                    self.walk_contextual_args(callee, type_args, args, &deferred, result.as_ref());
                 }
                 // A built-in method's callback slot, for every lambda passed
                 // to one, annotated or not, so the E0238 help reads the slot
@@ -4469,6 +4639,18 @@ impl Assigner<'_> {
                 self.return_stack.push(er);
                 let context = self.lambda_contexts.remove(&span.start);
                 self.bind_lambda_param_tys(params, context.as_deref());
+                // G660: a call this lambda returns stands where the lambda's
+                // return is declared, or where the enclosing call's declared
+                // result puts the type parameter the slot returns.
+                if let Some(r) = self.lambda_return_contexts.get(&span.start).and_then(|c| c.result.clone()) {
+                    let (mut values, _) = lambda_return_statements(body);
+                    if let Some(Stmt::Expr(e)) = body.stmts.last() {
+                        values.push(e);
+                    }
+                    for v in values {
+                        self.register_result_context(v, &r);
+                    }
+                }
                 self.walk_body(body, returns_tail(Callable::Lambda, return_ty.as_ref()));
                 self.return_stack.pop();
                 let mut ty = self.lowerer.lower_lambda_signature(params, return_ty.as_ref(), *is_async);
@@ -16048,6 +16230,10 @@ struct ReturnContext {
     /// nothing undecided in it (no unbound type parameter): what each value
     /// is held to when the values do not join (record 229, F1).
     declared: Option<(String, Ty)>,
+    /// The type a call the lambda returns stands where (G660): the declared
+    /// return, or what the enclosing call's declared result gives an
+    /// unbound type parameter the slot returns.
+    result: Option<Ty>,
 }
 
 /// The values a sync lambda body with no written return type hands back:
@@ -23499,6 +23685,7 @@ component View(props: { s: Status }) -> Component {
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
+            call_result_contexts: HashMap::new(),
             written_literal_lambdas: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
@@ -30914,5 +31101,94 @@ pub fn f() -> number {
             .collect();
         assert_eq!(notes.len(), 2, "{notes:?}");
         assert!(notes[0].contains("its position declares `fn(number) -> number`"), "{notes:?}");
+    }
+
+    // ----- G660: a call's declared result reaches the lambda's literal -----
+
+    const G660_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Abc = \"a\" | \"b\" | \"c\"\n\
+         type R = { a: Mode, }\n\
+         fn pair<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn ap<T>(f: fn() -> T) -> T {\n  return f()\n}\n\
+         fn mapx<T, U>(xs: Array<T>, f: fn(T) -> U) -> Array<U> {\n  return []\n}\n\
+         fn takes(m: Mode) -> Mode {\n  return m\n}\n\
+         fn takesg<T>(a: T, b: T) -> T {\n  return a\n}\n";
+
+    /// G660, record 229. A type the call's position declares for its result
+    /// reaches a callee type parameter the arguments leave unbound, as
+    /// `tsc`'s return-type inference does, so the lambda keeps the literal
+    /// it returns: `let t: Mode = ap(fn() { "a" })` binds `"a"` and is
+    /// accepted, where it was E0204 "found `string`". Every position that
+    /// declares a type does it: a `let`, a `const`, a `return`, a `mut`
+    /// target, a record field, an array element, an argument slot (a generic
+    /// one through what the earlier arguments bound), and a call a lambda
+    /// returns. `tsc` accepts every line.
+    #[test]
+    fn a_declared_result_keeps_the_literal_a_lambda_returns() {
+        let src = format!(
+            "{G660_DECLS}\
+             const C: Mode = ap(fn() {{ \"a\" }})\n\
+             pub fn f(xs: Array<number>, m: Mode) -> Mode {{\n\
+             \x20 let t5: Array<Mode> = mapx(xs, fn(x) {{ \"a\" }})\n\
+             \x20 let t6: Mode = ap(fn() {{ \"a\" }})\n\
+             \x20 let r: R = {{ a: ap(fn() {{ \"a\" }}) }}\n\
+             \x20 let ys: Array<Mode> = [ap(fn() {{ \"b\" }})]\n\
+             \x20 let k: Mode = takes(ap(fn() {{ \"a\" }}))\n\
+             \x20 let g: Mode = takesg(m, ap(fn() {{ \"a\" }}))\n\
+             \x20 let u = takesg(m, ap(fn() {{ \"a\" }}))\n\
+             \x20 let u2: Mode = u\n\
+             \x20 let n: Mode = ap(fn() {{ ap(fn() {{ \"a\" }}) }})\n\
+             \x20 let j: Abc = ap(fn() {{ pair(m, \"c\") }})\n\
+             \x20 let h: fn() -> Mode = fn() {{ ap(fn() {{ \"b\" }}) }}\n\
+             \x20 let v: Mode = m\n\
+             \x20 mut v = ap(fn() {{ \"b\" }})\n\
+             \x20 return ap(fn() {{ \"a\" }})\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        assert_eq!(diags, vec![], "{diags:?}");
+    }
+
+    /// G660's other side. The literal is kept, not trusted: one outside the
+    /// declared set is refused naming it, as `tsc` names it (TS2322 `"c"`).
+    /// Where nothing declares the result the literal widens as before
+    /// (G658, D98): an unannotated `let` holds `string`, so reading it as a
+    /// `Mode` is refused and writing `"d"` to it is not (a.ts t6c and c.ts
+    /// t2 of the 0.1.216 probes), and so is an unannotated `const`. A
+    /// declared `string` keeps nothing, and a returned `string` is still a
+    /// `string`.
+    #[test]
+    fn a_declared_result_keeps_the_literal_but_does_not_trust_it() {
+        let src = format!(
+            "{G660_DECLS}\
+             const K = ap(fn() {{ \"a\" }})\n\
+             pub fn f(s: string) -> string {{\n\
+             \x20 let c: Mode = ap(fn() {{ \"c\" }})\n\
+             \x20 let w = ap(fn() {{ \"a\" }})\n\
+             \x20 let w2: Mode = w\n\
+             \x20 mut w = \"d\"\n\
+             \x20 let kk: Mode = K\n\
+             \x20 let st: Mode = ap(fn() {{ s }})\n\
+             \x20 let plain: string = ap(fn() {{ \"a\" }})\n\
+             \x20 return plain\n\
+             }}\n"
+        );
+        let diags = d98_diags(&src);
+        let codes: Vec<(usize, &str)> = diags.iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(
+            codes,
+            vec![
+                (line_of(&src, "let c:"), "E0204"),
+                (line_of(&src, "let w2:"), "E0204"),
+                (line_of(&src, "let kk:"), "E0204"),
+                (line_of(&src, "let st:"), "E0204"),
+            ],
+            "{diags:?}"
+        );
+        assert!(diags[0].2.contains("expected `Mode`, found `\"c\"`"), "{diags:?}");
+        for d in &diags[1..] {
+            assert!(d.2.contains("expected `Mode`, found `string`"), "{diags:?}");
+        }
     }
 }

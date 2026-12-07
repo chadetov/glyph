@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-575 entries, 411 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+576 entries, 412 are fixed, 11 are partly fixed, 17 are decided or resolved, and
 136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19218,6 +19218,37 @@ and is the owner's to confirm.
   string` still binds `unknown` and is E0204, and `ap(u, fn(x: Loose) { ..
   })` is still E0204, since the covariant `unknown` outranks the
   contravariant `?`; `tsc` refuses both. `examples/corpus/undecided_candidate.glyph`
+  holds the accepted program.
+
+- **G676. [FIXED] An undecided argument in a nested slot leaves the type
+  parameter it mentions decided.** G675's rule ran only where `T` is the
+  whole slot. With `type Loose = extern_ts("any")` and `u: Array<unknown>`,
+  `let all: Array<string> = array.concat(u, loose())` (`j6b`) was E0204
+  "expected `Array<string>`, found `Array<unknown>`": a `?` inside
+  `Array<T>`, `Option<T>` or `fn() -> T` bound nothing, so the other
+  argument's `unknown` settled `T`, the fact G675 removed one level up. The
+  same held for `cat(u, loose())` with `fn cat<T>(a: Array<T>, b: Array<T>)`,
+  `opt(u, loose())` with `b: Option<T>` and `ap2(u, loose())` with `f: fn() ->
+  T`, which bound `unknown` where `tsc` infers `any` when the `?` is an
+  `any[]`, an `Option` of `any` or a `() => any`. Filed by record 233, from
+  fork F6 on G381.
+
+  *Reproduced against 0.1.217 (the published release): `j6b` is E0204 at the
+  `let`, exit 1 under `check --no-tsc` and full `check`; the same program with
+  `Loose = extern_ts("any[]")` is the same E0204, and `tsc --strict` accepts
+  its emitted TypeScript. `cat(u, loose())`, `opt(u, loose())` and `ap2(u,
+  loose())` bind `T` to `unknown`.*
+
+  Fixed in 0.1.221 (record 233, option A; D92 amended). An undecided argument
+  makes undecided every type parameter its slot mentions, at that position's
+  variance: covariant for an element of `Array<T>` or `Option<T>`, a record
+  field and a function-typed slot's return, contravariant for a function-typed
+  slot's parameter. So `j6b` is accepted under `--no-tsc`, `cat(u, loose())`
+  is an `Array<?>`, and a parameter an undecided argument reached is `?` in
+  the call's result rather than the callee's own `T`. Record 219's order
+  holds one level down: `apa(u, fn(xs: Loose) { .. })` with `f: fn(Array<T>)
+  -> void` still binds `unknown` and is E0204, and `cat(u, ls)` with `ls:
+  Array<string>` still binds `unknown`. `examples/corpus/undecided_nested.glyph`
   holds the accepted program.
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**

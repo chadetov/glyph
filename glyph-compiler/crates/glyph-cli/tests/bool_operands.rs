@@ -143,6 +143,67 @@ fn every_non_bool_operand_is_refused() {
     }
 }
 
+/// A module declaring `Mode` and the generic `pair`, whose call
+/// `pair(m, "c")` binds `T` to the join `Mode | "c"` (G648), with `fn work`
+/// over `params` whose body is `stmt`.
+fn literal_program(params: &str, stmt: &str) -> String {
+    format!(
+        "module main\n\
+         \n\
+         type Mode = \"a\" | \"b\"\n\
+         type Blank = \"\" | \"x\"\n\
+         \n\
+         fn pair<T>(x: T, y: T) -> T {{\n\
+         \x20 return x\n\
+         }}\n\
+         \n\
+         pub fn work({params}) -> bool {{\n\
+         \x20 let r = {stmt}\n\
+         \x20 return r\n\
+         }}\n"
+    )
+}
+
+#[test]
+fn a_literal_set_is_not_a_bool_and_has_no_empty_string_test() {
+    // Every value of `Mode` is a non-empty string, so there is no `!= ""`
+    // test the operand stood for; the help says the test always passes.
+    let found = refusals(&literal_program("m: Mode, flag: bool", "m && flag"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, "E0264");
+    assert_eq!(found[0].1, "`m` is of type `Mode`, and `&&` takes `bool` operands");
+    assert!(found[0].2.contains("Every value of `Mode` is a string that is not empty"), "{found:?}");
+    assert!(found[0].2.contains("`m == \"...\"`"), "{found:?}");
+    assert!(!found[0].2.contains("!= \"\""), "{found:?}");
+    let found = refusals(&literal_program("m: Mode", "!m"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].2.contains("`!` gives `false` whatever the value is"), "{found:?}");
+    // A set holding `""` is tested as a string is.
+    let found = refusals(&literal_program("b: Blank", "!b"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].2.contains("`b == \"\"`"), "{found:?}");
+}
+
+#[test]
+fn a_joined_literal_operand_is_refused_by_its_name() {
+    // `pair(m, "c")` is a `Ty::LiteralJoin` holding `Mode` by name and the
+    // loose literal: it is judged, and the diagnostic names the join.
+    let found = refusals(&literal_program("m: Mode, flag: bool", "pair(m, \"c\") && flag"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, "E0264");
+    assert_eq!(
+        found[0].1,
+        "`pair(m, \"c\")` is of type `Mode | \"c\"`, and `&&` takes `bool` operands"
+    );
+    assert!(found[0].2.contains("Every value of `Mode | \"c\"`"), "{found:?}");
+    // Compared with `==`, the join is a test, and both checkers accept it.
+    assert_accepted(
+        "join_rewrite",
+        &literal_program("m: Mode, flag: bool", "pair(m, \"c\") == \"c\" && flag"),
+        false,
+    );
+}
+
 #[test]
 fn an_unbounded_type_parameter_is_not_a_bool() {
     let found = refusals(

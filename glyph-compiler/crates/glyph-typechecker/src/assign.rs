@@ -9748,7 +9748,13 @@ impl Assigner<'_> {
             None if !matches!(ty, Ty::UnknownTop | Ty::Param { .. })
                 && !self.assign_incompatible(&ty, &Ty::Prim(Primitive::String)) =>
             {
-                NonBool::String
+                // A literal set without `""` (a `Mode`, a joined `Mode | "c"`)
+                // holds only strings JavaScript reads as true, so there is no
+                // `!= ""` test it stood for.
+                match self.string_literal_union_values(&ty) {
+                    Some(values) if !values.is_empty() && !values.iter().any(|v| v.is_empty()) => NonBool::LiteralSet,
+                    _ => NonBool::String,
+                }
             }
             None => NonBool::Other,
         };
@@ -9790,12 +9796,24 @@ impl Assigner<'_> {
         };
         let literal = matches!(operand, Expr::Number { .. } | Expr::String { .. } | Expr::TemplateString { .. });
         let help = match (kind, test) {
-            (NonBool::Number | NonBool::BigInt | NonBool::String, _) if literal => "A literal is not a condition. For a default, `??` gives one to a value that can be absent (a `Nullable`); for a test, compare with `==`.".to_string(),
+            (NonBool::Number | NonBool::BigInt | NonBool::String | NonBool::LiteralSet, _) if literal => "A literal is not a condition. For a default, `??` gives one to a value that can be absent (a `Nullable`); for a test, compare with `==`.".to_string(),
             (NonBool::Nullable, _) => format!(
                 "A `Nullable` is `null` or a value. Give it a default with `??` ({}), or turn it into an `Option` with `nullable.to_option` from `std/nullable` and `match` on that.",
                 match named {
                     true => format!("`{src} ?? fallback`"),
                     false => "`value ?? fallback`".to_string(),
+                }
+            ),
+            (NonBool::LiteralSet, _) => format!(
+                "Every value of `{}` is a string that is not empty, which JavaScript reads as true, so {} whatever the value is. To test for one value, compare with `==`{}.",
+                non_bool_display(&ty),
+                match slot {
+                    BoolSlot::Not => "`!` gives `false`",
+                    BoolSlot::Logical(..) | BoolSlot::IfCond => "the test passes",
+                },
+                match named {
+                    true => format!(" (`{src} == \"...\"`)"),
+                    false => String::new(),
                 }
             ),
             (NonBool::Option, _) => format!(
@@ -15987,6 +16005,9 @@ enum NonBool {
     Number,
     BigInt,
     String,
+    /// A string-literal set none of whose values is `""`, read through
+    /// second names and joins (`Mode`, `Mode | "c"`).
+    LiteralSet,
     Other,
 }
 
@@ -16008,7 +16029,7 @@ fn bool_test(kind: NonBool, src: Option<&str>, negated: bool) -> Option<String> 
         NonBool::Number => Some(format!("{src} {op} 0")),
         NonBool::BigInt => Some(format!("{src} {op} 0n")),
         NonBool::String => Some(format!("{src} {op} \"\"")),
-        NonBool::Nullable | NonBool::Option | NonBool::Other => None,
+        NonBool::Nullable | NonBool::Option | NonBool::LiteralSet | NonBool::Other => None,
     }
 }
 

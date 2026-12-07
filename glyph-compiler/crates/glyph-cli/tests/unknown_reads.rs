@@ -83,6 +83,7 @@ fn module(body: &str) -> String {
     format!(
         "module main\n\
          \n\
+         import std/array\n\
          import std/json\n\
          \n\
          type Blob = unknown\n\
@@ -127,6 +128,9 @@ fn every_declared_unknown_is_refused_at_its_read() {
         ("rs: Record<string, unknown>", "rs.k.inner", "`rs.k` is `unknown`, so `.inner` cannot be read off it"),
         ("b: Box", "b.inner.x", "`b.inner` is `unknown`, so `.x` cannot be read off it"),
         ("n: Nullable<unknown>", "n?.field ?? 1", "`n` is `unknown`, so `?.field` cannot be read off it"),
+        // An array's own `concat` keeps the receiver's `T` whatever it is
+        // given (record 234): `tsc` types `u.concat(x)` as `unknown[]`.
+        ("xs: Array<unknown>", "xs.concat(loose())[0].length", "`xs.concat(loose())[0]` is `unknown`, so `.length` cannot be read off it"),
         // A decided default leaves the `??` the `unknown` it was (TS2571).
         ("n: Nullable<unknown>", "(n ?? \"x\").length", "`n ?? \"x\"`"),
     ];
@@ -187,6 +191,28 @@ fn a_value_the_checker_has_no_type_for_is_not_judged() {
          pub fn go(u: unknown) -> unknown {\n\
          \x20 let p = pick(u, loose())\n\
          \x20 let q = pick(loose(), u)\n\
+         \x20 return p.length\n\
+         }\n",
+        // A `?` in a nested slot leaves the parameters it mentions undecided
+        // (G676, record 233): `Array<T>`, `Option<T>` and a callback's
+        // return, in a user function and in `array.concat`.
+        "fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> { return b }\n\
+         pub fn go(u: Array<unknown>) -> unknown {\n\
+         \x20 let all = cat(u, loose())\n\
+         \x20 return all[0].length\n\
+         }\n",
+        "pub fn go(u: Array<unknown>) -> unknown {\n\
+         \x20 let all = array.concat(u, loose())\n\
+         \x20 return all[0].length\n\
+         }\n",
+        "fn opt<T>(a: T, b: Option<T>) -> T { return a }\n\
+         pub fn go(u: unknown) -> unknown {\n\
+         \x20 let p = opt(u, loose())\n\
+         \x20 return p.length\n\
+         }\n",
+        "fn ap2<T>(a: T, f: fn() -> T) -> T { return f() }\n\
+         pub fn go(u: unknown) -> unknown {\n\
+         \x20 let p = ap2(u, loose())\n\
          \x20 return p.length\n\
          }\n",
         // Joins with an undecided member: an array literal, `match` arms,

@@ -1,0 +1,276 @@
+//! A member read, an index or a call on a value whose type is `unknown` is
+//! E0265 (G381, D65).
+//!
+//! `tsc` refuses each of them (TS18046, TS2571), so before this only a full
+//! `check` saw them, and the editor, MCP and the applyEdit gate, which run
+//! without `tsc`, did not. Only the declared `unknown` is judged: the written
+//! word, a second name of it, a slot or field declared `unknown`, and
+//! `json.parse(text)`'s unchecked `Ok`. A value the checker has no type for
+//! (an `extern_ts` or `typeof` type, a lambda parameter nothing typed, a join
+//! with an undecided member) is not `unknown`, and is never refused here.
+
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+fn unique_tmp(prefix: &str) -> PathBuf {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let name = format!("glyph_unknown_reads_{prefix}_{}_{}", std::process::id(), n);
+    let dir = std::env::temp_dir().join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
+    dir
+}
+
+fn project(prefix: &str, src: &str) -> PathBuf {
+    let dir = unique_tmp(prefix);
+    std::fs::write(dir.join("src").join("main.glyph"), src).expect("write module");
+    dir
+}
+
+/// `check --json` on the project, `tsc` included unless `no_tsc`.
+fn check(dir: &Path, no_tsc: bool) -> Value {
+    let mut args = vec!["check", "--no-test", "--json"];
+    if no_tsc {
+        args.push("--no-tsc");
+    }
+    args.push("src");
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(dir)
+        .args(&args)
+        .output()
+        .expect("run glyph check");
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    serde_json::from_str(&text).unwrap_or_else(|e| {
+        panic!("check did not print JSON ({e}):\n{text}\n{}", String::from_utf8_lossy(&out.stderr))
+    })
+}
+
+/// Every error in `src`, checked without `tsc`, as `(code, message, help)`.
+fn refusals(src: &str) -> Vec<(String, String, String)> {
+    check(&project("r", src), true)["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["severity"] == "error")
+        .map(|d| {
+            (
+                d["code"].as_str().unwrap_or("").to_string(),
+                d["message"].as_str().unwrap_or("").to_string(),
+                d["help"].as_str().unwrap_or("").to_string(),
+            )
+        })
+        .collect()
+}
+
+/// `src` has no error, under the full check (`tsc` included) unless
+/// `no_tsc`.
+fn assert_accepted(label: &str, src: &str, no_tsc: bool) {
+    let v = check(&project(label, src), no_tsc);
+    let errors: Vec<&Value> = v["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["severity"] == "error")
+        .collect();
+    assert!(errors.is_empty(), "{label}: expected no errors:\n{src}\n{v:#}");
+}
+
+/// A module declaring `Blob`, `Box`, `Loose` and `loose()`, then `body`.
+fn module(body: &str) -> String {
+    format!(
+        "module main\n\
+         \n\
+         import std/json\n\
+         \n\
+         type Blob = unknown\n\
+         type Box = {{ inner: unknown, }}\n\
+         type Loose = extern_ts(\"any\")\n\
+         \n\
+         pub fn loose() -> Loose {{\n\
+         \x20 return extern_ts(\"({{ length: 3 }})\")\n\
+         }}\n\
+         \n\
+         {body}"
+    )
+}
+
+#[test]
+fn a_member_read_on_parsed_json_is_refused_with_the_check_named() {
+    let found = refusals(&module(
+        "pub fn go(text: string) -> string {\n\
+         \x20 return match json.parse(text) {\n\
+         \x20   Ok(data) => data.usr.name,\n\
+         \x20   Err(_) => \"\",\n\
+         \x20 }\n\
+         }\n",
+    ));
+    // One refusal for the chain: the node after it reads nothing.
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, "E0265");
+    assert_eq!(found[0].1, "`data` is `unknown`, so `.usr` cannot be read off it");
+    assert!(found[0].2.contains("`json.parse<T>(text)`"), "{found:?}");
+    assert!(found[0].2.contains("`is` pattern"), "{found:?}");
+}
+
+#[test]
+fn every_declared_unknown_is_refused_at_its_read() {
+    let cases = [
+        ("v: unknown", "v.name", "`v` is `unknown`, so `.name` cannot be read off it"),
+        ("v: unknown", "v[0]", "`v` is `unknown`, so it cannot be indexed"),
+        ("v: unknown", "v()", "`v` is `unknown`, so it cannot be called"),
+        ("v: unknown", "v.toString()", "`v` is `unknown`, so `.toString` cannot be read off it"),
+        ("b: Blob", "b.size", "`b` is `Blob`, which is `unknown`, so `.size` cannot be read off it"),
+        ("xs: Array<unknown>", "xs[0].name", "`xs[0]` is `unknown`, so `.name` cannot be read off it"),
+        ("rs: Record<string, unknown>", "rs.k.inner", "`rs.k` is `unknown`, so `.inner` cannot be read off it"),
+        ("b: Box", "b.inner.x", "`b.inner` is `unknown`, so `.x` cannot be read off it"),
+        ("n: Nullable<unknown>", "n?.field ?? 1", "`n` is `unknown`, so `?.field` cannot be read off it"),
+        // A decided default leaves the `??` the `unknown` it was (TS2571).
+        ("n: Nullable<unknown>", "(n ?? \"x\").length", "`n ?? \"x\"`"),
+    ];
+    for (params, expr, message) in cases {
+        let found = refusals(&module(&format!(
+            "pub fn go({params}) -> unknown {{\n\
+             \x20 return {expr}\n\
+             }}\n"
+        )));
+        assert_eq!(found.len(), 1, "{params} / {expr}: {found:?}");
+        assert_eq!(found[0].0, "E0265", "{params} / {expr}: {found:?}");
+        if message.starts_with("`n ?? ") {
+            assert!(found[0].1.ends_with("so `.length` cannot be read off it"), "{found:?}");
+        } else {
+            assert_eq!(found[0].1, message, "{params} / {expr}");
+        }
+    }
+}
+
+#[test]
+fn a_lambda_parameter_a_slot_types_unknown_is_refused() {
+    let found = refusals(&module(
+        "fn each(f: fn(unknown) -> string) -> string {\n\
+         \x20 return f(1)\n\
+         }\n\
+         \n\
+         pub fn go() -> string {\n\
+         \x20 return each(fn(x) { x.name })\n\
+         }\n",
+    ));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].1, "`x` is `unknown`, so `.name` cannot be read off it");
+}
+
+/// None of these is the declared `unknown`, so none is judged here; a full
+/// `check` still runs `tsc` over each.
+#[test]
+fn a_value_the_checker_has_no_type_for_is_not_judged() {
+    let cases = [
+        // An `extern_ts` and a `typeof` type, `unknown` underneath or not.
+        "type Raw = extern_ts(\"unknown\")\n\
+         pub fn go(r: Raw) -> unknown { return r.length }\n",
+        "const seed: unknown = 3\n\
+         type Seed = typeof seed\n\
+         pub fn go(s: Seed) -> unknown { return s.length }\n",
+        "pub fn go() -> unknown { return loose().length }\n",
+        // A lambda parameter no position typed.
+        "pub fn go() -> bool {\n\
+         \x20 let f = fn(x) { x.name }\n\
+         \x20 let g = fn(y) { y[0] }\n\
+         \x20 let h = fn(z) { z() }\n\
+         \x20 return true\n\
+         }\n",
+        // A parameter bounded by `unknown` is the rule for parameters.
+        "pub fn go<T: unknown>(x: T) -> unknown { return x.name }\n",
+        // A binding with an undecided candidate stays undecided (G675).
+        "fn pick<T>(a: T, b: T) -> T { return b }\n\
+         pub fn go(u: unknown) -> unknown {\n\
+         \x20 let p = pick(u, loose())\n\
+         \x20 let q = pick(loose(), u)\n\
+         \x20 return p.length\n\
+         }\n",
+        // Joins with an undecided member: an array literal, `match` arms,
+        // and a `??` default (record 220).
+        "pub fn go(u: unknown) -> unknown {\n\
+         \x20 let xs = [u, loose()]\n\
+         \x20 let ys = [loose(), u]\n\
+         \x20 let a = xs[0].length\n\
+         \x20 return ys[0].length\n\
+         }\n",
+        "pub fn go(u: unknown, flag: bool) -> unknown {\n\
+         \x20 let v = match flag {\n\
+         \x20   true => u,\n\
+         \x20   false => loose(),\n\
+         \x20 }\n\
+         \x20 return v.length\n\
+         }\n",
+        "pub fn go(n: Nullable<unknown>) -> unknown {\n\
+         \x20 let v = n ?? loose()\n\
+         \x20 return v.length\n\
+         }\n",
+        // `Some` and `Ok` around an undecided value.
+        "pub fn go() -> number {\n\
+         \x20 let a = match Some(loose()) {\n\
+         \x20   Some(v) => v.length,\n\
+         \x20   None => 0,\n\
+         \x20 }\n\
+         \x20 let r: Result<Loose, string> = Ok(loose())\n\
+         \x20 let b = match r {\n\
+         \x20   Ok(v) => v.length,\n\
+         \x20   Err(_) => 0,\n\
+         \x20 }\n\
+         \x20 return a\n\
+         }\n",
+    ];
+    for (i, body) in cases.iter().enumerate() {
+        let found = refusals(&module(body));
+        assert!(found.is_empty(), "case {i}: expected no error:\n{body}\n{found:?}");
+    }
+}
+
+#[test]
+fn a_checked_or_passed_unknown_passes_both_checkers() {
+    assert_accepted(
+        "checked",
+        &module(
+            "type User = { name: string, }\n\
+             \n\
+             fn take(x: unknown) -> string {\n\
+             \x20 return \"taken\"\n\
+             }\n\
+             \n\
+             pub fn go(v: unknown, text: string) -> string {\n\
+             \x20 let same = v == \"x\"\n\
+             \x20 let t = take(v)\n\
+             \x20 let n = match v {\n\
+             \x20   is User => v.name,\n\
+             \x20   else => string.from(v),\n\
+             \x20 }\n\
+             \x20 let p = match json.parse<User>(text) {\n\
+             \x20   Ok(u) => u.name,\n\
+             \x20   Err(_) => \"\",\n\
+             \x20 }\n\
+             \x20 return \"${same} ${t} ${n} ${p}\"\n\
+             }\n",
+        )
+        .replace("import std/json\n", "import std/json\nimport std/string\n"),
+        false,
+    );
+}
+
+/// D99 judges an `unknown` operand of `&&` (E0264); a member read off one
+/// is E0265 alone, since the read's node is left untyped.
+#[test]
+fn an_unknown_operand_is_d99s_and_a_read_off_one_is_e0265s() {
+    let found = refusals(&module(
+        "pub fn go(u: unknown, flag: bool) -> bool {\n\
+         \x20 let a = u && flag\n\
+         \x20 let b = u.on && flag\n\
+         \x20 return a && b\n\
+         }\n",
+    ));
+    let codes: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(codes.iter().filter(|c| **c == "E0264").count(), 1, "{found:?}");
+    assert_eq!(codes.iter().filter(|c| **c == "E0265").count(), 1, "{found:?}");
+    assert_eq!(found.len(), 2, "{found:?}");
+}

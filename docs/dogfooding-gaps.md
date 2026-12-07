@@ -18707,7 +18707,7 @@ and is the owner's to confirm.
   `check --no-test` on both, with TS2322 "Type 'string' is not assignable to
   type 'Mode'." at the `return`.*
 
-- **G658. An unannotated `let` keeps a literal set `tsc` widens to
+- **G658. [FIXED] An unannotated `let` keeps a literal set `tsc` widens to
   `string`.** `let j = pair(m, "c")` holds `Mode | "c"` and `let j =
   pair("a", "b")` holds `"a" | "b"` (D92, since 0.1.194), where TypeScript's
   `let` widens the literals the initializer took from written literals and
@@ -18737,6 +18737,51 @@ and is the owner's to confirm.
   full `check` with TS2322 "Type 'string' is not assignable to type 'Abc'."
   at both `let k: Abc = j` lines; 0.1.213 refuses the `pair(m, "c")` calls
   themselves (E0211), so only its pure-literal form shows the gap.*
+
+  Fixed in 0.1.215, as record 219 ruled. The checker records each generic
+  call whose result took a literal from a written one: the declared return
+  is the type parameter itself, the call writes no type argument, the
+  parameter has no bound, and one argument bound it with a literal that was
+  written (a string, an array or object of them, a call of this kind, or an
+  unannotated `const` holding literals) and that no argument reached
+  through a name also holds. An unannotated `let` over such a call holds
+  `string`, so `w3` and `w4` pass both modes and `w1`'s `let k: Abc = j`
+  is E0204 "expected `Abc`, found `string`", the TS2322 `tsc` gives. `let
+  g = id(m)`, `pair(m, "a")`, `id(q)` with `q: "a" | "b"` and `pair(m,
+  q)` keep their types, as `tsc` keeps them. A `const`, an annotated
+  `let` and a bounded parameter keep the binding (`let j = one("a")` under
+  `T: Mode` stays `"a"`, as `tsc` keeps a literal under a literal
+  constraint). An unannotated `let` reading an unannotated `const` that
+  holds a join (`const J = pair(M0, "c")`) is a `string` too, as G512
+  already made it for a `const` of written literals. A type parameter
+  inside the return (`-> Array<T>`, an `async fn`'s `T`) is G721.
+
+- **G721. A type parameter inside a generic's return keeps a written
+  literal `tsc` widens when it infers the parameter.** With `fn wrap<T>(a:
+  T) -> Array<T>`, `let xs = wrap("a")` then `mut xs = wrap("b")` is E0204
+  "expected `Array<"a">`, found `Array<string>`", and `const XS =
+  wrap("a")` returned under `-> Array<"a">` passes `check --no-tsc` while
+  full `check` refuses it (TS2322 "Type 'string[]' is not assignable to type
+  '"a"[]'"). `tsc` widens a fresh literal candidate while inferring when
+  the parameter has no primitive constraint and does not stand alone at the
+  top of the return, so `T` is `string` under a `let`, a `const` and a
+  return alike. An `async fn`'s return is `Promise<T>` to `tsc`, so the
+  same holds there: with `async fn pick<T>(a: T, b: T) -> T` and `m: Mode`,
+  `let j = await pick(m, "c")` then `mut j = "d"` is a false E0204
+  ("expected `Mode | "c"`"), and `const j = await pick(m, "a")` is a
+  `string` to `tsc` (TS2322 against `-> Mode`) where Glyph holds `Mode`.
+  It is not G658's rule: that one widens at an unannotated `let` and keeps
+  a `const`, while this one changes what the call binds everywhere, so it
+  is a false refusal in one direction and a missed one in the other. Found
+  by the G658 builder.
+
+  *Reproduced against 0.1.213 (the published release), the 0.1.214 build
+  and the 0.1.215 build: the `wrap` program is E0204 and exits 1 under
+  `check --no-tsc` and full `check` on all three; the `const XS` program
+  exits 0 under `check --no-tsc` and 1 under full `check` (TS2322) on all
+  three; `await pick(m, "c")` then `mut j = "d"` is E0204 on 0.1.214 and
+  0.1.215 (E0211 at `"c"` on 0.1.213). `tsc` 6.0.3 accepts the first and
+  third and refuses the second.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

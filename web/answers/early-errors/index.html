@@ -92,7 +92,7 @@
       <nav class="site-nav" aria-label="Main">
         <div class="nav-brand">
           <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release notes">v0.1.221</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.222</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -966,17 +966,13 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
         declared, at any depth. <code>--no-tsc</code> and the editor report
         <code>Result&lt;unknown, ...&gt;</code> written where <code>Result&lt;User, ...&gt;</code>
         is declared as <code>E0204</code>, and the help points at <code>json.parse&lt;T&gt;</code>,
-        <code>T.parse</code> or an <code>is</code> pattern.</p></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Reading from the
-        unchecked value is refused too, since 0.1.222. <code>match json.parse(text) { Ok(data)
-        =&gt; data.usr.name, ... }</code> is <code>E0265</code>: <code>`data` is `unknown`, so
-        `.usr` cannot be read off it</code>. A member read, an index or a call on any value
-        declared <code>unknown</code> gets the same answer under <code>--no-tsc</code> and in the
-        editor, where before only the <code>tsc</code> step of a full build said
-        <code>TS18046</code>. A value Glyph has no type for, such as a member of an npm package
-        or an <code>extern_ts</code> type, is not <code>unknown</code> and is left to
-        <code>tsc</code>.</p></div>
-      <div class="ak-chips"><span class="chip code">E0265</span></div>
+        <code>T.parse</code> or an <code>is</code> pattern. Reading from the unchecked value
+        is refused too, since 0.1.222: <code>data.usr.name</code> on
+        <code>json.parse(text)</code>'s <code>Ok</code> is <code>E0265</code>, and so is a member
+        read, an index or a call on any value declared <code>unknown</code>, where before only
+        the <code>tsc</code> step of a full build said <code>TS18046</code>. A value Glyph has
+        no type for, such as a member of an npm package or an <code>extern_ts</code> type, is
+        not <code>unknown</code> and is left to <code>tsc</code>.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>Some(u)</code> written where
         <code>Option&lt;User&gt;</code> is declared still gets past Glyph's checker, because
         the payload of <code>Some</code> is compared only when it is written out. <code>tsc</code> refuses it. That is G436,
@@ -1344,7 +1340,7 @@ fn wrong() -&gt; Cfg { return { mode: "nope" } }
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.221 on every build. Last changed <time datetime="2026-12-07">7 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.222 on every build. Last changed <time datetime="2026-12-07">7 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/tooling/">
           <span class="dir">&larr; Previous</span>

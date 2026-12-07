@@ -1,0 +1,27 @@
+---
+version: 0.1.222
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: Reading a field off an unknown value is an error
+---
+            <p><code>json.parse(text)</code> with no type argument gives back an <code>unknown</code>: the text could hold anything, so Glyph makes no claim about its shape. Until now you could still write <code>data.usr.name</code> on it, and Glyph's checker said nothing. The typo, or the missing check, only surfaced when <code>tsc</code> ran under full <code>check</code>, or as a crash at run time.</p>
+            <p>From 0.1.222, reading a member, indexing, or calling a value declared <code>unknown</code> is error E0265, and the help shows how to check the value first:</p>
+<pre data-check="expect-error E0265"><code>module main
+
+import std/json
+import std/result { Ok, Err }
+
+fn name(text: string) -&gt; string {
+  return match json.parse(text) {
+    Ok(data) =&gt; data.usr.name,
+    Err(_) =&gt; "?",
+  }
+}
+// E0265: `data` is `unknown`, so `.usr` cannot be read off it
+// Help: check the value first: `json.parse&lt;T&gt;(text)` or `T.parse(value)`
+// gives a `T`, and a `match` arm with an `is` pattern narrows it</code></pre>
+            <p>This applies to values the program or the standard library declares <code>unknown</code>: the result of an untyped <code>json.parse</code>, a parameter or field typed <code>unknown</code>, a loop over one. It does not apply to values whose type Glyph simply cannot work out, such as an npm value or an <code>extern_ts</code> expression. Those are left to <code>tsc</code>, as before. A chain such as <code>data.usr.name</code> gets one error, at its first step.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> at the same place under full <code>check</code> on 0.1.221 (TS18046 or TS2571), so nothing that passed full <code>check</code> fails now. None of the example apps is affected. To fix one, parse into a declared type (<code>json.parse&lt;User&gt;(text)</code>), or narrow with an <code>is</code> arm before reading.</p>

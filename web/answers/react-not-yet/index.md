@@ -76,4 +76,4 @@ A row leaves this page in the same pull request that closes its gap, so the page
 - A Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 
-Code examples on this page are checked against Glyph 0.1.209 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 7 Dec 2026.

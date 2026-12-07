@@ -1,0 +1,22 @@
+---
+version: 0.1.210
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: Element refs are checked against the element
+---
+            <p>A <code>ref</code> on a DOM element hands React a box to put that element in. Glyph had no way to write the element's type, and left <code>ref</code> to <code>tsc</code>, so a ref meant for an <code>&lt;input&gt;</code> could be attached to a <code>&lt;section&gt;</code> and nothing in Glyph's own check noticed.</p>
+
+            <p>Glyph now has a type for the element a tag renders, <code>dom.HtmlElement&lt;"input"&gt;</code>, and checks a <code>ref</code> attribute against it:</p>
+<pre><code>let input_ref = useRef(nullable.none&lt;dom.HtmlElement&lt;"input"&gt;&gt;())
+...
+&lt;input ref={input_ref} /&gt;       // accepted
+&lt;section ref={input_ref} /&gt;     // E0211: `&lt;section&gt;` writes an `HTMLElement`; this ref holds an `HTMLInputElement`</code></pre>
+            <p>A ref that holds a number or a string, such as <code>useRef(0)</code>, is refused on any element. A ref whose value can be absent (<code>Nullable</code>) is accepted, which is what React hands a ref before the element mounts, and a callback ref's parameter is typed from the tag.</p>
+
+            <p>Glyph is stricter than TypeScript in one place: a ref for a more specific element on a more general one (an <code>&lt;input&gt;</code> ref on a <code>&lt;section&gt;</code>) is refused, because what React puts in that ref will not be an input. <code>tsc</code> accepts it. Under React 19's types Glyph does not judge refs yet.</p>
+
+            <p>Reading a ref through an index, <code>r["current"]</code>, is not typed like <code>r.current</code> yet; <code>tsc</code> checks it on a full build. An unknown tag name in <code>dom.HtmlElement&lt;"zzz"&gt;</code> is caught only by <code>tsc</code> (G599).</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. <code>&lt;section ref={useRef(0)} /&gt;</code> passes 0.1.208's <code>check --no-tsc</code> and is refused (E0211) by 0.1.210. The rendered HTML is unchanged, and the corpus script's 395 programs give the same exit codes as the 0.1.209 build.</p>

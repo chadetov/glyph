@@ -1,0 +1,17 @@
+---
+version: 0.1.205
+month: 2026-12
+date: 2026-12-07
+headline: Stack traces and source maps point at your .glyph file
+---
+            <p>When a program run with <code>glyph run</code> threw, the stack trace pointed into the compiled TypeScript in a cache folder, something like <code>.../glyph-run-cache/850e777ac3f3c495/main.ts:6:44</code>. You then had to work out which Glyph line that was.</p>
+
+            <p>Frames now name the Glyph source file and line:</p>
+<pre><code>at boom (/Users/you/app/src/main.glyph:6:10)
+at main (/Users/you/app/src/main.glyph:11:11)</code></pre>
+            <p>The path is the real file, so it opens in an editor. On macOS, where the temp folder sits behind a symlink, it no longer comes out as a path that does not exist.</p>
+
+            <p>The same fix applies to the source maps <code>glyph build</code> writes. Each map's <code>sources</code> entry used to be just the file name (<code>main.glyph</code>), which no tool could find. It is now a path relative to the map, such as <code>../src/main.glyph</code>, counted between real directories. A build into an output folder reached through a symlink therefore resolves the way Node and Vite resolve it.</p>
+
+            <h3>Breaking</h3>
+            <p>No. The emitted TypeScript is byte-identical to 0.1.204's; only the <code>.map</code> files and <code>glyph run</code>'s error output change. The corpus script's 381 programs give the same exit codes.</p>

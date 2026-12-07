@@ -18999,9 +18999,11 @@ and is the owner's to confirm.
   attribute, and leave it out of the spread." A spread whose type the checker
   does not hold (an npm value) is left to `tsc`.
 
-- **G606. A key written twice in an object literal, or a field declared twice
-  in a record type, is refused only by `tsc`.** `let o = { a: 1, a: 2 }` and
-  `type P = { a: number, a: string }` pass Glyph's checker. `tsc` refuses the
+- **G606. [FIXED] A key written twice in an object literal, a field declared
+  twice in a record type, or a parameter or type parameter named twice is
+  refused only by `tsc`.** `let o = { a: 1, a: 2 }`,
+  `type P = { a: number, a: string }`, `fn f(x: number, x: number)` and
+  `type G<T, T>` pass Glyph's checker. `tsc` refuses the
   emitted TypeScript, with TS1117 ("An object literal cannot have multiple
   properties with the same name") for the literal and TS2300 and TS2717 for the
   type, so the error points at emitted TS rather than at the Glyph line. The
@@ -19012,7 +19014,16 @@ and is the owner's to confirm.
   exits 0 on both programs, and full `check` exits 1 with TS1117, and with
   TS2300 and TS2717.*
 
-- **G641. A JSX attribute written twice is refused only by `tsc`.** `<C a={1}
+  Widened by record 213 to parameter and type parameter names (TS2300).
+  Fixed by D94: E0263 at the second occurrence, in an object literal, a
+  record type (a variant's payload and an interface's members included), a
+  parameter list and a type parameter list. A key after a spread stays legal;
+  a key before a spread that carries it needs the spread's type and is G645.
+  *Probes against 0.1.185 (npx cache) and the R5 build, `check --no-tsc`:
+  `d3`, `d4`, `e1`, `e2` and `e4` exit 0 on 0.1.185 and 1 with E0263 on R5;
+  `e6` (`{ ...base, a: 5 }`) exits 0 on both.*
+
+- **G641. [FIXED] A JSX attribute written twice is refused only by `tsc`.** `<C a={1}
   a={2} />` passes Glyph's checker, and full `check` fails with TS1117 on the
   emitted props object. Under D86 the same holds for `children={…}` written
   beside children between the tags: `<Card children={<b>a</b>}>written</Card>`
@@ -19026,3 +19037,12 @@ and is the owner's to confirm.
   />` exits 0 under `check --no-tsc` on both and 1 under full `check` (TS1117);
   the `children=` element exits 0 under both modes on 0.1.184, and under the
   R5 build exits 0 under `check --no-tsc` and 1 under full `check` (TS1117).*
+
+  Fixed by D94: E0263 at the second attribute on any element, Glyph's control
+  elements included (the emitter kept one of two `cond`s without a word), and
+  at a `children` attribute beside children written between the tags. The
+  first attribute is the one typed. A body of only whitespace and children in
+  a spread are not refused, since `tsc` accepts both. The two React cases are
+  pinned to keep `tsc`'s TS1117 on the emitted object. *Probes against 0.1.185
+  (npx cache) and the R5 build, `check --no-tsc`: `d1`, `d2`, `d5`, `c2` and
+  `c3` exit 0 on 0.1.185 and 1 with E0263 on R5; `c1` exits 0 on both.*

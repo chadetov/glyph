@@ -54,7 +54,7 @@ def run(cmd: list[str]) -> bool:
     return True
 
 
-def main() -> int:
+def render() -> int:
     if not (APP / "node_modules" / "playwright").is_dir():
         print("todo render FAIL: examples/apps/todo has no playwright; run `npm ci` there first")
         return 1
@@ -96,6 +96,17 @@ def main() -> int:
     checks = sum(1 for line in out.splitlines() if line.startswith("ok  "))
     print(f"todo render OK: examples/apps/todo bundles with Vite and passes {checks} checks in headless Chromium")
     return 0
+
+
+def main() -> int:
+    # The build writes the app's TypeScript into `gen/`, the layout the page
+    # imports. It is removed on the way out, whatever happened, so a later
+    # `check_apps_are_glyph.py` does not read the compiler's output as
+    # TypeScript an author wrote.
+    try:
+        return render()
+    finally:
+        shutil.rmtree(APP / "gen", ignore_errors=True)
 
 
 if __name__ == "__main__":

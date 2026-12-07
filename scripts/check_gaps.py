@@ -20,6 +20,9 @@ recent:
 Hard-fails (exit 1) when:
   - a `G` entry carries a marker that is not one of the documented set,
   - the same `G` number is defined twice with different markers,
+  - a `[DUPLICATE of GNNN]` names a number the ledger does not define, or one
+    that is itself a duplicate (the canonical entry is one step away, never a
+    chain),
   - the header's reconciled counts disagree with the entries,
   - an open entry has no `Reproduced against <version>` stamp,
   - that stamp is more than STALE_AFTER patch releases behind the current one.
@@ -41,7 +44,10 @@ GAPS = ROOT / "docs" / "dogfooding-gaps.md"
 # check is on the first word.
 FIXED = {"FIXED"}
 PARTIAL = {"HALF", "IMPROVED"}
-SETTLED = {"DECIDED", "RESOLVED"}
+# An entry filed twice is closed as `[DUPLICATE of G594]`: its reproductions
+# move into the canonical entry, and it counts with the settled ones.
+SETTLED = {"DECIDED", "RESOLVED", "DUPLICATE"}
+DUPLICATE_OF = re.compile(r"^\[DUPLICATE of G(\d+)\]$")
 KNOWN = FIXED | PARTIAL | SETTLED
 
 ENTRY = re.compile(r"\*\*G(\d+)\.\s*(\[[^\]]*\])?")
@@ -130,6 +136,7 @@ def main() -> int:
     # not a redefinition. A genuine double-definition with a different marker is
     # the ambiguity worth failing on.
     status: dict[int, str] = {}
+    duplicate_of: dict[int, int] = {}
     bad: list[str] = []
 
     for num in QUOTED_MARKER.findall(text):
@@ -149,6 +156,12 @@ def main() -> int:
         # far longer and nothing looked. A round that finds a gap already
         # recorded writes `**G65 again. [FIXED] ...`, which reads as the same
         # entry and is not a second definition.
+        if word == "DUPLICATE" and n not in status:
+            dm = DUPLICATE_OF.match(marker)
+            if not dm:
+                bad.append(f"G{n} has marker {marker}; write it as [DUPLICATE of GNNN]")
+                continue
+            duplicate_of[n] = int(dm.group(1))
         if n in status:
             bad.append(
                 f"G{n} is defined twice. A number is an identity: give the second "
@@ -158,6 +171,18 @@ def main() -> int:
             )
             continue
         status[n] = word
+
+    for n, target in sorted(duplicate_of.items()):
+        if target == n or target not in status:
+            bad.append(
+                f"G{n} is a duplicate of G{target}, which the ledger does not define. "
+                f"Point it at the canonical entry."
+            )
+        elif status[target] == "DUPLICATE":
+            bad.append(
+                f"G{n} is a duplicate of G{target}, which is itself a duplicate of "
+                f"G{duplicate_of.get(target)}. Point it at the canonical entry directly."
+            )
 
     if bad:
         print("gap marker problems:")

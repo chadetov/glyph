@@ -2063,6 +2063,15 @@ pub fn load(text: string) -> Result<Array<Issue>, Array<schema.Issue>> {
 In that module, diagnostics and hover print the prelude type `schema.Issue`.
 Everywhere else it is plain `Issue`, and the two spellings are one type.
 
+The prelude `Issue` is never one of your records. Returning a parser's
+`Array<schema.Issue>` where `Array<Issue>` (yours, local or imported) is
+declared is E0204 whatever fields your record has, because your record's
+`parse` would refuse an issue's keys. Declare the error side as
+`Array<schema.Issue>`, or map each issue into your record with an object
+literal (`{ message: i.message }`). The other way round is compared by field:
+a record with a string `message` and a `path` that is an array of strings or
+numbers stands where `schema.Issue` is declared, as `tsc` accepts it.
+
 `is_at` and `parse_at` are handed the value and its depth, counted in objects
 and arrays from 1 at the root, so an `array()` schema checks its elements one
 level under the array.

@@ -28,6 +28,8 @@ open.
   says what remains.
 - **`[DECIDED]`** / **`[RESOLVED]`** — not a defect. Either a documented v1 stance
   or an accepted won't-fix.
+- **`[DUPLICATE of GNNN]`** closes an entry filed twice; its reproductions move
+  into the canonical entry, and it counts with the decided and resolved entries.
 
 A number is an identity, and `scripts/check_gaps.py` fails on two entries
 claiming one. A round that runs into a gap already recorded writes its heading
@@ -55,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-534 entries, 377 are fixed, 11 are partly fixed, 13 are decided or resolved, and
-133 are open. G144, the D28 boundary cast that never reached the returns a
+534 entries, 377 are fixed, 11 are partly fixed, 14 are decided or resolved, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18072,31 +18074,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.201 (the release build): a component returning a `match` whose `true` arm calls `useState` is `no diagnostics` and `tsc --strict passed`; a `useState` call inside a `for` loop passes full `check` too, with only an E0107 unused-variable warning.*
 
-- **G633. An effect lambda that returns its last expression passes Glyph's
-  checker.** `useEffect(fn() { storage.set("k", "v") }, [])` passes `check
-  --no-tsc`. The emitter returns an unannotated lambda's tail, so the effect
-  returns a `Result`, which React would call as a cleanup; full `check`
-  reports `TS2345 Argument of type '() => Result<void,
-  storage.StorageError>' is not assignable to parameter of type
-  'EffectCallback'`. The editor and `glyph_diagnostics` never see it.
-  Writing the lambda `fn() -> void { ... }` passes. Filed for the "React:
-  not yet" answer page, from decision record 208 (R2).
-
-  *Reproduced against 0.1.183 (the published release): `check --no-tsc`
-  exits clean; full `check` reports TS2345; the `-> void` spelling passes
-  full `check`.*
-
-  G633 is the same problem as G594, which the release that fixes it
-  (R2, with D83) files on its own branch. Decision record 212 makes G594
-  the canonical number. Whichever of the two branches merges second marks
-  this entry `[DUPLICATE of G594]`, folds its reproduction into G594, and
-  points the "React: not yet" row at G594.
-
-  *Reproduced against 0.1.189 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
-
-  *Reproduced against 0.1.195 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
-
-  *Reproduced against 0.1.201 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
+- **G633. [DUPLICATE of G594] An effect lambda that returns its last
+  expression passes Glyph's checker.** Filed for the "React: not yet" answer
+  page from decision record 208, for the problem R2 filed as G594. Decision
+  record 212 makes G594 the canonical number; this entry's reproductions are
+  in G594, and the page's row went with the fix in 0.1.207.
 
 - **G634. A component cannot take a `ref`, and `forwardRef` is checked by
   `tsc` only.** `<Field label="x" ref={r} />` on a `component Field(props: {
@@ -18789,6 +18771,20 @@ and is the owner's to confirm.
   unless it is `void` or a cleanup `fn() -> void`, and a cleanup written as a
   lambda is read the same way. Every refusal matches a TS2345 `tsc` reports
   on the same line.
+
+  Filed again as G633 for the "React: not yet" answer page (decision record
+  208), which noted that writing the lambda `fn() -> void { ... }` passes.
+  Its reproductions, moved here when it was closed as a duplicate:
+
+  *Reproduced against 0.1.183 (the published release): `check --no-tsc`
+  exits clean; full `check` reports TS2345; the `-> void` spelling passes
+  full `check`.*
+
+  *Reproduced against 0.1.189 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
+
+  *Reproduced against 0.1.195 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
+
+  *Reproduced against 0.1.201 (the release build): `check --no-tsc` exits clean; full `check` reports TS2345 (`'() => Result<void, storage.StorageError>' is not assignable to parameter of type 'EffectCallback'`); the `-> void` spelling passes full `check`.*
 
 - **G595. A lambda bound by `let` and passed to `useEffect` by name is not
   judged.** `let effect = fn() { storage.set("k", "v") }` followed by

@@ -4,7 +4,7 @@
 
 # What doesn't Glyph do for React yet?
 
-The rows below. Several of them come down to one fact: outside the seven hooks it models for `@types/react` 18, Glyph's own checker does not type what comes from React, so `tsc` catches those mistakes in a full build while the editor and `check --no-tsc` do not. A few patterns need a different spelling, Fast Refresh does not work yet, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.
+The rows below. Several of them come down to one fact: outside the seven hooks it models for `@types/react` 18, Glyph's own checker does not type what comes from React, so `tsc` catches those mistakes in a full build while the editor and `check --no-tsc` do not. A few patterns need a different spelling, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.
 
 ## The list
 
@@ -18,7 +18,6 @@ Each row was reproduced against the published compiler in a project with React 1
 | Context | `createContext`, `<Theme.Provider>` and `useContext` work. Glyph's checker does not type the context value, so `let n: number = useContext(Theme)` is caught by `tsc` only. How Context and custom hooks should look in Glyph is [open question Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition). | Use React's API as it is, with the full check. | [G635](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md), [Q44](https://github.com/chadetov/glyph/blob/main/docs/open-questions.md#q44-react-context--effectful-custom-hook-composition) |
 | Other hooks | Glyph's checker types `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` (G257). `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useImperativeHandle` and `useContext` are outside it and stay checked by `tsc` only. | Call them as in TypeScript; the full check covers them. | [G636](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | @types/react 19 | React 19 works: the todo app passes a full check against `@types/react` 19.3.0. Glyph's hook types are written against `@types/react` 18, so a project on 19 keeps its hooks checked by `tsc` only, and hover on a hook says so. | Either version builds. Stay on 18 if you want Glyph's own hook checks. | [G637](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
-| Fast Refresh | Saving a `.glyph` file under `glyph build --watch` beside a Vite dev server reloads the page, and component state is lost, even with `@vitejs/plugin-react`. Watch mode now rewrites only the module you changed, but an emitted module does not import React's JSX runtime, which the plugin needs before it hot-swaps a `.ts` file, so that one change still reloads the page. | Expect a full reload on each save. `vite build` is not affected. | [G638](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) (its fix files it as G609) |
 | Class components | Not planned. Glyph has no classes, so `class Old extends Component` is E0003. | Write function components. A class component from npm still renders: `react-error-boundary`'s `ErrorBoundary` passes a full check as an element, and covers error boundaries, which React only offers as a class. | [G639](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 | Server components | Not planned before 1.0. A module cannot start with `"use client"` (E0003), and a component cannot be `async` (E0002). | Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as [the embedding answer](https://glyphlang.io/answers/embedding/) describes. | [G640](https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md) |
 
@@ -70,10 +69,10 @@ A row leaves this page in the same pull request that closes its gap, so the page
 
 - Components, JSX, React's hooks imported by name, Context and prop spread, with `tsc` checking everything React declares. See [the React answer](https://glyphlang.io/answers/react/).
 - React 18 and React 19 both build.
+- Fast Refresh under Vite, through `@glyphlang/vite-plugin`: a component edit keeps its state, and a Glyph error shows in Vite's overlay at its `.glyph` line (G609).
 
 ### On the way
 
-- A Vite plugin with Fast Refresh (G638).
 - Not planned: class components (G639), and server components before 1.0 (G640).
 
 Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 7 Dec 2026.

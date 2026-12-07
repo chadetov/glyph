@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-559 entries, 397 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+559 entries, 397 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18323,34 +18323,13 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.207 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
 
-- **G638. An edit to an emitted module reloads the page under Vite, even
-  when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
-  Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is
-  edited, and Vite logs `page reload gen/app.ts`. The plugin gives a `.ts`
-  module Fast Refresh only when it imports React's JSX runtime, and the
-  emitter calls `React.createElement`. So fixing G444 (watch mode rewriting
-  every output file) does not by itself keep component state. Filed for the
-  "React: not yet" answer page; decision record 208's R8 (a Vite plugin) is
-  the planned fix.
-
-  *Reproduced against 0.1.183 (the published release), driven in Playwright
-  with Chromium: under `glyph build src --out gen --watch`, editing a label
-  in `src/app.glyph` gave two page loads and a counter at 0; editing the
-  same string in `gen/app.ts` directly, with no watch running, did the same.*
-
-  G638 is the same problem as G609, which the release that fixes it
-  (R8, with D88) files on its own branch. Decision record 212 makes G609
-  the canonical number. Whichever of the two branches merges second marks
-  this entry `[DUPLICATE of G609]`, folds its reproduction into G609, and
-  points the "React: not yet" row at G609.
-
-  *Reproduced against 0.1.189 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.195 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.201 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
-
-  *Reproduced against 0.1.207 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote only `gen/app.ts` and its map but still gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+- **G638. [DUPLICATE of G609] An edit to an emitted module reloads the page
+  under Vite, even when it is the only file that changed.** Filed for the
+  "React: not yet" answer page from decision record 208, for the problem R8
+  filed as G609. Decision record 212 makes G609 the canonical number; this
+  entry's reproductions are in G609. Its G444 half (watch mode rewriting
+  every output file) was closed by R7 in 0.1.204, and the page's row went
+  with the Vite plugin in 0.1.211.
 
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record
@@ -18868,6 +18847,31 @@ and is the owner's to confirm.
   needed: with either one removed, the acceptance test
   (`npm/vite-plugin/test/hmr.spec.ts`) fails on the count.
 
+  Filed again as G638 for the "React: not yet" answer page (decision record
+  208), with `@vitejs/plugin-react` 4 and Vite 5.4 and an edit to
+  `gen/app.ts` alone. Its G444 half, watch mode rewriting every output file,
+  was closed by R7 in 0.1.204. Its reproductions, moved here when it was
+  closed as a duplicate:
+
+  *Reproduced against 0.1.183 (the published release), driven in Playwright
+  with Chromium: under `glyph build src --out gen --watch`, editing a label
+  in `src/app.glyph` gave two page loads and a counter at 0; editing the
+  same string in `gen/app.ts` directly, with no watch running, did the same.*
+
+  *Reproduced against 0.1.189 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.195 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.201 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against 0.1.207 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote only `gen/app.ts` and its map but still gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`.*
+
+  *Reproduced against the 0.1.211 build, rebased on R4's emission (0.1.210 plus R8, with the
+  plugin's basename fallback removed): `npm/vite-plugin/test/hmr.spec.ts`
+  passes, the counter still reading 2 after the label edit with one page
+  load; with the plugin's `refreshTail` returning nothing it fails at the
+  count (expected "2", received "0").*
+
 - **G610. [FIXED] A Glyph error during `vite` dev never reaches the page.**
   Under `glyph build --watch` beside Vite, a type error is printed in the
   compiler's terminal, the failing module's output is removed, and the page
@@ -18914,7 +18918,7 @@ and is the owner's to confirm.
   any other file in the run cache fails it, and every other frame's path must
   exist on disk, the check that would have caught R9's phantom
   `/private/Users/...` path before 0.1.205 fixed it. On the 0.1.211 build
-  (0.1.209 plus R8, with the plugin's basename fallback removed) all three
+  (0.1.210 plus R8, with the plugin's basename fallback removed) all three
   checks pass. With the map removed from the plugin's `load` hook the first
   two fail (the dev map resolves to `gen/app.ts`, the bundle's frames to "an
   emitted file under gen/"); under the published 0.1.203, which lacks R9, the

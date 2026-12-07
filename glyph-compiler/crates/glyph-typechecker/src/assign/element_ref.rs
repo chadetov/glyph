@@ -234,7 +234,12 @@ impl Assigner<'_> {
                     "React calls a callback ref with one argument, the `<{tag}>`'s `{interface}` or `null`"
                 ), None),
             },
-            Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::UnknownTop | Ty::Union { .. } | Ty::Pending(_) => any(),
+            Ty::Prim(_)
+            | Ty::StringLiteralUnion(_)
+            | Ty::LiteralJoin(_)
+            | Ty::UnknownTop
+            | Ty::Union { .. }
+            | Ty::Pending(_) => any(),
             Ty::Named { .. } | Ty::App { .. } | Ty::Imported { .. } => {
                 // A `Nullable` ref is `null` or a ref. React attaches nothing
                 // for `null`, so the ref inside is what is judged.

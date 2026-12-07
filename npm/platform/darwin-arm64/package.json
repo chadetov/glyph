@@ -1,6 +1,6 @@
 {
   "name": "@glyphlang/darwin-arm64",
-  "version": "0.1.207",
+  "version": "0.1.208",
   "description": "Prebuilt glyph compiler binary for macOS (Apple Silicon).",
   "os": [
     "darwin"

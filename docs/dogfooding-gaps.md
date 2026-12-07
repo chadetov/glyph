@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-558 entries, 395 are fixed, 11 are partly fixed, 16 are decided or resolved, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+560 entries, 395 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+138 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18413,7 +18413,7 @@ and is the owner's to confirm.
   reference app worked around it with `timers.sleep` and seed JSON. Filed by
   record 213.
 
-  *Fixed by D96 in 0.1.212:* `std/fetch` owns the client (the nine functions
+  *Fixed by D96 in 0.1.211:* `std/fetch` owns the client (the nine functions
   and the five types, same names, same defaults) and imports nothing from
   node; `std/http` keeps its whole surface, its client types are second names
   for `std/fetch`'s and its client functions call them. A browser `manual`
@@ -18421,7 +18421,7 @@ and is the owner's to confirm.
   suite test bundles every module the stdlib reference lists under "Any host"
   with `esbuild --platform=browser`, so the host table is checked. The
   unresolved `fetch` global now points at `std/fetch`. Verified against the
-  0.1.212 release build: a page over `std/fetch` bundles with Vite (exit 0),
+  0.1.211 release build: a page over `std/fetch` bundles with Vite (exit 0),
   renders the fetched JSON and the 404 `Err` in headless Chromium, and the
   same module under `glyph run` prints the same lines from a local server.
   The reference app's own move waits for `next-react-app`.
@@ -18436,12 +18436,45 @@ and is the owner's to confirm.
   The generator's output changes, so it is its own release. Filed by decision
   record 214 at G642's merge.
 
-  *Reproduced against 0.1.208 (the 0.1.212 branch build, before the version
-  bump): a one-operation OpenAPI 3 spec through `gen openapi --client`, then
+  *Reproduced against 0.1.211 (the release build): a one-operation OpenAPI 3 spec through `gen openapi --client`, then
   `glyph build` (exit 0, `tsc --strict` passed), then
   `esbuild gen/spec.ts --bundle --platform=browser` exits 1 with
   `Could not resolve "node:http"` and `Could not resolve "node:net"`; with
   the import changed to `std/fetch` the same bundle exits 0.*
+
+- **G718. A stdlib `Response`'s `headers[k]` is not E0224, so an absent
+  header reads as `undefined` typed `string`.** `Response.headers` on
+  `std/fetch` and `std/http` is a `Record<string, string>`. A key read on a
+  map whose `V` is not `unknown` is E0224 (D53), and `m[k]` on a local
+  `m: Record<string, string>` is refused, but `r.headers[k]` on a stdlib
+  `Response` is accepted and typed `string`. `tsc` accepts it too, since the
+  generated tsconfig leaves `noUncheckedIndexedAccess` off, so nothing refuses
+  it, and a header the server did not send arrives as `undefined` in a value
+  the program believes is a `string`. Filed by the coordinator at 0.1.211 from
+  the G642 probes; it predates `std/fetch`.
+
+  *Reproduced against 0.1.211 (the release build) and the published 0.1.210:
+  in one module, `fn a(m: Record<string, string>, k: string) -> string
+  { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string
+  { return r.headers[k] }` passes, under `check --no-tsc` and full `check`
+  on both (the same with `fetch.Response` on 0.1.211). `glyph run` of a
+  program printing `r.headers[url]` after a `fetch.get` prints `undefined`
+  under both binaries.*
+
+- **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
+  `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
+  passed to `fetch.send(f)` (or the same with `http`) passes Glyph's checker,
+  and `tsc` refuses the emitted call with TS2345: the literal's `redirect` is
+  a `string`, not a `RedirectPolicy`. Glyph says nothing under `--no-tsc` or
+  in the editor. Annotating the binding (`let f: fetch.Fetch = ...`) passes
+  both. Filed by the coordinator at 0.1.211 from the G642 probes; it predates
+  `std/fetch`.
+
+  *Reproduced against 0.1.211 (the release build) and the published 0.1.210:
+  the `http` spelling exits 0 under `check --no-tsc` and 1 under full `check`
+  on both, with TS2345 "Types of property 'redirect' are incompatible. Type
+  'string' is not assignable to type 'RedirectPolicy'."; the `fetch` spelling
+  gives the same on 0.1.211.*
 
 - **G648. A named union, then a literal, binds first-wins where `tsc` joins
   them.** With `type Mode = "a" | "b"`, `fn pair<T>(a: T, b: T) -> T` and

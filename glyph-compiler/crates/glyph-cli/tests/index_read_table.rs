@@ -482,12 +482,13 @@ fn main(argv: Array<string>) -> number {\n\
 }\n";
 
 /// Record 217's `held2`: the holder a held read writes is a name Glyph
-/// cannot spell (`$` is E0002), so a user's `__glyph_held` keeps its value
-/// across a read through it. With the holder named `__glyph_held` the
+/// cannot spell (`$` is E0002). With the holder named `__glyph_held` the
 /// emitted read wrote into the user's own local and this printed `2 [1,2]`
-/// with both checks green.
+/// with both checks green. Since D95 (G643) a user cannot bind a name that
+/// begins with `__` at all, so the program is E0110 at the user's local and
+/// never reaches the emitter.
 #[test]
-fn a_held_read_leaves_a_users_name_alone() {
+fn a_user_cannot_bind_the_name_the_held_read_once_used() {
     if !glyph_cli::test_support::js_toolchain_available() {
         return;
     }
@@ -507,7 +508,12 @@ fn a_held_read_leaves_a_users_name_alone() {
         .expect("run glyph run");
     let stdout = String::from_utf8_lossy(&out.stdout).to_string();
     let stderr = String::from_utf8_lossy(&out.stderr).to_string();
-    assert!(out.status.success(), "{stdout}{stderr}");
-    assert_eq!(stdout, "2 7\n", "stderr:\n{stderr}");
+    assert!(!out.status.success(), "{stdout}{stderr}");
+    assert!(
+        stderr.contains("[E0110]")
+            && stderr.contains("`__glyph_held`: names beginning with `__` are the compiler's own"),
+        "{stderr}"
+    );
+    assert_eq!(stdout, "", "stderr:\n{stderr}");
     let _ = std::fs::remove_dir_all(&root);
 }

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-579 entries, 414 are fixed, 12 are partly fixed, 18 are decided or resolved, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+579 entries, 416 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16706,7 +16706,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.221 (the release build) with the 0.1.209 stamp's probe g430: in `let f = fn(n: number) { return xs.find(fn(x: number) -> bool { return x == n }) }`, `glyph fix` declines E0242 inside the unannotated lambda with ``it is returned where the declared return is `?` `` and leaves the file unchanged.*
 
-- **G431. [HALF FIXED] A member Glyph's checker does not know on a `boolean` passes
+- **G431. [FIXED] A member Glyph's checker does not know on a `boolean` passes
   without `tsc`.** `let same = 1 == 2` then `same.to_string()` is `no
   diagnostics` under `check --no-tsc`; full `check` reports `[TS2339]
   Property 'to_string' does not exist on type 'boolean'`. The generated
@@ -16755,6 +16755,11 @@ and is the owner's to confirm.
   `same` untyped, because a comparison's result is, so `same.to_string()`
   still passes `check --no-tsc`. That is G678, scheduled for 0.1.224; this
   entry closes with it.
+
+  Fixed in 0.1.224 by G678 (record 235): a comparison's result is a `bool`,
+  so `same` is one, and `same.to_string()` is E0210 ``type `bool` has no
+  field `to_string`; did you mean `toString`?`` under `check --no-tsc`, the
+  refusal `tsc` makes (TS2339).
 
 - **G432. A `??` default that disagrees with a `Nullable` or optional left
   side is left unchecked.** On `n: Nullable<number>`, `let z: string = n ??
@@ -19403,7 +19408,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.221 (the release build): `glyph query hover` on `p` in `let p
   = opt(u, loose())`, with `type Loose = extern_ts("any")`, prints `null`.*
 
-- **G678. A comparison's result and `!`'s are untyped.** `let same = 1 ==
+- **G678. [FIXED] A comparison's result and `!`'s are untyped.** `let same = 1 ==
   2` leaves `same` with no type, so `same.to_string()` passes `check
   --no-tsc` (G431's reproduction), and so does `let n: number = a == b`;
   `tsc` types each result `boolean` and refuses both (TS2339, TS2322). The
@@ -19427,6 +19432,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): `let same = 1 == 2` then
   `same.to_string()` exits 0 under `check --no-tsc`; full `check` reports
   TS2339 on `to_string` (and TS2367 on `1 == 2`).*
+
+  Fixed in 0.1.224 (record 235, section 2; D99 amended). `==`, `!=`, `<`,
+  `>`, `<=`, `>=` and `!` give `bool` whatever the operands are. `&&` and
+  `||` give `bool` when both operands are `bool`s, and stay undecided when
+  an operand is undecided or refused by E0264, so `requested || 3` draws its
+  E0264s and no E0204. G431's reproduction is E0210, `let n: number = a ==
+  b` is E0204, `fn(x) { x > 1 }` into a `fn(number) -> number` slot is
+  E0211, and hover on `same` shows `bool`. Pinned by
+  `glyph-cli/tests/comparison_results.rs`.
 
 - **G679. An index or a call on an unbounded type parameter is not
   judged.** In `fn f<T>(x: T)`, and with `T: unknown`, `x[0]` and `x()` pass

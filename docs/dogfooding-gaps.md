@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-574 entries, 409 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+575 entries, 411 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14961,7 +14961,12 @@ and is the owner's to confirm.
   `s == ""`, `b == 0n`), names `??` for a `Nullable` and writes the `match`
   for an `Option`. The probe above, `requested || 3` with `requested = 0`
   and `!""`, exits 0 and prints `3 true` under the published 0.1.200, and is
-  E0264 at both lines under this build, with and without `tsc`. The catch
+  E0264 at both lines under this build, with and without `tsc`. Replayed
+  on 0.1.219: `return requested || 3` and `match !discount_pct {...}` exit 0
+  under `check --no-tsc` and full `check` on the published 0.1.216 (`glyph
+  run` prints `3` and `90`) and 1 under this build, with E0264 at each
+  operand. A string-literal set without `""` (`Mode`, or the join `Mode |
+  "c"`) is refused with a help saying the test always passes. The catch
   case is a `refused` case now, `or-on-a-number`.
 
 - **G387. [FIXED] `std/sqlite` accepts a query built by interpolation.** `db.query("SELECT * FROM users WHERE name = '${name}'", [])` checks clean, so
@@ -17021,7 +17026,8 @@ and is the owner's to confirm.
   E0264 too, with the help `props.n != 0`. A `&&` inside an attribute value
   is an ordinary operator and is judged by its operands. Both probes exit 0
   under the published 0.1.200 and 1 under this build, with and without
-  `tsc`.
+  `tsc`, and the same holds against the published 0.1.216 on the replayed
+  build, with React 18's types.
 
 - **G443. A ternary inside JSX is a parse error at the wrong token.**
   `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` stops with ``[E0003]
@@ -20274,3 +20280,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.200 (the release build, 2026-12-06): `let n =
   props.n` then `<if n>` exits 1 under `check --no-tsc` with the E0300
   above.*
+
+  *Reproduced against 0.1.216 (the release build, 2026-12-07): unchanged,
+  `let n = props.n` then `<if n>` exits 1 under `check --no-tsc` and full
+  `check` with the E0300 above, under 0.1.216, the 0.1.219 build and this
+  build.*

@@ -58,23 +58,17 @@ pub fn matched(m: Mode) -> string {
 }
 
 pub fn callback_after(m: Mode) -> Mode {
-  let r: Mode = ap(m, fn(x: string) {
-    io.println(x)
-  })
+  let r: Mode = ap(m, fn(x: string) { io.println(x) })
   return r
 }
 
 pub fn callback_before(m: Mode) -> Mode {
-  let r: Mode = ap2(fn(x: string) {
-    io.println(x)
-  }, m)
+  let r: Mode = ap2(fn(x: string) { io.println(x) }, m)
   return r
 }
 
 pub fn callback_wider(m: Mode) -> Abc {
-  return ap(m, fn(x: Abc) {
-    io.println(x)
-  })
+  return ap(m, fn(x: Abc) { io.println(x) })
 }
 
 pub fn element_wider(m: Mode, ys: Array<Abc>) -> Abc {

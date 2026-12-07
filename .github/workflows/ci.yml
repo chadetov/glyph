@@ -353,6 +353,20 @@ jobs:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
         run: python3 scripts/check_catches.py
 
+      # The binder's rules were each found by hand, late (records 219 to
+      # 234). This writes generic calls from a fixed grammar, checks each one
+      # with `glyph check --no-tsc` and with `tsc --strict` on the emitted
+      # TypeScript, and fails on a refusal `tsc` does not make and on a
+      # decided type `tsc` refuses, unless the allowlist names the rule or the
+      # known-findings table names the gap (record 236). The seed and the
+      # count are fixed in the script and sized to its five-minute budget,
+      # which the timeout enforces; the step prints its own elapsed time.
+      - name: Check inference against tsc on generated programs
+        timeout-minutes: 5
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/fuzz_inference.py
+
       # Skipped on an exact cache hit, with the save below: the restored cache
       # already is this key's cold build, so there is nothing new to save.
       #

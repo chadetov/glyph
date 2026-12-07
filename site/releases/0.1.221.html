@@ -1,0 +1,26 @@
+---
+version: 0.1.221
+month: 2026-12
+date: 2026-12-07
+headline: A value Glyph cannot type no longer decides a generic call
+---
+            <p>Some values have a type Glyph cannot see: an npm value, an <code>extern_ts</code> expression, a <code>typeof</code> type. Since 0.1.214, when such a value is passed as an argument of type <code>T</code> to a generic function, Glyph leaves <code>T</code> undecided rather than guessing, and leaves the verdict to TypeScript. That only applied when the parameter was the whole argument type. When the undecided value sat inside the type, as in <code>Array&lt;T&gt;</code>, <code>Option&lt;T&gt;</code> or the return type of a callback, the other argument settled <code>T</code> instead. That produced a false refusal, present since 0.1.217:</p>
+<pre><code>module main
+
+const loose = extern_ts("(): any[] =&gt; []")
+
+fn cat&lt;T&gt;(a: Array&lt;T&gt;, b: Array&lt;T&gt;) -&gt; Array&lt;T&gt; {
+  return a
+}
+
+pub fn all(u: Array&lt;unknown&gt;) -&gt; Array&lt;string&gt; {
+  return cat(u, loose())
+}
+// 0.1.220: E0204, expected `Array&lt;string&gt;`, found `Array&lt;unknown&gt;`
+// 0.1.221: accepted, as TypeScript accepts it</code></pre>
+            <p>0.1.221 applies the same rule wherever <code>T</code> appears, taking into account whether it sits in an argument or in a callback's parameter, so an argument Glyph can read still wins over one it cannot. The result of such a call is undecided too. It used to show the callee's own <code>T</code>, which names nothing in the caller.</p>
+            <p>When the value really is a bare <code>any</code> rather than an array, TypeScript infers <code>T</code> as <code>unknown</code> and still refuses the program under full <code>check</code>. That refusal is correct, and it stays.</p>
+            <p>One thing got worse: hovering over a value whose type is undecided now shows nothing, where it used to show a type that was wrong. Hover will say "not decided by Glyph" in a coming release (G677).</p>
+
+            <h3>Breaking</h3>
+            <p>No. Measured against 0.1.220, every program that changes goes from refused to accepted. The 32 example apps and the corpus script's other programs are unchanged.</p>

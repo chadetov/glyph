@@ -18871,6 +18871,9 @@ and is the owner's to confirm.
   *Reproduced against 0.1.183 (the published release) and the R3 branch
   build: `check --no-tsc` exits 0 under both.*
 
+  *Reproduced against 0.1.208 (the release build, 2026-12-07), with
+  `@types/react` 18.3.31: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check` under both the published 0.1.206 and this build.*
+
 - **G598. A hook called from a function no component reaches is not
   refused.** Record 208's third case: a hook called from a function that is
   neither a component nor a hook, outside render. Under D84's fixpoint any
@@ -18885,3 +18888,5 @@ and is the owner's to confirm.
   *Reproduced against 0.1.183 (the published release) and the R3 branch
   build: `check --no-tsc` exits 0 under both.*
 
+  *Reproduced against 0.1.208 (the release build, 2026-12-07), with
+  `@types/react` 18.3.31: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check` under both the published 0.1.206 and this build, with only an E0107 unused-variable warning.*

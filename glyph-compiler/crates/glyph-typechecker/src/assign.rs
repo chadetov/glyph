@@ -1478,7 +1478,7 @@ struct Assigner<'a> {
     /// Each name an unannotated `let` binds, keyed the way `local_tys` is,
     /// with where its initializer starts: the type a `mut` writing the name
     /// is held to came from there (G501, D66), and the note says so.
-    let_initializers: HashMap<u32, u32>,
+    let_initializers: HashMap<u32, Span>,
     /// The calls an enclosing `await` applies to, by span (D51). A call to an
     /// async callee is a pending value everywhere except here.
     awaited_calls: HashSet<Span>,
@@ -1486,8 +1486,10 @@ struct Assigner<'a> {
     /// written literal, by span (G658, record 219): `pair(m, "c")` and
     /// `pair("a", "b")`, never `id(m)` or `pair(m, "a")`. An unannotated
     /// `let` holds `string` for one, as TypeScript's `let` widens the fresh
-    /// literal its inferred type parameter carries.
-    written_literal_calls: HashSet<Span>,
+    /// literal its inferred type parameter carries. Each holds the call as
+    /// written, when it can be written back, for E0218's note on a `match`
+    /// over such a `let` (record 228).
+    written_literal_calls: HashMap<Span, Option<String>>,
     /// Sync lambdas with no written return type whose tail is a pending
     /// value, by span: E0238 refuses the tail, and nothing else refuses the
     /// lambda for the same mistake.
@@ -1648,7 +1650,7 @@ impl<'a> Assigner<'a> {
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
-            written_literal_calls: HashSet::new(),
+            written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
@@ -2883,7 +2885,7 @@ impl Assigner<'_> {
                     self.local_tys.insert(l.span.start, ty);
                 }
                 if l.ty.is_none() {
-                    self.let_initializers.insert(l.span.start, l.value.span().start);
+                    self.let_initializers.insert(l.span.start, l.value.span());
                 }
                 if let Some(te) = &l.ty {
                     self.local_type_exprs.insert(l.span.start, te.clone());
@@ -3071,7 +3073,7 @@ impl Assigner<'_> {
                     MutPlaceOrigin::Declared { at: def }
                 } else {
                     MutPlaceOrigin::Initializer {
-                        at: *self.let_initializers.get(&def)?,
+                        at: self.let_initializers.get(&def)?.start,
                     }
                 };
                 Some((ty, origin))
@@ -3201,7 +3203,7 @@ impl Assigner<'_> {
                         let arr = self.array_ty(elem);
                         self.tm.insert(*span, arr.clone());
                         self.local_tys.insert(span.start, arr);
-                        self.let_initializers.insert(span.start, value.span().start);
+                        self.let_initializers.insert(span.start, value.span());
                     }
                 }
                 return;
@@ -3268,7 +3270,7 @@ impl Assigner<'_> {
                 if !widened.is_unknown() {
                     self.tm.insert(*span, widened.clone());
                     self.local_tys.insert(span.start, widened);
-                    self.let_initializers.insert(span.start, e.span().start);
+                    self.let_initializers.insert(span.start, e.span());
                 }
             }
             Pattern::Array { .. } => self.bind_let_pattern(sub, e, &ty),
@@ -4113,7 +4115,8 @@ impl Assigner<'_> {
                         && !*is_async
                         && self.takes_written_literals(return_ty, &returned, &keys, &subst, &bound_by, args)
                     {
-                        self.written_literal_calls.insert(*span);
+                        let written = sql_query::render_call(callee, args);
+                        self.written_literal_calls.insert(*span, written);
                     }
                     // D51: calling an async callee starts it and hands back a
                     // pending value, which is what the emitted `Promise<T>`
@@ -4223,7 +4226,7 @@ impl Assigner<'_> {
                         scrutinee_ty = recovered;
                     }
                 }
-                self.check_match_exhaustiveness(&scrutinee_ty, scrutinee.span(), arms, *span);
+                self.check_match_exhaustiveness(&scrutinee_ty, scrutinee, arms, *span);
                 for arm in arms {
                     // Type the arm's payload binding from the matched
                     // variant before walking the body, so refs to it inside
@@ -6820,10 +6823,11 @@ impl Assigner<'_> {
     fn check_match_exhaustiveness(
         &mut self,
         scrutinee_ty: &Ty,
-        scrutinee_span: glyph_ast::Span,
+        scrutinee: &Expr,
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
     ) {
+        let scrutinee_span = scrutinee.span();
         // Reachability runs first, independent of the scrutinee's kind: an arm
         // after an irrefutable arm is dead code under first-match-wins (D9),
         // and the emitter's `default`-based lowering of a leading binding
@@ -6917,7 +6921,7 @@ impl Assigner<'_> {
                 ImportedTypeVisibility::NotExported => return,
                 ImportedTypeVisibility::Visible => {}
             }
-            self.check_value_exhaustiveness(kind, arms, match_span);
+            self.check_value_exhaustiveness(kind, scrutinee, arms, match_span);
             return;
         }
         // Imported union: the scrutinee's union decl lives in another module, so
@@ -7374,6 +7378,7 @@ impl Assigner<'_> {
     fn check_value_exhaustiveness(
         &mut self,
         type_name: &str,
+        scrutinee: &Expr,
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
     ) {
@@ -7381,11 +7386,50 @@ impl Assigner<'_> {
             .iter()
             .any(|a| is_catch_all_pattern(&a.pattern, Scrutinee::Opaque));
         if !has_catch_all {
+            let widened_let = match type_name {
+                "string" => self.widened_let_note(scrutinee),
+                _ => None,
+            };
             self.errors.push(TypeError::NonExhaustiveValueMatch {
                 type_name: type_name.to_string(),
+                widened_let,
                 span: match_span,
             });
         }
+    }
+
+    /// E0218's help when the scrutinee is a name whose unannotated `let`
+    /// widened the literals a generic call bound (G658, record 228): the
+    /// program passed on 0.1.214, where hover showed the literal set, so the
+    /// help names the three ways to keep a match without an `else`. Read off
+    /// the declaration: the name's initializer is exactly one of the calls
+    /// G658 widens.
+    fn widened_let_note(&self, scrutinee: &Expr) -> Option<String> {
+        let Expr::Ident { name, span } = scrutinee else {
+            return None;
+        };
+        let Some(ResolvedRef::Local(def)) = self.resolved.resolutions.get(*span) else {
+            return None;
+        };
+        let init = self.let_initializers.get(&def)?;
+        let written = self.written_literal_calls.get(init)?;
+        // The type to write is the call's literal set. A join has no
+        // spelling, so it is written as the literals it holds.
+        let set = match self.tm.get(*init) {
+            Ty::LiteralJoin(_) | Ty::StringLiteralUnion(_) => self
+                .string_literal_union_values(self.tm.get(*init))?
+                .iter()
+                .map(|v| format!("\"{v}\""))
+                .collect::<Vec<_>>()
+                .join(" | "),
+            _ => return None,
+        };
+        let call = written.as_deref().unwrap_or("...");
+        Some(format!(
+            "`{name}` is a `string`: an unannotated `let` widens the literals a generic call binds, \
+             as `tsc` does. Write the type to keep the set (`let {name}: {set} = {call}`), match the \
+             call itself, or add an `else` arm."
+        ))
     }
 
     /// A `match` over a string-literal union (`"free" | "pro"`) is exhaustive if
@@ -11387,7 +11431,7 @@ impl Assigner<'_> {
     fn widen_written_literal_call(&self, value: &Expr, ty: Ty) -> Ty {
         match value {
             Expr::Call { span, .. }
-                if self.written_literal_calls.contains(span)
+                if self.written_literal_calls.contains_key(span)
                     && matches!(ty, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_)) =>
             {
                 Ty::Prim(Primitive::String)
@@ -11452,7 +11496,7 @@ impl Assigner<'_> {
             return (lits(own), Vec::new());
         }
         let carries = match arg {
-            Expr::Call { span, .. } => self.written_literal_calls.contains(span),
+            Expr::Call { span, .. } => self.written_literal_calls.contains_key(span),
             _ => self.const_annotated(arg) == Some(false),
         };
         if !carries {
@@ -23128,7 +23172,7 @@ component View(props: { s: Status }) -> Component {
             local_type_exprs: HashMap::new(),
             let_initializers: HashMap::new(),
             awaited_calls: HashSet::new(),
-            written_literal_calls: HashSet::new(),
+            written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
@@ -30244,5 +30288,46 @@ pub fn f() -> number {
             let read = (src.rfind("return j").unwrap() + "return ".len()) as u32;
             assert_eq!(tm.get(glyph_ast::Span::new(read, read + 1)), &Ty::Prim(Primitive::String), "{init}");
         }
+    }
+
+    /// Record 228. A `match` with literal arms and no `else` over a `let`
+    /// G658 widened is E0218, as over any `string`, and its help says how to
+    /// keep the set, with the binding's name, the call as written and the
+    /// literal set (a join's literals, since a join has no spelling). A
+    /// `string` that did not come from such a call (`pair(..) + "x"`, a
+    /// written literal) keeps the plain `else` help.
+    #[test]
+    fn e0218_over_a_widened_let_says_how_to_keep_the_literal_set() {
+        let src = format!(
+            "{G658_DECLS}\
+             pub fn f(m: Mode) -> string {{\n\
+             \x20 let j = pair(\"a\", \"b\")\n\
+             \x20 let one = match j {{\n    \"a\" => \"A\",\n    \"b\" => \"B\",\n  }}\n\
+             \x20 let w = pair(m, \"c\")\n\
+             \x20 let two = match w {{\n    \"a\" => \"A\",\n    \"b\" => \"B\",\n    \"c\" => \"C\",\n  }}\n\
+             \x20 let s = pair(\"a\", \"b\") + \"x\"\n\
+             \x20 let three = match s {{\n    \"ax\" => \"A\",\n  }}\n\
+             \x20 return one + two + three\n\
+             }}\n"
+        );
+        let helps: Vec<String> = errors_of(&src)
+            .iter()
+            .filter(|e| e.code() == "E0218")
+            .map(|e| e.help().map(|h| h.into_owned()).unwrap_or_default())
+            .collect();
+        assert_eq!(
+            helps,
+            vec![
+                "`j` is a `string`: an unannotated `let` widens the literals a generic call binds, as `tsc` does. \
+                 Write the type to keep the set (`let j: \"a\" | \"b\" = pair(\"a\", \"b\")`), match the call itself, \
+                 or add an `else` arm."
+                    .to_string(),
+                "`w` is a `string`: an unannotated `let` widens the literals a generic call binds, as `tsc` does. \
+                 Write the type to keep the set (`let w: \"a\" | \"b\" | \"c\" = pair(m, \"c\")`), match the call \
+                 itself, or add an `else` arm."
+                    .to_string(),
+                "Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive.".to_string(),
+            ]
+        );
     }
 }

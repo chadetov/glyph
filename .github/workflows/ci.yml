@@ -1,6 +1,10 @@
 name: CI
 
 on:
+  # A push whose workflows fail to start (a GitHub-side startup failure)
+  # leaves a commit with no CI run and no way to start one; this lets the
+  # same commit be checked again by hand.
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:

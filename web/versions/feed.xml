@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.213</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.213" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.213</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>The generated OpenAPI client runs in a page</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.212 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.212" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.212</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.184</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>An index read has its element's type</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.183 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.183" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.183</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>bigint is its own type</summary>
   </entry>
 </feed>

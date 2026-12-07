@@ -1,0 +1,56 @@
+// A type the call's position declares for its result reaches a type
+// parameter the arguments leave unbound, so a lambda passed there keeps the
+// literal it returns (G660, D98), as `tsc`'s return-type inference does.
+// Every function here is accepted by `tsc --strict` and by Glyph.
+module declared_result
+
+type Mode = "a" | "b"
+
+type Row = { mode: Mode }
+
+fn ap<T>(f: fn() -> T) -> T {
+  return f()
+}
+
+fn both<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn map_all<T, U>(xs: Array<T>, f: fn(T) -> U) -> Array<U> {
+  let out: Array<U> = []
+  for x in xs {
+    mut out.push(f(x))
+  }
+  return out
+}
+
+fn takes(m: Mode) -> Mode {
+  return m
+}
+
+const START: Mode = ap(fn() { "a" })
+
+pub fn annotated(xs: Array<number>) -> Array<Mode> {
+  let one: Mode = ap(fn() { "a" })
+  let all: Array<Mode> = map_all(xs, fn(x) { "b" })
+  let row: Row = { mode: ap(fn() { "b" }) }
+  let list: Array<Mode> = [ap(fn() { "a" }), row.mode, one, START]
+  return [...all, ...list]
+}
+
+pub fn positions(m: Mode) -> Mode {
+  let a: Mode = takes(ap(fn() { "a" }))
+  let b: Mode = both(m, ap(fn() { "b" }))
+  let c: Mode = ap(fn() { ap(fn() { "a" }) })
+  let d: Mode = m
+  mut d = ap(fn() { "b" })
+  let pick = takes(a)
+  let _all = [b, c, d, pick]
+  return ap(fn() { "a" })
+}
+
+pub fn widened() -> string {
+  let loose = ap(fn() { "a" })
+  mut loose = "d"
+  return loose
+}

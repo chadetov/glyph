@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-574 entries, 408 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-138 are open. G144, the D28 boundary cast that never reached the returns a
+574 entries, 409 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20160,7 +20160,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.185 (the published release): `u2` (`pub type Issue =
   { id: string, title: string }`) is E0110 and exits 1 under `check --no-tsc`.*
 
-- **G647. A prelude `Issue` where an imported record named `Issue` is declared
+- **G647. [FIXED] A prelude `Issue` where an imported record named `Issue` is declared
   is not compared by Glyph's checker.** Since G644 a module may declare `Issue`,
   and inside the checker the prelude type is `schema.Issue` in every module,
   so a local `Issue` against it is E0204. An imported one is not: with
@@ -20171,6 +20171,25 @@ and is the owner's to confirm.
   refusal, and it is the same on 0.1.185, where any imported record against
   the prelude `Issue` was left to `tsc`. The reference app's `fetch_issues`
   is the program that meets it. Filed by decision record 214 at G644's merge.
+  *Fixed in 0.1.219 by D49 and D95 as amended (record 231): the verdict
+  depends on which side the prelude `Issue` is on, never on how either type
+  is spelled or which file declares it. As the value's type, where a record
+  or tagged union of the program is declared (local, named import or
+  namespace import), it is another declaration and E0204/E0211 whatever the
+  record's shape, since the record's `parse` refuses an issue's keys; the
+  message ends "`schema.Issue` is the issue every parser reports, and it is
+  another declaration than `Issue` whatever their fields (D49)". As the
+  declared type, a record value is compared field by field as `tsc` compares
+  it (`path` an array of strings or numbers, `message` a string, `code`
+  within the prelude's literal set if declared, other fields free), refused
+  naming the failing field and left undecided where a field's type is not
+  read. A local record of a compatible shape where `schema.Issue` is declared
+  had been a false E0204 since 0.1.212 and is accepted. An imported
+  `{ message: string }` where the parser's error is returned is now a
+  Glyph-only refusal (`tsc` accepts it), which makes the release breaking
+  under full `check`. Under a namespace import the head of the message still
+  prints both types `Issue` (G652); the tail qualifies the sibling's as
+  `a.Issue`.*
 
   *Reproduced against 0.1.212 (the release build): the two-module program
   above exits 0 under `check --no-tsc` with no diagnostic and 1 under full

@@ -20,13 +20,11 @@
 //! type. A value the checker cannot type, an element type it cannot read, and
 //! a `ref` on a component element are not judged.
 //!
-//! Which refusals `tsc` makes too. While an intrinsic element is emitted as
-//! `React.createElement("input", props)`, `tsc` makes none of them: React's
-//! declarations take any props object for a string tag through their last
-//! overload. Once intrinsic props are typed through
-//! `JSX.IntrinsicElements[tag]` (the props-object emission, decision record
-//! 208 R5), `tsc` checks the ref against the element's
-//! `LegacyRef<HTMLInputElement>` (TS2769), and the rule splits in two:
+//! Which refusals `tsc` makes too. An intrinsic element is emitted as
+//! `__glyph_el("input", props)`, which types its props through
+//! `JSX.IntrinsicElements[tag]` (the props-object emission, D86), so `tsc`
+//! checks the ref against the element's `LegacyRef<HTMLInputElement>`
+//! (TS2769), and the rule splits in two:
 //! - a ref of the wrong content (`useRef(0)`, a string ref, an `Option`) and a
 //!   ref of an element whose shape does not fit (`<a ref={inputRef}>`) are
 //!   refused by `tsc` as well; Glyph refuses them first, at the attribute;

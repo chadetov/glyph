@@ -854,6 +854,10 @@ pub enum TypeError {
         /// Set when the receiver is the prelude `Option` or `Result`, whose
         /// member set is fixed by the language rather than declared.
         tagged: Option<TaggedMember>,
+        /// Set when the receiver is one of the enclosing function's own type
+        /// parameters and nothing in its bound declares a member (G504,
+        /// D58): `x.name` on `fn f<T>(x: T)`. `type_name` is the parameter.
+        param: Option<MemberlessParam>,
         /// The nearest declared name by edit distance, when one is close
         /// enough to be a plausible typo: a record's field or a built-in
         /// receiver's member, by the same threshold either way.
@@ -1865,6 +1869,22 @@ pub enum TaggedContainer {
     Result,
 }
 
+/// A type parameter read as a receiver with no member to read (E0210, G504,
+/// D58). `tsc` 6 gives such a parameter no members at all, not even the ones
+/// every object inherits from `Object`, so `x.toString()` is refused as
+/// `x.name` is (TS2339).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MemberlessParam {
+    /// `fn f<T>`: the parameter writes no bound.
+    Unbounded,
+    /// `fn f<T: unknown>`, directly, through a second name of `unknown`, or
+    /// through a chain of the function's parameters that ends there.
+    UnknownBound,
+    /// `fn f<U, T: U>`: the bound is another of the function's parameters,
+    /// one that writes no bound itself.
+    ParamBound,
+}
+
 /// A plain-dot member read on a prelude `Option` or `Result` that is not one
 /// of its members (E0210, G311). What the help needs to write the `match` or
 /// the `?` back in the program's own names.
@@ -2460,6 +2480,21 @@ impl TypeError {
                 type_name,
                 record.is_some(),
                 suggestion.as_deref(),
+            )));
+        }
+        if let TypeError::UnknownField {
+            param: Some(param),
+            type_name,
+            ..
+        } = self
+        {
+            let why = match param {
+                MemberlessParam::Unbounded => format!("`{type_name}` writes no bound, so a caller may choose any type for it"),
+                MemberlessParam::UnknownBound => format!("`{type_name}` is bounded by `unknown`, which declares no members"),
+                MemberlessParam::ParamBound => format!("`{type_name}` is bounded by a type parameter that writes no bound"),
+            };
+            return Some(Cow::Owned(format!(
+                "{why}, and nothing can be read off it. Give it a bound that declares the member (`<{type_name}: HasName>` with `interface HasName {{ name: string }}`), or declare the parameter's type instead of `{type_name}`."
             )));
         }
         if let TypeError::UnknownField {

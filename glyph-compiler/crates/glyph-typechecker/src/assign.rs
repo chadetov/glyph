@@ -45,8 +45,8 @@ use crate::ty::{
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
 use crate::type_map::{IdentPattern, TypeMap};
 use crate::{
-    MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MutationSite, PropsRefusal,
-    TypeError,
+    MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
+    PropsRefusal, TypeError,
 };
 
 /// How the innermost enclosing callable's declared return type relates to
@@ -3790,6 +3790,14 @@ impl Assigner<'_> {
                     self.tm.insert(*span, Ty::Unknown);
                     return;
                 }
+                // E0210 (G504, D58): one of the body's own type parameters
+                // whose bound declares nothing has no member to read, as
+                // `tsc` gives it none (TS2339). The node is `Unknown`, so a
+                // chain after it reads nothing.
+                if self.refuse_member_on_memberless_param(object, field, *span) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 // E0210, the member set of an `Option` and a `Result`. A `?.`
                 // on one returned above, so this is the plain dot, or a `?.`
                 // through a `Nullable<Option<T>>` that reads off the `Option`.
@@ -3842,6 +3850,7 @@ impl Assigner<'_> {
                                 record,
                                 builtin: None,
                                 tagged: None,
+                                param: None,
                                 suggestion: nearest_name(
                                     field.as_ref(),
                                     shape.fields.iter().map(|f| f.name.as_ref()),
@@ -3930,6 +3939,7 @@ impl Assigner<'_> {
                                     record: None,
                                     builtin: Some(receiver),
                                     tagged: None,
+                                    param: None,
                                     suggestion: nearest_name(field.as_ref(), members),
                                     literal: None,
                                     span: *span,
@@ -4903,6 +4913,7 @@ impl Assigner<'_> {
                 payload: t.payload,
                 method,
             }),
+            param: None,
             suggestion,
             literal: None,
             span,
@@ -5187,6 +5198,7 @@ impl Assigner<'_> {
                     record: self.field_owner_decl(&shape.owner),
                     builtin: None,
                     tagged: None,
+                    param: None,
                     suggestion: nearest_name(name.as_ref(), shape.fields.iter().map(|f| f.name.as_ref())),
                     literal: None,
                     span: attr_span,
@@ -5265,6 +5277,7 @@ impl Assigner<'_> {
                 record: self.field_owner_decl(&shape.owner),
                 builtin: None,
                 tagged: None,
+                param: None,
                 suggestion: None,
                 literal: None,
                 span: jsx_child_span(first),
@@ -11342,6 +11355,64 @@ impl Assigner<'_> {
         true
     }
 
+    /// E0210 (G504, D58): a member read on a value of one of the enclosing
+    /// body's own type parameters when nothing in its bound declares a
+    /// member: no bound (`fn f<T>`), a bound of `unknown`, or a bound that is
+    /// another of the function's parameters ending in either. `tsc` 6 gives
+    /// such a parameter no members, the ones every object inherits from
+    /// `Object` included, so `x.toString()` is refused as `x.name` is
+    /// (TS2339). The receiver is read as written, through a `Nullable` a
+    /// `?.` reads into. A bound the checker does not read (an `extern_ts` or `typeof` type, a cycle) is `tsc`'s to
+    /// judge, and a readable bound is read as itself (G263). Returns whether
+    /// it reported.
+    fn refuse_member_on_memberless_param(&mut self, object: &Expr, field: &Ident, span: Span) -> bool {
+        let written = self.tm.get(object.span()).clone();
+        let receiver = self.nullable_inner(&written).unwrap_or(written);
+        let Some(param) = self.memberless_param(&receiver) else {
+            return false;
+        };
+        let access = match self.assign_target == Some(span) {
+            true => FieldAccess::Write,
+            false => FieldAccess::Read,
+        };
+        // Still a site that spells the field, so the field relation names
+        // it as unkeyed, as it did before this rule.
+        self.unresolved_field_use(&receiver, field, span, access);
+        self.errors.push(TypeError::UnknownField {
+            field: field.to_string(),
+            type_name: ty_display(&self.named_params(&receiver)),
+            second_name_for: None,
+            fields: Vec::new(),
+            record: None,
+            builtin: None,
+            tagged: None,
+            param: Some(param),
+            suggestion: None,
+            literal: None,
+            span,
+        });
+        true
+    }
+
+    /// Which memberless kind `ty` is, when it is one of the enclosing body's
+    /// own type parameters whose bound declares no member (G504).
+    fn memberless_param(&self, ty: &Ty) -> Option<MemberlessParam> {
+        if self.rigid_param(ty)? == RigidParam::Unbounded {
+            return Some(MemberlessParam::Unbounded);
+        }
+        let end = self.read_through_bound(ty);
+        if &end == ty {
+            // A bound the checker does not read.
+            return None;
+        }
+        match self.rigid_param(&end) {
+            Some(RigidParam::Unbounded) => Some(MemberlessParam::ParamBound),
+            Some(RigidParam::Bounded) => None,
+            None if matches!(self.canonicalize_aliases(&end), Ty::UnknownTop) => Some(MemberlessParam::UnknownBound),
+            None => None,
+        }
+    }
+
     fn rigid_bound(&self, ty: &Ty) -> Option<&Ty> {
         let Ty::Param { name, owner } = ty else {
             return None;
@@ -11702,6 +11773,7 @@ impl Assigner<'_> {
                                 record: self.field_owner_decl(&shape.owner),
                                 builtin: None,
                                 tagged: None,
+                                param: None,
                                 // A field the literal already writes is not
                                 // what this key was meant to be: renaming to
                                 // it would write that field twice.
@@ -14078,6 +14150,7 @@ impl Assigner<'_> {
                     record: self.field_owner_decl(&shape.owner),
                     builtin: None,
                     tagged: None,
+                    param: None,
                     suggestion: nearest_name(pf.key.as_ref(), shape.fields.iter().map(|f| f.name.as_ref())),
                     literal: None,
                     span: key_span,
@@ -18849,14 +18922,14 @@ pub fn f(xs: Array<string>) -> string {
     }
 
     /// Where the receiver is not decidably an array or a string the read
-    /// stays as permissive as before: a generic parameter, a generic alias
-    /// whose body is its argument, a record that declares the name.
+    /// stays as permissive as before: a generic alias whose body is its
+    /// argument, a record that declares the name. An unbounded type
+    /// parameter is no longer one of them (G504).
     #[test]
     fn an_undecidable_receiver_is_still_left_alone() {
         let src = r#"module m
 type Id<T> = T
 type Shaped = { lenght: number }
-fn a<T>(x: T) -> number { return x.lenght }
 fn b(x: Id<Unknownish>) -> number { return x.lenght }
 fn c(x: Shaped) -> number { return x.lenght }
 type Unknownish = extern_ts("any")
@@ -29530,12 +29603,68 @@ fn f(a: Answer) -> number {
         assert_eq!(lambda, 2, "sibling_chain_out and the lambda in in_lambda");
     }
 
+    /// G504 (D58). `tsc` 6 gives a type parameter whose bound declares
+    /// nothing no members at all, `Object`'s included, so every member read
+    /// on one is TS2339: no bound, a bound of `unknown` (directly or through a
+    /// second name), and a bound that is another unbounded parameter. Each is
+    /// E0210 on the parameter, through an array's element, a `?.` into a
+    /// `Nullable`, and inside a lambda, and a chain after it reads nothing.
+    #[test]
+    fn a_member_read_on_a_memberless_parameter_is_refused() {
+        let cases: &[(&str, &str, crate::MemberlessParam)] = &[
+            ("fn f<T>(x: T) -> string { return x.name }", "name", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> string { return x.toString() }", "toString", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> T { return x.valueOf() }", "valueOf", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> bool { return x.hasOwnProperty(\"a\") }", "hasOwnProperty", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> unknown { return x.constructor }", "constructor", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> string { return x.a.b.c }", "a", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(xs: Array<T>) -> string { return xs[0].name }", "name", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: Nullable<T>) -> string { return x?.name ?? \"\" }", "name", crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> string {\n  let g = fn(y: T) -> string { return y.name }\n  return g(x)\n}", "name", crate::MemberlessParam::Unbounded),
+            ("fn f<T: unknown>(x: T) -> string { return x.name }", "name", crate::MemberlessParam::UnknownBound),
+            ("type Blob = unknown\nfn f<T: Blob>(x: T) -> string { return x.name }", "name", crate::MemberlessParam::UnknownBound),
+            ("fn f<U: unknown, T: U>(x: T) -> string { return x.name }", "name", crate::MemberlessParam::UnknownBound),
+            ("fn f<U, T: U>(x: T) -> string { return x.name }", "name", crate::MemberlessParam::ParamBound),
+        ];
+        for (body, member, kind) in cases {
+            let errs = errors_of(&format!("module m\n{body}\n"));
+            match &errs[..] {
+                [e @ TypeError::UnknownField { field, type_name, fields, param, suggestion, builtin, .. }] => {
+                    assert_eq!((field.as_str(), type_name.as_str()), (*member, "T"), "{body}");
+                    assert_eq!(param.as_ref(), Some(kind), "{body}");
+                    assert!(fields.is_empty() && suggestion.is_none() && builtin.is_none(), "{body}: {e:?}");
+                    assert_eq!(e.code(), "E0210");
+                    let help = e.help().expect("help").to_string();
+                    assert!(help.contains("nothing can be read off it"), "{body}: {help}");
+                }
+                other => panic!("{body}: expected one E0210, got {other:?}"),
+            }
+        }
+    }
+
+    /// G504's edges. A bound the checker reads is read as itself (G263), a
+    /// bound it does not read (an `extern_ts` type) is `tsc`'s, and a type
+    /// parameter a callee declares is not the enclosing body's.
+    #[test]
+    fn a_parameter_with_a_bound_or_another_owner_is_not_memberless() {
+        let src = "module m\n\
+             interface HasName { name: string }\n\
+             fn named<T: HasName>(x: T) -> string { return x.name }\n\
+             fn chained<U: HasName, T: U>(x: T) -> string { return x.name }\n\
+             fn opaque<T: extern_ts(\"{ name: string }\")>(x: T) -> unknown { return x.name }\n\
+             type Rec = { name: string, }\n\
+             fn id<T>(x: T) -> T { return x }\n\
+             fn outside(r: Rec) -> string { return id(r).name }\n";
+        assert!(errors_of(src).is_empty(), "{:?}", errors_of(src));
+    }
+
     /// G263 (record 182). A member read, a method call and a `for` over a
     /// value of `T: B` are checked against `B` as for a value of type `B`.
     /// `x.nmae` is E0210 naming `name`, `a.rnak()` on an interface bound is
     /// E0210 naming `rank`, a member's type is the bound's member's type, and
     /// a component's bounded props parameter is read the same way. An
-    /// unbounded parameter's member read stays unchecked (record 182, N4).
+    /// unbounded parameter has no member to read (G504): `x.name` is E0210
+    /// with nothing to suggest.
     #[test]
     fn a_member_of_a_bounded_parameter_is_read_off_its_bound() {
         let src = "module m\n\
@@ -29563,6 +29692,7 @@ fn f(a: Answer) -> number {
             unknown,
             [
                 ("lable".to_string(), Some("label".to_string())),
+                ("name".to_string(), None),
                 ("nmae".to_string(), Some("name".to_string())),
                 ("nmae".to_string(), Some("name".to_string())),
                 ("rnak".to_string(), Some("rank".to_string())),

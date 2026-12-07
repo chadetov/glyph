@@ -1,0 +1,31 @@
+---
+version: 0.1.219
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: A parser's issues and your own record types no longer pass for each other
+---
+            <p>Every parser in Glyph reports failure as <code>Array&lt;Issue&gt;</code>, where <code>Issue</code> is the built-in type with a <code>path</code> and a <code>message</code>. Until now the checker compared it with your own record types differently depending on where the record was declared. A record declared in the same module was refused against <code>Issue</code> by name, even when the shapes would have fit. A record imported from another module was not compared at all, so a real mismatch only showed up later in <code>tsc</code>.</p>
+            <p>0.1.219 decides it by direction instead, the same way it already treats interfaces:</p>
+            <ul>
+              <li><strong>An <code>Issue</code> where your record type is declared is refused, whatever the fields.</strong> Your record has its own validator, and that validator would reject an <code>Issue</code> at run time, so letting one through would give the type two answers.</li>
+              <li><strong>Your record where <code>Issue</code> is declared is compared field by field.</strong> Nothing validates an <code>Issue</code> at run time, so any record with a string <code>message</code> and a <code>path</code> array of strings or numbers fits, and extra fields are allowed. It is refused only where TypeScript refuses it.</li>
+            </ul>
+<pre><code>module a
+pub type Problem = { message: string }
+
+module main
+import a { Problem }
+
+fn load(text: string) -&gt; Result&lt;Array&lt;string&gt;, Array&lt;Problem&gt;&gt; {
+  return json.parse&lt;Array&lt;string&gt;&gt;(text)
+}
+// E0204: `Issue` is the issue every parser reports, and it is another
+// declaration than `Problem` whatever their fields (D49)</code></pre>
+            <p>Local and imported records now get the same answer, and so do <code>Issue</code> and <code>schema.Issue</code>.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. Measured against 0.1.218, the program above passed both <code>check --no-tsc</code> and full <code>check</code> and is now refused. TypeScript accepts it, so this is a Glyph-only refusal, named by decision D49. Other programs that return a parser's issues as an imported record of a different shape were already refused by <code>tsc</code> under full <code>check</code>, and now Glyph reports them too.</p>
+            <p>To fix one, declare the error side as <code>Array&lt;Issue&gt;</code> (or <code>Array&lt;schema.Issue&gt;</code> in a module that declares its own <code>Issue</code>), or map each issue into your record with an object literal, such as <code>{ message: i.message }</code>. Both pass on 0.1.218 as well.</p>
+            <p>Some programs that were refused now pass: a record declared in the same module, with a <code>path</code> and a <code>message</code>, used where <code>Issue</code> is declared.</p>
+            <p>The example apps were checked against 0.1.219, and none of them is affected.</p>

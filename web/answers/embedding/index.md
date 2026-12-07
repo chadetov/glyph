@@ -50,4 +50,4 @@ This isn't a hypothetical: an outside engineer [built a React Kanban board this 
 
 - Modules using `std/fs` or `std/net` need `@types/node` in the host, like any Node-touching TypeScript.
 
-Code examples on this page are checked against Glyph 0.1.210 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.211 on every build. Last changed 7 Dec 2026.

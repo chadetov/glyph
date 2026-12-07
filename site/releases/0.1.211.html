@@ -1,0 +1,23 @@
+---
+version: 0.1.211
+month: 2026-12
+date: 2026-12-07
+headline: A Vite plugin with React Fast Refresh
+---
+            <p>Until now a Glyph page in development meant running <code>glyph build --watch</code> next to Vite, and every save reloaded the page, losing component state. 0.1.211 adds a Vite plugin, <code>@glyphlang/vite-plugin</code>, published alongside the compiler at the same version:</p>
+<pre><code>npm install -D --save-exact @glyphlang/glyph @glyphlang/vite-plugin
+npm install -D vite@5 @vitejs/plugin-react@4 typescript
+
+// vite.config.js
+import glyph from "@glyphlang/vite-plugin"
+import react from "@vitejs/plugin-react"
+export default { plugins: [glyph(), react()] }</code></pre>
+            <p>Under <code>npx vite</code> the plugin runs <code>glyph build --watch</code> for you, and the page imports the generated modules as before (<code>./gen/main.ts</code>). A save recompiles only the changed module, and React Fast Refresh swaps it in place, so a counter you clicked to 2 stays at 2 while you edit the button's label. A compile error shows in Vite's error overlay, pointing at the <code>.glyph</code> line, and clears when you fix it.</p>
+
+            <p>The plugin and the compiler must be the same version. If they differ, <code>vite</code> and <code>vite build</code> stop with a message naming both versions rather than running a compiler the plugin was not built for.</p>
+
+            <h3>Source maps, checked in CI</h3>
+            <p>A new CI job checks that an error thrown in a Glyph program maps back to the <code>.glyph</code> file and line in all three places it can happen: the Vite dev server, a production bundle built with <code>vite build --sourcemap</code>, and <code>glyph run</code>. The Vite checks fail when the maps are removed, and the <code>glyph run</code> check fails on a compiler from before 0.1.205.</p>
+
+            <h3>Breaking</h3>
+            <p>No. The compiler is unchanged from 0.1.210; the corpus script's 395 programs give the same exit codes and the same emitted bytes. The plugin is a new package.</p>

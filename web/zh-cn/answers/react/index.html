@@ -611,9 +611,9 @@ pub component App() {
   &lt;/div&gt;
 }
 
-<span class="add">// <span class="e">E0211</span> argument type mismatch: expected <span class="q">`CardProps`</span>, found <span class="q">`record`</span>: missing field <span class="q">`count`</span>
+<span class="add">// <span class="e">E0211</span> argument type mismatch: expected <span class="q">`CardProps`</span>, found <span class="q">`{ title: string }`</span>: missing field <span class="q">`count`</span>
 // <span class="e">E0210</span> type <span class="q">`CardProps`</span> has no field <span class="q">`cout`</span>; did you mean <span class="q">`count`</span>?
-// <span class="e">E0211</span> argument type mismatch: expected <span class="q">`CardProps`</span>, found <span class="q">`record`</span>: missing field <span class="q">`count`</span></span></pre>
+// <span class="e">E0211</span> argument type mismatch: expected <span class="q">`CardProps`</span>, found <span class="q">`{ title: string, cout: number }`</span>: missing field <span class="q">`count`</span></span></pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>你在编辑器里和通过 MCP 都能看到它们，而不只是在完整构建中。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">--json 中的 missing_fields，以及只有一个 props 记录（E0229）</span></summary><div class="body">

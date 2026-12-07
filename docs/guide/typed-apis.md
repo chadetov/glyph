@@ -328,8 +328,10 @@ project root, where the recorded relative paths resolve), and rewrites the
 output. It is idempotent — a regen with no spec change leaves the files
 untouched — so it fits naturally in a pre-commit hook or CI drift check.
 
-Add `--client` to also generate a typed `std/http` client — one `async fn` per
-operation, with typed path parameters and request bodies:
+Add `--client` to also generate a typed client: one `async fn` per operation,
+with typed path parameters and request bodies. It imports `std/fetch`, which
+loads in a browser page as well as under node, so the same generated file
+serves a server-side caller and a page you bundle:
 
 ```sh
 glyph gen openapi tasks.yaml --out src/ --client

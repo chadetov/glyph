@@ -42,7 +42,7 @@ glyph build src/ --out dist/ --json # emit diagnostics as JSON (code, severity, 
 glyph build src/ --out dist/ --no-test # skip the @example / @doc @run / property tests
 glyph fmt [path]                    # format in place (one canonical layout)
 glyph fmt --check [path]            # exit non-zero if anything is unformatted (CI), writes nothing
-glyph gen openapi spec.yaml --out src/  # generate committed Glyph types from an OpenAPI/JSON Schema spec (--client: a typed std/http client; --handlers: server stubs + a router)
+glyph gen openapi spec.yaml --out src/  # generate committed Glyph types from an OpenAPI/JSON Schema spec (--client: a typed std/fetch client that bundles for a page; --handlers: server stubs + a router)
 glyph gen dts types.d.ts --out src/     # generate committed Glyph types from a TypeScript .d.ts (needs node + typescript)
 glyph gen zod schemas.ts --out src/     # generate committed Glyph types from zod schemas (needs tsx + zod)
 glyph llms                          # reprint this bootstrap offline (alias: glyph docs)

@@ -29256,7 +29256,7 @@ pub fn f() -> number {
         assert_eq!(
             shown,
             vec![
-                "argument type mismatch: expected `HasLabel`, found `record`: missing field `label`",
+                "argument type mismatch: expected `HasLabel`, found `{}`: missing field `label`",
                 "type `HasLabel` has no field `other`",
                 "argument type mismatch: expected `string`, found `number`",
             ]

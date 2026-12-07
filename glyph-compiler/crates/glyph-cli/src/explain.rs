@@ -1780,9 +1780,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The help writes the comparison for a number (`!= 0`), a `bigint` \
             (`!= 0n`) and a string (`!= \"\"`), and names `??` for a \
             `Nullable` and `match` for an `Option`.\n\n\
-            Not judged: an operand the checker cannot type (an npm value, the \
-            result of a comparison or another operator, which it leaves \
-            untyped).",
+            Not judged: an operand the checker cannot type (an npm value, or \
+            the result of an arithmetic operator). A comparison and `!` give \
+            a `bool`, and `&&` and `||` give one when both operands are \
+            `bool`s (G678). An operand this rule refuses leaves its `&&` or \
+            `||` undecided, so the mistake is reported once.",
 
         "E0265" => "E0265: a member read, an index or a call on an `unknown` value\n\n\
             `unknown` says nothing about a value, so nothing is known to be \
@@ -3066,7 +3068,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0264",
         phase: "typechecker",
-        meaning: "An operand of `&&`, `||` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `\"\"` as false and every object as true, so `n || 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged",
+        meaning: "An operand of `&&`, `||` or `!`, or the `cond` of an `<if>`, that is not a `bool` (G386, D99): a `number`, a `string`, a `bigint`, a `Nullable`, an `Option`, a record, an array or an unbounded type parameter. JavaScript reads `0` and `\"\"` as false and every object as true, so `n || 5` replaces a real `0`. A JSX child written as `{cond && <el/>}` is refused whatever `cond` is (G442). `tsc` accepts all of these; the rule is Glyph's own. An operand the checker cannot type is not judged. A comparison or `!` is a `bool`, and a `&&` or `||` is one when both operands are (G678); an operand this rule refuses leaves its `&&` or `||` undecided, so the mistake is reported once",
         fix: "Write the test out: `n != 0`, `s != \"\"`, `b != 0n`. Give a `Nullable` a default with `??`, and `match` on an `Option`. In JSX, write `<if cond={...}>` with a `bool` condition",
     },
     CodeEntry {

@@ -3709,9 +3709,11 @@ impl Assigner<'_> {
                 if *op == glyph_ast::UnaryOp::Not {
                     self.judge_bool_operand(child, BoolSlot::Not);
                 }
-                // `-n` and `~n` on a `bigint` are a `bigint` (D38). Every
-                // other unary result stays untyped, as it was.
+                // `!x` is a `bool` whatever `x` is, as JavaScript and `tsc`
+                // have it (G678, D99). `-n` and `~n` on a `bigint` are a
+                // `bigint` (D38). Every other unary result stays untyped.
                 let ty = match op {
+                    glyph_ast::UnaryOp::Not => Ty::Prim(Primitive::Bool),
                     glyph_ast::UnaryOp::Neg | glyph_ast::UnaryOp::BitNot
                         if self.numeric_prim(&self.read_through_bound(self.tm.get(child.span())))
                             == Some(Primitive::BigInt) =>
@@ -4053,10 +4055,29 @@ impl Assigner<'_> {
                     glyph_ast::BinOp::NullishCoalesce => self.coalesce_ty(e, left, right, *span),
                     // A comparison reads the chain's value without holding
                     // it, so `n?.f == "x"` handles the `undefined` (D45).
+                    // A comparison is a `bool` whatever its operands are,
+                    // undecided ones included: JavaScript gives a boolean and
+                    // so does `tsc` (G678, D99).
                     glyph_ast::BinOp::Eq | glyph_ast::BinOp::NotEq => {
                         self.null_chains.handle(left.span());
                         self.null_chains.handle(right.span());
-                        Ty::Unknown
+                        Ty::Prim(Primitive::Bool)
+                    }
+                    glyph_ast::BinOp::Lt | glyph_ast::BinOp::Gt | glyph_ast::BinOp::LtEq | glyph_ast::BinOp::GtEq => {
+                        Ty::Prim(Primitive::Bool)
+                    }
+                    // `&&` and `||` give one of their operands, so the result
+                    // is a `bool` only when both are (G678, D99). An undecided
+                    // operand leaves it undecided, as `tsc` types `x && y`
+                    // with `x: any` as the operand union, and so does one
+                    // E0264 refused: `requested || 3` is a `number` at run
+                    // time, and calling it a `bool` would report the one
+                    // mistake a second time (record 148).
+                    glyph_ast::BinOp::LogicalAnd | glyph_ast::BinOp::LogicalOr => {
+                        match self.is_decided_bool(left) && self.is_decided_bool(right) {
+                            true => Ty::Prim(Primitive::Bool),
+                            false => Ty::Unknown,
+                        }
                     }
                     _ => self.bigint_operator(*op, left, right, *span),
                 };
@@ -9775,6 +9796,30 @@ impl Assigner<'_> {
             };
         }
         None
+    }
+
+    /// Whether an operand's type is decided and is a `bool`, read through a
+    /// bound, second names and `where` refinements (G678). `false` for an
+    /// undecided operand and for every operand E0264 refuses.
+    fn is_decided_bool(&self, operand: &Expr) -> bool {
+        let mut current = self.read_through_bound(self.tm.get(operand.span()));
+        // A chain can cross modules, where the per-module cycle guard cannot
+        // see it; the bound stops a cycle there.
+        for _ in 0..16 {
+            current = match &current {
+                Ty::Prim(Primitive::Bool) => return true,
+                Ty::Named { .. } | Ty::Imported { .. } => match self.alias_body(&current, &[]) {
+                    Some(body) => body,
+                    None => return false,
+                },
+                Ty::App { base, args } => match self.alias_body(base, args) {
+                    Some(body) => body,
+                    None => return false,
+                },
+                _ => return false,
+            };
+        }
+        false
     }
 
     /// What a non-`bool` operand is, for the help that names the test it

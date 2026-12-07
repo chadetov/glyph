@@ -49,8 +49,7 @@ pub fn two_names(m: Mode, o: Other) -> string {
 }
 
 pub fn matched(m: Mode) -> string {
-  let j = pair(m, "c")
-  return match j {
+  return match pair(m, "c") {
     "a" => "A",
     "b" => "B",
     "c" => "C",

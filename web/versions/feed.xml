@@ -8,6 +8,13 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.207 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.207" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.207</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>A React effect that returns a value is refused</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.206 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.206" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.206</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.178</id>
     <updated>2026-11-24T00:00:00Z</updated>
     <summary>A deprecated built-in method draws a warning with its replacement</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.177 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.177" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.177</id>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <summary>A sort of numbers needs a comparator</summary>
   </entry>
 </feed>

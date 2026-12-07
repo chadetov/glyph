@@ -1,0 +1,21 @@
+---
+version: 0.1.207
+month: 2026-12
+date: 2026-12-07
+tags: breaking
+headline: A React effect that returns a value is refused
+---
+            <p>React treats whatever an effect function returns as its cleanup and calls it later. In Glyph, the last expression of a lambda is its return value, so an effect that ends in a call returns that call's result:</p>
+<pre><code>useEffect(fn() { storage.set("k", "v") }, [])</code></pre>
+            <p>Here React would later try to call the <code>Result</code> that <code>storage.set</code> returned. <code>tsc</code> refuses this with an error about <code>EffectCallback</code> on a full build; <code>check --no-tsc</code> and the editor said nothing.</p>
+
+            <p>Glyph now refuses it with E0261, at the same line, and says what happened:</p>
+<pre><code>error[E0261]: `storage.set("k", "v")` is the effect's last expression, so the lambda returns it, and React calls what an effect returns as its cleanup</code></pre>
+            <p>The fix is to declare the lambda <code>fn() -&gt; void { ... }</code>, or to end it with a statement. Returning a real cleanup, <code>fn() -&gt; void</code>, is accepted, and a cleanup that itself returns a value is refused the same way. Passing a named function that returns something, <code>useEffect(tick)</code>, is refused too.</p>
+
+            <p>This applies to <code>useEffect</code> and <code>useLayoutEffect</code> with <code>@types/react</code> 18. Under React 19's types nothing is judged yet.</p>
+
+            <p>The gap list gains a way to close an entry that was filed twice: <code>[DUPLICATE of GNNN]</code>. The effect-cleanup entry from the "React: not yet" page is folded into its twin, and that page no longer lists it.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes. The four refused effects in the review's probe exit 0 under 0.1.206's <code>check --no-tsc</code> and 1 under 0.1.207. Full <code>check</code> already exited 1 on them through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>

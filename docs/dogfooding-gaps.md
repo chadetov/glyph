@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-577 entries, 412 are fixed, 11 are partly fixed, 17 are decided or resolved, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+577 entries, 413 are fixed, 11 are partly fixed, 17 are decided or resolved, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14754,7 +14754,7 @@ and is the owner's to confirm.
   spelling for a write through an optional field, a `defer` gets a help
   that keeps it deferred, and no help quotes `...` or an invented `cmp`.
 
-- **G381. A member read on an `unknown` value passes Glyph's own checker.**
+- **G381. [FIXED] A member read on an `unknown` value passes Glyph's own checker.**
   `match json.parse(text) { Ok(data) => data.usr.name, ... }` is `no
   diagnostics` under `check --no-tsc`, and only `tsc` refuses it (TS18046,
   `'data' is of type 'unknown'`). The editor, the MCP diagnostics and the
@@ -14791,6 +14791,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.215 (the release build): `match json.parse(text) { Ok(data) => data.usr.name, ... }` reports no diagnostics under `--no-tsc`; full `check` reports `[TS18046] Error: tsc: 'data' is of type 'unknown'`.*
 
   *Reproduced against 0.1.221 (the release build): `match json.parse(text) { Ok(data) => data.usr.name, ... }` reports no diagnostics under `--no-tsc`; full `check` reports `[TS18046] Error: tsc: 'data' is of type 'unknown'`.*
+
+  Fixed in 0.1.222 (records 216, 220 and 233; D65 amended; E0265). A member
+  read, an index or a call on a value of the declared `unknown` is E0265:
+  `` `data` is `unknown`, so `.usr` cannot be read off it ``, with a help
+  naming `json.parse<T>(text)`, `T.parse(value)` and an `is` arm. The
+  declared `unknown` is the written word, a second name of it, a slot or
+  field declared `unknown` (a `Record<string, unknown>` read, an
+  `Array<unknown>` element, a lambda parameter a `fn(unknown)` slot types)
+  and `json.parse(text)`'s unchecked `Ok`. A value the checker has no type
+  for is another type and is not judged: an npm value, an `extern_ts` or
+  `typeof` type, a lambda parameter nothing typed, an unmodeled stdlib
+  return, a parameter bounded by `unknown`, and a join or binding with an
+  undecided member, `unknown ?? <undecided>` included. One refusal per
+  chain. `tsc` refuses every program it refuses (TS18046, TS2571).
 
 - **G382. `string + number` is not typed as a string by Glyph's checker.**
   `fn with_tax(input: string) -> number { return input + 1 }` and `let n:

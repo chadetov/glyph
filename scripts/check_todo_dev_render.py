@@ -20,6 +20,11 @@ This gate runs beside the production one, not instead of it:
      carry no `key`, built and bundled the same way. It must draw React's
      key warning. Without it, a clean run of step 1 could mean the check is
      blind, which is what the production build is.
+  3. A reorder case, `scripts/fixtures/react-reorder`: two keyed lists, one
+     whose `<for>` body is one element and one whose body is two (a keyed
+     Fragment, G709). `scripts/react_reorder.mjs` tags each node, reverses the
+     lists and requires every node to keep the text it was tagged with, so a
+     key that never reached React fails it.
 
 It needs `examples/apps/todo/node_modules` (`npm ci` there) and Chromium for
 that Playwright (`npx playwright install chromium` there). A missing piece is a
@@ -46,6 +51,8 @@ APP = ROOT / "examples" / "apps" / "todo"
 DRIVER = ROOT / "scripts" / "todo_render.mjs"
 CONSOLE = ROOT / "scripts" / "react_dev_console.mjs"
 KEYLESS = ROOT / "scripts" / "fixtures" / "react-keyless"
+REORDER = ROOT / "scripts" / "fixtures" / "react-reorder"
+REORDER_DRIVER = ROOT / "scripts" / "react_reorder.mjs"
 DEV_ENV = {**os.environ, "NODE_ENV": "development"}
 
 
@@ -99,7 +106,7 @@ def serve_and(web: pathlib.Path, script: pathlib.Path) -> subprocess.CompletedPr
         server.wait()
 
 
-def main() -> int:
+def render() -> int:
     if not (APP / "node_modules" / "playwright").is_dir():
         print("todo dev render FAIL: examples/apps/todo has no playwright; run `npm ci` there first")
         return 1
@@ -144,11 +151,40 @@ def main() -> int:
         print("console:", messages)
         return 1
 
+    # 3. A keyed list reordered keeps each item's DOM nodes, for a `<for>`
+    # body that is one element and for one that is two, which the emitter
+    # groups in a keyed Fragment (G709).
+    reorder = dist / "reorder"
+    shutil.copytree(REORDER, reorder)
+    if not run([str(glyph), "build", ".", "--out", "gen"], reorder):
+        return 1
+    if not bundle(reorder, dist / "reorder-web"):
+        return 1
+    moved = serve_and(dist / "reorder-web", REORDER_DRIVER)
+    if moved is None:
+        return 1
+    if moved.returncode != 0:
+        print("todo dev render FAIL: the reorder fixture did not keep its keyed nodes:")
+        print(moved.stdout + moved.stderr)
+        return 1
+
     print(
         f"todo dev render OK: examples/apps/todo passes {checks} checks under development React with no "
-        f"console warning, and the keyless control draws React's key warning"
+        f"console warning, the keyless control draws React's key warning, and a reordered keyed list "
+        f"keeps its DOM nodes"
     )
     return 0
+
+
+def main() -> int:
+    # The build writes the app's TypeScript into `gen/`, the layout the page
+    # imports. It is removed on the way out, whatever happened, so a later
+    # `check_apps_are_glyph.py` does not read the compiler's output as
+    # TypeScript an author wrote.
+    try:
+        return render()
+    finally:
+        shutil.rmtree(APP / "gen", ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -10406,6 +10406,21 @@ impl<'a> Emitter<'a> {
         })
     }
 
+    /// A `<for>` body that is not one element, grouped under its key in a
+    /// Fragment (G709, G710): one child as `children: x`, two or more as an
+    /// array through `__glyph_els`. A body that renders nothing stays `null`,
+    /// which needs no key.
+    fn keyed_fragment(&self, children: &[JsxChild], key: String) -> Result<String, EmitError> {
+        let parts = self.jsx_children(children)?;
+        let (ctor, field) = match parts.len() {
+            0 => return Ok("null".to_string()),
+            1 => (JSX_EL, format!("children: {}", parts[0])),
+            _ => (JSX_ELS, format!("children: [{}]", parts.join(", "))),
+        };
+        self.used_react.set(true);
+        Ok(self.jsx_call(ctor, "React.Fragment", &[field], Some(key)))
+    }
+
     /// Lower `<match value={v}> <case P>..</case> .. </match>` as the
     /// value-level `match` it is (D6): `as_value_match` makes each `<case>` an
     /// arm holding its pattern and what it renders, and the arm lowers through
@@ -10441,8 +10456,13 @@ impl<'a> Emitter<'a> {
     }
 
     /// Lower `<for x in={xs} key={k}>BODY</for>` to `xs.map((x) => BODY)`. When
-    /// a `key` is present and the body is a single element, the key becomes
-    /// that element's key, its third argument (React keys map entries).
+    /// a `key` is present and the body is a single intrinsic, component or
+    /// fragment element, the key becomes that element's key, its third
+    /// argument (React keys map entries). Any other keyed body (two or more
+    /// children, a lone `<if>` or `<match>`, text or an `{expr}`) is wrapped in
+    /// a keyed Fragment, `__glyph_el(React.Fragment, { children }, key)`, which
+    /// is how React documents keying a group. Before, such a body either
+    /// panicked the emitter (G710) or dropped the key without a word (G709).
     fn emit_jsx_for(&self, j: &JsxElement) -> Result<String, EmitError> {
         let var = first_positional(&j.attrs).ok_or(EmitError::Unsupported {
             construct: "a `<for>` without a loop variable",
@@ -10453,9 +10473,13 @@ impl<'a> Emitter<'a> {
             Some(e) => Some(self.expr(e)?),
             None => None,
         };
-        let body = match (key, single_element_child(&j.children)) {
+        let single = single_element_child(&j.children).filter(|el| {
+            matches!(el.kind(), JsxKind::Intrinsic | JsxKind::Component | JsxKind::Fragment)
+        });
+        let body = match (key, single) {
             (Some(k), Some(el)) => self.emit_jsx_element(el, Some(k))?,
-            _ => self.jsx_node(&j.children)?,
+            (Some(k), None) => self.keyed_fragment(&j.children, k)?,
+            (None, _) => self.jsx_node(&j.children)?,
         };
         Ok(format!("{iter}.map(({var}) => {body})"))
     }
@@ -10737,28 +10761,7 @@ fn bin_op(op: BinOp) -> &'static str {
 /// intrinsic element), every attribute is a user-defined prop passed through
 /// unchanged, so no remapping happens there.
 fn react_dom_prop(name: &str, is_intrinsic: bool) -> String {
-    if !is_intrinsic {
-        return name.to_string();
-    }
-    if name == "class" {
-        return "className".to_string();
-    }
-    // `on_<event>` -> `on` + CamelCase, splitting the event on underscores so a
-    // multi-word event (`on_mouse_down` -> `onMouseDown`) capitalizes each part.
-    if let Some(event) = name.strip_prefix("on_") {
-        if !event.is_empty() {
-            let mut out = String::from("on");
-            for part in event.split('_') {
-                let mut chars = part.chars();
-                if let Some(first) = chars.next() {
-                    out.extend(first.to_uppercase());
-                    out.push_str(chars.as_str());
-                }
-            }
-            return out;
-        }
-    }
-    name.to_string()
+    glyph_ast::react_dom_prop(name, is_intrinsic)
 }
 
 fn jsx_prop_key(name: &str) -> String {
@@ -15170,6 +15173,30 @@ pub fn n() -> number {\n  return 1\n}
         assert!(ts.contains("__glyph_els(\"section\", { children: ["), "{ts}");
         assert!(ts.contains("__glyph_el(React.Fragment, { children: \"f\" })"), "{ts}");
         assert!(!ts.contains("null"), "{ts}");
+    }
+
+    /// G709, G710 (record 224). A keyed `<for>` whose body is not one
+    /// intrinsic, component or fragment element is grouped under its key in a
+    /// Fragment: a lone `<if>` or `<match>` used to panic the emitter, and a
+    /// body of two elements used to drop the key without a word. A body that
+    /// is one element still takes the key itself.
+    #[test]
+    fn a_keyed_for_body_that_is_not_one_element_is_a_keyed_fragment() {
+        let ts = emit(
+            "module x\ntype M = A | B\n\
+             pub component L(props: { xs: Array<string>, ms: Array<M>, }) -> Component {\n  return <div>\n\
+             <for x in={props.xs} key={x}>\n<if cond={x == \"\"}><b>e</b></if>\n</for>\n\
+             <for m in={props.ms} key={1}>\n<match value={m}>\n<case A><b>a</b></case>\n<case B><i>b</i></case>\n</match>\n</for>\n\
+             <for x in={props.xs} key={x}>\n<dt>{x}</dt>\n<dd>{x}</dd>\n</for>\n\
+             <for x in={props.xs} key={x}>{x}</for>\n\
+             <for x in={props.xs} key={x}>\n<li>{x}</li>\n</for>\n\
+             </div>\n}\n",
+        );
+        assert!(ts.contains("props.xs.map((x) => __glyph_el(React.Fragment, { children: ((__glyph_eq(x, \"\")) ? __glyph_el(\"b\", { children: \"e\" }) : null) }, x))"), "{ts}");
+        assert!(ts.contains("props.ms.map((m) => __glyph_el(React.Fragment, { children: "), "{ts}");
+        assert!(ts.contains("props.xs.map((x) => __glyph_els(React.Fragment, { children: [__glyph_el(\"dt\", { children: x }), __glyph_el(\"dd\", { children: x })] }, x))"), "{ts}");
+        assert!(ts.contains("props.xs.map((x) => __glyph_el(React.Fragment, { children: x }, x))"), "{ts}");
+        assert!(ts.contains("props.xs.map((x) => __glyph_el(\"li\", { children: x }, x))"), "{ts}");
     }
 
     #[test]

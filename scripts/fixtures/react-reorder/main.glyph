@@ -1,0 +1,42 @@
+// The reorder case for the development-mode render check (record 224, G709).
+// Two keyed lists: one whose `<for>` body is a single element, which takes the
+// key itself, and one whose body is two elements, which the emitter groups in
+// a keyed Fragment. Reversing the lists must move each item's DOM nodes rather
+// than rewrite them in place, which is what a key that reached React does.
+
+module main
+
+import react { useState }
+import react-dom/client { createRoot }
+import std/dom
+import std/console
+import std/option { Some, None }
+
+pub component Lists() {
+  let [flipped, set_flipped] = useState(false)
+  let items = match flipped {
+    true => ["c", "b", "a"],
+    false => ["a", "b", "c"],
+  }
+  return <main>
+    <button on_click={fn() -> void { set_flipped(!flipped) }}>flip</button>
+    <ul>
+      <for item in={items} key={item}>
+        <li>{item}</li>
+      </for>
+    </ul>
+    <dl>
+      <for item in={items} key={item}>
+        <dt>{item}</dt>
+        <dd>{item}</dd>
+      </for>
+    </dl>
+  </main>
+}
+
+pub fn main() -> void {
+  match dom.element_by_id("root") {
+    Some(root) => createRoot(root).render(<Lists />),
+    None => console.error("the page has no #root element"),
+  }
+}

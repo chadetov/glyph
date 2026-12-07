@@ -3772,6 +3772,16 @@ impl Assigner<'_> {
                 if let Some(c) = chain.or(root) {
                     self.null_chains.open(*span, c);
                 }
+                // E0265 (G381): nothing is known to be on an `unknown`. The
+                // node is `Unknown`, so a chain after it reads nothing.
+                let field_use = || crate::UnknownTopUseKind::Member {
+                    field: field.to_string(),
+                    optional: *optional,
+                };
+                if self.refuse_unknown_top_use(object, &obj_ty, field_use, *span) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 // E0210, the member set of an `Option` and a `Result`. A `?.`
                 // on one returned above, so this is the plain dot, or a `?.`
                 // through a `Nullable<Option<T>>` that reads off the `Option`.
@@ -4056,8 +4066,14 @@ impl Assigner<'_> {
                     self.null_chains.open(*span, c);
                 }
                 self.walk_expr(index);
-                self.judge_index_key(object, index);
                 let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+                // E0265 (G381), before the key is judged: an `unknown` has no
+                // keys to judge it against.
+                if self.refuse_unknown_top_use(object, &obj_ty, || crate::UnknownTopUseKind::Index, *span) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
+                self.judge_index_key(object, index);
                 // A string key naming a built-in method is E0234's read in
                 // its index spelling (G425), called or not.
                 let method_read = self.judge_indexed_method(object, index, *span, &obj_ty);
@@ -4205,6 +4221,11 @@ impl Assigner<'_> {
                     Some((sig, elem)) => builtin_rest_ty(sig, elem, args.len(), |t| self.array_ty(t)),
                     None => self.tm.get(callee.span()).clone(),
                 };
+                // E0265 (G381): an `unknown` is not known to be a function.
+                if self.refuse_unknown_top_use(callee, &callee_ty, || crate::UnknownTopUseKind::Call, *span) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 // `T.parse<A>(v)` on a generic record: the member alone has no
                 // signature (its descriptor arity depends on the parameters),
                 // so the instantiation is read from the call's own type args.
@@ -11279,6 +11300,40 @@ impl Assigner<'_> {
 
     /// The bound of one of the enclosing body's own parameters, when it
     /// writes one the checker reads.
+    /// E0265 (G381, D65): a member read, an index or a call on a value whose
+    /// type is the declared `unknown`, which `tsc` refuses (TS18046, TS2571).
+    /// `ty` is the type the site reads, after a `?.` has taken a `Nullable`'s
+    /// inner type. Only `Ty::UnknownTop` is judged: the written `unknown`, a
+    /// second name of it, a slot or field declared `unknown`, and
+    /// `json.parse(text)`'s unchecked `Ok`. `Ty::Unknown`, a value the
+    /// checker has no type for (an npm value, an `extern_ts` or `typeof`
+    /// type, a lambda parameter no position typed, an unmodeled stdlib
+    /// return, a join or binding with an undecided candidate), is another
+    /// variant and never reaches the refusal. A parameter read through its
+    /// bound (`T: unknown`) is left to the rule for parameters.
+    fn refuse_unknown_top_use(
+        &mut self,
+        object: &Expr,
+        ty: &Ty,
+        use_: impl FnOnce() -> crate::UnknownTopUseKind,
+        span: Span,
+    ) -> bool {
+        if self.rigid_bound(self.tm.get(object.span())).is_some() {
+            return false;
+        }
+        if !matches!(self.canonicalize_aliases(ty), Ty::UnknownTop) {
+            return false;
+        }
+        let source = crate::pending::expr_source(object);
+        self.errors.push(TypeError::UnknownTopUse {
+            subject: (!source.contains("...")).then_some(source),
+            type_name: ty_display(ty),
+            use_: use_(),
+            span,
+        });
+        true
+    }
+
     fn rigid_bound(&self, ty: &Ty) -> Option<&Ty> {
         let Ty::Param { name, owner } = ty else {
             return None;

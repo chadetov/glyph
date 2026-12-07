@@ -540,6 +540,44 @@ impl DiagnosticDecl {
     }
 }
 
+/// What E0265 refuses on an `unknown` value (G381).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UnknownTopUseKind {
+    /// `v.f`, or `v?.f`.
+    Member { field: String, optional: bool },
+    /// `v[i]`.
+    Index,
+    /// `v(...)`.
+    Call,
+}
+
+impl UnknownTopUseKind {
+    fn describe(&self) -> String {
+        match self {
+            UnknownTopUseKind::Member { field, optional } => {
+                let dot = if *optional { "?." } else { "." };
+                format!("`{dot}{field}` cannot be read off it")
+            }
+            UnknownTopUseKind::Index => "it cannot be indexed".to_string(),
+            UnknownTopUseKind::Call => "it cannot be called".to_string(),
+        }
+    }
+}
+
+/// E0265's message: the value, its type as written, and the use refused.
+fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind) -> String {
+    let subject = match subject {
+        Some(s) => format!("`{s}`"),
+        None => "this value".to_string(),
+    };
+    let ty = if type_name == "unknown" {
+        "`unknown`".to_string()
+    } else {
+        format!("`{type_name}`, which is `unknown`")
+    };
+    format!("{subject} is {ty}, so {}", use_.describe())
+}
+
 /// Errors emitted by the typechecker. Day-14 surfaces the first real
 /// variant: `NonExhaustiveMatch`, emitted when a `match` over a
 /// tagged-union scrutinee fails to cover every variant (D9). Further
@@ -844,6 +882,23 @@ pub enum TypeError {
     MapFieldAccess {
         field: String,
         type_name: String,
+        span: Span,
+    },
+
+    /// G381, D65: a member read, an index or a call on a value whose type is
+    /// the declared `unknown` (written, reached through a second name, or the
+    /// unchecked read `json.parse(text)` with no type argument). `tsc`
+    /// refuses all three (TS18046, TS2571), and nothing in the value says it
+    /// has the member, so the way on is a check. A value the checker has no
+    /// type for is a different type (`Ty::Unknown`) and is never judged here.
+    #[error("{}", unknown_top_use_message(.subject.as_deref(), .type_name, .use_))]
+    UnknownTopUse {
+        /// The value as written, when it is short enough to quote.
+        subject: Option<String>,
+        /// The type as the program wrote it: `unknown`, a second name of it,
+        /// or a `Nullable<unknown>` read with `?.`.
+        type_name: String,
+        use_: UnknownTopUseKind,
         span: Span,
     },
 
@@ -2089,6 +2144,10 @@ pub const TYPE_PARAMETER_PATTERN_HELP: &str = "Check a type that has a runtime c
 /// The note on E0304 for a type parameter, shared with the emitter.
 pub const TYPE_PARAMETER_PATTERN_NOTE: &str = "Nothing can check a type parameter, because a type parameter is erased at run time. That holds for an `is` pattern, `json.parse<T>`, a generic descriptor's type argument (`Box.parse<T>(v)`), and `T.parse`, `T.is` and `T.schema`. The same holds for a part: `is Array<T>`, `json.parse<Array<T>>` and `is Box<T>` check each element or field with `T`'s check. A name is read by scope, so inside `fn f<Doc>` the type and the value `Doc` name the parameter even when the module declares a `type Doc`.";
 
+/// The help on E0265, a member read, an index or a call on an `unknown`
+/// (G381).
+pub const UNKNOWN_TOP_USE_HELP: &str = "Check the value first, then read the member off the checked type. `json.parse<T>(text)` or `T.parse(value)` gives a `Result<T, Array<Issue>>` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern (`is User => …`) narrows the value to that type inside the arm.";
+
 /// The help on a value refused for holding `unknown` where another type is
 /// declared (G325, record 89).
 pub const UNKNOWN_VALUE_HELP: &str = "An `unknown` stands only where `unknown` is declared. Check it first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result<T, Array<Issue>>`, and a `match` arm with an `is` pattern (`is string => …`) narrows it.";
@@ -2143,6 +2202,7 @@ impl TypeError {
             TypeError::UnknownAnnotation { span, .. } => *span,
             TypeError::UnknownField { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
+            TypeError::UnknownTopUse { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
             TypeError::JsxSpreadCarriesKey { span, .. } => *span,
             TypeError::NameWrittenTwice { span, .. }
@@ -2210,6 +2270,7 @@ impl TypeError {
             TypeError::UnknownAnnotation { .. } => "E0221",
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
+            TypeError::UnknownTopUse { .. } => "E0265",
             TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
             TypeError::NameWrittenTwice { .. }
             | TypeError::ChildrenGivenTwice { .. }
@@ -2520,6 +2581,7 @@ impl TypeError {
             TypeError::IndexKeyMismatch { map: None, .. } => {
                 "Index an array with a number. To look a value up by a string, keep it in a `Record` map."
             }
+            TypeError::UnknownTopUse { .. } => UNKNOWN_TOP_USE_HELP,
             TypeError::MapFieldAccess { .. } => {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
@@ -2729,6 +2791,9 @@ impl TypeError {
             ),
             TypeError::NonExhaustiveValueMatch { .. } => Some(
                 "`number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.",
+            ),
+            TypeError::UnknownTopUse { .. } => Some(
+                "`unknown` says nothing about the value, so no member, index or call is known to be there; `tsc` refuses the same read (TS18046). A value Glyph has no type for, such as a member of a package it does not read or an `extern_ts` type, is not `unknown` and is not judged here.",
             ),
             TypeError::UnseenMatchType { .. } => Some(
                 "The type could be a literal union these arms cover, or a plain `string` they never can. Without its declaration the checker cannot tell which, and a match it cannot prove covers every value is not accepted.",

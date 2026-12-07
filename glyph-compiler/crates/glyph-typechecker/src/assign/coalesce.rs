@@ -108,6 +108,15 @@ impl Assigner<'_> {
             }
         };
         let default = self.tm.get(right.span()).clone();
+        // `unknown ?? d` with a default the checker has no type for is
+        // undecided too (G381, record 220): `tsc` types `n ?? l` with `l:
+        // any` as `any`, so settling it as `unknown` would invent the fact
+        // E0265 then refuses on.
+        if matches!(self.canonicalize_aliases(&target), Ty::UnknownTop)
+            && (default.is_unknown() || self.has_opaque_body(&default))
+        {
+            return Ty::Unknown;
+        }
         if ty_is_decidable(&target) && self.accepting_rule(&default, &target).is_some() {
             target
         } else {

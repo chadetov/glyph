@@ -19513,7 +19513,7 @@ and is the owner's to confirm.
   the prelude `Issue` was left to `tsc`. The reference app's `fetch_issues`
   is the program that meets it. Filed by decision record 214 at G644's merge.
 
-  *Reproduced against 0.1.208 (the 0.1.213 branch build, before the version
-  bump): the two-module program above exits 0 under `check --no-tsc` with no
-  diagnostic and 1 under full `check` with TS2322; under the published 0.1.208
-  the same program is E0110 at `a`'s `type Issue`.*
+  *Reproduced against 0.1.212 (the release build): the two-module program
+  above exits 0 under `check --no-tsc` with no diagnostic and 1 under full
+  `check` with TS2322; under the published 0.1.211 the same program is E0110
+  at `a`'s `type Issue`.*

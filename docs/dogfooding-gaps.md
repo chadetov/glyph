@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-567 entries, 401 are fixed, 11 are partly fixed, 16 are decided or resolved, and
+568 entries, 402 are fixed, 11 are partly fixed, 16 are decided or resolved, and
 139 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -7323,6 +7323,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build), with the same coarse proxy over `tests/negative`, the 55 `catches/` cases and all 32 `examples/apps`: 16,744 diagnostics, 10,215 of them (61.0%) on a line indented two or more spaces; errors alone, 9,570 of 13,210 (72.4%). Counting only each `tests/negative` entry's own files gives 156 diagnostics, 107 indented (68.6%). Identical to 0.1.202; the conclusion stands.*
 
+  *Reproduced against 0.1.214 (the release build), with the same coarse proxy over `tests/negative`, the 55 `catches/` cases and all 32 `examples/apps`: 19,758 diagnostics, 12,204 of them (61.8%) on a line indented two or more spaces; errors alone, 11,493 of 15,861 (72.5%). Counting only each `tests/negative` entry's own files gives 167 diagnostics, 115 indented (68.9%). The count grew with the corpus (the 0.1.208 corpus under this build gives 16,637, 60.8%, errors 72.2%); every share is within about a point of 0.1.208, and the conclusion stands.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -7403,6 +7405,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement.*
 
   *Reproduced against 0.1.208 (the release build): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement.*
+
+  *Reproduced against 0.1.214 (the release build): `src/models.glyph` headed `module app/models` and imported from `main` as `models` is `glyph check --no-tsc --no-test` with one unused-import warning and exit 0, nothing naming the disagreement.*
 
 - **G173. [FIXED] `glyph fix` welded a pruned import onto the line below it and
   reported success.** Pruning some names out of an `import M { a, b }` spliced
@@ -10259,7 +10263,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.123, the version the release-branch binary reports before the bump, same project: `component Greeting(name: string) { return <p>{name}</p> }` plus `<Greeting name="x" />` is `glyph check --no-tsc --no-test src` clean, exit 0, and `glyph check --no-test src` is `[TS2769] Error: tsc: No overload matches this call.`, exit 1. Found by the 0.1.124 G240 work.*
 
-- **G245. A props record written inline is displayed as `record`, so the
+- **G245. [FIXED] A props record written inline is displayed as `record`, so the
   diagnostic names neither side.** With
   `component Card(props: { title: string, count: number })`, the element
   `<Card title="x" />` draws ``argument type mismatch: expected `record`,
@@ -10303,6 +10307,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): the same element draws ``argument type mismatch: expected `record`, found `record`: missing field `count` `` (E0211).*
 
   *Reproduced against 0.1.208 (the release build): the same element draws ``argument type mismatch: expected `record`, found `record`: missing field `count` `` (E0211).*
+
+  **Fixed in 0.1.209.** The same element now draws ``argument type mismatch: expected `{ title: string, count: number }`, found `{ title: string }`: missing field `count` `` (E0211): both sides are written out by their fields. Found while re-reproducing at 0.1.214; the published 0.1.208 still prints `record` and the published 0.1.209 prints the fields, so the change came with 0.1.209's props work.
 
 - **G246. [FIXED] A component whose one parameter is `unknown` or a bare generic
   passes Glyph and fails `tsc` once it is given attributes.**
@@ -13134,6 +13140,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build): `json` / `// generic head` / `.stringify<number>(1)` / `.length` is a fixed point of `glyph fmt`, and `json.stringify<number>(1)` followed by a comment is laid out with `.stringify<number>(1)` on its own line.*
 
+  *Reproduced against 0.1.214 (the release build): `json` / `// generic head` / `.stringify<number>(1)` / `.length` is a fixed point of `glyph fmt`, and `json.stringify<number>(1)` followed by a comment is laid out with `.stringify<number>(1)` on its own line.*
+
 - **G337. A chain broken inside a JSX attribute value glues the closing `}`
   onto its last step.** `title={props` / `.title` / `// attr` / `.trim()}
   class="c">` keeps the brace, the next attribute and the element's `>` on
@@ -13168,6 +13176,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
 
   *Reproduced against 0.1.208 (the release build): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
+
+  *Reproduced against 0.1.214 (the release build): `.trim()} class="c">` stays on the step's line after `glyph fmt`, and `fmt --check` exits 0.*
 
 - **G338. [FIXED] `glyph fmt` deletes a `where` refinement on a tagged union.**
   `pub type Salary = A | B where value >= 1` is E0300 (a refinement on a
@@ -13716,6 +13726,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
+  *Reproduced against 0.1.214 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
+
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing
   variants (record 88 §4b), so adding one arm of two leaves an E0200 with a
@@ -13788,6 +13800,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0.*
 
   *Reproduced against 0.1.208 (the release build): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0.*
+
+  *Reproduced against 0.1.214 (the release build): `import std/string` above `import std/array` is left in that order by `glyph fmt`, and `fmt --check` exits 0.*
 
 - **G359. `glyph fix` removes the imports an E0200 in the same file needs.**
   With a `match` that has only `Pending` and `import orders { OrderStatus,
@@ -13867,6 +13881,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) by a rewritten `g5_first` (`other => 2` before `Loadd(n) => n`): the decline (worded as E0220, "this match is missing no case because ...") still says "its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it", while the checker reports the head as E0216.*
 
   *Reproduced against 0.1.208 (the release build) by the rewritten `g5_first` (`other => 2` before `Loadd(n) => n`): the decline (worded as E0220, "this match is missing no case because ...") still says "its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it", while the checker reports the head as E0216.*
+
+  *Reproduced against 0.1.214 (the release build) by the rewritten `g5_first` (`other => 2` before `Loadd(n) => n`): the decline (worded as E0220, "this match is missing no case because ...") still says "its arm `other` handles `Loaded` now, so renaming this head to `Loaded` would move that case out of it", while the checker reports the head as E0216.*
 
 - **G361. After `glyph fix` applies a rename that completes a match, it still
   declines the E0200 the rename fixed.** With a lowercase variant, `fix`
@@ -14046,6 +14062,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) by rewritten probes `fa-twoerr` and `twoerr-is`: two refused `is` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is removed.*
 
   *Reproduced against 0.1.208 (the release build) by the rewritten probes `fa-twoerr` and `twoerr-is`: two refused `is` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is removed.*
+
+  *Reproduced against 0.1.214 (the release build) by the rewritten probes `fa-twoerr` and `twoerr-is`: two refused `is` patterns, and two refused `Doc.is(v)` calls, in two functions draw one E0304 (at the first function only) under `check --no-tsc`; the second appears once the first is removed.*
 
 - **G364. [FIXED] E0304 names a nested generic application instead of the field
   inside it that has no check.** With a private `Box<T> = { v: T, h: H }`
@@ -14455,6 +14473,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) by the rewritten probe m1: ``field `m` must be Record<Tier, int>`` with path `["m"]`, for a map with a stray key and a missing member; the probe passes full `check`.*
 
+  *Reproduced against 0.1.214 (the release build) by the rewritten probe m1: ``field `m` must be Record<Tier, int>`` with path `["m"]`, for a map with a stray key and a missing member; the probe passes full `check`.*
+
 - **G377. [FIXED] A refined string-literal union key is checked by its predicate, not
   as an exact set.** With `type Tier = "a" | "b" | "c"` and `type T2 = Tier
   where value != "c"`, `json.parse<Record<T2, int>>` returns `Ok` for `{}` and
@@ -14545,6 +14565,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) by a rewritten probe `d/` (mode `eq`, after the machine move): passes at 1017, throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq` at 1018, 1249, 1250 and 1300; the published 0.1.200 gives the same depths on this probe, so the lower depth is the probe or the machine, not the release.*
 
   *Reproduced against 0.1.208 (the release build) by the rewritten probe `d/` (mode `eq`): passes at 1017, throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq` at 1018, 1249, 1250 and 1300, the same depths as 0.1.202.*
+
+  *Reproduced against 0.1.214 (the release build) by the rewritten probe `d/` (mode `eq`): passes at 1017, throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq` at 1018, 1249, 1250 and 1300, the same depths as 0.1.208.*
 
 - **G379. Two top-level declarations on one line parse.** `pub fn a() -> int {
   return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`
@@ -16087,6 +16109,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build), still changed in part: the message names both kinds, ``expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value``, at the `let`, the `return` and the record field; the help is still the general "Change the value, or the declared type, so the two agree.", so the half of this gap about a help that compiles stands.*
 
+  *Reproduced against 0.1.214 (the release build), still changed in part: the message names both kinds, ``expected `fn(number) -> void`, found `async fn(number) -> void`: the function is `async` and the slot is not, so the slot gets a pending value``, at the `let`, the `return` and the record field; the help is still the general "Change the value, or the declared type, so the two agree.", so the half of this gap about a help that compiles stands.*
+
 - **G422. A refused callback erases a result its argument does not decide.**
   When an argument is refused for its kind of function (E0211), the call's
   result is erased to `Unknown` if its declared return mentions a type
@@ -16304,6 +16328,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) passes `check --no-tsc` and fails full `check` with TS2345 twice and TS18048; E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`.*
 
+  *Reproduced against 0.1.214 (the release build): the E0240 help on `let n = s.opt?.pop()` still names `array.get(s.opt, array.len(s.opt) - 1)` and `mut s.opt.pop()`, and following it (record 152's x09, rebuilt from the help) passes `check --no-tsc` and fails full `check` with TS2345 twice and TS18048; E0241 on `mut s.opt?.map(...)` still says ``write `mut s.opt = ` before the call``; and E0242 on `rows[0].opt?.at(0)` still writes `array.get(rows[0].opt, 0)`.*
+
 - **G427. The built-in method table is read from `esnext`, and the emitted
   tsconfig asks for `es2022`.** `builtin_methods.rs` is generated from `lib:
   ["esnext", "dom"]`, while `glyph build` writes `"lib": ["es2022", "dom"]`
@@ -16337,6 +16363,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 ("Try changing the 'lib' compiler option to 'es2023' or later") under full `check`; the emitted tsconfig lib is still `["es2022", "dom"]` (runtime.rs:249), while builtin_methods.rs is still generated from `["esnext", "dom"]`.*
 
+  *Reproduced against 0.1.214 (the release build): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 ("Try changing the 'lib' compiler option to 'es2023' or later") under full `check`; the emitted tsconfig lib is still `["es2022", "dom"]` (runtime.rs:265), while builtin_methods.rs is still generated from `["esnext", "dom"]`.*
+
 - **G428. String indexing, `charAt` and a one-unit `slice` hand back half a
   surrogate pair.** On `s = "a😀"`, `s[2]`, `s.charAt(2)` and `string.slice(s,
   2, 3)` all give the lone second half `"\ude00"`, which reads as a character
@@ -16364,6 +16392,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
 
   *Reproduced against 0.1.208 (the release build): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
+
+  *Reproduced against 0.1.214 (the release build): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
 
 - **G429. [FIXED] `??` on an `Option` or a `Result` hands back the object.** An
   `Option` and a `Result` are tagged objects at run time and never nullish,
@@ -16833,6 +16863,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build): `<div>{props.n && <p>x</p>}</div>` with `n: number` is `no diagnostics` under `check --no-tsc` and passes `tsc --strict` under full `check`, emitting `(props.n && React.createElement("p", null, "x"))`; `<if cond={props.n}>` is also accepted and emits a ternary.*
 
+  *Reproduced against 0.1.214 (the release build): `<div>{props.n && <p>x</p>}</div>` with `n: number` is `no diagnostics` under `check --no-tsc` and passes `tsc --strict` under full `check`, emitting `(props.n && __glyph_el("p", { children: "x" }))` (the published 0.1.213 emits the same `__glyph_el` spelling); `<if cond={props.n}>` is also accepted and emits a ternary.*
+
 - **G443. A ternary inside JSX is a parse error at the wrong token.**
   `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` stops with ``[E0003]
   parse: unexpected token: Slash`` at the `/` of `</p>`, with the help
@@ -16859,6 +16891,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is ``[E0003] parse: unexpected token: Slash`` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
 
   *Reproduced against 0.1.208 (the release build): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is ``[E0003] parse: unexpected token: Slash`` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
+
+  *Reproduced against 0.1.214 (the release build): `<div>{props.n > 0 ? <p>x</p> : <p>y</p>}</div>` is `[E0003] parse: unexpected token: Slash` at the `/` of `</p>` with help "Remove or correct this token; it can't appear here.", under both `check` and `check --no-tsc`.*
 
 - **G444. [FIXED] `glyph build --watch` beside a Vite dev server reloads the page,
   and the documented layout never reloads.** With a Vite 5.4.11 dev server
@@ -16956,6 +16990,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe from the entry's text: `glyph fmt` on the two-`{match}` section produces `<section>{match waiting > 0 {` ... `}}{match props.invites.length {` ... `}}</section>`, the closing `}}` glued to the next `{match`; the `<match>`-element version formats to one `<match>` child per line and is stable under a second `fmt --check`.*
 
+  *Reproduced against 0.1.214 (the release build) with a minimal probe from the entry's text: `glyph fmt` on a section with each `{match}` child on its own lines produces `<section>{match waiting > 0 {` ... `}}{match props.invites.length {` ... `}}</section>`, the closing `}}` glued to the next `{match`, and that output is stable under `fmt --check`; the `<match>`-element version formats to one `<match>` child per line and is stable under a second `fmt --check`.*
+
 - **G446. E0240's value help for an array no name holds writes a refused
   statement.** `let n = make().pop()` with `fn make() -> Array<number>` is
   E0240, and its help says to read `array.get(make(), array.len(make()) -
@@ -16985,6 +17021,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) with a minimal probe: `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe: `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
+
+  *Reproduced against 0.1.214 (the release build) with a minimal probe: `let n = make().pop()` with `fn make() -> Array<number>` is E0240 with help to read `array.get(make(), array.len(make()) - 1)` and then write `mut make().pop()`; following that help, the statement `mut make().pop()` is itself E0240 ("removes from the new array `make()` returns, and nothing keeps it").*
 
 - **G447. [FIXED] A `for` loop over an array literal of applied types gives the loop
   variable the wrong type.** `for s in [seen] { let c = s.has(1) }` with
@@ -17046,6 +17084,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe rebuilt from the entry's text: `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`.*
 
+  *Reproduced against 0.1.214 (the release build) with a minimal probe rebuilt from the entry's text: `via(seen)` through `interface Adder` and `viap(xs)` through `interface Pusher` pass `check` (`tsc --strict passed.`) and `run` prints `1 1`, the set and the array each written once with no `mut`.*
+
 - **G449. `Some(x)` infers no type.** `let o = Some(seen)` leaves `o`
   untyped, so `let z: string = o` is not refused and `match o { Some(s) =>
   s.add(2) }` is not judged by D5. This is D5's "receiver the checker cannot
@@ -17074,6 +17114,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) with a minimal probe rebuilt from record 171's a07: it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe rebuilt from record 171's a07: it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
+
+  *Reproduced against 0.1.214 (the release build) with the 0.1.208 minimal probe rebuilt from record 171's a07: it reports only the E0204 on `let u: string = v`, none on `let z: string = o` with `o = Some(seen)`.*
 
 - **G450. An array of written string-literal arrays with different words has
   no element type.** `let xs = [["read"], ["write"]]` is typed
@@ -17657,6 +17699,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe of record 196's gap functions: `c(fn(x) { return x })` and `let h: fn(number) -> string = fn(x) { x }` exit 0 under `check --no-tsc`; full `check` reports TS2345 and TS2322.*
 
+  *Reproduced against 0.1.214 (the release build) with the 0.1.208 minimal probe of record 196's gap functions: `c(fn(x) { return x })` and `let h: fn(number) -> string = fn(x) { x }` exit 0 under `check --no-tsc`; full `check` reports TS2345 and TS2322.*
+
 - **G504. A member read on an unbounded type parameter passes.** `x.name` on
   `fn n4<T>(x: T)` passes `check --no-tsc`; `tsc` refuses it (TS2339).
   Record 182's N4, numbered by decision record 196.
@@ -17673,6 +17717,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) with a minimal probe of record 196's gap function: `x.name` on `fn n4<T>(x: T)` exits 0 under `check --no-tsc`; full `check` reports TS2339.*
 
   *Reproduced against 0.1.208 (the release build) with a minimal probe of record 196's gap function: `x.name` on `fn n4<T>(x: T)` exits 0 under `check --no-tsc`; full `check` reports TS2339.*
+
+  *Reproduced against 0.1.214 (the release build) with the 0.1.208 minimal probe of record 196's gap function: `x.name` on `fn n4<T>(x: T)` exits 0 under `check --no-tsc`; full `check` reports TS2339.*
 
 - **G505. [FIXED] The arguments of a `mut` method call are never checked.** On an
   `Array<string>`, `mut v.push(5)`, `mut v.push("a", 5)`, `mut v.unshift(5)`,
@@ -17745,6 +17791,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) by a fresh `boolm.glyph` (record 196's probe was lost in the machine move): `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
 
   *Reproduced against 0.1.208 (the release build) by a fresh `boolm.glyph`-style probe: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
+
+  *Reproduced against 0.1.214 (the release build) by the 0.1.208 `boolm.glyph`-style probe: `b.nope` draws nothing under `check --no-tsc`, while `n.nope` is E0210.*
 
 - **G511. [FIXED] An index expression's key is not compared with the key type.**
   On reads and writes, for maps and arrays. With `type Mode = "read" |
@@ -17886,6 +17934,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build): `v.indexOf(5)` on an `Array<string>` is E0211 with "Pass a value of the expected type, or change the parameter's type."*
 
+  *Reproduced against 0.1.214 (the release build): `v.indexOf(5)` on an `Array<string>` is E0211 with "Pass a value of the expected type, or change the parameter's type."*
+
 - **G526. A primitive where an interface whose members are all optional is
   declared passes when it shares none of them.** `fn w(s: string) -> Weak {
   return s }` with `interface Weak { label?: string }` passes `check
@@ -17993,6 +18043,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build) on the `tests/exact-or-absent/verdicts` fixture's `api.glyph`: `glyph query impact --entity api::width --change change_arity` (and `change_signature_type`) answers `NOT_INDEXED` for `api::sizer`, and making the edit raises E0204 there ("the function takes 2 parameters and the slot passes 1").*
 
+  *Reproduced against 0.1.214 (the release build) on the `tests/exact-or-absent/verdicts` fixture's `api.glyph`: `glyph query impact --entity api::width --change change_arity` (and `change_signature_type`) answers `NOT_INDEXED` for `api::sizer`, and making the edit raises E0204 there ("the function takes 2 parameters and the slot passes 1").*
+
 - **G532. A generic function value whose binding fails on its shape passes.**
   `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) ->
   number` passes `check --no-tsc`, and `tsc` refuses it (TS2322): no `T`
@@ -18013,6 +18065,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
 
   *Reproduced against 0.1.208 (the release build): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
+
+  *Reproduced against 0.1.214 (the release build): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
 - **G546. The editor's references and rename do not see a name in a test.**
   The language server's `textDocument/references` and `textDocument/rename`
   read each file's own resolution table, so a call inside an `@example` or a
@@ -18570,6 +18624,23 @@ and is the owner's to confirm.
   'string' is not assignable to type 'RedirectPolicy'."; the `fetch` spelling
   gives the same on 0.1.211.*
 
+- **G720. An E0211 against React's `SetStateAction<S>` shows the found type
+  widened to `string`.** With `let [x, set_x] = useState<Mode>("a")` and
+  `type Mode = "a" | "b"`, `set_x("c")` and `set_x(pair(props.m, "c"))` are
+  both refused, correctly, as ``argument type mismatch: expected
+  `SetStateAction<Mode>`, found `string`: a `string` is neither a `Mode` nor a
+  `fn(Mode) -> Mode` ``. `tsc` names the argument it refused: `'"c"'` for the
+  first and `'Mode | "c"'` for the second. The verdict is right; the message
+  loses the type's name, the same class as G652 and G653. Filed at 0.1.214 by
+  decision record 227 from the G648 probes `react_bad1` and `react_bad2`; the
+  literal half predates that release.
+
+  *Reproduced against 0.1.214 (the release build), with @types/react 18:
+  `set_x("c")` and `set_x(pair(props.m, "c"))` each draw the E0211 above,
+  found `string`, under `check --no-tsc`. Under the published 0.1.213,
+  `set_x("c")` draws the same message and `set_x(pair(props.m, "c"))` is
+  refused earlier, at the argument, as expected `Mode`, found `"c"`.*
+
 - **G648. [FIXED] A named union, then a literal, binds first-wins where `tsc` joins
   them.** With `type Mode = "a" | "b"`, `fn pair<T>(a: T, b: T) -> T` and
   `m: Mode`, `pair(m, "c")` is E0211 at `"c"` (expected `Mode`, found
@@ -18867,6 +18938,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.202 (the release build) by fresh local and imported probes (record 215's `p2l/` was lost in the machine move), with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" in both. A `CBad` with no `cmp` at all prints "`CBad` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
 
   *Reproduced against 0.1.208 (the release build) by fresh local and imported probes, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" in both. A `CBad` with no `cmp` at all prints "`CBad` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
+
+  *Reproduced against 0.1.214 (the release build) by fresh local and imported probes, with `CBad = { v: number, cmp: fn(string) -> number, }` under `interface Cmp<X> { fn cmp(o: X) -> number  v: X }`: `maxof<CBad>` prints "type argument `CBad` does not satisfy the bound `T: Cmp<T>` of `maxof`: `CBad` is not assignable to `Cmp<T>`" in both. A `CBad` with no `cmp` at all prints "`CBad` has no field `cmp`" instead, so the bound is named unsubstituted only when every member is present with a wrong type.*
 
 - **G576. [FIXED] An index read refuses under `tsc` a key the same write accepts.**
   `rs[1]` on `rs: Record<string, unknown>`, `v["0"]` on `v: Array<string>`
@@ -19340,6 +19413,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.208 (the release build, 2026-12-07), with
   `@types/react` 18.3.31: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check` under both the published 0.1.206 and this build.*
 
+  *Reproduced against 0.1.214 (the release build), with `@types/react` 18.3.31: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check` under this build, and under `check --no-tsc` with the published 0.1.213.*
+
 - **G598. A hook called from a function no component reaches is not
   refused.** Record 208's third case: a hook called from a function that is
   neither a component nor a hook, outside render. Under D84's fixpoint any
@@ -19356,6 +19431,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.208 (the release build, 2026-12-07), with
   `@types/react` 18.3.31: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check` under both the published 0.1.206 and this build, with only an E0107 unused-variable warning.*
+
+  *Reproduced against 0.1.214 (the release build), with `@types/react` 18.3.31: `pub fn main() { let [n, _s] = useState(0) }` exits 0 under `check --no-tsc` and full `check` under this build, and under `check --no-tsc` with the published 0.1.213, with only an E0107 unused-variable warning.*
 - **G603. [FIXED] Children written between the tags do not fill a required
   `children` prop, so idiomatic React is refused.** `component Card(props: {
   title: string, children: Component })` with `<Card title="x">hello</Card>` is

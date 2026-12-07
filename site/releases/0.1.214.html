@@ -1,0 +1,30 @@
+---
+version: 0.1.214
+month: 2026-12
+date: 2026-12-07
+headline: A union type and a string literal can meet in one generic call
+---
+            <p>Take <code>type Mode = "a" | "b"</code>, a generic <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, and <code>m: Mode</code>. TypeScript accepts <code>pair(m, "c")</code> and infers <code>T</code> as <code>Mode | "c"</code>. Glyph refused it with E0211 at <code>"c"</code>, because <code>T</code> was fixed to <code>Mode</code> by the first argument. 0.1.214 joins the two the way TypeScript does, and keeps <code>Mode</code> by name in the result:</p>
+<pre><code>fn label(m: Mode) -&gt; string {
+  return pair(m, "c")        // accepted
+}
+
+let x: Mode = pair(m, "c")   // E0204: expected `Mode`, found `Mode | "c"`</code></pre>
+            <p>The same change removes three more refusals that <code>tsc</code> never made: <code>pair("a", m)</code>, <code>pair(m, s)</code> with <code>s: string</code>, and a call that mixes two different named unions.</p>
+
+            <h3>Callbacks and unknown values</h3>
+            <p>A type parameter is now decided by the arguments, array elements and callback return values first. A callback's own parameter only fixes it when nothing else does. So <code>ap(fn(x: string) { ... }, m)</code> no longer fails because the callback was read before the argument. A parameter that one argument leaves undecided (<code>unknown</code>, or a type from <code>extern_ts</code>) stays open rather than settling on <code>unknown</code>. That removes a false E0204 that <code>tsc</code> did not report.</p>
+
+            <h3>Messages that change</h3>
+            <p>No program that passed now fails, but some refusals read differently:</p>
+            <ul>
+              <li>A result assigned back to <code>Mode</code> is E0204 "found <code>Mode | "c"</code>", where it used to be E0211 at <code>"c"</code>. <code>tsc</code> names the same type.</li>
+              <li>A <code>match</code> on such a result that misses <code>"c"</code> says "non-exhaustive match on <code>Mode | "c"</code>: missing variants "c"".</li>
+              <li>A call refused by a bound, such as <code>mb("c", m)</code> under <code>T: Mode</code>, gives one E0211 at <code>"c"</code>. It used to give three.</li>
+              <li>Over <code>std/fetch</code>, <code>pair(e.kind, "abort")</code> returned as <code>fetch.HttpErrorKind</code> is E0204 "found <code>HttpErrorKind | "abort"</code>".</li>
+              <li>An element ref given such a value names <code>Mode | "c"</code> in its one E0211.</li>
+            </ul>
+            <p><code>glyph query signatures</code> binds candidates the same way a call does, so its answers agree with the checker.</p>
+
+            <h3>Breaking</h3>
+            <p>No. Measured against 0.1.213: every program that changes goes from exit 1 to exit 0, or keeps exit 1 with fewer diagnostics. Of the corpus script's 398 programs, two move from 1 to 0, and the rest keep their exit codes and emitted TypeScript.</p>

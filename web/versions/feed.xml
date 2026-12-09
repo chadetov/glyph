@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-08T00:00:00Z</updated>
+  <updated>2026-12-09T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.224 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.224" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.224</id>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>Comparisons have the type bool</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.223 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.223" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.195</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Stdlib functions with an optional parameter are published as their call forms</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.194 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.194" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.194</id>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <summary>array.concat takes one element type, in both spellings</summary>
   </entry>
 </feed>

@@ -1,0 +1,24 @@
+---
+version: 0.1.224
+month: 2026-12
+date: 2026-12-09
+tags: breaking
+headline: Comparisons have the type bool
+---
+            <p>Glyph's own checker did not give a type to the result of a comparison. <code>a == b</code> was left undecided, so <code>check --no-tsc</code> accepted it wherever it was used and only <code>tsc</code> caught a misuse. From 0.1.224 the result of <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> and <code>!</code> is a <code>bool</code>, and so is <code>a &amp;&amp; b</code> or <code>a || b</code> when both operands are <code>bool</code>:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn same(a: number, b: number) -&gt; number {
+  let n: number = a == b
+  return n
+}
+// E0204: type mismatch: expected `number`, found `bool`
+
+fn main() -&gt; number {
+  return same(1, 2)
+}</code></pre>
+            <p>The same holds for a lambda whose body is a comparison passed where a callback returning <code>number</code> is declared (E0211), and for a member a <code>bool</code> does not have read off a comparison (E0210, the rule 0.1.223 added). The <code>let same = 1 == 2</code> case left open in 0.1.223 is now covered, and hover on <code>same</code> shows <code>bool</code>.</p>
+            <p>A <code>match</code> on a comparison now emits its scrutinee as <code>(... as boolean)</code>, so the generated TypeScript narrows the same way Glyph does. That is the only change in emitted code.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under <code>check --no-tsc</code> only. Measured against 0.1.223, the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2322). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, give the value the type it really has, or convert it on purpose: <code>match a == b { true =&gt; 1, false =&gt; 0, }</code>.</p>

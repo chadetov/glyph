@@ -30,9 +30,10 @@
 //!   ref of an element whose shape does not fit (`<a ref={inputRef}>`) are
 //!   refused by `tsc` as well; Glyph refuses them first, at the attribute;
 //! - a ref of an element `tsc` reads as structurally wider is accepted by
-//!   `tsc` and refused only here. `tsc` checks the ref's `T` against the
-//!   element through a covariant `readonly current`, the reverse of the
-//!   direction React writes in, and 39 tags render a plain `HTMLElement`:
+//!   `tsc` and refused only here. `tsc` compares the ref's `current`
+//!   covariantly (a `readonly` field under 18, a mutable one under 19, which
+//!   TypeScript also compares covariantly), the reverse of the direction
+//!   React writes in, and 39 tags render a plain `HTMLElement`:
 //!   `<section ref={inputRef}>` type-checks, and `inputRef.current.value` is
 //!   then `undefined` at run time. That half is Glyph's own.
 //!

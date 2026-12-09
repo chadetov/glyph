@@ -43,7 +43,10 @@ checked, so none of them becomes a blanket way out:
                        `import app { App }`): that fence is written into the
                        same project, so a page's `app` and `main` modules are
                        compiled together, as the page builds them. A sibling
-                       no earlier fence declares is still `needs-deps`.
+                       no earlier fence declares is still `needs-deps`. It
+                       combines with `expect-error` as `needs-npm` does:
+                       `needs-react expect-error E0211` is a module that has
+                       to draw that code against React's real types.
   needs-npm            the snippet is a whole module that needs npm packages
                        other than React: `pg`, `mongodb`, `zod`. It is
                        compiled in a project whose `node_modules` is the one
@@ -138,15 +141,16 @@ STRICT = ("AGENTS.md", "llms.txt", "web/llms.txt", "docs/reference/stdlib.md")
 
 def marker(info: str) -> tuple[str, str]:
     """-> (kind, argument). The argument is the code for `expect-error` and the
-    example name for `example=` / `fragment-of=`. `needs-npm` may carry an
-    `expect-error` as well, and its argument is then that code."""
+    example name for `example=` / `fragment-of=`. `needs-npm` and
+    `needs-react` may carry an `expect-error` as well, and the argument is then
+    that code."""
     m = EXPECT_ERROR.search(info)
     if NEEDS_NPM.search(info):
         return "needs-npm", (m.group(1) or "") if m else ""
+    if NEEDS_REACT.search(info):
+        return "needs-react", (m.group(1) or "") if m else ""
     if m:
         return "expect-error", m.group(1) or ""
-    if NEEDS_REACT.search(info):
-        return "needs-react", ""
     if NEEDS_DEPS.search(info):
         return "needs-deps", ""
     m = EXAMPLE.search(info)
@@ -385,10 +389,11 @@ def check(glyph: pathlib.Path, body: str) -> tuple[bool, str]:
 
 def check_react(
     glyph: pathlib.Path, body: str, siblings: dict[str, str] | None = None
-) -> tuple[bool, str]:
+) -> tuple[bool, str, str]:
     """Compile a whole module in a project with React and its types installed,
-    with `tsc` in the loop, next to the sibling modules it imports. Passing
-    means `tsc --strict passed`, not only a zero exit."""
+    with `tsc` in the loop, next to the sibling modules it imports. -> (passed,
+    output, the file stem diagnostics name). Passing means `tsc --strict
+    passed`, not only a zero exit."""
     module = MODULE_NAME.match(body)
     name = module.group(1) if module else "snippet"
     with tempfile.TemporaryDirectory(prefix="glyph-docs-react-") as tmp:
@@ -404,7 +409,7 @@ def check_react(
         (d / f"{name}.glyph").write_text(body if body.endswith("\n") else body + "\n")
         r = subprocess.run([str(glyph), "check", "."], capture_output=True, text=True, cwd=d)
         out = (r.stdout + r.stderr).strip()
-        return r.returncode == 0 and "tsc --strict passed" in out, out
+        return r.returncode == 0 and "tsc --strict passed" in out, out, name
 
 
 def check_npm(glyph: pathlib.Path, body: str, declarations: list[str]) -> tuple[bool, str, str]:
@@ -629,10 +634,23 @@ def main() -> int:
                         f"    examples/apps/todo first; this is a failure, not a skip."
                     )
                     continue
+                if arg.startswith("TS") and not TSC:
+                    failed += 1
+                    problems.append(
+                        f"{where} — marked `expect-error {arg}`, a `tsc` error, and there is no\n"
+                        f"    `tsc` on PATH to raise it. Install TypeScript (CI runs `npm ci` in\n"
+                        f"    .github/ci-tools); this is a failure, not a skip."
+                    )
+                    continue
                 checked += 1
                 reacted += 1
-                ok, output = check_react(glyph, body, siblings)
-                if not ok:
+                ok, output, stem = check_react(glyph, body, siblings)
+                if arg:
+                    problem = judge_expected(arg, body, ok, output, stem)
+                    if problem:
+                        failed += 1
+                        problems.append(f"{where} — {problem}")
+                elif not ok:
                     failed += 1
                     problems.append(
                         f"{where} — snippet does not pass `tsc --strict` against React\n{indent(output)}"

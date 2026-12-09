@@ -1,5 +1,5 @@
 //! React's hooks are typed from the checker's modeled table when the project
-//! installs `@types/react` 18 (G257, D82).
+//! installs `@types/react` 18 (G257, D82) or 19 (G637).
 //!
 //! Each test writes a project with a `node_modules/@types/react/package.json`
 //! naming a version, and runs `check --no-tsc` through the binary. The
@@ -120,11 +120,39 @@ fn the_eight_lines_tsc_refuses_are_refused_without_tsc() {
     assert!(diags[4].2.contains("expected `Act`, found `number`"), "{}", diags[4].2);
 }
 
-/// The same program is checked as before under any other `@types/react`,
-/// and with none installed: every hook is `tsc`'s alone.
+/// The record's probe under `@types/react` 19 (G637): the same eight lines,
+/// the same codes and the same setter message. `tsc` refuses each of them
+/// against 19.3.3's declarations as it does against 18's.
+#[test]
+fn the_eight_lines_are_refused_the_same_under_19() {
+    let dir = project("probe19", Some("19.3.3"), PROBE);
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1), "{diags:?}");
+    let at: Vec<(&str, u64)> = diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect();
+    assert_eq!(
+        at,
+        vec![
+            ("E0204", 16),
+            ("E0210", 17),
+            ("E0211", 18),
+            ("E0204", 20),
+            ("E0211", 21),
+            ("E0204", 22),
+            ("E0204", 23),
+            ("E0204", 24),
+        ],
+        "{diags:?}"
+    );
+    let setter = &diags[2].2;
+    assert!(setter.contains("expected `SetStateAction<number>`, found `string`"), "{setter}");
+    assert!(setter.contains("a `string` is neither a `number` nor a `fn(number) -> number`"), "{setter}");
+}
+
+/// The same program is checked as before under a major the table does not
+/// model, and with none installed: every hook is `tsc`'s alone.
 #[test]
 fn another_react_version_or_none_types_nothing() {
-    for version in [Some("19.0.1"), None] {
+    for version in [Some("17.0.2"), Some("20.0.0"), None] {
         let dir = project("other", version, PROBE);
         let (code, diags) = check(&dir);
         assert_eq!(code, Some(0), "{version:?}: {diags:?}");
@@ -177,9 +205,144 @@ pub component Counter() {
   return <div>{count}{st}{r.current}{name}</div>
 }
 "#;
-    let dir = project("accepted", Some("18.3.31"), src);
-    let (code, diags) = check(&dir);
+    for version in ["18.3.31", "19.3.3"] {
+        let dir = project("accepted", Some(version), src);
+        let (code, diags) = check(&dir);
+        assert_eq!((code, diags.clone()), (Some(0), Vec::new()), "{version}: {diags:?}");
+    }
+}
+
+/// `useRef()` with no argument: 18 declares it (`useRef<T = undefined>()`),
+/// so it is left to `tsc`; 19 does not, and `tsc` refuses it (TS2554,
+/// "Expected 1 arguments, but got 0"), so it is refused here too (G637).
+#[test]
+fn use_ref_with_no_argument_follows_the_installed_major() {
+    let src = r#"module main
+
+import react { useRef }
+
+pub component C() {
+  let empty = useRef()
+  return <div>{empty.current}</div>
+}
+"#;
+    let (code, diags) = check(&project("ref0_18", Some("18.3.31"), src));
     assert_eq!((code, diags.clone()), (Some(0), Vec::new()), "{diags:?}");
+    let (code, diags) = check(&project("ref0_19", Some("19.3.3"), src));
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(), vec![("E0213", 6)], "{diags:?}");
+    assert!(diags[0].2.contains("expected 1, found 0"), "{}", diags[0].2);
+}
+
+/// Under 19 `useRef` returns a `RefObject<T>`, the record `{ current: T }`:
+/// its `current` reads and is written as a `T`, and it passes where 19's
+/// `RefObject<T>` or the `MutableRefObject<T>` 19 still declares is written.
+#[test]
+fn use_ref_under_19_is_a_ref_object() {
+    let src = r#"module main
+
+import react { useRef, RefObject, MutableRefObject }
+
+fn takes(r: RefObject<number>) -> number {
+  return r.current
+}
+
+fn takes_mutable(r: MutableRefObject<number>) -> number {
+  return r.current
+}
+
+pub component C() {
+  let r = useRef(0)
+  mut r.current = 3
+  let n = takes(r) + takes_mutable(r)
+  mut r.current = "x"
+  let s: string = r.current
+  return <div>{n}{s}</div>
+}
+"#;
+    let (code, diags) = check(&project("refobj19", Some("19.3.3"), src));
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(
+        diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(),
+        vec![("E0204", 17), ("E0204", 18)],
+        "{diags:?}"
+    );
+}
+
+/// G687. `useRef<number>(nullable.none())` is React's `useRef<T>(initialValue:
+/// T | null)` overload, which both majors declare and `tsc` accepts. It is
+/// left to `tsc`; it was a false E0211 ("expected `number`, found
+/// `Nullable<?>`") under 18. A written `Nullable` type argument is still
+/// the modeled row, as the element-ref spelling needs.
+#[test]
+fn a_null_initial_under_a_plain_type_argument_is_left_to_tsc() {
+    let src = r#"module main
+
+import react { useRef }
+import std/nullable
+
+pub component C() {
+  let r = useRef<number>(nullable.none())
+  let s = useRef<Nullable<number>>(nullable.none())
+  let t: Nullable<number> = s.current
+  let u: string = s.current
+  return <div>{t}{u}{r.current}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (code, diags) = check(&project("refnull", Some(version), src));
+        assert_eq!(code, Some(1), "{version}: {diags:?}");
+        assert_eq!(
+            diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(),
+            vec![("E0204", 10)],
+            "{version}: {diags:?}"
+        );
+    }
+}
+
+/// G688. A reducer that is not generic binds `S` and `A` from its own
+/// parameters, as React's types do, so an initial state that is one of the
+/// reducer's literals is accepted and the state keeps the reducer's type.
+/// Both majors' `tsc` accept `useReducer(flip, "light")`; the published
+/// 0.1.224 refused it under 18 ("expected `fn(string, Act) -> string`"). An
+/// initial state of another type is still refused (TS2345).
+#[test]
+fn a_reducer_binds_the_state_from_its_own_parameters() {
+    let src = r#"module main
+
+import react { useReducer, Dispatch }
+
+type Act = | Inc | Dec
+type Mode = "light" | "dark"
+
+fn flip(m: Mode, a: Act) -> Mode {
+  return match m {
+    "light" => "dark",
+    "dark" => "light",
+  }
+}
+
+fn takes(d: Dispatch<Act>) -> void {
+  d(Inc)
+}
+
+pub component C() {
+  let [m, flip_it] = useReducer(flip, "light")
+  let k: Mode = m
+  takes(flip_it)
+  let [bad, _d] = useReducer(flip, "dim")
+  return <div>{k}{bad}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (code, diags) = check(&project("reducer", Some(version), src));
+        assert_eq!(code, Some(1), "{version}: {diags:?}");
+        assert_eq!(
+            diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(),
+            vec![("E0211", 23)],
+            "{version}: {diags:?}"
+        );
+    }
 }
 
 /// A write to a ref's `current` is compared with the ref's type (G501).
@@ -357,9 +520,36 @@ pub component C() {
     assert_eq!(hover(&dir, 5, 8), "\"number\"");
     assert_eq!(hover(&dir, 5, 16), "\"Dispatch<SetStateAction<number>>\"");
     assert!(hover(&dir, 2, 26).contains("`useContext` is typed by `tsc` only"), "{}", hover(&dir, 2, 26));
-    let old = project("hover19", Some("19.0.1"), src);
+    let old = project("hover17", Some("17.0.2"), src);
     assert_eq!(
         hover(&old, 5, 28),
-        "\"`useState` is typed by `tsc` only: Glyph models `@types/react` 18 and this project has 19\""
+        "\"`useState` is typed by `tsc` only: Glyph models `@types/react` 18 and 19 and this project has 17\""
     );
+    let new = project("hover19", Some("19.3.3"), src);
+    assert_eq!(hover(&new, 5, 8), "\"number\"");
+    assert_eq!(hover(&new, 5, 16), "\"Dispatch<SetStateAction<number>>\"");
+    assert!(
+        hover(&new, 2, 26).ends_with("from `@types/react` 19\""),
+        "{}",
+        hover(&new, 2, 26)
+    );
+}
+
+/// Hover on `useRef` names the ref object of the installed major.
+#[test]
+fn hover_on_use_ref_names_the_majors_ref_object() {
+    let src = "module main\n\nimport react { useRef }\n\npub component C() {\n  let r = useRef(0)\n  return <div>{r.current}</div>\n}\n";
+    let hover = |dir: &Path, line: u32, ch: u32| {
+        let out = glyph(
+            dir,
+            &["query", "hover", "--path", "src/main.glyph", "--line", &line.to_string(), "--character", &ch.to_string()],
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    let r18 = project("hoverref18", Some("18.3.31"), src);
+    assert_eq!(hover(&r18, 2, 15), "\"fn(T) -> MutableRefObject<T>\"");
+    assert_eq!(hover(&r18, 5, 6), "\"MutableRefObject<number>\"");
+    let r19 = project("hoverref19", Some("19.3.3"), src);
+    assert_eq!(hover(&r19, 2, 15), "\"fn(T) -> RefObject<T>\"");
+    assert_eq!(hover(&r19, 5, 6), "\"RefObject<number>\"");
 }

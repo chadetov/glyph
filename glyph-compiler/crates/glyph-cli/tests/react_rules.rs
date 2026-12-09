@@ -215,11 +215,21 @@ pub component Page(props: { on: bool, }) {\n\
     assert!(found.is_empty(), "{found:?}");
 }
 
-/// The rule reads React's own declarations, so under any other
-/// `@types/react` major, or none, nothing is judged and `tsc` keeps it.
+/// Under `@types/react` 19 the rule is the same: 19's `EffectCallback` is
+/// 18's, and `tsc` refuses the same effect against it (TS2345, G637).
+#[test]
+fn the_effect_is_judged_under_19() {
+    let dir = project("effect19", Some("19.3.3"), &component("  useEffect(fn() { storage.set(\"k\", \"v\") }, [])"));
+    let (code, diags) = check(&dir);
+    assert_eq!(code, Some(1));
+    assert_eq!(diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(), vec![("E0261", 8)], "{diags:?}");
+}
+
+/// The rule reads React's own declarations, so under a major the table does
+/// not model, or none, nothing is judged and `tsc` keeps it.
 #[test]
 fn another_react_version_or_none_is_not_judged() {
-    for version in [Some("19.0.1"), None] {
+    for version in [Some("17.0.2"), None] {
         let dir = project("other", version, &component("  useEffect(fn() { storage.set(\"k\", \"v\") }, [])"));
         let (code, diags) = check(&dir);
         assert_eq!((code, diags.len()), (Some(0), 0), "{version:?}: {diags:?}");

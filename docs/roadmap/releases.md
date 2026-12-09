@@ -5623,6 +5623,10 @@ The one number that moved the wrong way is the keystroke's growth exponent, whic
 
 **0.1.228 — Next · G635, `createContext` and the context `Provider`, with G742** (records 216 and 244; record 216's F1 condition stands). `const Theme = createContext("light")` with `let n: number = useContext(Theme)` passes `check --no-tsc` today and only `tsc` refuses it (TS2322); hover on `Theme` answers `null`. G742: React 19's `useRef<T>(null)` modelled as a mutable `RefObject<Nullable<T>>`, so D85's element ref rule reaches it.
 
+**Rolling lane · G694, a hook pair cannot be written as a return type** (record 245, probe 12): `fn counter() -> [number, Dispatch<SetStateAction<number>>]` is E0002 at the `[`, because Glyph has no tuple type, and `tsc` accepts it. D100 documents returning a record meanwhile. Scheduled into the next batch's first checker slot, beside G593, since both are a hook pair used as a type.
+
+**Rolling lane · G695, a `Context` used as an element under `@types/react` 18 is left to `tsc`** (record 245, probe 8): under 18 `<Theme value="dark">` passes `check --no-tsc` and `tsc` refuses it (TS2769). Glyph has no code for an element whose tag is not a component (`<N />` with `const N = 5` passes too), and record 216 §3 allows no new code here, so the fix is that code and needs a decision first.
+
 **Rolling lane · G426, the help for a call on an optional receiver keeps its `?.`** (record 152, R1; record 155, F4): `let n = s.opt?.pop()` gets a help naming `mut s.opt.pop()` and `array.get(s.opt, ...)`, which `tsc` refuses. Write `mut s.opt?.pop()` and drop the read-first clause; print the whole assignment in E0241's optional help. The E0242 help for `rows[0].opt?.at(0)` writes `array.get(rows[0].opt, 0)`, the same drop. Pinned by a help-compiles test.
 
 **Rolling lane · G430, a fix decline inside an unannotated lambda names no `?`** (record 156): the E0242 decline says ``the declared return is `?` ``; say the lambda declares no return type.

@@ -102,7 +102,28 @@ A hook call on the right of `&&`, `||` or `??` is not checked yet, and neither i
 
 ## Context and libraries
 
-React **Context** works today through `createContext` / `useContext`, and member-expression element names (`<ThemeContext.Provider>`) work directly: no workaround.
+React **Context** is `createContext`, a provider and `useContext`, as in TypeScript, and Glyph's checker types all three under `@types/react` 18 and 19. `createContext("light")` is a `Context<string>`, so what `useContext` reads is a `string`, and a provider's `value` is checked like any other prop:
+
+theme.glyph
+
+```
+import react { createContext, useContext }
+
+const Theme = createContext("light")
+
+pub component Toolbar() {
+  let n: number = useContext(Theme)
+// E0204 type mismatch: expected `number`, found `string`
+  return <p>{n}</p>
+}
+
+pub component App() {
+  return <Theme.Provider value={5}><Toolbar /></Theme.Provider>
+// E0211 argument type mismatch: expected `string`, found `number`
+}
+```
+
+A custom hook is a plain `fn` that calls hooks, and the hook rules above follow it wherever it is called. There is no naming convention to learn and no annotation: Glyph finds a hook by what it calls. Glyph has no tuple type yet, so a hook that returns state and its setter returns them in a record, and the setter keeps its type through it. Under 19 you can render the context itself, `<Theme value="dark">`, and it is checked the same way. `Theme.Consumer` still works, but only `tsc` checks its render function.
 
 - **Prop spread** JSX prop spreading works too: `<input {...register("email")} />` lowers to an object spread in the props, so the react-hook-form idiom needs no adapter.
 - **Zod types** Zod's value-derived types are first-class: `type FormData = z.infer<typeof schema>` works directly, no escape hatch.
@@ -234,7 +255,7 @@ index.html, next to the two modules
 - An effect that returns a value instead of nothing or a cleanup is `E0261` at that value
 - A hook called inside a `match` arm, a loop or a lambda, or after an early return, is `E0262`, for React's hooks (19's `useActionState`, `useOptimistic` and `useEffectEvent` included) and for Glyph functions that call them. React's `use` may be called conditionally and is not held to it.
 - `<match>`/`<case>` checked and lowered as a `match` with the arm's patterns
-- Context via `createContext`/`useContext`
+- Context typed by Glyph: `createContext`, the provider's `value` and what `useContext` reads, under both import spellings
 - The page through `std/dom` (title, mount point, address), `std/storage` and `std/console`
 - JSX text is read as TSX reads it, so `<p>Don't stop</p>` is plain text; `}`, `>`, `//` and an HTML entity such as `&amp;` are refused in text (E0012), with the spelling to use instead. E0012
 - A member read on an array is checked, so `{items.foo}` on an `Array<string>` is E0210. E0210
@@ -243,9 +264,9 @@ index.html, next to the two modules
 ### On the way
 
 - Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in [What doesn't Glyph do for React yet?](https://glyphlang.io/answers/react-not-yet/)
-- The context value `useContext` returns, `useDebugValue`, `useInsertionEffect`, the types of 19's `useActionState`, `useOptimistic` and `useEffectEvent`, `useState()` with no argument, and a hook's pair passed where an array is declared are still checked by `tsc` alone.
+- `useDebugValue`, `useInsertionEffect`, the types of 19's `useActionState`, `useOptimistic` and `useEffectEvent`, `useState()` with no argument, and a hook's pair passed where an array is declared are still checked by `tsc` alone.
 - `std/dom` stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (`el.value`) are checked by `tsc` alone. The `ref` attribute is checked by Glyph: `<div ref={input}>` with an input's ref is E0211.
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 
-Code examples on this page are checked against Glyph 0.1.227 on every build. Last changed 10 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.228 on every build. Last changed 10 Dec 2026.

@@ -1803,6 +1803,38 @@ pub fn explain(code: &str) -> Option<&'static str> {
             type, or a lambda parameter nothing typed. A full `check` still \
             runs `tsc` over those.",
 
+        "E0266" => "E0266: a body that can end without the value its callable declares\n\n\
+            A `fn` or a lambda written with a return type other than `void`, \
+            and every `component`, owes a value on every path through its \
+            body (D4). This one can run off its end: its last statement is a \
+            `let`, a `mut`, a `for` or a `defer`, or a `loop` that a `break` \
+            leaves, or the body is empty, and nothing before it returns on \
+            that path. `tsc` refuses the same body (TS2355, or TS2366 when \
+            some path does return); Glyph's checker refuses it too, so the \
+            editor and the agent tools see it without a full build (G424).\n\n\
+            Before:  fn add(ys: Array<number>) -> number {\n              \
+              mut ys.push(4)\n            \
+            }\n\
+            After:   fn add(ys: Array<number>) -> number {\n              \
+              mut ys.push(4)\n              \
+              return ys.length\n            \
+            }\n\n\
+            Before:  fn first(xs: Array<number>) -> number {\n              \
+              for x in xs { return x }\n            \
+            }\n\
+            After:   fn first(xs: Array<number>) -> number {\n              \
+              for x in xs { return x }\n              \
+              return 0\n            \
+            }\n\n\
+            A path ends when it reaches a `return`, a `match` all of whose \
+            arms end that way, a `loop` with no `break`, or a call of a \
+            `-> never` function such as `process.exit` written as a \
+            statement. A `for` can run no times, so the code after it is \
+            always reached. A `-> never` function owes no value, but no path \
+            may reach the end of its body (D47), which `tsc` refuses as \
+            TS2534. A function written without a return type, or `-> void`, \
+            owes nothing and is not judged.",
+
         "E0244" => "E0244: a built-in member TypeScript marks deprecated (warning)\n\n\
             TypeScript's library marks 16 string members `@deprecated`: \
             `substr`, `trimLeft`, `trimRight`, and the 13 HTML methods \
@@ -3076,6 +3108,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. `tsc` refuses the same reads (TS18046, TS2571). A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
         fix: "Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm",
+    },
+    CodeEntry {
+        code: "E0266",
+        phase: "typechecker",
+        meaning: "A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement",
+        fix: "End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break`",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

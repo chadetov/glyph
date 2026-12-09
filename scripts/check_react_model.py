@@ -2,15 +2,16 @@
 """The checker's React hook table must be React's own declarations.
 
 `glyph-typechecker/src/react_model.rs` types React's hooks for a project whose
-installed `@types/react` has major version 18 (G257, D82). The table was read
-off `@types/react` once, and a table read once is a snapshot: a `@types/react`
-18.3 release that changes `useMemo`'s parameters would leave Glyph checking a
-call against a signature React no longer declares, and the Rust suite cannot
-notice, because it has no TypeScript to ask.
+installed `@types/react` has major version 18 or 19 (G257, G637, D82). The
+table was read off `@types/react` once, and a table read once is a snapshot: a
+`@types/react` release that changes `useMemo`'s parameters would leave Glyph
+checking a call against a signature React no longer declares, and the Rust
+suite cannot notice, because it has no TypeScript to ask.
 
-So this asks it. It loads the TypeScript and the `@types/react` 18.3.x pinned in
-`.github/ci-tools`, reads every export of `react` through the TypeScript API,
-and holds the table to it:
+So this asks it. It loads the TypeScript and each `@types/react` pinned in
+`.github/ci-tools` (`types-react18`, `types-react19`), reads every export of
+`react` through the TypeScript API, and holds to each the rows the table lists
+for that major:
 
 - each modeled hook (`HOOK_ROWS`) is declared, and exactly one of its overloads
   prints, under `checker.signatureToString`, as the row's `ts` text: the same
@@ -21,18 +22,20 @@ and holds the table to it:
   arguments;
 - the overload returns a tuple exactly when the row's Glyph signature returns a
   hook result pair, of the same length;
-- each modeled type (`TYPE_ROWS`) is declared with the row's text;
+- each modeled type (`TYPE_ROWS`) is declared with the row's text, comments
+  dropped;
 - each hook hover names as unmodeled (`UNMODELED_HOOKS`) is exported, so the
   note never names a hook React does not have;
-- the pinned version's major is `MODELED_MAJOR`.
+- the pinned majors are `MODELED_MAJORS`, one copy each.
 
 The Rust side of each row (that its `glyph` text is the signature the checker
 builds, and its `arity` that signature's) is asserted by the tests in
 `react_model.rs`. Together they tie the declaration to the checker through the
 row.
 
-`GLYPH_REACT_TYPES_DIR` points the check at another copy of `@types/react`,
-which is how it is broken by hand to show it fails.
+`GLYPH_REACT_TYPES_DIR` points the check at one other copy of `@types/react`
+instead, held to the rows of its own major, which is how it is broken by hand
+to show it fails.
 
 Hard-fails (exit 1) on any difference, printing each one.
 """
@@ -75,7 +78,7 @@ for (const s of checker.getExportsOfModule(mod)) {
   out.exports.push(s.name);
   const decl = (s.declarations || [])[0];
   if (decl && (ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl))) {
-    out.types[s.name] = decl.getText().replace(/\s+/g, " ");
+    out.types[s.name] = decl.getText().replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
     continue;
   }
   if (!/^use[A-Z]/.test(s.name)) continue;
@@ -101,13 +104,18 @@ console.log(JSON.stringify(out));
 """
 
 
-def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], int]:
+def majors_of(body: str) -> list[int]:
+    return [int(m) for m in re.findall(r"\d+", re.search(r"majors: &\[(.*?)\]", body).group(1))]
+
+
+def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], list[int]]:
     """The rows `react_model.rs` holds, read off its source."""
     hooks = []
     block = re.search(r"pub const HOOK_ROWS: &\[HookRow\] = &\[(.*?)\n\];", src, re.S)
     for body in re.findall(r"HookRow \{(.*?)\n    \}", block.group(1), re.S):
         row = {
             "name": re.search(r'name: "([^"]+)"', body).group(1),
+            "majors": majors_of(body),
             "generics": re.findall(r'"([^"]+)"', re.search(r"generics: &\[(.*?)\]", body).group(1)),
             "arity": tuple(int(x) for x in re.search(r"arity: \((\d+), (\d+)\)", body).groups()),
             "glyph": re.search(r'glyph: "([^"]+)"', body).group(1),
@@ -119,12 +127,14 @@ def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], int]:
     for body in re.findall(r"TypeRow \{(.*?)\n    \}", block.group(1), re.S):
         types.append({
             "name": re.search(r'name: "([^"]+)"', body).group(1),
+            "majors": majors_of(body),
             "ts": re.search(r'ts: "([^"]+)"', body).group(1),
         })
     block = re.search(r"pub const UNMODELED_HOOKS: &\[&str\] = &\[(.*?)\];", src, re.S)
     unmodeled = re.findall(r'"([^"]+)"', block.group(1))
-    major = int(re.search(r"pub const MODELED_MAJOR: u32 = (\d+);", src).group(1))
-    return hooks, types, unmodeled, major
+    block = re.search(r"pub const MODELED_MAJORS: &\[u32\] = &\[(.*?)\];", src, re.S)
+    majors = [int(m) for m in re.findall(r"\d+", block.group(1))]
+    return hooks, types, unmodeled, majors
 
 
 def glyph_tuple_len(glyph: str) -> int | None:
@@ -153,35 +163,23 @@ def counted_params(params: list[dict]) -> tuple[int, int]:
     return sum(1 for p in kept if not p["optional"]), len(kept)
 
 
-def main() -> int:
-    node = shutil.which("node")
-    if node is None:
-        print("check_react_model: node is required", file=sys.stderr)
-        return 1
-    tsc = CI_TOOLS / "typescript"
-    types_dir = pathlib.Path(os.environ.get("GLYPH_REACT_TYPES_DIR") or CI_TOOLS / "types-react18")
-    if not tsc.exists() or not (types_dir / "index.d.ts").exists():
-        print(
-            "check_react_model: run `npm ci` in .github/ci-tools first "
-            f"(need {tsc} and {types_dir}/index.d.ts)",
-            file=sys.stderr,
-        )
-        return 1
+def declared_in(node: str, tsc: pathlib.Path, types_dir: pathlib.Path) -> dict | None:
+    """Every export of `react` in the `@types/react` at `types_dir`."""
     res = subprocess.run(
         [node, "-e", PROBE, str(tsc), str(types_dir)], capture_output=True, text=True, check=False
     )
     if res.returncode != 0:
         print(res.stderr, file=sys.stderr)
-        return 1
-    declared = json.loads(res.stdout)
-    hooks, types, unmodeled, major = rust_rows(TABLE.read_text())
+        return None
+    return json.loads(res.stdout)
 
+
+def check_major(declared: dict, hooks: list[dict], types: list[dict], unmodeled: list[str]) -> list[str]:
+    """What differs between one `@types/react` and the rows for its major."""
     problems: list[str] = []
     version = declared["version"]
-    if not version.startswith(f"{major}."):
-        problems.append(f"the pinned @types/react is {version}, and the table models major {major}")
-
-    for row in hooks:
+    major = int(version.split(".")[0])
+    for row in (r for r in hooks if major in r["majors"]):
         sigs = declared["hooks"].get(row["name"])
         if sigs is None:
             problems.append(f"`{row['name']}` is modeled and @types/react {version} does not declare it")
@@ -210,7 +208,7 @@ def main() -> int:
                 f"returns {glyph_tuple_len(row['glyph'])}"
             )
 
-    for row in types:
+    for row in (r for r in types if major in r["majors"]):
         text = declared["types"].get(row["name"])
         if text is None:
             problems.append(f"`{row['name']}` is modeled and @types/react {version} does not declare it")
@@ -220,15 +218,54 @@ def main() -> int:
     for name in unmodeled:
         if name not in declared["exports"]:
             problems.append(f"hover names `{name}` as an unmodeled hook and @types/react {version} does not export it")
+    return problems
+
+
+def main() -> int:
+    node = shutil.which("node")
+    if node is None:
+        print("check_react_model: node is required", file=sys.stderr)
+        return 1
+    hooks, types, unmodeled, majors = rust_rows(TABLE.read_text())
+    tsc = CI_TOOLS / "typescript"
+    override = os.environ.get("GLYPH_REACT_TYPES_DIR")
+    dirs = [pathlib.Path(override)] if override else [CI_TOOLS / f"types-react{m}" for m in majors]
+    missing = [d for d in dirs if not (d / "index.d.ts").exists()]
+    if not tsc.exists() or missing:
+        need = ", ".join(f"{d}/index.d.ts" for d in missing) or str(tsc)
+        print(f"check_react_model: run `npm ci` in .github/ci-tools first (need {need})", file=sys.stderr)
+        return 1
+
+    problems: list[str] = []
+    seen: list[int] = []
+    matched: list[str] = []
+    for d in dirs:
+        declared = declared_in(node, tsc, d)
+        if declared is None:
+            return 1
+        version = declared["version"]
+        major = int(version.split(".")[0])
+        if major not in majors:
+            problems.append(f"@types/react {version} at {d} is not a major the table models ({majors})")
+            continue
+        if not override and d.name != f"types-react{major}":
+            problems.append(f"{d.name} holds @types/react {version}")
+        seen.append(major)
+        matched.append(
+            f"{sum(1 for r in hooks if major in r['majors'])} hooks and "
+            f"{sum(1 for r in types if major in r['majors'])} types match @types/react {version}"
+        )
+        found = check_major(declared, hooks, types, unmodeled)
+        problems += [f"@types/react {version}: {p}" for p in found]
+    if not override and sorted(seen) != sorted(majors):
+        problems.append(f"the pinned majors are {sorted(seen)}, and the table models {majors}")
 
     if problems:
-        print(f"check_react_model: the React table disagrees with @types/react {version}:")
+        print("check_react_model: the React table disagrees with the pinned @types/react:")
         for p in problems:
             print(f"  - {p}")
         return 1
-    print(
-        f"check_react_model: {len(hooks)} hooks and {len(types)} types match @types/react {version}"
-    )
+    print(f"check_react_model: {'; '.join(matched)}")
     return 0
 
 

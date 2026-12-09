@@ -811,7 +811,7 @@ fn react_hover(decls: &dyn DeclTyResolver, name: &str) -> Option<String> {
     if let Some(note) = untyped_note(&react, name) {
         return Some(note);
     }
-    hook_row(name).map(|row| row.glyph.to_string())
+    hook_row(name, react.modeled_major()?).map(|row| row.glyph.to_string())
 }
 
 /// The `(module, name)` an imported name at `offset` addresses in the module

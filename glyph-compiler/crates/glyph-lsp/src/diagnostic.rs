@@ -718,6 +718,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::EffectReturnsValue { .. }
         | T::HookCallOrder { .. }
         | T::HookIndexPastEnd { .. }
+        | T::ReadOnlyFieldWrite { .. }
         | T::NonBoolOperand { .. }
         | T::UnknownTopUse { .. }
         | T::BodyEndsWithoutValue { .. }

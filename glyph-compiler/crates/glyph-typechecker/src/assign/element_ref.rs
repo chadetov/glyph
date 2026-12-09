@@ -5,7 +5,9 @@
 //! ref `<input ref={r}>` takes is one whose value can hold an
 //! `HTMLInputElement` and `null`:
 //! - a `MutableRefObject<Nullable<dom.HtmlElement<L>>>` (under `@types/react`
-//!   19, the `RefObject` its `useRef` returns);
+//!   19, the `RefObject` its `useRef` returns), or under 18 the
+//!   `RefObject<dom.HtmlElement<L>>` its `useRef<T>(initialValue: T | null)`
+//!   returns, whose `current` reads as the same `Nullable` (G741);
 //! - a `fn(Nullable<dom.HtmlElement<L>>) -> void` callback;
 //! - either of those as a `Nullable`, which React reads as no ref.
 //!

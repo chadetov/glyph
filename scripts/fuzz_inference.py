@@ -350,6 +350,7 @@ class Program:
     call_line: int = 0  # 0-based, in both texts
     call_col: int = 0  # 0-based column of the call's `(` in the original
     call_text: str = ""  # the call as written, `await` included
+    arg_spans: list[tuple[int, int]] = dataclasses.field(default_factory=list)  # 0-based, on call_line
     needs_async: bool = False
     roles: dict[int, str] = dataclasses.field(default_factory=dict)
     proj_roles: dict[int, str] = dataclasses.field(default_factory=dict)
@@ -725,6 +726,12 @@ def render(prog: Program) -> None:
     assert m, line
     prog.call_col = m.start() + 1
     prog.call_text = call
+    at = prog.call_col + 1
+    for a, q in zip(prog.args, prog.params):
+        text = render_arg(a, q)
+        start = line.index(text, at)
+        prog.arg_spans.append((start, start + len(text)))
+        at = start + len(text)
     prog.needs_async = needs_async
 
 
@@ -1347,8 +1354,11 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
 
 
 # ---------------------------------------------------------------------------
-# Which open gap a finding belongs to (record 238, section d). This writes
-# the known table (`--propose-known`); it never decides whether a run passes.
+# Which open gap a finding belongs to (record 238, section d, and record
+# 239's rule table, which comes first). This writes the known table
+# (`--propose-known`); it never decides whether a run passes. A missed
+# refusal inside the call's argument list is classified by column before any
+# probe, since `tsc`'s type for a call it refuses is error recovery.
 # The first split is the probe: is Glyph's type for the call `tsc`'s? A
 # finding no rule matches is unmatched, a failure for triage, and never a
 # fallthrough into an existing gap.
@@ -1384,17 +1394,55 @@ def _binding_gap(o: "Outcome", names_nullable: bool) -> str | None:
     return None
 
 
+def _first_backticked(message: str, after: str = "") -> str | None:
+    i = message.find(after) if after else 0
+    if i < 0:
+        return None
+    m = re.search(r"`([^`]*)`", message[i:])
+    return m.group(1) if m else None
+
+
+def _arg_at(p: Program, d: Diag) -> int | None:
+    """The argument a diagnostic on the call line points into, by column."""
+    if d.line != p.call_line + 1:
+        return None
+    col = d.col - 1
+    for i, (a, b) in enumerate(p.arg_spans):
+        if a <= col < b:
+            return i
+    return None
+
+
+def _mr_call(p: Program, v: "Verdict") -> bool:
+    """MR-CALL (record 239): `tsc` refuses inside the call's argument list,
+    by column, not by line."""
+    return any(
+        d.code in ARG_CODES | {"TS2739"} and d.line == p.call_line + 1 and d.col - 1 > p.call_col
+        for d in v.tsc
+    )
+
+
+TAGGED_UNIONS = {"Shape": ("Circle", "Empty")}
+
+
 def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
-    """-> (the gaps a finding belongs to, or None when unmatched; why)."""
+    """-> (the gaps a finding belongs to, or None when unmatched; why).
+    Record 239's rule table, in its order; the first match wins except where
+    a rule adds."""
     p, v = o.prog, o.verdict
     kind = o.kind
     if kind == "known":
         return None, "already known"
-    if kind == "unbound":
+    if kind == "harness":
+        return None, "harness"
+    if kind == "unbound":  # M5
         shapes = {q.shape for q in p.params}
         gaps = [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
         return (gaps or None), "unbound: by slot kind"
+    hover = v.hover if isinstance(v.hover, str) else None
     if kind == "false-refusal":
+        codes = {d.code for d in v.glyph}
+        # F1
         d40 = [d for d in v.glyph if d.code == "E0211" and D40_MESSAGE in d.message]
         rest = [d for d in v.glyph if d not in d40]
         if d40 and rest and all(
@@ -1402,43 +1450,95 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
             and ("expected `void`" in d.message or "expected `Nullable<void>`" in d.message)
             for d in rest
         ):
-            return ["G733"], "D40 refusal plus its `void` cascade"
-        codes = {d.code for d in v.glyph}
-        if codes <= set(MATCH_CODES) and undecided(v.hover):
-            return ["G734"], "exhaustiveness judged over an undecided call"
-        if codes == {"E0235"} and undecided(v.hover):
-            return ["G727"], "E0235 through an undecided Nullable"
-        if v.probe_relation == "equal":
-            return None, "false refusal with the types equal"
-        if v.probe_relation is None and not undecided(v.hover):
-            return None, f"false refusal with no probe ({v.binding_probe})"
-        # An undecided Glyph type is not `tsc`'s, which is always decided.
-        names = any("Nullable<" in d.message for d in v.glyph)
-        g = _binding_gap(o, names)
-        return ([g] if g else None), f"binding disagreement ({v.probe_relation})"
-    if kind == "disagreement":
+            return ["G733"], "F1: D40 refusal plus its `void` cascade"
+        # F2
+        if codes <= set(MATCH_CODES):
+            named = {_first_backticked(d.message, "match on") for d in v.glyph}
+            if hover is None or UNDECIDED_MARK.search(hover) or leaked(hover) or named != {hover}:
+                gaps = ["G734"]
+                if hover is not None and leaked(hover):
+                    shapes = {q.shape for q in p.params}
+                    gaps += [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
+                return gaps, "F2: exhaustiveness judged on a type that is not the call's binding"
+        # F3
+        if (codes == {"E0235"} and hover is not None and hover.startswith("Nullable<")
+                and UNDECIDED_MARK.search(hover) and all(hover in d.message for d in v.glyph)):
+            return ["G727"], "F3: E0235 through an undecided Nullable"
+        # F4
+        if any(a.value in ("any", "any_arr") and a.form == "field" for a in p.args):
+            return ["G724"], "F4: an `any` inside a record field"
+        # F5
+        if hover is None and v.glyph and all(
+            d.code == "E0211" and re.fullmatch(r'"[^"]*"', _first_backticked(d.message, "expected") or "")
+            for d in v.glyph
+        ):
+            return ["G725"], "F5: a literal binding refuses a wider candidate"
+        # F6
+        if (v.probe_relation == "equal" and p.follow == "mut"
+                and any(a.value == "join" for a in p.args)
+                and all(d.code == "E0204" and role_of(p, d.line, False) == "follow" for d in v.glyph)):
+            return ["G737"], "F6: D66's widening lost through a second generic call"
+        # F7
+        if v.probe_relation == "equal" and all(
+            d.code == "E0211" and "parameter" in d.message and "does not take" in d.message
+            and (i := _arg_at(p, d)) is not None and p.args[i].form == "callback"
+            for d in v.glyph
+        ):
+            return ["G736"], "F7: an omitted lambda parameter typed from a later argument"
+        # F8
         if v.probe_relation not in (None, "equal"):
-            g = _binding_gap(o, True)
-            return ([g] if g else None), f"binding disagreement ({v.probe_relation})"
-        if v.probe_relation is None:
-            return None, f"missed refusal with no probe ({v.binding_probe})"
+            names = any("Nullable<" in d.message for d in v.glyph)
+            g = _binding_gap(o, names)
+            if g:
+                return [g], f"F8: binding disagreement ({v.probe_relation})"
+        # F8a: Glyph holds no decided type for the call (it refused the call
+        # itself, or the type holds `?`), so there is nothing to probe, and
+        # it cannot be `tsc`'s. Record 238's two predicates that do not read
+        # the probe still decide: a plain value refused against a `Nullable`
+        # slot, and a callback beside covariant candidates.
+        if hover is None or UNDECIDED_MARK.search(hover):
+            if any("Nullable<" in d.message for d in v.glyph) and _plain_into_nullable(p):
+                return ["G680"], "F8a: a plain value refused against a Nullable slot"
+            if _has_callback(p):
+                return ["G726"], "F8a: a callback beside covariant candidates"
+        return None, f"F9: false refusal, probe {v.probe_relation or v.binding_probe}"
+    if kind == "disagreement":
         gaps = []
-        for d in v.tsc:
-            role = role_of(p, d.line, False)
-            g = None
-            if d.code in ARG_CODES:
-                g = "G728"
-            elif p.site == "match" and d.code == "TS18046":
-                g = "G732" if v.hover == "unknown" else None
-            elif p.site == "match" and d.code in ("TS2678", "TS2339", "TS2551"):
-                g = "G729"
-            elif d.code in ("TS2339", "TS2551") and v.hover == "Shape" and role in ("call", "follow"):
-                g = "G731"
-            if g is None:
-                return None, f"{d.code} at {role} with the types equal"
-            if g not in gaps:
-                gaps.append(g)
-        return gaps, "types equal"
+        # M0
+        if (p.site == "match" and hover in TAGGED_UNIONS
+                and set(p.extra.split(",")) - {"else"} <= set(TAGGED_UNIONS[hover])
+                and not any(VALUES[a.value][2] == "tagged-union" for a in p.args)):
+            gaps.append("G735")
+        # M1
+        if _mr_call(p, v):
+            return gaps + ["G728"], "M1: missed refusal at the call"
+        # M2
+        if gaps:
+            return gaps, "M2: the arms typed the call"
+        # M3
+        if v.probe_relation == "equal":
+            for d in v.tsc:
+                role = role_of(p, d.line, False)
+                g = None
+                if d.code in ARG_CODES:
+                    g = "G728"
+                elif p.site == "match" and d.code == "TS18046":
+                    g = "G732" if hover == "unknown" else None
+                elif p.site == "match" and d.code in ("TS2678", "TS2339", "TS2551"):
+                    g = "G729"
+                elif d.code in ("TS2339", "TS2551") and hover == "Shape" and role in ("call", "follow"):
+                    g = "G731"
+                if g is None:
+                    return None, f"M3: {d.code} at {role} with the types equal"
+                if g not in gaps:
+                    gaps.append(g)
+            return gaps, "M3: types equal"
+        # M4
+        if v.probe_relation is not None:
+            g = _binding_gap(o, True)
+            if g:
+                return [g], f"M4: binding disagreement ({v.probe_relation})"
+        return None, f"M: missed refusal, probe {v.probe_relation or v.binding_probe}"
     return None, kind
 
 
@@ -1660,7 +1760,7 @@ def main() -> int:
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
     ap.add_argument("--propose-known", action="store_true",
                     help="run the seed against the table's rows for gaps not reassigned here (G721), "
-                         "assign every other finding its gap by record 238's rules, and rewrite the "
+                         "assign every other finding its gap by records 238 and 239's rules, and rewrite the "
                          "known table (CI seed and count only); a finding no rule matches gets no "
                          "row, and the mode exits 1")
     ap.add_argument("--ts-cross-check", action="store_true",

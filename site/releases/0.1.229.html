@@ -1,0 +1,17 @@
+---
+version: 0.1.229
+month: 2026-12
+date: 2026-12-10
+tags: breaking
+headline: One top-level item per line
+---
+            <p>Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended (E0013), because Glyph has no <code>;</code> and a reader, or <code>grep '^pub fn b'</code>, should find every item at the start of a line. Top-level declarations were not held to that. Two functions on one line passed, and so did two <code>type</code> or <code>const</code> declarations. From 0.1.229 they are E0013 too:</p>
+<pre data-check="expect-error E0013"><code>module main
+
+pub fn a() -&gt; int { return 1 } pub fn b() -&gt; int { return 2 }
+// E0013: a top-level item cannot begin on the line where `pub fn a` ends
+// Help: `pub fn b` begins on the line where `pub fn a` ended; start it on a new line.</code></pre>
+            <p>The rule covers <code>fn</code>, <code>type</code>, <code>const</code>, <code>component</code>, <code>interface</code>, an annotation line, an <code>import</code> and the <code>module</code> header. Three cases that were already refused now give this code instead of a less specific one: an <code>import</code> followed by a declaration on its line, and the <code>module</code> header followed by one, move from E0002 to E0013, and an annotation followed by its declaration on one line, as in <code>@doc "x" pub fn f()</code>, moves from E0003 to E0013. A tool that matched E0002 for those cases sees E0013 now. A comment after a closing <code>}</code> is fine.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, and the refusal is Glyph's own: <code>tsc</code> accepts the emitted code. Measured against 0.1.228, the example above goes from exit 0 to exit 1 under both <code>check --no-tsc</code> and full <code>check</code>. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, put each item on its own line by hand; <code>glyph fmt</code> formats only files that parse, and never writes two items on one line. A <code>glyph fix</code> repair for it is filed as G702.</p>

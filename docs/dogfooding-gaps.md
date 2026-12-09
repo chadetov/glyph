@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-599 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-150 are open. G144, the D28 boundary cast that never reached the returns a
+600 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18980,6 +18980,22 @@ and is the owner's to confirm.
   `let k: Mode = m` under `check --no-tsc` and full `check` (exit 1); `tsc
   --strict` accepts the same calls written in TypeScript against 18.3.32 and
   19.3.3.*
+
+- **G689. React 19's own hooks are not known as hooks.** `useActionState`,
+  `useOptimistic`, `useEffectEvent` and `use` exist in `@types/react` 19 and
+  not in 18, and none of them is a row of D82's table or in
+  `UNMODELED_HOOKS`. So D84 does not count them: `useOptimistic(1)` called in
+  a `match` arm passes `check --no-tsc` and full `check`, where `useState(1)`
+  in the arm beside it is E0262; and hover on the imported name answers
+  `null` instead of saying the hook is typed by `tsc` only. A false
+  acceptance of a Glyph-only rule (React's rules of hooks; `tsc` checks
+  none of it). Found while building G637.
+
+  *Reproduced against 0.1.226 (the release build), with react@19 and
+  @types/react 19.3.3: the component above draws E0262 twice, both at the
+  `useState` arms, and nothing at the `useOptimistic` arms, under `check
+  --no-tsc`; `glyph query hover` on `useOptimistic` in the import answers
+  `null`.*
 
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and

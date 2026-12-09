@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-597 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+599 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+150 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18905,13 +18905,28 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.225 (the release build), with @types/react 18.3.32 and again with @types/react 19.3.3: `let n: number = useId()` is `no diagnostics` under `--no-tsc` and TS2322 under full `check`.*
 
-- **G637. The planned hook types are for `@types/react` 18 only.** Decision
+- **G637. [FIXED] The planned hook types are for `@types/react` 18 only.** Decision
   record 208 gates G257's table on the project's installed `@types/react`
   having major version 18; on 19, or with no types, every hook stays
   untyped by Glyph's checker. React 19 itself works today: the todo app's
   two modules pass full `check` against `@types/react` 19.3.0, and
   `set_count("x")` on a `useState(0)` pair is TS2345 from `tsc` there, as on
   18, and passes `--no-tsc`. Filed for the "React: not yet" answer page.
+  *Fixed in 0.1.226 by D82 as amended: the table models majors 18 and 19, and
+  each row names the majors it holds for. Five hooks are declared the same
+  way in both; `useReducer` and `useRef` have a row per major (19's
+  `useReducer` takes the action as a tuple and its dispatcher is
+  `ActionDispatch<A>`, the function `Dispatch<A>` names for a two-parameter
+  reducer; 19's `useRef` returns `RefObject<T>`, modeled under 19 as `{
+  current: T }`). `set_count("x")` is E0211 under 19 with 18's message, the
+  record's eight-line probe gives the same eight codes on both majors, and
+  `useRef()` with no argument is E0213 under 19 as `tsc` refuses it (TS2554)
+  and left to `tsc` under 18, which declares it. The effect rule (D83) and the
+  element ref rule (D85) apply under 19 too. `scripts/check_react_model.py`
+  reads `@types/react` 18.3.31 and 19.3.3, both pinned in
+  `.github/ci-tools`. The "React: not yet" row is removed. Breaking for
+  projects on 19: a program whose hooks `tsc` refuses now fails `check
+  --no-tsc` as well.*
 
   *Reproduced against 0.1.183 (the published release), with react@19 and
   @types/react 19.3.0: `examples/apps/todo`'s `app.glyph` and `main.glyph`
@@ -18931,6 +18946,40 @@ and is the owner's to confirm.
   *Reproduced against 0.1.219 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
 
   *Reproduced against 0.1.225 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
+
+- **G687. [FIXED] `useRef<number>(nullable.none())` is a false E0211 under
+  `@types/react` 18.** React declares `useRef<T>(initialValue: T | null)` as
+  a second overload under both majors, and `tsc` accepts the call; Glyph's
+  row has only the first overload, `fn(T) -> MutableRefObject<T>`, so the
+  call was refused as ``argument type mismatch: expected `number`, found
+  `Nullable<?>` ``. Found by the G637 probes. *Fixed in 0.1.226 by D82 as
+  amended: a `useRef` call that writes a type argument that is not a
+  `Nullable` and passes a `Nullable` is that overload, and it is left to
+  `tsc` under both majors. A written `Nullable` type argument, which is the
+  element ref spelling (D85), still takes the modeled row.*
+
+  *Reproduced against 0.1.224 (the published release), with react@18 and
+  @types/react 18.3.32: `let r = useRef<number>(nullable.none())` is E0211
+  under `check --no-tsc` and under full `check` (exit 1); `tsc --strict`
+  accepts the same call written in TypeScript against 18.3.32 and 19.3.3.*
+
+- **G688. [FIXED] `useReducer` widens a literal initial state before the
+  reducer binds it.** With `type Mode = "light" | "dark"` and `fn flip(m:
+  Mode, a: Act) -> Mode`, `useReducer(flip, "light")` was refused as
+  ``argument type mismatch: expected `fn(string, Act) -> string`, found
+  `fn(Mode, Act) -> Mode` ``, and the state then read as a `string`. React
+  18 takes the state from the reducer (`ReducerState<R>`) and 19 infers it
+  from the reducer and the initial state together; `tsc` accepts the call
+  under both. Found by the G637 probes. *Fixed in 0.1.226 by D82 as amended:
+  a reducer that is not generic binds `S` and `A` from its own parameters,
+  so the initial state is checked against `Mode` and the state is a `Mode`.
+  An initial state of another type is still E0211 (`tsc`: TS2345).*
+
+  *Reproduced against 0.1.224 (the published release), with react@18 and
+  @types/react 18.3.32: the program above draws that E0211 and an E0204 at
+  `let k: Mode = m` under `check --no-tsc` and full `check` (exit 1); `tsc
+  --strict` accepts the same calls written in TypeScript against 18.3.32 and
+  19.3.3.*
 
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and

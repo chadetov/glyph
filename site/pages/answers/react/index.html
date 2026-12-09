@@ -178,35 +178,12 @@ pub component Page(props: { on: bool, }) {
         React <strong>Context</strong> is <code>createContext</code>, a provider and
         <code>useContext</code>, as in TypeScript, and Glyph's checker types all three under
         <code>@types/react</code> 18 and 19. <code>createContext("light")</code> is a
-        <code>Context&lt;string&gt;</code>, so what <code>useContext</code> reads is a
-        <code>string</code>, and a provider's <code>value</code> is checked like any other prop:
-      </p>
-      <div class="code">
-        <span class="cap">theme.glyph</span>
-<pre>import react { createContext, useContext }
-
-const Theme = createContext("light")
-
-pub component Toolbar() {
-  let n: number = useContext(Theme)
-<span class="add">// E0204 type mismatch: expected `number`, found `string`</span>
-  return &lt;p&gt;{n}&lt;/p&gt;
-}
-
-pub component App() {
-  return &lt;Theme.Provider value={5}&gt;&lt;Toolbar /&gt;&lt;/Theme.Provider&gt;
-<span class="add">// E0211 argument type mismatch: expected `string`, found `number`</span>
-}</pre>
-      </div>
-      <p>
-        A custom hook is a plain <code>fn</code> that calls hooks, and the hook rules above
-        follow it wherever it is called. There is no naming convention to learn and no
-        annotation: Glyph finds a hook by what it calls. Glyph has no tuple type yet, so a hook
-        that returns state and its setter returns them in a record, and the setter keeps its
-        type through it. Under 19 you can render the context itself,
-        <code>&lt;Theme value="dark"&gt;</code>, and it is checked the same way.
-        <code>Theme.Consumer</code> still works, but only <code>tsc</code> checks its render
-        function.
+        <code>Context&lt;string&gt;</code>, so <code>let n: number = useContext(Theme)</code> is
+        E0204, and a provider's <code>value</code> is checked like any other prop:
+        <code>&lt;Theme.Provider value={5}&gt;</code> is E0211. Under 19 you can render the
+        context itself, <code>&lt;Theme value="dark"&gt;</code>, and it is checked the same way.
+        A custom hook is a plain <code>fn</code> that calls hooks, found by what it calls, with
+        no naming rule; it returns state and setter in a record, since Glyph has no tuple type.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.5L2.5 8l3 4.5M10.5 3.5l3 4.5-3 4.5"/></svg></span><b>Prop spread</b>JSX prop spreading works too: <code>&lt;input {...register("email")} /&gt;</code> lowers

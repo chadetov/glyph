@@ -102,28 +102,7 @@ A hook call on the right of `&&`, `||` or `??` is not checked yet, and neither i
 
 ## Context and libraries
 
-React **Context** is `createContext`, a provider and `useContext`, as in TypeScript, and Glyph's checker types all three under `@types/react` 18 and 19. `createContext("light")` is a `Context<string>`, so what `useContext` reads is a `string`, and a provider's `value` is checked like any other prop:
-
-theme.glyph
-
-```
-import react { createContext, useContext }
-
-const Theme = createContext("light")
-
-pub component Toolbar() {
-  let n: number = useContext(Theme)
-// E0204 type mismatch: expected `number`, found `string`
-  return <p>{n}</p>
-}
-
-pub component App() {
-  return <Theme.Provider value={5}><Toolbar /></Theme.Provider>
-// E0211 argument type mismatch: expected `string`, found `number`
-}
-```
-
-A custom hook is a plain `fn` that calls hooks, and the hook rules above follow it wherever it is called. There is no naming convention to learn and no annotation: Glyph finds a hook by what it calls. Glyph has no tuple type yet, so a hook that returns state and its setter returns them in a record, and the setter keeps its type through it. Under 19 you can render the context itself, `<Theme value="dark">`, and it is checked the same way. `Theme.Consumer` still works, but only `tsc` checks its render function.
+React **Context** is `createContext`, a provider and `useContext`, as in TypeScript, and Glyph's checker types all three under `@types/react` 18 and 19. `createContext("light")` is a `Context<string>`, so `let n: number = useContext(Theme)` is E0204, and a provider's `value` is checked like any other prop: `<Theme.Provider value={5}>` is E0211. Under 19 you can render the context itself, `<Theme value="dark">`, and it is checked the same way. A custom hook is a plain `fn` that calls hooks, found by what it calls, with no naming rule; it returns state and setter in a record, since Glyph has no tuple type.
 
 - **Prop spread** JSX prop spreading works too: `<input {...register("email")} />` lowers to an object spread in the props, so the react-hook-form idiom needs no adapter.
 - **Zod types** Zod's value-derived types are first-class: `type FormData = z.infer<typeof schema>` works directly, no escape hatch.

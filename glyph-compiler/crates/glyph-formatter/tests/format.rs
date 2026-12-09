@@ -2332,3 +2332,36 @@ fn a_chain_with_two_tries_in_a_row_places_its_comments() {
         &format!("{returning}pub fn f() -> Result<number, string> {{\n  return Ok(\n    (g()? ?).length,\n    // c\n  )\n}}\n"),
     );
 }
+
+/// `glyph fmt` never writes two top-level items on one line (G379, record
+/// 246), which the parser refuses as E0013. Every item kind, with a trailing
+/// comment after several of them, is formatted, re-parsed and formatted
+/// again, and each item's first line in the output is one the parser starts
+/// a new item on.
+#[test]
+fn fmt_never_puts_two_top_level_items_on_one_line() {
+    let src = "module m\n\nimport std/io\nimport std/json as j\n\n@doc \"a\"\n@example a() == 1\npub fn a() -> int { return 1 } // after a\nfn b() -> int {\n  return 2\n}\npub async fn c() -> void {\n}\ntype A = int where value > 0 // after A\npub type B = { k: int }\nresource type H = { fd: int }\nconst X: int = 1 // after X\npub const Y: int = 2\npub interface I { n: int }\ncomponent C() -> Component { return <div></div> }\npub fn d() -> void {\n  io.print(j.stringify(X))\n}\n";
+    let once = fmt(src);
+    if let Err(e) = glyph_parser::parse(&once) {
+        panic!("fmt wrote a form the parser refuses: {e:?}\n{once}");
+    }
+    assert_eq!(fmt(&once), once, "not a fixed point");
+    let heads = [
+        "import ", "@", "pub fn ", "fn ", "pub async fn ", "type ", "pub type ",
+        "resource type ", "const ", "pub const ", "pub interface ", "component ",
+    ];
+    for line in once.lines() {
+        // A line holds one item: no second head after the first word.
+        if heads.iter().any(|h| line.starts_with(h)) {
+            for h in ["} pub ", "} fn ", "} type ", "} const ", "} component ", "} interface ", "} import ", "} @"] {
+                assert!(!line.contains(h), "two items on one line: {line}\n{once}");
+            }
+        }
+    }
+    for name in ["pub fn a", "fn b", "pub async fn c", "type A", "pub type B", "resource type H", "const X", "pub const Y", "pub interface I", "component C", "pub fn d", "import std/io", "import std/json", "@doc", "@example"] {
+        assert!(
+            once.lines().any(|l| l.starts_with(name)),
+            "`{name}` does not start a line:\n{once}"
+        );
+    }
+}

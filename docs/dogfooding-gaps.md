@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-605 entries, 427 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-149 are open. G144, the D28 boundary cast that never reached the returns a
+605 entries, 428 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14752,7 +14752,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.226 (the release build) by the rewritten probe `d/` (mode `eq`): passes at 1017, throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq` at 1018, 1249, 1250 and 1300, the same depths as 0.1.208.*
 
-- **G379. Two top-level declarations on one line parse.** `pub fn a() -> int {
+- **G379. [FIXED] Two top-level declarations on one line parse.** `pub fn a() -> int {
   return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`
   and `const X: int = 1 const Y: int = 2`, each on one line, exit 0, while an
   `import` followed by a declaration on the same line is E0002 and, since
@@ -14795,6 +14795,26 @@ and is the owner's to confirm.
   *Reproduced against 0.1.221 (the release build) by a fresh probe `top`: four same-line pairs of top-level declarations (`pub fn a ... } pub fn b ...`, `type A = int type B = string`, `const X: int = 1 const Y: int = 2`, `fn c ... } fn d ...`) are `no diagnostics` under `--no-tsc` and pass `tsc --strict`, while `top2` (`import std/io pub fn b() -> int { return 2 }` on one line) is still E0002 ("expected newline after import, found Pub").*
 
   *Reproduced against 0.1.227 (the release build) with the 0.1.221 probe `top`: four same-line pairs of top-level declarations (`pub fn a ... } pub fn b ...`, `type A = int type B = string`, `const X: int = 1 const Y: int = 2`, `fn c ... } fn d ...`) are `no diagnostics` under `--no-tsc` and pass `tsc --strict`, while `top2` (`import std/io pub fn b() -> int { return 2 }` on one line) is still E0002 ("expected newline after import, found Pub").*
+
+  **Fixed in 0.1.229 (record 246).** A top-level item (`fn`, `pub fn`,
+  `type`, `const`, `component`, `interface`, an `import`, or an annotation
+  line) that begins on the line where the item before it ended is E0013, and
+  the help names both items ("`pub fn b` begins on the line where `pub fn a`
+  ended; start it on a new line"). Record 246 ruled the import case (F3): an
+  `import` followed by a declaration on its line moved from E0002 to E0013,
+  so one code means one item per line; an `import` followed by a token that
+  cannot begin an item keeps E0002. A declaration written after an
+  annotation on its line was swallowed into the annotation's arguments and
+  surfaced as E0003 at the end of the file; it is E0013 too. Record 246's
+  ten probes, run against the published 0.1.227 (0.1.228 was not on npm) and
+  the release build: probes 1 to 4 went from exit 0 to E0013 under both
+  `check --no-tsc` and full `check`, probe 5 from E0002 to E0013, probe 8
+  from E0003 to E0013, and probes 6, 7, 9 and 10 are unchanged. The corpus
+  (`measure_corpus.py`, 404 units) shows 0 units that differ and
+  byte-identical emission, and no tracked `.glyph` file or docs snippet
+  writes two items on one line. `item_after_item.rs` in the parser's tests
+  and `fmt_never_puts_two_top_level_items_on_one_line` in the formatter's pin
+  the rule and that `glyph fmt` never writes the refused form.
 
 - **G380. [FIXED] A mutating method call needs no `mut`, so `grep "^\s*mut "` is not
   a complete audit of mutation.** D5 says it is. `xs.push(4)` and

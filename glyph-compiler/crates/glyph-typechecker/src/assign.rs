@@ -4272,10 +4272,22 @@ impl Assigner<'_> {
                 // A modeled React hook is checked against the form of it
                 // this call writes (G257, D82): the lazy `useState`, or
                 // `Ty::Unknown` for a form the table leaves to `tsc`.
-                if let Some(hook) = self.react_hook_callee(callee) {
+                if let (Some(hook), Some(major)) = (self.react_hook_callee(callee), self.react_major()) {
                     let arg_tys: Vec<Ty> = args.iter().map(|a| self.tm.get(a.span()).clone()).collect();
                     let sig = self.tm.get(callee.span()).clone();
-                    let call_sig = crate::react_model::specialize(hook, sig, &arg_tys, type_args.len());
+                    // React's `useRef<T>(initialValue: T | null)` overload
+                    // (G687): a written type argument that is not a
+                    // `Nullable`, given a `Nullable`.
+                    let is_nullable = |t: &Ty| {
+                        let t = self.canonicalize_aliases(t);
+                        matches!(self.prelude_container(&t), Some(("Nullable", _)))
+                    };
+                    let null_for_plain = match (type_args.first(), arg_tys.first()) {
+                        (Some(written), Some(arg)) => is_nullable(arg) && !is_nullable(&self.lowerer.lower(written)),
+                        _ => false,
+                    };
+                    let form = crate::react_model::CallForm { type_args: type_args.len(), null_for_plain };
+                    let call_sig = crate::react_model::specialize(hook, sig, &arg_tys, form, major);
                     self.tm.insert(callee.span(), call_sig);
                 }
                 // A built-in method with a rest parameter takes as many
@@ -6613,25 +6625,29 @@ impl Assigner<'_> {
     }
 
     /// Whether React's hooks are typed by the modeled table in this project
-    /// (G257, D82): its installed `@types/react` has the modeled major.
+    /// (G257, D82): its installed `@types/react` has a modeled major.
     fn react_modeled(&self) -> bool {
-        self.decl_ty_resolver.react_types().modeled()
+        self.react_major().is_some()
+    }
+
+    /// The installed `@types/react` major, when the table models it (18 or
+    /// 19, G637).
+    fn react_major(&self) -> Option<u32> {
+        self.decl_ty_resolver.react_types().modeled_major()
     }
 
     /// The modeled signature of the React hook `field`, under either import
     /// spelling, or `None` where the table does not apply or does not hold it.
     fn react_hook_ty(&self, field: &str) -> Option<Ty> {
-        if !self.react_modeled() {
-            return None;
-        }
-        crate::react_model::hook_ty(field, self.stdlib_array_ty(Ty::UnknownTop)?)
+        let major = self.react_major()?;
+        crate::react_model::hook_ty(field, self.stdlib_array_ty(Ty::UnknownTop)?, major)
     }
 
     /// The modeled hook `callee` names, under either import spelling, when
     /// the table applies to this project.
     fn react_hook_callee(&self, callee: &Expr) -> Option<&'static str> {
         let name = self.react_callee_name(callee)?;
-        crate::react_model::hook_row(&name).map(|r| r.name)
+        crate::react_model::hook_row(&name, self.react_major()?).map(|r| r.name)
     }
 
     /// The name `callee` reads from `react`, under either import spelling,
@@ -8777,8 +8793,8 @@ impl Assigner<'_> {
     fn transparent_body(&self, ty: &Ty) -> Option<Ty> {
         // React's `Dispatch<A>` and `MutableRefObject<T>` (D82) are second
         // names for a function type and a record, under any spelling.
-        if self.react_modeled() {
-            if let Some(body) = crate::react_model::transparent_body(ty) {
+        if let Some(major) = self.react_major() {
+            if let Some(body) = crate::react_model::transparent_body(ty, major) {
                 return Some(body);
             }
         }
@@ -10104,9 +10120,10 @@ impl Assigner<'_> {
             },
             fields,
         };
-        // React's `MutableRefObject<T>` (D82): the one field `current`.
-        if self.react_modeled() {
-            if let Some(Ty::Record { fields }) = crate::react_model::transparent_body(ty) {
+        // React's `MutableRefObject<T>` (D82), and 19's `RefObject<T>`: the
+        // one field `current`.
+        if let Some(major) = self.react_major() {
+            if let Some(Ty::Record { fields }) = crate::react_model::transparent_body(ty, major) {
                 return Some(undeclared(fields));
             }
         }

@@ -4,7 +4,8 @@
 //! when the element unmounts. `<input>` renders an `HTMLInputElement`, so the
 //! ref `<input ref={r}>` takes is one whose value can hold an
 //! `HTMLInputElement` and `null`:
-//! - a `MutableRefObject<Nullable<dom.HtmlElement<L>>>`;
+//! - a `MutableRefObject<Nullable<dom.HtmlElement<L>>>` (under `@types/react`
+//!   19, the `RefObject` its `useRef` returns);
 //! - a `fn(Nullable<dom.HtmlElement<L>>) -> void` callback;
 //! - either of those as a `Nullable`, which React reads as no ref.
 //!
@@ -16,9 +17,9 @@
 //!
 //! Anything else is E0211 at the attribute. The rule applies to the elements
 //! whose name is a key of `HTMLElementTagNameMap`, and only where the table of
-//! React 18's hooks applies (D82), since `MutableRefObject` is that table's
-//! type. A value the checker cannot type, an element type it cannot read, and
-//! a `ref` on a component element are not judged.
+//! React's hooks applies (D82, `@types/react` 18 or 19), since the ref object
+//! is that table's type. A value the checker cannot type, an element type it
+//! cannot read, and a `ref` on a component element are not judged.
 //!
 //! Which refusals `tsc` makes too. An intrinsic element is emitted as
 //! `__glyph_el("input", props)`, which types its props through
@@ -179,7 +180,10 @@ impl Assigner<'_> {
             let read = written.as_ref().map(|w| self.canonicalize_aliases(w));
             let expected = match read.as_ref().unwrap_or(&canonical) {
                 Ty::Fn { .. } => format!("fn({element}) -> void"),
-                _ => format!("MutableRefObject<{element}>"),
+                _ => format!(
+                    "{}<{element}>",
+                    crate::react_model::ref_object_name(self.react_major().unwrap_or(18))
+                ),
             };
             let (expected, nullable) = match &written {
                 Some(inner) => (
@@ -222,7 +226,8 @@ impl Assigner<'_> {
         let canonical = self.canonicalize_aliases(found);
         match &canonical {
             Ty::Unknown | Ty::Param { .. } | Ty::Never => RefFit::Undecided,
-            // `MutableRefObject<T>` reads as the record `{ current: T }`.
+            // `MutableRefObject<T>` (and 19's `RefObject<T>`) reads as the
+            // record `{ current: T }`.
             Ty::Record { fields } => match fields.as_slice() {
                 [f] if f.name.as_ref() == "current" && !f.optional => self.element_fit(&f.ty, target),
                 _ => any(),

@@ -57,7 +57,7 @@ pub type Hooks = BTreeMap<String, String>;
 
 /// Whether `name` is one of React's hooks.
 pub fn is_react_hook(name: &str) -> bool {
-    crate::react_model::hook_row(name).is_some() || crate::react_model::UNMODELED_HOOKS.contains(&name)
+    crate::react_model::is_table_hook(name) || crate::react_model::UNMODELED_HOOKS.contains(&name)
 }
 
 fn module_key(path: &glyph_ast::ModulePath) -> String {

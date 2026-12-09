@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-591 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-145 are open. G144, the D28 boundary cast that never reached the returns a
+594 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19432,6 +19432,16 @@ and is the owner's to confirm.
 
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 724 (195 shared with G680) findings in seed 1's 50,000 programs name G724.*
 
+  Two notes from record 239. An `any` inside a field is dropped as a
+  candidate too: `g({ v: loose(), }, true, true).length` binds `bool` and is
+  E0210, where `tsc` takes the `any` and accepts (seed 236 programs 994,
+  1935, 3327 and 4846). G724's release must say that an undecided candidate
+  collected through a field makes the binding undecided, as `tsc`'s `any`
+  absorbs the others. And the message for #994, `const K = g({ v: R, }, {
+  name: "x", n: 2, }, { v: loose(), })`, reads "expected `record`, found
+  `Rec`": the binding is the literal's type `{ name: "x", n: number }`, and
+  the message prints `record` for it.
+
 - **G725. The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
   binds the supertype; Glyph keeps the first candidate and refuses the rest.
@@ -19564,6 +19574,58 @@ and is the owner's to confirm.
   `tsc` accepts it; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. In seed 1's 50,000 programs: 198
   findings name G734 (exhaustiveness refused with Glyph's type for the call
   undecided).*
+
+- **G735. A `match`'s variant arms give the scrutinee generic call its
+  type.** With `type Shape = Circle(number) | Empty`, `fn g<T>(p0: T) -> T`
+  and `loose_arr()` an `extern_ts("any[]")`, `match g(loose_arr()) {
+  Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, and hover on the
+  call answers `Shape`, a type no argument supplied. `tsc` never infers from
+  `case` labels: it types the call `LooseArr` and refuses the emitted
+  `.tag`/`.value` reads (TS2339, TS2551). The checker judges the arms against
+  a type the program never produced. With a decided argument instead
+  (`g(XS)`, an `Array<string>`) the arms are E0208, so the undecided call is
+  what lets the arms type it. Ships with G729, G731 and G732 (record 239).
+  Breaking: new refusals `tsc` makes. Found by the inference generator.
+
+  *Reproduced against 0.1.223 (the release build): the hand program above passes `check --no-tsc` with hover `Shape` at
+  `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236
+  programs 1816 (`match g(XS, Some(XS), loose_arr()) { Circle(k) => 0, Empty
+  => 1, }` under `T: unknown`, hover `Shape`) and 1537 (with G728) reproduce
+  it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+- **G736. An omitted lambda parameter is typed from an argument written after
+  it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)
+  -> void, p1: fn() -> T, p2: T) -> T`, `g(fn(x) { }, fn() { jn(M, "c") }, O)`
+  is E0211 "expected `fn(Mode | "c" | Other) -> void`, found `fn(Other) ->
+  void`: parameter 1: the slot passes a `string`, which the function's
+  `Other` parameter does not take". D55 lets only arguments written before
+  the lambda type an omitted parameter, and a parameter nothing has bound
+  stays not typed; here `x` was typed `Other` from the third argument and
+  then refused against the whole binding. The message also contradicts
+  itself: it says the slot passes a `string` and expects `Mode | "c" |
+  Other`. `tsc` accepts. Ships with G726 (record 239). Found by the inference
+  generator.
+
+  *Reproduced against 0.1.223 (the release build): a hand program with that signature, `mode_a()` for `M` and
+  `other_x()` for `O`, draws that E0211 under `check --no-tsc`; seed 236
+  program 4629 (`const K = g(fn(x) { }, fn() { jn(M, "c") }, O)`, hover
+  `Mode | "c" | Other`) reproduces it with `python3 scripts/fuzz_inference.py --seed 236 --only N`, and `tsc` accepts its
+  projection.*
+
+- **G737. D66's `let` widening is lost when a join passes through another
+  generic call.** With `fn id<T: unknown>(a: T) -> T`, `let j =
+  id(jn(mode_a(), "c"))` then `mut j = "d"` is E0204 "expected `Mode |
+  "c"`, found `"d"`", while `let k = jn(mode_a(), "c")` then `mut k = "d"` is
+  accepted. D66 says a generic call whose result took a literal from a
+  written one widens at an unannotated `let` (D92, G658); the second call
+  keeps the join instead. `tsc` accepts both. Not breaking: it removes a
+  refusal. Ships with G725 (record 239). Found by the inference generator.
+
+  *Reproduced against 0.1.223 (the release build): that hand program gives the one E0204 at `mut j` under `check
+  --no-tsc`; without the `T: unknown` bound on `id` it is accepted, so the
+  bound is part of the reproduction. Seed 236 program 3046 (`let j =
+  g(jn(M, "c"))` then `mut j = "d"` under `T: unknown`) reproduces it with
+  `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

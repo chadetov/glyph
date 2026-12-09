@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-605 entries, 428 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+606 entries, 428 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+149 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14803,16 +14803,20 @@ and is the owner's to confirm.
   ended; start it on a new line"). Record 246 ruled the import case (F3): an
   `import` followed by a declaration on its line moved from E0002 to E0013,
   so one code means one item per line; an `import` followed by a token that
-  cannot begin an item keeps E0002. A declaration written after an
-  annotation on its line was swallowed into the annotation's arguments and
-  surfaced as E0003 at the end of the file; it is E0013 too. Record 246's
-  ten probes, run against the published 0.1.227 (0.1.228 was not on npm) and
-  the release build: probes 1 to 4 went from exit 0 to E0013 under both
-  `check --no-tsc` and full `check`, probe 5 from E0002 to E0013, probe 8
-  from E0003 to E0013, and probes 6, 7, 9 and 10 are unchanged. The corpus
-  (`measure_corpus.py`, 404 units) shows 0 units that differ and
-  byte-identical emission, and no tracked `.glyph` file or docs snippet
-  writes two items on one line. `item_after_item.rs` in the parser's tests
+  cannot begin an item keeps E0002. Record 247 added the `module` header:
+  `module main pub fn f() -> int { return 1 }` moved from E0002 to E0013
+  too. A declaration written after an annotation on its line was swallowed
+  into the annotation's arguments and surfaced as E0003 at the end of the
+  file; it is E0013 too. Record 246's ten probes, run against the published
+  0.1.228 and the release build: probes 1 to 4 went from exit 0 to E0013
+  under both `check --no-tsc` and full `check`, probe 5 from E0002 to
+  E0013, probe 8 from E0003 to E0013, and probes 6, 7, 9 and 10 are
+  unchanged; the published 0.1.227 gives byte-identical output. The corpus
+  (`measure_corpus.py`, 404 units, against the published 0.1.228) shows 0
+  units that differ and byte-identical emission, the 32 apps give identical
+  output under full `check`, and no tracked `.glyph` file or docs snippet
+  writes two items on one line. The by-hand migration has no `glyph fix`
+  repair yet (G702). `item_after_item.rs` in the parser's tests
   and `fmt_never_puts_two_top_level_items_on_one_line` in the formatter's pin
   the rule and that `glyph fmt` never writes the refused form.
 
@@ -19289,6 +19293,17 @@ and is the owner's to confirm.
   under full `check` with TS2769 at the provider element, under both
   binaries; the same element over `make("a")`, with `fn make(m: Mode) ->
   Context<Mode> { return createContext(m) }`, exits 0 under both checks.*
+- **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
+  one.** Since 0.1.229 a top-level item, or the `module` header's first
+  item, that begins on the line where another ended is E0013 (G379). The
+  repair is fully determined: insert a newline before the item E0013 points
+  at. `glyph fix` does not offer it, and `glyph fmt` formats only files that
+  parse, so the migration is by hand. Filed by record 247; the corpus and
+  the 32 apps hit the rule nowhere, so nothing waits on it.
+
+  *Reproduced against 0.1.229 (the dev build): `glyph fix` on `pub fn a()
+  -> int { return 1 } pub fn b() -> int { return 2 }` leaves the file as it
+  was, and `glyph fmt` refuses it with E0013.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is

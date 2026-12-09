@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.224, 223 in all, and 26 of them shipped between 1 Dec 2026 and 9 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 90 entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.225, 224 in all, and 27 of them shipped between 1 Dec 2026 and 10 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 91 entries carry the marker. It is applied by running the smallest affected program under both versions, not by reading the diff, and releases before 0.1.99 were not tested this way, so an unmarked old release is untested rather than safe.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.225](https://glyphlang.io/versions/2026-12/#0.1.225): “The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected.”
 - [0.1.224](https://glyphlang.io/versions/2026-12/#0.1.224): “The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected.”
 - [0.1.223](https://glyphlang.io/versions/2026-12/#0.1.223): “None of the example apps is affected.”
 - [0.1.222](https://glyphlang.io/versions/2026-12/#0.1.222): “None of the example apps is affected.”
 - [0.1.220](https://glyphlang.io/versions/2026-12/#0.1.220): “None of the example apps is affected.”
 - [0.1.219](https://glyphlang.io/versions/2026-12/#0.1.219): “The example apps were checked against 0.1.219, and none of them is affected.”
-- [0.1.218](https://glyphlang.io/versions/2026-12/#0.1.218): The note does not say.
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

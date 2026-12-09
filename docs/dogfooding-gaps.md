@@ -12983,6 +12983,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): unchanged, `return <p>abc` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` with the `{"}"}` help.*
 
+  *Reproduced against 0.1.225 (the release build): unchanged, `return <p>abc` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` with the `{"}"}` help.*
+
 - **G332. An entity in a JSX attribute string is emitted as written.**
   `<p title="&amp;">x</p>` compiles and emits the five characters `&amp;`,
   where TSX decodes it to `&`. Record 93 refused entities in JSX text for this
@@ -13066,6 +13068,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): unchanged, `<p>a < b</p>` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{"<"}`.*
 
+  *Reproduced against 0.1.225 (the release build): unchanged, `<p>a < b</p>` is ``[E0002] Error: parse: expected JSX element or attribute name, found LAngle`` with the general help, not `{"<"}`.*
+
 - **G334. An invisible character outside a string is named raw, and a BOM is
   refused.** `unexpected character` prints a no-break space, U+200B, a lone
   combining mark or a byte-order mark between backticks as it is, so the
@@ -13109,6 +13113,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build): unchanged, a BOM at offset 0, a no-break space and U+200B are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
 
   *Reproduced against 0.1.219 (the release build): unchanged, a BOM at offset 0, a no-break space and U+200B are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
+
+  *Reproduced against 0.1.225 (the release build): unchanged, a BOM at offset 0, a no-break space and U+200B are each ``[E0001] Error: parse: lex error: unexpected character`` with the raw character between the backticks and no `U+XXXX`.*
 
 - **G335. [FIXED] `glyph fmt` writes a statement starting with `(` after one that
   absorbs it as a call.** In a block, `let a = 1` followed by `load()?` and an
@@ -13942,6 +13948,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): unchanged, with `import orders { OrderStatus, Pending, Paid, Cancelled }` `glyph fix` prints "removed 2 unused import(s)", rewrites the import to `{ OrderStatus, Pending }`, and then declines the E0200 listing `Paid` and `Cancelled` (a pre-fix copy rebuilt from the entry text was used).*
 
+  *Reproduced against 0.1.225 (the release build): unchanged, with `import orders { OrderStatus, Pending, Paid, Cancelled }` `glyph fix` prints "removed 2 unused import(s)", rewrites the import to `{ OrderStatus, Pending }`, and then declines the E0200 listing `Paid` and `Cancelled` (a pre-fix copy rebuilt from the entry text was used).*
+
 - **G360. `glyph fix`'s decline names a catch-all that comes before the head
   as the arm a rename would take from.** With `other => 2` before `Loadd(n)
   => n`, the decline says "its arm `other` handles `Loaded` now, so renaming
@@ -14024,6 +14032,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): unchanged, `glyph fix` on the lowercase-variant probe applies the E0220 rename of `Loadd` to `Loaded` and still declines the E0200 listing `Loaded`, and `check` on the fixed file reports no diagnostics (a pre-fix copy rebuilt from the entry text was used).*
 
+  *Reproduced against 0.1.225 (the release build): unchanged, `glyph fix` on the lowercase-variant probe applies the E0220 rename of `Loadd` to `Loaded` and still declines the E0200 listing `Loaded`, and `check` on the fixed file reports no diagnostics (a pre-fix copy rebuilt from the entry text was used).*
+
 - **G356. A namespaced `is m.T` or `is m.G<X>` pattern has no lowering.** With
   `import w`, `match v { is w.P => … }` is E0300 ("an `is` check on an
   unsupported type"), while `w.P.is(v)` compiles and `import w { P }` with
@@ -14071,6 +14081,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build): unchanged, record 107's a, b and d (rebuilt from the entry text) are ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean and runs.*
 
   *Reproduced against 0.1.219 (the release build): unchanged, record 107's a, b and d (rebuilt from the entry text) are ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean and runs.*
+
+  *Reproduced against 0.1.225 (the release build): unchanged, record 107's a, b and d (rebuilt from the entry text) are ``[E0300] Error: emit: TS emission for an `is` check on an unsupported type is not implemented yet``, while the `w.P.is(v)` control checks clean and runs.*
 
 - **G357. [FIXED] `is Record<K, V>` and `is Array<X>` narrow on the container's shape
   alone.** `match v { is Record<string, int> => … }` takes the arm for `{ a:
@@ -14561,6 +14573,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build) with a stand-in for record 113's probe v3: `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs.*
 
   *Reproduced against 0.1.219 (the release build) with a stand-in for record 113's probe v3: `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs.*
+
+  *Reproduced against 0.1.225 (the release build) with a stand-in for record 113's probe v3: `json.parse<Idx<Tier>>` with `type Idx<K: string> = { m: Record<K, int>, }` is still ``[E0304] Error: emit: cannot validate `Idx<Tier>`: `Idx`'s field `m` has type `Record<K, int>`, and a key type given by a type parameter is not checked at run time``, and so is `Idx.parse<Tier>(json.parse(s))` checked alone; `json.parse<Idx<string>>` passes `check --no-tsc` and runs.*
 
 - **G375. A `Record` check reports the whole map, not the entry.** A bad
   value, a stray key and a missing member all report ``field `m` must be
@@ -16021,6 +16035,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): unchanged, `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])` and `db.query("SELECT * FROM users WHERE name = '${first} ${last}'", [])` are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite.*
 
+  *Reproduced against 0.1.225 (the release build): unchanged, `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])` and `db.query("SELECT * FROM users WHERE name = '${first} ${last}'", [])` are each E0239 under `check --no-tsc` with the general help ``Build the query from constants and pass values in the array; a structure that must vary goes through `taint.sanitize` and `sqlite.from_trusted`.`` and no rewrite.*
+
 - **G412. [FIXED] The formatter and the emitter erase a written `unknown` on a
   lambda parameter.** The parser recorded an omitted lambda annotation as a
   written `unknown` path, so the two were one node and three stages read it
@@ -16408,6 +16424,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `number` ``.*
 
   *Reproduced against 0.1.219 (the release build): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `number` ``.*
+
+  *Reproduced against 0.1.225 (the release build): `let s: string = pick(5, async fn(n) { await save(1) })` with `fn pick<T>(x: T, f: fn(T) -> void) -> T` gives E0211 and no E0204 under `check --no-tsc`; the same call with a sync callback gives E0204 ``expected `string`, found `number` ``.*
 
 - **G423. [FIXED] Glyph's checker does not type the stdlib `Set`, `Store` and `Deque`,
   so their writes are outside D5's audit.** `let a: number = set.create<string>()`
@@ -18832,6 +18850,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build), with react@18 and @types/react 18.3.32: the `ref` attribute is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
+  *Reproduced against 0.1.225 (the release build), with react@18 and @types/react 18.3.32: the `ref` attribute is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
+
 - **G635. Context values are not typed by Glyph's checker.** `const Theme =
   createContext("light")`, `<Theme.Provider value="dark">` and
   `useContext(Theme)` compile and run through `tsc`, but `let n: number =
@@ -18855,6 +18875,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
 
   *Reproduced against 0.1.219 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
+
+  *Reproduced against 0.1.225 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
 
 - **G636. The hooks G257's plan leaves out stay unchecked by Glyph.**
   Decision record 208 specifies G257's fix as a table of seven hooks:
@@ -18881,6 +18903,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build), with @types/react 18.3.32 and again with @types/react 19.3.3: `let n: number = useId()` is `no diagnostics` under `--no-tsc` and TS2322 under full `check`.*
 
+  *Reproduced against 0.1.225 (the release build), with @types/react 18.3.32 and again with @types/react 19.3.3: `let n: number = useId()` is `no diagnostics` under `--no-tsc` and TS2322 under full `check`.*
+
 - **G637. The planned hook types are for `@types/react` 18 only.** Decision
   record 208 gates G257's table on the project's installed `@types/react`
   having major version 18; on 19, or with no types, every hook stays
@@ -18905,6 +18929,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
 
   *Reproduced against 0.1.219 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
+
+  *Reproduced against 0.1.225 (the release build), with react@19 and @types/react 19.3.3: `examples/apps/todo`'s `app.glyph` and `main.glyph` pass full `check`; the `set_count("x")` counter is `no diagnostics` under `--no-tsc` and TS2345 under full `check` (with @types/react 18.3.32 the same counter is E0211 from Glyph's own checker).*
 
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
@@ -18938,6 +18964,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`. The emitter now calls `__glyph_el` from `.glyph-runtime/internal/react` in place of `React.createElement`, but `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
   *Reproduced against 0.1.219 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`. The emitter now calls `__glyph_el` from `.glyph-runtime/internal/react` in place of `React.createElement`, but `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
+
+  *Reproduced against 0.1.225 (the release build), driven in Playwright with Chromium, with @vitejs/plugin-react 4.3.4 and Vite 5.4.21: under `glyph build . --out gen --watch`, editing the add label in `app.glyph` rewrote `gen/app.ts`, its map and `gen/.glyph-runtime/internal/react.ts`, and gave two page loads and a counter at 0; editing the same string in `gen/app.ts` directly, with no watch running, did the same, and Vite logged `page reload gen/app.ts`. The emitter calls `__glyph_el` from `.glyph-runtime/internal/react` in place of `React.createElement`, but `gen/app.ts` still does not import `react/jsx-runtime` itself, so the plugin gives it no Fast Refresh.*
 
 - **G639. [DECIDED - not planned] Class components.** Glyph has no classes,
   so `class Old extends Component { }` is E0003 at `class`. Decision record
@@ -19253,6 +19281,8 @@ and is the owner's to confirm.
   third and refuses the second.*
 
   *Reproduced against 0.1.219 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. `tsc` 6.0.3 accepts the first and third and refuses the second.*
+
+  *Reproduced against 0.1.225 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. `tsc` 6.0.3 accepts the first and third and refuses the second.*
 
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
@@ -19662,6 +19692,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): a minimal two-module stand-in for `p7/` (a local `type HasName` and `import a` with `a.HasName`) prints "expected `HasName`, found `HasName`" under `check --no-tsc`, as E0204 for a `let` annotation and as E0211 for a call argument.*
 
+  *Reproduced against 0.1.225 (the release build): a minimal two-module stand-in for `p7/` (a local `type HasName` and `import a` with `a.HasName`) prints "expected `HasName`, found `HasName`" under `check --no-tsc`, as E0204 for a `let` annotation and as E0211 for a call argument.*
+
 - **G653. The E0251 message on an F-bound prints the bound unsubstituted.**
   Under `fn maxof<T: Cmp<T>>`, a type argument `CBad` that lacks `cmp` is
   E0251, and E0251's own rule checks `CBad` against `Cmp<CBad>`, but the
@@ -19848,6 +19880,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): `glyph query signatures --type 'fn(string) -> string'` lists `std/string::trim` and `std/string::upper` among 9 EXACT matches but no method; `not_searched` counts 105 methods of `string`, `Array` and `number`.*
 
+  *Reproduced against 0.1.225 (the release build): `glyph query signatures --type 'fn(string) -> string'` lists `std/string::trim` and `std/string::upper` among 9 EXACT matches but no method; `not_searched` counts 105 methods of `string`, `Array` and `number`.*
+
 - **G562. A function value where a non-function type is declared passes.**
   With `f: fn(number) -> void`, `let a: Array<number> = f` and `let o:
   Option<number> = f` pass `check --no-tsc`; full `check` reports TS2322 for
@@ -19871,6 +19905,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
 
+  *Reproduced against 0.1.225 (the release build): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
+
 - **G563. A modeled stdlib type where a primitive is declared passes.** With
   `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
   reports `TS2322 Type 'Timer' is not assignable to type 'string'`. A stdlib
@@ -19891,6 +19927,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
 
   *Reproduced against 0.1.219 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
+
+  *Reproduced against 0.1.225 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
 
 - **G564. A record, a container or a primitive where a function type or a
   modeled stdlib type is declared passes.** The reverse of G562 and G563.
@@ -19919,6 +19957,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build): `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string`, and `takes_timer(s)` and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`, `s: string`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 five times.*
 
   *Reproduced against 0.1.219 (the release build): `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string`, and `takes_timer(s)` and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`, `s: string`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 five times.*
+
+  *Reproduced against 0.1.225 (the release build): `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string`, and `takes_timer(s)` and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`, `s: string`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 five times.*
 
 - **G705. Signature search leaves undecided a bound or a structural pairing
   the call accepts.** With `by_name<T: HasName>(x: T)` (`interface HasName {

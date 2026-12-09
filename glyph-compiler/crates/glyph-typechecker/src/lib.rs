@@ -1363,6 +1363,17 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G591, D82: a literal index past the end of a React hook's result
+    /// (`p[2]`, `p["2"]`, `p[1.5]`, `p[-1]` on a `useState` pair). The pair
+    /// is a tuple of two under `tsc`, which refuses each (TS2493, TS2514),
+    /// and Glyph's index throws a `RangeError` there at run time (D77).
+    #[error("{message}")]
+    HookIndexPastEnd {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G386, G442, D99: an operand of `&&`, `||` or `!`, or the `cond` of an
     /// `<if>`, that is not a `bool` (`requested || 3` with `requested:
     /// number`, `!s` with `s: string`), and a JSX child written as
@@ -2229,6 +2240,7 @@ impl TypeError {
             TypeError::BigIntOperator { span, .. } => *span,
             TypeError::EffectReturnsValue { span, .. } => *span,
             TypeError::HookCallOrder { span, .. } => *span,
+            TypeError::HookIndexPastEnd { span, .. } => *span,
             TypeError::NonBoolOperand { span, .. } => *span,
             TypeError::AbsentBuiltinResult { span, .. } => *span,
             TypeError::DeprecatedBuiltinMember { span, .. } => *span,
@@ -2299,6 +2311,7 @@ impl TypeError {
             TypeError::BigIntOperator { .. } => "E0258",
             TypeError::EffectReturnsValue { .. } => "E0261",
             TypeError::HookCallOrder { .. } => "E0262",
+            TypeError::HookIndexPastEnd { .. } => "E0260",
             TypeError::NonBoolOperand { .. } => "E0264",
             TypeError::DeprecatedBuiltinMember { .. } => "E0244",
             TypeError::NoTextForm { .. } => "E0237",
@@ -2385,6 +2398,7 @@ impl TypeError {
         | TypeError::BigIntOperator { help, .. }
         | TypeError::EffectReturnsValue { help, .. }
         | TypeError::HookCallOrder { help, .. }
+        | TypeError::HookIndexPastEnd { help, .. }
         | TypeError::NonBoolOperand { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
@@ -2790,6 +2804,7 @@ impl TypeError {
             TypeError::BigIntOperator { .. } => unreachable!("answered above with its computed help"),
             TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookCallOrder { .. } => unreachable!("answered above with its computed help"),
+            TypeError::HookIndexPastEnd { .. } => unreachable!("answered above with its computed help"),
             TypeError::NonBoolOperand { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
         }))

@@ -320,7 +320,7 @@ fn is_numeric_name_type(ty: &Ty) -> bool {
 /// treats a property name that passes it as the numeric property, so `"0"`,
 /// `"1.5"`, `"-1"`, `"1e+21"`, `"NaN"` and `"Infinity"` pass, and `"01"`,
 /// `"1e3"`, `"1.0"`, `"+1"`, `"-0"` and `"1e21"` do not.
-fn is_numeric_name(s: &str) -> bool {
+pub(super) fn is_numeric_name(s: &str) -> bool {
     if matches!(s, "NaN" | "Infinity" | "-Infinity") {
         return true;
     }

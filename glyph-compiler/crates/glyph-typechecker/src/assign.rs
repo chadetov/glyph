@@ -28,6 +28,7 @@ use glyph_resolver::{
 mod coalesce;
 mod duplicate_names;
 mod element_ref;
+mod hook_pair;
 mod index_key;
 mod prelude_issue;
 mod signature;
@@ -3304,6 +3305,12 @@ impl Assigner<'_> {
                             // The key is held to the key type on a write as
                             // on a read (G511, D79).
                             self.judge_index_key(object, index);
+                            // A position past the end of a hook result is
+                            // refused on a write as on a read (G591).
+                            let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+                            if let Some(hook_pair::PairSlot::PastEnd) = self.hook_pair_slot(&obj_ty, index) {
+                                self.report_hook_index_past_end(object, index, &obj_ty, *span);
+                            }
                             // The node still needs a type: every expression
                             // carries one, and the lvalue is an expression.
                             // Only the E0224 judgement is skipped.
@@ -3466,8 +3473,17 @@ impl Assigner<'_> {
                 let ty = self.tm.get(target.span()).clone();
                 Some((ty, MutPlaceOrigin::Field { field: field.to_string() }))
             }
-            Expr::Index { object, .. } => {
+            Expr::Index { object, index, .. } => {
                 let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+                // A hook result's element at a literal position (G591); any
+                // other write into one is undecided.
+                if crate::react_model::hook_result_items(&obj_ty).is_some() {
+                    let Some(hook_pair::PairSlot::Element(ty)) = self.hook_pair_slot(&obj_ty, index) else {
+                        return None;
+                    };
+                    let container = ty_display(&self.named_params(&obj_ty));
+                    return Some((ty, MutPlaceOrigin::Element { container, map: false }));
+                }
                 // The same lookup a read of the slot uses (D77, record 203).
                 let (ty, container_kind) = self.indexed_element_ty(&obj_ty)?;
                 let map = container_kind == IndexedContainer::Map;
@@ -4140,8 +4156,18 @@ impl Assigner<'_> {
                 // A string key naming a built-in method is E0234's read in
                 // its index spelling (G425), called or not.
                 let method_read = self.judge_indexed_method(object, index, *span, &obj_ty);
+                // A hook result read by position (G591).
+                let pair_slot = self.hook_pair_slot(&obj_ty, index);
                 let ty = match self.indexed_element_ty(&obj_ty) {
                     _ if method_read => Ty::Unknown,
+                    _ if crate::react_model::hook_result_items(&obj_ty).is_some() => match pair_slot {
+                        Some(hook_pair::PairSlot::Element(elem)) => elem,
+                        Some(hook_pair::PairSlot::PastEnd) => {
+                            self.report_hook_index_past_end(object, index, &obj_ty, *span);
+                            Ty::Unknown
+                        }
+                        None => Ty::Unknown,
+                    },
                     Some((elem, IndexedContainer::Array)) => elem,
                     Some((_, IndexedContainer::Map)) => match self.map_read(&obj_ty) {
                         Some(Ok(read)) => read,
@@ -9805,6 +9831,13 @@ impl Assigner<'_> {
             if let Some(args) = self.prelude_app(&current, "Array") {
                 let elem = args.first().cloned().unwrap_or(Ty::Unknown);
                 return Some((BuiltinReceiver::Array, elem));
+            }
+            // A React hook's result is a tuple, so an array receiver to E0240,
+            // E0234 and E0242 and to D79's key rule (G592). Its element is
+            // the union of its items under `tsc`, which Glyph cannot hold, so
+            // the element is undecided and only the method's name is judged.
+            if crate::react_model::hook_result_items(&current).is_some() {
+                return Some((BuiltinReceiver::Array, Ty::Unknown));
             }
             current = match &current {
                 Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {

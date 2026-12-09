@@ -28,6 +28,18 @@ pub(crate) fn parse_module(p: &mut Cursor) -> Result<Module, ParseError> {
     p.skip_newlines();
     while !p.is_at_end() {
         let decl = parse_top_level(p)?;
+        // G379: a top-level item does not begin on the line where the one
+        // before it ended, so `grep '^pub fn b'` finds every `b` (D1). A
+        // token that cannot begin an item keeps the error it had.
+        if !starts_line(p) {
+            if let Some(item) = item_head(p) {
+                return Err(ParseError::ItemOnSameLine {
+                    before: decl_head(&decl),
+                    item,
+                    span: p.peek_span(),
+                });
+            }
+        }
         items.push(decl);
         p.skip_newlines();
     }
@@ -97,6 +109,115 @@ fn parse_dotted_path(
         segments,
         span: Span::new(start_span.start, end_span.end),
     })
+}
+
+/// Whether the current token is the first on its line: the token before it
+/// is a `Newline` (a declaration may consume the one that ends it), or the
+/// source between them holds a line break.
+fn starts_line(p: &mut Cursor) -> bool {
+    matches!(p.previous_token(), Some(Token::Newline)) || p.line_break_before_current()
+}
+
+/// The head of the top-level item the current token begins, as E0013 names
+/// it (`pub fn b`, `type B`, `import std/io`, `@doc`), or `None` when the
+/// token does not begin one.
+///
+/// A keyword that can also begin an expression counts only with the name a
+/// declaration gives it, so `fn(x) => x`, a lambda, is not an item, while
+/// `fn f` is: two words side by side are never one expression. That makes
+/// the answer safe inside an annotation's arguments too, which are an
+/// expression (G379).
+fn item_head(p: &mut Cursor) -> Option<String> {
+    let at = |p: &mut Cursor, i: usize| p.peek_at(i).cloned();
+    let is_name = |t: &Option<Token>| matches!(t, Some(Token::Identifier(_)));
+    let mut i = 0;
+    let mut words: Vec<Span> = Vec::new();
+    match at(p, 0)? {
+        Token::At => {
+            let name = at(p, 1)?;
+            if !matches!(name, Token::Identifier(_)) && name.as_field_name().is_none() {
+                return None;
+            }
+            let start = p.peek_span();
+            let end = p.peek_span_at(1)?;
+            return (start.end == end.start).then(|| p.slice(start.start, end.end).to_string());
+        }
+        Token::Import => {
+            // `import` and the path, which is written without spaces.
+            let first = at(p, 1)?;
+            if !matches!(first, Token::Identifier(_) | Token::At) && first.as_field_name().is_none() {
+                return None;
+            }
+            let mut path = p.peek_span_at(1)?;
+            let mut j = 2;
+            while let Some(next) = p.peek_span_at(j) {
+                if next.start != path.end || matches!(at(p, j), Some(Token::Newline | Token::Eof)) {
+                    break;
+                }
+                path = path.join(next);
+                j += 1;
+            }
+            return Some(format!("import {}", p.slice(path.start, path.end)));
+        }
+        Token::Pub => {
+            words.push(p.peek_span());
+            i += 1;
+        }
+        _ => {}
+    }
+    let shape: &[Token] = match at(p, i) {
+        Some(Token::Async) => &[Token::Async, Token::Fn],
+        Some(Token::Resource) => &[Token::Resource, Token::Type],
+        Some(Token::Fn) => &[Token::Fn],
+        Some(Token::Type) => &[Token::Type],
+        Some(Token::Const) => &[Token::Const],
+        Some(Token::Component) => &[Token::Component],
+        Some(Token::Interface) => &[Token::Interface],
+        _ => &[],
+    };
+    let named = !shape.is_empty()
+        && shape.iter().enumerate().all(|(k, t)| at(p, i + k).as_ref() == Some(t))
+        && is_name(&at(p, i + shape.len()));
+    if named {
+        for k in 0..=shape.len() {
+            words.push(p.peek_span_at(i + k)?);
+        }
+    } else if words.is_empty() {
+        return None;
+    }
+    // A `pub` begins an item whatever follows it: it is never an expression.
+    Some(
+        words
+            .iter()
+            .map(|w| p.slice(w.start, w.end))
+            .collect::<Vec<_>>()
+            .join(" "),
+    )
+}
+
+/// The head of a parsed top-level item, as E0013 names it: the words that
+/// begin it and its name (`pub async fn a`, `resource type H`, `import
+/// std/io`).
+fn decl_head(decl: &Decl) -> String {
+    let vis = |public: bool| if public { "pub " } else { "" };
+    match decl {
+        Decl::Fn(f) => format!(
+            "{}{}fn {}",
+            vis(f.is_public),
+            if f.is_async { "async " } else { "" },
+            f.name
+        ),
+        Decl::Type(t) => format!(
+            "{}{}type {}",
+            vis(t.is_public),
+            if t.is_resource { "resource " } else { "" },
+            t.name
+        ),
+        Decl::Const(c) => format!("{}const {}", vis(c.is_public), c.name),
+        Decl::Component(c) => format!("{}component {}", vis(c.is_public), c.name),
+        Decl::Interface(i) => format!("{}interface {}", vis(i.is_public), i.name),
+        Decl::Import(imp) => format!("import {}", imp.path.segments.join("/")),
+    }
 }
 
 fn parse_top_level(p: &mut Cursor) -> Result<Decl, ParseError> {
@@ -313,7 +434,23 @@ fn parse_annotations(p: &mut Cursor) -> Result<Vec<Annotation>, ParseError> {
         // Each span skipped by a continuation: the newline and the indentation
         // that follows it, which is spliced out when the slice is assembled.
         let mut gaps: Vec<(u32, u32)> = Vec::new();
+        // Bracket depth inside the arguments: an item can only begin outside
+        // every bracket (G379).
+        let mut depth = 0usize;
         loop {
+            if depth == 0 {
+                // An annotation is a line of its own (D27), so a declaration
+                // or another annotation written after it on the same line
+                // would be swallowed into its arguments. It is E0013, as any
+                // item beginning where another ended (G379, record 246).
+                if let Some(item) = item_head(p) {
+                    return Err(ParseError::ItemOnSameLine {
+                        before: p.slice(at_span.start, name_span.end).to_string(),
+                        item,
+                        span: p.peek_span(),
+                    });
+                }
+            }
             match p.peek() {
                 Token::Eof => break,
                 Token::Newline => {
@@ -326,7 +463,14 @@ fn parse_annotations(p: &mut Cursor) -> Result<Vec<Annotation>, ParseError> {
                     }
                     gaps.push((gap_start, p.peek_span().start));
                 }
-                _ => {
+                t => {
+                    match t {
+                        Token::LParen | Token::LBracket | Token::LBrace => depth += 1,
+                        Token::RParen | Token::RBracket | Token::RBrace => {
+                            depth = depth.saturating_sub(1)
+                        }
+                        _ => {}
+                    }
                     args_end = p.peek_span().end;
                     p.advance();
                 }
@@ -564,7 +708,9 @@ fn parse_import(p: &mut Cursor) -> Result<ImportDecl, ParseError> {
     let end_span = p.peek_span();
     if matches!(p.peek(), Token::Newline) {
         p.advance();
-    } else if !p.is_at_end() {
+    } else if !p.is_at_end() && item_head(p).is_none() {
+        // An item after the path is E0013, raised by `parse_module` with
+        // both items named (G379, record 246); anything else is E0002.
         return Err(ParseError::Expected {
             expected: "newline after import",
             found: format!("{:?}", p.peek()),

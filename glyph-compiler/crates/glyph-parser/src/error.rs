@@ -326,6 +326,22 @@ pub enum ParseError {
         span: Span,
     },
 
+    /// A top-level item that begins on the line where the item before it
+    /// ended (G379, record 246): `pub fn a() -> int { return 1 } pub fn b()
+    /// -> int { return 2 }`, `type A = int type B = string`, an `import` and
+    /// a declaration, or an annotation and its declaration. Each item starts
+    /// its own line, so `grep '^pub fn b'` finds `b` (D1). The same rule as
+    /// `StatementOnSameLine` read at the top level, so the same code.
+    ///
+    /// `before` and `item` are the heads of the two items as the help names
+    /// them (`pub fn a`, `import std/io`, `@doc`), one space between words.
+    #[error("a top-level item cannot begin on the line where `{before}` ends")]
+    ItemOnSameLine {
+        before: String,
+        item: String,
+        span: Span,
+    },
+
     /// A backslash inside the `${}` of a `"..."` string (D22, G441, record
     /// 166). Its one use there was `\"x\"`, a way to nest the string literal
     /// the `"..."` form does not allow inside an interpolation, and it hid
@@ -430,6 +446,7 @@ impl ParseError {
             | ParseError::EmptyJsxExpression { span }
             | ParseError::JsxBlockComment { span, .. } => *span,
             ParseError::StatementOnSameLine { span, .. } => *span,
+            ParseError::ItemOnSameLine { span, .. } => *span,
             ParseError::EscapeInInterpolation { span, .. } => *span,
         }
     }
@@ -469,7 +486,7 @@ impl ParseError {
             ParseError::EmptyJsxExpression { .. } => "E0003",
             // The lex error it is anywhere else, with JSX-specific help.
             ParseError::JsxBlockComment { .. } => "E0001",
-            ParseError::StatementOnSameLine { .. } => "E0013",
+            ParseError::StatementOnSameLine { .. } | ParseError::ItemOnSameLine { .. } => "E0013",
             ParseError::EscapeInInterpolation { .. } => "E0002",
         }
     }
@@ -579,6 +596,9 @@ impl ParseError {
             ParseError::EscapeInInterpolation { hoist, .. } => {
                 Cow::Owned(escape_in_interpolation_help(hoist.as_ref()))
             }
+            ParseError::ItemOnSameLine { before, item, .. } => Cow::Owned(format!(
+                "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, an `import` or an annotation included, starts its own line (D1)."
+            )),
         })
     }
 }

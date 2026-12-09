@@ -2154,6 +2154,7 @@ impl Assigner<'_> {
                 self.enclosing_owner = Some(self.lowerer.param_owner(f.span.start));
                 self.enclosing_bounded = self.bounded_generics(&f.generics);
                 self.bind_param_tys(&f.params);
+                self.record_declared_return(&f.body, f.return_ty.is_some());
                 self.walk_body(&f.body, returns_tail(Callable::Fn, f.return_ty.as_ref()));
                 self.key_generics.clear();
                 self.enclosing_owner = None;
@@ -2199,6 +2200,7 @@ impl Assigner<'_> {
                 self.enclosing_owner = Some(self.lowerer.param_owner(c.span.start));
                 self.enclosing_bounded = self.bounded_generics(&c.generics);
                 self.bind_param_tys(&c.params);
+                self.record_declared_return(&c.body, true);
                 self.walk_body(&c.body, returns_tail(Callable::Component, c.return_ty.as_ref()));
                 self.key_generics.clear();
                 self.enclosing_owner = None;
@@ -3101,6 +3103,28 @@ impl Assigner<'_> {
     /// `tail::returns_tail` for a callable's own body, the emitter's rule for
     /// when that expression is written as a TypeScript `return`, so the tail
     /// is checked exactly as `return` is (G457).
+    /// Record the return the innermost callable declares for its body, when
+    /// it declares one (`written`), for E0266 in the pending pass (G424).
+    /// The type is recorded with its aliases followed, so `type Nothing =
+    /// void`, here or in a sibling, owes nothing as `void` does.
+    fn record_declared_return(&mut self, body: &Block, written: bool) {
+        if let (true, Some(er)) = (written, self.return_stack.last()) {
+            let mut ty = er.ty.clone();
+            for _ in 0..8 {
+                let next = match &ty {
+                    Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&ty, &[]),
+                    Ty::App { base, args } => self.alias_body(base, args),
+                    _ => None,
+                };
+                match next {
+                    Some(n) if n != ty => ty = n,
+                    _ => break,
+                }
+            }
+            self.tm.record_declared_return(body.span, ty);
+        }
+    }
+
     fn walk_body(&mut self, b: &Block, returns_tail: bool) {
         let n = b.stmts.len();
         for (i, s) in b.stmts.iter().enumerate() {
@@ -4742,6 +4766,7 @@ impl Assigner<'_> {
                         self.register_result_context(v, &r);
                     }
                 }
+                self.record_declared_return(body, return_ty.is_some());
                 self.walk_body(body, returns_tail(Callable::Lambda, return_ty.as_ref()));
                 self.return_stack.pop();
                 let mut ty = self.lowerer.lower_lambda_signature(params, return_ty.as_ref(), *is_async);

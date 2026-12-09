@@ -1,0 +1,24 @@
+---
+version: 0.1.227
+month: 2026-12
+date: 2026-12-10
+tags: breaking
+headline: The rest of React's hooks are checked
+---
+            <p>0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it, so a wrong use of <code>useId</code> or <code>useContext</code> passed <code>check --no-tsc</code> and only <code>tsc</code> caught it. From 0.1.227 they are checked on both majors:</p>
+<pre data-check="needs-react expect-error E0204"><code>module main
+
+import react { useId }
+
+pub component Field() {
+  let id: number = useId()
+  return &lt;label htmlFor={"${id}"}&gt;name&lt;/label&gt;
+}
+// E0204: type mismatch: expected `number`, found `string`</code></pre>
+            <p>The new rows are <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>, each compared with both pinned <code>@types/react</code> versions in CI. <code>Context&lt;T&gt;</code> can now be imported and written, so <code>useContext(c)</code> on a <code>Context&lt;string&gt;</code> is a <code>string</code>.</p>
+            <p>A hook's result read by position is typed. With <code>let pair = useState(0)</code>, <code>pair[0]</code> is a <code>number</code> and <code>pair[1]</code> the setter; <code>pair[2]</code> is error E0260, whose help names both elements and suggests a destructuring <code>let</code>. The pair is an array at run time, so the array rules apply to it: <code>pair.push(1)</code> without <code>mut</code> is E0240, <code>pair["push"](1)</code> is E0234, and <code>pair.find(f)</code> is E0242.</p>
+            <p>React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, now fall under the rule that keeps hooks out of a <code>match</code> arm (E0262). <code>use</code> does not, because React allows it inside conditions. Under React 18, writing to the <code>current</code> of a ref made with <code>useRef&lt;number&gt;(nullable.none())</code> is E0212, as <code>tsc</code> refuses it there: 18 declares that ref's <code>current</code> read-only.</p>
+            <p>Not in it: <code>useRef&lt;T&gt;(null)</code> under React 19 is not typed yet, so the element ref rule does not reach a ref made that way (G742, next).</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, on both React majors. Measured against 0.1.225, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Some of the new refusals are Glyph's own and change full <code>check</code> too: the array rules on a hook pair (E0240, E0234, E0242), E0262 on React 19's three hooks in a <code>match</code> arm, and, under 18, the element ref rule on a ref attached to the wrong tag, now that 18's <code>RefObject</code> is typed. Destructure a hook pair before working with it, and declare a ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.</p>

@@ -8,6 +8,13 @@
   <updated>2026-12-10T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.227 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.227" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.227</id>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <summary>The rest of React's hooks are checked</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.226 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.226" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.226</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-11/#0.1.198</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>std/bigint converts between number and bigint</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.197 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-11/#0.1.197" />
-    <id>https://glyphlang.io/versions/2026-11/#0.1.197</id>
-    <updated>2026-11-26T00:00:00Z</updated>
-    <summary>An interface from another module is judged by its members</summary>
   </entry>
 </feed>

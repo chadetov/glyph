@@ -88,4 +88,4 @@ A handler returns `Result<Response, string>`, so a 404 is an ordinary `Ok` and a
 - No example app reads its data through `std/fetch` in a browser yet. The React reference app that will is not in the repository.
 - There is no static-file server and no template engine, and there is no plan for either.
 
-Code examples on this page are checked against Glyph 0.1.226 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.227 on every build. Last changed 7 Dec 2026.

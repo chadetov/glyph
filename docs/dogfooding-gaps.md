@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-594 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+597 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19282,7 +19282,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.219 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. `tsc` 6.0.3 accepts the first and third and refuses the second.*
 
-  *Reproduced against 0.1.225 (the release build): the `wrap` program is E0204 ("expected `Array<"a">`, found `Array<string>`") and exits 1 under `check --no-tsc` and full `check`; the `const XS` program exits 0 under `check --no-tsc` and 1 under full `check` (TS2322); `await pick(m, "c")` then `mut j = "d"` is E0204 ("expected `Mode | "c"`, found `"d"`") under both. `tsc` 6.0.3 accepts the first and third and refuses the second.*
+  The same rule covers `Nullable<T>`, the `T | null` case (record 240): with
+  `fn g<T>(p0: T) -> Nullable<T>`, `let j = g("a")` then `mut j = M` is E0204
+  "expected `Nullable<"a">`, found `Mode`", where `tsc` widened `T` to
+  `string`. And an async callee's `U` reached only by a written literal:
+  with `fn g<T, U: T>(p0: T, p1: U) -> Array<U>` async, `return await g(S,
+  "c")` under `-> Array<"c">` passes `check --no-tsc` and `tsc` refuses it
+  (TS2322 "`string[]` is not assignable to `"c"[]`"), since `tsc` widened `U`.
+  *Reproduced against 0.1.223 (the release build): seed 1 programs 7456, 28499, 32527 and 41266 and seed 236 program
+  128 reproduce these with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`; the generator's rule F4a (record
+  240) gives G721 its rows.*
 
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
@@ -19612,20 +19621,66 @@ and is the owner's to confirm.
   `Mode | "c" | Other`) reproduces it with `python3 scripts/fuzz_inference.py --seed 236 --only N`, and `tsc` accepts its
   projection.*
 
-- **G737. D66's `let` widening is lost when a join passes through another
-  generic call.** With `fn id<T: unknown>(a: T) -> T`, `let j =
-  id(jn(mode_a(), "c"))` then `mut j = "d"` is E0204 "expected `Mode |
-  "c"`, found `"d"`", while `let k = jn(mode_a(), "c")` then `mut k = "d"` is
-  accepted. D66 says a generic call whose result took a literal from a
-  written one widens at an unannotated `let` (D92, G658); the second call
-  keeps the join instead. `tsc` accepts both. Not breaking: it removes a
-  refusal. Ships with G725 (record 239). Found by the inference generator.
+- **G737. D66's `let` widening is skipped when the type parameter is
+  bounded `unknown`.** With `fn g<T: unknown>(a: T) -> T`, `let j = g("a")`
+  then `mut j = "d"` is E0204 "expected `"a"`, found `"d"`"; with `fn g<T>(a:
+  T) -> T` the same two lines are accepted, as D66 says (a generic call whose
+  result took a literal from a written one widens at an unannotated `let`,
+  D92, G658). `tsc` accepts both. Record 239 named the join a second generic
+  call passes on as the cause; record 240 found the bound in every instance
+  (`bound=unknown`, a `whole:T` return, a sync callee) and no unbounded one
+  among seed 1's 50,000 programs. Not breaking: it removes a refusal. Ships
+  with G725 (record 239). Found by the inference generator.
 
-  *Reproduced against 0.1.223 (the release build): that hand program gives the one E0204 at `mut j` under `check
-  --no-tsc`; without the `T: unknown` bound on `id` it is accepted, so the
-  bound is part of the reproduction. Seed 236 program 3046 (`let j =
-  g(jn(M, "c"))` then `mut j = "d"` under `T: unknown`) reproduces it with
-  `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+  *Reproduced against 0.1.223 (the release build): the hand pair above: the bounded `g` draws the E0204 under `check
+  --no-tsc` and the unbounded one passes. The earlier hand program `let j =
+  id(jn(mode_a(), "c"))` under `id<T: unknown>` is refused and passes without
+  the bound. Seed 236 program 3046 and seed 1 programs 5293, 9420 and 11707
+  reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N` and `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+- **G738. An array given to a `Nullable<T>` slot is refused against
+  `Nullable` of its own type.** `let x: Nullable<Array<string>> = XS` with
+  `const XS: Array<string>` is E0204 "expected `Nullable<Array<string>>`,
+  found `Array<string>`", while `let y: Nullable<string> = S` is accepted.
+  So it is general, not only inference: an array is not taken where a
+  `Nullable` of that array is declared. Through a generic the same refusal
+  shows as `g(XS, XS)` with `(p0: T, p1: Nullable<T>)`: E0211 "expected
+  `Nullable<Array<string>>`, found `Array<string>`". `tsc` accepts both. It
+  is not G680: there another candidate decides `T` and the plain value
+  differs from it; here the value is the bound type itself. A false refusal.
+  Ships with G680 (record 240). Found by the inference generator.
+
+  *Reproduced against 0.1.223 (the release build): the declaration above draws the E0204 under `check --no-tsc`; seed
+  1 programs 41178, 7621 and 9948 and seed 236 programs 747, 1746, 3532 and
+  4813 reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+- **G739. A `match` with variant arms over a `Nullable<…>` scrutinee does not
+  require the null case.** With `type Shape = Circle(number) | Empty` and
+  `const NS: Nullable<Shape>`, `match NS { Circle(k) => k, Empty => 0, }`
+  passes `check --no-tsc`; full `check` refuses it with TS18047 "'__m0' is
+  possibly 'null'", and the emitted `.value` read adds a TS2339. Glyph's
+  exhaustiveness accepts variant arms over a `Nullable` with no arm for the
+  null value, which the emitted switch then reads. Not inference: the
+  declared `const` shows it. Ships with G729, G731, G732 and G735 (record
+  240). Breaking: refusals `tsc` makes. Found by the inference generator.
+
+  *Reproduced against 0.1.223 (the release build): the declared-`const` program above passes `check --no-tsc` and full
+  `check` refuses it (TS18047, TS2339); seed 1 programs 1275, 6291 and 12111
+  (`Nullable<Rec>`, with G729) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+- **G740. E0211 prints an object literal's binding as `` `record` ``.** With
+  `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is
+  E0211 "argument type mismatch: expected `record`, found `Rec`": the
+  binding is the literal's type `{ name: "x", n: number }`, and the message
+  names no type for it. D72's form is "expected Y, found X", each a type a
+  reader can look up. A display defect with no rows in the generator's table:
+  the refusals it rides on are G725's. Ships with the message lane, G652 +
+  G653 + G720 + G677, where record 229 put the same `record` display for
+  written objects (`wid2` r4). Found by the inference generator.
+
+  *Reproduced against 0.1.223 (the release build): seed 1 programs 16782 and 45324 (`g({ name: "x", n: 2, }, U, U)`:
+  "expected `record`, found `unknown`") reproduce it with `python3 scripts/fuzz_inference.py --seed 1 --only N`, as does
+  seed 236 program 994 (G724's note).*
 
 - **G659. [FIXED] A callback's parameter binds a type parameter ahead of an
   argument.** With `fn ap2<T>(f: fn(T) -> void, a: T) -> T` and `m: Mode`,

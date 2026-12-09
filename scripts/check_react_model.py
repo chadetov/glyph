@@ -24,8 +24,9 @@ for that major:
   hook result pair, of the same length;
 - each modeled type (`TYPE_ROWS`) is declared with the row's text, comments
   dropped;
-- each hook hover names as unmodeled (`UNMODELED_HOOKS`) is exported, so the
-  note never names a hook React does not have;
+- each hook hover names as unmodeled (`UNMODELED_HOOKS`) is exported by each
+  major it lists, so the note never names a hook React does not have, and is
+  not also a row for that major;
 - the pinned majors are `MODELED_MAJORS`, one copy each.
 
 The Rust side of each row (that its `glyph` text is the signature the checker
@@ -108,7 +109,7 @@ def majors_of(body: str) -> list[int]:
     return [int(m) for m in re.findall(r"\d+", re.search(r"majors: &\[(.*?)\]", body).group(1))]
 
 
-def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], list[int]]:
+def rust_rows(src: str) -> tuple[list[dict], list[dict], list[dict], list[int]]:
     """The rows `react_model.rs` holds, read off its source."""
     hooks = []
     block = re.search(r"pub const HOOK_ROWS: &\[HookRow\] = &\[(.*?)\n\];", src, re.S)
@@ -130,8 +131,11 @@ def rust_rows(src: str) -> tuple[list[dict], list[dict], list[str], list[int]]:
             "majors": majors_of(body),
             "ts": re.search(r'ts: "([^"]+)"', body).group(1),
         })
-    block = re.search(r"pub const UNMODELED_HOOKS: &\[&str\] = &\[(.*?)\];", src, re.S)
-    unmodeled = re.findall(r'"([^"]+)"', block.group(1))
+    block = re.search(r"pub const UNMODELED_HOOKS: &\[\(&str, &\[u32\]\)\] = &\[(.*?)\n\];", src, re.S)
+    unmodeled = [
+        {"name": name, "majors": [int(m) for m in re.findall(r"\d+", majors)]}
+        for name, majors in re.findall(r'\("([^"]+)", &\[([^\]]*)\]\)', block.group(1))
+    ]
     block = re.search(r"pub const MODELED_MAJORS: &\[u32\] = &\[(.*?)\];", src, re.S)
     majors = [int(m) for m in re.findall(r"\d+", block.group(1))]
     return hooks, types, unmodeled, majors
@@ -174,7 +178,7 @@ def declared_in(node: str, tsc: pathlib.Path, types_dir: pathlib.Path) -> dict |
     return json.loads(res.stdout)
 
 
-def check_major(declared: dict, hooks: list[dict], types: list[dict], unmodeled: list[str]) -> list[str]:
+def check_major(declared: dict, hooks: list[dict], types: list[dict], unmodeled: list[dict]) -> list[str]:
     """What differs between one `@types/react` and the rows for its major."""
     problems: list[str] = []
     version = declared["version"]
@@ -215,9 +219,12 @@ def check_major(declared: dict, hooks: list[dict], types: list[dict], unmodeled:
         elif text.replace("export ", "", 1) != row["ts"]:
             problems.append(f"`{row['name']}` is declared as\n      {text}\n    and the row holds\n      {row['ts']}")
 
-    for name in unmodeled:
+    for row in (r for r in unmodeled if major in r["majors"]):
+        name = row["name"]
         if name not in declared["exports"]:
             problems.append(f"hover names `{name}` as an unmodeled hook and @types/react {version} does not export it")
+        elif any(r["name"] == name and major in r["majors"] for r in hooks):
+            problems.append(f"`{name}` is both a modeled row and an unmodeled hook under {major}")
     return problems
 
 

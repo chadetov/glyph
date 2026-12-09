@@ -398,3 +398,53 @@ pub fn plain() -> number {\n  return 1\n}\n",
     let found: Vec<(String, u64)> = check(&dir).1.into_iter().map(|(c, l, _, _)| (c, l)).collect();
     assert_eq!(found, vec![("E0262".to_string(), 9), ("E0262".to_string(), 10)], "{found:?}");
 }
+
+/// G689, record 243: React 19's `useActionState`, `useOptimistic` and
+/// `useEffectEvent` are hooks to D84, whichever major is installed. `use` is
+/// not: React documents that it may be called inside a condition, so a
+/// `match` arm calling it is accepted.
+#[test]
+fn react_19s_hooks_are_hooks_and_use_is_not() {
+    let src = r#"module main
+
+import react { useState, useOptimistic, useActionState, useEffectEvent, use, createContext }
+
+const Theme = createContext("light")
+
+fn act(s: number) -> number {
+  return s + 1
+}
+
+pub component H(props: { on: bool }) {
+  let a = match props.on {
+    true => useOptimistic(1),
+    false => useState(2),
+  }
+  let b = match props.on {
+    true => useActionState(act, 0),
+    false => 0,
+  }
+  let c = match props.on {
+    true => useEffectEvent(fn() { }),
+    false => fn() { },
+  }
+  let v = match props.on {
+    true => use(Theme),
+    false => "dark",
+  }
+  return <div>{v}</div>
+}
+"#;
+    for types in [Some("19.3.3"), Some("18.3.31"), None] {
+        assert_eq!(
+            hook_codes(src, types),
+            vec![
+                ("E0262".to_string(), 13),
+                ("E0262".to_string(), 14),
+                ("E0262".to_string(), 17),
+                ("E0262".to_string(), 21),
+            ],
+            "{types:?}"
+        );
+    }
+}

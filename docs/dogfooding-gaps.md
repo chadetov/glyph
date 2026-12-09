@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-604 entries, 427 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+605 entries, 427 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+149 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19229,6 +19229,26 @@ and is the owner's to confirm.
   *Reproduced against 0.1.228 (the release build), with react@18 and
   @types/react 18.3.32: `<Theme value="dark">` and `<Theme value={5}>` exit
   0 under `check --no-tsc` and 1 under full `check` with TS2769.*
+
+- **G743. A module `const` declared with a union type is narrowed by `tsc`
+  and not by Glyph.** With `type Mode = "a" | "b"` and `const M: Mode =
+  "a"`, `tsc` narrows `M` to `"a"` at its initializer, so `const C =
+  createContext(M)` is a `Context<"a">` to `tsc` and a `Context<Mode>` to
+  Glyph. `<C.Provider value="b">` then passes `check --no-tsc` and is
+  refused only by full `check` (TS2769). It is a missed refusal, not a false
+  one. A function parameter of type `Mode` is not narrowed, and gives
+  `Context<Mode>` to both. The mechanism is `tsc`'s narrowing of a declared
+  union on assignment, not G721's literal binding, and it is not
+  React-specific: the inference fuzzer meets the same narrowing of a module
+  `const`, which is why it initialises its prelude consts through calls.
+  Found building 0.1.228 (record 245's `createContext(M)` row).
+
+  *Reproduced against 0.1.228 (the release build) and the published
+  0.1.226, with react@18 and @types/react 18.3.32 and again with react@19 and
+  @types/react 19.3.3: the program above exits 0 under `check --no-tsc` and 1
+  under full `check` with TS2769 at the provider element, under both
+  binaries; the same element over `make("a")`, with `fn make(m: Mode) ->
+  Context<Mode> { return createContext(m) }`, exits 0 under both checks.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is

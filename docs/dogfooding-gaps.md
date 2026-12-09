@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-601 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-152 are open. G144, the D28 boundary cast that never reached the returns a
+601 entries, 425 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18922,7 +18922,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.225 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
 
-- **G636. The hooks G257's plan leaves out stay unchecked by Glyph.**
+- **G636. [FIXED] The hooks G257's plan leaves out stay unchecked by Glyph.**
   Decision record 208 specifies G257's fix as a table of seven hooks:
   `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect`
   and `useLayoutEffect`. `useContext`, `useId`, `useTransition`,
@@ -18948,6 +18948,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.219 (the release build), with @types/react 18.3.32 and again with @types/react 19.3.3: `let n: number = useId()` is `no diagnostics` under `--no-tsc` and TS2322 under full `check`.*
 
   *Reproduced against 0.1.225 (the release build), with @types/react 18.3.32 and again with @types/react 19.3.3: `let n: number = useId()` is `no diagnostics` under `--no-tsc` and TS2322 under full `check`.*
+
+  *Fixed in 0.1.227 by D82 as amended: `useContext`, `useId`, `useTransition`,
+  `useDeferredValue` (a row per major, since 19 adds `initialValue`),
+  `useSyncExternalStore` and `useImperativeHandle` are rows of the table under
+  18 and 19, each held to both pinned `@types/react` by
+  `scripts/check_react_model.py`. `let n: number = useId()` is E0204 under
+  `--no-tsc` on both majors, and the other rows' mismatches are refused at the
+  lines `tsc` reports (TS2322, TS2554). Hover answers each result (`string`,
+  `bool`, `TransitionStartFunction`). Left to `tsc`: `Context<T>` is opaque
+  until G635 types `createContext`, the argument of `TransitionStartFunction`
+  (19 lets it be `async`), and `useImperativeHandle`'s ref and handle, which
+  are `unknown`. Breaking for both majors: a hook mismatch `tsc` refuses now
+  fails `check --no-tsc` as well.*
 
 - **G637. [FIXED] The planned hook types are for `@types/react` 18 only.** Decision
   record 208 gates G257's table on the project's installed `@types/react`
@@ -19025,7 +19038,7 @@ and is the owner's to confirm.
   --strict` accepts the same calls written in TypeScript against 18.3.32 and
   19.3.3.*
 
-- **G689. React 19's own hooks are not known as hooks.** `useActionState`,
+- **G689. [FIXED] React 19's own hooks are not known as hooks.** `useActionState`,
   `useOptimistic`, `useEffectEvent` and `use` exist in `@types/react` 19 and
   not in 18, and none of them is a row of D82's table or in
   `UNMODELED_HOOKS`. So D84 does not count them: `useOptimistic(1)` called in
@@ -19051,7 +19064,15 @@ and is the owner's to confirm.
   so the release that fixes this is breaking. Scheduled for 0.1.227 with
   G636.
 
-- **G741. A write to the `current` of React 18's `useRef<T>(initialValue: T |
+  *Fixed in 0.1.227 by D84 as amended (record 243): `useActionState`,
+  `useOptimistic` and `useEffectEvent` are in `UNMODELED_HOOKS`, now listed
+  with the majors that export them (19), so D84 counts them under any
+  installed major and `useOptimistic(1)` in a `match` arm is E0262; hover on
+  each names it as typed by `tsc` only. `use` is not counted, and `match
+  props.on { true => use(Theme), false => "dark", }` is accepted under both
+  checkers on 19. Glyph-only refusals, so breaking.*
+
+- **G741. [FIXED] A write to the `current` of React 18's `useRef<T>(initialValue: T |
   null)` ref is not refused by Glyph.** Under `@types/react` 18 that overload
   returns `RefObject<T>`, whose `current` is `readonly`, so `tsc` refuses `mut
   r.current = ...` on it (TS2540). Since G687 the call is left to `tsc`, so
@@ -19066,6 +19087,15 @@ and is the owner's to confirm.
   r.current = nullable.of(5)` draws no diagnostic under `check --no-tsc`, and
   `[TS2540] Cannot assign to 'current' because it is a read-only property.`
   under full `check`.*
+
+  *Fixed in 0.1.227 by D82 and D85 as amended: under 18,
+  `useRef<number>(nullable.none())` returns the modeled `RefObject<number>`,
+  whose `current` reads as `Nullable<number>`, and `mut r.current = ...` is
+  E0212 (the code for a write to something that cannot be written), as `tsc`
+  refuses it (TS2540). The call itself still passes, so G687's false refusal
+  does not return. An element ref made this way is a ref of its element to
+  D85. Under 19 the overload returns a mutable `RefObject<T | null>` and the
+  call stays left to `tsc`.*
 
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
@@ -20492,7 +20522,7 @@ and is the owner's to confirm.
   with the `source-map` npm package resolves a position in `dist/main.ts` to
   `../src/main.glyph` at the line written there.
 
-- **G591. A hook result read by index is not typed, and an index past its
+- **G591. [FIXED] A hook result read by index is not typed, and an index past its
   end is not refused.** With `@types/react` 18 and `let p = useState(0)`,
   G257's table types the pair only through a destructuring `let`. `p[0]`,
   `p[1]`, `p["0"]` and `p[i]` are undecided under `check --no-tsc`: `let a:
@@ -20526,7 +20556,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.224 (the release build), with `@types/react` 18.3.32: unchanged, `let t = p[2]`, `let n: string = useState(0)[0]` and `let m: string = p[0]` exit 0 under `--no-tsc` and 1 under full `check` (TS2493 at 8:13, TS2322 at 7:3 and 9:3); `p[0]`, `p[1]`, `p["0"]` and `p[i]` draw no E0234 and pass full `check`. Hover on `let h = p[0]` answers `null`.*
 
-- **G592. A hook pair is not a receiver of E0240, E0234 or E0242.** With
+  *Fixed in 0.1.227 by D82, D77 and D79 as amended (record 223): a literal
+  position reads that element (`p[0]` is the state, `p[1]` the setter), read,
+  written by `mut` and on hover, on `useState`, `useReducer` and
+  `useTransition` results; `p[2]`, `p["2"]`, `p[1.5]` and `p[-1]` are E0260,
+  R1's reserved code, as `tsc` refuses them (TS2493, TS2514); `p["01"]` is
+  E0204 under D79. `p[i]` with `i: number` stays undecided. Record 223's
+  `miss`, `red`, `keys` and `mutidxs` give the codes it requires on both
+  majors, and `mutidx`, `p["0"]`, `p["length"]` and `p[i]` pass.*
+
+- **G592. [FIXED] A hook pair is not a receiver of E0240, E0234 or E0242.** With
   `@types/react` 18 and `let p = useState(0)`, `p.push(1)` and `p.sort()`
   with no `mut` pass both checkers, so a change to `p` shows on no `mut`
   line (D5). `p["push"](1)` passes too, where record 218 refuses the index
@@ -20548,6 +20587,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.218 (the release build), with `@types/react` 18.3.32, using record 223's `mutpush` and `idxpush`: unchanged, `p.push(1)` and `p["push"](1)` each exit 0 under `check --no-tsc` and under full `check`; `p.sort()` with no `mut` and `p.at(0)` also pass both.*
 
   *Reproduced against 0.1.224 (the release build), with `@types/react` 18.3.32, using record 223's `mutpush` and `idxpush`: unchanged, `p.push(1)` and `p["push"](1)` each exit 0 under `check --no-tsc` and under full `check`; `p.sort()` with no `mut` and `p.at(0)` also pass both.*
+
+  *Fixed in 0.1.227 by D82, D5 and D56 as amended: the pair is an array
+  receiver, with its element undecided, so `p.push(1)` and `p.sort()` with no
+  `mut` are E0240, `p["push"](1)` is E0234 with the `mut p.push(1)` help, and
+  `p.at(0)` and `p.find(f)` are E0242, on both majors and on a `useTransition`
+  pair. Each is a Glyph-only refusal (`tsc` accepts the calls), named by
+  D5, D56 and record 218.*
 
 - **G593. A hook pair used as a value against a written type is
   undecided.** With `@types/react` 18 and `let p = useState(0)`, `sum(p)`

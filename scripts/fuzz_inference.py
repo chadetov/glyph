@@ -1428,16 +1428,34 @@ TAGGED_UNIONS = {"Shape": ("Circle", "Empty")}
 LITERAL_KINDS = {"lit_a", "lit_c", "lit_num", "lit_true", "join", "mode", "other"}
 
 
-def _g721_shape(p: Program) -> bool:
-    """F4a's shape (record 240): the return wraps its parameter (or the
-    callee is async), and every argument for that parameter is a literal, a
-    join or a named literal set, one of them written."""
-    shape, tp = p.ret.split(":")
-    if not (shape in ("array", "nullable") or p.is_async):
+LITERAL_VALUE = {"lit_a": '"a"', "lit_c": '"c"', "join": '"c"'}
+
+
+def _g721_shape(p: Program, t: str | None) -> bool:
+    """F4a (records 240 and 241): `t` (a refusal's expected type, or a miss's
+    hover) holds a literal that some type parameter P kept where `tsc`
+    widens it. P does not stand alone as the return (or the callee is
+    async); every argument in a slot of P other than a callback is a literal
+    kind, one of them written; and every `"x"` in `t` comes from one of
+    P's written literals or joins."""
+    if not t:
         return False
-    kinds = [a.value for a, q in zip(p.args, p.params) if q.tp == tp]
-    return bool(kinds) and all(k in LITERAL_KINDS for k in kinds) and any(
-        k.startswith("lit_") or k == "join" for k in kinds)
+    lits = set(re.findall(r'"[^"]*"', _strip_wrappers(t)))
+    if not lits:
+        return False
+    shape, ret_tp = p.ret.split(":")
+    for tp in p.tps:
+        if shape == "whole" and ret_tp == tp and not p.is_async:
+            continue
+        kinds = [a.value for a, q in zip(p.args, p.params) if q.tp == tp and q.shape != "cb"]
+        if not kinds or not all(k in LITERAL_KINDS for k in kinds):
+            continue
+        if not any(k.startswith("lit_") or k == "join" for k in kinds):
+            continue
+        written = {LITERAL_VALUE[k] for k in kinds if k in LITERAL_VALUE}
+        if lits <= written:
+            return True
+    return False
 
 
 def _at_result_site(p: Program, d: Diag) -> bool:
@@ -1517,30 +1535,41 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
     # F4
     if any(a.value in ("any", "any_arr") and a.form == "field" for a in p.args):
         return ["G724"], "F4: an `any` inside a record field"
-    # F4a
-    if _g721_shape(p) and any('"' in (_expected(d) or "") for d in diags):
-        return ["G721"], "F4a: a literal kept inside the return"
-    # F5'. A refusal F7 describes (an omitted callback parameter typed from a
-    # later argument, G736) is left to F7, as record 239 ruled #4629.
-    placed = [(_arg_at(p, d), d) for d in diags]
-    f7_shaped = v.probe_relation == "equal" and diags and all(
-        d.code == "E0211" and "parameter" in d.message and "does not take" in d.message
-        and i is not None and p.args[i].form == "callback" for i, d in placed)
-    if diags and not f7_shaped and all(d.code == "E0211" and i is not None for i, d in placed):
+    field = ["G724"] if any(a.form == "field" for a in p.args) else []
+    in_list = [d for d in diags if d.code == "E0211" and _arg_at(p, d) is not None]
+    # F4a, standalone: no refusal inside the argument list.
+    if not in_list and any(_g721_shape(p, _expected(d)) for d in diags):
+        return ["G721"] + field, "F4a: a literal kept inside the return"
+    # F5' (record 241): it reads the E0211s inside the argument list; every
+    # other diagnostic must be a cascade at the result site. A refusal F7
+    # describes (an omitted callback parameter typed from a later argument,
+    # G736) is left to F7, as record 239 ruled #4629.
+    rest = [d for d in diags if d not in in_list]
+    f7_shaped = v.probe_relation == "equal" and in_list and all(
+        "parameter" in d.message and "does not take" in d.message
+        and p.args[_arg_at(p, d)].form == "callback" for d in in_list)
+    if in_list and not f7_shaped and all(
+            d.code in ("E0211", "E0204") and _at_result_site(p, d) for d in rest):
+        idx = [_arg_at(p, d) for d in in_list]
+        g721 = any(_g721_shape(p, _expected(d)) for d in diags)
         gap = None
-        if any(p.params[i].shape == "nullable" and VALUES[p.args[i].value][2] == "array" for i, _ in placed):
+        if any(p.params[i].shape == "nullable" and VALUES[p.args[i].value][2] == "array" for i in idx):
             gap, why = "G738", "F5'a: an array refused against a Nullable slot"
-        elif any("Nullable<" in d.message for d in diags) and any(
+        elif any("Nullable<" in d.message for d in in_list) and any(
                 q.shape == "nullable" and a.form == "direct" and VALUES[a.value][2] != "array"
                 for q, a in zip(p.params, p.args)):
             gap, why = "G680", "F5'b: a plain value refused against a Nullable slot"
-        elif _has_callback(p):
+        if gap:
+            return [gap] + (["G721"] if g721 else []) + field, why + (" (adds G721)" if g721 else "")
+        if any(_g721_shape(p, _expected(d)) for d in in_list):
+            return ["G721"] + field, "F5'a': a literal kept where tsc widens it"
+        if _has_callback(p):
             gap, why = "G726", "F5'c: a callback beside covariant candidates"
-        elif any(_found(d) == "unknown" for d in diags) or all(_literalish(_expected(d)) for d in diags):
+        elif any(_found(d) == "unknown" or re.fullmatch(r"(async )?fn\(.*\) -> unknown", _found(d) or "")
+                 for d in in_list) or all(_literalish(_expected(d)) for d in in_list):
             gap, why = "G725", "F5'd: the wider candidate refused"
         if gap:
-            gaps = [gap] + (["G724"] if any(a.form == "field" for a in p.args) else [])
-            return gaps, why
+            return [gap] + field, why
         return None, "F5': E0211 at an argument that no branch explains"
     # F6'
     if (v.probe_relation == "equal" and p.follow in ("mut", "unannotated-let-mut")
@@ -1594,10 +1623,11 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         if gaps:
             return gaps, "M2: the arms typed the call"
         # F4a, missed-refusal side
-        if _g721_shape(p) and hover is not None and '"' in hover and any(
+        if _g721_shape(p, hover) and any(
             d.code == "TS2322" and _at_result_site(p, d) for d in v.tsc
         ):
-            return ["G721"], "F4a: a literal kept inside the return"
+            return ["G721"] + (["G724"] if any(a.form == "field" for a in p.args) else []), \
+                "F4a: a literal kept inside the return"
         # M3a
         if (p.site == "match" and hover is not None and hover.startswith("Nullable<")
                 and any(d.code in ("TS18047", "TS18046") for d in v.tsc)):

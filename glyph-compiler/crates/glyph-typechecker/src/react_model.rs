@@ -28,10 +28,15 @@
 //! - under 19 only, `RefObject<T>`, the same record, which is what 19's
 //!   `useRef` returns. 18's `RefObject` has a `readonly current: T | null`
 //!   and is not modeled.
+//! - `Context<T>`, opaque, which `useContext` reads `T` from (G636);
+//! - `TransitionStartFunction`, a second name for a function of one
+//!   argument returning nothing, the argument left undecided (G636).
 //!
-//! A hook's result is a fourth, internal type: the pair `useState` and
-//! `useReducer` return, which no source can spell. A destructuring `let`
-//! reads it (D48); every other use of it is undecided.
+//! A hook's result is one more, internal type: the pair `useState`,
+//! `useReducer` and `useTransition` return, which no source can spell. A
+//! destructuring `let` reads it (D48), and so does an index at a literal
+//! position (G591, `assign/hook_pair.rs`); it is an array receiver to the
+//! method rules (G592). Any other use of it is undecided (G593).
 
 use std::sync::Arc;
 
@@ -178,6 +183,72 @@ pub const HOOK_ROWS: &[HookRow] = &[
         glyph: "fn(T) -> RefObject<T>",
         ts: "<T>(initialValue: T) => RefObject<T>",
     },
+    // G636: the hooks outside G257's first seven. `Context<T>` is opaque
+    // until something hands one back (G635), so a context made by
+    // `createContext` is undecided and its `useContext` result with it.
+    HookRow {
+        name: "useContext",
+        majors: &[18, 19],
+        generics: &["T"],
+        arity: (1, 1),
+        glyph: "fn(Context<T>) -> T",
+        ts: "<T>(context: Context<T>) => T",
+    },
+    HookRow {
+        name: "useId",
+        majors: &[18, 19],
+        generics: &[],
+        arity: (0, 0),
+        glyph: "fn() -> string",
+        ts: "() => string",
+    },
+    HookRow {
+        name: "useTransition",
+        majors: &[18, 19],
+        generics: &[],
+        arity: (0, 0),
+        glyph: "fn() -> [bool, TransitionStartFunction]",
+        ts: "() => [boolean, TransitionStartFunction]",
+    },
+    HookRow {
+        name: "useDeferredValue",
+        majors: &[18],
+        generics: &["T"],
+        arity: (1, 1),
+        glyph: "fn(T) -> T",
+        ts: "<T>(value: T) => T",
+    },
+    // 19 adds the value rendered first, `initialValue`.
+    HookRow {
+        name: "useDeferredValue",
+        majors: &[19],
+        generics: &["T"],
+        arity: (1, 2),
+        glyph: "fn(T, T) -> T",
+        ts: "<T>(value: T, initialValue?: T | undefined) => T",
+    },
+    HookRow {
+        name: "useSyncExternalStore",
+        majors: &[18, 19],
+        generics: &["Snapshot"],
+        arity: (2, 3),
+        glyph: "fn(fn(fn() -> void) -> fn() -> void, fn() -> Snapshot, fn() -> Snapshot) -> Snapshot",
+        ts: "<Snapshot>(subscribe: (onStoreChange: () => void) => () => void, getSnapshot: () => Snapshot, getServerSnapshot?: (() => Snapshot) | undefined) => Snapshot",
+    },
+    // `Ref<T>` is a union of a callback, a ref object and `null`, which
+    // Glyph cannot hold, and `R extends T` ties the handle to it, so the ref
+    // and the handle are `unknown`: what is judged is the arity, that `init`
+    // is a function of no parameters, and the `void` result. A written type
+    // argument binds `T` and `R`, which the row does not hold, so that call
+    // is left to `tsc` (`specialize`).
+    HookRow {
+        name: "useImperativeHandle",
+        majors: &[18, 19],
+        generics: &[],
+        arity: (2, 3),
+        glyph: "fn(unknown, fn() -> unknown, Array<unknown>) -> void",
+        ts: "<T, R extends T>(ref: Ref<T> | undefined, init: () => R, deps?: DependencyList | undefined) => void",
+    },
     HookRow {
         name: "useEffect",
         majors: &[18, 19],
@@ -241,6 +312,30 @@ pub const TYPE_ROWS: &[TypeRow] = &[
         importable: true,
         ts: "interface RefObject<T> { current: T; }",
     },
+    // Opaque: nothing in Glyph hands one back until G635 types
+    // `createContext`, and its members are not modeled.
+    TypeRow {
+        name: "Context",
+        majors: &[18],
+        importable: true,
+        ts: "interface Context<T> { Provider: Provider<T>; Consumer: Consumer<T>; displayName?: string | undefined; }",
+    },
+    TypeRow {
+        name: "Context",
+        majors: &[19],
+        importable: true,
+        ts: "interface Context<T> extends Provider<T> { Provider: Provider<T>; Consumer: Consumer<T>; displayName?: string | undefined; }",
+    },
+    // A function of one argument returning nothing. Its argument is
+    // `TransitionFunction`, whose return is `VoidOrUndefinedOnly` under 18
+    // and may also be a `Promise` of it under 19, so the argument is left
+    // undecided under both.
+    TypeRow {
+        name: "TransitionStartFunction",
+        majors: &[18, 19],
+        importable: true,
+        ts: "interface TransitionStartFunction { (callback: TransitionFunction): void; }",
+    },
     TypeRow {
         name: "EffectCallback",
         majors: &[18, 19],
@@ -255,18 +350,25 @@ pub const TYPE_ROWS: &[TypeRow] = &[
     },
 ];
 
-/// The hooks React exports, under each modeled major, that the table does not
-/// model. Hover names them as typed by `tsc` only.
-pub const UNMODELED_HOOKS: &[&str] = &[
-    "useContext",
-    "useDebugValue",
-    "useDeferredValue",
-    "useId",
-    "useImperativeHandle",
-    "useInsertionEffect",
-    "useSyncExternalStore",
-    "useTransition",
+/// The hooks React exports that the table does not model, each with the
+/// majors that export it. Hover names them as typed by `tsc` only, and D84
+/// counts them as hooks whichever major is installed (G689). React's `use`
+/// is not one: React documents that it may be called inside a condition or
+/// a loop, so it is neither listed here nor counted (record 243).
+/// `useFormStatus` comes from `react-dom`, not `react`.
+pub const UNMODELED_HOOKS: &[(&str, &[u32])] = &[
+    ("useDebugValue", &[18, 19]),
+    ("useInsertionEffect", &[18, 19]),
+    ("useActionState", &[19]),
+    ("useOptimistic", &[19]),
+    ("useEffectEvent", &[19]),
 ];
+
+/// Whether `name` is a hook React exports, under some modeled major, that
+/// the table does not model.
+pub fn is_unmodeled_hook(name: &str) -> bool {
+    UNMODELED_HOOKS.iter().any(|(n, _)| *n == name)
+}
 
 fn imported(name: &str) -> Ty {
     Ty::Imported {
@@ -359,6 +461,15 @@ pub fn transparent_body(ty: &Ty, major: u32) -> Option<Ty> {
     if let Some([a]) = modeled_args(ty, "Dispatch") {
         return Some(Ty::Fn {
             params: vec![param("value", a.clone())],
+            return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+            is_async: false,
+            type_params: Some(Vec::new()),
+        });
+    }
+    if matches!(ty, Ty::Imported { module, name } if module.as_str() == REACT && name.as_ref() == "TransitionStartFunction")
+    {
+        return Some(Ty::Fn {
+            params: vec![param("callback", Ty::Unknown)],
             return_ty: Arc::new(Ty::Prim(Primitive::Void)),
             is_async: false,
             type_params: Some(Vec::new()),
@@ -463,6 +574,46 @@ pub fn hook_ty(name: &str, deps: Ty, major: u32) -> Option<Ty> {
         ),
         "useCallback" => (vec![param("callback", p("F")), param("deps", deps)], p("F")),
         "useRef" => (vec![param("initial", p("T"))], ref_object(major, p("T"))),
+        "useContext" => (vec![param("context", app("Context", vec![p("T")]))], p("T")),
+        "useId" => (Vec::new(), Ty::Prim(Primitive::String)),
+        "useTransition" => (
+            Vec::new(),
+            hook_result(vec![Ty::Prim(Primitive::Bool), imported("TransitionStartFunction")]),
+        ),
+        "useDeferredValue" => match major {
+            18 => (vec![param("value", p("T"))], p("T")),
+            _ => (vec![param("value", p("T")), optional("initial", p("T"))], p("T")),
+        },
+        "useSyncExternalStore" => {
+            let f = |params: Vec<FnParam>, ret: Ty| Ty::Fn {
+                params,
+                return_ty: Arc::new(ret),
+                is_async: false,
+                type_params: Some(Vec::new()),
+            };
+            let subscribe = f(vec![param("on_change", void_fn())], void_fn());
+            let get = || f(Vec::new(), p("Snapshot"));
+            (
+                vec![param("subscribe", subscribe), param("get", get()), optional("get_server", get())],
+                p("Snapshot"),
+            )
+        }
+        "useImperativeHandle" => (
+            vec![
+                param("ref", Ty::UnknownTop),
+                param(
+                    "init",
+                    Ty::Fn {
+                        params: Vec::new(),
+                        return_ty: Arc::new(Ty::UnknownTop),
+                        is_async: false,
+                        type_params: Some(Vec::new()),
+                    },
+                ),
+                optional("deps", deps),
+            ],
+            Ty::Prim(Primitive::Void),
+        ),
         "useEffect" | "useLayoutEffect" => (
             vec![param("effect", void_fn()), optional("deps", deps)],
             Ty::Prim(Primitive::Void),
@@ -518,6 +669,7 @@ pub struct CallForm {
 pub fn specialize(name: &str, sig: Ty, args: &[Ty], form: CallForm, major: u32) -> Ty {
     match name {
         "useState" if args.is_empty() => Ty::Unknown,
+        "useImperativeHandle" if form.type_args > 0 => Ty::Unknown,
         "useRef" if args.is_empty() && major == 18 => Ty::Unknown,
         "useRef" if form.null_for_plain => Ty::Unknown,
         "useState" => {
@@ -581,7 +733,7 @@ fn reducer_bound(s: &Ty, a: &Ty) -> Ty {
 /// type, and for a name that is not a hook at all.
 pub fn untyped_note(react: &ReactTypes, name: &str) -> Option<String> {
     let modeled = is_table_hook(name);
-    if !modeled && !UNMODELED_HOOKS.contains(&name) {
+    if !modeled && !is_unmodeled_hook(name) {
         return None;
     }
     let installed = match react {
@@ -654,7 +806,7 @@ mod tests {
                 assert!(!seen.contains(&row.name), "{} has two rows under {major}", row.name);
                 seen.push(row.name);
             }
-            assert_eq!(seen.len(), 7, "under {major}");
+            assert_eq!(seen.len(), 13, "under {major}");
         }
         for row in HOOK_ROWS {
             assert!(row.majors.iter().all(|m| MODELED_MAJORS.contains(m)), "{}", row.name);
@@ -737,10 +889,13 @@ mod tests {
         assert!(untyped_note(&v("19.3.3"), "useState").is_none());
         assert!(untyped_note(&v("19.3.3"), "useRef").is_none());
         assert_eq!(
-            untyped_note(&v("19.3.3"), "useContext").unwrap(),
-            "`useContext` is typed by `tsc` only: Glyph models `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect`, `useLayoutEffect` from `@types/react` 19"
+            untyped_note(&v("19.3.3"), "useDebugValue").unwrap(),
+            "`useDebugValue` is typed by `tsc` only: Glyph models `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useContext`, `useId`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useImperativeHandle`, `useEffect`, `useLayoutEffect` from `@types/react` 19"
         );
-        assert!(untyped_note(&v("18.3.31"), "useContext").unwrap().ends_with("from `@types/react` 18"));
+        assert!(untyped_note(&v("18.3.31"), "useDebugValue").unwrap().ends_with("from `@types/react` 18"));
+        assert!(untyped_note(&v("19.3.3"), "useOptimistic").unwrap().starts_with("`useOptimistic` is typed by `tsc` only"));
+        assert!(untyped_note(&v("19.3.3"), "useContext").is_none());
+        assert!(untyped_note(&v("19.3.3"), "use").is_none());
         assert!(untyped_note(&v("18.3.31"), "createElement").is_none());
     }
 

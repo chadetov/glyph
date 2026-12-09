@@ -502,7 +502,7 @@ pub component AsVal() {
 fn hover_answers_the_hook_results_and_names_untyped_hooks() {
     let src = r#"module main
 
-import react { useState, useContext }
+import react { useState, useDebugValue }
 
 pub component C() {
   let [count, set_count] = useState(0)
@@ -519,7 +519,7 @@ pub component C() {
     let dir = project("hover", Some("18.3.31"), src);
     assert_eq!(hover(&dir, 5, 8), "\"number\"");
     assert_eq!(hover(&dir, 5, 16), "\"Dispatch<SetStateAction<number>>\"");
-    assert!(hover(&dir, 2, 26).contains("`useContext` is typed by `tsc` only"), "{}", hover(&dir, 2, 26));
+    assert!(hover(&dir, 2, 26).contains("`useDebugValue` is typed by `tsc` only"), "{}", hover(&dir, 2, 26));
     let old = project("hover17", Some("17.0.2"), src);
     assert_eq!(
         hover(&old, 5, 28),
@@ -711,4 +711,196 @@ pub component Recv() {
             "{version}"
         );
     }
+}
+
+const ROWS_MISS: &str = r#"module main
+
+import react { useState, useRef, useTransition, useDeferredValue, useSyncExternalStore, useImperativeHandle, useId }
+
+fn subscribe(on_change: fn() -> void) -> fn() -> void {
+  return on_change
+}
+
+fn snapshot() -> number {
+  return 5
+}
+
+pub component Rows() {
+  let [count, set_count] = useState(0)
+  let [pending, start] = useTransition()
+  let a: string = pending
+  let d: string = useDeferredValue(count)
+  let s: string = useSyncExternalStore(subscribe, snapshot)
+  let r = useRef(0)
+  let v: number = useImperativeHandle(r, fn() -> number { return 1 }, [])
+  let t: number = start(fn() { set_count(1) })
+  let u = useSyncExternalStore(subscribe)
+  let n: number = useId()
+  return <div>{a}{d}{s}{v}{t}{u}{n}</div>
+}
+"#;
+
+/// G636, record 216: the six hooks outside G257's table are rows of it under
+/// both majors, so each line `tsc` refuses (TS2322 five times, TS2554, and
+/// record 216's `let n: number = useId()`) is refused at that line.
+#[test]
+fn the_hooks_outside_the_first_table_are_typed_under_both_majors() {
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(
+            codes("rowsmiss", version, ROWS_MISS),
+            at(&[("E0204", 16), ("E0204", 17), ("E0204", 18), ("E0204", 20), ("E0204", 21), ("E0213", 22), ("E0204", 23)]),
+            "{version}"
+        );
+    }
+}
+
+/// G636: the calls `tsc` accepts pass, written type arguments included, and
+/// a context made by `createContext` is undecided until G635.
+#[test]
+fn the_calls_tsc_accepts_of_the_new_rows_pass() {
+    let src = r#"module main
+
+import react { useState, useRef, useTransition, useDeferredValue, useSyncExternalStore, useImperativeHandle, useContext, createContext, Context, TransitionStartFunction }
+
+const Theme = createContext("light")
+
+fn subscribe(on_change: fn() -> void) -> fn() -> void {
+  return on_change
+}
+
+fn snapshot() -> number {
+  return 5
+}
+
+fn read_theme(c: Context<string>) -> string {
+  return useContext(c)
+}
+
+fn run(start: TransitionStartFunction) -> void {
+  start(fn() { })
+}
+
+fn take_start(f: fn(fn() -> void) -> void) -> void {
+  f(fn() { })
+}
+
+pub component RowsOk() {
+  let [count, set_count] = useState(0)
+  let [pending, start] = useTransition()
+  let b: bool = pending
+  start(fn() { set_count(1) })
+  run(start)
+  take_start(start)
+  let d: number = useDeferredValue(count)
+  let e = useDeferredValue<string>("a")
+  let snap: number = useSyncExternalStore(subscribe, snapshot)
+  let snap2: number = useSyncExternalStore(subscribe, snapshot, snapshot)
+  let snap3 = useSyncExternalStore(fn(cb: fn() -> void) -> fn() -> void { return cb }, fn() -> string { return "x" })
+  let r = useRef(0)
+  useImperativeHandle(r, fn() -> number { return 1 }, [count])
+  useImperativeHandle<number, number>(r, fn() -> number { return 2 })
+  let theme = useContext(Theme)
+  let n: number = useContext(Theme)
+  return <div>{b}{d}{e}{snap}{snap2}{snap3}{theme}{n}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(codes("rowsok", version, src), Vec::new(), "{version}");
+    }
+    let typed = "module main\n\nimport react { useContext, Context }\n\nfn read(c: Context<string>) -> number {\n  return useContext(c)\n}\n";
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(codes("ctx", version, typed), at(&[("E0204", 6)]), "{version}");
+    }
+}
+
+/// G636: 19's `useDeferredValue` takes the value rendered first; 18's does
+/// not (TS2554). Under 19 a transition may be `async`, and the start
+/// function's argument is left to `tsc` under both majors.
+#[test]
+fn use_deferred_value_follows_the_major() {
+    let src = r#"module main
+
+import react { useState, useTransition, useDeferredValue }
+
+pub component Rows19() {
+  let [count, set_count] = useState(0)
+  let [pending, start] = useTransition()
+  start(async fn() { set_count(1) })
+  let d: number = useDeferredValue(count, 0)
+  return <div>{pending}{d}</div>
+}
+"#;
+    assert_eq!(codes("defer18", "18.3.31", src), at(&[("E0213", 9)]));
+    assert_eq!(codes("defer19", "19.3.3", src), Vec::new());
+}
+
+/// G591 on `useTransition`'s pair: each element is typed, a position past
+/// the end is E0260, and the pair is an array receiver (G592).
+#[test]
+fn a_transition_pair_is_read_by_index_as_a_state_pair_is() {
+    let src = r#"module main
+
+import react { useTransition }
+
+pub component TPair(props: { i: number }) {
+  let t = useTransition()
+  let a: string = t[0]
+  let b = t[2]
+  let c = t["01"]
+  let ok: bool = t[0]
+  let x = t[props.i]
+  t[1](fn() { })
+  t.push(1)
+  t["push"](1)
+  return <div>{a}{b}{c}{ok}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let mut found = codes("tpair", version, src);
+        found.sort_by_key(|(_, l)| *l);
+        assert_eq!(
+            found,
+            at(&[("E0204", 7), ("E0260", 8), ("E0204", 9), ("E0240", 13), ("E0234", 14)]),
+            "{version}"
+        );
+    }
+}
+
+/// Hover answers each new hook's result, and each element of a pair read by
+/// index (G636, G591).
+#[test]
+fn hover_answers_the_new_hooks_and_a_pairs_elements() {
+    let src = r#"module main
+
+import react { useState, useId, useTransition, useDeferredValue, useOptimistic }
+
+pub component C() {
+  let id = useId()
+  let [pending, start] = useTransition()
+  let d = useDeferredValue(3)
+  let p = useState(0)
+  let h = p[0]
+  let t = useTransition()
+  let k = t[1]
+  return <div>{id}{pending}{d}{h}</div>
+}
+"#;
+    let hover = |dir: &Path, line: u32, ch: u32| {
+        let out = glyph(
+            dir,
+            &["query", "hover", "--path", "src/main.glyph", "--line", &line.to_string(), "--character", &ch.to_string()],
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    for version in ["18.3.31", "19.3.3"] {
+        let dir = project("hovernew", Some(version), src);
+        assert_eq!(hover(&dir, 5, 6), "\"string\"", "{version}");
+        assert_eq!(hover(&dir, 6, 7), "\"bool\"", "{version}");
+        assert_eq!(hover(&dir, 6, 18), "\"TransitionStartFunction\"", "{version}");
+        assert_eq!(hover(&dir, 7, 6), "\"number\"", "{version}");
+        assert_eq!(hover(&dir, 9, 6), "\"number\"", "{version}");
+        assert_eq!(hover(&dir, 11, 13), "\"TransitionStartFunction\"", "{version}");
+    }
+    let dir = project("hoveropt", Some("19.3.3"), src);
+    assert!(hover(&dir, 2, 70).contains("`useOptimistic` is typed by `tsc` only"), "{}", hover(&dir, 2, 70));
 }

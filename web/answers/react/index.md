@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-09. -->
 
 13 · Frontend
 
 # Does it work with React: components, hooks, and Context?
 
-Yes. A `component` compiles to a React function component, JSX lowers to `react/jsx-runtime` the way TSX does, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With `@types/react` 18 installed, Glyph's own checker types the common hooks, so `set_count("a")` on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`.
+Yes. A `component` compiles to a React function component, JSX lowers to `react/jsx-runtime` the way TSX does, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With `@types/react` 18 or 19 installed, Glyph's own checker types the common hooks, so `set_count("a")` on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through `std/dom` and `std/storage`.
 
 counter.glyph, against react@18 and its types
 
@@ -34,7 +34,7 @@ React's real `useReducer`, with a reducer over a tagged union. Every action has 
 
 A lot of the code agents write is React. Glyph treats it as a first-class target, not a bolt-on: `component` is its own keyword (so `grep "^component "` audits your whole UI).
 
-React's hooks are imported from `react` and called with their real names. `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` are typed by Glyph's checker from a table that CI holds to `@types/react` 18.3; everything else from React is checked by `tsc` against React's own declarations.
+React's hooks are imported from `react` and called with their real names. `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`, `useEffect` and `useLayoutEffect` are typed by Glyph's checker from a table that CI holds to `@types/react` 18.3 and 19.3; everything else from React is checked by `tsc` against React's own declarations.
 
 ## Reducers and hooks
 
@@ -42,7 +42,7 @@ Add a `Double` action and the reducer stops compiling with `E0200` naming it, wh
 
 E0200
 
-A hook's pair is typed by Glyph's checker when `@types/react` 18 is installed: after `let [count, set_count] = useState(0)`, `set_count("a")` and `dispatch(5)` on a reducer over `Act` are E0211 in the editor and under `--no-tsc`. With React 19's types, or none, they are reported by `tsc` in the build only, and hover on the hook says so.
+A hook's pair is typed by Glyph's checker when `@types/react` 18 or 19 is installed: after `let [count, set_count] = useState(0)`, `set_count("a")` and `dispatch(5)` on a reducer over `Act` are E0211 in the editor and under `--no-tsc`. With another major, or no types, they are reported by `tsc` in the build only, and hover on the hook says so. On 19, `useRef(0)` is a `RefObject<number>`, as 19 declares it, and `useRef()` with no argument is refused, as `tsc` refuses it there.
 
 **Details how the hook's pair is destructured **
 
@@ -69,7 +69,7 @@ useEffect(fn() {
 
 Write the effect `-> void`, or return a cleanup that takes nothing and returns nothing. The same check covers `useLayoutEffect` and `useInsertionEffect`, a cleanup that ends in a value, and an effect passed by name whose declared return is a value. `tsc` refuses all of these too, but its message points at `EffectCallback`, not at the line that returned the value.
 
-The check needs `@types/react` 18, like the typed hooks. A lambda bound with `let` and then passed to `useEffect` by name is left to `tsc`.
+The check needs `@types/react` 18 or 19, like the typed hooks. A lambda bound with `let` and then passed to `useEffect` by name is left to `tsc`.
 
 ## The order of hooks
 
@@ -229,7 +229,7 @@ index.html, next to the two modules
 - Member-expression element names (`<Ctx.Provider>`)
 - JSX prop spread (`{...register()}`)
 - Props checked against the component before `tsc` under every import spelling, children written between the tags included
-- React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18: `set_count("a")` on a number state is E0211 before `tsc` runs An element ref is `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`, emitted as `useRef<HTMLElementTagNameMap["input"] | null>(null)`
+- React's own hooks imported by name, their pairs destructured (`let [count, set_count] = useState(0)`), and seven of them typed by Glyph's checker under `@types/react` 18 and 19: `set_count("a")` on a number state is E0211 before `tsc` runs An element ref is `useRef<Nullable<dom.HtmlElement<"input">>>(nullable.none())`, emitted as `useRef<HTMLElementTagNameMap["input"] | null>(null)`
 - `useReducer` with exhaustive tagged-union actions
 - An effect that returns a value instead of nothing or a cleanup is `E0261` at that value
 - A hook called inside a `match` arm, a loop or a lambda, or after an early return, is `E0262`, for React's hooks and for Glyph functions that call them
@@ -248,4 +248,4 @@ index.html, next to the two modules
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 
-Code examples on this page are checked against Glyph 0.1.225 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.225 on every build. Last changed 9 Dec 2026.

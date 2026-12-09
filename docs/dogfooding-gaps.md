@@ -19293,6 +19293,8 @@ and is the owner's to confirm.
   128 reproduce these with `python3 scripts/fuzz_inference.py --seed 1 --only N` and `python3 scripts/fuzz_inference.py --seed 236 --only N`; the generator's rule F4a (record
   240) gives G721 its rows.*
 
+  *Recounted on 0.1.224 under records 240 and 241's rules (F4a asks which type parameter kept the literal; F5' reads the refusals inside the argument list): 66 (8 of them shared with G724, 6 with G680, 2 with G734) findings in seed 1's 50,000 programs name G721.*
+
 - **G722. A TLS-deadline test's wall-clock budget includes compile and
   type-check time.** `a_tls_dial_against_a_silent_peer_is_bounded`
   (`glyph-cli/tests/integration.rs`) runs `glyph run` on a program whose
@@ -19466,6 +19468,8 @@ and is the owner's to confirm.
   programs: 534 false refusals.*
 
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 398 findings in seed 1's 50,000 programs name G725.*
+
+  *Recounted on 0.1.224 under records 240 and 241's rules (F4a asks which type parameter kept the literal; F5' reads the refusals inside the argument list): 349 (97 of them shared with G724, 8 with G734, 1 with G727) findings in seed 1's 50,000 programs name G725.*
 
 - **G726. With no common supertype among the covariant candidates, the
   contravariant one does not bind.** `tsc` binds a type parameter from its

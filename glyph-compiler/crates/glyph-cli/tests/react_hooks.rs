@@ -553,3 +553,162 @@ fn hover_on_use_ref_names_the_majors_ref_object() {
     assert_eq!(hover(&r19, 2, 15), "\"fn(T) -> RefObject<T>\"");
     assert_eq!(hover(&r19, 5, 6), "\"RefObject<number>\"");
 }
+
+/// `(code, line)` for each error `check --no-tsc` reports on `src` under
+/// `version`.
+fn codes(prefix: &str, version: &str, src: &str) -> Vec<(String, u64)> {
+    let (_, diags) = check(&project(prefix, Some(version), src));
+    diags.into_iter().map(|(c, l, _)| (c, l)).collect()
+}
+
+fn at(rows: &[(&str, u64)]) -> Vec<(String, u64)> {
+    rows.iter().map(|(c, l)| (c.to_string(), *l)).collect()
+}
+
+/// G591, record 223's `miss`, `red` and `mutidxs`: a hook result read or
+/// written at a literal position is that element, so each line `tsc`
+/// refuses (TS2322, TS2339, TS2345) is refused at the same line, under both
+/// majors.
+#[test]
+fn an_index_of_a_hook_result_is_its_element() {
+    let miss = r#"module main
+
+import react { useState }
+
+fn take(s: string) -> string {
+  return s
+}
+
+pub component Miss() {
+  let p = useState(0)
+  let a: string = p[0]
+  let b = p[0].lenght
+  p[1]("x")
+  let c = take(p[0])
+  let d: string = p["1"]
+  mut p[0] = "x"
+  let n: string = useState(0)[0]
+  return <div>{a}{b}{c}{d}{n}</div>
+}
+"#;
+    let red = r#"module main
+
+import react { useReducer }
+
+type Act = Inc | Dec
+
+fn step(s: number, a: Act) -> number {
+  return match a {
+    Inc => s + 1,
+    Dec => s - 1,
+  }
+}
+
+pub component Red() {
+  let r = useReducer(step, 0)
+  let s: string = r[0]
+  r[1](3)
+  return <div>{s}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(
+            codes("pairmiss", version, miss),
+            at(&[("E0204", 11), ("E0210", 12), ("E0211", 13), ("E0211", 14), ("E0204", 15), ("E0204", 16), ("E0204", 17)]),
+            "{version}"
+        );
+        assert_eq!(codes("pairred", version, red), at(&[("E0204", 16), ("E0211", 17)]), "{version}");
+    }
+}
+
+/// G591, record 223's `keys`: a position past the end, a fraction or a
+/// negative position is E0260 (TS2493, TS2514); a key that is not a numeric
+/// name is D79's E0204 (TS7015); a key that is a `number` variable stays
+/// undecided, since `tsc` types the read as a union.
+#[test]
+fn a_position_past_the_end_of_a_hook_result_is_refused() {
+    let src = r#"module main
+
+import react { useState }
+
+pub component Keys(props: { i: number }) {
+  let p = useState(0)
+  let a = p["2"]
+  let b = p["01"]
+  let c = p[1.5]
+  let d = p[-1]
+  let e: string = p[props.i]
+  let f = p[2]
+  mut p[2] = 1
+  return <div>{a}{b}{c}{d}{e}{f}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (_, diags) = check(&project("pairkeys", Some(version), src));
+        assert_eq!(
+            diags.iter().map(|(c, l, _)| (c.clone(), *l)).collect::<Vec<_>>(),
+            at(&[("E0260", 7), ("E0204", 8), ("E0260", 9), ("E0260", 10), ("E0260", 12), ("E0260", 13)]),
+            "{version}: {diags:?}"
+        );
+        assert_eq!(diags[3].2, "index `-1` is past the end of a hook result, which has 2 elements");
+    }
+}
+
+/// G591: the reads `tsc` accepts pass, and a read at a literal position is
+/// typed (`let k: number = p[0]`).
+#[test]
+fn the_reads_tsc_accepts_of_a_hook_result_pass() {
+    let src = r#"module main
+
+import react { useState }
+
+pub component POk(props: { i: number }) {
+  let p = useState(0)
+  let a = p["0"]
+  let n: number = p["length"]
+  let m: number = p.length
+  let x = p[props.i]
+  let k: number = p[0]
+  let s = p[1]
+  s(3)
+  p[1](4)
+  mut p[0] = 5
+  let z: number = useState(0)[0]
+  return <div>{a}{n}{m}{k}{z}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(codes("pairok", version, src), Vec::new(), "{version}");
+    }
+}
+
+/// G592, record 223's `mutpush` and `idxpush`: a hook result is an array
+/// receiver to E0240, E0234 and E0242, as an `Array<T>` is. These are
+/// Glyph's own rules (D5, D56); `tsc` accepts each call.
+#[test]
+fn a_hook_result_is_a_receiver_of_the_array_rules() {
+    let src = r#"module main
+
+import react { useState }
+
+pub component Recv() {
+  let p = useState(0)
+  p.push(1)
+  p["push"](1)
+  p.sort()
+  let a = p.at(0)
+  let f = p.find(fn(x) { true })
+  mut p.push(2)
+  return <div>{p[0]}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let mut found = codes("pairrecv", version, src);
+        found.sort_by_key(|(_, l)| *l);
+        assert_eq!(
+            found,
+            at(&[("E0240", 7), ("E0234", 8), ("E0240", 9), ("E0242", 10), ("E0242", 11)]),
+            "{version}"
+        );
+    }
+}

@@ -1668,6 +1668,23 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Not judged: an operand the checker cannot type (an npm value, an \
             unannotated result of another operator).",
 
+        "E0260" => "E0260: an index past the end of a React hook's result\n\n\
+            `useState`, `useReducer` and `useTransition` return a tuple of \
+            two. Read by position, `p[0]` is the first element and `p[1]` the \
+            second, each with its own type. Any other literal position is \
+            refused: `p[2]` and `p[\"2\"]` are past the end, `p[1.5]` names no \
+            element, and `p[-1]` is a negative position. `tsc` refuses each \
+            (TS2493, TS2514), and Glyph's index throws a `RangeError` there \
+            at run time.\n\n\
+            Before:  let p = useState(0)\n\
+            \x20        let t = p[2]\n\
+            After:   let [count, set_count] = useState(0)\n\n\
+            A destructuring `let` names both elements and is counted against \
+            the tuple's length (E0230).\n\n\
+            Not judged: a position that is not a literal (`p[i]` with `i: \
+            number`), which `tsc` types as either element, and every hook \
+            result when the project's `@types/react` is not version 18 or 19.",
+
         "E0261" => "E0261: a React effect returns a value\n\n\
             React calls what an effect returns as the effect's cleanup, before \
             the effect runs again and when the component goes away. So the \
@@ -3078,6 +3095,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "An arithmetic, bitwise or shift operator with a `bigint` on one side and a `number` (or `int`) on the other, or `>>>` on a `bigint` (G500, D38). JavaScript throws a TypeError for both and `tsc` refuses both (TS2365). A comparison between the two is legal and is not refused. An operand the checker cannot type is not judged",
         fix: "Give both operands the same type. A number literal beside a `bigint` takes the `n` suffix (`id + 1n`); use `>>` for a `bigint`'s right shift. To convert one operand, `import std/bigint`: `bigint.from_number(n)` and `bigint.to_number(b)` each return a `Result`",
+    },
+    CodeEntry {
+        code: "E0260",
+        phase: "typechecker",
+        meaning: "A literal index past the end of a React hook's result (G591, D82): `p[2]`, `p[\"2\"]`, `p[1.5]` or `p[-1]` on the pair `useState`, `useReducer` or `useTransition` returns, read or written. The pair is a tuple of two, so `tsc` refuses each (TS2493, TS2514), and Glyph's index throws a `RangeError` there at run time. A position that is not a literal is not judged, and neither is any hook result when the project's `@types/react` is not version 18 or 19",
+        fix: "Read the element at `0` or `1`, or name both with a destructuring `let`: `let [count, set_count] = useState(0)`",
     },
     CodeEntry {
         code: "E0261",

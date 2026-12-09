@@ -306,6 +306,14 @@ pub const TYPE_ROWS: &[TypeRow] = &[
         importable: true,
         ts: "interface MutableRefObject<T> { current: T; }",
     },
+    // 18's, which its `useRef<T>(initialValue: T | null)` overload returns
+    // (G741): `current` reads as `Nullable<T>` and cannot be written.
+    TypeRow {
+        name: "RefObject",
+        majors: &[18],
+        importable: true,
+        ts: "interface RefObject<T> { readonly current: T | null; }",
+    },
     TypeRow {
         name: "RefObject",
         majors: &[19],
@@ -405,6 +413,16 @@ pub fn ref_object_name(major: u32) -> &'static str {
     match major {
         18 => "MutableRefObject",
         _ => "RefObject",
+    }
+}
+
+/// The `T` of 18's `RefObject<T>`, whose `current` is a `readonly` field
+/// holding `T | null` (G741). `None` under any other major, and for any
+/// other type.
+pub fn readonly_ref_arg(ty: &Ty, major: u32) -> Option<&Ty> {
+    match (major, modeled_args(ty, "RefObject")?) {
+        (18, [t]) => Some(t),
+        _ => None,
     }
 }
 
@@ -652,7 +670,9 @@ pub struct CallForm {
 ///   the call is checked against the row and refused for its missing
 ///   argument, as `tsc` refuses it (TS2554);
 /// - `useRef` given a `Nullable` where its written type argument is not one,
-///   which is React's `useRef<T>(initialValue: T | null)` overload (G687);
+///   which is React's `useRef<T>(initialValue: T | null)` overload (G687),
+///   under 19. Under 18 that overload returns `RefObject<T>`, which is
+///   modeled (G741);
 /// - `useReducer` with a written type argument (TypeScript's parameter is the
 ///   reducer type under 18, and the action tuple under 19, not the state),
 ///   with a third argument, or with a reducer that is not a function of two
@@ -671,6 +691,16 @@ pub fn specialize(name: &str, sig: Ty, args: &[Ty], form: CallForm, major: u32) 
         "useState" if args.is_empty() => Ty::Unknown,
         "useImperativeHandle" if form.type_args > 0 => Ty::Unknown,
         "useRef" if args.is_empty() && major == 18 => Ty::Unknown,
+        // 18's `useRef<T>(initialValue: T | null): RefObject<T>` (G741). The
+        // argument has been read as a `Nullable` already, so it is not
+        // compared again. 19 declares that overload's result as
+        // `RefObject<T | null>`, which is left to `tsc` (G687).
+        "useRef" if form.null_for_plain && major == 18 => Ty::Fn {
+            params: vec![param("initial", Ty::Unknown)],
+            return_ty: Arc::new(app("RefObject", vec![tp(name, "T")])),
+            is_async: false,
+            type_params: Some(vec![Ident::from("T")]),
+        },
         "useRef" if form.null_for_plain => Ty::Unknown,
         "useState" => {
             let lazy = matches!(
@@ -908,10 +938,10 @@ mod tests {
         let sig19 = hook_ty("useRef", deps(), 19).unwrap();
         assert_eq!(specialize("useRef", sig19.clone(), &[], form, 19), sig19);
         let null = CallForm { type_args: 1, null_for_plain: true };
-        for major in [18, 19] {
-            let sig = hook_ty("useRef", deps(), major).unwrap();
-            assert_eq!(specialize("useRef", sig, &[Ty::Unknown], null, major), Ty::Unknown, "{major}");
-        }
+        let sig = hook_ty("useRef", deps(), 19).unwrap();
+        assert_eq!(specialize("useRef", sig, &[Ty::Unknown], null, 19), Ty::Unknown);
+        let sig = hook_ty("useRef", deps(), 18).unwrap();
+        assert_eq!(display_ty(&specialize("useRef", sig, &[Ty::Unknown], null, 18)), "fn(?) -> RefObject<T>");
     }
 
     /// A reducer that is not generic binds `S` and `A` from its own

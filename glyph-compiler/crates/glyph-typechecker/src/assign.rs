@@ -3324,6 +3324,7 @@ impl Assigner<'_> {
                             let outer = self.assign_target.replace(other.span());
                             self.walk_expr(other);
                             self.assign_target = outer;
+                            self.judge_readonly_ref_write(other);
                         }
                     }
                     // G660: a call written to a place stands where the
@@ -6662,6 +6663,55 @@ impl Assigner<'_> {
         self.decl_ty_resolver.react_types().modeled_major()
     }
 
+    /// What one of React's modeled types stands for in this project (D82):
+    /// `react_model::transparent_body`, and under 18 the `RefObject<T>` its
+    /// `useRef<T>(initialValue: T | null)` overload returns, the record `{
+    /// current: Nullable<T> }`, whose `current` E0212 holds read-only (G741).
+    fn react_transparent_body(&self, ty: &Ty) -> Option<Ty> {
+        let major = self.react_major()?;
+        if let Some(t) = crate::react_model::readonly_ref_arg(ty, major) {
+            let current = crate::stdlib::nullable_ty(self.lowerer.prelude, t.clone())?;
+            return Some(Ty::Record {
+                fields: vec![RecordField {
+                    name: Ident::from("current"),
+                    ty: current,
+                    optional: false,
+                }],
+            });
+        }
+        crate::react_model::transparent_body(ty, major)
+    }
+
+    /// E0212 (G741): `mut r.current = v` where `r` is React 18's
+    /// `RefObject<T>`, whose `current` is `readonly`. `tsc` refuses the
+    /// write (TS2540).
+    fn judge_readonly_ref_write(&mut self, target: &Expr) {
+        let Expr::Member { object, field, optional: false, span, .. } = target else {
+            return;
+        };
+        if field.as_ref() != "current" {
+            return;
+        }
+        let Some(major) = self.react_major() else {
+            return;
+        };
+        let held = self.canonicalize_structure(self.tm.get(object.span()));
+        let Some(t) = crate::react_model::readonly_ref_arg(&held, major) else {
+            return;
+        };
+        let recv = crate::pending::expr_source(object);
+        let t = ty_display(&self.named_params(t));
+        self.errors.push(TypeError::ReadOnlyFieldWrite {
+            message: format!(
+                "`{recv}.current` cannot be written: `{recv}` is a `RefObject<{t}>`, which `@types/react` 18 declares with a `readonly current`"
+            ),
+            help: format!(
+                "A ref whose value the program changes is declared with a `Nullable` type argument: `useRef<Nullable<{t}>>(nullable.none())` returns a `MutableRefObject<Nullable<{t}>>`, whose `current` can be written. `useRef<{t}>(nullable.none())` is the form for a ref React fills, such as an element's"
+            ),
+            span: *span,
+        });
+    }
+
     /// The modeled signature of the React hook `field`, under either import
     /// spelling, or `None` where the table does not apply or does not hold it.
     fn react_hook_ty(&self, field: &str) -> Option<Ty> {
@@ -8819,10 +8869,8 @@ impl Assigner<'_> {
     fn transparent_body(&self, ty: &Ty) -> Option<Ty> {
         // React's `Dispatch<A>` and `MutableRefObject<T>` (D82) are second
         // names for a function type and a record, under any spelling.
-        if let Some(major) = self.react_major() {
-            if let Some(body) = crate::react_model::transparent_body(ty, major) {
-                return Some(body);
-            }
+        if let Some(body) = self.react_transparent_body(ty) {
+            return Some(body);
         }
         let (base, args) = split_type_app(ty);
         let (key, owner, body, generics) = self.transparent_decl(base)?;
@@ -10155,10 +10203,8 @@ impl Assigner<'_> {
         };
         // React's `MutableRefObject<T>` (D82), and 19's `RefObject<T>`: the
         // one field `current`.
-        if let Some(major) = self.react_major() {
-            if let Some(Ty::Record { fields }) = crate::react_model::transparent_body(ty, major) {
-                return Some(undeclared(fields));
-            }
+        if let Some(Ty::Record { fields }) = self.react_transparent_body(ty) {
+            return Some(undeclared(fields));
         }
         match ty {
             // A structural record: an inline `{ a: string }` annotation or a

@@ -1188,6 +1188,17 @@ pub enum TypeError {
     #[error("cannot reassign `{name}`: it is a `const`")]
     MutateConst { name: String, span: Span },
 
+    /// G741: `mut r.current = v` where `r` is the `RefObject<T>` React 18's
+    /// `useRef<T>(initialValue: T | null)` overload returns, whose `current`
+    /// is `readonly`. `tsc` refuses the write (TS2540). Reported as E0212,
+    /// a write to something that cannot be written.
+    #[error("{message}")]
+    ReadOnlyFieldWrite {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// A `match` over a `bool` scrutinee covers neither both `true` and
     /// `false` nor a catch-all (`_`, `else`, or a binding). D3 makes `match`
     /// the only conditional, so an open boolean match is a real gap rather
@@ -2262,6 +2273,7 @@ impl TypeError {
             TypeError::TypeArgumentBound { span, .. } => *span,
             TypeError::UncalledBuiltinMethod { span, .. } => *span,
             TypeError::MutateConst { span, .. } => *span,
+            TypeError::ReadOnlyFieldWrite { span, .. } => *span,
             TypeError::ComponentMultipleParams { span, .. } => *span,
             TypeError::ComponentParamNotRecord { span, .. } => *span,
             TypeError::OwnedAliased { span, .. } => *span,
@@ -2327,6 +2339,7 @@ impl TypeError {
             | TypeError::ChildrenGivenTwice { .. }
             | TypeError::KeyOverwrittenBySpread { .. } => "E0263",
             TypeError::MutateConst { .. } => "E0212",
+            TypeError::ReadOnlyFieldWrite { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
             TypeError::TypeArgumentBound { .. } => "E0251",
@@ -2399,6 +2412,7 @@ impl TypeError {
         | TypeError::EffectReturnsValue { help, .. }
         | TypeError::HookCallOrder { help, .. }
         | TypeError::HookIndexPastEnd { help, .. }
+        | TypeError::ReadOnlyFieldWrite { help, .. }
         | TypeError::NonBoolOperand { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
@@ -2805,6 +2819,7 @@ impl TypeError {
             TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookCallOrder { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookIndexPastEnd { .. } => unreachable!("answered above with its computed help"),
+            TypeError::ReadOnlyFieldWrite { .. } => unreachable!("answered above with its computed help"),
             TypeError::NonBoolOperand { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
         }))

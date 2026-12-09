@@ -904,3 +904,56 @@ pub component C() {
     let dir = project("hoveropt", Some("19.3.3"), src);
     assert!(hover(&dir, 2, 70).contains("`useOptimistic` is typed by `tsc` only"), "{}", hover(&dir, 2, 70));
 }
+
+/// G741, record 243: under 18, `useRef<T>(initialValue: T | null)` returns
+/// `RefObject<T>`, whose `current` is a `readonly T | null`. A write to it
+/// is E0212, as `tsc` refuses it (TS2540); a read is a `Nullable<T>`. The
+/// call itself is not refused (G687), and under 19, whose overload returns
+/// a mutable `RefObject<T | null>`, the call stays left to `tsc`.
+#[test]
+fn a_write_to_18s_readonly_ref_object_is_refused() {
+    let src = r#"module main
+
+import react { useRef }
+import std/nullable
+
+pub component C() {
+  let r = useRef<number>(nullable.none())
+  mut r.current = nullable.of(5)
+  let t: Nullable<number> = r.current
+  let u: number = r.current
+  return <div>{t}{u}</div>
+}
+"#;
+    let (_, diags) = check(&project("ref18w", Some("18.3.31"), src));
+    assert_eq!(
+        diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect::<Vec<_>>(),
+        vec![("E0212", 8), ("E0204", 10)],
+        "{diags:?}"
+    );
+    assert_eq!(
+        diags[0].2,
+        "`r.current` cannot be written: `r` is a `RefObject<number>`, which `@types/react` 18 declares with a `readonly current`"
+    );
+    assert_eq!(codes("ref19w", "19.3.3", src), Vec::new());
+}
+
+/// G741 with D85: 18's `RefObject` of an element is a ref of that element,
+/// so `<input ref={r}>` passes and the element rule judges the rest as it
+/// judges a `MutableRefObject` (`<section>` writes an `HTMLElement`).
+#[test]
+fn an_element_ref_from_18s_null_overload_is_an_element_ref() {
+    let src = r#"module main
+
+import react { useRef }
+import std/dom
+import std/nullable
+
+pub component Field() {
+  let input = useRef<dom.HtmlElement<"input">>(nullable.none())
+  return <div><input ref={input} /><section ref={input} /></div>
+}
+"#;
+    assert_eq!(codes("ref18el", "18.3.31", src), at(&[("E0211", 9)]));
+    assert_eq!(codes("ref19el", "19.3.3", src), Vec::new());
+}

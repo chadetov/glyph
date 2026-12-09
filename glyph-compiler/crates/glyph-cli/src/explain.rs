@@ -750,11 +750,21 @@ pub fn explain(code: &str) -> Option<&'static str> {
             or name every tag it is attached to, `dom.HtmlElement<\"span\" | \"section\">`.\n\n\
             Pass a value of the expected type, or change the parameter's type.",
 
-        "E0212" => "E0212: cannot reassign a `const`\n\n\
+        "E0212" => "E0212: cannot reassign a `const`, or write a read-only field\n\n\
             `mut N = ...` targets a module-level `const`, but `const` is immutable \
             (D20). Only a function-level `let` may be reassigned with `mut`.\n\n\
             Move the binding into a function as a `let`, or compute the new value \
-            without reassigning the `const`.",
+            without reassigning the `const`.\n\n\
+            The same code covers a field its type declares read-only. Under \
+            `@types/react` 18, `useRef<T>(initialValue: T | null)` returns a \
+            `RefObject<T>` whose `current` is `readonly`, so `tsc` refuses a \
+            write to it (TS2540). That form is for a ref React fills, such as \
+            an element's. A ref the program writes takes a `Nullable` type \
+            argument:\n\n\
+            Before:  let r = useRef<number>(nullable.none())\n\
+            \x20        mut r.current = nullable.of(5)\n\
+            After:   let r = useRef<Nullable<number>>(nullable.none())\n\
+            \x20        mut r.current = nullable.of(5)",
         "E0213" => "E0213: wrong number of arguments\n\n\
             A call passes more or fewer arguments than the function declares. \
             Glyph has no optional parameters, no default values, and no \
@@ -2889,8 +2899,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0212",
         phase: "typechecker",
-        meaning: "`mut` reassigns a `const` binding (D20)",
-        fix: "Use a function-level `let`",
+        meaning: "`mut` reassigns a `const` binding (D20), or writes a field its type declares read-only: the `current` of the `RefObject<T>` that `useRef<T>(initialValue: T | null)` returns under `@types/react` 18 (G741, D82), which `tsc` refuses as TS2540",
+        fix: "Use a function-level `let`. For a ref the program writes, declare the type argument `Nullable`: `useRef<Nullable<T>>(nullable.none())`",
     },
     CodeEntry {
         code: "E0213",

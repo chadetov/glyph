@@ -42,7 +42,7 @@ fn names(e: &ParseError, before: &str, item: &str) {
     assert_eq!(
         help(e),
         format!(
-            "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, an `import` or an annotation included, starts its own line (D1)."
+            "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, the `module` header, an `import` and an annotation included, starts its own line (D1)."
         )
     );
 }
@@ -206,4 +206,29 @@ fn an_item_after_a_multiline_item_is_named_by_its_head() {
         "pub",
     );
     names(&e, "pub fn a", "pub fn b");
+}
+
+// ----- the module header (record 247) -----
+
+#[test]
+fn an_item_after_the_module_header_moves_from_e0002_to_e0013() {
+    let e = refused("module main pub fn f() -> int { return 1 }\n", "pub");
+    names(&e, "module main", "pub fn f");
+    let e = refused("module a/b type T = int\n", "type");
+    names(&e, "module a/b", "type T");
+}
+
+#[test]
+fn a_token_after_the_module_header_that_begins_no_item_keeps_e0002() {
+    let e = parse("module main extra\n").expect_err("refused");
+    assert_eq!(e.code(), "E0002", "{e:?}");
+    assert_eq!(
+        e.to_string(),
+        "expected newline after module declaration, found Identifier(\"extra\")"
+    );
+}
+
+#[test]
+fn the_module_header_on_its_own_line_parses() {
+    accepted("module main\npub fn f() -> int { return 1 }\n");
 }

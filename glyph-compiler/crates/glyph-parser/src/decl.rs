@@ -58,6 +58,14 @@ fn parse_module_decl(p: &mut Cursor) -> Result<ModulePath, ParseError> {
     // Module decl must be terminated by newline or EOF.
     if matches!(p.peek(), Token::Newline) {
         p.advance();
+    } else if let Some(item) = item_head(p) {
+        // The header is the file's first item, so an item after it on its
+        // line is E0013, as after any other (G379, record 247).
+        return Err(ParseError::ItemOnSameLine {
+            before: format!("module {}", path.segments.join("/")),
+            item,
+            span: p.peek_span(),
+        });
     } else if !p.is_at_end() {
         return Err(ParseError::Expected {
             expected: "newline after module declaration",

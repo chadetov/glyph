@@ -329,7 +329,8 @@ pub enum ParseError {
     /// A top-level item that begins on the line where the item before it
     /// ended (G379, record 246): `pub fn a() -> int { return 1 } pub fn b()
     /// -> int { return 2 }`, `type A = int type B = string`, an `import` and
-    /// a declaration, or an annotation and its declaration. Each item starts
+    /// a declaration, an annotation and its declaration, or the `module`
+    /// header and the first item. Each item starts
     /// its own line, so `grep '^pub fn b'` finds `b` (D1). The same rule as
     /// `StatementOnSameLine` read at the top level, so the same code.
     ///
@@ -597,7 +598,7 @@ impl ParseError {
                 Cow::Owned(escape_in_interpolation_help(hoist.as_ref()))
             }
             ParseError::ItemOnSameLine { before, item, .. } => Cow::Owned(format!(
-                "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, an `import` or an annotation included, starts its own line (D1)."
+                "`{item}` begins on the line where `{before}` ended; start it on a new line. Glyph has no `;`: every top-level item, the `module` header, an `import` and an annotation included, starts its own line (D1)."
             )),
         })
     }

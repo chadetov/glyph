@@ -1355,7 +1355,7 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
 
 # ---------------------------------------------------------------------------
 # Which open gap a finding belongs to (record 238, section d, and record
-# 239's rule table, which comes first). This writes the known table
+# 239's and record 240's rule tables, which come first). This writes the known table
 # (`--propose-known`); it never decides whether a run passes. A missed
 # refusal inside the call's argument list is classified by column before any
 # probe, since `tsc`'s type for a call it refuses is error recovery.
@@ -1425,6 +1425,144 @@ def _mr_call(p: Program, v: "Verdict") -> bool:
 TAGGED_UNIONS = {"Shape": ("Circle", "Empty")}
 
 
+LITERAL_KINDS = {"lit_a", "lit_c", "lit_num", "lit_true", "join", "mode", "other"}
+
+
+def _g721_shape(p: Program) -> bool:
+    """F4a's shape (record 240): the return wraps its parameter (or the
+    callee is async), and every argument for that parameter is a literal, a
+    join or a named literal set, one of them written."""
+    shape, tp = p.ret.split(":")
+    if not (shape in ("array", "nullable") or p.is_async):
+        return False
+    kinds = [a.value for a, q in zip(p.args, p.params) if q.tp == tp]
+    return bool(kinds) and all(k in LITERAL_KINDS for k in kinds) and any(
+        k.startswith("lit_") or k == "join" for k in kinds)
+
+
+def _at_result_site(p: Program, d: Diag) -> bool:
+    """A diagnostic outside the call's argument list."""
+    if d.line == p.call_line + 1:
+        return d.col - 1 < p.call_col
+    return role_of(p, d.line, False) == "follow"
+
+
+def _expected(d: Diag) -> str | None:
+    return _first_backticked(d.message, "expected")
+
+
+def _found(d: Diag) -> str | None:
+    return _first_backticked(d.message, "found")
+
+
+def _strip_wrappers(t: str) -> str:
+    while (m := re.fullmatch(r"(?:Array|Nullable)<(.*)>", t)):
+        t = m.group(1)
+    return t
+
+
+def _literalish(t: str | None) -> bool:
+    if t is None:
+        return False
+    parts = [x.strip() for x in _strip_wrappers(t).split("|")]
+    return all(re.fullmatch(r'"[^"]*"', x) or x in ("Mode", "Other", "record") for x in parts)
+
+
+def _void_cascade(d: Diag) -> bool:
+    return d.code in ("E0211", "E0204") and (
+        "expected `void`" in d.message or "expected `Nullable<void>`" in d.message)
+
+
+def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[list[str] | None, str]:
+    """Records 239 and 240's F rules over `diags`, which F0 and the adds
+    narrow to what is left to explain."""
+    p, v = o.prog, o.verdict
+    # F0 (with F1): D40's own refusal is allowlisted; what remains is
+    # classified on its own.
+    d40 = [d for d in diags if d.code == "E0211" and D40_MESSAGE in d.message]
+    if d40:
+        rest = [d for d in diags if d not in d40]
+        if not rest:
+            return None, "F0: D40 alone (allowlisted)"
+        if all(_void_cascade(d) for d in rest):
+            return ["G733"], "F1: D40 refusal plus its `void` cascade"
+        gaps, why = _false_refusal(o, hover, rest)
+        return gaps, f"F0: D40 + {why}"
+    codes = {d.code for d in diags}
+    f2_hover = (hover is None or bool(UNDECIDED_MARK.search(hover)) or leaked(hover))
+    # F2
+    match = [d for d in diags if d.code in MATCH_CODES]
+    if match:
+        named = {_first_backticked(d.message, "match on") for d in match}
+        if f2_hover or named != {hover}:
+            add = ["G734"]
+            if hover is not None and leaked(hover):
+                shapes = {q.shape for q in p.params}
+                add += [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
+            others = [d for d in diags if d not in match]
+            if not others:
+                return add, "F2: exhaustiveness judged on a type that is not the call's binding"
+            gaps, why = _false_refusal(o, hover, others)
+            return ((gaps + [g for g in add if g not in gaps]) if gaps else None), f"{why}; F2 adds G734"
+    # F3
+    e0235 = [d for d in diags if d.code == "E0235"
+             and (t := _first_backticked(d.message, "through")) and t.startswith("Nullable<")
+             and UNDECIDED_MARK.search(t)]
+    if e0235:
+        others = [d for d in diags if d not in e0235]
+        if not others:
+            return ["G727"], "F3: E0235 through an undecided Nullable"
+        gaps, why = _false_refusal(o, hover, others)
+        return ((gaps + ["G727"]) if gaps else None), f"{why}; F3 adds G727"
+    # F4
+    if any(a.value in ("any", "any_arr") and a.form == "field" for a in p.args):
+        return ["G724"], "F4: an `any` inside a record field"
+    # F4a
+    if _g721_shape(p) and any('"' in (_expected(d) or "") for d in diags):
+        return ["G721"], "F4a: a literal kept inside the return"
+    # F5'. A refusal F7 describes (an omitted callback parameter typed from a
+    # later argument, G736) is left to F7, as record 239 ruled #4629.
+    placed = [(_arg_at(p, d), d) for d in diags]
+    f7_shaped = v.probe_relation == "equal" and diags and all(
+        d.code == "E0211" and "parameter" in d.message and "does not take" in d.message
+        and i is not None and p.args[i].form == "callback" for i, d in placed)
+    if diags and not f7_shaped and all(d.code == "E0211" and i is not None for i, d in placed):
+        gap = None
+        if any(p.params[i].shape == "nullable" and VALUES[p.args[i].value][2] == "array" for i, _ in placed):
+            gap, why = "G738", "F5'a: an array refused against a Nullable slot"
+        elif any("Nullable<" in d.message for d in diags) and any(
+                q.shape == "nullable" and a.form == "direct" and VALUES[a.value][2] != "array"
+                for q, a in zip(p.params, p.args)):
+            gap, why = "G680", "F5'b: a plain value refused against a Nullable slot"
+        elif _has_callback(p):
+            gap, why = "G726", "F5'c: a callback beside covariant candidates"
+        elif any(_found(d) == "unknown" for d in diags) or all(_literalish(_expected(d)) for d in diags):
+            gap, why = "G725", "F5'd: the wider candidate refused"
+        if gap:
+            gaps = [gap] + (["G724"] if any(a.form == "field" for a in p.args) else [])
+            return gaps, why
+        return None, "F5': E0211 at an argument that no branch explains"
+    # F6'
+    if (v.probe_relation == "equal" and p.follow in ("mut", "unannotated-let-mut")
+            and p.bound == "unknown" and p.ret == "whole:T" and not p.is_async
+            and all(d.code == "E0204" and role_of(p, d.line, False) == "follow" for d in diags)):
+        return ["G737"], "F6': D66's widening skipped under `T: unknown`"
+    # F7
+    if v.probe_relation == "equal" and diags and all(
+        d.code == "E0211" and "parameter" in d.message and "does not take" in d.message
+        and (i := _arg_at(p, d)) is not None and p.args[i].form == "callback"
+        for d in diags
+    ):
+        return ["G736"], "F7: an omitted lambda parameter typed from a later argument"
+    # F8
+    if v.probe_relation not in (None, "equal"):
+        names = any("Nullable<" in d.message for d in diags)
+        g = _binding_gap(o, names)
+        if g:
+            return [g], f"F8: binding disagreement ({v.probe_relation})"
+    return None, f"F9: false refusal, probe {v.probe_relation or v.binding_probe}"
+
+
 def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
     """-> (the gaps a finding belongs to, or None when unmatched; why).
     Record 239's rule table, in its order; the first match wins except where
@@ -1441,67 +1579,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         return (gaps or None), "unbound: by slot kind"
     hover = v.hover if isinstance(v.hover, str) else None
     if kind == "false-refusal":
-        codes = {d.code for d in v.glyph}
-        # F1
-        d40 = [d for d in v.glyph if d.code == "E0211" and D40_MESSAGE in d.message]
-        rest = [d for d in v.glyph if d not in d40]
-        if d40 and rest and all(
-            d.code in ("E0211", "E0204")
-            and ("expected `void`" in d.message or "expected `Nullable<void>`" in d.message)
-            for d in rest
-        ):
-            return ["G733"], "F1: D40 refusal plus its `void` cascade"
-        # F2
-        if codes <= set(MATCH_CODES):
-            named = {_first_backticked(d.message, "match on") for d in v.glyph}
-            if hover is None or UNDECIDED_MARK.search(hover) or leaked(hover) or named != {hover}:
-                gaps = ["G734"]
-                if hover is not None and leaked(hover):
-                    shapes = {q.shape for q in p.params}
-                    gaps += [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
-                return gaps, "F2: exhaustiveness judged on a type that is not the call's binding"
-        # F3
-        if (codes == {"E0235"} and hover is not None and hover.startswith("Nullable<")
-                and UNDECIDED_MARK.search(hover) and all(hover in d.message for d in v.glyph)):
-            return ["G727"], "F3: E0235 through an undecided Nullable"
-        # F4
-        if any(a.value in ("any", "any_arr") and a.form == "field" for a in p.args):
-            return ["G724"], "F4: an `any` inside a record field"
-        # F5
-        if hover is None and v.glyph and all(
-            d.code == "E0211" and re.fullmatch(r'"[^"]*"', _first_backticked(d.message, "expected") or "")
-            for d in v.glyph
-        ):
-            return ["G725"], "F5: a literal binding refuses a wider candidate"
-        # F6
-        if (v.probe_relation == "equal" and p.follow == "mut"
-                and any(a.value == "join" for a in p.args)
-                and all(d.code == "E0204" and role_of(p, d.line, False) == "follow" for d in v.glyph)):
-            return ["G737"], "F6: D66's widening lost through a second generic call"
-        # F7
-        if v.probe_relation == "equal" and all(
-            d.code == "E0211" and "parameter" in d.message and "does not take" in d.message
-            and (i := _arg_at(p, d)) is not None and p.args[i].form == "callback"
-            for d in v.glyph
-        ):
-            return ["G736"], "F7: an omitted lambda parameter typed from a later argument"
-        # F8
-        if v.probe_relation not in (None, "equal"):
-            names = any("Nullable<" in d.message for d in v.glyph)
-            g = _binding_gap(o, names)
-            if g:
-                return [g], f"F8: binding disagreement ({v.probe_relation})"
-        # F8a: Glyph holds no decided type for the call (it refused the call
-        # itself, or the type holds `?`), so there is nothing to probe, and
-        # it cannot be `tsc`'s. Record 238's two predicates that do not read
-        # the probe still decide: a plain value refused against a `Nullable`
-        # slot, and a callback beside covariant candidates.
-        if hover is None or UNDECIDED_MARK.search(hover):
-            if any("Nullable<" in d.message for d in v.glyph) and _plain_into_nullable(p):
-                return ["G680"], "F8a: a plain value refused against a Nullable slot"
-            if _has_callback(p):
-                return ["G726"], "F8a: a callback beside covariant candidates"
-        return None, f"F9: false refusal, probe {v.probe_relation or v.binding_probe}"
+        return _false_refusal(o, hover, list(v.glyph))
     if kind == "disagreement":
         gaps = []
         # M0
@@ -1515,6 +1593,22 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         # M2
         if gaps:
             return gaps, "M2: the arms typed the call"
+        # F4a, missed-refusal side
+        if _g721_shape(p) and hover is not None and '"' in hover and any(
+            d.code == "TS2322" and _at_result_site(p, d) for d in v.tsc
+        ):
+            return ["G721"], "F4a: a literal kept inside the return"
+        # M3a
+        if (p.site == "match" and hover is not None and hover.startswith("Nullable<")
+                and any(d.code in ("TS18047", "TS18046") for d in v.tsc)):
+            gaps = ["G739"]
+            if hover == "Nullable<unknown>":
+                gaps.append("G732")
+            for d in v.tsc:
+                m = re.search(r"on type '([^']*)'", d.message)
+                if d.code in ("TS2339", "TS2551") and m and m.group(1) not in TAGGED_UNIONS and "G729" not in gaps:
+                    gaps.append("G729")
+            return gaps, "M3a: variant arms over a Nullable scrutinee"
         # M3
         if v.probe_relation == "equal":
             for d in v.tsc:
@@ -1701,17 +1795,12 @@ def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path 
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-KEPT_GAPS = ("G721",)  # gaps whose rows predate the predicates, kept as they are
-
-
 def propose_known(seed: int, count: int, jobs: int) -> int:
     table = json.loads(KNOWN.read_text())
-    # A kept row follows its program by index: the plan is the seed's, and
-    # the digest moves only when the generator's text does.
-    kept = [dict(r, digest=generate(r["seed"], r["index"]).digest())
-            for r in table["known"] if r["gap"] in KEPT_GAPS and r["seed"] == seed]
-    outcomes = run(glyph_bin.resolve(), seed, list(range(count)), jobs, None, known=kept)
-    rows, unmatched = list(kept), []
+    # Every row comes from a predicate (record 240), so the run sees no
+    # known rows at all.
+    outcomes = run(glyph_bin.resolve(), seed, list(range(count)), jobs, None, known=[])
+    rows, unmatched = [], []
     for o in outcomes:
         if not o.fails:
             continue
@@ -1759,8 +1848,8 @@ def main() -> int:
                     help="with --control, a compiler already built with the control's patch applied")
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
     ap.add_argument("--propose-known", action="store_true",
-                    help="run the seed against the table's rows for gaps not reassigned here (G721), "
-                         "assign every other finding its gap by records 238 and 239's rules, and rewrite the "
+                    help="run the seed with no known rows, assign every finding its gap by records "
+                         "238, 239 and 240's rules, and rewrite the "
                          "known table (CI seed and count only); a finding no rule matches gets no "
                          "row, and the mode exits 1")
     ap.add_argument("--ts-cross-check", action="store_true",

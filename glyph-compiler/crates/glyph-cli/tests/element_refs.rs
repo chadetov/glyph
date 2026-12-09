@@ -107,7 +107,9 @@ fn the_element_ref_spelling_is_accepted_and_emits_reacts_form() {
 /// Under `@types/react` 19 (G637) the same spelling is accepted and emits the
 /// same TypeScript, which 19's `useRef<T>(initialValue: T): RefObject<T>`
 /// accepts as the `<input>`'s ref, and a ref of the wrong content is refused
-/// at the attribute, naming 19's `RefObject` (`tsc`: TS2769).
+/// at the attribute, naming 19's `RefObject` (`tsc`: TS2769). The Glyph-only
+/// half of D85 holds under 19 as well: an `<input>` ref on a `<section>`,
+/// which 19's `tsc` accepts, is refused.
 #[test]
 fn the_element_ref_rule_holds_under_19() {
     let dir = project_on("spelling19", "19.3.3", REF);
@@ -124,6 +126,11 @@ fn the_element_ref_rule_holds_under_19() {
         "{}",
         diags[0].2
     );
+    let wider = REF.replace("<input ref={input} placeholder={label} />", "<section ref={input} title={label} />");
+    let (code, diags) = check(&project_on("wider19", "19.3.3", &wider));
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(diags.iter().map(|d| d.0.as_str()).collect::<Vec<_>>(), vec!["E0211"], "{diags:?}");
+    assert!(diags[0].2.contains("`<section>` writes an `HTMLElement`"), "{}", diags[0].2);
 }
 
 /// The named-import spellings reach the same types and the same emit.

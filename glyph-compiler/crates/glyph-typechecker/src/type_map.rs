@@ -49,6 +49,12 @@ pub struct TypeMap {
     /// what the help needs; the pending pass, whose walk knows the position
     /// each expression stands in, decides where it stands and reports E0240.
     mutating_calls: HashMap<(u32, u32), crate::mutation::MutatingCall>,
+    /// The return a callable body is declared to give, keyed by the body's
+    /// span, for a `fn` or lambda with a written return type and for every
+    /// `component` (D19). The checker lowers it once; the pending pass, which
+    /// already walks every body in its return frame, judges whether the body
+    /// can end without that value (E0266, G424).
+    declared_returns: HashMap<(u32, u32), Ty>,
 }
 
 impl TypeMap {
@@ -106,6 +112,17 @@ impl TypeMap {
     /// The mutating call recorded at `span`, if any.
     pub fn mutating_call(&self, span: Span) -> Option<&crate::mutation::MutatingCall> {
         self.mutating_calls.get(&(span.start, span.end))
+    }
+
+    /// Record the return the callable whose body is at `span` declares.
+    pub fn record_declared_return(&mut self, span: Span, ty: Ty) {
+        self.declared_returns.insert((span.start, span.end), ty);
+    }
+
+    /// The return the callable whose body is at `span` declares, when it
+    /// writes one (or is a component).
+    pub fn declared_return(&self, span: Span) -> Option<&Ty> {
+        self.declared_returns.get(&(span.start, span.end))
     }
 
     /// The built-in method callback slot recorded for the lambda at `span`.

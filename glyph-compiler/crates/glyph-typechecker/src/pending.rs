@@ -177,16 +177,24 @@ pub fn check_pending(module: &Module, resolved: &ResolvedModule, tm: &TypeMap) -
                     true => Frame::waited(),
                     false => Frame::sync(WaitContext::SyncFn(f.name.to_string())),
                 };
-                pass.callable(frame, returns_tail(Callable::Fn, f.return_ty.as_ref()), &f.body);
+                let yields = returns_tail(Callable::Fn, f.return_ty.as_ref());
+                pass.callable(frame, yields, &f.body);
+                pass.body_end(yields, &f.body, || Owner::Named {
+                    name: f.name.to_string(),
+                    component: false,
+                    declared: f.return_ty.as_ref().map(crate::assign::type_expr_source),
+                });
             }
             // A component returns its element whether or not the return type
             // is written (D19), and it is never async.
             Decl::Component(c) => {
-                pass.callable(
-                    Frame::sync(WaitContext::Component(c.name.to_string())),
-                    returns_tail(Callable::Component, c.return_ty.as_ref()),
-                    &c.body,
-                );
+                let yields = returns_tail(Callable::Component, c.return_ty.as_ref());
+                pass.callable(Frame::sync(WaitContext::Component(c.name.to_string())), yields, &c.body);
+                pass.body_end(yields, &c.body, || Owner::Named {
+                    name: c.name.to_string(),
+                    component: true,
+                    declared: c.return_ty.as_ref().map(crate::assign::type_expr_source),
+                });
             }
             Decl::Const(c) => {
                 pass.frames.push(Frame::waited());
@@ -301,6 +309,70 @@ impl Pass<'_> {
         self.frames.push(frame);
         self.block(body, tail);
         self.frames.pop();
+    }
+
+    /// E0266 (G424, D4): a callable that declares a return other than
+    /// `void` and whose body can end without a value. Only a body whose tail
+    /// is not its value is judged: a returned tail is compared with the
+    /// declared return where `return` is, and a tail `match` whose arm gives
+    /// nothing is E0223. The declared return is the one the checker lowered
+    /// (`TypeMap::declared_return`), so a second name for `void` owes nothing
+    /// and a return the checker cannot decide is left to `tsc`.
+    fn body_end(&mut self, yields: bool, body: &Block, owner: impl FnOnce() -> Owner) {
+        if !yields || matches!(body.stmts.last(), Some(Stmt::Expr(_))) {
+            return;
+        }
+        let never = match self.tm.declared_return(body.span) {
+            Some(Ty::Never) => true,
+            Some(ty) if owes_value(ty) => false,
+            _ => return,
+        };
+        if !self.completes(body) {
+            return;
+        }
+        let span = body.stmts.last().map(Stmt::span).unwrap_or(body.span);
+        self.errors.push(TypeError::BodyEndsWithoutValue {
+            message: owner().message(never),
+            never,
+            span,
+        });
+    }
+
+    /// Whether control can run off the end of `b`, as `tsc` reads the code
+    /// it lowers to: every statement in it can complete.
+    fn completes(&self, b: &Block) -> bool {
+        b.stmts.iter().all(|s| self.stmt_completes(s))
+    }
+
+    /// A `return`, `break` or `continue` leaves the block; a `loop` ends
+    /// only through a `break` of its own (it lowers to `while (true)`); a
+    /// `for` may run its body no times, so it always completes. A `match`
+    /// all of whose arms leave diverges, since its `switch` ends in a
+    /// throwing `default`. A call typed `never` (D47) diverges only as a
+    /// whole statement, the one place `tsc` reads it as ending the path.
+    fn stmt_completes(&self, s: &Stmt) -> bool {
+        match s {
+            Stmt::Return(_) | Stmt::Break(_) | Stmt::Continue(_) => false,
+            Stmt::Expr(e) => !self.diverges(e, true),
+            Stmt::Let(l) => !self.diverges(&l.value, false),
+            Stmt::Mut(m) => match &m.kind {
+                MutKind::Assign { value, .. } => !self.diverges(value, false),
+                MutKind::MethodCall { .. } => true,
+            },
+            Stmt::For(_) | Stmt::Defer(_) => true,
+            Stmt::Loop(l) => breaks_out(&l.body),
+        }
+    }
+
+    fn diverges(&self, e: &Expr, statement: bool) -> bool {
+        match e {
+            Expr::Match { arms, .. } => arms.iter().all(|arm| match &arm.body {
+                MatchArmBody::Block(b) => !self.completes(b),
+                MatchArmBody::Expr(x) => self.diverges(x, statement),
+            }),
+            Expr::Call { .. } if statement => matches!(self.tm.get(e.span()), Ty::Never),
+            _ => false,
+        }
     }
 
     fn context(&self) -> WaitContext {
@@ -532,6 +604,9 @@ impl Pass<'_> {
                 };
                 let yields = returns_tail(Callable::Lambda, return_ty.as_ref());
                 self.callable_dropping(frame, yields, dropped, body);
+                self.body_end(yields, body, || Owner::Lambda {
+                    declared: return_ty.as_ref().map(crate::assign::type_expr_source),
+                });
             }
             Expr::Jsx(j) => self.jsx(j),
         }
@@ -671,6 +746,66 @@ impl Pass<'_> {
             span: e.span(),
         });
     }
+}
+
+/// The callable E0266 names.
+enum Owner {
+    /// A `fn` or `component` by name, with its return type as written.
+    Named { name: String, component: bool, declared: Option<String> },
+    /// A lambda with its written return type.
+    Lambda { declared: Option<String> },
+}
+
+impl Owner {
+    fn message(&self, never: bool) -> String {
+        let (who, declared) = match self {
+            Owner::Named { name, component: true, declared } => (format!("component `{name}`"), declared),
+            Owner::Named { name, declared, .. } => (format!("`{name}`"), declared),
+            Owner::Lambda { declared } => ("this lambda".to_string(), declared),
+        };
+        match (never, declared) {
+            (true, _) => format!("{who} is declared `-> never`, but its body can reach its end"),
+            (false, Some(t)) => format!("{who} is declared to return `{t}`, but its body can end without a value"),
+            (false, None) => format!("{who} returns its element, but its body can end without one"),
+        }
+    }
+}
+
+/// Whether a declared return owes the body a value, as `tsc` reads it:
+/// anything but `void` and a type the checker could not resolve (no
+/// annotation reaches here). A type parameter owes one, as under `tsc`.
+fn owes_value(ty: &Ty) -> bool {
+    match ty {
+        Ty::Unknown | Ty::Prim(Primitive::Void) | Ty::Never => false,
+        Ty::App { base, .. } => owes_value(base),
+        _ => true,
+    }
+}
+
+/// Whether a `break` of this loop stands in `b`: one outside any `for` or
+/// `loop` nested in it, and outside a lambda, whose body is its own.
+fn breaks_out(b: &Block) -> bool {
+    fn block(b: &Block) -> bool {
+        b.stmts.iter().any(|s| match s {
+            Stmt::Break(_) => true,
+            Stmt::For(_) | Stmt::Loop(_) => false,
+            _ => {
+                let mut found = false;
+                glyph_ast::visit::stmt_exprs(s, &mut |e| found |= expr(e));
+                found
+            }
+        })
+    }
+    fn expr(e: &Expr) -> bool {
+        if matches!(e, Expr::Lambda { .. }) {
+            return false;
+        }
+        let mut found = false;
+        glyph_ast::visit::child_blocks(e, &mut |b| found |= block(b));
+        glyph_ast::visit::child_exprs(e, &mut |x| found |= expr(x));
+        found
+    }
+    block(b)
 }
 
 /// The name a help writes `std/task` under in this module, if it imports it.

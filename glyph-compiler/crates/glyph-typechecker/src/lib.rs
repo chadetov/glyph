@@ -906,6 +906,22 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G424, D4: a callable that declares a return other than `void` (a `fn`
+    /// or a lambda with a written `-> T`, and every `component`, which returns
+    /// its element under D19) whose body can end without a value: its last
+    /// statement is a `let`, a `mut`, a `for` or a `defer`, a `loop` that a
+    /// `break` leaves, or the body is empty, and no `return`, diverging
+    /// `match` or call of a `-> never` function before it ends the path.
+    /// `tsc` refuses the same body (TS2355, TS2366, and TS2534 for `never`).
+    /// `never` is set for a `-> never` callable, whose body owes no value
+    /// but must not reach its end.
+    #[error("{message}")]
+    BodyEndsWithoutValue {
+        message: String,
+        never: bool,
+        span: Span,
+    },
+
     /// A call argument's type is decidably incompatible with the parameter type
     /// it is passed to. Fires only when both types are fully resolved and
     /// provably distinct (primitive mismatches, different named types, a generic
@@ -2223,6 +2239,7 @@ impl TypeError {
             TypeError::UnknownField { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::UnknownTopUse { span, .. } => *span,
+            TypeError::BodyEndsWithoutValue { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
             TypeError::JsxSpreadCarriesKey { span, .. } => *span,
             TypeError::NameWrittenTwice { span, .. }
@@ -2291,6 +2308,7 @@ impl TypeError {
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::UnknownTopUse { .. } => "E0265",
+            TypeError::BodyEndsWithoutValue { .. } => "E0266",
             TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
             TypeError::NameWrittenTwice { .. }
             | TypeError::ChildrenGivenTwice { .. }
@@ -2617,6 +2635,12 @@ impl TypeError {
                 "Index an array with a number. To look a value up by a string, keep it in a `Record` map."
             }
             TypeError::UnknownTopUse { .. } => UNKNOWN_TOP_USE_HELP,
+            TypeError::BodyEndsWithoutValue { never: false, .. } => {
+                "End the body with the value it returns, or `return` one on every path. A last statement that is a `let`, a `mut` or a `for`, or a `loop` a `break` leaves, hands back nothing."
+            }
+            TypeError::BodyEndsWithoutValue { never: true, .. } => {
+                "End the body with a call to another `-> never` function, such as `process.exit`, or with a `loop` that no `break` leaves."
+            }
             TypeError::MapFieldAccess { .. } => {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
@@ -2826,6 +2850,12 @@ impl TypeError {
             ),
             TypeError::NonExhaustiveValueMatch { .. } => Some(
                 "`number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.",
+            ),
+            TypeError::BodyEndsWithoutValue { never: false, .. } => Some(
+                "A callable that declares a return other than `void` owes a value on every path (D4). `tsc` refuses the same body (TS2355, or TS2366 when some path returns); the editor and the agent tools run without `tsc`, so the checker refuses it too.",
+            ),
+            TypeError::BodyEndsWithoutValue { never: true, .. } => Some(
+                "A `-> never` function does not return at all (D47), so no path may reach the end of its body. `tsc` refuses the same body (TS2534).",
             ),
             TypeError::UnknownTopUse { .. } => Some(
                 "`unknown` says nothing about the value, so no member, index or call is known to be there; `tsc` refuses the same read (TS18046). A value Glyph has no type for, such as a member of a package it does not read or an `extern_ts` type, is not `unknown` and is not judged here.",

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-601 entries, 425 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+602 entries, 425 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19097,6 +19097,22 @@ and is the owner's to confirm.
   D85. Under 19 the overload returns a mutable `RefObject<T | null>` and the
   call stays left to `tsc`.*
 
+
+- **G742. React 19's `useRef<T>(initialValue: T | null)` ref is not typed,
+  so D85 does not reach it.** Under `@types/react` 19 that overload returns
+  `RefObject<T | null>`, whose `current` is mutable. Since G687 the call is
+  left to `tsc`, so `let input = useRef<dom.HtmlElement<"input">>(nullable.none())`
+  is undecided to Glyph's checker under 19, and `<section ref={input}>` passes
+  both checks there, while under 18, where 0.1.227 models the overload's
+  `RefObject<T>` (G741), the same element is E0211 under D85. The fix is to
+  model 19's result as a mutable `RefObject<Nullable<T>>`. Breaking, with
+  Glyph-only refusals under D85 (19's `tsc` accepts the wider element). Filed
+  by decision record 244; scheduled into the next React slot after G635.
+
+  *Reproduced against 0.1.227 (the release build), with react@19 and
+  @types/react 19.3.3: that component exits 0 under `check --no-tsc` and,
+  apart from an unrelated line, under full `check`; with @types/react 18.3.32
+  the `<section ref={input}>` line is E0211.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is

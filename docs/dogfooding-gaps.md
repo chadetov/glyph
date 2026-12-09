@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-600 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+601 entries, 420 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+152 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18996,6 +18996,32 @@ and is the owner's to confirm.
   `useState` arms, and nothing at the `useOptimistic` arms, under `check
   --no-tsc`; `glyph query hover` on `useOptimistic` in the import answers
   `null`.*
+
+  Scoped by decision record 243: `useActionState`, `useOptimistic` and
+  `useEffectEvent` count as hooks for D84. `use` does not: React documents
+  that it may be called inside conditionals and loops, so counting it would
+  refuse correct programs, and `match x { ... => use(p) }` is to be pinned as
+  accepted beside `useOptimistic` in a `match` arm refused with E0262.
+  `useFormStatus` comes from `react-dom`, outside D84's "React's own hooks
+  imported from `react`", and is not in it. The new refusals are Glyph-only,
+  so the release that fixes this is breaking. Scheduled for 0.1.227 with
+  G636.
+
+- **G741. A write to the `current` of React 18's `useRef<T>(initialValue: T |
+  null)` ref is not refused by Glyph.** Under `@types/react` 18 that overload
+  returns `RefObject<T>`, whose `current` is `readonly`, so `tsc` refuses `mut
+  r.current = ...` on it (TS2540). Since G687 the call is left to `tsc`, so
+  the ref is undecided to Glyph's checker and the write passes `check
+  --no-tsc`. Before G687 the call itself was a false E0211, and the write was
+  refused for the wrong reason (E0204 against `number`). A false acceptance,
+  so full `check` still catches it. Filed by decision record 243. Scheduled
+  for 0.1.227 with G636 and G689.
+
+  *Reproduced against 0.1.226 (the release build), with react@18 and
+  @types/react 18.3.32: `let r = useRef<number>(nullable.none())` then `mut
+  r.current = nullable.of(5)` draws no diagnostic under `check --no-tsc`, and
+  `[TS2540] Cannot assign to 'current' because it is a read-only property.`
+  under full `check`.*
 
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and

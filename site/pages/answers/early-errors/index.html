@@ -97,7 +97,12 @@ head: |
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph now decides it wherever the position is decidable: a
         <code>let</code>, a <code>mut</code>, a <code>return</code>, or the tail of a
         function that declares a return type. A statement <code>match</code> keeps
-        <code>X =&gt; {}</code> as the deliberate no-op it is.</p></div>
+        <code>X =&gt; {}</code> as the deliberate no-op it is. Since 0.1.225 the body
+        itself is held to the same rule: a function, a lambda or a component that declares a
+        value and can run off its end, such as
+        <code>fn f(ys: Array&lt;number&gt;) -&gt; number { mut ys.push(4) }</code>, is
+        <code>E0266</code>. Before that only <code>tsc</code> refused it, as
+        <code>TS2355</code>, so the editor and the agent tools let it through.</p></div>
 
       <h2 class="ak-h" id="await">await outside an async fn<a class="ak-anchor" href="#await" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

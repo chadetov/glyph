@@ -134,6 +134,14 @@ type) and one arm yields nothing, usually `X => {}`. That arm lowers to
 arm a value, or `return` from it. `X => {}` is still a legal no-op where the
 `match` is a statement.
 
+**E0266: the body can end without a value.** A function or lambda that declares
+a return type other than `void`, or a component, runs off the end of its body on
+some path: its last statement is a `let`, a `mut`, a `for` or a `defer`, a
+`loop` that a `break` leaves, or there is nothing in it. A `for` can run zero
+times, so a `return` inside one does not cover the path after it. End the body
+with the value, or add a `return` after the loop. `tsc` reports the same body as
+TS2355 or TS2366; a `-> never` function that can reach its end is TS2534 there.
+
 **E0300: a block body in an arm of a match nested inside a larger expression.**
 Only the nested form hits this, because it compiles to a closure. A `match` that
 is the whole value of a `let` or a `mut` takes block arms, `await`, and `break`.

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-12-09. -->
 
 28 · Caught earlier
 
@@ -49,7 +49,7 @@ Each names the rule, cites the decision behind it, and shows the before and afte
 
 Before this, the emitted `switch` fell out of its own cases and `text` held `undefined` while its type said `string`. `tsc` catches some shapes of that and misses others.
 
-Glyph now decides it wherever the position is decidable: a `let`, a `mut`, a `return`, or the tail of a function that declares a return type. A statement `match` keeps `X => {}` as the deliberate no-op it is.
+Glyph now decides it wherever the position is decidable: a `let`, a `mut`, a `return`, or the tail of a function that declares a return type. A statement `match` keeps `X => {}` as the deliberate no-op it is. Since 0.1.225 the body itself is held to the same rule: a function, a lambda or a component that declares a value and can run off its end, such as `fn f(ys: Array<number>) -> number { mut ys.push(4) }`, is `E0266`. Before that only `tsc` refused it, as `TS2355`, so the editor and the agent tools let it through.
 
 ## await outside an async fn
 

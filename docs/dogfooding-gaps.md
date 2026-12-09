@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-602 entries, 425 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+604 entries, 427 are fixed, 11 are partly fixed, 18 are decided or resolved, and
 148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -18962,7 +18962,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.225 (the release build), with react@18 and @types/react 18.3.32: the `ref` attribute is E0210; the `forwardRef` component with `label={5}` is `no diagnostics` under `--no-tsc` and TS2769 under full `check`.*
 
-- **G635. Context values are not typed by Glyph's checker.** `const Theme =
+- **G635. [FIXED] Context values are not typed by Glyph's checker.** `const Theme =
   createContext("light")`, `<Theme.Provider value="dark">` and
   `useContext(Theme)` compile and run through `tsc`, but `let n: number =
   useContext(Theme)` passes `check --no-tsc` (full `check` reports TS2322),
@@ -18987,6 +18987,21 @@ and is the owner's to confirm.
   *Reproduced against 0.1.219 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
 
   *Reproduced against 0.1.225 (the release build), with react@18 and @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: `const Theme = createContext("light")` with `let n: number = useContext(Theme)` in a component is `no diagnostics` under `--no-tsc` and TS2322 under full `check`, and hover on `Theme` in `useContext(Theme)` and on the `const Theme` declaration answers `null`.*
+
+  *Fixed in 0.1.228 by D100 (record 245): `createContext` is typed under
+  `@types/react` 18 and 19 as `fn(T) -> Context<T>`, in a function table
+  beside D82's hooks that D84 does not count, and held to both pinned
+  declarations by `scripts/check_react_model.py`. A fresh literal default
+  widens in the row, so `createContext("light")` is a `Context<string>` and
+  the program above is E0204 under `--no-tsc` on both majors; hover answers
+  `Context<string>` on `const Theme` and on `Theme` in `useContext(Theme)`,
+  and `string` on what it reads, under both import spellings of a sibling's
+  `pub const`. `createContext<Mode>("c")` is E0211 at `"c"` (TS2345) and
+  `createContext<string>()` is E0213 (TS2554). A provider element is judged
+  against `ProviderProps<T>`: `<Theme.Provider value={5}>` is E0211 at the
+  value, and under 19 so is `<Theme value={5}>` (all TS2769). Left to `tsc`:
+  `<Theme value>` under 18 (G695) and `Consumer`, which is not modeled.
+  Breaking on both majors; every new refusal is one `tsc` makes.*
 
 - **G636. [FIXED] The hooks G257's plan leaves out stay unchecked by Glyph.**
   Decision record 208 specifies G257's fix as a table of seven hooks:
@@ -19164,7 +19179,7 @@ and is the owner's to confirm.
   call stays left to `tsc`.*
 
 
-- **G742. React 19's `useRef<T>(initialValue: T | null)` ref is not typed,
+- **G742. [FIXED] React 19's `useRef<T>(initialValue: T | null)` ref is not typed,
   so D85 does not reach it.** Under `@types/react` 19 that overload returns
   `RefObject<T | null>`, whose `current` is mutable. Since G687 the call is
   left to `tsc`, so `let input = useRef<dom.HtmlElement<"input">>(nullable.none())`
@@ -19179,6 +19194,41 @@ and is the owner's to confirm.
   @types/react 19.3.3: that component exits 0 under `check --no-tsc` and,
   apart from an unrelated line, under full `check`; with @types/react 18.3.32
   the `<section ref={input}>` line is E0211.*
+
+  *Fixed in 0.1.228 (record 245): under 19 the call returns
+  `RefObject<Nullable<T>>`, the record `{ current: Nullable<T> }` with a
+  writable `current`, so the `<section ref={input}>` line is E0211 under 19
+  as under 18, a write to `current` passes and a read is a `Nullable<T>`.
+  D85's sentence that 19's form was not yet typed is gone. Breaking under 19,
+  and Glyph-only: 19's `tsc` accepts the wider element.*
+
+- **G694. A hook pair cannot be written as a return type.** A custom hook
+  that hands back `useState`'s pair has no spelling for its return: `fn
+  counter() -> [number, Dispatch<SetStateAction<number>>] { return
+  useState(0) }` stops with ``E0002 expected type expression, found
+  LBracket`` at the `[`, under both `@types/react` majors, because Glyph has
+  no tuple type. `tsc` accepts the same signature. The idiom D100 documents
+  meanwhile is a record, `type Counter = { count: number, set_count:
+  Dispatch<SetStateAction<number>>, }`, whose setter is still checked. Filed
+  by decision record 245 (probe 12).
+
+  *Reproduced against 0.1.228 (the release build), with react@18 and
+  @types/react 18.3.32 and again with react@19 and @types/react 19.3.3: the
+  function above exits 1 under `check --no-tsc` and full `check` with E0002
+  at line 5, and the record form with `r.set_count("x")` is E0211 at
+  `"x"`.*
+
+- **G695. A `Context` used as an element under `@types/react` 18 is left to
+  `tsc`.** Under 18 a context is not a component, and `tsc` refuses
+  `<Theme value="dark">` (TS2769). Glyph has no code for an element whose
+  tag is not a component (`<N />` with `const N = 5` passes `--no-tsc` too),
+  so the element passes `check --no-tsc`. Under 19, whose `Context<T>`
+  extends `Provider<T>`, the same element is judged against
+  `ProviderProps<T>` (D100). Filed by decision record 245 (probe 8).
+
+  *Reproduced against 0.1.228 (the release build), with react@18 and
+  @types/react 18.3.32: `<Theme value="dark">` and `<Theme value={5}>` exit
+  0 under `check --no-tsc` and 1 under full `check` with TS2769.*
 - **G638. An edit to an emitted module reloads the page under Vite, even
   when it is the only file that changed.** With `@vitejs/plugin-react` 4 and
   Vite 5.4, a counter clicked to 2 reads 0 after `gen/app.ts` alone is

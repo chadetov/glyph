@@ -388,7 +388,64 @@ or read by position: `p[0]` is the state, `p[1]` the setter, and `p[2]` is
 E0260. It is an array to D5, so `p.push(1)` needs a `mut` like any other
 array change. Under 18, `useRef<number>(nullable.none())` is the read-only
 `RefObject` React fills itself; a ref your code writes is
-`useRef<Nullable<number>>(nullable.none())`.
+`useRef<Nullable<number>>(nullable.none())`. Under 19 the same call gives a
+`RefObject<Nullable<number>>` whose `current` you may write.
+
+### Context and custom hooks
+
+A context is made with `createContext` at module level and read with
+`useContext`, as in TypeScript. Glyph types both: `createContext("light")`
+is a `Context<string>`, so `useContext(Theme)` is a `string`, and a
+provider's `value` is checked against it like any other prop. A context with
+no sensible default takes a `Nullable`. A custom hook is an ordinary `fn`
+that calls hooks; there is no naming rule and no keyword, and Glyph finds it
+by what it calls.
+
+```glyph needs-react
+module theme
+
+import react { createContext, useContext, useState, Dispatch, SetStateAction }
+import std/nullable
+
+type User = { name: string }
+
+const Theme = createContext("light")
+const CurrentUser = createContext<Nullable<User>>(nullable.none())
+
+type Counter = { count: number, set_count: Dispatch<SetStateAction<number>> }
+
+fn counter() -> Counter {
+  let [count, set_count] = useState(0)
+  return { count: count, set_count: set_count }
+}
+
+pub component Toolbar() {
+  let theme = useContext(Theme)
+  let c = counter()
+  return <button class={theme} on_click={fn() { c.set_count(c.count + 1) }}>{c.count}</button>
+}
+
+pub component App() {
+  return <Theme.Provider value="dark">
+    <CurrentUser.Provider value={nullable.none()}>
+      <Toolbar />
+    </CurrentUser.Provider>
+  </Theme.Provider>
+}
+```
+
+`<Theme.Provider value={5}>` is E0211, and so is `let n: number =
+useContext(Theme)`. Under `@types/react` 19 you can also write `<Theme
+value="dark">`, and it is checked the same way. `createContext` needs its
+default: `createContext<string>()` is E0213, as it is in TypeScript.
+
+A custom hook follows the hook rules where it is called. `counter()` inside a
+`match` arm is E0262, naming the `useState` it calls, because React tells
+hooks apart by the order they run in. Glyph has no tuple type yet, so a hook
+that hands back a value and its setter returns a record, as `counter` does;
+the setter keeps its type through it, and `c.set_count("x")` is E0211.
+`Theme.Consumer` works, but Glyph does not check its render function; use
+`useContext`.
 
 ## Async is the same, with two differences
 

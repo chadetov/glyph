@@ -2002,7 +2002,9 @@ pub component App() {
 
 With `@types/react` 18 or 19 installed, Glyph's own checker types React's hooks
 (D82): `useState`, `useReducer`, `useMemo`, `useCallback`, `useRef`,
-`useEffect` and `useLayoutEffect`. In the app above `name` is a `string` and
+`useEffect`, `useLayoutEffect`, `useContext`, `useId`, `useTransition`,
+`useDeferredValue`, `useSyncExternalStore` and `useImperativeHandle`. In the
+app above `name` is a `string` and
 `set_name` a `Dispatch<SetStateAction<string>>`, so `set_name(5)` is E0211 and
 `let n: number = name` is E0204 under `--no-tsc` and in the editor, not only
 under `tsc`. A setter takes the state's type or an updater,
@@ -2012,9 +2014,18 @@ under 18 and a `RefObject<number>` under 19, whose `current` is written with
 `mut r.current = 1`. `Dispatch`, `SetStateAction` and `MutableRefObject` (and
 under 19 `RefObject`) can be imported from `react` for an annotation. Under 19
 `useRef()` needs its argument, as 19's types require. The other hooks
-(`useContext`, `useId`, `useTransition` and the rest), `useState()` with no
-argument, and every hook under another `@types/react` major are typed by `tsc`
-alone, and hover on the hook says so.
+(`useDebugValue`, `useInsertionEffect`, 19's `useActionState`, `useOptimistic`
+and `useEffectEvent`), `useState()` with no argument, and every hook under
+another `@types/react` major are typed by `tsc` alone, and hover on the hook
+says so.
+
+A context is typed too (D100). `const Theme = createContext("light")` is a
+`Context<string>`, so `let n: number = useContext(Theme)` is E0204, and
+`<Theme.Provider value={5}>` is E0211 at the value. `createContext` needs its
+default; a context with none is `createContext<Nullable<User>>(nullable.none())`.
+A custom hook is an ordinary `fn` that calls hooks: D84's order rule (E0262)
+follows it to every call site, and no name or annotation marks it. Glyph has no
+tuple type, so a custom hook returns state and setter in a record.
 
 React calls what an effect returns as its cleanup, so the effect given to
 `useEffect`, `useLayoutEffect` or `useInsertionEffect` returns nothing or a

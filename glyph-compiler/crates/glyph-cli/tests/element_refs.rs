@@ -16,6 +16,11 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 fn project(prefix: &str, src: &str) -> PathBuf {
+    project_on(prefix, "18.3.31", src)
+}
+
+/// A project whose `@types/react` is `version`.
+fn project_on(prefix: &str, version: &str, src: &str) -> PathBuf {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("glyph_refs_{prefix}_{}_{n}", std::process::id()));
@@ -25,7 +30,7 @@ fn project(prefix: &str, src: &str) -> PathBuf {
     std::fs::create_dir_all(&types).expect("create types dir");
     std::fs::write(
         types.join("package.json"),
-        "{\n  \"name\": \"@types/react\",\n  \"version\": \"18.3.31\"\n}\n",
+        format!("{{\n  \"name\": \"@types/react\",\n  \"version\": \"{version}\"\n}}\n"),
     )
     .expect("write manifest");
     std::fs::write(dir.join("src/main.glyph"), src).expect("write module");
@@ -97,6 +102,28 @@ fn the_element_ref_spelling_is_accepted_and_emits_reacts_form() {
     let ts = emitted(&dir);
     assert!(ts.contains(r#"useRef<HTMLElementTagNameMap["input"] | null>(null)"#), "{ts}");
     assert!(ts.contains(r#"__glyph_el("input", { ref: input"#), "{ts}");
+}
+
+/// Under `@types/react` 19 (G637) the same spelling is accepted and emits the
+/// same TypeScript, which 19's `useRef<T>(initialValue: T): RefObject<T>`
+/// accepts as the `<input>`'s ref, and a ref of the wrong content is refused
+/// at the attribute, naming 19's `RefObject` (`tsc`: TS2769).
+#[test]
+fn the_element_ref_rule_holds_under_19() {
+    let dir = project_on("spelling19", "19.3.3", REF);
+    let (code, diags) = check(&dir);
+    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
+    let ts = emitted(&dir);
+    assert!(ts.contains(r#"useRef<HTMLElementTagNameMap["input"] | null>(null)"#), "{ts}");
+    let bad = "module main\n\nimport react { useRef }\n\npub component F() {\n  let n = useRef(0)\n  return <span ref={n} />\n}\n";
+    let (code, diags) = check(&project_on("wrong19", "19.3.3", bad));
+    assert_eq!(code, Some(1), "{diags:?}");
+    assert_eq!(diags.iter().map(|d| (d.0.as_str(), d.1)).collect::<Vec<_>>(), vec![("E0211", 7)], "{diags:?}");
+    assert!(
+        diags[0].2.contains("expected `RefObject<Nullable<dom.HtmlElement<\"span\">>>`, found `RefObject<number>`"),
+        "{}",
+        diags[0].2
+    );
 }
 
 /// The named-import spellings reach the same types and the same emit.

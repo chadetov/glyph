@@ -4314,7 +4314,9 @@ impl Assigner<'_> {
                         _ => false,
                     };
                     let form = crate::react_model::CallForm { type_args: type_args.len(), null_for_plain };
-                    let call_sig = crate::react_model::specialize(hook, sig, &arg_tys, form, major);
+                    let prelude = self.lowerer.prelude;
+                    let nullable = |t: Ty| crate::stdlib::nullable_ty(prelude, t);
+                    let call_sig = crate::react_model::specialize(hook, sig, &arg_tys, form, major, &nullable);
                     self.tm.insert(callee.span(), call_sig);
                 }
                 // A built-in method with a rest parameter takes as many
@@ -5656,9 +5658,11 @@ impl Assigner<'_> {
     /// is a namespace import (`<ui.Button>` under `import ui` or
     /// `import ui as u`): it is read through the same function the member
     /// expression `ui.Button` is, so the component and its props are the
-    /// ones a named import would give. Any other dotted name
-    /// (`<Ctx.Provider>`, `<a.b.C>`) is a property of a value whose type is
-    /// not in hand, and is left to `tsc`.
+    /// ones a named import would give. A React context's provider
+    /// (`<Ctx.Provider>`, and under 19 `<Ctx>`) takes `ProviderProps<T>`
+    /// (D100, `context_provider_props`). Any other dotted name (`<a.b.C>`,
+    /// `<Ctx.Consumer>`) is a property of a value whose type is not in hand,
+    /// and is left to `tsc`.
     ///
     /// A component qualifies when it is a callable taking one parameter
     /// whose type is a record: the props-record form `E0214` already pushes
@@ -5670,6 +5674,10 @@ impl Assigner<'_> {
     fn jsx_component_props_shape(&mut self, j: &JsxElement) -> Option<(Ty, RecordShape)> {
         if j.kind() != JsxKind::Component {
             return None;
+        }
+        if let Some(props) = self.context_provider_props(j) {
+            let shape = self.props_record_of(&props)?;
+            return Some((props, shape));
         }
         // The resolver keys the element's reference at the segment that
         // names a binding, which `binding_span` is the one definition of.
@@ -5688,6 +5696,38 @@ impl Assigner<'_> {
         let declared = self.component_props_through_bound(&param.ty);
         let shape = self.props_record_of(&declared)?;
         Some((declared, shape))
+    }
+
+    /// The props of an element that renders a React context's provider
+    /// (D100, G635): `ProviderProps<T>` for a `Context<T>`, so `value` is
+    /// judged against `T` as any attribute is against its field. The
+    /// provider is the context's `Provider` member (`<Theme.Provider>`,
+    /// `<theme.Theme.Provider>` through a namespace import) and, under
+    /// `@types/react` 19, whose `Context<T>` extends `Provider<T>`, the
+    /// context itself (`<Theme>`, `<theme.Theme>`). Under 18 a context
+    /// rendered as itself is not a component, and is left to `tsc` (G695).
+    /// `Consumer` is not modeled. `None` for every other element, and where
+    /// the table does not apply.
+    fn context_provider_props(&mut self, j: &JsxElement) -> Option<Ty> {
+        let major = self.react_major()?;
+        let at = j.binding_span()?;
+        let segments: Vec<&str> = j.name.as_ref().split('.').collect();
+        let (context, provider) = match segments.as_slice() {
+            [_] => (self.type_of_ident_ref(at), false),
+            [_, member] => match self.namespace_member_ty(at, member) {
+                Some(ty) => (ty, false),
+                None if *member == "Provider" => (self.type_of_ident_ref(at), true),
+                None => return None,
+            },
+            [_, member, "Provider"] => (self.namespace_member_ty(at, member)?, true),
+            _ => return None,
+        };
+        if !provider && major != 19 {
+            return None;
+        }
+        let context = self.canonicalize_structure(&context);
+        let t = crate::react_model::context_arg(&context)?;
+        Some(crate::react_model::provider_props(t.clone()))
     }
 
     /// A component's props type as an element is checked against it (G264,
@@ -6719,11 +6759,12 @@ impl Assigner<'_> {
         crate::react_model::hook_ty(field, self.stdlib_array_ty(Ty::UnknownTop)?, major)
     }
 
-    /// The modeled hook `callee` names, under either import spelling, when
-    /// the table applies to this project.
+    /// The modeled hook, or modeled function (`createContext`, D100),
+    /// `callee` names, under either import spelling, when the table applies
+    /// to this project.
     fn react_hook_callee(&self, callee: &Expr) -> Option<&'static str> {
         let name = self.react_callee_name(callee)?;
-        crate::react_model::hook_row(&name, self.react_major()?).map(|r| r.name)
+        crate::react_model::typed_row(&name, self.react_major()?).map(|r| r.name)
     }
 
     /// The name `callee` reads from `react`, under either import spelling,

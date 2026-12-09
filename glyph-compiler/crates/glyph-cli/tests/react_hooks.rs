@@ -754,8 +754,7 @@ fn the_hooks_outside_the_first_table_are_typed_under_both_majors() {
     }
 }
 
-/// G636: the calls `tsc` accepts pass, written type arguments included, and
-/// a context made by `createContext` is undecided until G635.
+/// G636: the calls `tsc` accepts pass, written type arguments included.
 #[test]
 fn the_calls_tsc_accepts_of_the_new_rows_pass() {
     let src = r#"module main
@@ -800,8 +799,8 @@ pub component RowsOk() {
   useImperativeHandle(r, fn() -> number { return 1 }, [count])
   useImperativeHandle<number, number>(r, fn() -> number { return 2 })
   let theme = useContext(Theme)
-  let n: number = useContext(Theme)
-  return <div>{b}{d}{e}{snap}{snap2}{snap3}{theme}{n}</div>
+  let s: string = useContext(Theme)
+  return <div>{b}{d}{e}{snap}{snap2}{snap3}{theme}{s}</div>
 }
 "#;
     for version in ["18.3.31", "19.3.3"] {
@@ -908,8 +907,9 @@ pub component C() {
 /// G741, record 243: under 18, `useRef<T>(initialValue: T | null)` returns
 /// `RefObject<T>`, whose `current` is a `readonly T | null`. A write to it
 /// is E0212, as `tsc` refuses it (TS2540); a read is a `Nullable<T>`. The
-/// call itself is not refused (G687), and under 19, whose overload returns
-/// a mutable `RefObject<T | null>`, the call stays left to `tsc`.
+/// call itself is not refused (G687). Under 19 the overload returns a
+/// mutable `RefObject<T | null>`, modeled as `RefObject<Nullable<T>>`
+/// (G742): the write passes and the read is refused as under 18 (TS2322).
 #[test]
 fn a_write_to_18s_readonly_ref_object_is_refused() {
     let src = r#"module main
@@ -935,12 +935,15 @@ pub component C() {
         diags[0].2,
         "`r.current` cannot be written: `r` is a `RefObject<number>`, which `@types/react` 18 declares with a `readonly current`"
     );
-    assert_eq!(codes("ref19w", "19.3.3", src), Vec::new());
+    assert_eq!(codes("ref19w", "19.3.3", src), at(&[("E0204", 10)]));
 }
 
 /// G741 with D85: 18's `RefObject` of an element is a ref of that element,
 /// so `<input ref={r}>` passes and the element rule judges the rest as it
-/// judges a `MutableRefObject` (`<section>` writes an `HTMLElement`).
+/// judges a `MutableRefObject` (`<section>` writes an `HTMLElement`). Under
+/// 19 the same call returns `RefObject<Nullable<T>>` (G742, record 244), and
+/// D85 reaches it the same way; `tsc` accepts the `<section>` under both
+/// majors, so that refusal is Glyph's own.
 #[test]
 fn an_element_ref_from_18s_null_overload_is_an_element_ref() {
     let src = r#"module main
@@ -955,5 +958,292 @@ pub component Field() {
 }
 "#;
     assert_eq!(codes("ref18el", "18.3.31", src), at(&[("E0211", 9)]));
-    assert_eq!(codes("ref19el", "19.3.3", src), Vec::new());
+    assert_eq!(codes("ref19el", "19.3.3", src), at(&[("E0211", 9)]));
+    let (_, diags) = check(&project("ref19elm", Some("19.3.3"), src));
+    assert!(
+        diags[0].2.contains("expected `RefObject<Nullable<dom.HtmlElement<\"section\">>>`, found `RefObject<Nullable<dom.HtmlElement<\"input\">>>`"),
+        "{}",
+        diags[0].2
+    );
+}
+
+/// Write a second module beside `src/main.glyph`.
+fn sibling(dir: &Path, name: &str, src: &str) {
+    std::fs::write(dir.join(format!("src/{name}.glyph")), src).expect("write sibling");
+}
+
+fn hover_at(dir: &Path, path: &str, line: u32, ch: u32) -> String {
+    let out = glyph(
+        dir,
+        &["query", "hover", "--path", path, "--line", &line.to_string(), "--character", &ch.to_string()],
+    );
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// G635, record 245's probes 1, 2, 4, 5 and 6: a context made by
+/// `createContext` is a `Context<T>`, so each line `tsc` refuses is refused
+/// at that line under both majors. An unannotated literal default binds its
+/// widened type, as `tsc` infers it (`let m: "light" = useContext(Theme)` is
+/// TS2322); a written type argument decides `T` (TS2345 at `"c"`); the
+/// default is required (TS2554); and a provider's `value` is judged against
+/// `T` as an attribute (TS2769).
+#[test]
+fn a_context_is_typed_from_create_context_under_both_majors() {
+    let src = r#"module main
+
+import react { createContext, useContext }
+
+type Mode = "a" | "b"
+
+const Theme = createContext("light")
+const Picked = createContext<Mode>("c")
+const Empty = createContext<string>()
+
+pub component C() {
+  let n: number = useContext(Theme)
+  let m: "light" = useContext(Theme)
+  let p: Mode = useContext(Picked)
+  return <Theme.Provider value={5}><div>{n}{m}{p}</div></Theme.Provider>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (code, diags) = check(&project("ctxrefuse", Some(version), src));
+        assert_eq!(code, Some(1), "{version}");
+        assert_eq!(
+            diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect::<Vec<_>>(),
+            vec![("E0211", 8), ("E0213", 9), ("E0204", 12), ("E0204", 13), ("E0211", 15)],
+            "{version}: {diags:?}"
+        );
+        assert!(diags[0].2.contains("expected `Mode`, found `\"c\"`"), "{}", diags[0].2);
+        assert!(diags[2].2.contains("expected `number`, found `string`"), "{}", diags[2].2);
+        assert!(diags[3].2.contains("expected `\"light\"`, found `string`"), "{}", diags[3].2);
+        assert!(diags[4].2.contains("expected `string`, found `number`"), "{}", diags[4].2);
+    }
+}
+
+/// G635: what `tsc` accepts passes, under both majors. A default that is not
+/// a fresh literal keeps its type; a `Nullable` context takes
+/// `nullable.none()` as its default and as a provider's value; a provider's
+/// children are not judged; and `Consumer`, which is not modeled, is left
+/// to `tsc` (record 245's probes 3, 7 and 9).
+#[test]
+fn the_context_forms_tsc_accepts_pass() {
+    let src = r#"module main
+
+import react { createContext, useContext, Context }
+import std/nullable
+
+type Mode = "a" | "b"
+type User = { name: string, }
+
+const Theme = createContext("light")
+const Who = createContext<Nullable<User>>(nullable.none())
+const Picked = createContext<Mode>("a")
+
+fn make(m: Mode) -> Context<Mode> {
+  return createContext(m)
+}
+
+pub component Inner() {
+  let s: string = useContext(Theme)
+  let u: Nullable<User> = useContext(Who)
+  let p: Mode = useContext(Picked)
+  return <div>{s}{p}</div>
+}
+
+pub component C() {
+  return <Theme.Provider value="dark"><Who.Provider value={nullable.none()}><Picked.Provider value="b"><Inner /><Inner /></Picked.Provider></Who.Provider></Theme.Provider>
+}
+
+pub component Reads() {
+  return <Theme.Consumer>{fn(v) { <span>{v}</span> }}</Theme.Consumer>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        assert_eq!(codes("ctxok", version, src), Vec::new(), "{version}");
+    }
+}
+
+/// G635, D100: a provider element is judged as a component element whose
+/// props are `ProviderProps<T>`, so a missing `value` is E0211 naming it,
+/// and an attribute it does not declare is E0210. `tsc` refuses both
+/// (TS2769).
+#[test]
+fn a_provider_element_is_judged_against_provider_props() {
+    let src = r#"module main
+
+import react { createContext }
+
+const Theme = createContext("light")
+
+pub component A() {
+  return <Theme.Provider><div>x</div></Theme.Provider>
+}
+
+pub component B() {
+  return <Theme.Provider value="x" extra="y"><div>x</div></Theme.Provider>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (_, diags) = check(&project("ctxprops", Some(version), src));
+        assert_eq!(
+            diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect::<Vec<_>>(),
+            vec![("E0211", 8), ("E0210", 12)],
+            "{version}: {diags:?}"
+        );
+        assert!(diags[0].2.contains("expected `ProviderProps<string>`"), "{}", diags[0].2);
+        assert!(diags[0].2.contains("missing field `value`"), "{}", diags[0].2);
+        assert!(diags[1].2.contains("type `ProviderProps<string>` has no field `extra`"), "{}", diags[1].2);
+    }
+}
+
+/// G635, record 245's probe 8: under 19, whose `Context<T>` extends
+/// `Provider<T>`, `<Theme value={..}>` is judged as `<Theme.Provider>` is.
+/// Under 18 a context is not a component, and `tsc` refuses the element
+/// (TS2769); Glyph has no code for an element that is not a component, so
+/// it is left to `tsc` (G695).
+#[test]
+fn a_context_rendered_as_itself_follows_the_major() {
+    let src = r#"module main
+
+import react { createContext }
+
+const Theme = createContext("light")
+
+pub component C() {
+  return <Theme value={5}><div>x</div></Theme>
+}
+"#;
+    assert_eq!(codes("ctxself19", "19.3.3", src), at(&[("E0211", 8)]));
+    assert_eq!(codes("ctxself18", "18.3.31", src), Vec::new());
+}
+
+/// G635, record 245's probes 10 and 11: hover answers `Context<string>` on
+/// the declaration and on each use, and `string` on what `useContext`
+/// reads, and a sibling's `pub const` context has the same type and is
+/// judged the same under both import spellings, as `<theme.Theme.Provider>`
+/// is.
+#[test]
+fn a_context_hovers_and_crosses_modules_under_both_spellings() {
+    let theme = "module theme\n\nimport react { createContext }\n\npub const Theme = createContext(\"light\")\n";
+    let named = r#"module main
+
+import react { useContext }
+import theme { Theme }
+
+pub component C() {
+  let n: number = useContext(Theme)
+  let s = useContext(Theme)
+  return <Theme.Provider value={5}><div>{n}{s}</div></Theme.Provider>
+}
+"#;
+    let spaced = r#"module main
+
+import react { useContext }
+import theme
+
+pub component C() {
+  let n: number = useContext(theme.Theme)
+  let s = useContext(theme.Theme)
+  return <theme.Theme.Provider value={5}><div>{n}{s}</div></theme.Theme.Provider>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        for (name, src, at_theme) in [("ctxnamed", named, 21), ("ctxspaced", spaced, 27)] {
+            let dir = project(name, Some(version), src);
+            sibling(&dir, "theme", theme);
+            assert_eq!(codes_in(&dir), at(&[("E0204", 7), ("E0211", 9)]), "{version} {name}");
+            assert_eq!(hover_at(&dir, "src/theme.glyph", 4, 11), "\"Context<string>\"", "{version} {name}");
+            assert_eq!(hover_at(&dir, "src/main.glyph", 7, at_theme + 1), "\"Context<string>\"", "{version} {name}");
+            assert_eq!(hover_at(&dir, "src/main.glyph", 7, 6), "\"string\"", "{version} {name}");
+        }
+    }
+}
+
+fn codes_in(dir: &Path) -> Vec<(String, u64)> {
+    let (_, diags) = check(dir);
+    diags.into_iter().map(|(c, l, _)| (c, l)).collect()
+}
+
+/// D100: `createContext` is typed, and it is not a hook. A context is made
+/// once, at module level, so calling `createContext` (or a function that
+/// does) inside a `match` arm is not D84's E0262, while a custom hook, an
+/// ordinary `fn` that calls one, still is (record 245's probes 13 and 14).
+#[test]
+fn create_context_is_not_a_hook_and_a_custom_hook_still_is() {
+    let src = r#"module main
+
+import react { createContext, useContext, useState, Context }
+
+const Theme = createContext("light")
+
+fn make() -> Context<string> {
+  return createContext("x")
+}
+
+fn counter() -> number {
+  let [c, set_c] = useState(0)
+  return c
+}
+
+pub component C(props: { on: bool }) {
+  let a = match props.on {
+    true => make(),
+    false => createContext("y"),
+  }
+  let b = match props.on {
+    true => counter(),
+    false => 0,
+  }
+  let v = match props.on {
+    true => useContext(Theme),
+    false => "dark",
+  }
+  return <div>{b}{v}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (_, diags) = check(&project("ctxhook", Some(version), src));
+        assert_eq!(
+            diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect::<Vec<_>>(),
+            vec![("E0262", 22), ("E0262", 26)],
+            "{version}: {diags:?}"
+        );
+        assert!(diags[0].2.starts_with("`counter` calls the hook `useState`"), "{}", diags[0].2);
+    }
+}
+
+/// D100, record 245's probe 12: a hook pair cannot be written as a return
+/// type yet (G694), so a custom hook that hands back state and its setter
+/// returns a record. Its setter is still the modeled `Dispatch`, and a
+/// wrong value is refused where it is passed (TS2345).
+#[test]
+fn a_custom_hook_returns_its_pair_in_a_record() {
+    let src = r#"module main
+
+import react { useState, Dispatch, SetStateAction }
+
+type Counter = { count: number, set_count: Dispatch<SetStateAction<number>>, }
+
+fn counter() -> Counter {
+  let [c, set_c] = useState(0)
+  return { count: c, set_count: set_c, }
+}
+
+pub component C() {
+  let r = counter()
+  r.set_count("x")
+  let n: number = r.count
+  return <div>{n}</div>
+}
+"#;
+    for version in ["18.3.31", "19.3.3"] {
+        let (_, diags) = check(&project("ctxpair", Some(version), src));
+        assert_eq!(
+            diags.iter().map(|(c, l, _)| (c.as_str(), *l)).collect::<Vec<_>>(),
+            vec![("E0211", 14)],
+            "{version}: {diags:?}"
+        );
+        assert!(diags[0].2.contains("expected `SetStateAction<number>`, found `string`"), "{}", diags[0].2);
+    }
 }

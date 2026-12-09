@@ -806,12 +806,12 @@ fn imported_hover_at(
 /// signature when the checker types it, and otherwise why it does not, so a
 /// hook `tsc` alone checks is not mistaken for one the checker read.
 fn react_hover(decls: &dyn DeclTyResolver, name: &str) -> Option<String> {
-    use glyph_typechecker::react_model::{hook_row, untyped_note};
+    use glyph_typechecker::react_model::{typed_row, untyped_note};
     let react = decls.react_types();
     if let Some(note) = untyped_note(&react, name) {
         return Some(note);
     }
-    hook_row(name, react.modeled_major()?).map(|row| row.glyph.to_string())
+    typed_row(name, react.modeled_major()?).map(|row| row.glyph.to_string())
 }
 
 /// The `(module, name)` an imported name at `offset` addresses in the module

@@ -380,6 +380,16 @@ The same holds outside JSX. Each operand of `&&` and `||`, and the operand of
 zero retries would get three. Write `retries != 0` for a test, give a
 `Nullable` its default with `??`, and `match` on an `Option`.
 
+React's hooks are imported by name, `import react { useState }`, and with
+`@types/react` 18 or 19 installed Glyph's checker types thirteen of them, so
+`let n: number = useId()` is E0204 in the editor, not only in the build. A pair
+such as `useState`'s is destructured, `let [count, set_count] = useState(0)`,
+or read by position: `p[0]` is the state, `p[1]` the setter, and `p[2]` is
+E0260. It is an array to D5, so `p.push(1)` needs a `mut` like any other
+array change. Under 18, `useRef<number>(nullable.none())` is the read-only
+`RefObject` React fills itself; a ref your code writes is
+`useRef<Nullable<number>>(nullable.none())`.
+
 ## Async is the same, with two differences
 
 `async`/`await` work as you expect, and `?` composes with `await`:

@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Does it work with React, hooks and Context?","item":"https://glyphlang.io/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/react/#article","headline":"Does it work with React, hooks and Context?","description":"React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and a reducer's actions are matched exhaustively.","url":"https://glyphlang.io/answers/react/","inLanguage":"en","dateModified":"2026-12-09","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/react/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/react/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Does it work with React, hooks and Context?","item":"https://glyphlang.io/answers/react/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/react/#article","headline":"Does it work with React, hooks and Context?","description":"React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and a reducer's actions are matched exhaustively.","url":"https://glyphlang.io/answers/react/","inLanguage":"en","dateModified":"2026-12-10","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/react/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
@@ -92,7 +92,7 @@
       <nav class="site-nav" aria-label="Main">
         <div class="nav-brand">
           <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
-          <a href="/versions/" class="nav-version" title="Release notes">v0.1.226</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.227</a>
         </div>
         <div class="nav-panel" id="nav-panel">
           <ul class="nav-links">
@@ -537,11 +537,14 @@
         audits your whole UI).
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>React's hooks are imported from <code>react</code> and called
-        with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>,
-        <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and
-        <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to
-        <code>@types/react</code> 18.3 and 19.3; everything else from React is checked by <code>tsc</code>
-        against React's own declarations.</p></div>
+        with their real names. Thirteen of them are typed by Glyph's checker from a table that CI
+        holds to <code>@types/react</code> 18.3 and 19.3: <code>useState</code>, <code>useReducer</code>,
+        <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>,
+        <code>useLayoutEffect</code>, <code>useContext</code>, <code>useId</code>,
+        <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code>
+        and <code>useImperativeHandle</code>. So <code>let n: number = useId()</code> is E0204 before
+        <code>tsc</code> runs. Everything else from React is checked by <code>tsc</code> against
+        React's own declarations.</p></div>
 
       <h2 class="ak-h" id="reducers-and-hooks">Reducers and hooks<a class="ak-anchor" href="#reducers-and-hooks" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -556,13 +559,21 @@
         <code>--no-tsc</code>. With another major, or no types, they are reported by <code>tsc</code>
         in the build only, and hover on the hook says so. On 19, <code>useRef(0)</code> is a
         <code>RefObject&lt;number&gt;</code>, as 19 declares it, and <code>useRef()</code> with no
-        argument is refused, as <code>tsc</code> refuses it there.</p></div>
+        argument is refused, as <code>tsc</code> refuses it there. On 18,
+        <code>useRef&lt;number&gt;(nullable.none())</code> is the read-only <code>RefObject</code> 18
+        declares, so writing its <code>current</code> is E0212; a ref the program writes is
+        <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how the hook's pair is destructured</span></summary><div class="body">
         <p>
           The pair is destructured with <code>let [count, dispatch]</code>, and the emitted
           TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the
           pattern against the hook's own pair, and <code>tsc</code> proves it again from React's
-          declarations.
+          declarations. A pair can also be read by position. <code>p[0]</code> is the state and <code>p[1]</code>
+          the setter, each with its own type, and <code>p[2]</code> is E0260, since the pair has two
+          elements and <code>tsc</code> refuses the read too. The pair is an array to the rules that
+          hold arrays to <code>mut</code>, so <code>p.push(1)</code> without <code>mut</code> is
+          E0240, as it is on any array. <code>p[i]</code> with a <code>number</code> variable is left
+          to <code>tsc</code>, which types it as either element.
         </p>
       </div></details>
 
@@ -800,10 +811,10 @@ useEffect(<span class="k">fn</span>() {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Member-expression element names (<code>&lt;Ctx.Provider&gt;</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX prop spread (<code>{...register()}</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Props checked against the component before <code>tsc</code> under every import spelling, children written between the tags included</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18 and 19: <code>set_count("a")</code> on a number state is E0211 before <code>tsc</code> runs An element ref is <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;(nullable.none())</code>, emitted as <code>useRef&lt;HTMLElementTagNameMap["input"] | null&gt;(null)</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>) or read by position, and thirteen of them typed by Glyph's checker under <code>@types/react</code> 18 and 19: <code>set_count("a")</code> on a number state is E0211 before <code>tsc</code> runs. An element ref is <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;(nullable.none())</code>, emitted as <code>useRef&lt;HTMLElementTagNameMap["input"] | null&gt;(null)</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>useReducer</code> with exhaustive tagged-union actions</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks (19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> included) and for Glyph functions that call them. React's <code>use</code> may be called conditionally and is not held to it.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>&lt;match&gt;</code>/<code>&lt;case&gt;</code> checked and lowered as a <code>match</code> with the arm's patterns</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Context via <code>createContext</code>/<code>useContext</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">The page through <code>std/dom</code> (title, mount point, address), <code>std/storage</code> and <code>std/console</code></span></span></li>
@@ -817,14 +828,14 @@ useEffect(<span class="k">fn</span>() {
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> On the way</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Every React pattern Glyph does not handle yet, with its gap number and what to write meanwhile, is listed in <a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The context value <code>useContext</code> returns, <code>useDebugValue</code>, <code>useInsertionEffect</code>, the types of 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, <code>useState()</code> with no argument, and a hook's pair passed where an array is declared are still checked by <code>tsc</code> alone.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (<code>el.value</code>) are checked by <code>tsc</code> alone. The <code>ref</code> attribute is checked by Glyph: <code>&lt;div ref={input}&gt;</code> with an input's ref is E0211.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A props type written inline still shows as <code>record</code> in these messages; a named one shows its name.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">the deployment guide</a>.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.226 on every build. Last changed <time datetime="2026-12-09">9 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.227 on every build. Last changed <time datetime="2026-12-10">10 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/codegen/">
           <span class="dir">&larr; Previous</span>

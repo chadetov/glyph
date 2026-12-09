@@ -243,10 +243,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The same rule holds at the top level since 0.1.229 (G379): an \
             item (`fn`, `type`, `const`, `component`, `interface`, an \
             `import` or an annotation) that begins on the line where the item \
-            before it ended is refused, and the help names both. Before, \
+            before it ended, or on the line of the `module` header, is \
+            refused, and the help names both. Before, \
             `pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }` \
-            compiled and `grep '^pub fn b'` missed `b`. An `import` followed \
-            by a declaration on its line was E0002 until 0.1.229. An \
+            compiled and `grep '^pub fn b'` missed `b`. An `import` or a \
+            `module` header followed by an item on its line was E0002 until \
+            0.1.229. An \
             annotation is a line of its own (D27), so a declaration after it \
             on that line is refused too, rather than read as its arguments.\n\n\
             Before:  type A = int type B = string\n\
@@ -2729,7 +2731,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0013",
         phase: "parser",
-        meaning: "A statement that begins on the line where the statement before it ended, inside a block (`let a = 1 let b = 2`, `let s = \"a\" \"b\"`, `return x as User`, `return h() { k: 2 }`). Glyph has no `;`, and a statement ends where its expression stops (D1), so what follows on the line would be a separate statement and not part of the value. There is no `as` cast, and no `TypeName { ... }` construction form. Since 0.1.229 the same holds at the top level (G379): a `fn`, `type`, `const`, `component`, `interface`, `import` or annotation that begins on the line where the item before it ended (`pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`), and the help names both items. An `import` followed by a declaration on its line was E0002 before 0.1.229",
+        meaning: "A statement that begins on the line where the statement before it ended, inside a block (`let a = 1 let b = 2`, `let s = \"a\" \"b\"`, `return x as User`, `return h() { k: 2 }`). Glyph has no `;`, and a statement ends where its expression stops (D1), so what follows on the line would be a separate statement and not part of the value. There is no `as` cast, and no `TypeName { ... }` construction form. Since 0.1.229 the same holds at the top level (G379): a `fn`, `type`, `const`, `component`, `interface`, `import` or annotation that begins on the line where the item before it ended, or on the line of the `module` header (`pub fn a() -> int { return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`, `module main pub fn f() -> int { return 1 }`), and the help names both items. An `import` or a `module` header followed by an item on its line was E0002 before 0.1.229",
         fix: "Start each statement and each top-level item on its own line. If the rest was meant as part of the value, join it with an operator (`\"a\" + \"b\"`), validate instead of casting (`User.parse(x)`), or write the literal alone with the type on the annotation (`let o: Order = { id: \"a\" }`)",
     },
     // ----- resolver (E01xx) -----

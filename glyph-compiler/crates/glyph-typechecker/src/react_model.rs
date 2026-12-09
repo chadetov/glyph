@@ -28,9 +28,17 @@
 //! - under 19 only, `RefObject<T>`, the same record, which is what 19's
 //!   `useRef` returns. 18's `RefObject` has a `readonly current: T | null`
 //!   and is not modeled.
-//! - `Context<T>`, opaque, which `useContext` reads `T` from (G636);
+//! - `Context<T>`, opaque, which `createContext` hands back and `useContext`
+//!   reads `T` from (G635, G636). Its `Provider` member, and under 19 the
+//!   context itself, render as an element whose props are `ProviderProps<T>`
+//!   (D100); nothing else is read off it;
 //! - `TransitionStartFunction`, a second name for a function of one
 //!   argument returning nothing, the argument left undecided (G636).
+//!
+//! The table also holds the one function `react` exports that is not a
+//! hook and that Glyph types, `createContext` (`FN_ROWS`, D100). It is kept
+//! apart from the hooks because D84 counts every hook row as a hook, and a
+//! context is made once at module level, not once per render.
 //!
 //! A hook's result is one more, internal type: the pair `useState`,
 //! `useReducer` and `useTransition` return, which no source can spell. A
@@ -183,9 +191,8 @@ pub const HOOK_ROWS: &[HookRow] = &[
         glyph: "fn(T) -> RefObject<T>",
         ts: "<T>(initialValue: T) => RefObject<T>",
     },
-    // G636: the hooks outside G257's first seven. `Context<T>` is opaque
-    // until something hands one back (G635), so a context made by
-    // `createContext` is undecided and its `useContext` result with it.
+    // G636: the hooks outside G257's first seven. `useContext` reads the
+    // `T` of the `Context<T>` that `createContext` hands back (G635).
     HookRow {
         name: "useContext",
         majors: &[18, 19],
@@ -267,6 +274,25 @@ pub const HOOK_ROWS: &[HookRow] = &[
     },
 ];
 
+/// The functions `react` exports that the table types and that are not
+/// hooks (D100). Held to the pinned declarations by the same gate as
+/// `HOOK_ROWS`, and never counted as a hook by D84.
+///
+/// `createContext`'s `T` sits inside its result, so a fresh literal default
+/// binds its widened type, as `tsc` infers it: `createContext("light")` is a
+/// `Context<string>` (the call widens it itself, as a hook's state is
+/// widened, whatever the general binder does with a literal argument). Its
+/// parameter is required under both majors, so `createContext<T>()` is
+/// refused for its missing argument, as `tsc` refuses it (TS2554).
+pub const FN_ROWS: &[HookRow] = &[HookRow {
+    name: "createContext",
+    majors: &[18, 19],
+    generics: &["T"],
+    arity: (1, 1),
+    glyph: "fn(T) -> Context<T>",
+    ts: "<T>(defaultValue: T) => Context<T>",
+}];
+
 /// The hooks whose first argument is an effect, which React calls after a
 /// render and whose return it calls as the effect's cleanup (G594, D83).
 /// `useInsertionEffect` is not a modeled row, but it takes the same
@@ -320,8 +346,9 @@ pub const TYPE_ROWS: &[TypeRow] = &[
         importable: true,
         ts: "interface RefObject<T> { current: T; }",
     },
-    // Opaque: nothing in Glyph hands one back until G635 types
-    // `createContext`, and its members are not modeled.
+    // Opaque, made by `createContext` (G635). Its `Provider` member, and
+    // under 19 the context itself, render with `ProviderProps<T>` (D100);
+    // `Consumer` and `displayName` are not modeled.
     TypeRow {
         name: "Context",
         majors: &[18],
@@ -333,6 +360,15 @@ pub const TYPE_ROWS: &[TypeRow] = &[
         majors: &[19],
         importable: true,
         ts: "interface Context<T> extends Provider<T> { Provider: Provider<T>; Consumer: Consumer<T>; displayName?: string | undefined; }",
+    },
+    // What a context's provider element takes (D100): `value` is judged
+    // against the context's `T` as any attribute is against its field, and
+    // `children` is not judged. Not importable: no source writes it.
+    TypeRow {
+        name: "ProviderProps",
+        majors: &[18, 19],
+        importable: false,
+        ts: "interface ProviderProps<T> { value: T; children?: ReactNode | undefined; }",
     },
     // A function of one argument returning nothing. Its argument is
     // `TransitionFunction`, whose return is `VoidOrUndefinedOnly` under 18
@@ -493,6 +529,24 @@ pub fn transparent_body(ty: &Ty, major: u32) -> Option<Ty> {
             type_params: Some(Vec::new()),
         });
     }
+    // D100: the provider's `value` is the context's `T`. `children` is
+    // React's `ReactNode`, which Glyph does not hold, so it is not judged.
+    if let Some([t]) = modeled_args(ty, "ProviderProps") {
+        return Some(Ty::Record {
+            fields: vec![
+                RecordField {
+                    name: Ident::from("value"),
+                    ty: t.clone(),
+                    optional: false,
+                },
+                RecordField {
+                    name: Ident::from("children"),
+                    ty: Ty::Unknown,
+                    optional: true,
+                },
+            ],
+        });
+    }
     let ref_object = match major {
         18 => None,
         _ => modeled_args(ty, "RefObject"),
@@ -552,11 +606,35 @@ pub fn is_table_hook(name: &str) -> bool {
     HOOK_ROWS.iter().any(|r| r.name == name)
 }
 
+/// The row that types `name` under `major`, a hook's or a function's
+/// (`FN_ROWS`), when the table models it there.
+pub fn typed_row(name: &str, major: u32) -> Option<&'static HookRow> {
+    hook_row(name, major).or_else(|| FN_ROWS.iter().find(|r| r.name == name && r.majors.contains(&major)))
+}
+
+/// `Context<T>`.
+pub fn context(t: Ty) -> Ty {
+    app("Context", vec![t])
+}
+
+/// The `T` of a `Context<T>`.
+pub fn context_arg(ty: &Ty) -> Option<&Ty> {
+    match modeled_args(ty, "Context")? {
+        [t] => Some(t),
+        _ => None,
+    }
+}
+
+/// `ProviderProps<T>`, the props a context's provider element takes (D100).
+pub fn provider_props(t: Ty) -> Ty {
+    app("ProviderProps", vec![t])
+}
+
 /// The modeled signature of the hook `name` under `major`, generic as
 /// declared. `deps` is `Array<unknown>`, built by the caller from the
 /// prelude's `Array`.
 pub fn hook_ty(name: &str, deps: Ty, major: u32) -> Option<Ty> {
-    let row = hook_row(name, major)?;
+    let row = typed_row(name, major)?;
     let p = |n: &str| tp(name, n);
     let (params, ret) = match name {
         "useState" => (
@@ -592,7 +670,8 @@ pub fn hook_ty(name: &str, deps: Ty, major: u32) -> Option<Ty> {
         ),
         "useCallback" => (vec![param("callback", p("F")), param("deps", deps)], p("F")),
         "useRef" => (vec![param("initial", p("T"))], ref_object(major, p("T"))),
-        "useContext" => (vec![param("context", app("Context", vec![p("T")]))], p("T")),
+        "useContext" => (vec![param("context", context(p("T")))], p("T")),
+        "createContext" => (vec![param("default", p("T"))], context(p("T"))),
         "useId" => (Vec::new(), Ty::Prim(Primitive::String)),
         "useTransition" => (
             Vec::new(),
@@ -671,8 +750,9 @@ pub struct CallForm {
 ///   argument, as `tsc` refuses it (TS2554);
 /// - `useRef` given a `Nullable` where its written type argument is not one,
 ///   which is React's `useRef<T>(initialValue: T | null)` overload (G687),
-///   under 19. Under 18 that overload returns `RefObject<T>`, which is
-///   modeled (G741);
+///   when `nullable` cannot build the `Nullable<T>` 19's result holds. Under
+///   18 that overload returns `RefObject<T>` (G741), and under 19 the mutable
+///   `RefObject<T | null>`, modeled as `RefObject<Nullable<T>>` (G742);
 /// - `useReducer` with a written type argument (TypeScript's parameter is the
 ///   reducer type under 18, and the action tuple under 19, not the state),
 ///   with a third argument, or with a reducer that is not a function of two
@@ -686,22 +766,40 @@ pub struct CallForm {
 /// and the initial state together), so the initial state is checked against
 /// the reducer's state rather than widened first (G688):
 /// `useReducer(flip, "light")` with `flip(m: Mode, a: Act) -> Mode` passes.
-pub fn specialize(name: &str, sig: Ty, args: &[Ty], form: CallForm, major: u32) -> Ty {
+///
+/// `nullable` builds the prelude's `Nullable<T>`, which this table cannot
+/// name on its own.
+pub fn specialize(
+    name: &str,
+    sig: Ty,
+    args: &[Ty],
+    form: CallForm,
+    major: u32,
+    nullable: &dyn Fn(Ty) -> Option<Ty>,
+) -> Ty {
     match name {
         "useState" if args.is_empty() => Ty::Unknown,
         "useImperativeHandle" if form.type_args > 0 => Ty::Unknown,
         "useRef" if args.is_empty() && major == 18 => Ty::Unknown,
-        // 18's `useRef<T>(initialValue: T | null): RefObject<T>` (G741). The
+        // 18's `useRef<T>(initialValue: T | null): RefObject<T>` (G741), and
+        // 19's `RefObject<T | null>`, whose `current` is mutable (G742). The
         // argument has been read as a `Nullable` already, so it is not
-        // compared again. 19 declares that overload's result as
-        // `RefObject<T | null>`, which is left to `tsc` (G687).
-        "useRef" if form.null_for_plain && major == 18 => Ty::Fn {
-            params: vec![param("initial", Ty::Unknown)],
-            return_ty: Arc::new(app("RefObject", vec![tp(name, "T")])),
-            is_async: false,
-            type_params: Some(vec![Ident::from("T")]),
-        },
-        "useRef" if form.null_for_plain => Ty::Unknown,
+        // compared again.
+        "useRef" if form.null_for_plain => {
+            let held = match major {
+                18 => Some(tp(name, "T")),
+                _ => nullable(tp(name, "T")),
+            };
+            match held {
+                Some(held) => Ty::Fn {
+                    params: vec![param("initial", Ty::Unknown)],
+                    return_ty: Arc::new(app("RefObject", vec![held])),
+                    is_async: false,
+                    type_params: Some(vec![Ident::from("T")]),
+                },
+                None => Ty::Unknown,
+            }
+        }
         "useState" => {
             let lazy = matches!(
                 args.first(),
@@ -804,6 +902,10 @@ mod tests {
     use super::*;
     use crate::display_ty;
 
+    fn no_nullable(_: Ty) -> Option<Ty> {
+        None
+    }
+
     fn deps() -> Ty {
         Ty::App {
             base: Arc::new(Ty::Named {
@@ -818,7 +920,7 @@ mod tests {
     /// gate holds beside the TypeScript overload is the checker's own type.
     #[test]
     fn every_row_renders_as_its_glyph_text() {
-        for row in HOOK_ROWS {
+        for row in HOOK_ROWS.iter().chain(FN_ROWS) {
             for &major in row.majors {
                 let ty = hook_ty(row.name, deps(), major).expect("a row has a signature");
                 assert_eq!(display_ty(&ty), row.glyph, "{} under {major}", row.name);
@@ -849,7 +951,7 @@ mod tests {
     /// The row's arity is its signature's: required parameters, then all.
     #[test]
     fn a_rows_arity_is_its_signatures() {
-        for row in HOOK_ROWS {
+        for row in HOOK_ROWS.iter().chain(FN_ROWS) {
             let Some(Ty::Fn { params, .. }) = hook_ty(row.name, deps(), row.majors[0]) else {
                 panic!("{} has no signature", row.name)
             };
@@ -862,7 +964,7 @@ mod tests {
     /// declares, and each is one a parameter or the result uses.
     #[test]
     fn a_rows_generics_are_its_signatures() {
-        for row in HOOK_ROWS {
+        for row in HOOK_ROWS.iter().chain(FN_ROWS) {
             let Some(Ty::Fn { type_params, .. }) = hook_ty(row.name, deps(), row.majors[0]) else {
                 panic!("{} has no signature", row.name)
             };
@@ -903,6 +1005,39 @@ mod tests {
         }
     }
 
+    /// `createContext` is typed under both majors and is not a hook (D100):
+    /// D84 counts the hook rows, and a function row is not one. Hover gives
+    /// it no "typed by `tsc` only" note, since it is not a hook React lists.
+    #[test]
+    fn create_context_is_typed_and_is_not_a_hook() {
+        for major in [18, 19] {
+            assert_eq!(typed_row("createContext", major).map(|r| r.glyph), Some("fn(T) -> Context<T>"));
+            assert!(hook_row("createContext", major).is_none());
+        }
+        assert!(!is_table_hook("createContext"));
+        assert!(!is_unmodeled_hook("createContext"));
+        let v = ReactTypes::Installed { version: "19.3.3".to_string() };
+        assert!(untyped_note(&v, "createContext").is_none());
+        for row in FN_ROWS {
+            assert!(!row.name.starts_with("use"), "{} is named as a hook", row.name);
+            assert!(!is_table_hook(row.name), "{} is also a hook row", row.name);
+        }
+    }
+
+    /// A provider's props are `{ value: T, children?: ? }`: `value` is the
+    /// context's `T`, and `children` is not judged.
+    #[test]
+    fn provider_props_hold_the_contexts_value() {
+        let n = Ty::Prim(Primitive::Number);
+        assert_eq!(context_arg(&context(n.clone())), Some(&n));
+        assert_eq!(display_ty(&provider_props(n.clone())), "ProviderProps<number>");
+        for major in [18, 19] {
+            let Some(Ty::Record { fields }) = transparent_body(&provider_props(n.clone()), major) else { panic!() };
+            assert_eq!((fields[0].name.as_ref(), &fields[0].ty, fields[0].optional), ("value", &n, false));
+            assert_eq!((fields[1].name.as_ref(), &fields[1].ty, fields[1].optional), ("children", &Ty::Unknown, true));
+        }
+    }
+
     #[test]
     fn majors_18_and_19_are_modeled() {
         let v = |s: &str| ReactTypes::Installed { version: s.to_string() };
@@ -934,14 +1069,20 @@ mod tests {
     #[test]
     fn use_ref_with_no_argument_follows_the_major() {
         let form = CallForm::default();
-        assert_eq!(specialize("useRef", hook_ty("useRef", deps(), 18).unwrap(), &[], form, 18), Ty::Unknown);
+        assert_eq!(specialize("useRef", hook_ty("useRef", deps(), 18).unwrap(), &[], form, 18, &no_nullable), Ty::Unknown);
         let sig19 = hook_ty("useRef", deps(), 19).unwrap();
-        assert_eq!(specialize("useRef", sig19.clone(), &[], form, 19), sig19);
+        assert_eq!(specialize("useRef", sig19.clone(), &[], form, 19, &no_nullable), sig19);
         let null = CallForm { type_args: 1, null_for_plain: true };
         let sig = hook_ty("useRef", deps(), 19).unwrap();
-        assert_eq!(specialize("useRef", sig, &[Ty::Unknown], null, 19), Ty::Unknown);
+        assert_eq!(specialize("useRef", sig.clone(), &[Ty::Unknown], null, 19, &no_nullable), Ty::Unknown);
+        // G742: 19's overload returns the mutable `RefObject<T | null>`.
+        let nullable = |t: Ty| Some(app("Nullable", vec![t]));
+        assert_eq!(
+            display_ty(&specialize("useRef", sig, &[Ty::Unknown], null, 19, &nullable)),
+            "fn(?) -> RefObject<Nullable<T>>"
+        );
         let sig = hook_ty("useRef", deps(), 18).unwrap();
-        assert_eq!(display_ty(&specialize("useRef", sig, &[Ty::Unknown], null, 18)), "fn(?) -> RefObject<T>");
+        assert_eq!(display_ty(&specialize("useRef", sig, &[Ty::Unknown], null, 18, &no_nullable)), "fn(?) -> RefObject<T>");
     }
 
     /// A reducer that is not generic binds `S` and `A` from its own
@@ -958,7 +1099,7 @@ mod tests {
         };
         for major in [18, 19] {
             let sig = hook_ty("useReducer", deps(), major).unwrap();
-            let bound = specialize("useReducer", sig, &[flip.clone(), mode.clone()], CallForm::default(), major);
+            let bound = specialize("useReducer", sig, &[flip.clone(), mode.clone()], CallForm::default(), major, &no_nullable);
             assert_eq!(
                 display_ty(&bound),
                 "fn(fn(\"light\" | \"dark\", string) -> \"light\" | \"dark\", \"light\" | \"dark\") -> [\"light\" | \"dark\", Dispatch<string>]"
@@ -970,7 +1111,7 @@ mod tests {
     fn the_forms_the_table_leaves_to_tsc_are_undecided() {
         let sig = || hook_ty("useState", deps(), 18).unwrap();
         let form = CallForm::default();
-        assert_eq!(specialize("useState", sig(), &[], form, 18), Ty::Unknown);
+        assert_eq!(specialize("useState", sig(), &[], form, 18, &no_nullable), Ty::Unknown);
         let red = || hook_ty("useReducer", deps(), 18).unwrap();
         let one = Ty::Fn {
             params: vec![param("s", Ty::Prim(Primitive::Number))],
@@ -979,14 +1120,14 @@ mod tests {
             type_params: Some(Vec::new()),
         };
         let n = Ty::Prim(Primitive::Number);
-        assert_eq!(specialize("useReducer", red(), &[one, n.clone()], form, 18), Ty::Unknown);
+        assert_eq!(specialize("useReducer", red(), &[one, n.clone()], form, 18, &no_nullable), Ty::Unknown);
         let lazy = Ty::Fn {
             params: Vec::new(),
             return_ty: Arc::new(n.clone()),
             is_async: false,
             type_params: Some(Vec::new()),
         };
-        let Ty::Fn { params, .. } = specialize("useState", sig(), &[lazy], form, 18) else { panic!() };
+        let Ty::Fn { params, .. } = specialize("useState", sig(), &[lazy], form, 18, &no_nullable) else { panic!() };
         assert_eq!(display_ty(&params[0].ty), "fn() -> S");
     }
 }

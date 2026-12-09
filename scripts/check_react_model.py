@@ -13,7 +13,8 @@ So this asks it. It loads the TypeScript and each `@types/react` pinned in
 `react` through the TypeScript API, and holds to each the rows the table lists
 for that major:
 
-- each modeled hook (`HOOK_ROWS`) is declared, and exactly one of its overloads
+- each modeled hook (`HOOK_ROWS`), and each modeled function that is not a
+  hook (`FN_ROWS`, `createContext`), is declared, and exactly one of its overloads
   prints, under `checker.signatureToString`, as the row's `ts` text: the same
   parameters, the same type parameters and the same return;
 - that overload's parameter count is the row's `arity`, a trailing parameter
@@ -58,6 +59,7 @@ CI_TOOLS = ROOT / ".github/ci-tools/node_modules"
 PROBE = r"""
 const ts = require(process.argv[1]);
 const typesDir = process.argv[2];
+const FUNCTIONS = JSON.parse(process.argv[3]);
 const file = "/__glyph_probe__/probe.ts";
 const text = 'import * as R from "react";\nexport {};\n';
 const options = {
@@ -82,7 +84,7 @@ for (const s of checker.getExportsOfModule(mod)) {
     out.types[s.name] = decl.getText().replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
     continue;
   }
-  if (!/^use[A-Z]/.test(s.name)) continue;
+  if (!/^use[A-Z]/.test(s.name) && !FUNCTIONS.includes(s.name)) continue;
   out.hooks[s.name] = checker.getTypeOfSymbol(s).getCallSignatures().map((sig) => {
     const params = sig.getParameters().map((p) => {
       const d = p.valueDeclaration;
@@ -110,10 +112,15 @@ def majors_of(body: str) -> list[int]:
 
 
 def rust_rows(src: str) -> tuple[list[dict], list[dict], list[dict], list[int]]:
-    """The rows `react_model.rs` holds, read off its source."""
+    """The rows `react_model.rs` holds, read off its source. A function row
+    (`FN_ROWS`) is held to its declaration exactly as a hook row is."""
     hooks = []
+    bodies = []
     block = re.search(r"pub const HOOK_ROWS: &\[HookRow\] = &\[(.*?)\n\];", src, re.S)
-    for body in re.findall(r"HookRow \{(.*?)\n    \}", block.group(1), re.S):
+    bodies += re.findall(r"HookRow \{(.*?)\n    \}", block.group(1), re.S)
+    block = re.search(r"pub const FN_ROWS: &\[HookRow\] = &\[(.*?)\];\n", src, re.S)
+    bodies += re.findall(r"HookRow \{(.*?)\n\s*\}", block.group(1), re.S)
+    for body in bodies:
         row = {
             "name": re.search(r'name: "([^"]+)"', body).group(1),
             "majors": majors_of(body),
@@ -167,10 +174,14 @@ def counted_params(params: list[dict]) -> tuple[int, int]:
     return sum(1 for p in kept if not p["optional"]), len(kept)
 
 
-def declared_in(node: str, tsc: pathlib.Path, types_dir: pathlib.Path) -> dict | None:
-    """Every export of `react` in the `@types/react` at `types_dir`."""
+def declared_in(node: str, tsc: pathlib.Path, types_dir: pathlib.Path, functions: list[str]) -> dict | None:
+    """Every export of `react` in the `@types/react` at `types_dir`, with the
+    overloads of each hook and of each function in `functions`."""
     res = subprocess.run(
-        [node, "-e", PROBE, str(tsc), str(types_dir)], capture_output=True, text=True, check=False
+        [node, "-e", PROBE, str(tsc), str(types_dir), json.dumps(functions)],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if res.returncode != 0:
         print(res.stderr, file=sys.stderr)
@@ -247,7 +258,8 @@ def main() -> int:
     seen: list[int] = []
     matched: list[str] = []
     for d in dirs:
-        declared = declared_in(node, tsc, d)
+        functions = sorted({r["name"] for r in hooks if not r["name"].startswith("use")})
+        declared = declared_in(node, tsc, d, functions)
         if declared is None:
             return 1
         version = declared["version"]
@@ -259,7 +271,7 @@ def main() -> int:
             problems.append(f"{d.name} holds @types/react {version}")
         seen.append(major)
         matched.append(
-            f"{sum(1 for r in hooks if major in r['majors'])} hooks and "
+            f"{sum(1 for r in hooks if major in r['majors'])} hook and function rows and "
             f"{sum(1 for r in types if major in r['majors'])} types match @types/react {version}"
         )
         found = check_major(declared, hooks, types, unmodeled)

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-579 entries, 416 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+580 entries, 417 are fixed, 11 are partly fixed, 18 are decided or resolved, and
 134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -16466,7 +16466,7 @@ and is the owner's to confirm.
   `a_stdlib_set_receiver_is_not_judged_until_g423` became
   `a_stdlib_set_write_is_judged`.
 
-- **G424. A function declared non-`void` whose body ends in a `mut`
+- **G424. [FIXED] A function declared non-`void` whose body ends in a `mut`
   statement passes Glyph's checker.** `fn f(ys: Array<number>) -> number {
   mut ys.push(4) }` has no returned value, and only `tsc` refuses it
   (TS2355, "A function whose declared type is neither 'undefined', 'void',
@@ -16500,6 +16500,28 @@ and is the owner's to confirm.
   *Reproduced against 0.1.213 (the release build) with a stand-in for record 151's probe `y01`: `fn f(ys: Array<number>) -> number { mut ys.push(4) }` exits 0 under `check --no-tsc` with no diagnostics; full `check` reports TS2355.*
 
   *Reproduced against 0.1.219 (the release build) with a stand-in for record 151's probe `y01`: `fn f(ys: Array<number>) -> number { mut ys.push(4) }` exits 0 under `check --no-tsc` with no diagnostics; full `check` reports TS2355.*
+
+  *Reproduced against 0.1.223 (the published release) for the 0.1.225
+  build: `fn f(ys: Array<number>) -> number { mut ys.push(4) }` and `fn f()
+  -> number { let a = 1 }` each exit 0 under `check --no-tsc` and 1 under
+  full `check` with TS2355.*
+
+  Fixed in 0.1.225 (record 216; D4 amended; E0266). A `fn` or lambda with a
+  written return other than `void`, and every `component`, whose body can
+  run off its end is E0266: "`f` is declared to return `number`, but its
+  body can end without a value". The pending pass judges it, reading the
+  return the checker lowered with second names followed, so `type Nothing =
+  void` (local or imported) owes nothing. A path ends at a `return`, a
+  `match` all of whose arms end, a `loop` with no `break` of its own, and a
+  call typed `never` written as a statement (`process.exit(1)`); a `for`
+  always completes. A `-> never` body that can reach its end is E0266 too,
+  where `tsc` says TS2534. Under the published 0.1.223 both bodies above
+  exit 0 under `--no-tsc`; under this build they exit 1. The corpus (404
+  units) and the 32 apps under full `check` are unchanged. Left out: a
+  `-> never` lambda bound by an unannotated `let` and called as a statement
+  ends the path for Glyph but not for `tsc` (G681); an unannotated lambda
+  whose body ends without a value where a value-returning type is declared
+  stays G662's.
 
 - **G425. [FIXED] A method read by index escapes E0234; since 0.1.200 a call through it changes the receiver without `mut`.**
   `xs["push"](1)` passes `check` and `tsc --strict`, then throws
@@ -19480,6 +19502,21 @@ and is the owner's to confirm.
   *Reproduced against 0.1.223 (the release build): `return x[0]` and
   `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check
   --no-tsc` and 1 under full `check`, with TS7053 and TS2349.*
+
+- **G681. A `-> never` lambda bound by an unannotated `let` ends a path for
+  Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()
+  -> never { process.exit(1) }  die()  let a = 1 }` (one statement per
+  line), E0266 reads the call `die()` as ending the path, since it is typed
+  `never`, and accepts the body; `tsc` refuses it (TS2355), because it ends a
+  path at a call only when the callee's declaration carries a written type,
+  and the emitted `const die = (): never => ...` does not. A false
+  acceptance, so a full `check` still refuses it. Narrowing E0266's rule to
+  the callees `tsc` reads (a `fn` declaration, a stdlib function, an
+  annotated `let` or parameter) needs the binding's declaration at the call.
+  Found by the 0.1.225 builder.
+
+  *Reproduced against 0.1.225 (the release build): the program above exits
+  0 under `check --no-tsc` and 1 under full `check` with TS2355.*
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

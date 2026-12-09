@@ -238,6 +238,19 @@ fn double(n: number) -> number { return n * 2 }
 `return` is **not** mandatory — use whichever reads better. (Most examples here
 use explicit `return` for clarity; closures usually drop it.)
 
+What is mandatory is a value on every path. A function declared `-> number`
+whose last statement is a `let`, a `mut`, or a `for` has nothing to return when
+it gets there, and the checker refuses it (E0266), as `tsc` does with TS2355:
+
+```glyph
+fn first(xs: Array<number>) -> number {
+  for x in xs {
+    return x
+  }
+  return 0 // without this line, an empty `xs` runs off the end: E0266
+}
+```
+
 ## No classes; behavior lives in functions
 
 Glyph has no `class` and no methods on your own types (in v1). Data is records

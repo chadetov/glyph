@@ -58,10 +58,10 @@
               "desc": "A language and a library, compared"
             },
             {
-              "label": "Why not ReScript, Gleam or Elm?",
+              "label": "TypeScript alternatives compared",
               "href": "/design/vs-rescript-gleam-elm/",
               "icon": "compare",
-              "desc": "Three typed languages that compile to JavaScript"
+              "desc": "JSDoc, Flow, ReScript, Elm, Dart and more, side by side"
             },
             {
               "label": "Glyph vs tooled TypeScript",

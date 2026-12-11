@@ -184,7 +184,7 @@ pub fn now_ms() -> number {
 
 ## What the emitted TypeScript looks like
 
-Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a `match` becomes a `switch` on the tag. This is `glyph build`'s output for the module on the left, with the import lines trimmed.
+Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a `match` becomes a `switch` on the tag. This is `glyph build`'s output for the module on the left, with the import lines trimmed. Most other TypeScript alternatives compile to JavaScript instead; [TypeScript alternatives compared](https://glyphlang.io/design/vs-rescript-gleam-elm/) sets them beside Glyph.
 
 plan.glyph
 

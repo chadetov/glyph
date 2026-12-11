@@ -72,13 +72,14 @@ catches.json.
 The release notes are the one source page that renders as several.
 site/pages/versions/index.html carries {{versions:...}} placeholders, and
 scripts/site_versions.py fills them from site/releases/<version>.html, one
-file per release: /versions/ shows the newest month, /versions/YYYY-MM/ each
-month, and web/versions/feed.xml is the Atom feed. Writing a release's notes
+file per release: /versions/YYYY-MM/ holds each month's notes, /versions/
+is a hub listing the newest releases and linking into the month pages, and
+web/versions/feed.xml is the Atom feed. Every month page is its own
+canonical, so it is in the sitemap from the day it exists. Writing a release's notes
 is adding its file under site/releases/ and running this script.
 
 sitemap.xml lists every page that is its own canonical (a page whose
-canonical points at another URL, such as the newest month of releases, which
-duplicates /versions/, is left out), with a <lastmod> the generator works out
+canonical points at another URL is left out; no page sets one today), with a <lastmod> the generator works out
 instead of anyone writing it. site/lastmod.json, committed, maps each page's
 URL to a hash of its content and the date that content last changed. The
 hash covers the title, the description and the rendered body (generated

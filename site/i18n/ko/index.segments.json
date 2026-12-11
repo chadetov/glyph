@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "ko",
-  "source_hash": "8375a486bdc32e95",
+  "source_hash": "8067686638e78b9c",
   "segments": [
     {
       "id": "title",
@@ -19,8 +19,8 @@
     {
       "id": "keywords",
       "kind": "keywords",
-      "en": "glyph, glyph language, glyph lang, glyphlang, programming language, typescript, transpiler, ai agents, llm",
-      "tr": "glyph, glyph language, glyphlang, 프로그래밍 언어, typescript, 트랜스파일러, ai 에이전트, llm"
+      "en": "glyph, glyph language, programming language, typescript, transpiler, ai agents, llm",
+      "tr": "glyph, glyph language, 프로그래밍 언어, typescript, 트랜스파일러, ai 에이전트, llm"
     },
     {
       "id": "a-0295b602",
@@ -41,10 +41,10 @@
       "tr": "AI 에이전트가 작성하고, <span class=\"accent\">컴파일러가 검사합니다.</span>"
     },
     {
-      "id": "h-312ac4ca",
+      "id": "h-3f5f8534",
       "kind": "html",
-      "en": "Glyph reads like TypeScript, with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. It compiles to readable TypeScript, so you keep node, npm and the code you already have.",
-      "tr": "Glyph는 TypeScript처럼 읽히지만 우회로가 없습니다. <code>any</code>도, 캐스트도, 검증되지 않은 데이터도 없고, 모든 경우를 처리해야 합니다. 읽기 쉬운 TypeScript로 컴파일되므로 node, npm, 기존 코드를 그대로 씁니다."
+      "en": "Glyph is a statically typed programming language that compiles to readable TypeScript. It reads like TypeScript with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. You keep node, npm and the code you already have.",
+      "tr": "Glyph는 읽기 쉬운 TypeScript로 컴파일되는 정적 타입 프로그래밍 언어입니다. TypeScript처럼 읽히지만 빠져나갈 구멍이 없습니다. <code>any</code>도, 캐스트도, 검증되지 않은 데이터도 없고 모든 경우를 처리합니다. node와 npm, 이미 가진 코드는 그대로 씁니다."
     },
     {
       "id": "a-0963fe9f",

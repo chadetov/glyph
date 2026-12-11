@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "th",
-  "source_hash": "8375a486bdc32e95",
+  "source_hash": "8067686638e78b9c",
   "segments": [
     {
       "id": "title",
@@ -19,8 +19,8 @@
     {
       "id": "keywords",
       "kind": "keywords",
-      "en": "glyph, glyph language, glyph lang, glyphlang, programming language, typescript, transpiler, ai agents, llm",
-      "tr": "glyph, glyph language, glyphlang, ภาษาโปรแกรม, typescript, transpiler, เอเจนต์ ai, llm"
+      "en": "glyph, glyph language, programming language, typescript, transpiler, ai agents, llm",
+      "tr": "glyph, glyph language, ภาษาโปรแกรม, typescript, transpiler, เอเจนต์ ai, llm"
     },
     {
       "id": "a-0295b602",
@@ -41,10 +41,10 @@
       "tr": "เอเจนต์ AI ของคุณเป็นคนเขียน <span class=\"accent\">คอมไพเลอร์เป็นคนตรวจ</span>"
     },
     {
-      "id": "h-312ac4ca",
+      "id": "h-3f5f8534",
       "kind": "html",
-      "en": "Glyph reads like TypeScript, with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. It compiles to readable TypeScript, so you keep node, npm and the code you already have.",
-      "tr": "Glyph อ่านแล้วเหมือน TypeScript แต่ไม่มีทางหนีทีไล่: ไม่มี <code>any</code> ไม่มีการ cast ไม่มีข้อมูลที่ยังไม่ได้ตรวจ และต้องจัดการทุกกรณี คอมไพล์เป็น TypeScript ที่อ่านง่าย คุณจึงใช้ node, npm และโค้ดที่มีอยู่ได้ตามเดิม"
+      "en": "Glyph is a statically typed programming language that compiles to readable TypeScript. It reads like TypeScript with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. You keep node, npm and the code you already have.",
+      "tr": "Glyph เป็นภาษาโปรแกรมแบบ static typing ที่คอมไพล์เป็น TypeScript ที่อ่านได้ อ่านแล้วเหมือน TypeScript แต่ไม่มีทางหนี: ไม่มี <code>any</code> ไม่มี cast ไม่มีข้อมูลที่ไม่ได้ตรวจ และทุกกรณีต้องจัดการ คุณยังใช้ node, npm และโค้ดที่มีอยู่ได้ตามเดิม"
     },
     {
       "id": "a-0963fe9f",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "es",
-  "source_hash": "8375a486bdc32e95",
+  "source_hash": "8067686638e78b9c",
   "segments": [
     {
       "id": "title",
@@ -19,8 +19,8 @@
     {
       "id": "keywords",
       "kind": "keywords",
-      "en": "glyph, glyph language, glyph lang, glyphlang, programming language, typescript, transpiler, ai agents, llm",
-      "tr": "glyph, glyph language, glyphlang, lenguaje de programación, typescript, transpilador, agentes de ia, llm"
+      "en": "glyph, glyph language, programming language, typescript, transpiler, ai agents, llm",
+      "tr": "glyph, glyph language, lenguaje de programación, typescript, transpilador, agentes de ia, llm"
     },
     {
       "id": "a-0295b602",
@@ -41,10 +41,10 @@
       "tr": "Tu agente de IA lo escribe. <span class=\"accent\">El compilador lo comprueba.</span>"
     },
     {
-      "id": "h-312ac4ca",
+      "id": "h-3f5f8534",
       "kind": "html",
-      "en": "Glyph reads like TypeScript, with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. It compiles to readable TypeScript, so you keep node, npm and the code you already have.",
-      "tr": "Glyph se lee como TypeScript, sin las vías de escape: sin <code>any</code>, sin casts, sin datos sin validar, con cada caso cubierto. Compila a TypeScript legible, así que conservas node, npm y el código que ya tienes."
+      "en": "Glyph is a statically typed programming language that compiles to readable TypeScript. It reads like TypeScript with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. You keep node, npm and the code you already have.",
+      "tr": "Glyph es un lenguaje de programación de tipado estático que compila a TypeScript legible. Se lee como TypeScript, sin las vías de escape: sin <code>any</code>, sin casts, sin datos sin validar, con cada caso cubierto. Conservas node, npm y el código que ya tienes."
     },
     {
       "id": "a-0963fe9f",

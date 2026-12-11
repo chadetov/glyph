@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A filter that keeps everyone in TypeScript · Glyph</title>
-    <meta name="description" content="Checking each user against an async permission call. Nothing is filtered out." />
+    <title>Array filter with an async callback keeps everything · Glyph</title>
+    <meta name="description" content="names.filter(async (n) =&gt; await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate." />
     <link rel="canonical" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
-    <meta property="og:title" content="A filter that keeps everyone in TypeScript" />
-    <meta property="og:description" content="Checking each user against an async permission call. Nothing is filtered out." />
+    <meta property="og:title" content="Array filter with an async callback keeps everything" />
+    <meta property="og:description" content="names.filter(async (n) =&gt; await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"A filter that keeps everyone in TypeScript","item":"https://glyphlang.io/catches/filter-that-keeps-everyone/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#article","headline":"A filter that keeps everyone in TypeScript","description":"Checking each user against an async permission call. Nothing is filtered out.","url":"https://glyphlang.io/catches/filter-that-keeps-everyone/","inLanguage":"en","dateModified":"2026-11-24","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Array filter with an async callback keeps everything","item":"https://glyphlang.io/catches/filter-that-keeps-everyone/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#article","headline":"Array filter with an async callback keeps everything","description":"names.filter(async (n) => await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate.","url":"https://glyphlang.io/catches/filter-that-keeps-everyone/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/filter-that-keeps-everyone/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/filter-that-keeps-everyone/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="lint" data-glyph="build">
         <div class="c-head">
           <span class="c-num">6</span>
-          <h1>A filter that keeps everyone</h1>
+          <h1>Array filter with an async callback keeps everything</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 4 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span><span class="c-score severe" title="Severity: 4 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span></div>
         </div>
-        <p class="c-why">Checking each user against an async permission call.</p>
+        <p class="c-why">names.filter(async (n) =&gt; await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then gives the wrong answer</span></div>

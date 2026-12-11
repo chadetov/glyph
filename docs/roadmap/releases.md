@@ -133,6 +133,10 @@ leaves this list when its post is published.
 Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
 `v["1e21"]`" (0.1.184, 0.1.199, 0.1.200, 0.1.202; G439, G511, G576, G425, D79).
 
+Written 2026-12-11, waiting for review before publication: "Why Glyph refuses
+`requested || 3` and a stray `0` in JSX" (0.1.220, 0.1.223, 0.1.224; G386,
+G442, G431, G678, D99, E0264).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).
 - Reading a key that may not be there: E0224 and `record.get` instead of `noUncheckedIndexedAccess`, which was measured at 589 errors across the examples (0.1.66).

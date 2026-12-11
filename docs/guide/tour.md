@@ -1,5 +1,7 @@
 # Glyph in five minutes
 
+Glyph's website is https://glyphlang.io/.
+
 Glyph is a statically typed language that compiles to TypeScript. It looks
 almost like TypeScript, so you can read it on day one. The differences are few
 and deliberate: each one exists to make code an AI agent (or a human) can reason

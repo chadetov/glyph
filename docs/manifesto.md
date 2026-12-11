@@ -1,5 +1,7 @@
 # Glyph manifesto
 
+The website's version of this argument is https://glyphlang.io/design/.
+
 A statically typed, transpile-to-TypeScript language built so code an AI agent writes can be read, checked and changed without guessing, for production systems where agents work on the codebase alongside people.
 
 Full original text: `archive/MANIFESTO.md`.

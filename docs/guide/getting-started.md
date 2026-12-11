@@ -1,5 +1,7 @@
 # Getting started
 
+The website's version of this guide is https://glyphlang.io/start/.
+
 ## Start a project
 
 Glyph is on npm, so the quickest start needs nothing installed beyond Node:

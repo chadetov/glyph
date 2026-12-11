@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 split 결과를 구조 분해하기","item":"https://glyphlang.io/ko/catches/split-into-a-pair/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#article","headline":"TypeScript의 split 결과를 구조 분해하기","description":"주소를 사용자와 호스트로 나누는 경우. TypeScript는 두 번째 부분이 있다고 가정합니다. @가 없으면 텍스트는 \"nobody at undefined\"가 됩니다.","url":"https://glyphlang.io/ko/catches/split-into-a-pair/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 split 결과를 구조 분해하기","item":"https://glyphlang.io/ko/catches/split-into-a-pair/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#article","headline":"TypeScript의 split 결과를 구조 분해하기","description":"주소를 사용자와 호스트로 나누는 경우. TypeScript는 두 번째 부분이 있다고 가정합니다. @가 없으면 텍스트는 \"nobody at undefined\"가 됩니다.","url":"https://glyphlang.io/ko/catches/split-into-a-pair/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/split-into-a-pair/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/split-into-a-pair/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/split-into-a-pair/" />
@@ -432,14 +432,14 @@
         <p class="c-why">주소를 사용자와 호스트로 나누는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 잘못된 텍스트를 출력</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 잘못된 텍스트를 출력</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> [user, host] = s.split(<span class="s">"@"</span>);
 <span class="k">return</span> <span class="s">`</span><span class="ip">${</span>user<span class="ip">}</span><span class="s"> at </span><span class="ip">${</span>host<span class="ip">}</span><span class="s">`</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">nobody at undefined</span></pre></div>
             <p class="c-result"><b>TypeScript는 두 번째 부분이 있다고 가정합니다.</b> <code>@</code>가 없으면 텍스트는 "nobody at undefined"가 됩니다.</p>
             <p class="c-cfg lint"><b>lint로만</b>lint 규칙 <code>restrict-template-expressions</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0230</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0230</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> [user, host] = <span class="t">string</span>.split(s, <span class="s">"@"</span>)
 <span class="k">return</span> <span class="s">"</span><span class="ip">${</span>user<span class="ip">}</span><span class="s"> at </span><span class="ip">${</span>host<span class="ip">}</span><span class="s">"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0230] Error: typecheck: the length of `Array&lt;string&gt;` is not known, so a name in the pattern could hold `undefined`</span>
 <span class="h">Help: Its length is known only at run time, so match on it with a fallback arm: `match xs { [a, b] =&gt; ..., else =&gt; ... }`.</span></pre></div>
@@ -449,6 +449,7 @@
         <p class="c-note"><code>split</code>은 조각 하나만 반환할 수 있습니다. 그런데도 TypeScript는 <code>host</code>의 타입을 <code>string</code>으로 지정합니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=split-into-a-pair">플레이그라운드에서 열기</a><a href="https://github.com/chadetov/glyph/tree/main/catches/split-into-a-pair">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=split-into-a-pair&amp;title=Score%3A+Destructuring+a+split">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/lost-update-across-await/">
           <span class="dir">이전 사례</span>

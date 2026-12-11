@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te İddia ettiğini kontrol edemeyen bir validator","item":"https://glyphlang.io/tr/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#article","headline":"TypeScript'te İddia ettiğini kontrol edemeyen bir validator","description":"Bir socket tutan ve elle yazılmış bir guard ile kontrol edilen bir record. Guard, yalnızca sock'un var olduğunu kontrol edip Conn der. Bir string, socket olarak geçer.","url":"https://glyphlang.io/tr/catches/unverifiable-parse/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te İddia ettiğini kontrol edemeyen bir validator","item":"https://glyphlang.io/tr/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#article","headline":"TypeScript'te İddia ettiğini kontrol edemeyen bir validator","description":"Bir socket tutan ve elle yazılmış bir guard ile kontrol edilen bir record. Guard, yalnızca sock'un var olduğunu kontrol edip Conn der. Bir string, socket olarak geçer.","url":"https://glyphlang.io/tr/catches/unverifiable-parse/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/unverifiable-parse/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unverifiable-parse/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unverifiable-parse/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Bir socket tutan ve elle yazılmış bir guard ile kontrol edilen bir record.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">derlenir, sonra bir string'i socket olarak kabul eder</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">derlenir, sonra bir string'i socket olarak kabul eder</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">export</span> <span class="k">function</span> isConn(value: <span class="t">unknown</span>): value <span class="k">is</span> <span class="t">Conn</span> {
   <span class="k">return</span> (
     <span class="k">typeof</span> value === <span class="s">"object"</span> &amp;&amp;
@@ -441,7 +441,7 @@
             <p class="c-cfg none"><b>Hiçbir şey yakalamıyor</b>tüm derleyici flag'leri ve strict modda typescript-eslint açıkken bile</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0304</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0304</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="t">Conn</span>.parse(v)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0304] Error: emit: cannot validate `Conn`: field `sock` has type `Socket`, which has no runtime check</span>
 <span class="h">Help: Split the wire type from the domain type: parse a record whose fields are all checkable, then build this one from it.</span></pre></div>
             <p class="c-result"><b>Bir socket'in çalışma zamanı kontrolü yoktur,</b> bu yüzden Glyph tutamayacağı bir kontrol üretmek yerine <code>Conn.parse</code>'ı reddeder.</p>
@@ -450,6 +450,7 @@
         <p class="c-note">Wire tipini domain tipinden ayırın: kontrol edilebilen alanları parse edin, sonra record'u socket'in etrafında kurun.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=unverifiable-parse">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/catches/two-types-same-shape/">
           <span class="dir">Önceki vaka</span>

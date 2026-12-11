@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un caso que nadie manejó en TypeScript","item":"https://glyphlang.io/es/catches/non-exhaustive-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#article","headline":"Un caso que nadie manejó en TypeScript","description":"Un agente añade un estado \"archived\". El handler que anuncia cada estado se escribió antes de que existiera. Archivar un elemento no registra nada. Nada indica que el switch está desactualizado.","url":"https://glyphlang.io/es/catches/non-exhaustive-match/","inLanguage":"es","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un caso que nadie manejó en TypeScript","item":"https://glyphlang.io/es/catches/non-exhaustive-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#article","headline":"Un caso que nadie manejó en TypeScript","description":"Un agente añade un estado \"archived\". El handler que anuncia cada estado se escribió antes de que existiera. Archivar un elemento no registra nada. Nada indica que el switch está desactualizado.","url":"https://glyphlang.io/es/catches/non-exhaustive-match/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/non-exhaustive-match/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/non-exhaustive-match/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/non-exhaustive-match/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Un agente añade un estado <code>"archived"</code>. El handler que anuncia cada estado se escribió antes de que existiera.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila sin ningún aviso</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila sin ningún aviso</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">switch</span> (s) {
   <span class="k">case</span> <span class="s">"todo"</span>:
     console.log(<span class="s">"not started"</span>);
@@ -445,7 +445,7 @@
             <p class="c-cfg lint"><b>Solo lint</b>lo detecta la regla de lint <code>switch-exhaustiveness-check</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0200</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0200</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">match</span> s {
   <span class="s">"todo"</span> <span class="op">=&gt;</span> print(<span class="s">"not started"</span>),
   <span class="s">"doing"</span> <span class="op">=&gt;</span> print(<span class="s">"in progress"</span>),
@@ -458,6 +458,7 @@
         <p class="c-note">TypeScript comprueba que un <code>switch</code> cubre todos los casos solo cuando la función devuelve un valor desde cada rama, o con el idioma <code>assertNever</code>. Un handler que no devuelve nada no tiene ninguna de las dos cosas. En Glyph todo <code>match</code> tiene que cubrir todos los casos, así que añadir una variante lista cada sitio que hay que cambiar.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=non-exhaustive-match">Abrir en el playground</a><a class="c-answer" href="/es/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/data-from-outside-the-program/">
           <span class="dir">Caso anterior</span>

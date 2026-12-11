@@ -718,7 +718,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/data-from-outside-the-program/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/data-from-outside-the-program/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/data-from-outside-the-program/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/non-exhaustive-match/</loc>
@@ -733,7 +733,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/non-exhaustive-match/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/non-exhaustive-match/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/non-exhaustive-match/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/trusting-find-with-bang/</loc>
@@ -748,7 +748,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/trusting-find-with-bang/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/trusting-find-with-bang/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/error-the-signature-hides/</loc>
@@ -763,7 +763,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/error-the-signature-hides/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/error-the-signature-hides/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/error-the-signature-hides/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/error-nobody-looked-at/</loc>
@@ -778,7 +778,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/error-nobody-looked-at/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/error-nobody-looked-at/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/error-nobody-looked-at/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/filter-that-keeps-everyone/</loc>
@@ -793,7 +793,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/filter-that-keeps-everyone/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/filter-that-keeps-everyone/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/type-guard-that-checks-less/</loc>
@@ -808,7 +808,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/type-guard-that-checks-less/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/type-guard-that-checks-less/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/as-unknown-as/</loc>
@@ -823,7 +823,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/as-unknown-as/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/as-unknown-as/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/as-unknown-as/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/unvalidated-boundary-read/</loc>
@@ -838,7 +838,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/unvalidated-boundary-read/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/unvalidated-boundary-read/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/unvalidated-boundary-read/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/lost-update-across-await/</loc>
@@ -853,7 +853,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/lost-update-across-await/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/lost-update-across-await/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/lost-update-across-await/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/split-into-a-pair/</loc>
@@ -868,7 +868,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/split-into-a-pair/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/split-into-a-pair/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/split-into-a-pair/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/value-outside-the-list/</loc>
@@ -883,7 +883,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/value-outside-the-list/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/value-outside-the-list/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/value-outside-the-list/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/config-with-a-setting-missing/</loc>
@@ -898,7 +898,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/config-with-a-setting-missing/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/config-with-a-setting-missing/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/config-with-a-setting-missing/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/number-accepted-as-enum/</loc>
@@ -913,7 +913,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/number-accepted-as-enum/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/number-accepted-as-enum/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/number-accepted-as-enum/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/connection-left-open/</loc>
@@ -928,7 +928,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/connection-left-open/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/connection-left-open/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/connection-left-open/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/typo-nobody-sees/</loc>
@@ -943,7 +943,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/typo-nobody-sees/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/typo-nobody-sees/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/typo-nobody-sees/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/absent-map-key/</loc>
@@ -958,7 +958,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/absent-map-key/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/absent-map-key/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/absent-map-key/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/typo-in-an-options-object/</loc>
@@ -973,7 +973,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/typo-in-an-options-object/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/typo-in-an-options-object/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/typo-in-an-options-object/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/invalid-date/</loc>
@@ -988,7 +988,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/invalid-date/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/invalid-date/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/invalid-date/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/computed-value-never-used/</loc>
@@ -1003,7 +1003,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/computed-value-never-used/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/computed-value-never-used/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/computed-value-never-used/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/template-prints-undefined/</loc>
@@ -1018,7 +1018,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/template-prints-undefined/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/template-prints-undefined/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/template-prints-undefined/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/number-that-is-not-a-number/</loc>
@@ -1033,7 +1033,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/number-that-is-not-a-number/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/number-that-is-not-a-number/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/number-that-is-not-a-number/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/comparing-records-with-triple-equals/</loc>
@@ -1048,7 +1048,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/comparing-records-with-triple-equals/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/comparing-records-with-triple-equals/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/change-hidden-in-a-helper/</loc>
@@ -1063,7 +1063,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/change-hidden-in-a-helper/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/change-hidden-in-a-helper/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/change-hidden-in-a-helper/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/negative-age/</loc>
@@ -1078,7 +1078,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/negative-age/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/negative-age/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/negative-age/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/one-function-many-names/</loc>
@@ -1093,7 +1093,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/one-function-many-names/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/one-function-many-names/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/one-function-many-names/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/switch-fallthrough/</loc>
@@ -1108,7 +1108,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/switch-fallthrough/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/switch-fallthrough/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/switch-fallthrough/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/median-with-a-fractional-index/</loc>
@@ -1123,7 +1123,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/median-with-a-fractional-index/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/median-with-a-fractional-index/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/median-with-a-fractional-index/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/one-step-past-the-end/</loc>
@@ -1138,7 +1138,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/one-step-past-the-end/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/one-step-past-the-end/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/one-step-past-the-end/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/code-after-return/</loc>
@@ -1153,7 +1153,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/code-after-return/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/code-after-return/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/code-after-return/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/arrow-function-returns-nothing/</loc>
@@ -1168,7 +1168,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/arrow-function-returns-nothing/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/arrow-function-returns-nothing/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/arrow-function-returns-nothing/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/array-covariance/</loc>
@@ -1183,7 +1183,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/array-covariance/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/array-covariance/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/array-covariance/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/two-types-same-shape/</loc>
@@ -1198,7 +1198,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/two-types-same-shape/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/two-types-same-shape/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/two-types-same-shape/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/unverifiable-parse/</loc>
@@ -1213,7 +1213,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/unverifiable-parse/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/unverifiable-parse/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/unverifiable-parse/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/method-forgets-its-object/</loc>
@@ -1228,7 +1228,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/method-forgets-its-object/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/method-forgets-its-object/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/method-forgets-its-object/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/quantity-of-one-and-a-half/</loc>
@@ -1243,7 +1243,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/quantity-of-one-and-a-half/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/quantity-of-one-and-a-half/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ko/catches/duplicate-case/</loc>
@@ -1258,6 +1258,6 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/duplicate-case/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/duplicate-case/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/duplicate-case/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

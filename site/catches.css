@@ -187,6 +187,12 @@
 .c-pair.stack {
   grid-template-columns: minmax(0, 1fr);
 }
+/* On a case's own page the language pill is the half's h2. */
+h2.c-lang {
+  margin: 0;
+  font: 600 var(--fs-xs) / 1.5 var(--sans);
+  letter-spacing: 0;
+}
 .c-tags {
   display: flex;
   align-items: center;

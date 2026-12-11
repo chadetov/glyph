@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Одна функция, много имён в TypeScript","item":"https://glyphlang.io/ru/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/one-function-many-names/#article","headline":"Одна функция, много имён в TypeScript","description":"Поиск всех вызовов перед изменением. grep getUser пропускает два вызова из трёх.","url":"https://glyphlang.io/ru/catches/one-function-many-names/","inLanguage":"ru","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/one-function-many-names/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Одна функция, много имён в TypeScript","item":"https://glyphlang.io/ru/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/one-function-many-names/#article","headline":"Одна функция, много имён в TypeScript","description":"Поиск всех вызовов перед изменением. grep getUser пропускает два вызова из трёх.","url":"https://glyphlang.io/ru/catches/one-function-many-names/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/one-function-many-names/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-function-many-names/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-function-many-names/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Поиск всех вызовов перед изменением.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">компилируется без предупреждений</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">компилируется без предупреждений</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">import</span> getUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> fetchUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> { <span class="k">default</span> <span class="k">as</span> load } <span class="k">from</span> <span class="s">"./users"</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">ada ada ada</span></pre></div>
@@ -436,7 +436,7 @@
             <p class="c-cfg none"><b>Ничто не ловит</b>даже со всеми флагами компилятора и typescript-eslint в строгом режиме</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">отклонено при сборке</span><span class="c-verdict">одно имя везде</span><code class="c-ecode">E0002</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">отклонено при сборке</span><span class="c-verdict">одно имя везде</span><code class="c-ecode">E0002</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">import</span> users { get_user <span class="k">as</span> fetch_user }</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0002] Error: parse: expected `}`, found As</span>
 <span class="h">Help: Add the expected token. Glyph is deliberately stricter than TypeScript (e.g. trailing commas required, no `if`/`else`).</span></pre></div>
             <p class="c-result"><b>Нет экспорта по умолчанию, нет переименования.</b> <code>grep get_user</code> находит все вызовы.</p>
@@ -445,6 +445,7 @@
         <p class="c-note">Именно это позволяет агенту безопасно менять функцию: он находит все места её использования обычным текстовым поиском.</p>
         <p class="c-links"><a class="c-answer" href="/ru/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Воспроизвести</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">Не согласны с оценкой?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/catches/negative-age/">
           <span class="dir">Предыдущий случай</span>

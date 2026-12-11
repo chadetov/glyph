@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"type guard ที่ตรวจน้อยกว่าที่อ้าง ใน TypeScript","item":"https://glyphlang.io/th/catches/type-guard-that-checks-less/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#article","headline":"type guard ที่ตรวจน้อยกว่าที่อ้าง ใน TypeScript","description":"ตรวจสอบ request body ด้วยมือ guard บอกว่าเป็น \"User\" หลังจากตรวจไปแค่ field เดียว","url":"https://glyphlang.io/th/catches/type-guard-that-checks-less/","inLanguage":"th","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"type guard ที่ตรวจน้อยกว่าที่อ้าง ใน TypeScript","item":"https://glyphlang.io/th/catches/type-guard-that-checks-less/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#article","headline":"type guard ที่ตรวจน้อยกว่าที่อ้าง ใน TypeScript","description":"ตรวจสอบ request body ด้วยมือ guard บอกว่าเป็น \"User\" หลังจากตรวจไปแค่ field เดียว","url":"https://glyphlang.io/th/catches/type-guard-that-checks-less/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/type-guard-that-checks-less/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/type-guard-that-checks-less/" />
@@ -432,7 +432,7 @@
         <p class="c-why">ตรวจสอบ request body ด้วยมือ</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้ว crash ตอนรัน</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้ว crash ตอนรัน</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> isUser(x: <span class="t">unknown</span>): x <span class="k">is</span> <span class="t">User</span> {
   <span class="k">return</span> <span class="k">typeof</span> x === <span class="s">"object"</span> &amp;&amp; x !== <span class="k">null</span> &amp;&amp; <span class="s">"id"</span> <span class="k">in</span> x;
 }</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'toLowerCase')</span></pre></div>
@@ -440,7 +440,7 @@
             <p class="c-cfg none"><b>ไม่มีอะไรจับได้</b>แม้จะเปิด compiler flag ทุกตัวและใช้ typescript-eslint แบบ strict แล้วก็ตาม</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกตรวจเมื่อข้อมูลเข้ามา</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกตรวจเมื่อข้อมูลเข้ามา</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> out = <span class="k">match</span> <span class="t">User</span>.<span class="k">is</span>(body) {
   <span class="k">true</span> <span class="op">=&gt;</span> <span class="s">"user"</span>,
   <span class="k">false</span> <span class="op">=&gt;</span> <span class="s">"not a user"</span>,
@@ -451,6 +451,7 @@
         <p class="c-note">TypeScript เชื่อฟังก์ชัน <code>x is User</code> ทั้งหมด ไม่ว่า body ของมันจะตรวจอะไรจริงๆ</p>
         <p class="c-links"><a class="c-answer" href="/th/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/filter-that-keeps-everyone/">
           <span class="dir">กรณีก่อนหน้า</span>

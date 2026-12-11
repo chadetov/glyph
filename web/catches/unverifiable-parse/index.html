@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Type guard says net.Socket but accepts a string","item":"https://glyphlang.io/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/unverifiable-parse/#article","headline":"Type guard says net.Socket but accepts a string","description":"A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.","url":"https://glyphlang.io/catches/unverifiable-parse/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/unverifiable-parse/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Type guard says net.Socket but accepts a string","item":"https://glyphlang.io/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/unverifiable-parse/#article","headline":"Type guard says net.Socket but accepts a string","description":"A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.","url":"https://glyphlang.io/catches/unverifiable-parse/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/unverifiable-parse/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unverifiable-parse/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unverifiable-parse/" />
@@ -434,7 +434,7 @@
         <p class="c-why">A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then accepts a string as a socket</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compiles, then accepts a string as a socket</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">export</span> <span class="k">function</span> isConn(value: <span class="t">unknown</span>): value <span class="k">is</span> <span class="t">Conn</span> {
   <span class="k">return</span> (
     <span class="k">typeof</span> value === <span class="s">"object"</span> &amp;&amp;
@@ -447,7 +447,7 @@
             <p class="c-cfg none"><b>Nothing catches it</b>not even with every compiler flag and typescript-eslint strict on</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">refused when you build</span><code class="c-ecode">E0304</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">refused when you build</span><code class="c-ecode">E0304</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="t">Conn</span>.parse(v)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0304] Error: emit: cannot validate `Conn`: field `sock` has type `Socket`, which has no runtime check</span>
 <span class="h">Help: Split the wire type from the domain type: parse a record whose fields are all checkable, then build this one from it.</span></pre></div>
             <p class="c-result"><b>A socket has no runtime check,</b> so Glyph refuses <code>Conn.parse</code> instead of generating a check that cannot hold.</p>
@@ -456,6 +456,7 @@
         <p class="c-note">Split the wire type from the domain type: parse the fields that can be checked, then build the record around the socket.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=unverifiable-parse">Open in playground</a><a class="c-answer" href="/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Disagree with this score?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/two-types-same-shape/">
           <span class="dir">Previous case</span>

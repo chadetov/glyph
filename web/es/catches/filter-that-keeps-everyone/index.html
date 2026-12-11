@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un filtro que deja pasar a todos en TypeScript","item":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#article","headline":"Un filtro que deja pasar a todos en TypeScript","description":"Comprobar cada usuario con una llamada de permisos asíncrona. No se filtra nada.","url":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/","inLanguage":"es","dateModified":"2026-11-24","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un filtro que deja pasar a todos en TypeScript","item":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#article","headline":"Un filtro que deja pasar a todos en TypeScript","description":"Comprobar cada usuario con una llamada de permisos asíncrona. No se filtra nada.","url":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/filter-that-keeps-everyone/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/filter-that-keeps-everyone/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Comprobar cada usuario con una llamada de permisos asíncrona.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> active = names.filter(
   <span class="k">async</span> (n) <span class="op">=&gt;</span> <span class="k">await</span> isActive(n));</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">[ 'ada', 'mallory' ]</span></pre></div>
             <p class="c-result"><b>No se filtra nada.</b></p>
             <p class="c-cfg lint"><b>Solo lint</b>lo detecta la regla de lint <code>no-misused-promises</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> active = array.filter(names, <span class="k">async</span> <span class="k">fn</span>(n: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> { <span class="k">await</span> is_active(n) })</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `fn(string) -&gt; bool`, found `async fn(string) -&gt; bool`: the function is `async` and the slot is not, so the slot gets a pending value</span>
 <span class="h">Help: `array.filter` does not wait for its callback. Await each call in a loop, `for n in names { ... await is_active(n) ... }`, or run them together with `task.all`.</span></pre></div>
             <p class="c-result"><b>Una función async no es una respuesta de sí o no.</b></p>
@@ -444,6 +444,7 @@
         <p class="c-note">Una función async devuelve una Promise, y cualquier Promise cuenta como verdadera. Un filtro de permisos escrito así deja pasar a todo el mundo.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=filter-that-keeps-everyone">Abrir en el playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/filter-that-keeps-everyone">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=filter-that-keeps-everyone&amp;title=Score%3A+A+filter+that+keeps+everyone">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/error-nobody-looked-at/">
           <span class="dir">Caso anterior</span>

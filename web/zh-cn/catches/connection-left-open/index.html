@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的没关闭的连接","item":"https://glyphlang.io/zh-cn/catches/connection-left-open/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#article","headline":"TypeScript 中的没关闭的连接","description":"在清理之前提前返回。 每个被拒绝的请求都会泄漏一个连接。","url":"https://glyphlang.io/zh-cn/catches/connection-left-open/","inLanguage":"zh-Hans","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的没关闭的连接","item":"https://glyphlang.io/zh-cn/catches/connection-left-open/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#article","headline":"TypeScript 中的没关闭的连接","description":"在清理之前提前返回。 每个被拒绝的请求都会泄漏一个连接。","url":"https://glyphlang.io/zh-cn/catches/connection-left-open/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/connection-left-open/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/connection-left-open/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/connection-left-open/" />
@@ -432,7 +432,7 @@
         <p class="c-why">在清理之前提前返回。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">能编译，运行时泄漏连接</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">能编译，运行时泄漏连接</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> c = openConn();
 <span class="k">if</span> (!valid) <span class="k">return</span> <span class="s">"rejected"</span>;
 closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">rejected 1 still open</span></pre></div>
@@ -440,7 +440,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
             <p class="c-cfg none"><b>没有任何工具能发现</b>即使打开所有编译器 flag 并启用严格模式的 typescript-eslint 也不行</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">构建时拒绝</span><code class="c-ecode">E0206</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">构建时拒绝</span><code class="c-ecode">E0206</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> <span class="k">owned</span> c: <span class="t">Conn</span> = open()
 <span class="k">match</span> valid {
   <span class="k">false</span> <span class="op">=&gt;</span> { <span class="k">return</span> <span class="s">"rejected"</span> },
@@ -453,6 +453,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
         <p class="c-note">这项检查只针对声明为 <code>owned</code> 的值。没有声明的资源不会被跟踪。</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=connection-left-open">在 Playground 中打开</a><a href="https://github.com/chadetov/glyph/tree/main/catches/connection-left-open">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=connection-left-open&amp;title=Score%3A+A+connection+left+open">不同意这个评分？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/catches/number-accepted-as-enum/">
           <span class="dir">上一个案例</span>

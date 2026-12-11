@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un paso más allá del final en TypeScript","item":"https://glyphlang.io/es/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#article","headline":"Un paso más allá del final en TypeScript","description":"Sumar una lista con un bucle. <= lee uno más allá del final.","url":"https://glyphlang.io/es/catches/one-step-past-the-end/","inLanguage":"es","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un paso más allá del final en TypeScript","item":"https://glyphlang.io/es/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#article","headline":"Un paso más allá del final en TypeScript","description":"Sumar una lista con un bucle. <= lee uno más allá del final.","url":"https://glyphlang.io/es/catches/one-step-past-the-end/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-step-past-the-end/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-step-past-the-end/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Sumar una lista con un bucle.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt;= prices.length; i++)
   sum += prices[i];</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b><code>&lt;=</code> lee uno más allá del final.</b></p>
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">detenido al ejecutarse</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">detenido al ejecutarse</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">for</span> i <span class="k">in</span> array.range(prices.length + <span class="n">1</span>) {
   <span class="k">mut</span> sum = sum + prices[i]
 }</pre><span class="cap">$ glyph run</span><pre class="c-out"><span class="e">RangeError: index 3 is out of range for an array of length 3</span></pre></div>
@@ -445,6 +445,7 @@
         <p class="c-note">En TypeScript, las lecturas fuera de rango devuelven <code>undefined</code>, y la aritmética lo convierte en <code>NaN</code>.</p>
         <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/one-step-past-the-end">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-step-past-the-end&amp;title=Score%3A+One+step+past+the+end">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/median-with-a-fractional-index/">
           <span class="dir">Caso anterior</span>

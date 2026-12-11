@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の末尾を 1 つ越える","item":"https://glyphlang.io/ja/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#article","headline":"TypeScript の末尾を 1 つ越える","description":"ループでリストの合計を求める。 <= は末尾の 1 つ先まで読みます。","url":"https://glyphlang.io/ja/catches/one-step-past-the-end/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の末尾を 1 つ越える","item":"https://glyphlang.io/ja/catches/one-step-past-the-end/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#article","headline":"TypeScript の末尾を 1 つ越える","description":"ループでリストの合計を求める。 <= は末尾の 1 つ先まで読みます。","url":"https://glyphlang.io/ja/catches/one-step-past-the-end/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/one-step-past-the-end/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-step-past-the-end/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-step-past-the-end/" />
@@ -432,14 +432,14 @@
         <p class="c-why">ループでリストの合計を求める。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">コンパイルは通り、誤った結果を返す</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通り、誤った結果を返す</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt;= prices.length; i++)
   sum += prices[i];</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b><code>&lt;=</code> は末尾の 1 つ先まで読みます。</b></p>
             <p class="c-cfg none"><b>何も検出しない</b>コンパイラフラグをすべて有効にし、typescript-eslint を strict 設定にしても検出されません</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">実行時に停止</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">実行時に停止</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">for</span> i <span class="k">in</span> array.range(prices.length + <span class="n">1</span>) {
   <span class="k">mut</span> sum = sum + prices[i]
 }</pre><span class="cap">$ glyph run</span><pre class="c-out"><span class="e">RangeError: index 3 is out of range for an array of length 3</span></pre></div>
@@ -449,6 +449,7 @@
         <p class="c-note">TypeScript では範囲外の読み取りは <code>undefined</code> を返し、計算がそれを <code>NaN</code> に変えます。</p>
         <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/one-step-past-the-end">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-step-past-the-end&amp;title=Score%3A+One+step+past+the+end">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/median-with-a-fractional-index/">
           <span class="dir">前のケース</span>

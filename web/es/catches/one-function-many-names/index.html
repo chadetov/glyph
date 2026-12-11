@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una función, muchos nombres en TypeScript","item":"https://glyphlang.io/es/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-function-many-names/#article","headline":"Una función, muchos nombres en TypeScript","description":"Encontrar a todos los que llaman antes de cambiar algo. grep getUser no encuentra dos de las tres llamadas.","url":"https://glyphlang.io/es/catches/one-function-many-names/","inLanguage":"es","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-function-many-names/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una función, muchos nombres en TypeScript","item":"https://glyphlang.io/es/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/one-function-many-names/#article","headline":"Una función, muchos nombres en TypeScript","description":"Encontrar a todos los que llaman antes de cambiar algo. grep getUser no encuentra dos de las tres llamadas.","url":"https://glyphlang.io/es/catches/one-function-many-names/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/one-function-many-names/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-function-many-names/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-function-many-names/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Encontrar a todos los que llaman antes de cambiar algo.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila sin ningún aviso</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila sin ningún aviso</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">import</span> getUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> fetchUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> { <span class="k">default</span> <span class="k">as</span> load } <span class="k">from</span> <span class="s">"./users"</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">ada ada ada</span></pre></div>
@@ -436,7 +436,7 @@
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><span class="c-verdict">un solo nombre en todas partes</span><code class="c-ecode">E0002</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><span class="c-verdict">un solo nombre en todas partes</span><code class="c-ecode">E0002</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">import</span> users { get_user <span class="k">as</span> fetch_user }</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0002] Error: parse: expected `}`, found As</span>
 <span class="h">Help: Add the expected token. Glyph is deliberately stricter than TypeScript (e.g. trailing commas required, no `if`/`else`).</span></pre></div>
             <p class="c-result"><b>Sin exports por defecto, sin renombrar.</b> <code>grep get_user</code> encuentra todas las llamadas.</p>
@@ -445,6 +445,7 @@
         <p class="c-note">Esto es lo que permite a un agente cambiar una función con seguridad: puede encontrar cada sitio donde se usa con una búsqueda de texto simple.</p>
         <p class="c-links"><a class="c-answer" href="/es/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/negative-age/">
           <span class="dir">Caso anterior</span>

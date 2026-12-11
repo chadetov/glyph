@@ -402,6 +402,8 @@ def mistake_html(c: dict, n: int, t: Lang, page: bool = False) -> str:
         reproduce = f'<a class="c-answer" href="{html.escape(c["answer"])}">{s("catches.answer")}</a>' + reproduce
     why = t.text(c, "why")
     disagree = f'<a class="c-disagree" href="{html.escape(issue_link(c))}">{s("catches.disagree")}</a>'
+    # On the case's own page each half is a section with its own heading.
+    lang = "h2" if page else "span"
     if page:
         cls, ident = "catch c-page", ""
         title = t.search(c, "search_title")
@@ -424,13 +426,13 @@ def mistake_html(c: dict, n: int, t: Lang, page: bool = False) -> str:
         <p class="c-why">{why}</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">{t.text(c, "ts_verdict")}</span></div>
+            <div class="c-tags"><{lang} class="c-lang">TypeScript</{lang}><span class="c-verdict">{t.text(c, "ts_verdict")}</span></div>
             {code_box("ts.ts", c["ts_code"], "ts", ts_cap, ts_out)}
             <p class="c-result">{t.text(c, "ts_result")}</p>
             {fullconfig_tag(c, t)}
           </div>
           <div class="c-side gl{warn}">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">{label}</span>{extra}</div>
+            <div class="c-tags"><{lang} class="c-lang">Glyph</{lang}><span class="c-kind">{label}</span>{extra}</div>
             {code_box("glyph.glyph", c["glyph_code"], "glyph", gl_cap, gl_out)}
             <p class="c-result">{t.text(c, "glyph_result")}</p>
           </div>

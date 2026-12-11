@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の2 つのレコードを === で比較する","item":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#article","headline":"TypeScript の2 つのレコードを === で比較する","description":"何も変わっていなければ保存を省く。 データは同じでも、=== は同じオブジェクトかどうかを調べます。そのため毎回保存が走ります。","url":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/","inLanguage":"ja","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の2 つのレコードを === で比較する","item":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#article","headline":"TypeScript の2 つのレコードを === で比較する","description":"何も変わっていなければ保存を省く。 データは同じでも、=== は同じオブジェクトかどうかを調べます。そのため毎回保存が走ります。","url":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/comparing-records-with-triple-equals/" />
@@ -432,7 +432,7 @@
         <p class="c-why">何も変わっていなければ保存を省く。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">コンパイルは通るが、データではなく同一性を比較する</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通るが、データではなく同一性を比較する</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> before = { x: <span class="n">1</span>, y: <span class="n">2</span> };
 <span class="k">const</span> after = { x: <span class="n">1</span>, y: <span class="n">2</span> };
 
@@ -441,7 +441,7 @@
             <p class="c-cfg none"><b>何も検出しない</b>コンパイラフラグをすべて有効にし、typescript-eslint を strict 設定にしても検出されません</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">データを比較する</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">データを比較する</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> before: <span class="t">Point</span> = { x: <span class="n">1</span>, y: <span class="n">2</span> }
 <span class="k">let</span> after: <span class="t">Point</span> = { x: <span class="n">1</span>, y: <span class="n">2</span> }
 
@@ -452,6 +452,7 @@
         <p class="c-note">これは JavaScript の仕様どおりの動作です。オブジェクトに対する <code>===</code> は同一性を比較し、データを比較するには lodash の <code>isEqual</code> のようなヘルパーが必要です。誤りは、データを比べるつもりで <code>===</code> を使ってしまうことにあります。Glyph ではレコードに対する <code>==</code> がデータを比較するので、素直な書き方がそのまま正しい書き方になります。</p>
         <p class="c-links"><a class="c-answer" href="/ja/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/number-that-is-not-a-number/">
           <span class="dir">前のケース</span>

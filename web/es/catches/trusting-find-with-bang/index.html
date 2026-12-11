@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Confiar en find con ! en TypeScript","item":"https://glyphlang.io/es/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#article","headline":"Confiar en find con ! en TypeScript","description":"Buscar un registro por id. ! le dice al compilador \"confía en mí\". En tiempo de ejecución no hace nada.","url":"https://glyphlang.io/es/catches/trusting-find-with-bang/","inLanguage":"es","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Confiar en find con ! en TypeScript","item":"https://glyphlang.io/es/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#article","headline":"Confiar en find con ! en TypeScript","description":"Buscar un registro por id. ! le dice al compilador \"confía en mí\". En tiempo de ejecución no hace nada.","url":"https://glyphlang.io/es/catches/trusting-find-with-bang/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
@@ -428,13 +428,13 @@
         <p class="c-why">Buscar un registro por id.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego falla en tiempo de ejecución</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego falla en tiempo de ejecución</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> users.find((u) <span class="op">=&gt;</span> u.id === id)!.name;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'name')</span></pre></div>
             <p class="c-result"><b><code>!</code> le dice al compilador "confía en mí".</b> En tiempo de ejecución no hace nada.</p>
             <p class="c-cfg lint"><b>Solo lint</b>lo detecta la regla de lint <code>no-non-null-assertion</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0210</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0210</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> array.find(users, <span class="k">fn</span>(u: <span class="t">User</span>) <span class="op">-&gt;</span> <span class="t">bool</span> { u.id == id }).name</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0210] Error: typecheck: type `Option&lt;User&gt;` has no field `name`: an `Option` has no members</span>
 <span class="h">Help: Open it with `match array.find(...) { Some(u) =&gt; u.name, None =&gt; &lt;default&gt; }`. If the absence is a JSON `null` from the wire, declare the type `Nullable&lt;User&gt;` (D45).</span></pre></div>
             <p class="c-result"><b><code>find</code> devuelve un <code>Option</code>,</b> así que hay que manejar el caso vacío.</p>
@@ -443,6 +443,7 @@
         <p class="c-note">Sin el <code>!</code>, <code>tsc --strict</code> rechaza esta línea. El <code>!</code> es lo que desactiva esa comprobación, y no hace nada en tiempo de ejecución. Glyph no tiene <code>!</code>.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Abrir en el playground</a><a class="c-answer" href="/es/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/non-exhaustive-match/">
           <span class="dir">Caso anterior</span>

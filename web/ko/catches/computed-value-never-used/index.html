@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 계산했지만 쓰지 않는 값","item":"https://glyphlang.io/ko/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#article","headline":"TypeScript의 계산했지만 쓰지 않는 값","description":"입력을 정리한 뒤 실수로 원래 값을 반환하는 경우. 정리 작업이 반영되지 않습니다.","url":"https://glyphlang.io/ko/catches/computed-value-never-used/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 계산했지만 쓰지 않는 값","item":"https://glyphlang.io/ko/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#article","headline":"TypeScript의 계산했지만 쓰지 않는 값","description":"입력을 정리한 뒤 실수로 원래 값을 반환하는 경우. 정리 작업이 반영되지 않습니다.","url":"https://glyphlang.io/ko/catches/computed-value-never-used/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/computed-value-never-used/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/computed-value-never-used/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
@@ -432,14 +432,14 @@
         <p class="c-why">입력을 정리한 뒤 실수로 원래 값을 반환하는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">경고 없이 컴파일</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">경고 없이 컴파일</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> cleaned = input.trim().toLowerCase();
 <span class="k">return</span> input;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">"  Ada@Example.COM "</span></pre></div>
             <p class="c-result"><b>정리 작업이 반영되지 않습니다.</b></p>
             <p class="c-cfg flag"><b>기본값은 꺼짐</b>컴파일러 플래그 <code>noUnusedLocals</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl warn">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">경고</span><code class="c-ecode">E0107</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">경고</span><code class="c-ecode">E0107</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> cleaned = <span class="t">string</span>.lower(<span class="t">string</span>.trim(input))
 <span class="k">return</span> input</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="w">[E0107] Warning: lint: unused variable `cleaned`</span>
 <span class="h">Help: Remove the binding, or prefix its name with `_` if it is intentionally unused.</span></pre></div>
@@ -449,6 +449,7 @@
         <p class="c-note"><code>noUnusedLocals</code>는 <code>--strict</code>에 포함되지 않으므로 TypeScript는 기본적으로 아무 말도 하지 않습니다.</p>
         <p class="c-links"><a class="c-answer" href="/ko/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/invalid-date/">
           <span class="dir">이전 사례</span>

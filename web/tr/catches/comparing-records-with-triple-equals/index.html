@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te İki record'u === ile karşılaştırmak","item":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#article","headline":"TypeScript'te İki record'u === ile karşılaştırmak","description":"Hiçbir şey değişmediyse kaydetmeyi atlamak. Veri aynı, ama === ikisinin aynı nesne olup olmadığını sorar. Her kayıt işlemi çalışır.","url":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te İki record'u === ile karşılaştırmak","item":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#article","headline":"TypeScript'te İki record'u === ile karşılaştırmak","description":"Hiçbir şey değişmediyse kaydetmeyi atlamak. Veri aynı, ama === ikisinin aynı nesne olup olmadığını sorar. Her kayıt işlemi çalışır.","url":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/comparing-records-with-triple-equals/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Hiçbir şey değişmediyse kaydetmeyi atlamak.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">derlenir, sonra veriyi değil kimliği karşılaştırır</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">derlenir, sonra veriyi değil kimliği karşılaştırır</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> before = { x: <span class="n">1</span>, y: <span class="n">2</span> };
 <span class="k">const</span> after = { x: <span class="n">1</span>, y: <span class="n">2</span> };
 
@@ -437,7 +437,7 @@
             <p class="c-cfg none"><b>Hiçbir şey yakalamıyor</b>tüm derleyici flag'leri ve strict modda typescript-eslint açıkken bile</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">veriyi karşılaştırır</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">veriyi karşılaştırır</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> before: <span class="t">Point</span> = { x: <span class="n">1</span>, y: <span class="n">2</span> }
 <span class="k">let</span> after: <span class="t">Point</span> = { x: <span class="n">1</span>, y: <span class="n">2</span> }
 
@@ -448,6 +448,7 @@
         <p class="c-note">Bu, JavaScript'in tasarlandığı gibi çalışmasıdır: nesnelerde <code>===</code> kimliği karşılaştırır, veriyi karşılaştırmak için lodash'in <code>isEqual</code>'ı gibi bir yardımcı gerekir. Hata, kastedilen veri iken <code>===</code>'e uzanmaktır. Glyph'te record'larda <code>==</code> veriyi karşılaştırır, yani akla ilk gelen yazım doğru olandır.</p>
         <p class="c-links"><a class="c-answer" href="/tr/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/catches/number-that-is-not-a-number/">
           <span class="dir">Önceki vaka</span>

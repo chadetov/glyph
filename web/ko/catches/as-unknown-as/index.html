@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/as-unknown-as/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 as unknown as T","item":"https://glyphlang.io/ko/catches/as-unknown-as/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/as-unknown-as/#article","headline":"TypeScript의 as unknown as T","description":"값을 원하는 타입으로 강제로 바꾸는 경우. 이중 캐스트는 타입 검사를 꺼 버립니다.","url":"https://glyphlang.io/ko/catches/as-unknown-as/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/as-unknown-as/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/as-unknown-as/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 as unknown as T","item":"https://glyphlang.io/ko/catches/as-unknown-as/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/as-unknown-as/#article","headline":"TypeScript의 as unknown as T","description":"값을 원하는 타입으로 강제로 바꾸는 경우. 이중 캐스트는 타입 검사를 꺼 버립니다.","url":"https://glyphlang.io/ko/catches/as-unknown-as/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/as-unknown-as/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/as-unknown-as/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/as-unknown-as/" />
@@ -432,14 +432,14 @@
         <p class="c-why">값을 원하는 타입으로 강제로 바꾸는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> cfg = raw <span class="k">as</span> <span class="t">unknown</span> <span class="k">as</span> <span class="t">Config</span>;
 console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'length')</span></pre></div>
             <p class="c-result"><b>이중 캐스트는 타입 검사를 꺼 버립니다.</b></p>
             <p class="c-cfg none"><b>아무것도 잡지 못함</b>모든 컴파일러 플래그와 strict 모드의 typescript-eslint를 켜도 잡지 못합니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><span class="c-verdict">작성할 수 없음</span><code class="c-ecode">E0013</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><span class="c-verdict">작성할 수 없음</span><code class="c-ecode">E0013</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> cfg = raw <span class="k">as</span> <span class="t">unknown</span> <span class="k">as</span> <span class="t">Config</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0013] Error: parse: a statement cannot begin on the line where `let cfg = raw` ends</span></pre></div>
             <p class="c-result"><b>작성할 캐스트 자체가 없습니다.</b> 대신 무엇을 해야 하는지 도움말이 알려 줍니다.</p>
           </div>
@@ -447,6 +447,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
         <p class="c-note"><code>as unknown as T</code>는 에이전트가 고칠 수 없는 타입 오류를 덮을 때 쓰는 방법입니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=as-unknown-as">플레이그라운드에서 열기</a><a class="c-answer" href="/ko/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/type-guard-that-checks-less/">
           <span class="dir">이전 사례</span>

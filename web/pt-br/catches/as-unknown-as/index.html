@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"as unknown as T em TypeScript","item":"https://glyphlang.io/pt-br/catches/as-unknown-as/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#article","headline":"as unknown as T em TypeScript","description":"Forçar um valor a ter o tipo que você quer. Um cast duplo desliga a verificação.","url":"https://glyphlang.io/pt-br/catches/as-unknown-as/","inLanguage":"pt-BR","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"as unknown as T em TypeScript","item":"https://glyphlang.io/pt-br/catches/as-unknown-as/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#article","headline":"as unknown as T em TypeScript","description":"Forçar um valor a ter o tipo que você quer. Um cast duplo desliga a verificação.","url":"https://glyphlang.io/pt-br/catches/as-unknown-as/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/as-unknown-as/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/as-unknown-as/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/as-unknown-as/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Forçar um valor a ter o tipo que você quer.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila e depois quebra em tempo de execução</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila e depois quebra em tempo de execução</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> cfg = raw <span class="k">as</span> <span class="t">unknown</span> <span class="k">as</span> <span class="t">Config</span>;
 console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'length')</span></pre></div>
             <p class="c-result"><b>Um cast duplo desliga a verificação.</b></p>
             <p class="c-cfg none"><b>Nada detecta</b>nem com todas as flags do compilador e o typescript-eslint em modo estrito</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">recusado no build</span><span class="c-verdict">não dá para escrever</span><code class="c-ecode">E0013</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">recusado no build</span><span class="c-verdict">não dá para escrever</span><code class="c-ecode">E0013</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> cfg = raw <span class="k">as</span> <span class="t">unknown</span> <span class="k">as</span> <span class="t">Config</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0013] Error: parse: a statement cannot begin on the line where `let cfg = raw` ends</span></pre></div>
             <p class="c-result"><b>Não existe cast para escrever.</b> A ajuda diz o que fazer no lugar.</p>
           </div>
@@ -443,6 +443,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
         <p class="c-note"><code>as unknown as T</code> é como agentes calam um erro de tipo que não conseguem corrigir.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=as-unknown-as">Abrir no playground</a><a class="c-answer" href="/pt-br/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">Discorda da nota?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/catches/type-guard-that-checks-less/">
           <span class="dir">Caso anterior</span>

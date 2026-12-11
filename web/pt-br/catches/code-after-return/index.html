@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/code-after-return/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Código depois de return em TypeScript","item":"https://glyphlang.io/pt-br/catches/code-after-return/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/code-after-return/#article","headline":"Código depois de return em TypeScript","description":"Somar o imposto depois que a função já retornou. A linha do imposto nunca roda.","url":"https://glyphlang.io/pt-br/catches/code-after-return/","inLanguage":"pt-BR","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/code-after-return/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/code-after-return/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Código depois de return em TypeScript","item":"https://glyphlang.io/pt-br/catches/code-after-return/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/code-after-return/#article","headline":"Código depois de return em TypeScript","description":"Somar o imposto depois que a função já retornou. A linha do imposto nunca roda.","url":"https://glyphlang.io/pt-br/catches/code-after-return/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/code-after-return/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/code-after-return/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/code-after-return/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Somar o imposto depois que a função já retornou.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila sem nenhum aviso</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila sem nenhum aviso</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> sum;
 sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">30</span></pre></div>
             <p class="c-result"><b>A linha do imposto nunca roda.</b></p>
             <p class="c-cfg flag"><b>Desativado por padrão</b>detectado pela flag do compilador <code>allowUnreachableCode: false</code></p>
           </div>
           <div class="c-side gl warn">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">com aviso</span><code class="c-ecode">E0108</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">com aviso</span><code class="c-ecode">E0108</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> sum
 <span class="k">mut</span> sum = sum * (<span class="n">1</span> + tax_rate)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="w">[E0108] Warning: lint: unreachable code</span>
 <span class="h">Help: Remove it, or move the earlier `return`/`break`/`continue` so this can run.</span></pre></div>
@@ -445,6 +445,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
         <p class="c-note">Por padrão, o TypeScript só mostra código inalcançável como uma dica apagada no editor.</p>
         <p class="c-links"><a class="c-answer" href="/pt-br/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Discorda da nota?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/catches/one-step-past-the-end/">
           <span class="dir">Caso anterior</span>

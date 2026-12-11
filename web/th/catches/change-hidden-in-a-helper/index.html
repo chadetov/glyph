@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"การแก้ไขที่ซ่อนอยู่ใน helper ใน TypeScript","item":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#article","headline":"การแก้ไขที่ซ่อนอยู่ใน helper ใน TypeScript","description":"ฟังก์ชันที่แก้ object ที่ได้รับมา user ของผู้เรียกถูกเปลี่ยนชื่อ โดยไม่มีอะไรที่จุดเรียกบอกไว้เลย","url":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/","inLanguage":"th","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"การแก้ไขที่ซ่อนอยู่ใน helper ใน TypeScript","item":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#article","headline":"การแก้ไขที่ซ่อนอยู่ใน helper ใน TypeScript","description":"ฟังก์ชันที่แก้ object ที่ได้รับมา user ของผู้เรียกถูกเปลี่ยนชื่อ โดยไม่มีอะไรที่จุดเรียกบอกไว้เลย","url":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/change-hidden-in-a-helper/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/change-hidden-in-a-helper/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/change-hidden-in-a-helper/" />
@@ -432,7 +432,7 @@
         <p class="c-why">ฟังก์ชันที่แก้ object ที่ได้รับมา</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่านโดยไม่มีคำเตือน</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่านโดยไม่มีคำเตือน</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> label(u: <span class="t">User</span>): <span class="t">string</span> {
   u.name = <span class="s">"admin"</span>;
   <span class="k">return</span> u.name;
@@ -441,7 +441,7 @@
             <p class="c-cfg none"><b>ไม่มีอะไรจับได้</b>แม้จะเปิด compiler flag ทุกตัวและใช้ typescript-eslint แบบ strict แล้วก็ตาม</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><span class="c-verdict">ถูกปฏิเสธจนกว่าจะทำเครื่องหมาย</span><code class="c-ecode">E0008</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><span class="c-verdict">ถูกปฏิเสธจนกว่าจะทำเครื่องหมาย</span><code class="c-ecode">E0008</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>u.name = <span class="s">"admin"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0008] Error: parse: assignment requires `mut`</span>
 <span class="h">Help: Glyph marks every mutation (D5): write `mut x = ...` to reassign an existing binding, or `let x = ...` to introduce a new one.</span></pre></div>
             <p class="c-result"><b>การเปลี่ยน field ต้องใช้ <code>mut</code></b></p>
@@ -450,6 +450,7 @@
         <p class="c-note">Glyph ไม่ได้ห้ามการแก้ไข แต่ทำให้มองเห็นได้: ค้นหา <code>mut</code> แล้วจะได้รายการทุก field ที่ฟังก์ชันเขียนทับ</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">เปิดใน Playground</a><a class="c-answer" href="/th/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/comparing-records-with-triple-equals/">
           <span class="dir">กรณีก่อนหน้า</span>

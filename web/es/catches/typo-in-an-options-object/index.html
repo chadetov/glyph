@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una errata en un objeto de opciones en TypeScript","item":"https://glyphlang.io/es/catches/typo-in-an-options-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#article","headline":"Una errata en un objeto de opciones en TypeScript","description":"Construir las opciones en una variable y luego pasarlas. La opción mal escrita se descarta sin avisar.","url":"https://glyphlang.io/es/catches/typo-in-an-options-object/","inLanguage":"es","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una errata en un objeto de opciones en TypeScript","item":"https://glyphlang.io/es/catches/typo-in-an-options-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#article","headline":"Una errata en un objeto de opciones en TypeScript","description":"Construir las opciones en una variable y luego pasarlas. La opción mal escrita se descarta sin avisar.","url":"https://glyphlang.io/es/catches/typo-in-an-options-object/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/typo-in-an-options-object/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-in-an-options-object/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-in-an-options-object/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Construir las opciones en una variable y luego pasarlas.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego usa el ajuste equivocado</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego usa el ajuste equivocado</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> opts = { host: <span class="s">"db"</span>, timeoutMS: <span class="n">500</span> };
 console.log(<span class="s">"timeout"</span>, connect(opts));</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">timeout 30000</span></pre></div>
             <p class="c-result"><b>La opción mal escrita se descarta sin avisar.</b></p>
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> opts = { host: <span class="s">"db"</span>, timeout_MS: <span class="t">Some</span>(<span class="n">500</span>) }
 print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<span class="ip">}</span><span class="s">"</span>)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `ConnectOptions`, found `record`: missing field `timeout_ms`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
@@ -445,6 +445,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
         <p class="c-note">TypeScript solo comprueba claves desconocidas en un literal escrito directamente en la llamada, no en uno construido antes en una variable.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=typo-in-an-options-object">Abrir en el playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-in-an-options-object">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-in-an-options-object&amp;title=Score%3A+A+typo+in+an+options+object">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/absent-map-key/">
           <span class="dir">Caso anterior</span>

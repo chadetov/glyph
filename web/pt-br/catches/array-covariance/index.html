@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/array-covariance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Covariância de arrays em TypeScript","item":"https://glyphlang.io/pt-br/catches/array-covariance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/array-covariance/#article","headline":"Covariância de arrays em TypeScript","description":"Passar uma lista de cachorros onde se espera uma lista de animais. Um gato acaba na lista de cachorros.","url":"https://glyphlang.io/pt-br/catches/array-covariance/","inLanguage":"pt-BR","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/array-covariance/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/catches/array-covariance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"O que o TypeScript deixa passar e o Glyph detecta","item":"https://glyphlang.io/pt-br/catches/"},{"@type":"ListItem","position":3,"name":"Covariância de arrays em TypeScript","item":"https://glyphlang.io/pt-br/catches/array-covariance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/catches/array-covariance/#article","headline":"Covariância de arrays em TypeScript","description":"Passar uma lista de cachorros onde se espera uma lista de animais. Um gato acaba na lista de cachorros.","url":"https://glyphlang.io/pt-br/catches/array-covariance/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/catches/array-covariance/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/array-covariance/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/array-covariance/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Passar uma lista de cachorros onde se espera uma lista de animais.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila e depois quebra em tempo de execução</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila e depois quebra em tempo de execução</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> adopt(shelter: <span class="t">Animal</span>[]): <span class="k">void</span> {
   shelter.push({ name: <span class="s">"Tom the cat"</span> });
 }
@@ -438,7 +438,7 @@ adopt(dogs);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span c
             <p class="c-cfg none"><b>Nada detecta</b>nem com todas as flags do compilador e o typescript-eslint em modo estrito</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">recusado no build</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">recusado no build</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>adopt(dogs)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;Animal&gt;`, found `Array&lt;Dog&gt;`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
             <p class="c-result"><b>Uma lista de cachorros não é uma lista de animais em que se pode escrever.</b></p>
@@ -447,6 +447,7 @@ adopt(dogs);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span c
         <p class="c-note">O TypeScript deixa <code>Dog[]</code> ocupar o lugar de <code>Animal[]</code> mesmo quando a função adiciona itens a ela.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=array-covariance">Abrir no playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/array-covariance">Reproduzir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=array-covariance&amp;title=Score%3A+Array+covariance">Discorda da nota?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/catches/arrow-function-returns-nothing/">
           <span class="dir">Caso anterior</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/code-after-return/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Код после return в TypeScript","item":"https://glyphlang.io/ru/catches/code-after-return/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/code-after-return/#article","headline":"Код после return в TypeScript","description":"Добавление налога после того, как функция уже вернула значение. Строка с налогом никогда не выполняется.","url":"https://glyphlang.io/ru/catches/code-after-return/","inLanguage":"ru","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/code-after-return/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/code-after-return/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Код после return в TypeScript","item":"https://glyphlang.io/ru/catches/code-after-return/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/code-after-return/#article","headline":"Код после return в TypeScript","description":"Добавление налога после того, как функция уже вернула значение. Строка с налогом никогда не выполняется.","url":"https://glyphlang.io/ru/catches/code-after-return/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/code-after-return/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/code-after-return/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/code-after-return/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Добавление налога после того, как функция уже вернула значение.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">компилируется без предупреждений</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">компилируется без предупреждений</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> sum;
 sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">30</span></pre></div>
             <p class="c-result"><b>Строка с налогом никогда не выполняется.</b></p>
             <p class="c-cfg flag"><b>Выключено по умолчанию</b>ловит флаг компилятора <code>allowUnreachableCode: false</code></p>
           </div>
           <div class="c-side gl warn">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">предупреждение</span><code class="c-ecode">E0108</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">предупреждение</span><code class="c-ecode">E0108</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> sum
 <span class="k">mut</span> sum = sum * (<span class="n">1</span> + tax_rate)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="w">[E0108] Warning: lint: unreachable code</span>
 <span class="h">Help: Remove it, or move the earlier `return`/`break`/`continue` so this can run.</span></pre></div>
@@ -445,6 +445,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
         <p class="c-note">По умолчанию TypeScript показывает недостижимый код только бледной подсказкой в редакторе.</p>
         <p class="c-links"><a class="c-answer" href="/ru/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Воспроизвести</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Не согласны с оценкой?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/catches/one-step-past-the-end/">
           <span class="dir">Предыдущий случай</span>

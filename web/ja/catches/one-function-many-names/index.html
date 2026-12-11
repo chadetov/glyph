@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の1 つの関数、たくさんの名前","item":"https://glyphlang.io/ja/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/one-function-many-names/#article","headline":"TypeScript の1 つの関数、たくさんの名前","description":"何かを変更する前に、すべての呼び出し元を探す。 grep getUser は 3 つの呼び出し元のうち 2 つを見逃します。","url":"https://glyphlang.io/ja/catches/one-function-many-names/","inLanguage":"ja","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/one-function-many-names/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/one-function-many-names/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の1 つの関数、たくさんの名前","item":"https://glyphlang.io/ja/catches/one-function-many-names/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/one-function-many-names/#article","headline":"TypeScript の1 つの関数、たくさんの名前","description":"何かを変更する前に、すべての呼び出し元を探す。 grep getUser は 3 つの呼び出し元のうち 2 つを見逃します。","url":"https://glyphlang.io/ja/catches/one-function-many-names/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/one-function-many-names/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-function-many-names/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-function-many-names/" />
@@ -432,7 +432,7 @@
         <p class="c-why">何かを変更する前に、すべての呼び出し元を探す。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">警告なしでコンパイルが通る</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">警告なしでコンパイルが通る</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">import</span> getUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> fetchUser <span class="k">from</span> <span class="s">"./users"</span>;
 <span class="k">import</span> { <span class="k">default</span> <span class="k">as</span> load } <span class="k">from</span> <span class="s">"./users"</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">ada ada ada</span></pre></div>
@@ -440,7 +440,7 @@
             <p class="c-cfg none"><b>何も検出しない</b>コンパイラフラグをすべて有効にし、typescript-eslint を strict 設定にしても検出されません</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><span class="c-verdict">どこでも同じ名前</span><code class="c-ecode">E0002</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ビルド時に拒否</span><span class="c-verdict">どこでも同じ名前</span><code class="c-ecode">E0002</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">import</span> users { get_user <span class="k">as</span> fetch_user }</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0002] Error: parse: expected `}`, found As</span>
 <span class="h">Help: Add the expected token. Glyph is deliberately stricter than TypeScript (e.g. trailing commas required, no `if`/`else`).</span></pre></div>
             <p class="c-result"><b>デフォルトエクスポートも名前の付け替えもありません。</b><code>grep get_user</code> ですべての呼び出し元が見つかります。</p>
@@ -449,6 +449,7 @@
         <p class="c-note">これがあるから、エージェントは関数を安全に変更できます。普通のテキスト検索で、その関数を使っている場所をすべて見つけられるからです。</p>
         <p class="c-links"><a class="c-answer" href="/ja/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/negative-age/">
           <span class="dir">前のケース</span>

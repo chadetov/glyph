@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 처리하지 않은 case","item":"https://glyphlang.io/ko/catches/non-exhaustive-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#article","headline":"TypeScript의 아무도 처리하지 않은 case","description":"에이전트가 \"archived\" 상태를 추가합니다. 각 상태를 알리는 핸들러는 이 상태가 생기기 전에 작성되었습니다. 항목을 보관해도 아무 로그가 남지 않습니다. switch가 낡았다고 알려 주는 것이 없습니다.","url":"https://glyphlang.io/ko/catches/non-exhaustive-match/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 처리하지 않은 case","item":"https://glyphlang.io/ko/catches/non-exhaustive-match/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#article","headline":"TypeScript의 아무도 처리하지 않은 case","description":"에이전트가 \"archived\" 상태를 추가합니다. 각 상태를 알리는 핸들러는 이 상태가 생기기 전에 작성되었습니다. 항목을 보관해도 아무 로그가 남지 않습니다. switch가 낡았다고 알려 주는 것이 없습니다.","url":"https://glyphlang.io/ko/catches/non-exhaustive-match/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/non-exhaustive-match/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/non-exhaustive-match/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/non-exhaustive-match/" />
@@ -432,7 +432,7 @@
         <p class="c-why">에이전트가 <code>"archived"</code> 상태를 추가합니다. 각 상태를 알리는 핸들러는 이 상태가 생기기 전에 작성되었습니다.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">경고 없이 컴파일</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">경고 없이 컴파일</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">switch</span> (s) {
   <span class="k">case</span> <span class="s">"todo"</span>:
     console.log(<span class="s">"not started"</span>);
@@ -449,7 +449,7 @@
             <p class="c-cfg lint"><b>lint로만</b>lint 규칙 <code>switch-exhaustiveness-check</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0200</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0200</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">match</span> s {
   <span class="s">"todo"</span> <span class="op">=&gt;</span> print(<span class="s">"not started"</span>),
   <span class="s">"doing"</span> <span class="op">=&gt;</span> print(<span class="s">"in progress"</span>),
@@ -462,6 +462,7 @@
         <p class="c-note">TypeScript는 함수가 모든 분기에서 값을 반환하거나 <code>assertNever</code> 관용구를 쓸 때만 <code>switch</code>가 모든 case를 다루는지 검사합니다. 아무것도 반환하지 않는 핸들러는 둘 다 해당하지 않습니다. Glyph에서는 모든 <code>match</code>가 모든 case를 다뤄야 하므로, variant를 추가하면 바꿔야 할 곳이 모두 나열됩니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=non-exhaustive-match">플레이그라운드에서 열기</a><a class="c-answer" href="/ko/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/data-from-outside-the-program/">
           <span class="dir">이전 사례</span>

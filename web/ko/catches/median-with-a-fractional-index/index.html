@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 소수 인덱스로 구한 중앙값","item":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#article","headline":"TypeScript의 소수 인덱스로 구한 중앙값","description":"정렬된 목록의 가운데 값을 구하는 경우. 인덱스 1.5를 읽으면 undefined가 나오고, 호출한 쪽의 산술 연산이 이를 NaN으로 바꿉니다.","url":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 소수 인덱스로 구한 중앙값","item":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#article","headline":"TypeScript의 소수 인덱스로 구한 중앙값","description":"정렬된 목록의 가운데 값을 구하는 경우. 인덱스 1.5를 읽으면 undefined가 나오고, 호출한 쪽의 산술 연산이 이를 NaN으로 바꿉니다.","url":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/median-with-a-fractional-index/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/median-with-a-fractional-index/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/median-with-a-fractional-index/" />
@@ -432,13 +432,13 @@
         <p class="c-why">정렬된 목록의 가운데 값을 구하는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 잘못된 결과를 냄</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 잘못된 결과를 냄</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> sorted[sorted.length / <span class="n">2</span>];</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b>인덱스 1.5를 읽으면 <code>undefined</code>가 나오고,</b> 호출한 쪽의 산술 연산이 이를 <code>NaN</code>으로 바꿉니다.</p>
             <p class="c-cfg none"><b>아무것도 잡지 못함</b>모든 컴파일러 플래그와 strict 모드의 typescript-eslint를 켜도 잡지 못합니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">실행 시 중단</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">실행 시 중단</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> sorted[sorted.length / <span class="n">2</span>]</pre><span class="cap">$ glyph run</span><pre class="c-out"><span class="e">RangeError: index 1.5 is out of range for an array of length 3</span></pre></div>
             <p class="c-result"><b>잘못된 인덱스는 프로그램을 멈춥니다.</b> <code>NaN</code>을 퍼뜨리지 않습니다.</p>
           </div>
@@ -446,6 +446,7 @@
         <p class="c-note">Glyph는 코드가 실행될 때 모든 배열 인덱스를 검사합니다. 이 경우는 빌드 시점에 잡히지 않습니다.</p>
         <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/median-with-a-fractional-index">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=median-with-a-fractional-index&amp;title=Score%3A+A+median+with+a+fractional+index">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/switch-fallthrough/">
           <span class="dir">이전 사례</span>

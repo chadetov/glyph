@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"method ที่ลืม object ของตัวเอง ใน TypeScript","item":"https://glyphlang.io/th/catches/method-forgets-its-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#article","headline":"method ที่ลืม object ของตัวเอง ใน TypeScript","description":"ส่ง method ไปมาเหมือนเป็นค่า method ถูกดึงออกจาก string ของมัน แล้วไม่รู้ว่าต้องทำงานกับอะไร","url":"https://glyphlang.io/th/catches/method-forgets-its-object/","inLanguage":"th","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"method ที่ลืม object ของตัวเอง ใน TypeScript","item":"https://glyphlang.io/th/catches/method-forgets-its-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#article","headline":"method ที่ลืม object ของตัวเอง ใน TypeScript","description":"ส่ง method ไปมาเหมือนเป็นค่า method ถูกดึงออกจาก string ของมัน แล้วไม่รู้ว่าต้องทำงานกับอะไร","url":"https://glyphlang.io/th/catches/method-forgets-its-object/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/method-forgets-its-object/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/method-forgets-its-object/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/method-forgets-its-object/" />
@@ -432,14 +432,14 @@
         <p class="c-why">ส่ง method ไปมาเหมือนเป็นค่า</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้ว crash ตอนรัน</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้ว crash ตอนรัน</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> up = name.toUpperCase;
 console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: String.prototype.toUpperCase called on null or undefined</span></pre></div>
             <p class="c-result"><b>method ถูกดึงออกจาก string ของมัน</b> แล้วไม่รู้ว่าต้องทำงานกับอะไร</p>
             <p class="c-cfg lint"><b>จับได้เฉพาะ lint</b>จับได้ด้วยกฎ lint <code>unbound-method</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0234</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0234</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> up = name.toUpperCase</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0234] Error: typecheck: method `toUpperCase` of `string` is read without being called</span></pre></div>
             <p class="c-result"><b>method ต้องถูกเรียกตรงที่อ่านมันออกมา</b> ให้ส่งฟังก์ชันแทน</p>
           </div>
@@ -447,6 +447,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
         <p class="c-note">method ใน TypeScript ขึ้นกับ object ที่มันถูกเรียกด้วย (<code>this</code>) เมื่อถูกดึงออกจาก <code>name.toUpperCase()</code> มาเป็นค่า มันก็ไม่รู้แล้วว่าต้องใช้ string ตัวไหน</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=method-forgets-its-object">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/unverifiable-parse/">
           <span class="dir">กรณีก่อนหน้า</span>

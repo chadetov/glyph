@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の! で find を信用する","item":"https://glyphlang.io/ja/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#article","headline":"TypeScript の! で find を信用する","description":"ID でレコードを探す。 ! はコンパイラに「信じてくれ」と伝えるものです。実行時には何もしません。","url":"https://glyphlang.io/ja/catches/trusting-find-with-bang/","inLanguage":"ja","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の! で find を信用する","item":"https://glyphlang.io/ja/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#article","headline":"TypeScript の! で find を信用する","description":"ID でレコードを探す。 ! はコンパイラに「信じてくれ」と伝えるものです。実行時には何もしません。","url":"https://glyphlang.io/ja/catches/trusting-find-with-bang/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
@@ -432,13 +432,13 @@
         <p class="c-why">ID でレコードを探す。</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">コンパイルは通り、実行時にクラッシュする</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通り、実行時にクラッシュする</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> users.find((u) <span class="op">=&gt;</span> u.id === id)!.name;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'name')</span></pre></div>
             <p class="c-result"><b><code>!</code> はコンパイラに「信じてくれ」と伝えるものです。</b>実行時には何もしません。</p>
             <p class="c-cfg lint"><b>lint のみ</b>lint ルール <code>no-non-null-assertion</code> で検出されます</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0210</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0210</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> array.find(users, <span class="k">fn</span>(u: <span class="t">User</span>) <span class="op">-&gt;</span> <span class="t">bool</span> { u.id == id }).name</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0210] Error: typecheck: type `Option&lt;User&gt;` has no field `name`: an `Option` has no members</span>
 <span class="h">Help: Open it with `match array.find(...) { Some(u) =&gt; u.name, None =&gt; &lt;default&gt; }`. If the absence is a JSON `null` from the wire, declare the type `Nullable&lt;User&gt;` (D45).</span></pre></div>
             <p class="c-result"><b><code>find</code> は <code>Option</code> を返すので、</b>空の場合を扱わなければなりません。</p>
@@ -447,6 +447,7 @@
         <p class="c-note"><code>!</code> がなければ、<code>tsc --strict</code> はこの行を拒否します。その検査を無効にしているのが <code>!</code> で、実行時には何もしません。Glyph には <code>!</code> がありません。</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground で開く</a><a class="c-answer" href="/ja/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/non-exhaustive-match/">
           <span class="dir">前のケース</span>

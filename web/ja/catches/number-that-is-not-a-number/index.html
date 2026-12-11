@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の数値ではない数値","item":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#article","headline":"TypeScript の数値ではない数値","description":"ユーザー入力、クエリ文字列、CSV のセル。 NaN が広がり、触れたすべての合計を汚染します。","url":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript の数値ではない数値","item":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#article","headline":"TypeScript の数値ではない数値","description":"ユーザー入力、クエリ文字列、CSV のセル。 NaN が広がり、触れたすべての合計を汚染します。","url":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/number-that-is-not-a-number/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/number-that-is-not-a-number/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/number-that-is-not-a-number/" />
@@ -432,7 +432,7 @@
         <p class="c-why">ユーザー入力、クエリ文字列、CSV のセル。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">コンパイルは通り、不正なデータのまま動く</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通り、不正なデータのまま動く</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> total(input: <span class="t">string</span>): <span class="t">number</span> {
   <span class="k">const</span> qty = parseInt(input);
   <span class="k">return</span> qty * <span class="n">10</span>;
@@ -441,7 +441,7 @@
             <p class="c-cfg none"><b>何も検出しない</b>コンパイラフラグをすべて有効にし、typescript-eslint を strict 設定にしても検出されません</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0204</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0204</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">fn</span> total(input: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
   <span class="k">let</span> qty: <span class="t">number</span> = <span class="t">number</span>.parse(input)
   <span class="k">return</span> qty * <span class="n">10</span>
@@ -453,6 +453,7 @@
         <p class="c-note">エラーは <code>total</code> が呼ばれるより前に、この行を指します。コンパイルを通すには、不正な入力が何を意味するかをコードに書く必要があります：<code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code></p>
         <p class="c-links"><a class="c-play" href="/playground/#example=number-that-is-not-a-number">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/number-that-is-not-a-number">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=number-that-is-not-a-number&amp;title=Score%3A+A+number+that+is+not+a+number">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/template-prints-undefined/">
           <span class="dir">前のケース</span>

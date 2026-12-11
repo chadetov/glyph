@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/template-prints-undefined/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"template ที่พิมพ์คำว่า \"undefined\" ใน TypeScript","item":"https://glyphlang.io/th/catches/template-prints-undefined/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/template-prints-undefined/#article","headline":"template ที่พิมพ์คำว่า \"undefined\" ใน TypeScript","description":"แสดงความสัมพันธ์ที่อาจไม่มี ผู้ใช้เห็นคำว่า \"undefined\"","url":"https://glyphlang.io/th/catches/template-prints-undefined/","inLanguage":"th","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/template-prints-undefined/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/template-prints-undefined/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"template ที่พิมพ์คำว่า \"undefined\" ใน TypeScript","item":"https://glyphlang.io/th/catches/template-prints-undefined/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/template-prints-undefined/#article","headline":"template ที่พิมพ์คำว่า \"undefined\" ใน TypeScript","description":"แสดงความสัมพันธ์ที่อาจไม่มี ผู้ใช้เห็นคำว่า \"undefined\"","url":"https://glyphlang.io/th/catches/template-prints-undefined/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/template-prints-undefined/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/template-prints-undefined/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/template-prints-undefined/" />
@@ -432,13 +432,13 @@
         <p class="c-why">แสดงความสัมพันธ์ที่อาจไม่มี</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้วพิมพ์ข้อความผิด</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้วพิมพ์ข้อความผิด</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> <span class="s">`Reports to: </span><span class="ip">${</span>e.manager<span class="op">?.</span>name<span class="ip">}</span><span class="s">`</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">Reports to: undefined</span></pre></div>
             <p class="c-result"><b>ผู้ใช้เห็นคำว่า "undefined"</b></p>
             <p class="c-cfg lint"><b>จับได้เฉพาะ lint</b>จับได้ด้วยกฎ lint <code>restrict-template-expressions</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0235</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0235</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="s">"Reports to: </span><span class="ip">${</span>e.manager<span class="op">?.</span>name<span class="ip">}</span><span class="s">"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0235] Error: typecheck: `?.name` over a `Nullable&lt;Manager&gt;` is `undefined` when the value is null, and it is not given a default with `??` or compared with `==`/`!=`</span>
 <span class="h">Help: Give the absent case a value with `??` (`n?.name ?? "none"`), or convert the whole value with `nullable.to_option(n)` and `match` on it.</span></pre></div>
             <p class="c-result"><b>กรณีที่ไม่มีค่าต้องมีค่าเริ่มต้น</b></p>
@@ -447,6 +447,7 @@
         <p class="c-note"><code>?.</code> ป้องกัน crash ได้ แต่ <code>undefined</code> ที่ได้ออกมาก็ยังถูกพิมพ์อยู่ดี</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=template-prints-undefined">เปิดใน Playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/template-prints-undefined">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=template-prints-undefined&amp;title=Score%3A+A+template+that+prints+%22undefined%22">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/computed-value-never-used/">
           <span class="dir">กรณีก่อนหน้า</span>

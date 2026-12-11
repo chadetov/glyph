@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的无法检查它所声称内容的校验器","item":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#article","headline":"TypeScript 中的无法检查它所声称内容的校验器","description":"一个持有 socket 的记录，用手写的守卫检查。 守卫检查了 sock 存在就说这是 Conn。一个字符串被当作 socket 放行了。","url":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/","inLanguage":"zh-Hans","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的无法检查它所声称内容的校验器","item":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#article","headline":"TypeScript 中的无法检查它所声称内容的校验器","description":"一个持有 socket 的记录，用手写的守卫检查。 守卫检查了 sock 存在就说这是 Conn。一个字符串被当作 socket 放行了。","url":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/unverifiable-parse/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unverifiable-parse/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unverifiable-parse/" />
@@ -432,7 +432,7 @@
         <p class="c-why">一个持有 socket 的记录，用手写的守卫检查。</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">能编译，但把字符串当作 socket 接受了</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">能编译，但把字符串当作 socket 接受了</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">export</span> <span class="k">function</span> isConn(value: <span class="t">unknown</span>): value <span class="k">is</span> <span class="t">Conn</span> {
   <span class="k">return</span> (
     <span class="k">typeof</span> value === <span class="s">"object"</span> &amp;&amp;
@@ -445,7 +445,7 @@
             <p class="c-cfg none"><b>没有任何工具能发现</b>即使打开所有编译器 flag 并启用严格模式的 typescript-eslint 也不行</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">构建时拒绝</span><code class="c-ecode">E0304</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">构建时拒绝</span><code class="c-ecode">E0304</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="t">Conn</span>.parse(v)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0304] Error: emit: cannot validate `Conn`: field `sock` has type `Socket`, which has no runtime check</span>
 <span class="h">Help: Split the wire type from the domain type: parse a record whose fields are all checkable, then build this one from it.</span></pre></div>
             <p class="c-result"><b>socket 没有运行时检查，</b>所以 Glyph 拒绝 <code>Conn.parse</code>，而不是生成一个站不住的检查。</p>
@@ -454,6 +454,7 @@
         <p class="c-note">把传输类型和领域类型分开：先解析能检查的字段，再围绕 socket 构造记录。</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=unverifiable-parse">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">不同意这个评分？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/catches/two-types-same-shape/">
           <span class="dir">上一个案例</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"ตัวเลขที่ไม่ใช่ตัวเลข ใน TypeScript","item":"https://glyphlang.io/th/catches/number-that-is-not-a-number/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#article","headline":"ตัวเลขที่ไม่ใช่ตัวเลข ใน TypeScript","description":"input จากผู้ใช้ query string หรือช่องใน CSV NaN ลามไป ทุกผลรวมที่มันแตะ","url":"https://glyphlang.io/th/catches/number-that-is-not-a-number/","inLanguage":"th","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"ตัวเลขที่ไม่ใช่ตัวเลข ใน TypeScript","item":"https://glyphlang.io/th/catches/number-that-is-not-a-number/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#article","headline":"ตัวเลขที่ไม่ใช่ตัวเลข ใน TypeScript","description":"input จากผู้ใช้ query string หรือช่องใน CSV NaN ลามไป ทุกผลรวมที่มันแตะ","url":"https://glyphlang.io/th/catches/number-that-is-not-a-number/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/number-that-is-not-a-number/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/number-that-is-not-a-number/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/number-that-is-not-a-number/" />
@@ -432,7 +432,7 @@
         <p class="c-why">input จากผู้ใช้ query string หรือช่องใน CSV</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้วทำงานกับข้อมูลที่ผิด</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้วทำงานกับข้อมูลที่ผิด</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> total(input: <span class="t">string</span>): <span class="t">number</span> {
   <span class="k">const</span> qty = parseInt(input);
   <span class="k">return</span> qty * <span class="n">10</span>;
@@ -441,7 +441,7 @@
             <p class="c-cfg none"><b>ไม่มีอะไรจับได้</b>แม้จะเปิด compiler flag ทุกตัวและใช้ typescript-eslint แบบ strict แล้วก็ตาม</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0204</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0204</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">fn</span> total(input: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
   <span class="k">let</span> qty: <span class="t">number</span> = <span class="t">number</span>.parse(input)
   <span class="k">return</span> qty * <span class="n">10</span>
@@ -453,6 +453,7 @@
         <p class="c-note">error ชี้มาที่บรรทัดนี้ ก่อนที่ <code>total</code> จะถูกเรียกเสียอีก ถ้าจะคอมไพล์ผ่าน โค้ดต้องบอกว่า input ที่ผิดหมายถึงอะไร: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code></p>
         <p class="c-links"><a class="c-play" href="/playground/#example=number-that-is-not-a-number">เปิดใน Playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/number-that-is-not-a-number">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=number-that-is-not-a-number&amp;title=Score%3A+A+number+that+is+not+a+number">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/template-prints-undefined/">
           <span class="dir">กรณีก่อนหน้า</span>

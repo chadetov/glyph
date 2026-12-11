@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 자기 객체를 잊는 메서드","item":"https://glyphlang.io/ko/catches/method-forgets-its-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#article","headline":"TypeScript의 자기 객체를 잊는 메서드","description":"메서드를 값으로 넘기는 경우. 메서드를 문자열에서 떼어 내면 그 문자열을 잃어버립니다.","url":"https://glyphlang.io/ko/catches/method-forgets-its-object/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 자기 객체를 잊는 메서드","item":"https://glyphlang.io/ko/catches/method-forgets-its-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#article","headline":"TypeScript의 자기 객체를 잊는 메서드","description":"메서드를 값으로 넘기는 경우. 메서드를 문자열에서 떼어 내면 그 문자열을 잃어버립니다.","url":"https://glyphlang.io/ko/catches/method-forgets-its-object/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/method-forgets-its-object/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/method-forgets-its-object/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/method-forgets-its-object/" />
@@ -432,14 +432,14 @@
         <p class="c-why">메서드를 값으로 넘기는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> up = name.toUpperCase;
 console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: String.prototype.toUpperCase called on null or undefined</span></pre></div>
             <p class="c-result"><b>메서드를 문자열에서 떼어 내면</b> 그 문자열을 잃어버립니다.</p>
             <p class="c-cfg lint"><b>lint로만</b>lint 규칙 <code>unbound-method</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0234</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0234</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> up = name.toUpperCase</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0234] Error: typecheck: method `toUpperCase` of `string` is read without being called</span></pre></div>
             <p class="c-result"><b>메서드는 읽는 자리에서 호출해야 합니다.</b> 대신 함수를 넘기세요.</p>
           </div>
@@ -447,6 +447,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
         <p class="c-note">TypeScript 메서드는 자신이 호출된 객체(<code>this</code>)에 의존합니다. <code>name.toUpperCase()</code>에서 값으로 떼어 내면 어떤 문자열을 써야 하는지 더 이상 알지 못합니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=method-forgets-its-object">플레이그라운드에서 열기</a><a class="c-answer" href="/ko/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/unverifiable-parse/">
           <span class="dir">이전 사례</span>

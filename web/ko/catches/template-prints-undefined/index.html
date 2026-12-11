@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 \"undefined\"를 출력하는 템플릿","item":"https://glyphlang.io/ko/catches/template-prints-undefined/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#article","headline":"TypeScript의 \"undefined\"를 출력하는 템플릿","description":"선택적인 관계를 화면에 보여 주는 경우. 사용자에게 \"undefined\"라는 단어가 보입니다.","url":"https://glyphlang.io/ko/catches/template-prints-undefined/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 \"undefined\"를 출력하는 템플릿","item":"https://glyphlang.io/ko/catches/template-prints-undefined/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#article","headline":"TypeScript의 \"undefined\"를 출력하는 템플릿","description":"선택적인 관계를 화면에 보여 주는 경우. 사용자에게 \"undefined\"라는 단어가 보입니다.","url":"https://glyphlang.io/ko/catches/template-prints-undefined/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/template-prints-undefined/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/template-prints-undefined/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/template-prints-undefined/" />
@@ -432,13 +432,13 @@
         <p class="c-why">선택적인 관계를 화면에 보여 주는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 잘못된 텍스트를 출력</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 잘못된 텍스트를 출력</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> <span class="s">`Reports to: </span><span class="ip">${</span>e.manager<span class="op">?.</span>name<span class="ip">}</span><span class="s">`</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">Reports to: undefined</span></pre></div>
             <p class="c-result"><b>사용자에게 "undefined"라는 단어가 보입니다.</b></p>
             <p class="c-cfg lint"><b>lint로만</b>lint 규칙 <code>restrict-template-expressions</code>이(가) 잡아냅니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0235</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0235</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> <span class="s">"Reports to: </span><span class="ip">${</span>e.manager<span class="op">?.</span>name<span class="ip">}</span><span class="s">"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0235] Error: typecheck: `?.name` over a `Nullable&lt;Manager&gt;` is `undefined` when the value is null, and it is not given a default with `??` or compared with `==`/`!=`</span>
 <span class="h">Help: Give the absent case a value with `??` (`n?.name ?? "none"`), or convert the whole value with `nullable.to_option(n)` and `match` on it.</span></pre></div>
             <p class="c-result"><b>값이 없는 경우에는 기본값이 필요합니다.</b></p>
@@ -447,6 +447,7 @@
         <p class="c-note"><code>?.</code>는 충돌을 막지만, 그 결과로 나온 <code>undefined</code>는 그대로 출력됩니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=template-prints-undefined">플레이그라운드에서 열기</a><a href="https://github.com/chadetov/glyph/tree/main/catches/template-prints-undefined">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=template-prints-undefined&amp;title=Score%3A+A+template+that+prints+%22undefined%22">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/computed-value-never-used/">
           <span class="dir">이전 사례</span>

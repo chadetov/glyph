@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te Aynı yapıda iki tip","item":"https://glyphlang.io/tr/catches/two-types-same-shape/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#article","headline":"TypeScript'te Aynı yapıda iki tip","description":"Doğrulanmış ve doğrulanmamış e-posta adresleri. Faturayı doğrulanmamış bir adres alır.","url":"https://glyphlang.io/tr/catches/two-types-same-shape/","inLanguage":"tr","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te Aynı yapıda iki tip","item":"https://glyphlang.io/tr/catches/two-types-same-shape/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#article","headline":"TypeScript'te Aynı yapıda iki tip","description":"Doğrulanmış ve doğrulanmamış e-posta adresleri. Faturayı doğrulanmamış bir adres alır.","url":"https://glyphlang.io/tr/catches/two-types-same-shape/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/two-types-same-shape/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/two-types-same-shape/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/two-types-same-shape/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Doğrulanmış ve doğrulanmamış e-posta adresleri.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">uyarısız derlenir</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">uyarısız derlenir</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">type</span> <span class="t">UnverifiedEmail</span> = { address: <span class="t">string</span> };
 <span class="k">type</span> <span class="t">VerifiedEmail</span> = { address: <span class="t">string</span> };
 
@@ -437,7 +437,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
             <p class="c-cfg none"><b>Hiçbir şey yakalamıyor</b>tüm derleyici flag'leri ve strict modda typescript-eslint açıkken bile</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>send_invoice(signup)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `VerifiedEmail`, found `UnverifiedEmail`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
             <p class="c-result"><b>İsimli iki tip farklı tiplerdir.</b></p>
@@ -446,6 +446,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
         <p class="c-note">TypeScript nesne tiplerini yapılarına göre karşılaştırır; bu yüzden aynı yapıdaki tipler, adları ne olursa olsun birbirinin yerine geçebilir.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=two-types-same-shape">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/two-types-same-shape">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=two-types-same-shape&amp;title=Score%3A+Two+types+with+the+same+shape">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/catches/array-covariance/">
           <span class="dir">Önceki vaka</span>

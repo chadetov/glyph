@@ -1,0 +1,1263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://glyphlang.io/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/agents/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/agents/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/agents/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/agents/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/agents/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/agents/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/agents/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/agents/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/agents/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/agents/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/ai-authoring/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/ai-authoring/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/ai-authoring/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/ask-the-compiler/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/ask-the-compiler/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/ask-the-compiler/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/binary/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/binary/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/binary/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/codegen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/codegen/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/codegen/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/debugging/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/debugging/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/debugging/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/diff-stability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/diff-stability/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/early-errors/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/early-errors/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/early-errors/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/embedding/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/embedding/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/embedding/" />
+    <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/finance/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/finance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/finance/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/generated-docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/generated-docs/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/generated-docs/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/greppability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/greppability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/greppability/" />
+    <lastmod>2026-11-23</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/human-value/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/human-value/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/human-value/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/impact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/impact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/impact/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/imports/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/imports/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/imports/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/interactive-cli/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/interactive-cli/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/interactive-cli/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/language/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/language/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/language/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/long-running/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/long-running/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/long-running/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/parse-errors/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/parse-errors/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/parse-errors/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/react/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/react/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/react/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/repair-protocol/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/repair-protocol/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/repair-protocol/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/state/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/state/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/state/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/tooling/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/tooling/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/tooling/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/typed-apis/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/typed-apis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/typed-apis/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/upgrades/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/upgrades/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/upgrades/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/verifiability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/verifiability/" />
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/vs-tooled-ts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/vs-tooled-ts/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/vs-tooled-ts/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/web-serving/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/web-serving/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/web-serving/" />
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/answers/why-typescript/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/why-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/why-typescript/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/benchmarks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/benchmarks/" />
+    <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/contribute/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/contribute/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/contribute/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/contribute/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/contribute/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/contribute/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/contribute/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/contribute/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/contribute/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/contribute/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/contribute/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/contribute/" />
+    <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/design/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/design/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/design/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/design/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/design/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/design/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/design/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/design/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/design/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/design/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/design/vs-effect/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/design/vs-effect/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/design/vs-effect/" />
+    <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/design/vs-rescript-gleam-elm/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/design/vs-rescript-gleam-elm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/evidence/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/evidence/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/evidence/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/evidence/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/evidence/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/evidence/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/evidence/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/evidence/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/evidence/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/evidence/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/evidence/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/evidence/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/from-typescript/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/from-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/from-typescript/" />
+    <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/hardening/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/hardening/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/hardening/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/hardening/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/hardening/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/hardening/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/hardening/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/hardening/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/hardening/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/hardening/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/hardening/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/hardening/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/mcp/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/mcp/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/mcp/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/mcp/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/mcp/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/mcp/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/mcp/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/mcp/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/mcp/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/mcp/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/mcp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/mcp/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/pillars/abstraction/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/pillars/abstraction/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/pillars/abstraction/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/pillars/diff-stability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/pillars/diff-stability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/pillars/diff-stability/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/pillars/greppability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/pillars/greppability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/pillars/greppability/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/pillars/verifiability/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/pillars/verifiability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/pillars/verifiability/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/start/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/start/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/start/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/start/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/start/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/start/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/start/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/start/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/start/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/start/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/start/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/start/" />
+    <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/teams/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/teams/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/teams/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/teams/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/teams/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/teams/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/teams/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/teams/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/teams/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/teams/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/teams/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/teams/" />
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/data-from-outside-the-program/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/data-from-outside-the-program/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/data-from-outside-the-program/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/non-exhaustive-match/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/non-exhaustive-match/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/non-exhaustive-match/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/trusting-find-with-bang/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/trusting-find-with-bang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/error-the-signature-hides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/error-the-signature-hides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/error-the-signature-hides/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/error-nobody-looked-at/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/error-nobody-looked-at/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/error-nobody-looked-at/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/filter-that-keeps-everyone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/filter-that-keeps-everyone/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/filter-that-keeps-everyone/" />
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/type-guard-that-checks-less/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/type-guard-that-checks-less/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/as-unknown-as/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/as-unknown-as/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/as-unknown-as/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/unvalidated-boundary-read/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/unvalidated-boundary-read/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/unvalidated-boundary-read/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/lost-update-across-await/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/lost-update-across-await/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/lost-update-across-await/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/split-into-a-pair/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/split-into-a-pair/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/split-into-a-pair/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/value-outside-the-list/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/value-outside-the-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/value-outside-the-list/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/config-with-a-setting-missing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/config-with-a-setting-missing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/config-with-a-setting-missing/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/number-accepted-as-enum/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/number-accepted-as-enum/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/number-accepted-as-enum/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/connection-left-open/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/connection-left-open/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/connection-left-open/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/typo-nobody-sees/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/typo-nobody-sees/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/typo-nobody-sees/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/absent-map-key/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/absent-map-key/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/absent-map-key/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/typo-in-an-options-object/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/typo-in-an-options-object/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/typo-in-an-options-object/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/invalid-date/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/invalid-date/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/invalid-date/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/computed-value-never-used/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/computed-value-never-used/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/computed-value-never-used/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/template-prints-undefined/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/template-prints-undefined/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/template-prints-undefined/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/number-that-is-not-a-number/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/number-that-is-not-a-number/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/number-that-is-not-a-number/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/comparing-records-with-triple-equals/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/comparing-records-with-triple-equals/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/comparing-records-with-triple-equals/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/change-hidden-in-a-helper/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/change-hidden-in-a-helper/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/change-hidden-in-a-helper/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/negative-age/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/negative-age/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/negative-age/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/one-function-many-names/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/one-function-many-names/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/one-function-many-names/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/switch-fallthrough/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/switch-fallthrough/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/switch-fallthrough/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/median-with-a-fractional-index/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/median-with-a-fractional-index/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/median-with-a-fractional-index/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/one-step-past-the-end/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/one-step-past-the-end/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/one-step-past-the-end/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/code-after-return/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/code-after-return/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/code-after-return/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/arrow-function-returns-nothing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/arrow-function-returns-nothing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/arrow-function-returns-nothing/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/array-covariance/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/array-covariance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/array-covariance/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/two-types-same-shape/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/two-types-same-shape/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/two-types-same-shape/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/unverifiable-parse/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/unverifiable-parse/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/unverifiable-parse/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/method-forgets-its-object/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/method-forgets-its-object/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/method-forgets-its-object/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/quantity-of-one-and-a-half/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/quantity-of-one-and-a-half/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/de/catches/duplicate-case/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://glyphlang.io/es/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://glyphlang.io/ja/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://glyphlang.io/tr/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://glyphlang.io/zh-cn/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://glyphlang.io/ko/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://glyphlang.io/de/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/duplicate-case/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/duplicate-case/" />
+    <lastmod>2026-11-21</lastmod>
+  </url>
+</urlset>

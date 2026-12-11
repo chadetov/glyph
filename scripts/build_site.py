@@ -11,7 +11,8 @@ web/ stays committed and is still what the Pages workflow deploys. This script
 owns every .html file in web/ (one per page under site/pages/, and a page
 whose source is gone is deleted), every stylesheet in site/ (site/style.css
 for every page, and the per-page ones such as site/catches.css, which a page
-links from its `head`; see stylesheet_bundle()), web/sitemap.xml (generated from the page list), and
+links from its `head`; see stylesheet_bundle()), web/sitemap.xml and the
+per-language sitemaps it names (generated from the page list), and
 every file under site/static/, copied to the same path under web/ byte for
 byte (the preview image, the raster icons; scripts/site_images.py draws them).
 Everything else in web/ (llms.txt, robots.txt, favicon.svg) is left alone,
@@ -78,7 +79,8 @@ web/versions/feed.xml is the Atom feed. Every month page is its own
 canonical, so it is in the sitemap from the day it exists. Writing a release's notes
 is adding its file under site/releases/ and running this script.
 
-sitemap.xml lists every page that is its own canonical (a page whose
+sitemap.xml is a sitemap index naming one sitemap per language
+(sitemap-en.xml, sitemap-<locale>.xml); together they list every page that is its own canonical (a page whose
 canonical points at another URL is left out; no page sets one today), with a <lastmod> the generator works out
 instead of anyone writing it. site/lastmod.json, committed, maps each page's
 URL to a hash of its content and the date that content last changed. The
@@ -89,7 +91,10 @@ page's hash differs from the stored one, its date becomes the build date:
 the change being dated is the one in the working tree, which is committed
 the same day in practice, and the build needs no git history (CI checks out
 one commit). SITE_BUILD_DATE=YYYY-MM-DD overrides the build date. Release
-pages are not in the file: each is dated by its newest release. The file
+pages are not in the file: each is dated by its newest release. The
+playground, which is deployed from the repo-root playground/ directory
+rather than rendered here, is in it under /playground/, hashed from the
+committed source files site.json's `extra_sitemap` names. The file
 started on 2026-11-19 with every page at that date, which git history
 supports: every page's body was rewritten that day when the site moved to
 this generator. scripts/check_site_built.py fails when site/lastmod.json is not
@@ -844,8 +849,8 @@ def render(path: pathlib.Path, site: dict, version: str, fm: dict, body: str, ur
 
 
 def sitemap(entries: list[dict]) -> str:
-    """The sitemap: <loc>, hreflang alternates and <lastmod>. No changefreq or
-    priority, which search engines ignore."""
+    """One language's sitemap: <loc>, hreflang alternates and <lastmod>. No
+    changefreq or priority, which search engines ignore."""
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for e in entries:
@@ -856,6 +861,44 @@ def sitemap(entries: list[dict]) -> str:
         out.append("  </url>")
     out.append("</urlset>")
     return "\n".join(out) + "\n"
+
+
+def sitemap_files(entries: list[dict]) -> dict[str, str]:
+    """sitemap.xml as a sitemap index, and the sitemaps it names: one per
+    language, sitemap-en.xml and sitemap-<locale>.xml, each page in the one
+    for the language it is written in, with its hreflang alternates. Split by
+    language so a search console reports each language's indexing on its
+    own. robots.txt names only sitemap.xml."""
+    out: dict[str, str] = {}
+    index = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc in ["en"] + list(site_i18n.TRANSLATED):
+        mine = [e for e in entries if e.get("locale", "en") == loc]
+        if not mine:
+            continue
+        name = f"sitemap-{loc}.xml"
+        out[name] = sitemap(mine)
+        index += ["  <sitemap>", f"    <loc>{ORIGIN}/{name}</loc>"]
+        dates = [e["lastmod"] for e in mine if e.get("lastmod")]
+        if dates:
+            index.append(f"    <lastmod>{max(dates)}</lastmod>")
+        index.append("  </sitemap>")
+    index.append("</sitemapindex>")
+    out["sitemap.xml"] = "\n".join(index) + "\n"
+    return out
+
+
+def tree_digest(root: pathlib.Path, patterns: list[str]) -> str:
+    """The content of the files under `root` matching `patterns`, with their
+    paths, as one string for LastMod to hash."""
+    parts = []
+    for pat in patterns:
+        for f in sorted(root.glob(pat)):
+            if f.is_file():
+                parts.append(f"{f.relative_to(ROOT).as_posix()}\n{f.read_text()}")
+    if not parts:
+        raise SiteError(f"{root.relative_to(ROOT)}: no file matches {patterns}")
+    return "\n".join(parts)
 
 
 def expand_pages(path: pathlib.Path) -> list[tuple[str, dict, str]]:
@@ -958,7 +1001,7 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                     raise SiteError(str(e)) from None
                 # Only a page that is its own canonical belongs in the sitemap.
                 if vfm.get("canonical", ORIGIN + here) == ORIGIN + here:
-                    entries.append({"loc": here, "lastmod": date, "alternates": alternates})
+                    entries.append({"loc": here, "lastmod": date, "alternates": alternates, "locale": loc})
     for loc in case_locales:
         for url, vfm, vbody, slug in case_pages[loc]:
             src = site_catches.CASES / slug / "case.toml"
@@ -971,7 +1014,7 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                     src, site, version, vfm, vbody, url, ctx, lastmod, loc_titles.get(loc, titles), edit=edit)
             except site_i18n.I18nError as e:
                 raise SiteError(str(e)) from None
-            entries.append({"loc": here, "lastmod": date,
+            entries.append({"loc": here, "lastmod": date, "locale": loc,
                             "alternates": site_i18n.sitemap_alternates(url, case_locales)})
     # GitHub Pages serves web/404.html for any address with no file. It has
     # the site's chrome, is noindex, and is not in the sitemap. A translated
@@ -1000,8 +1043,13 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
     except site_versions.VersionsError as e:
         raise SiteError(str(e)) from None
     files["llms-pages.txt"] = site_markdown.listing(md_pages)
-    entries += site.get("extra_sitemap", [])
-    files["sitemap.xml"] = sitemap(entries)
+    # Pages served from outside site/pages/ (the playground, deployed from
+    # the repo-root playground/ directory) are dated like every other page:
+    # by a hash of their committed source in site/lastmod.json.
+    for extra in site.get("extra_sitemap", []):
+        digest = tree_digest(ROOT / extra["source"], extra["files"])
+        entries.append({"loc": extra["loc"], "lastmod": lastmod.date(extra["loc"], digest), "locale": "en"})
+    files.update(sitemap_files(entries))
     LASTMOD_TEXT = lastmod.text()
     # The bundles the pages link, one per combination of page sheets.
     for name, sheets in sorted(BUNDLES.items()):

@@ -130,13 +130,19 @@ def page_meta(path):
     return (m.group(1) if m else None), bool(NOINDEX.search(text))
 
 
+SITEMAP_LOCALES = {"pt-br", "es", "ja", "tr", "zh-cn", "ko", "de", "ru", "th"}
+
+
 def check_sitemap():
-    """sitemap.xml lists exactly the pages a crawler should index.
+    """The sitemaps list exactly the pages a crawler should index.
+
+    sitemap.xml is an index naming one sitemap per language
+    (sitemap-en.xml, sitemap-<locale>.xml); each page is in the one for its
+    language, and in no other.
 
     The rule: a served page belongs in the sitemap when it is indexable (no
     robots noindex) and its canonical is its own URL. A page whose canonical
-    points elsewhere (the newest month of releases, which duplicates
-    /versions/) is left out, because a sitemap entry that names another URL as
+    points elsewhere is left out, because a sitemap entry that names another URL as
     the real one is the conflict search consoles report. A page with no
     canonical counts as its own canonical. Every served page is held to the
     rule in both directions: a page that qualifies and is missing is an
@@ -154,10 +160,36 @@ def check_sitemap():
     if not os.path.isfile(sm):
         errors.append("web/sitemap.xml is missing")
         return
-    text = open(sm).read()
-    listed = set(re.findall(r"<loc>https://glyphlang\.io(/[^<]*)</loc>", text))
-    if "<changefreq>" in text or "<priority>" in text:
-        errors.append("sitemap.xml: carries changefreq or priority, which the generator no longer writes")
+    index = open(sm).read()
+    if "<sitemapindex" not in index:
+        errors.append("sitemap.xml: is not a sitemap index naming the per-language sitemaps")
+        return
+    children = re.findall(r"<loc>https://glyphlang\.io/(sitemap-[a-z-]+\.xml)</loc>", index)
+    if len(children) != len(re.findall(r"<loc>", index)):
+        errors.append("sitemap.xml: names something other than a web/sitemap-<language>.xml file")
+    if "sitemap-en.xml" not in children:
+        errors.append("sitemap.xml: does not name sitemap-en.xml")
+    listed = set()
+    for child in children:
+        path = os.path.join(WEB, child)
+        if not os.path.isfile(path):
+            errors.append(f"sitemap.xml: names {child}, which does not exist")
+            continue
+        text = open(path).read()
+        if "<changefreq>" in text or "<priority>" in text:
+            errors.append(f"{child}: carries changefreq or priority, which the generator no longer writes")
+        locs = re.findall(r"<loc>https://glyphlang\.io(/[^<]*)</loc>", text)
+        lang = child.removeprefix("sitemap-").removesuffix(".xml")
+        for url in locs:
+            first = url.strip("/").split("/")[0]
+            if (lang == "en") == (first in SITEMAP_LOCALES) or (lang != "en" and first != lang):
+                errors.append(f"{child}: lists {url}, which is not a page in that language")
+            if url in listed:
+                errors.append(f"{child}: lists {url}, which another sitemap lists too")
+            listed.add(url)
+    for f in sorted(os.listdir(WEB)):
+        if re.fullmatch(r"sitemap-[a-z-]+\.xml", f) and f not in children:
+            errors.append(f"web/{f}: a sitemap that sitemap.xml does not name")
 
     pages = {}
     for root, _dirs, files in os.walk(WEB):

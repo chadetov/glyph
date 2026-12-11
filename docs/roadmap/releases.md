@@ -135,7 +135,9 @@ Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
 
 Written 2026-12-11, waiting for review before publication: "Why Glyph refuses
 `requested || 3` and a stray `0` in JSX" (0.1.220, 0.1.223, 0.1.224; G386,
-G442, G431, G678, D99, E0264).
+G442, G431, G678, D99, E0264), and "How Glyph checks React 19, Context and
+custom hooks" (0.1.226, 0.1.227, 0.1.228; G637, G636, G689, G635, G742, D82,
+D84, D100).
 
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

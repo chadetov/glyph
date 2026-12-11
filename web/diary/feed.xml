@@ -16,6 +16,14 @@
     <summary>In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX. Covers 0.1.220, 0.1.223 and 0.1.224.</summary>
   </entry>
   <entry>
+    <title>How Glyph checks React 19, Context and custom hooks</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
+    <id>https://glyphlang.io/diary/react-19-context-and-custom-hooks/</id>
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>Glyph knows React's hooks from a table. Why a React 19 project went unchecked, how Context got its types, and why a custom hook needs no keyword. Covers 0.1.226, 0.1.227 and 0.1.228.</summary>
+  </entry>
+  <entry>
     <title>Why TypeScript accepts v["1e+21"] and rejects v["1e21"]</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/typescript-numeric-string-keys/" />
     <id>https://glyphlang.io/diary/typescript-numeric-string-keys/</id>

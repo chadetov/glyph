@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "zh-cn",
-  "source_hash": "5007cb2479a8b26b",
+  "source_hash": "19fd0ee4816d88ea",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,10 @@
       "tr": "一次调用，附真实结果"
     },
     {
-      "id": "h-d90f4a66",
+      "id": "h-7bda54e8",
       "kind": "html",
-      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.",
-      "tr": "某个文件读取了记录中没有声明的字段（<code>u.naem</code>）。智能体调用 <code>glyph_diagnostics</code>，得到编译器自己的诊断，其中列出该记录确实声明的字段，以及拥有这些字段的记录。这是该工具在 0.1.149 上的输出，只在标注处有删节。"
+      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.",
+      "tr": "某个文件读取了记录中没有声明的字段（<code>u.naem</code>）。智能体调用 <code>glyph_diagnostics</code>，得到编译器自己的诊断，其中列出该记录确实声明的字段，以及拥有这些字段的记录。这是该工具在 0.1.229 上的输出，只在标注处有删节。"
     },
     {
       "id": "h-1f58b914",
@@ -287,10 +287,10 @@
       "tr": "离线阅读语言"
     },
     {
-      "id": "h-ea0de117",
+      "id": "h-0d3e4ea3",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> 打印语言参考，本站的 <code>/llms.txt</code> 是同一份文档。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：77 个诊断码、24 个 prelude 名称、40 个标准库模块共 340 个导出、49 项语言决策，以及十二个工具。<code>glyph llms --negative</code> 在 0.1.149 中返回 117 个错误程序（从下一个版本起是 139 个），附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> 打印语言参考，本站的 <code>/llms.txt</code> 是同一份文档。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十二个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
     },
     {
       "id": "h-d7b19eb8",

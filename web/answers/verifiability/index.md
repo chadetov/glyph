@@ -39,7 +39,7 @@ fn label(s: Status) -> string {
 }
 ```
 
-glyph check --no-tsc, 0.1.149 (excerpt)
+glyph check --no-tsc, 0.1.229 (excerpt)
 
 ```
 [E0200] Error: typecheck: non-exhaustive match on `Status`: missing variants `Cancelled`
@@ -66,7 +66,7 @@ The expensive failures are the ones that *compiled and were wrong*. Glyph closes
 
 Same for errors: a function that returns `Result<T, E>` is meant to be handled with `match` or propagated with `?` (and the compiler checks the error type lines up). And if you *drop* a `Result` on the floor (call it as a statement and ignore what it returned), Glyph warns you (`E0217`), because a discarded error is a swallowed failure.
 
-glyph check --no-tsc, 0.1.149 (excerpt)
+glyph check --no-tsc, 0.1.229 (excerpt)
 
 ```
 13 │   save("a")

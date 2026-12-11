@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "pt-br",
-  "source_hash": "5007cb2479a8b26b",
+  "source_hash": "19fd0ee4816d88ea",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,10 @@
       "tr": "Uma chamada, com a resposta real"
     },
     {
-      "id": "h-d90f4a66",
+      "id": "h-7bda54e8",
       "kind": "html",
-      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.",
-      "tr": "Um arquivo lê um campo que seu record não declara (<code>u.naem</code>). O agente chama <code>glyph_diagnostics</code> e recebe o diagnóstico do próprio compilador, com os campos que o record declara e o record a que eles pertencem. Esta é a saída da ferramenta na 0.1.149, cortada só onde está marcado."
+      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.",
+      "tr": "Um arquivo lê um campo que seu record não declara (<code>u.naem</code>). O agente chama <code>glyph_diagnostics</code> e recebe o diagnóstico do próprio compilador, com os campos que o record declara e o record a que eles pertencem. Esta é a saída da ferramenta na 0.1.229, cortada só onde está marcado."
     },
     {
       "id": "h-1f58b914",
@@ -287,10 +287,10 @@
       "tr": "Lendo a linguagem offline"
     },
     {
-      "id": "h-ea0de117",
+      "id": "h-0d3e4ea3",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> imprime a referência da linguagem, e <code>/llms.txt</code> neste site é o mesmo documento. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 77 códigos de diagnóstico, 24 nomes do prelude, 40 módulos da stdlib com 340 exports, 49 decisões da linguagem e as doze ferramentas. <code>glyph llms --negative</code> devolve 117 programas errados na 0.1.149 (139 a partir da próxima release) com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> imprime a referência da linguagem, e <code>/llms.txt</code> neste site é o mesmo documento. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 97 códigos de diagnóstico, 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem e as doze ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
     },
     {
       "id": "h-d7b19eb8",

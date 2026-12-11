@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -451,7 +451,7 @@
       <div class="detail">
         <h2 class="block-label" id="one-call-with-its-real-answer">1 回の呼び出しと、その実際の答え<a class="h-anchor" href="#one-call-with-its-real-answer" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.149 でのツールの出力で、印を付けた箇所だけを省略しています。
+          あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.229 でのツールの出力で、印を付けた箇所だけを省略しています。
         </p>
       </div>
 
@@ -488,6 +488,7 @@
     <span class="c">...</span>
   } ],
   <span class="pk">"member"</span>: <span class="k">true</span>,
+  <span class="pk">"member_detail"</span>: <span class="k">null</span>,
   <span class="pk">"module"</span>: <span class="s">"user"</span>,
   <span class="pk">"not_run"</span>: [
     { <span class="pk">"what"</span>: <span class="s">"tsc"</span>, <span class="c">...</span> },
@@ -617,7 +618,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">オフラインで言語を読む<a class="h-anchor" href="#reading-the-language-offline" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 77 個、prelude の名前 24 個、エクスポート 340 個を持つ標準ライブラリのモジュール 40 個、言語の設計判断 49 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.149 で 117 個（次のリリースからは 139 個）の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 

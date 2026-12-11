@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"For agents and tool builders","item":"https://glyphlang.io/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/agents/#article","headline":"For agents and tool builders","description":"How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.","url":"https://glyphlang.io/agents/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -463,7 +463,7 @@
           A file reads a field that its record doesn't declare (<code>u.naem</code>). The
           agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with
           the fields the record does declare and the record that owns them. This is the tool's
-          output on 0.1.149, trimmed only where marked.
+          output on 0.1.229, trimmed only where marked.
         </p>
       </div>
 
@@ -500,6 +500,7 @@
     <span class="c">...</span>
   } ],
   <span class="pk">"member"</span>: <span class="k">true</span>,
+  <span class="pk">"member_detail"</span>: <span class="k">null</span>,
   <span class="pk">"module"</span>: <span class="s">"user"</span>,
   <span class="pk">"not_run"</span>: [
     { <span class="pk">"what"</span>: <span class="s">"tsc"</span>, <span class="c">...</span> },
@@ -674,9 +675,9 @@ unindexed: []</pre>
         <p>
           <code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this
           site is the same document. <code>glyph llms --json</code> is that knowledge as data, read
-          from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules
-          with 340 exports, 49 language decisions, and the twelve tools.
-          <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one
+          from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules
+          with 367 exports, 80 language decisions, and the twelve tools.
+          <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one
           draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the
           diagnostic and reserved-word tables in the reference drift from the compiler's own.
         </p>

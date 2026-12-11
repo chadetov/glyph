@@ -1,7 +1,7 @@
 ---
 title: O que impede um agente de quebrar meu código em silêncio? · Glyph
 description: Mudanças que compilam e depois quebram em TypeScript, como um caso esquecido, um erro não tratado ou um campo renomeado, são erros de compilação em Glyph que o agente precisa corrigir.
-source_hash: a00c968aa56b71a5
+source_hash: 6daedc9d80440598
 next: /answers/diff-stability/ | Próxima &rarr; | As edições do agente vão ficar limpas, ou reformatar o arquivo inteiro?
 ---
       <p class="q-eyebrow">01 &middot; A promessa central</p>
@@ -46,7 +46,7 @@ fn label(s: Status) -&gt; string {
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc, 0.1.149 (trecho)</span>
+              <span class="cap">glyph check --no-tsc, 0.1.229 (trecho)</span>
 <pre><span class="del">[E0200] Error: typecheck: non-exhaustive match on `Status`: missing variants `Cancelled`</span>
     ╭─[ status:6:10 ]
   6 │ ╭─▶   return match s {
@@ -89,7 +89,7 @@ fn label(s: Status) -&gt; string {
         O mesmo vale para erros: uma função que retorna <code>Result&lt;T, E&gt;</code> deve ser tratada com <code>match</code> ou propagada com <code>?</code> (e o compilador confere se o tipo de erro bate). E se você <em>larga</em> um <code>Result</code> no chão (chama como uma instrução e ignora o que ela retornou), o Glyph avisa (<code>E0217</code>), porque um erro descartado é uma falha engolida.
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc, 0.1.149 (trecho)</span>
+        <span class="cap">glyph check --no-tsc, 0.1.229 (trecho)</span>
 <pre><span class="p">13 │</span>   save("a")
 <span class="del">[E0217] Warning: typecheck: this `Result` is discarded; its `Err` case is silently ignored</span>
     │ Help: Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional.</pre>

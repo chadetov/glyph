@@ -519,7 +519,7 @@
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc，0.1.149（节选）</span>
+              <span class="cap">glyph check --no-tsc，0.1.229（节选）</span>
 <pre class="wraps"><span class="del"><span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Status`</span>: missing variants <span class="q">`Cancelled`</span></span>
     <span class="bx">╭─</span>[ status:6:10 ]
   6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match s {
@@ -562,7 +562,7 @@
         错误也一样：返回 <code>Result&lt;T, E&gt;</code> 的函数应当用 <code>match</code> 处理，或者用 <code>?</code> 向上传递（编译器会检查错误类型是否对得上）。如果你把一个 <code>Result</code> <em>丢掉</em>（把调用当作语句，忽略它的返回值），Glyph 会发出警告（<code>E0217</code>），因为被丢弃的错误就是被吞掉的失败。
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc，0.1.149（节选）</span>
+        <span class="cap">glyph check --no-tsc，0.1.229（节选）</span>
 <pre class="wraps"><span class="p">13 │</span>   save("a")
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>

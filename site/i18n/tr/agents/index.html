@@ -1,7 +1,7 @@
 ---
 title: Ajanlar ve araç geliştiriciler için · Glyph
 description: Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.
-source_hash: 5007cb2479a8b26b
+source_hash: 19fd0ee4816d88ea
 next_steps: |
   Her parça ayrıntılı olarak
   Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
@@ -40,7 +40,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">Tek bir çağrı ve gerçek yanıtı</h2>
         <p>
-          Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.149'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı.
+          Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.229'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı.
         </p>
       </div>
 
@@ -77,6 +77,7 @@ next_steps: |
     ...
   } ],
   "member": true,
+  "member_detail": null,
   "module": "user",
   "not_run": [
     { "what": "tsc", ... },
@@ -206,7 +207,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Dili çevrimdışı okumak</h2>
         <p>
-          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 97 diagnostic kodu, 24 prelude ismi, 367 export içeren 42 stdlib modülü, 80 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 

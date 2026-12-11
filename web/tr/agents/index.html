@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -447,7 +447,7 @@
       <div class="detail">
         <h2 class="block-label" id="one-call-with-its-real-answer">Tek bir çağrı ve gerçek yanıtı<a class="h-anchor" href="#one-call-with-its-real-answer" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.149'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı.
+          Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.229'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı.
         </p>
       </div>
 
@@ -484,6 +484,7 @@
     <span class="c">...</span>
   } ],
   <span class="pk">"member"</span>: <span class="k">true</span>,
+  <span class="pk">"member_detail"</span>: <span class="k">null</span>,
   <span class="pk">"module"</span>: <span class="s">"user"</span>,
   <span class="pk">"not_run"</span>: [
     { <span class="pk">"what"</span>: <span class="s">"tsc"</span>, <span class="c">...</span> },
@@ -613,7 +614,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Dili çevrimdışı okumak<a class="h-anchor" href="#reading-the-language-offline" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 97 diagnostic kodu, 24 prelude ismi, 367 export içeren 42 stdlib modülü, 80 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 

@@ -515,7 +515,7 @@
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc, 0.1.149 (alıntı)</span>
+              <span class="cap">glyph check --no-tsc, 0.1.229 (alıntı)</span>
 <pre class="wraps"><span class="del"><span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Status`</span>: missing variants <span class="q">`Cancelled`</span></span>
     <span class="bx">╭─</span>[ status:6:10 ]
   6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match s {
@@ -558,7 +558,7 @@
         Hatalar için de aynısı geçerli: <code>Result&lt;T, E&gt;</code> döndüren bir fonksiyon <code>match</code> ile ele alınmak ya da <code>?</code> ile yukarı iletilmek için vardır (ve derleyici hata tipinin uyuştuğunu kontrol eder). Bir <code>Result</code>'ı yere <em>düşürürseniz</em> (deyim olarak çağırıp döndürdüğünü yok sayarsanız), Glyph sizi uyarır (<code>E0217</code>), çünkü atılan bir hata yutulmuş bir başarısızlıktır.
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc, 0.1.149 (alıntı)</span>
+        <span class="cap">glyph check --no-tsc, 0.1.229 (alıntı)</span>
 <pre class="wraps"><span class="p">13 │</span>   save("a")
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>

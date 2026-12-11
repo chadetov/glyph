@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 For agents and tool builders
 
@@ -25,7 +25,7 @@ An agent can ask Glyph's compiler what a symbol is, what an edit will break, and
 
 ## One call, with its real answer
 
-A file reads a field that its record doesn't declare (`u.naem`). The agent calls `glyph_diagnostics` and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.
+A file reads a field that its record doesn't declare (`u.naem`). The agent calls `glyph_diagnostics` and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.
 
 request
 
@@ -62,6 +62,7 @@ result
     ...
   } ],
   "member": true,
+  "member_detail": null,
   "module": "user",
   "not_run": [
     { "what": "tsc", ... },
@@ -182,7 +183,7 @@ unindexed: []
 
 ## Reading the language offline
 
-`glyph llms` prints the language reference, and `/llms.txt` on this site is the same document. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. `glyph llms --negative` returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the language reference, and `/llms.txt` on this site is the same document. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 

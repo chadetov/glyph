@@ -1,7 +1,7 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
 description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: 5007cb2479a8b26b
+source_hash: 19fd0ee4816d88ea
 next_steps: |
   각 부분 자세히 보기
   여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
@@ -40,7 +40,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">호출 하나와 실제 응답</h2>
         <p>
-          어떤 파일이 레코드에 선언되지 않은 필드(<code>u.naem</code>)를 읽습니다. 에이전트가 <code>glyph_diagnostics</code>를 호출하면, 레코드가 실제로 선언한 필드와 그 필드를 가진 레코드를 담은 컴파일러 자체의 진단을 받습니다. 0.1.149에서 이 도구가 출력한 내용이며, 표시한 곳만 줄였습니다.
+          어떤 파일이 레코드에 선언되지 않은 필드(<code>u.naem</code>)를 읽습니다. 에이전트가 <code>glyph_diagnostics</code>를 호출하면, 레코드가 실제로 선언한 필드와 그 필드를 가진 레코드를 담은 컴파일러 자체의 진단을 받습니다. 0.1.229에서 이 도구가 출력한 내용이며, 표시한 곳만 줄였습니다.
         </p>
       </div>
 
@@ -77,6 +77,7 @@ next_steps: |
     ...
   } ],
   "member": true,
+  "member_detail": null,
   "module": "user",
   "not_run": [
     { "what": "tsc", ... },
@@ -206,7 +207,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">오프라인에서 언어 읽기</h2>
         <p>
-          <code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 77개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 언어 결정 49개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.149에서 잘못된 프로그램 117개(다음 릴리스부터는 139개)를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
+          <code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
         </p>
       </div>
 

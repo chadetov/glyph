@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/#article","headline":"設計 · 4 つの柱と設計判断","description":"Glyph の設計の考え方。すべての判断の基準となる 4 つの柱、仕様にある番号付きの設計判断、そして言語が意図的に入れなかったもの。","url":"https://glyphlang.io/ja/design/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/#article","headline":"設計 · 4 つの柱と設計判断","description":"Glyph の設計の考え方。すべての判断の基準となる 4 つの柱、仕様にある番号付きの設計判断、そして言語が意図的に入れなかったもの。","url":"https://glyphlang.io/ja/design/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -405,7 +405,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/design/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -480,7 +479,7 @@ misroute values at runtime. ...
         <a class="a-card" href="/ja/answers/why-typescript/"><span class="q">なぜ Go や新しい言語ではなく TypeScript なのか</span><p>なぜ出力先が TypeScript なのか、そしてそれで何ができるのか：1 ファイルずつ導入できること。</p></a>
         <a class="a-card" href="/ja/answers/vs-tooled-ts/"><span class="q">strict な TypeScript + zod + eslint + ts-pattern ではなぜ駄目なのか</span><p>設定としての検査と、言語としての検査の比較。そして、ツールを揃えた TypeScript がまだ優れている点。</p></a>
         <a class="a-card" href="/ja/design/vs-effect/"><span class="q">Effect と比べてどうか</span><p>型付きのエラーと大きなエコシステムを持つ TypeScript のライブラリと、抜け道を取り除いた言語の比較。</p></a>
-        <a class="a-card" href="/ja/design/vs-rescript-gleam-elm/"><span class="q">ReScript、Gleam、Elm ではなぜ駄目なのか</span><p>JavaScript にコンパイルされる、より歴史のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている点。</p></a>
+        <a class="a-card" href="/ja/design/vs-rescript-gleam-elm/"><span class="q">TypeScript の代替言語の比較</span><p>JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較し、それぞれが優れている点と、Glyph の位置づけを示します。</p></a>
         <a class="a-card" href="/ja/answers/language/"><span class="q">これは本物の言語ですか。それとも穴だらけのおもちゃですか。</span><p>モジュールの可視性、インターフェース、defer、標準ライブラリ、そしてまだ残っている制約。</p></a>
       </div>
 

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/why-typescript/index.html",
   "locale": "ko",
-  "source_hash": "4df0de0ec8bd7ba2",
+  "source_hash": "7160ea202e9affb9",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "이 섹션으로 연결되는 링크"
     },
     {
-      "id": "h-5ee1e84f",
+      "id": "h-a19db282",
       "kind": "html",
-      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
-      "tr": "새 언어의 성패는 처음부터 배포까지 어떻게 가느냐에 달려 있습니다. TypeScript로 컴파일한다는 것은 코드베이스, 번들러, 테스트 러너, 배포 방식을 떠나지 않는다는 뜻입니다."
+      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "tr": "새 언어의 성패는 처음부터 배포까지 어떻게 가느냐에 달려 있습니다. TypeScript로 컴파일한다는 것은 코드베이스, 번들러, 테스트 러너, 배포 방식을 떠나지 않는다는 뜻입니다. 대신 JavaScript로 컴파일되는 언어들을 저울질하고 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a>에서 나란히 비교합니다.",
+      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
+      "was_tr": "새 언어의 성패는 처음부터 배포까지 어떻게 가느냐에 달려 있습니다. TypeScript로 컴파일한다는 것은 코드베이스, 번들러, 테스트 러너, 배포 방식을 떠나지 않는다는 뜻입니다."
     },
     {
       "id": "h-4eb97fa1",

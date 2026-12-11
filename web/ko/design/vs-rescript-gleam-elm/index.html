@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>왜 ReScript, Gleam, Elm이 아닌가요? · Glyph</title>
-    <meta name="description" content="JavaScript로 컴파일되며 Glyph보다 오래되고 검증된 세 가지 타입 언어. 각각이 앞서는 부분과, Glyph가 다르게 하는 네 가지." />
+    <title>TypeScript 대안 비교: Flow, ReScript, Elm · Glyph</title>
+    <meta name="description" content="JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 비교합니다: 출력, npm 사용, 런타임 JSON, 가장 잘 맞는 용도. Glyph는 그중 한 행입니다." />
     <link rel="canonical" href="https://glyphlang.io/ko/design/vs-rescript-gleam-elm/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ko/design/vs-rescript-gleam-elm/" />
-    <meta property="og:title" content="왜 ReScript, Gleam, Elm이 아닌가요?" />
-    <meta property="og:description" content="JavaScript로 컴파일되며 Glyph보다 오래되고 검증된 세 가지 타입 언어. 각각이 앞서는 부분과, Glyph가 다르게 하는 네 가지." />
+    <meta property="og:title" content="TypeScript 대안 비교: Flow, ReScript, Elm" />
+    <meta property="og:description" content="JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 비교합니다: 출력, npm 사용, 런타임 JSON, 가장 잘 맞는 용도. Glyph는 그중 한 행입니다." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"설계","item":"https://glyphlang.io/ko/design/"},{"@type":"ListItem","position":3,"name":"왜 ReScript, Gleam, Elm이 아닌가요?","item":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#article","headline":"왜 ReScript, Gleam, Elm이 아닌가요?","description":"JavaScript로 컴파일되며 Glyph보다 오래되고 검증된 세 가지 타입 언어. 각각이 앞서는 부분과, Glyph가 다르게 하는 네 가지.","url":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#breadcrumb"},"mentions":[{"@type":"ComputerLanguage","name":"TypeScript","url":"https://www.typescriptlang.org/","sameAs":["https://en.wikipedia.org/wiki/TypeScript","https://www.wikidata.org/wiki/Q978185"]},{"@type":"ComputerLanguage","name":"JSDoc","url":"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html","sameAs":["https://en.wikipedia.org/wiki/JSDoc","https://www.wikidata.org/wiki/Q2089685"]},{"@type":"ComputerLanguage","name":"Flow","url":"https://flow.org/"},{"@type":"ComputerLanguage","name":"ReScript","url":"https://rescript-lang.org/","sameAs":["https://en.wikipedia.org/wiki/ReScript","https://www.wikidata.org/wiki/Q116885321"]},{"@type":"ComputerLanguage","name":"Elm","url":"https://elm-lang.org/","sameAs":["https://en.wikipedia.org/wiki/Elm_(programming_language)","https://www.wikidata.org/wiki/Q5366250"]},{"@type":"ComputerLanguage","name":"PureScript","url":"https://www.purescript.org/","sameAs":["https://en.wikipedia.org/wiki/PureScript","https://www.wikidata.org/wiki/Q65082796"]},{"@type":"ComputerLanguage","name":"Gleam","url":"https://gleam.run/","sameAs":["https://en.wikipedia.org/wiki/Gleam_(programming_language)","https://www.wikidata.org/wiki/Q66370905"]},{"@type":"ComputerLanguage","name":"Reason","url":"https://reasonml.github.io/","sameAs":["https://en.wikipedia.org/wiki/Reason_(programming_language)","https://www.wikidata.org/wiki/Q63565848"]},{"@type":"SoftwareApplication","name":"Melange","url":"https://melange.re/"},{"@type":"ComputerLanguage","name":"Dart","url":"https://dart.dev/","sameAs":["https://en.wikipedia.org/wiki/Dart_(programming_language)","https://www.wikidata.org/wiki/Q406009"]},{"@type":"ComputerLanguage","name":"Kotlin","url":"https://kotlinlang.org/","sameAs":["https://en.wikipedia.org/wiki/Kotlin","https://www.wikidata.org/wiki/Q3816639"]}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"설계","item":"https://glyphlang.io/ko/design/"},{"@type":"ListItem","position":3,"name":"TypeScript 대안 비교: Flow, ReScript, Elm","item":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#article","headline":"TypeScript 대안 비교: Flow, ReScript, Elm","description":"JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 비교합니다: 출력, npm 사용, 런타임 JSON, 가장 잘 맞는 용도. Glyph는 그중 한 행입니다.","url":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/design/vs-rescript-gleam-elm/#breadcrumb"},"mentions":[{"@type":"ComputerLanguage","name":"TypeScript","url":"https://www.typescriptlang.org/","sameAs":["https://en.wikipedia.org/wiki/TypeScript","https://www.wikidata.org/wiki/Q978185"]},{"@type":"ComputerLanguage","name":"JSDoc","url":"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html","sameAs":["https://en.wikipedia.org/wiki/JSDoc","https://www.wikidata.org/wiki/Q2089685"]},{"@type":"ComputerLanguage","name":"Flow","url":"https://flow.org/"},{"@type":"ComputerLanguage","name":"ReScript","url":"https://rescript-lang.org/","sameAs":["https://en.wikipedia.org/wiki/ReScript","https://www.wikidata.org/wiki/Q116885321"]},{"@type":"ComputerLanguage","name":"Elm","url":"https://elm-lang.org/","sameAs":["https://en.wikipedia.org/wiki/Elm_(programming_language)","https://www.wikidata.org/wiki/Q5366250"]},{"@type":"ComputerLanguage","name":"PureScript","url":"https://www.purescript.org/","sameAs":["https://en.wikipedia.org/wiki/PureScript","https://www.wikidata.org/wiki/Q65082796"]},{"@type":"ComputerLanguage","name":"Gleam","url":"https://gleam.run/","sameAs":["https://en.wikipedia.org/wiki/Gleam_(programming_language)","https://www.wikidata.org/wiki/Q66370905"]},{"@type":"ComputerLanguage","name":"Reason","url":"https://reasonml.github.io/","sameAs":["https://en.wikipedia.org/wiki/Reason_(programming_language)","https://www.wikidata.org/wiki/Q63565848"]},{"@type":"SoftwareApplication","name":"Melange","url":"https://melange.re/"},{"@type":"ComputerLanguage","name":"Dart","url":"https://dart.dev/","sameAs":["https://en.wikipedia.org/wiki/Dart_(programming_language)","https://www.wikidata.org/wiki/Q406009"]},{"@type":"ComputerLanguage","name":"Kotlin","url":"https://kotlinlang.org/","sameAs":["https://en.wikipedia.org/wiki/Kotlin","https://www.wikidata.org/wiki/Q3816639"]}]}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-rescript-gleam-elm/" />
@@ -405,7 +405,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fdesign%2Fvs-rescript-gleam-elm%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fdesign%2Fvs-rescript-gleam-elm%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2Fvs-rescript-gleam-elm%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/design/vs-rescript-gleam-elm/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -424,48 +423,150 @@
     <main id="main">
     <article class="answer-page">
       <p class="q-eyebrow">설계 &middot; 비교</p>
-      <h1 class="q-title">왜 ReScript, Gleam, Elm이 아닌가요?</h1>
+      <h1 class="q-title">TypeScript 대안 비교</h1>
 
       <p class="short-answer">
-        셋 다 JavaScript로 컴파일되는 타입 언어이고, 셋 다 Glyph보다 오래되었고, 더 널리 쓰이며, 더 안정되어 있습니다. 새 코드베이스에 쓸 언어를 고르는 중이고 TypeScript에 가까이 있을 필요가 없다면 이 언어들을 먼저 살펴볼 만합니다. Glyph의 차이는 더 좁습니다. JavaScript가 아니라 TypeScript 소스를 생성하고, npm 패키지를 그 패키지 자체의 <code>.d.ts</code>로 타입을 붙여 import하며, 타입에서 런타임 검증기를 생성하고, 컴파일러가 에이전트를 위해 영향 범위 쿼리에 답합니다.
+        대안은 세 종류로 나뉩니다. 일부는 평범한 JavaScript를 검사하고 JavaScript로 그대로 둡니다: <code>@ts-check</code>를 쓴 JSDoc, 그리고 Flow입니다. 일부는 JavaScript로 컴파일되는 별도의 언어입니다: ReScript, Elm, PureScript, Gleam, 그리고 Melange를 쓴 Reason입니다. 일부는 JavaScript 대상을 가진 범용 언어입니다: Dart와 Kotlin/JS입니다. Glyph는 이 중 어디에도 속하지 않습니다. TypeScript 소스로 컴파일하므로, 출력은 <code>tsc</code>가 검사하는 평범한 <code>.ts</code>이고, Glyph를 그만 쓰더라도 그대로 남습니다.
       </p>
 
       <div class="detail">
-        <h2 class="block-label" id="when-to-stay-on-typescript">각 언어가 스스로를 소개하는 방식<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          ReScript 홈페이지는 "JavaScript Made Simple for Humans and AI"와 "Types &gt; Vibes"를 첫 문구로 내세우고, "compiles to clean, efficient JavaScript"이며 "No <code>any</code>, no magic types, no surprise <code>undefined</code>."라고 말합니다. "automatically generate TypeScript types" 기능도 제공합니다(<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+          2026-12-11에 각 프로젝트의 자체 문서와 Glyph 0.1.229를 기준으로 마지막으로 확인했습니다. 아래 각 칸은 출처 페이지로 연결됩니다. "문서화되지 않음"은 읽은 페이지에 그 내용이 없다는 뜻이지, 기능이 없다는 뜻이 아닙니다.
         </p>
-        <p>
-          Gleam 홈페이지는 스스로를 "a friendly language for building type-safe systems that scale"이라 부르며 "No null values, no exceptions, clear error messages"를 내세웁니다. Erlang VM에서 실행되며 "can additionally compile to JavaScript", 그리고 "also generates TypeScript definitions"라고 합니다(<a href="https://gleam.run/">gleam.run</a>).
-        </p>
-        <p>
-          Elm 홈페이지는 "reliable web applications"를 위한 "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions"라고 소개하며, Elm이 "detects all API changes automatically"하여 "guarantee that every single Elm package follows semantic versioning"한다고 말합니다(<a href="https://elm-lang.org/">elm-lang.org</a>).
-        </p>
-        <p>이 인용문은 2026-11-19에 확인했습니다.</p>
-
-        <h2 class="block-label" id="jsdoc-and-ts-check">이 언어들이 앞서는 부분<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
       </div>
 
       <div class="table-scroll">
         <table class="ref-table">
           <thead>
-            <tr><th>영역</th><th>ReScript, Gleam, Elm</th><th>Glyph</th></tr>
+            <tr><th>선택지</th><th>무엇인가</th><th>출력</th><th>npm 패키지 사용</th><th>런타임의 타입 있는 JSON</th><th>가장 잘 맞는 용도</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Area">성숙도</td><td data-label="ReScript, Gleam, Elm">수년간의 프로덕션 사용. ReScript 홈페이지에는 기업 로고가 가득하고, Elm은 30만 줄 이상의 코드를 운영하면서 프로덕션에서 이해하기 어려운 런타임 예외가 없었던 NoRedInk를 사례로 듭니다</td><td data-label="Glyph">초기 프리뷰, 1.0 이전, 주로 한 사람이 관리하며, 많은 릴리스가 Breaking</td></tr>
-            <tr><td data-label="Area">보장</td><td data-label="ReScript, Gleam, Elm">Elm은 런타임 예외가 없다고 주장하고, Gleam은 null 값과 예외가 없다고, ReScript는 <code>any</code>와 예상치 못한 <code>undefined</code>가 없다고 주장</td><td data-label="Glyph"><code>any</code>와 캐스트는 없지만, 알려진 구멍 1건이 <a href="/ko/catches/#not-yet">나열되어</a> 있고, npm 패키지 안에서 던진 예외는 여전히 <code>Result</code>를 우회</td></tr>
-            <tr><td data-label="Area">오류 메시지</td><td data-label="ReScript, Gleam, Elm">Elm 홈페이지는 "friendly error messages"를 첫 문구로 내세우고 Gleam은 "clear error messages"를 약속하며, 둘 다 수년간의 사용자가 뒷받침</td><td data-label="Glyph">모든 오류에 고정된 코드와 도움말 한 줄이 있지만, 사용된 경험은 훨씬 적음</td></tr>
-            <tr><td data-label="Area">도구와 생태계</td><td data-label="ReScript, Gleam, Elm">Gleam은 "compiler, build tool, formatter, editor integrations, and package manager all built in"을 제공하고, Elm은 패키지에 시맨틱 버저닝을 강제</td><td data-label="Glyph">패키지는 npm. VS Code 확장은 소스에서 빌드</td></tr>
-            <tr><td data-label="Area">대상</td><td data-label="ReScript, Gleam, Elm">Gleam은 Erlang VM에서도 실행</td><td data-label="Glyph">Node와 브라우저용 TypeScript만</td></tr>
+            <tr><td data-label="Option">TypeScript 자체</td><td data-label="What it is">"JavaScript with syntax for types" (<a href="https://www.typescriptlang.org/">typescriptlang.org</a>)</td><td data-label="Output">JavaScript. 타입 표기는 지워짐 (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Using an npm package">패키지에 포함된 선언이나 그 패키지의 <code>@types</code> 패키지를 읽음 (<a href="https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html">consumption</a>)</td><td data-label="Typed JSON at run time">없음: "Type annotations never change the runtime behavior" (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Best fit">다른 모든 행을 재는 기준선</td></tr>
+            <tr><td data-label="Option">JSDoc + <code>@ts-check</code></td><td data-label="What it is"><code>.js</code> 파일 안의 JSDoc 주석에 TypeScript 검사기를 적용 (<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">handbook</a>)</td><td data-label="Output">직접 작성한 JavaScript 그대로</td><td data-label="Using an npm package">import 타입과 <code>@import</code>로 다른 모듈의 선언을 읽음 (<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>)</td><td data-label="Typed JSON at run time">없음. 타입은 검사를 위해서만 존재</td><td data-label="Best fit">JavaScript로 남아야 하는 코드</td></tr>
+            <tr><td data-label="Option">Flow</td><td data-label="What it is">"a typed dialect of JavaScript" (<a href="https://flow.org/">flow.org</a>)</td><td data-label="Output">Babel이나 <code>flow-remove-types</code>가 타입을 걷어 낸 JavaScript (<a href="https://flow.org/en/docs/getting-started/">getting started</a>)</td><td data-label="Using an npm package"><code>flow-typed/</code> 안의 라이브러리 정의. 없으면 모든 export가 <code>any</code> (<a href="https://flow.org/en/docs/libdefs/">libdefs</a>)</td><td data-label="Typed JSON at run time">없음. 코드가 실행되기 전에 타입 표기가 제거됨</td><td data-label="Best fit">이미 Flow를 쓰는 코드베이스, React 컴포넌트 (<a href="https://flow.org/">flow.org</a>)</td></tr>
+            <tr><td data-label="Option">ReScript</td><td data-label="What it is">"compiles to clean, efficient JavaScript"하는 타입 언어 (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Output">JavaScript와 생성된 TypeScript 타입 (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Using an npm package">타입을 직접 작성하는 <code>external</code> 바인딩 (<a href="https://rescript-lang.org/docs/manual/external">external</a>)</td><td data-label="Typed JSON at run time">타입을 붙인 <code>JSON.parse</code> 바인딩에는 "no guarantee that e.g. the data is correctly shaped" (<a href="https://rescript-lang.org/docs/manual/json">JSON</a>)</td><td data-label="Best fit">npm을 통해 JavaScript 프로젝트에 추가하는 새 코드 (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">Elm</td><td data-label="What it is">"A delightful language for reliable web applications" (<a href="https://elm-lang.org/">elm-lang.org</a>)</td><td data-label="Output"><code>Elm.Main.init()</code>을 노출하는 JavaScript 파일 (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Using an npm package">Elm 코드에서는 불가. flag, port, 커스텀 엘리먼트로 JavaScript와 통신 (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Typed JSON at run time">직접 작성하는 디코더 (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>)</td><td data-label="Best fit">Elm 안에서 완결될 수 있는 프런트엔드 (<a href="https://elm-lang.org/">elm-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">PureScript</td><td data-label="What it is">"A strongly-typed functional programming language that compiles to JavaScript" (<a href="https://www.purescript.org/">purescript.org</a>)</td><td data-label="Output">PureScript 모듈마다 ES 모듈 하나 (<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>)</td><td data-label="Using an npm package">export에 직접 타입을 지정하는 foreign 모듈 (<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>)</td><td data-label="Typed JSON at run time">문서화되지 않음</td><td data-label="Best fit">JavaScript 위에서 Haskell 스타일의 함수형 코드를 원하는 팀</td></tr>
+            <tr><td data-label="Option">Gleam</td><td data-label="What it is">"a friendly language for building type-safe systems that scale" (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Output">Erlang, 또는 TypeScript 정의가 딸린 JavaScript (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Using an npm package">컴파일러가 "cannot verify"하는 타입 표기가 붙은 external (<a href="https://gleam.run/documentation/externals/">externals</a>)</td><td data-label="Typed JSON at run time"><code>gleam/dynamic/decode</code>의 디코더 (<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>)</td><td data-label="Best fit">브라우저도 필요한 Erlang VM 기반 프로젝트 (<a href="https://gleam.run/">gleam.run</a>)</td></tr>
+            <tr><td data-label="Option">Reason + Melange</td><td data-label="What it is">OCaml용 문법인 Reason과, "OCaml for JavaScript developers"인 Melange (<a href="https://reasonml.github.io/">reasonml.github.io</a>, <a href="https://melange.re/v7.0.1/">melange.re</a>)</td><td data-label="Output">Melange를 거친 JavaScript (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td><td data-label="Using an npm package">타입 표기가 붙은 바인딩 (<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>)</td><td data-label="Typed JSON at run time">문서화되지 않음</td><td data-label="Best fit">OCaml과 JavaScript가 공유하는 코드 (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td></tr>
+            <tr><td data-label="Option">Dart</td><td data-label="What it is">"a client-optimized language for developing fast apps on any platform" (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Output">웹에서는 JavaScript 또는 WebAssembly (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Using an npm package">직접 선언하는 external interop 멤버 (<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>)</td><td data-label="Typed JSON at run time"><code>json_serializable</code>이 생성한 코드 (<a href="https://dart.dev/libraries/serialization/json">JSON</a>)</td><td data-label="Best fit">웹도 대상으로 하는 Flutter 앱 (<a href="https://dart.dev/overview">dart.dev</a>)</td></tr>
+            <tr><td data-label="Option">Kotlin/JS</td><td data-label="What it is">Kotlin의 JavaScript 대상 (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Output">JavaScript, ES5부터 ES2020까지 (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Using an npm package">래퍼나 <code>external</code> 선언, 또는 타입 안전성 없이 <code>dynamic</code> (<a href="https://kotlinlang.org/docs/js-interop.html">interop</a>)</td><td data-label="Typed JSON at run time"><code>kotlinx.serialization</code> (<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>)</td><td data-label="Best fit">JVM 백엔드나 모바일 앱과 공유하는 로직 (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td></tr>
+            <tr><td data-label="Option">Glyph</td><td data-label="What it is">에이전트가 작성하고 사람이 리뷰하는 코드를 위한 타입 언어</td><td data-label="Output"><code>tsc --strict</code>가 검사하는 TypeScript 소스 (<a href="/ko/from-typescript/#what-the-emitted-typescript-looks-like">생성된 TypeScript</a>)</td><td data-label="Using an npm package">이름으로 import하고, 패키지 자체의 <code>.d.ts</code>로 <code>tsc</code>가 타입을 붙임 (<a href="/ko/answers/imports/">import</a>)</td><td data-label="Typed JSON at run time">타입에서 생성된 검사: <code>json.parse&lt;User&gt;</code> (<a href="/ko/answers/typed-apis/">검증기</a>)</td><td data-label="Best fit">에이전트가 코드의 상당 부분을 작성하는 TypeScript 코드베이스. 1.0 이전</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="flow">Glyph가 다르게 하는 것<a class="h-anchor" href="#flow" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          아래 내용은 모두 이 페이지를 위해 Glyph 0.1.149에서 실행했습니다.
+          문서는 2026-12-11에 읽었습니다. 행 순서는 사람들이 TypeScript 대안을 물을 때 각 선택지가 얼마나 자주 거론되는지를 따른 것이며, 순위가 아닙니다. Deno와 Bun 같은 런타임은 뺐습니다. TypeScript를 대체하는 것이 아니라 실행하기 때문입니다.
         </p>
+
+        <h2 class="block-label" id="when-to-stay-on-typescript">TypeScript에 머물러야 할 때<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          사람들이 대안을 찾는 이유 중 상당수는 TypeScript를 떠나지 않고도 해결할 수 있습니다. 더 엄격한 <code>tsconfig</code>(<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>)가 검색을 시작하게 만드는 구멍 여럿을 막아 줍니다. 빌드 단계가 문제라면, <code>@ts-check</code>를 쓴 JSDoc이 평범한 <code>.js</code> 파일을 같은 검사기 아래에 둡니다. 오류 처리가 문제라면, Effect 같은 라이브러리가 TypeScript 안에서 타입 있는 오류를 제공합니다. <a href="/ko/design/vs-effect/">Glyph와 Effect</a>에서 라이브러리와 언어를 비교합니다. 팀 전체의 일관성이 문제라면, lint 설정과 스키마 라이브러리로 많은 부분을 다룰 수 있고, <a href="/ko/answers/vs-tooled-ts/">Glyph와 도구를 갖춘 TypeScript</a>에 엄격한 <code>tsc</code>, zod, eslint가 여전히 통과시키는 것들이 나와 있습니다.
+        </p>
+        <p>
+          별도의 언어가 그 비용만큼의 값을 하는 것은 설정 파일로 끌 수 없는 보장을 원할 때, 또는 TypeScript에 없는 런타임 모델을 원할 때입니다: Elm의 아키텍처, Erlang VM, Flutter 같은 것들입니다.
+        </p>
+
+        <h2 class="block-label" id="jsdoc-and-ts-check">JSDoc과 @ts-check<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          TypeScript는 평범한 JavaScript도 검사할 수 있습니다. 핸드북에 따르면 <code>.js</code> 파일에서는 "types can often be inferred"이고, 그렇지 못할 때는 "they can be specified using JSDoc syntax"입니다. 파일 첫 줄에 <code>// @ts-check</code>를 추가하면 TypeScript가 그 파일의 오류를 보고합니다(<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">JS projects</a>). import 타입과 <code>@import</code> 태그는 다른 모듈의 선언을 가져오며, 이들은 "don't actually import files at runtime"입니다(<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>).
+        </p>
+        <p>
+          코드가 JavaScript로 남아야 할 때 고르세요: 소스를 그대로 배포하는 라이브러리, 컴파일 단계를 원하지 않는 팀, 파일 하나씩 타입을 도입하는 코드베이스 같은 경우입니다. 대가는 타입이 주석 안에 있어서 제네릭과 유니언이 나오면 길어진다는 점, 그리고 같은 검사기에 같은 탈출구(<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>)가 있다는 점입니다. TypeScript의 타입을 쓰는 또 다른 방법일 뿐, 더 엄격한 방법은 아닙니다.
+        </p>
+
+        <h2 class="block-label" id="flow">Flow<a class="h-anchor" href="#flow" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Flow 홈페이지는 Flow를 "looks like TypeScript now"인 "a typed dialect of JavaScript"라고 부르며, <code>component</code>, <code>renders</code>, <code>match</code>가 추가되었습니다(<a href="https://flow.org/">flow.org</a>). 이 페이지를 확인할 때 버전은 v0.346.0이었습니다. 코드를 실행하기 전에 "setup a compiler to strip away Flow types"해야 하며, Babel이나 <code>flow-remove-types</code> 중 하나를 씁니다(<a href="https://flow.org/en/docs/getting-started/">getting started</a>).
+        </p>
+        <p>
+          코드베이스가 이미 Flow를 쓰고 있을 때, 또는 그 React 기능이 필요할 때 고르세요: 특정 컴포넌트를 렌더링하는 컴포넌트만 받는 prop, 그리고 빠진 case를 검사하는 <code>match</code>입니다. 대가는 npm입니다. Flow는 패키지의 TypeScript 선언을 읽지 않습니다. flow-typed 저장소에서 찾거나 직접 작성한 <code>flow-typed/</code>의 라이브러리 정의를 읽으며, 정의가 없는 의존성은 "all of its exports"가 <code>any</code>로 취급됩니다(<a href="https://flow.org/en/docs/libdefs/">libdefs</a>).
+        </p>
+
+        <h2 class="block-label" id="rescript">ReScript<a class="h-anchor" href="#rescript" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          ReScript 홈페이지는 "JavaScript Made Simple for Humans and AI"를 첫 문구로 내세우고 "No <code>any</code>, no magic types, no surprise <code>undefined</code>."를 약속합니다. "compiles to clean, efficient JavaScript"하고, "automatically generate TypeScript types"할 수 있으며, 떠나고 싶다면 "remove all source files and keep its clean JavaScript output"하면 된다고 말합니다(<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+        </p>
+        <p>
+          OCaml 계열의 건전한 타입 시스템을 원하고, 기존 JavaScript 프로젝트에 npm으로 추가할 수 있는 새 코드라면 고르세요. 대가는 경계입니다. "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values"이고 "The type for the binding is mandatory"입니다(<a href="https://rescript-lang.org/docs/manual/external">external</a>). 사용하는 JavaScript 값마다 타입을 직접 작성하고, 컴파일러는 그 말을 그대로 믿습니다. JSON 가이드는 <code>JSON.parse</code>를 기대하는 타입에 바인딩하면서 "no guarantee that e.g. the data is correctly shaped"라고 적어 둡니다(<a href="https://rescript-lang.org/docs/manual/json">JSON</a>).
+        </p>
+
+        <h2 class="block-label" id="elm">Elm<a class="h-anchor" href="#elm" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Elm은 스스로를 "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions."라고 소개합니다. 홈페이지는 NoRedInk를 사례로 드는데, 30만 줄 이상을 작성한 뒤에도 "they still have not had to scramble to fix a confusing runtime exception in production."이라고 합니다. 또 Elm이 "guarantee that every single Elm package follows semantic versioning precisely"할 수 있다고 말합니다(<a href="https://elm-lang.org/">elm-lang.org</a>).
+        </p>
+        <p>
+          Elm의 아키텍처 안에서 만들 수 있는 프런트엔드라면 고르세요. 그 경우 Elm의 보장이 애플리케이션 전체를 덮습니다. 대가는 그 둘레의 벽입니다. Elm은 "three interop mechanisms", 즉 flag, port, 커스텀 엘리먼트를 통해 JavaScript에 닿으므로(<a href="https://guide.elm-lang.org/interop/">interop</a>), npm 패키지는 Elm에서 호출되는 것이 아니라 port의 JavaScript 쪽에서 실행됩니다. JSON은 직접 작성하는 디코더를 통해 들어오며, 가이드는 "The decoders people write end up working as a validation phase"라고 적고 있습니다(<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+        </p>
+
+        <h2 class="block-label" id="purescript">PureScript<a class="h-anchor" href="#purescript" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          PureScript는 "A strongly-typed functional programming language that compiles to JavaScript"이며, 장점으로 "Compile to readable JavaScript and reuse existing JavaScript code easily"를 듭니다(<a href="https://www.purescript.org/">purescript.org</a>). 각 모듈은 자체 ES 모듈이 되고, "PureScript code does not rely on any runtime libraries"입니다(<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>).
+        </p>
+        <p>
+          팀이 Haskell 스타일의 타입 클래스에 익숙하고 그것을 JavaScript 런타임에서 쓰고 싶다면 고르세요. 대가는 문법과 관용구 모두에서 TypeScript와 거리가 멀다는 점, 그리고 foreign function interface입니다. JavaScript는 "we simply assign a type to the exports"하는 foreign 모듈을 통해 들어오며, 가이드는 그 경계를 분명히 말합니다: "Once you step outside the safe confines of the PureScript type system, nothing is guaranteed"(<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>).
+        </p>
+
+        <h2 class="block-label" id="gleam">Gleam<a class="h-anchor" href="#gleam" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Gleam은 Erlang 가상 머신에서 실행되는 "a friendly language for building type-safe systems that scale"입니다. "can additionally compile to JavaScript"하고, "also generates TypeScript definitions"하며, "compiler, build tool, formatter, editor integrations, and package manager all built in"을 갖추고 있습니다(<a href="https://gleam.run/">gleam.run</a>). 타입 없는 데이터는 <code>gleam/dynamic/decode</code>를 거치는데, 이는 "a type-safe and composable way to convert dynamic data into some desired type"입니다(<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>).
+        </p>
+        <p>
+          Erlang VM이 계획의 일부일 때, 또는 BEAM 백엔드와 브라우저 프런트엔드를 한 언어로 쓰는 것이 끌릴 때 고르세요. TypeScript 팀에게 대가는 JavaScript가 두 번째 대상이라는 점, 그리고 npm 코드가 external을 통해 들어온다는 점입니다. external의 타입 표기는 "must always be written"이고, 컴파일러는 "cannot verify that the function implemented in the other language returns the specified types"입니다(<a href="https://gleam.run/documentation/externals/">externals</a>).
+        </p>
+
+        <h2 class="block-label" id="reason-and-melange">Reason과 Melange<a class="h-anchor" href="#reason-and-melange" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Reason은 "lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems"하며, 사이트에서는 "Use Melange to compile to JavaScript"라고 안내합니다(<a href="https://reasonml.github.io/">reasonml.github.io</a>). Melange는 스스로를 "OCaml for JavaScript developers"라고 부르며, "Use existing JavaScript packages from NPM"할 수 있고 "has first-class integration with Dune, OCaml's most used build system"이라고 말합니다(<a href="https://melange.re/v7.0.1/">melange.re</a>). JavaScript 값은 바인딩을 통해 들어오며, 바인딩은 "includes type annotations so that there's no ambiguity about the types"입니다(<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>).
+        </p>
+        <p>
+          "ReasonML"이라고 쓴 오래된 글은 지금의 ReScript를 뜻할 수도, Melange를 쓴 Reason을 뜻할 수도 있습니다. 둘은 문법도 다른 별개의 프로젝트입니다. 이미 OCaml로 일하고 있거나, OCaml 서버와 JavaScript 프런트엔드에 걸친 하나의 코드베이스를 원한다면 Reason과 Melange를 고르세요. 대가는 OCaml과 npm이라는 두 툴체인을 익혀야 한다는 점, 그리고 패키지마다 바인딩이 필요하다는 점입니다.
+        </p>
+
+        <h2 class="block-label" id="dart">Dart<a class="h-anchor" href="#dart" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Dart는 "a client-optimized language for developing fast apps on any platform"이며, "Its web compilers translate Dart into JavaScript or WebAssembly"입니다. "a popular, multi-platform UI toolkit"인 Flutter의 기반이기도 합니다(<a href="https://dart.dev/overview">dart.dev</a>). JSON은 <code>dart:convert</code>나 <code>json_serializable</code>을 거치는데, 후자에서는 "the Dart build system generates serialization and deserialization code for you"입니다(<a href="https://dart.dev/libraries/serialization/json">JSON</a>).
+        </p>
+        <p>
+          제품이 Flutter 앱이고 웹이 그 대상 중 하나라면 고르세요. 대가는 Dart가 JavaScript 위의 계층이 아니라 독자적인 플랫폼이라는 점입니다. JavaScript API를 쓰려면 "Declare external interop members to call JS APIs and receive JS values"해야 하고, interop 타입은 "a JS type provided by Dart or an extension type wrapping an interop type"입니다(<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>).
+        </p>
+
+        <h2 class="block-label" id="kotlin-js">Kotlin/JS<a class="h-anchor" href="#kotlin-js" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Kotlin/JS는 "lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript"합니다. Kotlin Multiplatform Gradle 플러그인으로 설정하며, 이 플러그인이 번들링과 "adding JavaScript dependencies directly from npm"을 처리합니다(<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>). JSON은 <code>kotlinx.serialization</code>을 거치며, 이는 "all platforms, including JVM, JavaScript, and Native"를 지원합니다(<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>).
+        </p>
+        <p>
+          팀이 이미 Android나 JVM 백엔드용으로 Kotlin을 쓰고 있고 그 로직을 웹과 공유하고 싶다면 고르세요. 프런트엔드와 JVM 백엔드 사이의 로직 공유는 문서가 첫 번째로 꼽는 사용 사례입니다. 대가는 npm 경계입니다. 라이브러리를 쓰려면 "you can create your own type-safe wrappers or use community-maintained wrappers"하거나, "at the cost of type safety" <code>dynamic</code> 타입을 써야 합니다(<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>, <a href="https://kotlinlang.org/docs/js-interop.html">interop</a>).
+        </p>
+
+        <h2 class="block-label" id="where-they-are-ahead">이 언어들이 앞서는 부분<a class="h-anchor" href="#where-they-are-ahead" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>Glyph와 비교하면, 위의 선택지들은 다음과 같은 점에서 유리합니다.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>영역</th><th>다른 선택지들</th><th>Glyph</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">성숙도</td><td data-label="The other options">수년간의 프로덕션 사용. Elm 홈페이지는 30만 줄 이상의 코드를 운영하면서 프로덕션에서 이해하기 어려운 런타임 예외가 없었던 NoRedInk를 사례로 들고, Flutter는 Dart 위에서 돌아가며, Flow는 v0.346 이후까지 릴리스되었음</td><td data-label="Glyph">초기 프리뷰, 1.0 이전, 주로 한 사람이 관리하며, 많은 릴리스가 Breaking</td></tr>
+            <tr><td data-label="Area">보장</td><td data-label="The other options">Elm은 런타임 예외가 없다고 주장하고, Gleam은 null 값과 예외가 없다고, ReScript는 <code>any</code>와 예상치 못한 <code>undefined</code>가 없다고 주장</td><td data-label="Glyph"><code>any</code>와 캐스트는 없지만, 알려진 구멍 1건이 <a href="/ko/catches/#not-yet">나열되어</a> 있고, npm 패키지 안에서 던진 예외는 여전히 <code>Result</code>를 우회</td></tr>
+            <tr><td data-label="Area">오류 메시지</td><td data-label="The other options">Elm 홈페이지는 "friendly error messages"를 첫 문구로 내세우고 Gleam은 "clear error messages"를 약속하며, 둘 다 수년간의 사용자가 뒷받침</td><td data-label="Glyph">모든 오류에 고정된 코드와 도움말 한 줄이 있지만, 사용된 경험은 훨씬 적음</td></tr>
+            <tr><td data-label="Area">도구와 생태계</td><td data-label="The other options">Gleam은 "compiler, build tool, formatter, editor integrations, and package manager all built in"을 제공하고, Elm은 패키지에 시맨틱 버저닝을 강제하며, Flutter는 자체 UI 툴킷을 갖춤</td><td data-label="Glyph">패키지는 npm. Marketplace에 VS Code 확장이 있음</td></tr>
+            <tr><td data-label="Area">대상</td><td data-label="The other options">Gleam은 Erlang VM에서도 실행되고, Dart는 JavaScript뿐 아니라 WebAssembly로도 컴파일되며, Kotlin은 Android, iOS, JVM과 코드를 공유</td><td data-label="Glyph">Node와 브라우저용 TypeScript만</td></tr>
+            <tr><td data-label="Area">빌드 단계 없음</td><td data-label="The other options"><code>@ts-check</code>를 쓴 JSDoc은 작성한 그대로 실행됨</td><td data-label="Glyph">다른 무엇보다 먼저 <code>glyph build</code>와 <code>tsc</code>가 실행됨</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="where-glyph-fits">Glyph의 자리<a class="h-anchor" href="#where-glyph-fits" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <p>
+          Glyph는 TypeScript의 출력과 생태계는 그대로 두고, 작성하는 쪽을 바꿉니다: <code>any</code>도 캐스트도 없는 더 엄격한 언어이며, TypeScript는 컴파일러가 씁니다. 에이전트가 코드의 상당 부분을 작성하고 사람이 리뷰하는 코드베이스를 겨냥합니다. TypeScript로 컴파일되는 언어를 찾고 있었다면 이것이 그런 언어이며, 아래 네 가지 예가 실제로 그것이 무엇을 뜻하는지 보여 줍니다.
+        </p>
+        <p><strong>2026-12-11에 Glyph 0.1.229로 확인했습니다.</strong></p>
 
         <h3>TypeScript 소스를 생성합니다</h3>
         <p>
@@ -474,7 +575,7 @@
 
         <h3>npm 패키지를 그 패키지 자체의 선언으로 타입을 붙여 import합니다</h3>
         <p>
-          모듈은 패키지를 이름으로 import하고, 패키지의 <code>.d.ts</code>가 모든 사용처에 타입을 붙입니다. 먼저 작성해야 할 바인딩이 없습니다. ReScript에서는 "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values"이며(<a href="https://rescript-lang.org/docs/manual/external">external</a>), 타입은 ReScript 쪽에서 선언합니다. Gleam의 external에는 타입 표기가 필요하고, 컴파일러는 "cannot verify that the function implemented in the other language returns the specified types"라고 합니다(<a href="https://gleam.run/documentation/externals/">externals</a>). Elm은 flag, port, 커스텀 엘리먼트를 통해 JavaScript와 통신합니다(<a href="https://guide.elm-lang.org/interop/">interop</a>). <code>pg</code>와 <code>@types/pg</code>를 설치하면 다음 코드는 거부됩니다.
+          모듈은 패키지를 이름으로 import하고, 패키지의 <code>.d.ts</code>가 모든 사용처에 타입을 붙입니다. 먼저 작성해야 할 바인딩이 없습니다. 반면 ReScript, Gleam, PureScript, Melange, Dart, Kotlin/JS는 모두 JavaScript 쪽을 직접 선언하게 합니다. <code>pg</code>와 <code>@types/pg</code>를 설치하면 다음 코드는 거부됩니다:
         </p>
       </div>
 
@@ -490,28 +591,36 @@
 }</pre>
       </div>
       <div class="code">
-        <span class="cap">$ glyph check (trimmed)</span>
+        <span class="cap">$ glyph check main.glyph</span>
 <pre class="wraps"><span class="del">[<span class="e">TS2322</span>] <span class="e">Error:</span> tsc: Type 'string' is not assignable to type 'number'.</span>
    <span class="bx">╭─</span>[ main:6:24 ]
    <span class="bx">│</span>
  6 <span class="bx">│</span>   let _pool = new Pool({ max: "two", })
    <span class="bx">│</span>                        <span class="bx">───────┬───────</span>
-   <span class="bx">│</span>                               <span class="bx">╰─────────</span> Type 'string' is not assignable to type 'number'.</pre>
+   <span class="bx">│</span>                               <span class="bx">╰─────────</span> Type 'string' is not assignable to type 'number'.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">───╯</span>
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph check --no-tsc main.glyph</span>
+<pre class="wraps"><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
       </div>
 
       <div class="detail">
         <p>
-          코드가 <code>TS2322</code>인 것은 라이브러리의 값을 검사하는 것이 <code>tsc</code>이고, 그 결과를 Glyph 줄에 다시 매핑하기 때문입니다. Glyph 자체 검사기는 이를 보지 못하므로 <code>glyph check --no-tsc</code>, 에디터, MCP 도구는 이 오류를 놓칩니다(G257). <code>.d.ts</code>에서 가져온 타입에는 런타임 검사도 없습니다.
+          코드가 <code>TS2322</code>인 것은 라이브러리의 값을 검사하는 것이 <code>tsc</code>이기 때문이며, 오류는 Glyph 줄로 다시 매핑됩니다. Glyph 자체 검사기는 <code>.d.ts</code> 파일을 읽지 않으므로, 두 번째 실행에서 보듯 <code>glyph check --no-tsc</code>, 에디터, MCP 도구는 이 프로그램을 통과시킵니다. React의 훅은 유일한 예외로, 검사기가 자체적으로 가진 표에서 타입을 가져옵니다. <code>.d.ts</code>에서 가져온 타입에는 런타임 검사도 없습니다.
         </p>
 
         <h3>타입에서 검증기를 생성합니다</h3>
         <p>
-          모든 레코드와 유니언은 선언에서 생성된 런타임 검사를 가지므로, 데이터가 맞지 않으면 <code>json.parse&lt;User&gt;</code>가 <code>Err</code>를 반환합니다. Elm에서는 모양마다 디코더를 작성하며, 가이드에도 "the decoders people write end up working as a validation phase"라고 적혀 있습니다(<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+          모든 레코드와 유니언은 선언에서 생성된 런타임 검사를 가지므로, 데이터가 맞지 않으면 <code>json.parse&lt;User&gt;</code>가 <code>Err</code>를 반환합니다. Elm과 Gleam에서는 모양마다 디코더를 작성해야 하고, ReScript의 타입을 붙인 <code>JSON.parse</code> 바인딩은 아무것도 검사하지 않습니다.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">main.glyph: JSON에 email이 없으므로 "refused"를 출력</span>
+        <span class="cap">main.glyph</span>
 <pre><span class="k">module</span> main
 
 <span class="k">import</span> std/io
@@ -535,39 +644,74 @@
   }
 }</pre>
       </div>
+      <div class="code">
+        <span class="cap">$ glyph run main.glyph</span>
+<pre class="wraps">refused</pre>
+      </div>
 
       <div class="detail">
+        <p>JSON에 <code>email</code>이 없으므로 프로그램은 <code>refused</code>를 출력하고 1로 종료합니다.</p>
+
         <h3>컴파일러가 변경이 무엇을 깨뜨릴지 답합니다</h3>
         <p>
-          편집하기 전에 에이전트는 변경이 어느 곳에 영향을 미치는지 MCP(<code>glyph_impact</code>)나 <code>glyph query impact</code>로 물어볼 수 있습니다. 망라적인 <code>match</code> 하나와 <code>else</code>로 끝나는 것 하나가 있는 유니언 <code>Plan = Free | Pro | Team</code>에 대해 새 variant를 물으면, 위치마다 답이 나옵니다.
+          편집하기 전에 에이전트는 변경이 어느 곳에 영향을 미치는지 MCP(<code>glyph_impact</code>)나 <code>glyph query impact</code>로 물어볼 수 있습니다. 다음은 <code>else</code>로 끝나는 <code>match</code> 하나와 모든 variant를 명시하는 것 하나가 있는 유니언입니다:
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise (three fields of each site)</span>
+        <span class="cap">main.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="t">Free</span> | <span class="t">Pro</span> | <span class="t">Team</span>
+
+<span class="k">fn</span> seats(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="k">match</span> p {
+    <span class="t">Team</span> <span class="op">=&gt;</span> <span class="n">50</span>,
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="n">1</span>,
+  }
+}
+
+<span class="k">fn</span> label(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> <span class="k">match</span> p {
+    <span class="t">Free</span> <span class="op">=&gt;</span> <span class="s">"free"</span>,
+    <span class="t">Pro</span> <span class="op">=&gt;</span> <span class="s">"pro"</span>,
+    <span class="t">Team</span> <span class="op">=&gt;</span> <span class="s">"team"</span>,
+  }
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> seats(<span class="t">Pro</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise --path main.glyph (three fields of each site)</span>
 <pre class="wraps">{<span class="pk">"entity"</span>: <span class="s">"main::seats"</span>, <span class="pk">"verdict"</span>: <span class="s">"ABSORBS"</span>, <span class="pk">"diagnostic"</span>: <span class="k">null</span>}
 {<span class="pk">"entity"</span>: <span class="s">"main::label"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="pk">"diagnostic"</span>: <span class="s">"E0200"</span>}</pre>
       </div>
 
       <div class="detail">
         <p>
-          두 번째 위치는 변경 후 컴파일에 실패하며, 이는 변경을 하고 나면 이 컴파일러들 모두가 알려 줄 것입니다. 첫 번째 위치는 계속 컴파일되면서 새 case를 <code>else</code>로 보내고, 그것을 짚어 주는 것이 이 쿼리입니다. 다른 도구는 <a href="/ko/agents/">에이전트 개발자를 위한 안내</a>에 나와 있습니다.
+          두 번째 위치는 변경 후 컴파일에 실패하며, 이는 변경을 하고 나면 이 컴파일러들 모두가 알려 줄 것입니다. 첫 번째 위치는 계속 컴파일되면서 새 case를 <code>else</code>로 보내고, 그것을 짚어 주는 것이 이 쿼리입니다. 출력의 나머지는 <a href="/ko/answers/impact/">영향 범위 답변</a>에서 차례로 설명하고, 다른 도구는 <a href="/ko/agents/">에이전트 개발자를 위한 안내</a>에 나와 있습니다.
         </p>
 
-        <h2 class="block-label" id="rescript">이 페이지가 주장하지 않는 것<a class="h-anchor" href="#rescript" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <h2 class="block-label" id="what-this-page-does-not-claim">이 페이지가 주장하지 않는 것<a class="h-anchor" href="#what-this-page-does-not-claim" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          오류 메시지, 컴파일 속도, 런타임 성능은 비교하지 않았고, 세 언어 중 어느 것도 Glyph에서 호출하거나 반대로 호출해 보지 않았습니다. 인용문은 각 프로젝트를 그 프로젝트 자신의 말로 설명한 것입니다. 각자 그 말에 얼마나 부합하는지는 여러분이 확인할 몫이며, <a href="/ko/evidence/">근거 페이지</a>에 있는 Glyph 자신의 주장도 마찬가지입니다.
+          오류 메시지, 컴파일 속도, 번들 크기, 런타임 성능은 비교하지 않았고, 같은 프로그램을 각 언어로 만들어 보지도 않았습니다. 이 언어들 중 어느 것도 Glyph에서 호출하거나 반대로 호출해 보지 않았습니다. "가장 잘 맞는 용도" 열은 각 프로젝트의 자체 문서를 읽고 정리한 것이지 측정한 것이 아니며, 목록에서의 위치는 순위가 아닙니다.
+        </p>
+        <p>
+          인용문은 각 프로젝트를 그 프로젝트 자신의 말로 설명한 것입니다. 각자 그 말에 얼마나 부합하는지는 여러분이 확인할 몫이며, <a href="/ko/evidence/">근거 페이지</a>에 있는 Glyph 자신의 주장도 마찬가지입니다.
         </p>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="elm">다음으로 볼 곳<a class="h-anchor" href="#elm" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
+        <h2 class="block-label" id="where-to-go-next">다음으로 볼 곳<a class="h-anchor" href="#where-to-go-next" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <a class="ns-primary" href="/ko/catches/">
           <span class="ns-body"><span class="ns-eyebrow">추천</span><span class="ns-title">Glyph가 거부하는 것</span><span class="ns-desc">각 사례를 <code>tsc --strict</code>와 Glyph에서 검사한 결과.</span><span class="ns-cta">사례 보기 <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
         </a>
         <div class="ns-grid">
-          <a class="ns-card span-3" href="/ko/design/vs-effect/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="ns-card-title">Glyph와 Effect</span><span class="ns-card-desc">TypeScript 라이브러리와 언어의 비교.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-          <a class="ns-card span-3" href="/ko/design/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="ns-card-title">설계로 돌아가기</span><span class="ns-card-desc">네 가지 기둥, 명세, 그리고 다른 비교들.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ko/start/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="ns-card-title">첫 프로그램 작성하기</span><span class="ns-card-desc">설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ko/design/vs-effect/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="ns-card-title">Glyph와 Effect</span><span class="ns-card-desc">TypeScript 라이브러리와 언어의 비교.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ko/design/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="ns-card-title">설계로 돌아가기</span><span class="ns-card-desc">네 가지 기둥, 명세, 그리고 다른 비교들.</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </div>
       </section>
     </article>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "de",
-  "source_hash": "b519aa42b5487ebc",
+  "source_hash": "017db33e53c56cd0",
   "segments": [
     {
       "id": "title",
@@ -251,16 +251,20 @@
       "tr": "Eine TypeScript-Bibliothek mit typisierten Fehlern und großem Ökosystem gegen eine Sprache, die die Hintertüren entfernt."
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "Warum nicht ReScript, Gleam oder Elm?"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript-Alternativen im Vergleich",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "Warum nicht ReScript, Gleam oder Elm?"
     },
     {
-      "id": "h-d8c3b4ac",
+      "id": "h-c78bfdd6",
       "kind": "html",
-      "en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "tr": "Drei ältere typisierte Sprachen, die zu JavaScript kompilieren, wo jede vorn liegt und was Glyph anders macht."
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart und Kotlin/JS nebeneinander, wo jede vorn liegt und wo Glyph hineinpasst.",
+      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
+      "was_tr": "Drei ältere typisierte Sprachen, die zu JavaScript kompilieren, wo jede vorn liegt und was Glyph anders macht."
     },
     {
       "id": "h-49ee7f98",

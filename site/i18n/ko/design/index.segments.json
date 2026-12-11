@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "ko",
-  "source_hash": "b519aa42b5487ebc",
+  "source_hash": "017db33e53c56cd0",
   "segments": [
     {
       "id": "title",
@@ -251,16 +251,20 @@
       "tr": "타입이 있는 오류와 큰 생태계를 가진 TypeScript 라이브러리와, 탈출구를 없앤 언어의 비교."
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "왜 ReScript, Gleam, Elm이 아닌가요?"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript 대안 비교",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "왜 ReScript, Gleam, Elm이 아닌가요?"
     },
     {
-      "id": "h-d8c3b4ac",
+      "id": "h-c78bfdd6",
       "kind": "html",
-      "en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "tr": "JavaScript로 컴파일되는 더 오래된 세 가지 타입 언어, 각각이 앞서는 부분, 그리고 Glyph가 다르게 하는 것."
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 놓고, 각각이 앞서는 부분과 Glyph가 들어맞는 자리를 봅니다.",
+      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
+      "was_tr": "JavaScript로 컴파일되는 더 오래된 세 가지 타입 언어, 각각이 앞서는 부분, 그리고 Glyph가 다르게 하는 것."
     },
     {
       "id": "h-49ee7f98",

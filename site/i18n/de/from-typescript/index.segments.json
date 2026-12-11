@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "de",
-  "source_hash": "f4df1e44b966a00c",
+  "source_hash": "dd93c7cb3ad4c85c",
   "segments": [
     {
       "id": "title",
@@ -341,10 +341,10 @@
       "tr": "Wie das erzeugte TypeScript aussieht"
     },
     {
-      "id": "h-169034ff",
+      "id": "h-9601cf68",
       "kind": "html",
-      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed.",
-      "tr": "Einfaches TypeScript, eine Datei pro Modul, die du lesen und committen kannst. Eine Union wird zu einer Discriminated Union plus einem Wert, der ihre Laufzeitprüfung trägt, und ein <code>match</code> wird zu einem <code>switch</code> über den Tag. Das ist die Ausgabe von <code>glyph build</code> für das Modul links, mit gekürzten Import-Zeilen."
+      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed. Most other TypeScript alternatives compile to JavaScript instead; <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them beside Glyph.",
+      "tr": "Einfaches TypeScript, eine Datei pro Modul, die du lesen und committen kannst. Eine Union wird zu einer Discriminated Union plus einem Wert, der ihre Laufzeitprüfung trägt, und ein <code>match</code> wird zu einem <code>switch</code> über den Tag. Das ist die Ausgabe von <code>glyph build</code> für das Modul links, mit gekürzten Import-Zeilen. Die meisten anderen TypeScript-Alternativen kompilieren stattdessen zu JavaScript; <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript-Alternativen im Vergleich</a> stellt sie neben Glyph."
     },
     {
       "id": "h-563a40e0",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "ja",
-  "source_hash": "b519aa42b5487ebc",
+  "source_hash": "017db33e53c56cd0",
   "segments": [
     {
       "id": "title",
@@ -251,16 +251,20 @@
       "tr": "型付きのエラーと大きなエコシステムを持つ TypeScript のライブラリと、抜け道を取り除いた言語の比較。"
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "ReScript、Gleam、Elm ではなぜ駄目なのか"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript の代替言語の比較",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "ReScript、Gleam、Elm ではなぜ駄目なのか"
     },
     {
-      "id": "h-d8c3b4ac",
+      "id": "h-c78bfdd6",
       "kind": "html",
-      "en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "tr": "JavaScript にコンパイルされる、より歴史のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている点。"
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
+      "tr": "JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較し、それぞれが優れている点と、Glyph の位置づけを示します。",
+      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
+      "was_tr": "JavaScript にコンパイルされる、より歴史のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている点。"
     },
     {
       "id": "h-49ee7f98",

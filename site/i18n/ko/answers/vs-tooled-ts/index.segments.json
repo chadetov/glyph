@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "ko",
-  "source_hash": "47270533d1ace9c6",
+  "source_hash": "559287c196f5e0cc",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,20 @@
       "tr": "도구를 갖춘 TypeScript를 완전히 연결했고 에이전트가 그 안에 머문다면 이 대부분을 이미 갖춘 것입니다. Glyph의 주장은 \"그 안에 머문다\"가 하중을 받는 구절이고, 에이전트가 깨뜨리는 것이 바로 그 구절이라는 것입니다. 선택 사항이 아닌 엄격함, 산출물 하나로 하는 검증, grep할 수 있는 변경은 직접 켜는 도구를 더 추가해서는 얻을 수 없는 부분입니다."
     },
     {
-      "id": "h-4eb3fb1a",
+      "id": "h-e1b345ac",
       "kind": "html",
-      "en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "tr": "자세히 <span class=\"hint\">ReScript, Gleam, Elm</span>"
+      "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
+      "tr": "자세히 <span class=\"hint\">다른 TypeScript 대안</span>",
+      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
+      "was_tr": "자세히 <span class=\"hint\">ReScript, Gleam, Elm</span>"
     },
     {
-      "id": "h-39372df5",
+      "id": "h-78417318",
       "kind": "html",
-      "en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "tr": "TypeScript를 떠나 JavaScript로 컴파일되는 더 오래된 타입 언어로 갈 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">왜 ReScript, Gleam, Elm이 아닌가요?</a>에서 Glyph와 비교합니다."
+      "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
+      "tr": "TypeScript를 아예 떠날 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a> 페이지에서 Flow, ReScript, Elm, Dart 등을 나란히 놓고 Glyph를 그중 한 행으로 비교합니다.",
+      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
+      "was_tr": "TypeScript를 떠나 JavaScript로 컴파일되는 더 오래된 타입 언어로 갈 생각이 있다면, <a href=\"/design/vs-rescript-gleam-elm/\">왜 ReScript, Gleam, Elm이 아닌가요?</a>에서 Glyph와 비교합니다."
     },
     {
       "id": "h-b55f380c",

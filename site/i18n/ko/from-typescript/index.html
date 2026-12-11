@@ -1,7 +1,7 @@
 ---
 title: TypeScript 사용자라면 · Glyph에서 바뀌는 것 · Glyph
 description: Glyph는 TypeScript와 거의 똑같이 읽히고 TypeScript로 컴파일됩니다. 바뀌는 것은 몇 가지 문법 차이, any와 as와 !가 없다는 점, grep으로 찾을 수 있는 탈출구 하나, 그리고 npm을 쓰는 방식입니다.
-source_hash: f4df1e44b966a00c
+source_hash: dd93c7cb3ad4c85c
 next_steps: |
   다음으로 볼 곳
   추천 | /catches/ | catches | TypeScript가 통과시키는 것 보기 | 각 사례를 <code>tsc --strict</code>와 Glyph에서 실행한 결과와 오류. | 사례 보기
@@ -231,7 +231,7 @@ pub fn now_ms() -&gt; number {
       <div class="detail">
         <h2 class="block-label">생성된 TypeScript의 모습</h2>
         <p>
-          읽고 커밋할 수 있는 평범한 TypeScript이며, 모듈마다 파일 하나입니다. 유니언은 판별 유니언과 그 런타임 검사를 담은 값이 되고, <code>match</code>는 태그에 대한 <code>switch</code>가 됩니다. 왼쪽 모듈에 대한 <code>glyph build</code>의 출력이며, import 줄은 줄였습니다.
+          읽고 커밋할 수 있는 평범한 TypeScript이며, 모듈마다 파일 하나입니다. 유니언은 판별 유니언과 그 런타임 검사를 담은 값이 되고, <code>match</code>는 태그에 대한 <code>switch</code>가 됩니다. 왼쪽 모듈에 대한 <code>glyph build</code>의 출력이며, import 줄은 줄였습니다. 다른 TypeScript 대안 대부분은 대신 JavaScript로 컴파일합니다. <a href="/design/vs-rescript-gleam-elm/">TypeScript 대안 비교</a>에서 Glyph와 나란히 비교합니다.
         </p>
       </div>
 

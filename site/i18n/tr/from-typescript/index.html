@@ -1,7 +1,7 @@
 ---
 title: TypeScript'ten geliyorsanız · Glyph'te neler değişiyor · Glyph
 description: Glyph neredeyse TypeScript gibi okunur ve ona derlenir. Değişenler: birkaç sözdizimi farkı, any, as ya da ! yok, grep'lenebilen tek bir kaçış yolu ve npm'in nasıl çalıştığı.
-source_hash: f4df1e44b966a00c
+source_hash: dd93c7cb3ad4c85c
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | TypeScript'in neleri geçirdiğini görün | Her vaka <code>tsc --strict</code> altında ve Glyph altında, hatasıyla birlikte çalıştırıldı. | Yakaladıklarını görün
@@ -231,7 +231,7 @@ pub fn now_ms() -&gt; number {
       <div class="detail">
         <h2 class="block-label">Üretilen TypeScript neye benziyor</h2>
         <p>
-          Düz TypeScript, modül başına bir dosya, okuyup commit edebileceğiniz şekilde. Bir union, discriminated union artı çalışma zamanı kontrolünü taşıyan bir değere dönüşür; bir <code>match</code> ise tag üzerinde bir <code>switch</code> olur. Bu, soldaki modül için <code>glyph build</code>'in çıktısıdır, import satırları kırpılmış hâlde.
+          Düz TypeScript, modül başına bir dosya, okuyup commit edebileceğiniz şekilde. Bir union, discriminated union artı çalışma zamanı kontrolünü taşıyan bir değere dönüşür; bir <code>match</code> ise tag üzerinde bir <code>switch</code> olur. Bu, soldaki modül için <code>glyph build</code>'in çıktısıdır, import satırları kırpılmış hâlde. Diğer TypeScript alternatiflerinin çoğu bunun yerine JavaScript'e derlenir; <a href="/design/vs-rescript-gleam-elm/">TypeScript alternatiflerinin karşılaştırması</a> onları Glyph'in yanına koyuyor.
         </p>
       </div>
 

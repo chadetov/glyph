@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/vs-tooled-ts/index.html",
   "locale": "pt-br",
-  "source_hash": "47270533d1ace9c6",
+  "source_hash": "559287c196f5e0cc",
   "segments": [
     {
       "id": "title",
@@ -287,16 +287,20 @@
       "tr": "Se você ligou por completo o TypeScript com ferramentas e seus agentes ficam dentro dele, você já tem a maior parte disso. O argumento do Glyph é que \"ficam dentro dele\" é a parte que sustenta tudo, e é justamente a parte que um agente quebra. Obrigatoriedade, validação com um artefato só e mutação buscável são o que você não consegue acrescentando mais ferramentas opcionais."
     },
     {
-      "id": "h-4eb3fb1a",
+      "id": "h-e1b345ac",
       "kind": "html",
-      "en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
-      "tr": "Detalhes <span class=\"hint\">ReScript, Gleam ou Elm</span>"
+      "en": "Details <span class=\"hint\">Other TypeScript alternatives</span>",
+      "tr": "Detalhes <span class=\"hint\">Outras alternativas ao TypeScript</span>",
+      "was_en": "Details <span class=\"hint\">ReScript, Gleam or Elm</span>",
+      "was_tr": "Detalhes <span class=\"hint\">ReScript, Gleam ou Elm</span>"
     },
     {
-      "id": "h-39372df5",
+      "id": "h-78417318",
       "kind": "html",
-      "en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
-      "tr": "Se você topa sair do TypeScript para uma linguagem tipada mais antiga que compila para JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Por que não ReScript, Gleam ou Elm?</a> compara o Glyph com elas."
+      "en": "If you are open to leaving TypeScript altogether, the <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.",
+      "tr": "Se você topa sair do TypeScript de vez, a página <a href=\"/design/vs-rescript-gleam-elm/\">Alternativas ao TypeScript comparadas</a> coloca Flow, ReScript, Elm, Dart e os demais lado a lado, com o Glyph como uma das linhas.",
+      "was_en": "If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Why not ReScript, Gleam or Elm?</a> compares Glyph with those.",
+      "was_tr": "Se você topa sair do TypeScript para uma linguagem tipada mais antiga que compila para JavaScript, <a href=\"/design/vs-rescript-gleam-elm/\">Por que não ReScript, Gleam ou Elm?</a> compara o Glyph com elas."
     },
     {
       "id": "h-b55f380c",

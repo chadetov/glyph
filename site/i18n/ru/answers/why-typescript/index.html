@@ -1,7 +1,7 @@
 ---
 title: Почему TypeScript, а не Go или новый язык? · Glyph
 description: TypeScript это язык, на котором агенты уже пишут больше всего кода, и там живут npm, React и Node. Glyph можно внедрять по одному файлу только потому, что он компилируется в TS.
-source_hash: 4df0de0ec8bd7ba2
+source_hash: 7160ea202e9affb9
 prev: /answers/greppability/ | &larr; Назад | Может ли агент (или я) найти, где что определено?
 next: /answers/vs-tooled-ts/ | Далее &rarr; | Почему не просто строгий TypeScript + zod + eslint + ts-pattern?
 ---
@@ -26,7 +26,7 @@ import { total } from "./cart.glyph"</pre>
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Новый язык живёт или умирает в зависимости от того, как дойти от нуля до продакшена. Компиляция в TypeScript означает, что вы не уходите из своей кодовой базы, своего бандлера, своего тест-раннера и своего деплоя.
+        Новый язык живёт или умирает в зависимости от того, как дойти от нуля до продакшена. Компиляция в TypeScript означает, что вы не уходите из своей кодовой базы, своего бандлера, своего тест-раннера и своего деплоя. Если вместо этого вы выбираете среди языков, компилируемых в JavaScript, страница <a href="/design/vs-rescript-gleam-elm/">Сравнение альтернатив TypeScript</a> ставит их рядом.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Go нельзя внедрить в кодовую базу на TypeScript пофайлово: это другой рантайм, другая система модулей и другая экосистема. Именно поэтому целевой язык TS.</p></div>
 

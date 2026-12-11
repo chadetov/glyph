@@ -2,19 +2,21 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "ko",
-  "source_hash": "c1473253c170e78d",
+  "source_hash": "befabb9e22feb3a9",
   "segments": [
     {
       "id": "title",
       "kind": "title",
-      "en": "Why not ReScript, Gleam or Elm? · Glyph",
-      "tr": "왜 ReScript, Gleam, Elm이 아닌가요? · Glyph"
+      "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
+      "tr": "TypeScript 대안 비교: Flow, ReScript, Elm · Glyph",
+      "was_tr": "왜 ReScript, Gleam, Elm이 아닌가요? · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
-      "en": "Three typed languages that compile to JavaScript and are older and more proven than Glyph. Where each is ahead, and the four things Glyph does differently.",
-      "tr": "JavaScript로 컴파일되며 Glyph보다 오래되고 검증된 세 가지 타입 언어. 각각이 앞서는 부분과, Glyph가 다르게 하는 네 가지."
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart, Kotlin/JS를 나란히 비교합니다: 출력, npm 사용, 런타임 JSON, 가장 잘 맞는 용도. Glyph는 그중 한 행입니다.",
+      "was_tr": "JavaScript로 컴파일되며 Glyph보다 오래되고 검증된 세 가지 타입 언어. 각각이 앞서는 부분과, Glyph가 다르게 하는 네 가지."
     },
     {
       "id": "ns.heading",
@@ -47,6 +49,18 @@
       "tr": "사례 보기"
     },
     {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Write your first program",
+      "tr": "첫 프로그램 작성하기"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분."
+    },
+    {
       "id": "ns./design/vs-effect/.title",
       "kind": "ns.title",
       "en": "Glyph and Effect",
@@ -77,64 +91,420 @@
       "tr": "설계 &middot; 비교"
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "왜 ReScript, Gleam, Elm이 아닌가요?"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript 대안 비교",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "왜 ReScript, Gleam, Elm이 아닌가요?"
     },
     {
-      "id": "h-af688b28",
+      "id": "h-6a074b85",
       "kind": "html",
-      "en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "tr": "셋 다 JavaScript로 컴파일되는 타입 언어이고, 셋 다 Glyph보다 오래되었고, 더 널리 쓰이며, 더 안정되어 있습니다. 새 코드베이스에 쓸 언어를 고르는 중이고 TypeScript에 가까이 있을 필요가 없다면 이 언어들을 먼저 살펴볼 만합니다. Glyph의 차이는 더 좁습니다. JavaScript가 아니라 TypeScript 소스를 생성하고, npm 패키지를 그 패키지 자체의 <code>.d.ts</code>로 타입을 붙여 import하며, 타입에서 런타임 검증기를 생성하고, 컴파일러가 에이전트를 위해 영향 범위 쿼리에 답합니다."
+      "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
+      "tr": "대안은 세 종류로 나뉩니다. 일부는 평범한 JavaScript를 검사하고 JavaScript로 그대로 둡니다: <code>@ts-check</code>를 쓴 JSDoc, 그리고 Flow입니다. 일부는 JavaScript로 컴파일되는 별도의 언어입니다: ReScript, Elm, PureScript, Gleam, 그리고 Melange를 쓴 Reason입니다. 일부는 JavaScript 대상을 가진 범용 언어입니다: Dart와 Kotlin/JS입니다. Glyph는 이 중 어디에도 속하지 않습니다. TypeScript 소스로 컴파일하므로, 출력은 <code>tsc</code>가 검사하는 평범한 <code>.ts</code>이고, Glyph를 그만 쓰더라도 그대로 남습니다.",
+      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
+      "was_tr": "셋 다 JavaScript로 컴파일되는 타입 언어이고, 셋 다 Glyph보다 오래되었고, 더 널리 쓰이며, 더 안정되어 있습니다. 새 코드베이스에 쓸 언어를 고르는 중이고 TypeScript에 가까이 있을 필요가 없다면 이 언어들을 먼저 살펴볼 만합니다. Glyph의 차이는 더 좁습니다. JavaScript가 아니라 TypeScript 소스를 생성하고, npm 패키지를 그 패키지 자체의 <code>.d.ts</code>로 타입을 붙여 import하며, 타입에서 런타임 검증기를 생성하고, 컴파일러가 에이전트를 위해 영향 범위 쿼리에 답합니다."
     },
     {
-      "id": "h-9db697b1",
+      "id": "h-0179e277",
       "kind": "html",
-      "en": "How each describes itself",
-      "tr": "각 언어가 스스로를 소개하는 방식"
+      "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
+      "tr": "2026-12-11에 각 프로젝트의 자체 문서와 Glyph 0.1.229를 기준으로 마지막으로 확인했습니다. 아래 각 칸은 출처 페이지로 연결됩니다. \"문서화되지 않음\"은 읽은 페이지에 그 내용이 없다는 뜻이지, 기능이 없다는 뜻이 아닙니다.",
+      "was_en": "How each describes itself",
+      "was_tr": "각 언어가 스스로를 소개하는 방식"
     },
     {
-      "id": "h-50946247",
+      "id": "h-45aaacba",
       "kind": "html",
-      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "tr": "ReScript 홈페이지는 \"JavaScript Made Simple for Humans and AI\"와 \"Types &gt; Vibes\"를 첫 문구로 내세우고, \"compiles to clean, efficient JavaScript\"이며 \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\"라고 말합니다. \"automatically generate TypeScript types\" 기능도 제공합니다(<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)."
+      "en": "Option",
+      "tr": "선택지",
+      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "was_tr": "ReScript 홈페이지는 \"JavaScript Made Simple for Humans and AI\"와 \"Types &gt; Vibes\"를 첫 문구로 내세우고, \"compiles to clean, efficient JavaScript\"이며 \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\"라고 말합니다. \"automatically generate TypeScript types\" 기능도 제공합니다(<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)."
     },
     {
-      "id": "h-07f5d70c",
+      "id": "h-1f36becc",
       "kind": "html",
-      "en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "tr": "Gleam 홈페이지는 스스로를 \"a friendly language for building type-safe systems that scale\"이라 부르며 \"No null values, no exceptions, clear error messages\"를 내세웁니다. Erlang VM에서 실행되며 \"can additionally compile to JavaScript\", 그리고 \"also generates TypeScript definitions\"라고 합니다(<a href=\"https://gleam.run/\">gleam.run</a>)."
+      "en": "What it is",
+      "tr": "무엇인가",
+      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
+      "was_tr": "Gleam 홈페이지는 스스로를 \"a friendly language for building type-safe systems that scale\"이라 부르며 \"No null values, no exceptions, clear error messages\"를 내세웁니다. Erlang VM에서 실행되며 \"can additionally compile to JavaScript\", 그리고 \"also generates TypeScript definitions\"라고 합니다(<a href=\"https://gleam.run/\">gleam.run</a>)."
     },
     {
-      "id": "h-2b945603",
+      "id": "h-b2439bcb",
       "kind": "html",
-      "en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "tr": "Elm 홈페이지는 \"reliable web applications\"를 위한 \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\"라고 소개하며, Elm이 \"detects all API changes automatically\"하여 \"guarantee that every single Elm package follows semantic versioning\"한다고 말합니다(<a href=\"https://elm-lang.org/\">elm-lang.org</a>)."
+      "en": "Output",
+      "tr": "출력",
+      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "was_tr": "Elm 홈페이지는 \"reliable web applications\"를 위한 \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\"라고 소개하며, Elm이 \"detects all API changes automatically\"하여 \"guarantee that every single Elm package follows semantic versioning\"한다고 말합니다(<a href=\"https://elm-lang.org/\">elm-lang.org</a>)."
     },
     {
-      "id": "h-01ac98c4",
+      "id": "h-0350139c",
       "kind": "html",
-      "en": "These quotes were read on 2026-11-19.",
-      "tr": "이 인용문은 2026-11-19에 확인했습니다."
+      "en": "Using an npm package",
+      "tr": "npm 패키지 사용",
+      "was_en": "These quotes were read on 2026-11-19.",
+      "was_tr": "이 인용문은 2026-11-19에 확인했습니다."
     },
     {
-      "id": "h-cb1468cf",
+      "id": "h-4a1bcf63",
       "kind": "html",
-      "en": "Where they are ahead",
-      "tr": "이 언어들이 앞서는 부분"
+      "en": "Typed JSON at run time",
+      "tr": "런타임의 타입 있는 JSON"
     },
     {
-      "id": "h-024dc204",
+      "id": "h-54879da2",
       "kind": "html",
-      "en": "Area",
-      "tr": "영역"
+      "en": "Best fit",
+      "tr": "가장 잘 맞는 용도"
     },
     {
-      "id": "h-13abaeff",
+      "id": "h-98f75409",
       "kind": "html",
-      "en": "ReScript, Gleam, Elm",
-      "tr": "ReScript, Gleam, Elm"
+      "en": "TypeScript itself",
+      "tr": "TypeScript 자체"
+    },
+    {
+      "id": "h-37478b4e",
+      "kind": "html",
+      "en": "\"JavaScript with syntax for types\" (<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>)",
+      "tr": "\"JavaScript with syntax for types\" (<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>)"
+    },
+    {
+      "id": "h-50a84c6f",
+      "kind": "html",
+      "en": "JavaScript; type annotations are erased (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "JavaScript. 타입 표기는 지워짐 (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)"
+    },
+    {
+      "id": "h-62f712c0",
+      "kind": "html",
+      "en": "Reads the package's bundled declarations or its <code>@types</code> package (<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">consumption</a>)",
+      "tr": "패키지에 포함된 선언이나 그 패키지의 <code>@types</code> 패키지를 읽음 (<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">consumption</a>)"
+    },
+    {
+      "id": "h-7527dd0c",
+      "kind": "html",
+      "en": "No: \"Type annotations never change the runtime behavior\" (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "없음: \"Type annotations never change the runtime behavior\" (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)"
+    },
+    {
+      "id": "h-586ae296",
+      "kind": "html",
+      "en": "The baseline every other row is measured against",
+      "tr": "다른 모든 행을 재는 기준선"
+    },
+    {
+      "id": "h-82ce0d71",
+      "kind": "html",
+      "en": "JSDoc + <code>@ts-check</code>",
+      "tr": "JSDoc + <code>@ts-check</code>"
+    },
+    {
+      "id": "h-cbbf98ca",
+      "kind": "html",
+      "en": "TypeScript's checker over JSDoc comments in <code>.js</code> files (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">handbook</a>)",
+      "tr": "<code>.js</code> 파일 안의 JSDoc 주석에 TypeScript 검사기를 적용 (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">handbook</a>)"
+    },
+    {
+      "id": "h-793ad4f3",
+      "kind": "html",
+      "en": "The JavaScript you wrote",
+      "tr": "직접 작성한 JavaScript 그대로"
+    },
+    {
+      "id": "h-b20bd445",
+      "kind": "html",
+      "en": "Import types and <code>@import</code> read another module's declarations (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)",
+      "tr": "import 타입과 <code>@import</code>로 다른 모듈의 선언을 읽음 (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)"
+    },
+    {
+      "id": "h-2420fa67",
+      "kind": "html",
+      "en": "No; the types exist only for checking",
+      "tr": "없음. 타입은 검사를 위해서만 존재"
+    },
+    {
+      "id": "h-ceb8c8d3",
+      "kind": "html",
+      "en": "Code that has to stay JavaScript",
+      "tr": "JavaScript로 남아야 하는 코드"
+    },
+    {
+      "id": "h-f1273dc7",
+      "kind": "html",
+      "en": "Flow",
+      "tr": "Flow"
+    },
+    {
+      "id": "h-46d4c476",
+      "kind": "html",
+      "en": "\"a typed dialect of JavaScript\" (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "\"a typed dialect of JavaScript\" (<a href=\"https://flow.org/\">flow.org</a>)"
+    },
+    {
+      "id": "h-144a2170",
+      "kind": "html",
+      "en": "JavaScript, after Babel or <code>flow-remove-types</code> strips the types (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)",
+      "tr": "Babel이나 <code>flow-remove-types</code>가 타입을 걷어 낸 JavaScript (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)"
+    },
+    {
+      "id": "h-14d38444",
+      "kind": "html",
+      "en": "A library definition in <code>flow-typed/</code>; without one, every export is <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)",
+      "tr": "<code>flow-typed/</code> 안의 라이브러리 정의. 없으면 모든 export가 <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)"
+    },
+    {
+      "id": "h-74517e29",
+      "kind": "html",
+      "en": "No; the annotations are stripped before the code runs",
+      "tr": "없음. 코드가 실행되기 전에 타입 표기가 제거됨"
+    },
+    {
+      "id": "h-0e027ff7",
+      "kind": "html",
+      "en": "Codebases already on Flow; React components (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "이미 Flow를 쓰는 코드베이스, React 컴포넌트 (<a href=\"https://flow.org/\">flow.org</a>)"
+    },
+    {
+      "id": "h-03178c40",
+      "kind": "html",
+      "en": "ReScript",
+      "tr": "ReScript"
+    },
+    {
+      "id": "h-9993a5a0",
+      "kind": "html",
+      "en": "A typed language that \"compiles to clean, efficient JavaScript\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "\"compiles to clean, efficient JavaScript\"하는 타입 언어 (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-3d0453e1",
+      "kind": "html",
+      "en": "JavaScript, plus generated TypeScript types (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "JavaScript와 생성된 TypeScript 타입 (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-1d023269",
+      "kind": "html",
+      "en": "An <code>external</code> binding whose type you write (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>)",
+      "tr": "타입을 직접 작성하는 <code>external</code> 바인딩 (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>)"
+    },
+    {
+      "id": "h-f84c4b75",
+      "kind": "html",
+      "en": "A typed <code>JSON.parse</code> binding has \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)",
+      "tr": "타입을 붙인 <code>JSON.parse</code> 바인딩에는 \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)"
+    },
+    {
+      "id": "h-035e547b",
+      "kind": "html",
+      "en": "New code added to a JavaScript project through npm (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "npm을 통해 JavaScript 프로젝트에 추가하는 새 코드 (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-bff0aac9",
+      "kind": "html",
+      "en": "Elm",
+      "tr": "Elm"
+    },
+    {
+      "id": "h-73e1f3e8",
+      "kind": "html",
+      "en": "\"A delightful language for reliable web applications\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "\"A delightful language for reliable web applications\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+    },
+    {
+      "id": "h-0bc08870",
+      "kind": "html",
+      "en": "A JavaScript file exposing <code>Elm.Main.init()</code> (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "<code>Elm.Main.init()</code>을 노출하는 JavaScript 파일 (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)"
+    },
+    {
+      "id": "h-89bf86dd",
+      "kind": "html",
+      "en": "Not from Elm code: flags, ports and custom elements talk to JavaScript (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "Elm 코드에서는 불가. flag, port, 커스텀 엘리먼트로 JavaScript와 통신 (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)"
+    },
+    {
+      "id": "h-613a2508",
+      "kind": "html",
+      "en": "Decoders you write (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)",
+      "tr": "직접 작성하는 디코더 (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
+    },
+    {
+      "id": "h-5ebc9d1b",
+      "kind": "html",
+      "en": "Front ends that can live inside Elm (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "Elm 안에서 완결될 수 있는 프런트엔드 (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+    },
+    {
+      "id": "h-d5a13e16",
+      "kind": "html",
+      "en": "PureScript",
+      "tr": "PureScript"
+    },
+    {
+      "id": "h-f0ed876f",
+      "kind": "html",
+      "en": "\"A strongly-typed functional programming language that compiles to JavaScript\" (<a href=\"https://www.purescript.org/\">purescript.org</a>)",
+      "tr": "\"A strongly-typed functional programming language that compiles to JavaScript\" (<a href=\"https://www.purescript.org/\">purescript.org</a>)"
+    },
+    {
+      "id": "h-f05375ff",
+      "kind": "html",
+      "en": "One ES module per PureScript module (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)",
+      "tr": "PureScript 모듈마다 ES 모듈 하나 (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)"
+    },
+    {
+      "id": "h-b7e9797a",
+      "kind": "html",
+      "en": "A foreign module whose exports you assign types (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)",
+      "tr": "export에 직접 타입을 지정하는 foreign 모듈 (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)"
+    },
+    {
+      "id": "h-6d0ea8ae",
+      "kind": "html",
+      "en": "Not documented",
+      "tr": "문서화되지 않음"
+    },
+    {
+      "id": "h-b95728b6",
+      "kind": "html",
+      "en": "Teams that want Haskell-style functional code on JavaScript",
+      "tr": "JavaScript 위에서 Haskell 스타일의 함수형 코드를 원하는 팀"
+    },
+    {
+      "id": "h-b93ece7e",
+      "kind": "html",
+      "en": "Gleam",
+      "tr": "Gleam"
+    },
+    {
+      "id": "h-7a8190e5",
+      "kind": "html",
+      "en": "\"a friendly language for building type-safe systems that scale\" (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "\"a friendly language for building type-safe systems that scale\" (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-d6fe1de0",
+      "kind": "html",
+      "en": "Erlang, or JavaScript with TypeScript definitions (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "Erlang, 또는 TypeScript 정의가 딸린 JavaScript (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-9cdb7c64",
+      "kind": "html",
+      "en": "An external with type annotations the compiler \"cannot verify\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)",
+      "tr": "컴파일러가 \"cannot verify\"하는 타입 표기가 붙은 external (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)"
+    },
+    {
+      "id": "h-7f972253",
+      "kind": "html",
+      "en": "Decoders from <code>gleam/dynamic/decode</code> (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)",
+      "tr": "<code>gleam/dynamic/decode</code>의 디코더 (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)"
+    },
+    {
+      "id": "h-629426c2",
+      "kind": "html",
+      "en": "Projects on the Erlang VM that also want the browser (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "브라우저도 필요한 Erlang VM 기반 프로젝트 (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-b8928584",
+      "kind": "html",
+      "en": "Reason + Melange",
+      "tr": "Reason + Melange"
+    },
+    {
+      "id": "h-1de771de",
+      "kind": "html",
+      "en": "Reason, a syntax for OCaml, with Melange, \"OCaml for JavaScript developers\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>, <a href=\"https://melange.re/v7.0.1/\">melange.re</a>)",
+      "tr": "OCaml용 문법인 Reason과, \"OCaml for JavaScript developers\"인 Melange (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>, <a href=\"https://melange.re/v7.0.1/\">melange.re</a>)"
+    },
+    {
+      "id": "h-433b7802",
+      "kind": "html",
+      "en": "JavaScript, through Melange (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "Melange를 거친 JavaScript (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)"
+    },
+    {
+      "id": "h-3733d951",
+      "kind": "html",
+      "en": "A binding with type annotations (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)",
+      "tr": "타입 표기가 붙은 바인딩 (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)"
+    },
+    {
+      "id": "h-aecba71e",
+      "kind": "html",
+      "en": "Code shared between OCaml and JavaScript (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "OCaml과 JavaScript가 공유하는 코드 (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)"
+    },
+    {
+      "id": "h-5a5c3f75",
+      "kind": "html",
+      "en": "Dart",
+      "tr": "Dart"
+    },
+    {
+      "id": "h-8edb810d",
+      "kind": "html",
+      "en": "\"a client-optimized language for developing fast apps on any platform\" (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "\"a client-optimized language for developing fast apps on any platform\" (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-e4857c3c",
+      "kind": "html",
+      "en": "JavaScript or WebAssembly on the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "웹에서는 JavaScript 또는 WebAssembly (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-475895e3",
+      "kind": "html",
+      "en": "External interop members you declare (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)",
+      "tr": "직접 선언하는 external interop 멤버 (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)"
+    },
+    {
+      "id": "h-932f0f7b",
+      "kind": "html",
+      "en": "Generated code from <code>json_serializable</code> (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)",
+      "tr": "<code>json_serializable</code>이 생성한 코드 (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)"
+    },
+    {
+      "id": "h-ad016608",
+      "kind": "html",
+      "en": "Flutter apps that also target the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "웹도 대상으로 하는 Flutter 앱 (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-db594aa1",
+      "kind": "html",
+      "en": "Kotlin's JavaScript target (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "Kotlin의 JavaScript 대상 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
+    },
+    {
+      "id": "h-d6634c76",
+      "kind": "html",
+      "en": "JavaScript, ES5 to ES2020 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "JavaScript, ES5부터 ES2020까지 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
+    },
+    {
+      "id": "h-593aea81",
+      "kind": "html",
+      "en": "Wrappers or <code>external</code> declarations, or <code>dynamic</code> without type safety (<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)",
+      "tr": "래퍼나 <code>external</code> 선언, 또는 타입 안전성 없이 <code>dynamic</code> (<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)"
+    },
+    {
+      "id": "h-67c0503f",
+      "kind": "html",
+      "en": "<code>kotlinx.serialization</code> (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)",
+      "tr": "<code>kotlinx.serialization</code> (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)"
+    },
+    {
+      "id": "h-9f35d6bd",
+      "kind": "html",
+      "en": "Logic shared with a JVM backend or mobile apps (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "JVM 백엔드나 모바일 앱과 공유하는 로직 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
     },
     {
       "id": "h-1aff4871",
@@ -143,16 +513,218 @@
       "tr": "Glyph"
     },
     {
+      "id": "h-bebc16cc",
+      "kind": "html",
+      "en": "A typed language for code that agents write and people review",
+      "tr": "에이전트가 작성하고 사람이 리뷰하는 코드를 위한 타입 언어"
+    },
+    {
+      "id": "h-3988d011",
+      "kind": "html",
+      "en": "TypeScript source, checked by <code>tsc --strict</code> (<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">emitted TypeScript</a>)",
+      "tr": "<code>tsc --strict</code>가 검사하는 TypeScript 소스 (<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">생성된 TypeScript</a>)"
+    },
+    {
+      "id": "h-2e1499d4",
+      "kind": "html",
+      "en": "Imported by name and typed from its own <code>.d.ts</code>, by <code>tsc</code> (<a href=\"/answers/imports/\">imports</a>)",
+      "tr": "이름으로 import하고, 패키지 자체의 <code>.d.ts</code>로 <code>tsc</code>가 타입을 붙임 (<a href=\"/answers/imports/\">import</a>)"
+    },
+    {
+      "id": "h-457e0f78",
+      "kind": "html",
+      "en": "A check generated from the type: <code>json.parse&lt;User&gt;</code> (<a href=\"/answers/typed-apis/\">validators</a>)",
+      "tr": "타입에서 생성된 검사: <code>json.parse&lt;User&gt;</code> (<a href=\"/answers/typed-apis/\">검증기</a>)"
+    },
+    {
+      "id": "h-faccef5d",
+      "kind": "html",
+      "en": "TypeScript codebases where an agent writes much of the code; pre-1.0",
+      "tr": "에이전트가 코드의 상당 부분을 작성하는 TypeScript 코드베이스. 1.0 이전"
+    },
+    {
+      "id": "h-9c47037f",
+      "kind": "html",
+      "en": "The documentation was read on 2026-12-11. The rows follow how often each option comes up when people ask for TypeScript alternatives, which is not a ranking. Runtimes such as Deno and Bun are left out: they run TypeScript rather than replace it.",
+      "tr": "문서는 2026-12-11에 읽었습니다. 행 순서는 사람들이 TypeScript 대안을 물을 때 각 선택지가 얼마나 자주 거론되는지를 따른 것이며, 순위가 아닙니다. Deno와 Bun 같은 런타임은 뺐습니다. TypeScript를 대체하는 것이 아니라 실행하기 때문입니다."
+    },
+    {
+      "id": "h-81716e31",
+      "kind": "html",
+      "en": "When to stay on TypeScript",
+      "tr": "TypeScript에 머물러야 할 때"
+    },
+    {
+      "id": "h-a2162542",
+      "kind": "html",
+      "en": "Many of the reasons people look for an alternative can be met without leaving TypeScript. A stricter <code>tsconfig</code> (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>) closes several of the holes that start the search. If the build step is the problem, JSDoc with <code>@ts-check</code> keeps plain <code>.js</code> files under the same checker. If error handling is, a library such as Effect gives typed errors inside TypeScript; <a href=\"/design/vs-effect/\">Glyph and Effect</a> compares a library with a language. If it is consistency across a team, a lint setup and a schema library cover a lot, and <a href=\"/answers/vs-tooled-ts/\">Glyph vs tooled TypeScript</a> lists what strict <code>tsc</code>, zod and eslint still let through.",
+      "tr": "사람들이 대안을 찾는 이유 중 상당수는 TypeScript를 떠나지 않고도 해결할 수 있습니다. 더 엄격한 <code>tsconfig</code>(<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>)가 검색을 시작하게 만드는 구멍 여럿을 막아 줍니다. 빌드 단계가 문제라면, <code>@ts-check</code>를 쓴 JSDoc이 평범한 <code>.js</code> 파일을 같은 검사기 아래에 둡니다. 오류 처리가 문제라면, Effect 같은 라이브러리가 TypeScript 안에서 타입 있는 오류를 제공합니다. <a href=\"/design/vs-effect/\">Glyph와 Effect</a>에서 라이브러리와 언어를 비교합니다. 팀 전체의 일관성이 문제라면, lint 설정과 스키마 라이브러리로 많은 부분을 다룰 수 있고, <a href=\"/answers/vs-tooled-ts/\">Glyph와 도구를 갖춘 TypeScript</a>에 엄격한 <code>tsc</code>, zod, eslint가 여전히 통과시키는 것들이 나와 있습니다."
+    },
+    {
+      "id": "h-656d7063",
+      "kind": "html",
+      "en": "A separate language earns its cost when you want guarantees a config file cannot switch off, or a runtime model TypeScript does not have: Elm's architecture, the Erlang VM, or Flutter.",
+      "tr": "별도의 언어가 그 비용만큼의 값을 하는 것은 설정 파일로 끌 수 없는 보장을 원할 때, 또는 TypeScript에 없는 런타임 모델을 원할 때입니다: Elm의 아키텍처, Erlang VM, Flutter 같은 것들입니다."
+    },
+    {
+      "id": "h-92eccc7a",
+      "kind": "html",
+      "en": "JSDoc and @ts-check",
+      "tr": "JSDoc과 @ts-check"
+    },
+    {
+      "id": "h-6e9ddcc4",
+      "kind": "html",
+      "en": "TypeScript can check plain JavaScript. Its handbook says that in a <code>.js</code> file \"types can often be inferred\", and that when they can't, \"they can be specified using JSDoc syntax\". Adding <code>// @ts-check</code> to the first line of a file makes TypeScript report errors there (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS projects</a>). Import types and the <code>@import</code> tag bring in another module's declarations, and these \"don't actually import files at runtime\" (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>).",
+      "tr": "TypeScript는 평범한 JavaScript도 검사할 수 있습니다. 핸드북에 따르면 <code>.js</code> 파일에서는 \"types can often be inferred\"이고, 그렇지 못할 때는 \"they can be specified using JSDoc syntax\"입니다. 파일 첫 줄에 <code>// @ts-check</code>를 추가하면 TypeScript가 그 파일의 오류를 보고합니다(<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS projects</a>). import 타입과 <code>@import</code> 태그는 다른 모듈의 선언을 가져오며, 이들은 \"don't actually import files at runtime\"입니다(<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)."
+    },
+    {
+      "id": "h-79a1745f",
+      "kind": "html",
+      "en": "Pick it when the code has to stay JavaScript: a library that ships its source unchanged, a team that wants no compile step, or a codebase taking on types one file at a time. The trade-off is that the types live in comments, which get long once generics and unions appear, and that it is the same checker with the same exits (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>). It is another way to write TypeScript's types, not a stricter one.",
+      "tr": "코드가 JavaScript로 남아야 할 때 고르세요: 소스를 그대로 배포하는 라이브러리, 컴파일 단계를 원하지 않는 팀, 파일 하나씩 타입을 도입하는 코드베이스 같은 경우입니다. 대가는 타입이 주석 안에 있어서 제네릭과 유니언이 나오면 길어진다는 점, 그리고 같은 검사기에 같은 탈출구(<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>)가 있다는 점입니다. TypeScript의 타입을 쓰는 또 다른 방법일 뿐, 더 엄격한 방법은 아닙니다."
+    },
+    {
+      "id": "h-45dbbd91",
+      "kind": "html",
+      "en": "Flow's home page calls it \"a typed dialect of JavaScript\" that \"looks like TypeScript now\", with <code>component</code>, <code>renders</code> and <code>match</code> added (<a href=\"https://flow.org/\">flow.org</a>), and it was at v0.346.0 when this page was checked. Before the code runs, you \"setup a compiler to strip away Flow types\", either Babel or <code>flow-remove-types</code> (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>).",
+      "tr": "Flow 홈페이지는 Flow를 \"looks like TypeScript now\"인 \"a typed dialect of JavaScript\"라고 부르며, <code>component</code>, <code>renders</code>, <code>match</code>가 추가되었습니다(<a href=\"https://flow.org/\">flow.org</a>). 이 페이지를 확인할 때 버전은 v0.346.0이었습니다. 코드를 실행하기 전에 \"setup a compiler to strip away Flow types\"해야 하며, Babel이나 <code>flow-remove-types</code> 중 하나를 씁니다(<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)."
+    },
+    {
+      "id": "h-33a1a24d",
+      "kind": "html",
+      "en": "Pick it when a codebase already uses Flow, or when its React features are what you are after: a prop that only accepts components rendering a given component, and a <code>match</code> checked for missing cases. The trade-off is npm. Flow does not read a package's TypeScript declarations; it reads a library definition from <code>flow-typed/</code>, found in the flow-typed repository or written by you, and a dependency without one has \"all of its exports\" marked <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>).",
+      "tr": "코드베이스가 이미 Flow를 쓰고 있을 때, 또는 그 React 기능이 필요할 때 고르세요: 특정 컴포넌트를 렌더링하는 컴포넌트만 받는 prop, 그리고 빠진 case를 검사하는 <code>match</code>입니다. 대가는 npm입니다. Flow는 패키지의 TypeScript 선언을 읽지 않습니다. flow-typed 저장소에서 찾거나 직접 작성한 <code>flow-typed/</code>의 라이브러리 정의를 읽으며, 정의가 없는 의존성은 \"all of its exports\"가 <code>any</code>로 취급됩니다(<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)."
+    },
+    {
+      "id": "h-4b8d55fb",
+      "kind": "html",
+      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and promises \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It \"compiles to clean, efficient JavaScript\", can \"automatically generate TypeScript types\", and says that to leave, you \"remove all source files and keep its clean JavaScript output\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "tr": "ReScript 홈페이지는 \"JavaScript Made Simple for Humans and AI\"를 첫 문구로 내세우고 \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\"를 약속합니다. \"compiles to clean, efficient JavaScript\"하고, \"automatically generate TypeScript types\"할 수 있으며, 떠나고 싶다면 \"remove all source files and keep its clean JavaScript output\"하면 된다고 말합니다(<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)."
+    },
+    {
+      "id": "h-80f539dd",
+      "kind": "html",
+      "en": "Pick it for new code where you want a sound type system from the OCaml family and can add it to an existing JavaScript project through npm. The trade-off is the boundary. \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\", and \"The type for the binding is mandatory\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>): you write the type of each JavaScript value you use, and the compiler takes your word for it. Its JSON guide binds <code>JSON.parse</code> to an expected type and notes there is \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>).",
+      "tr": "OCaml 계열의 건전한 타입 시스템을 원하고, 기존 JavaScript 프로젝트에 npm으로 추가할 수 있는 새 코드라면 고르세요. 대가는 경계입니다. \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\"이고 \"The type for the binding is mandatory\"입니다(<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>). 사용하는 JavaScript 값마다 타입을 직접 작성하고, 컴파일러는 그 말을 그대로 믿습니다. JSON 가이드는 <code>JSON.parse</code>를 기대하는 타입에 바인딩하면서 \"no guarantee that e.g. the data is correctly shaped\"라고 적어 둡니다(<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)."
+    },
+    {
+      "id": "h-edd61c8e",
+      "kind": "html",
+      "en": "Elm describes itself as \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\" Its home page cites NoRedInk: 300k+ lines later, \"they still have not had to scramble to fix a confusing runtime exception in production.\" It also says Elm can \"guarantee that every single Elm package follows semantic versioning precisely\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "tr": "Elm은 스스로를 \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\"라고 소개합니다. 홈페이지는 NoRedInk를 사례로 드는데, 30만 줄 이상을 작성한 뒤에도 \"they still have not had to scramble to fix a confusing runtime exception in production.\"이라고 합니다. 또 Elm이 \"guarantee that every single Elm package follows semantic versioning precisely\"할 수 있다고 말합니다(<a href=\"https://elm-lang.org/\">elm-lang.org</a>)."
+    },
+    {
+      "id": "h-39e3e8d5",
+      "kind": "html",
+      "en": "Pick it for a front end you can build inside Elm's architecture, where its guarantees cover the whole application. The trade-off is the wall around it. Elm reaches JavaScript through \"three interop mechanisms\", flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>), so an npm package runs on the JavaScript side of a port rather than being called from Elm. JSON comes in through decoders you write; the guide notes that \"The decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "tr": "Elm의 아키텍처 안에서 만들 수 있는 프런트엔드라면 고르세요. 그 경우 Elm의 보장이 애플리케이션 전체를 덮습니다. 대가는 그 둘레의 벽입니다. Elm은 \"three interop mechanisms\", 즉 flag, port, 커스텀 엘리먼트를 통해 JavaScript에 닿으므로(<a href=\"https://guide.elm-lang.org/interop/\">interop</a>), npm 패키지는 Elm에서 호출되는 것이 아니라 port의 JavaScript 쪽에서 실행됩니다. JSON은 직접 작성하는 디코더를 통해 들어오며, 가이드는 \"The decoders people write end up working as a validation phase\"라고 적고 있습니다(<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)."
+    },
+    {
+      "id": "h-1ba6b43d",
+      "kind": "html",
+      "en": "PureScript is \"A strongly-typed functional programming language that compiles to JavaScript\", and lists the benefit \"Compile to readable JavaScript and reuse existing JavaScript code easily\" (<a href=\"https://www.purescript.org/\">purescript.org</a>). Each module becomes its own ES module, and \"PureScript code does not rely on any runtime libraries\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>).",
+      "tr": "PureScript는 \"A strongly-typed functional programming language that compiles to JavaScript\"이며, 장점으로 \"Compile to readable JavaScript and reuse existing JavaScript code easily\"를 듭니다(<a href=\"https://www.purescript.org/\">purescript.org</a>). 각 모듈은 자체 ES 모듈이 되고, \"PureScript code does not rely on any runtime libraries\"입니다(<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)."
+    },
+    {
+      "id": "h-c1549741",
+      "kind": "html",
+      "en": "Pick it if your team is at home with Haskell-style type classes and wants that on a JavaScript runtime. The trade-off is distance from TypeScript, in syntax and in idiom, and the foreign function interface. JavaScript comes in through a foreign module where \"we simply assign a type to the exports\", and the guide is plain about the edge: \"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>).",
+      "tr": "팀이 Haskell 스타일의 타입 클래스에 익숙하고 그것을 JavaScript 런타임에서 쓰고 싶다면 고르세요. 대가는 문법과 관용구 모두에서 TypeScript와 거리가 멀다는 점, 그리고 foreign function interface입니다. JavaScript는 \"we simply assign a type to the exports\"하는 foreign 모듈을 통해 들어오며, 가이드는 그 경계를 분명히 말합니다: \"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\"(<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)."
+    },
+    {
+      "id": "h-e10ed4cb",
+      "kind": "html",
+      "en": "Gleam is \"a friendly language for building type-safe systems that scale\", running on the Erlang virtual machine. It \"can additionally compile to JavaScript\", \"also generates TypeScript definitions\", and comes with \"compiler, build tool, formatter, editor integrations, and package manager all built in\" (<a href=\"https://gleam.run/\">gleam.run</a>). Untyped data goes through <code>gleam/dynamic/decode</code>, \"a type-safe and composable way to convert dynamic data into some desired type\" (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>).",
+      "tr": "Gleam은 Erlang 가상 머신에서 실행되는 \"a friendly language for building type-safe systems that scale\"입니다. \"can additionally compile to JavaScript\"하고, \"also generates TypeScript definitions\"하며, \"compiler, build tool, formatter, editor integrations, and package manager all built in\"을 갖추고 있습니다(<a href=\"https://gleam.run/\">gleam.run</a>). 타입 없는 데이터는 <code>gleam/dynamic/decode</code>를 거치는데, 이는 \"a type-safe and composable way to convert dynamic data into some desired type\"입니다(<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)."
+    },
+    {
+      "id": "h-0052e65a",
+      "kind": "html",
+      "en": "Pick it when the Erlang VM is part of the plan, or when one language for a BEAM backend and a browser front end appeals. The trade-off for a TypeScript team is that JavaScript is the second target, and npm code comes in through externals. Their annotations \"must always be written\", and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>).",
+      "tr": "Erlang VM이 계획의 일부일 때, 또는 BEAM 백엔드와 브라우저 프런트엔드를 한 언어로 쓰는 것이 끌릴 때 고르세요. TypeScript 팀에게 대가는 JavaScript가 두 번째 대상이라는 점, 그리고 npm 코드가 external을 통해 들어온다는 점입니다. external의 타입 표기는 \"must always be written\"이고, 컴파일러는 \"cannot verify that the function implemented in the other language returns the specified types\"입니다(<a href=\"https://gleam.run/documentation/externals/\">externals</a>)."
+    },
+    {
+      "id": "h-4861b00b",
+      "kind": "html",
+      "en": "Reason and Melange",
+      "tr": "Reason과 Melange"
+    },
+    {
+      "id": "h-5cced394",
+      "kind": "html",
+      "en": "Reason \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\", and its site says to \"Use Melange to compile to JavaScript\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>). Melange calls itself \"OCaml for JavaScript developers\", says you can \"Use existing JavaScript packages from NPM\", and \"has first-class integration with Dune, OCaml's most used build system\" (<a href=\"https://melange.re/v7.0.1/\">melange.re</a>). A JavaScript value comes in through a binding, which \"includes type annotations so that there's no ambiguity about the types\" (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>).",
+      "tr": "Reason은 \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\"하며, 사이트에서는 \"Use Melange to compile to JavaScript\"라고 안내합니다(<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>). Melange는 스스로를 \"OCaml for JavaScript developers\"라고 부르며, \"Use existing JavaScript packages from NPM\"할 수 있고 \"has first-class integration with Dune, OCaml's most used build system\"이라고 말합니다(<a href=\"https://melange.re/v7.0.1/\">melange.re</a>). JavaScript 값은 바인딩을 통해 들어오며, 바인딩은 \"includes type annotations so that there's no ambiguity about the types\"입니다(<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)."
+    },
+    {
+      "id": "h-4390cdbf",
+      "kind": "html",
+      "en": "Older articles that say \"ReasonML\" may mean what is now either ReScript or Reason with Melange; the two are separate projects with separate syntax. Pick Reason and Melange when you already work in OCaml, or want one codebase across an OCaml server and a JavaScript front end. The trade-off is two toolchains to learn, OCaml's and npm's, and a binding for each package.",
+      "tr": "\"ReasonML\"이라고 쓴 오래된 글은 지금의 ReScript를 뜻할 수도, Melange를 쓴 Reason을 뜻할 수도 있습니다. 둘은 문법도 다른 별개의 프로젝트입니다. 이미 OCaml로 일하고 있거나, OCaml 서버와 JavaScript 프런트엔드에 걸친 하나의 코드베이스를 원한다면 Reason과 Melange를 고르세요. 대가는 OCaml과 npm이라는 두 툴체인을 익혀야 한다는 점, 그리고 패키지마다 바인딩이 필요하다는 점입니다."
+    },
+    {
+      "id": "h-a9c69530",
+      "kind": "html",
+      "en": "Dart is \"a client-optimized language for developing fast apps on any platform\", and \"Its web compilers translate Dart into JavaScript or WebAssembly\". It powers Flutter, \"a popular, multi-platform UI toolkit\" (<a href=\"https://dart.dev/overview\">dart.dev</a>). JSON goes through <code>dart:convert</code>, or through <code>json_serializable</code>, where \"the Dart build system generates serialization and deserialization code for you\" (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>).",
+      "tr": "Dart는 \"a client-optimized language for developing fast apps on any platform\"이며, \"Its web compilers translate Dart into JavaScript or WebAssembly\"입니다. \"a popular, multi-platform UI toolkit\"인 Flutter의 기반이기도 합니다(<a href=\"https://dart.dev/overview\">dart.dev</a>). JSON은 <code>dart:convert</code>나 <code>json_serializable</code>을 거치는데, 후자에서는 \"the Dart build system generates serialization and deserialization code for you\"입니다(<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)."
+    },
+    {
+      "id": "h-35c32553",
+      "kind": "html",
+      "en": "Pick it when the product is a Flutter app and the web is one of its targets. The trade-off is that Dart is a platform of its own rather than a layer over JavaScript. To use a JavaScript API you \"Declare external interop members to call JS APIs and receive JS values\", with interop types that are \"a JS type provided by Dart or an extension type wrapping an interop type\" (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>).",
+      "tr": "제품이 Flutter 앱이고 웹이 그 대상 중 하나라면 고르세요. 대가는 Dart가 JavaScript 위의 계층이 아니라 독자적인 플랫폼이라는 점입니다. JavaScript API를 쓰려면 \"Declare external interop members to call JS APIs and receive JS values\"해야 하고, interop 타입은 \"a JS type provided by Dart or an extension type wrapping an interop type\"입니다(<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)."
+    },
+    {
+      "id": "h-c9e4cd5e",
+      "kind": "html",
+      "en": "Kotlin/JS \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\". It is set up through the Kotlin Multiplatform Gradle plugin, which handles bundling and \"adding JavaScript dependencies directly from npm\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>). JSON goes through <code>kotlinx.serialization</code>, which supports \"all platforms, including JVM, JavaScript, and Native\" (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>).",
+      "tr": "Kotlin/JS는 \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\"합니다. Kotlin Multiplatform Gradle 플러그인으로 설정하며, 이 플러그인이 번들링과 \"adding JavaScript dependencies directly from npm\"을 처리합니다(<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>). JSON은 <code>kotlinx.serialization</code>을 거치며, 이는 \"all platforms, including JVM, JavaScript, and Native\"를 지원합니다(<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)."
+    },
+    {
+      "id": "h-ae54a0f6",
+      "kind": "html",
+      "en": "Pick it when a team already writes Kotlin, for Android or a JVM backend, and wants to share that logic with the web; sharing logic between a frontend and a JVM backend is the first use case its docs list. The trade-off is the npm boundary. To use a library \"you can create your own type-safe wrappers or use community-maintained wrappers\", or use the <code>dynamic</code> type \"at the cost of type safety\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>, <a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>).",
+      "tr": "팀이 이미 Android나 JVM 백엔드용으로 Kotlin을 쓰고 있고 그 로직을 웹과 공유하고 싶다면 고르세요. 프런트엔드와 JVM 백엔드 사이의 로직 공유는 문서가 첫 번째로 꼽는 사용 사례입니다. 대가는 npm 경계입니다. 라이브러리를 쓰려면 \"you can create your own type-safe wrappers or use community-maintained wrappers\"하거나, \"at the cost of type safety\" <code>dynamic</code> 타입을 써야 합니다(<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>, <a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)."
+    },
+    {
+      "id": "h-cb1468cf",
+      "kind": "html",
+      "en": "Where they are ahead",
+      "tr": "이 언어들이 앞서는 부분"
+    },
+    {
+      "id": "h-c26ef213",
+      "kind": "html",
+      "en": "Set against Glyph, the options above have these on their side.",
+      "tr": "Glyph와 비교하면, 위의 선택지들은 다음과 같은 점에서 유리합니다."
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "영역"
+    },
+    {
+      "id": "h-a12e4d54",
+      "kind": "html",
+      "en": "The other options",
+      "tr": "다른 선택지들",
+      "was_en": "ReScript, Gleam, Elm",
+      "was_tr": "ReScript, Gleam, Elm"
+    },
+    {
       "id": "h-25e271b6",
       "kind": "html",
       "en": "Maturity",
       "tr": "성숙도"
     },
     {
-      "id": "h-1114b65a",
+      "id": "h-2a09187b",
       "kind": "html",
-      "en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "tr": "수년간의 프로덕션 사용. ReScript 홈페이지에는 기업 로고가 가득하고, Elm은 30만 줄 이상의 코드를 운영하면서 프로덕션에서 이해하기 어려운 런타임 예외가 없었던 NoRedInk를 사례로 듭니다"
+      "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
+      "tr": "수년간의 프로덕션 사용. Elm 홈페이지는 30만 줄 이상의 코드를 운영하면서 프로덕션에서 이해하기 어려운 런타임 예외가 없었던 NoRedInk를 사례로 들고, Flutter는 Dart 위에서 돌아가며, Flow는 v0.346 이후까지 릴리스되었음",
+      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
+      "was_tr": "수년간의 프로덕션 사용. ReScript 홈페이지에는 기업 로고가 가득하고, Elm은 30만 줄 이상의 코드를 운영하면서 프로덕션에서 이해하기 어려운 런타임 예외가 없었던 NoRedInk를 사례로 듭니다"
     },
     {
       "id": "h-d39753e9",
@@ -203,16 +775,20 @@
       "tr": "도구와 생태계"
     },
     {
-      "id": "h-c2efa572",
+      "id": "h-5d36aed8",
       "kind": "html",
-      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "tr": "Gleam은 \"compiler, build tool, formatter, editor integrations, and package manager all built in\"을 제공하고, Elm은 패키지에 시맨틱 버저닝을 강제"
+      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
+      "tr": "Gleam은 \"compiler, build tool, formatter, editor integrations, and package manager all built in\"을 제공하고, Elm은 패키지에 시맨틱 버저닝을 강제하며, Flutter는 자체 UI 툴킷을 갖춤",
+      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
+      "was_tr": "Gleam은 \"compiler, build tool, formatter, editor integrations, and package manager all built in\"을 제공하고, Elm은 패키지에 시맨틱 버저닝을 강제"
     },
     {
-      "id": "h-dd64be5b",
+      "id": "h-9e47459b",
       "kind": "html",
-      "en": "npm for packages; the VS Code extension is built from source",
-      "tr": "패키지는 npm. VS Code 확장은 소스에서 빌드"
+      "en": "npm for packages; a VS Code extension on the Marketplace",
+      "tr": "패키지는 npm. Marketplace에 VS Code 확장이 있음",
+      "was_en": "npm for packages; the VS Code extension is built from source",
+      "was_tr": "패키지는 npm. VS Code 확장은 소스에서 빌드"
     },
     {
       "id": "h-27445f6a",
@@ -221,10 +797,12 @@
       "tr": "대상"
     },
     {
-      "id": "h-449df469",
+      "id": "h-6c5c5a02",
       "kind": "html",
-      "en": "Gleam also runs on the Erlang VM",
-      "tr": "Gleam은 Erlang VM에서도 실행"
+      "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
+      "tr": "Gleam은 Erlang VM에서도 실행되고, Dart는 JavaScript뿐 아니라 WebAssembly로도 컴파일되며, Kotlin은 Android, iOS, JVM과 코드를 공유",
+      "was_en": "Gleam also runs on the Erlang VM",
+      "was_tr": "Gleam은 Erlang VM에서도 실행"
     },
     {
       "id": "h-216bd394",
@@ -233,16 +811,44 @@
       "tr": "Node와 브라우저용 TypeScript만"
     },
     {
-      "id": "h-939c7737",
+      "id": "h-24b31b4d",
       "kind": "html",
-      "en": "What Glyph does differently",
-      "tr": "Glyph가 다르게 하는 것"
+      "en": "No build step",
+      "tr": "빌드 단계 없음",
+      "was_en": "What Glyph does differently",
+      "was_tr": "Glyph가 다르게 하는 것"
     },
     {
-      "id": "h-3e2381c1",
+      "id": "h-b1ba4e5b",
       "kind": "html",
-      "en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "tr": "아래 내용은 모두 이 페이지를 위해 Glyph 0.1.149에서 실행했습니다."
+      "en": "JSDoc with <code>@ts-check</code> runs as written",
+      "tr": "<code>@ts-check</code>를 쓴 JSDoc은 작성한 그대로 실행됨",
+      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
+      "was_tr": "아래 내용은 모두 이 페이지를 위해 Glyph 0.1.149에서 실행했습니다."
+    },
+    {
+      "id": "h-874a917a",
+      "kind": "html",
+      "en": "<code>glyph build</code> and <code>tsc</code> run before anything else does",
+      "tr": "다른 무엇보다 먼저 <code>glyph build</code>와 <code>tsc</code>가 실행됨"
+    },
+    {
+      "id": "h-459bb5bb",
+      "kind": "html",
+      "en": "Where Glyph fits",
+      "tr": "Glyph의 자리"
+    },
+    {
+      "id": "h-b6c7784a",
+      "kind": "html",
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "tr": "Glyph는 TypeScript의 출력과 생태계는 그대로 두고, 작성하는 쪽을 바꿉니다: <code>any</code>도 캐스트도 없는 더 엄격한 언어이며, TypeScript는 컴파일러가 씁니다. 에이전트가 코드의 상당 부분을 작성하고 사람이 리뷰하는 코드베이스를 겨냥합니다. TypeScript로 컴파일되는 언어를 찾고 있었다면 이것이 그런 언어이며, 아래 네 가지 예가 실제로 그것이 무엇을 뜻하는지 보여 줍니다."
+    },
+    {
+      "id": "h-5e1055d5",
+      "kind": "html",
+      "en": "<strong>Checked against Glyph 0.1.229 on 2026-12-11.</strong>",
+      "tr": "<strong>2026-12-11에 Glyph 0.1.229로 확인했습니다.</strong>"
     },
     {
       "id": "h-d2f85608",
@@ -263,16 +869,20 @@
       "tr": "npm 패키지를 그 패키지 자체의 선언으로 타입을 붙여 import합니다"
     },
     {
-      "id": "h-0c3ce6cd",
+      "id": "h-8d190e75",
       "kind": "html",
-      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "모듈은 패키지를 이름으로 import하고, 패키지의 <code>.d.ts</code>가 모든 사용처에 타입을 붙입니다. 먼저 작성해야 할 바인딩이 없습니다. ReScript에서는 \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\"이며(<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), 타입은 ReScript 쪽에서 선언합니다. Gleam의 external에는 타입 표기가 필요하고, 컴파일러는 \"cannot verify that the function implemented in the other language returns the specified types\"라고 합니다(<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm은 flag, port, 커스텀 엘리먼트를 통해 JavaScript와 통신합니다(<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). <code>pg</code>와 <code>@types/pg</code>를 설치하면 다음 코드는 거부됩니다."
+      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "tr": "모듈은 패키지를 이름으로 import하고, 패키지의 <code>.d.ts</code>가 모든 사용처에 타입을 붙입니다. 먼저 작성해야 할 바인딩이 없습니다. 반면 ReScript, Gleam, PureScript, Melange, Dart, Kotlin/JS는 모두 JavaScript 쪽을 직접 선언하게 합니다. <code>pg</code>와 <code>@types/pg</code>를 설치하면 다음 코드는 거부됩니다:",
+      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "was_tr": "모듈은 패키지를 이름으로 import하고, 패키지의 <code>.d.ts</code>가 모든 사용처에 타입을 붙입니다. 먼저 작성해야 할 바인딩이 없습니다. ReScript에서는 \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\"이며(<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), 타입은 ReScript 쪽에서 선언합니다. Gleam의 external에는 타입 표기가 필요하고, 컴파일러는 \"cannot verify that the function implemented in the other language returns the specified types\"라고 합니다(<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm은 flag, port, 커스텀 엘리먼트를 통해 JavaScript와 통신합니다(<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). <code>pg</code>와 <code>@types/pg</code>를 설치하면 다음 코드는 거부됩니다."
     },
     {
-      "id": "h-8d75025c",
+      "id": "h-8232e95b",
       "kind": "html",
-      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "코드가 <code>TS2322</code>인 것은 라이브러리의 값을 검사하는 것이 <code>tsc</code>이고, 그 결과를 Glyph 줄에 다시 매핑하기 때문입니다. Glyph 자체 검사기는 이를 보지 못하므로 <code>glyph check --no-tsc</code>, 에디터, MCP 도구는 이 오류를 놓칩니다(G257). <code>.d.ts</code>에서 가져온 타입에는 런타임 검사도 없습니다."
+      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "tr": "코드가 <code>TS2322</code>인 것은 라이브러리의 값을 검사하는 것이 <code>tsc</code>이기 때문이며, 오류는 Glyph 줄로 다시 매핑됩니다. Glyph 자체 검사기는 <code>.d.ts</code> 파일을 읽지 않으므로, 두 번째 실행에서 보듯 <code>glyph check --no-tsc</code>, 에디터, MCP 도구는 이 프로그램을 통과시킵니다. React의 훅은 유일한 예외로, 검사기가 자체적으로 가진 표에서 타입을 가져옵니다. <code>.d.ts</code>에서 가져온 타입에는 런타임 검사도 없습니다.",
+      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "was_tr": "코드가 <code>TS2322</code>인 것은 라이브러리의 값을 검사하는 것이 <code>tsc</code>이고, 그 결과를 Glyph 줄에 다시 매핑하기 때문입니다. Glyph 자체 검사기는 이를 보지 못하므로 <code>glyph check --no-tsc</code>, 에디터, MCP 도구는 이 오류를 놓칩니다(G257). <code>.d.ts</code>에서 가져온 타입에는 런타임 검사도 없습니다."
     },
     {
       "id": "h-7d263a14",
@@ -281,16 +891,20 @@
       "tr": "타입에서 검증기를 생성합니다"
     },
     {
-      "id": "h-af555a20",
+      "id": "h-a66c86c4",
       "kind": "html",
-      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "tr": "모든 레코드와 유니언은 선언에서 생성된 런타임 검사를 가지므로, 데이터가 맞지 않으면 <code>json.parse&lt;User&gt;</code>가 <code>Err</code>를 반환합니다. Elm에서는 모양마다 디코더를 작성하며, 가이드에도 \"the decoders people write end up working as a validation phase\"라고 적혀 있습니다(<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)."
+      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
+      "tr": "모든 레코드와 유니언은 선언에서 생성된 런타임 검사를 가지므로, 데이터가 맞지 않으면 <code>json.parse&lt;User&gt;</code>가 <code>Err</code>를 반환합니다. Elm과 Gleam에서는 모양마다 디코더를 작성해야 하고, ReScript의 타입을 붙인 <code>JSON.parse</code> 바인딩은 아무것도 검사하지 않습니다.",
+      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "was_tr": "모든 레코드와 유니언은 선언에서 생성된 런타임 검사를 가지므로, 데이터가 맞지 않으면 <code>json.parse&lt;User&gt;</code>가 <code>Err</code>를 반환합니다. Elm에서는 모양마다 디코더를 작성하며, 가이드에도 \"the decoders people write end up working as a validation phase\"라고 적혀 있습니다(<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)."
     },
     {
-      "id": "h-e12a02b6",
+      "id": "h-e00a98a5",
       "kind": "html",
-      "en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "tr": "main.glyph: JSON에 email이 없으므로 \"refused\"를 출력"
+      "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
+      "tr": "JSON에 <code>email</code>이 없으므로 프로그램은 <code>refused</code>를 출력하고 1로 종료합니다.",
+      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
+      "was_tr": "main.glyph: JSON에 email이 없으므로 \"refused\"를 출력"
     },
     {
       "id": "h-0b211920",
@@ -299,16 +913,20 @@
       "tr": "컴파일러가 변경이 무엇을 깨뜨릴지 답합니다"
     },
     {
-      "id": "h-e65ec874",
+      "id": "h-681c6181",
       "kind": "html",
-      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "tr": "편집하기 전에 에이전트는 변경이 어느 곳에 영향을 미치는지 MCP(<code>glyph_impact</code>)나 <code>glyph query impact</code>로 물어볼 수 있습니다. 망라적인 <code>match</code> 하나와 <code>else</code>로 끝나는 것 하나가 있는 유니언 <code>Plan = Free | Pro | Team</code>에 대해 새 variant를 물으면, 위치마다 답이 나옵니다."
+      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
+      "tr": "편집하기 전에 에이전트는 변경이 어느 곳에 영향을 미치는지 MCP(<code>glyph_impact</code>)나 <code>glyph query impact</code>로 물어볼 수 있습니다. 다음은 <code>else</code>로 끝나는 <code>match</code> 하나와 모든 variant를 명시하는 것 하나가 있는 유니언입니다:",
+      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
+      "was_tr": "편집하기 전에 에이전트는 변경이 어느 곳에 영향을 미치는지 MCP(<code>glyph_impact</code>)나 <code>glyph query impact</code>로 물어볼 수 있습니다. 망라적인 <code>match</code> 하나와 <code>else</code>로 끝나는 것 하나가 있는 유니언 <code>Plan = Free | Pro | Team</code>에 대해 새 variant를 물으면, 위치마다 답이 나옵니다."
     },
     {
-      "id": "h-4227f025",
+      "id": "h-6929c137",
       "kind": "html",
-      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "두 번째 위치는 변경 후 컴파일에 실패하며, 이는 변경을 하고 나면 이 컴파일러들 모두가 알려 줄 것입니다. 첫 번째 위치는 계속 컴파일되면서 새 case를 <code>else</code>로 보내고, 그것을 짚어 주는 것이 이 쿼리입니다. 다른 도구는 <a href=\"/agents/\">에이전트 개발자를 위한 안내</a>에 나와 있습니다."
+      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "tr": "두 번째 위치는 변경 후 컴파일에 실패하며, 이는 변경을 하고 나면 이 컴파일러들 모두가 알려 줄 것입니다. 첫 번째 위치는 계속 컴파일되면서 새 case를 <code>else</code>로 보내고, 그것을 짚어 주는 것이 이 쿼리입니다. 출력의 나머지는 <a href=\"/answers/impact/\">영향 범위 답변</a>에서 차례로 설명하고, 다른 도구는 <a href=\"/agents/\">에이전트 개발자를 위한 안내</a>에 나와 있습니다.",
+      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "was_tr": "두 번째 위치는 변경 후 컴파일에 실패하며, 이는 변경을 하고 나면 이 컴파일러들 모두가 알려 줄 것입니다. 첫 번째 위치는 계속 컴파일되면서 새 case를 <code>else</code>로 보내고, 그것을 짚어 주는 것이 이 쿼리입니다. 다른 도구는 <a href=\"/agents/\">에이전트 개발자를 위한 안내</a>에 나와 있습니다."
     },
     {
       "id": "h-738097d0",
@@ -317,10 +935,18 @@
       "tr": "이 페이지가 주장하지 않는 것"
     },
     {
-      "id": "h-9acaa78c",
+      "id": "h-c9ba1227",
       "kind": "html",
-      "en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "tr": "오류 메시지, 컴파일 속도, 런타임 성능은 비교하지 않았고, 세 언어 중 어느 것도 Glyph에서 호출하거나 반대로 호출해 보지 않았습니다. 인용문은 각 프로젝트를 그 프로젝트 자신의 말로 설명한 것입니다. 각자 그 말에 얼마나 부합하는지는 여러분이 확인할 몫이며, <a href=\"/evidence/\">근거 페이지</a>에 있는 Glyph 자신의 주장도 마찬가지입니다."
+      "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
+      "tr": "오류 메시지, 컴파일 속도, 번들 크기, 런타임 성능은 비교하지 않았고, 같은 프로그램을 각 언어로 만들어 보지도 않았습니다. 이 언어들 중 어느 것도 Glyph에서 호출하거나 반대로 호출해 보지 않았습니다. \"가장 잘 맞는 용도\" 열은 각 프로젝트의 자체 문서를 읽고 정리한 것이지 측정한 것이 아니며, 목록에서의 위치는 순위가 아닙니다.",
+      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "was_tr": "오류 메시지, 컴파일 속도, 런타임 성능은 비교하지 않았고, 세 언어 중 어느 것도 Glyph에서 호출하거나 반대로 호출해 보지 않았습니다. 인용문은 각 프로젝트를 그 프로젝트 자신의 말로 설명한 것입니다. 각자 그 말에 얼마나 부합하는지는 여러분이 확인할 몫이며, <a href=\"/evidence/\">근거 페이지</a>에 있는 Glyph 자신의 주장도 마찬가지입니다."
+    },
+    {
+      "id": "h-7fb92c99",
+      "kind": "html",
+      "en": "The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "tr": "인용문은 각 프로젝트를 그 프로젝트 자신의 말로 설명한 것입니다. 각자 그 말에 얼마나 부합하는지는 여러분이 확인할 몫이며, <a href=\"/evidence/\">근거 페이지</a>에 있는 Glyph 자신의 주장도 마찬가지입니다."
     }
   ]
 }

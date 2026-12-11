@@ -2,19 +2,21 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "th",
-  "source_hash": "c1473253c170e78d",
+  "source_hash": "befabb9e22feb3a9",
   "segments": [
     {
       "id": "title",
       "kind": "title",
-      "en": "Why not ReScript, Gleam or Elm? · Glyph",
-      "tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm? · Glyph"
+      "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
+      "tr": "เปรียบเทียบทางเลือกแทน TypeScript: Flow, ReScript, Elm · Glyph",
+      "was_tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm? · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
-      "en": "Three typed languages that compile to JavaScript and are older and more proven than Glyph. Where each is ahead, and the four things Glyph does differently.",
-      "tr": "สามภาษาที่มี type และคอมไพล์เป็น JavaScript ซึ่งเก่ากว่าและพิสูจน์ตัวเองมากกว่า Glyph แต่ละตัวเหนือกว่าตรงไหน และสี่อย่างที่ Glyph ทำต่างออกไป"
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
+      "tr": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart และ Kotlin/JS เทียบกันแบบเคียงข้าง: output, การใช้ npm, JSON ตอนรัน, งานที่เหมาะที่สุด Glyph เป็นหนึ่งแถว",
+      "was_tr": "สามภาษาที่มี type และคอมไพล์เป็น JavaScript ซึ่งเก่ากว่าและพิสูจน์ตัวเองมากกว่า Glyph แต่ละตัวเหนือกว่าตรงไหน และสี่อย่างที่ Glyph ทำต่างออกไป"
     },
     {
       "id": "ns.heading",
@@ -47,6 +49,18 @@
       "tr": "ดูสิ่งที่จับได้"
     },
     {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Write your first program",
+      "tr": "เขียนโปรแกรมแรกของคุณ"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "ติดตั้ง สร้างโปรเจกต์ รัน ตั้งใจทำให้พัง แล้วอ่าน error ใช้เวลาประมาณสิบนาที"
+    },
+    {
       "id": "ns./design/vs-effect/.title",
       "kind": "ns.title",
       "en": "Glyph and Effect",
@@ -77,64 +91,420 @@
       "tr": "การออกแบบ &middot; การเปรียบเทียบ"
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm?"
+      "en": "TypeScript alternatives compared",
+      "tr": "เปรียบเทียบทางเลือกแทน TypeScript",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "ทำไมไม่ใช้ ReScript, Gleam หรือ Elm?"
     },
     {
-      "id": "h-af688b28",
+      "id": "h-6a074b85",
       "kind": "html",
-      "en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "tr": "ทั้งสามเป็นภาษาที่มี type และคอมไพล์เป็น JavaScript และทั้งสามเก่ากว่า มีคนใช้มากกว่า และนิ่งกว่า Glyph ถ้าคุณกำลังเลือกภาษาสำหรับ codebase ใหม่และไม่จำเป็นต้องอยู่ใกล้ TypeScript ก็ควรดูพวกมันก่อน ความต่างของ Glyph แคบกว่านั้น: มัน emit ซอร์ส TypeScript แทน JavaScript import แพ็กเกจ npm โดยได้ type จาก <code>.d.ts</code> ของแพ็กเกจเอง generate validator สำหรับตอนรันจาก type ของคุณ และคอมไพเลอร์ของมันตอบคิวรีเรื่องผลกระทบให้เอเจนต์ได้"
+      "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
+      "tr": "ทางเลือกเหล่านี้แบ่งได้สามแบบ บางตัวตรวจ JavaScript ธรรมดาและปล่อยให้มันเป็น JavaScript ต่อไป: JSDoc กับ <code>@ts-check</code> และ Flow บางตัวเป็นภาษาแยกที่คอมไพล์เป็น JavaScript: ReScript, Elm, PureScript, Gleam และ Reason กับ Melange บางตัวเป็นภาษาทั่วไปที่มี target เป็น JavaScript: Dart และ Kotlin/JS Glyph ไม่ใช่แบบไหนเลย มันคอมไพล์เป็นซอร์ส TypeScript output จึงเป็น <code>.ts</code> ธรรมดาที่ <code>tsc</code> ตรวจ และคุณเก็บไว้ได้ถ้าเลิกใช้ Glyph",
+      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
+      "was_tr": "ทั้งสามเป็นภาษาที่มี type และคอมไพล์เป็น JavaScript และทั้งสามเก่ากว่า มีคนใช้มากกว่า และนิ่งกว่า Glyph ถ้าคุณกำลังเลือกภาษาสำหรับ codebase ใหม่และไม่จำเป็นต้องอยู่ใกล้ TypeScript ก็ควรดูพวกมันก่อน ความต่างของ Glyph แคบกว่านั้น: มัน emit ซอร์ส TypeScript แทน JavaScript import แพ็กเกจ npm โดยได้ type จาก <code>.d.ts</code> ของแพ็กเกจเอง generate validator สำหรับตอนรันจาก type ของคุณ และคอมไพเลอร์ของมันตอบคิวรีเรื่องผลกระทบให้เอเจนต์ได้"
     },
     {
-      "id": "h-9db697b1",
+      "id": "h-0179e277",
       "kind": "html",
-      "en": "How each describes itself",
-      "tr": "แต่ละตัวอธิบายตัวเองอย่างไร"
+      "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
+      "tr": "ตรวจล่าสุดเมื่อ 2026-12-11 เทียบกับเอกสารของแต่ละโปรเจกต์เอง และเทียบกับ Glyph 0.1.229 ทุกช่องด้านล่างลิงก์ไปยังหน้าที่ข้อมูลมาจาก \"not documented\" หมายความว่าหน้าที่อ่านไม่ได้บอกไว้ ไม่ได้แปลว่าไม่มีฟีเจอร์นั้น",
+      "was_en": "How each describes itself",
+      "was_tr": "แต่ละตัวอธิบายตัวเองอย่างไร"
     },
     {
-      "id": "h-50946247",
+      "id": "h-45aaacba",
       "kind": "html",
-      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "tr": "หน้าแรกของ ReScript เปิดด้วย \"JavaScript Made Simple for Humans and AI\" และ \"Types &gt; Vibes\" และบอกว่ามัน \"compiles to clean, efficient JavaScript\" โดย \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" และเสนอว่าจะ \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+      "en": "Option",
+      "tr": "ตัวเลือก",
+      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "was_tr": "หน้าแรกของ ReScript เปิดด้วย \"JavaScript Made Simple for Humans and AI\" และ \"Types &gt; Vibes\" และบอกว่ามัน \"compiles to clean, efficient JavaScript\" โดย \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" และเสนอว่าจะ \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
     },
     {
-      "id": "h-07f5d70c",
+      "id": "h-1f36becc",
       "kind": "html",
-      "en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "tr": "หน้าแรกของ Gleam เรียกตัวเองว่า \"a friendly language for building type-safe systems that scale\" พร้อม \"No null values, no exceptions, clear error messages\" มันรันบน Erlang VM และ \"can additionally compile to JavaScript\" และ \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>)"
+      "en": "What it is",
+      "tr": "มันคืออะไร",
+      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
+      "was_tr": "หน้าแรกของ Gleam เรียกตัวเองว่า \"a friendly language for building type-safe systems that scale\" พร้อม \"No null values, no exceptions, clear error messages\" มันรันบน Erlang VM และ \"can additionally compile to JavaScript\" และ \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>)"
     },
     {
-      "id": "h-2b945603",
+      "id": "h-b2439bcb",
       "kind": "html",
-      "en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "tr": "หน้าแรกของ Elm อธิบายว่าเป็น \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" สำหรับ \"reliable web applications\" และบอกว่า Elm \"detects all API changes automatically\" เพื่อ \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+      "en": "Output",
+      "tr": "Output",
+      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "was_tr": "หน้าแรกของ Elm อธิบายว่าเป็น \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" สำหรับ \"reliable web applications\" และบอกว่า Elm \"detects all API changes automatically\" เพื่อ \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
     },
     {
-      "id": "h-01ac98c4",
+      "id": "h-0350139c",
       "kind": "html",
-      "en": "These quotes were read on 2026-11-19.",
-      "tr": "ข้อความที่ยกมานี้อ่านเมื่อวันที่ 2026-11-19"
+      "en": "Using an npm package",
+      "tr": "การใช้แพ็กเกจ npm",
+      "was_en": "These quotes were read on 2026-11-19.",
+      "was_tr": "ข้อความที่ยกมานี้อ่านเมื่อวันที่ 2026-11-19"
     },
     {
-      "id": "h-cb1468cf",
+      "id": "h-4a1bcf63",
       "kind": "html",
-      "en": "Where they are ahead",
-      "tr": "จุดที่พวกมันเหนือกว่า"
+      "en": "Typed JSON at run time",
+      "tr": "JSON ที่มี type ตอนรัน"
     },
     {
-      "id": "h-024dc204",
+      "id": "h-54879da2",
       "kind": "html",
-      "en": "Area",
-      "tr": "ด้าน"
+      "en": "Best fit",
+      "tr": "เหมาะที่สุดกับ"
     },
     {
-      "id": "h-13abaeff",
+      "id": "h-98f75409",
       "kind": "html",
-      "en": "ReScript, Gleam, Elm",
-      "tr": "ReScript, Gleam, Elm"
+      "en": "TypeScript itself",
+      "tr": "TypeScript เอง"
+    },
+    {
+      "id": "h-37478b4e",
+      "kind": "html",
+      "en": "\"JavaScript with syntax for types\" (<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>)",
+      "tr": "\"JavaScript with syntax for types\" (<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>)"
+    },
+    {
+      "id": "h-50a84c6f",
+      "kind": "html",
+      "en": "JavaScript; type annotations are erased (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "JavaScript โดย type annotation ถูกลบทิ้ง (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)"
+    },
+    {
+      "id": "h-62f712c0",
+      "kind": "html",
+      "en": "Reads the package's bundled declarations or its <code>@types</code> package (<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">consumption</a>)",
+      "tr": "อ่าน declaration ที่มากับแพ็กเกจ หรือแพ็กเกจ <code>@types</code> ของมัน (<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">consumption</a>)"
+    },
+    {
+      "id": "h-7527dd0c",
+      "kind": "html",
+      "en": "No: \"Type annotations never change the runtime behavior\" (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "ไม่: \"Type annotations never change the runtime behavior\" (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)"
+    },
+    {
+      "id": "h-586ae296",
+      "kind": "html",
+      "en": "The baseline every other row is measured against",
+      "tr": "ฐานที่ใช้วัดแถวอื่นทั้งหมด"
+    },
+    {
+      "id": "h-82ce0d71",
+      "kind": "html",
+      "en": "JSDoc + <code>@ts-check</code>",
+      "tr": "JSDoc + <code>@ts-check</code>"
+    },
+    {
+      "id": "h-cbbf98ca",
+      "kind": "html",
+      "en": "TypeScript's checker over JSDoc comments in <code>.js</code> files (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">handbook</a>)",
+      "tr": "ตัวตรวจของ TypeScript ที่ทำงานบน comment JSDoc ในไฟล์ <code>.js</code> (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">handbook</a>)"
+    },
+    {
+      "id": "h-793ad4f3",
+      "kind": "html",
+      "en": "The JavaScript you wrote",
+      "tr": "JavaScript ที่คุณเขียนนั่นเอง"
+    },
+    {
+      "id": "h-b20bd445",
+      "kind": "html",
+      "en": "Import types and <code>@import</code> read another module's declarations (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)",
+      "tr": "import type และ <code>@import</code> อ่าน declaration ของ module อื่น (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)"
+    },
+    {
+      "id": "h-2420fa67",
+      "kind": "html",
+      "en": "No; the types exist only for checking",
+      "tr": "ไม่ type มีไว้สำหรับการตรวจเท่านั้น"
+    },
+    {
+      "id": "h-ceb8c8d3",
+      "kind": "html",
+      "en": "Code that has to stay JavaScript",
+      "tr": "โค้ดที่ต้องเป็น JavaScript ต่อไป"
+    },
+    {
+      "id": "h-f1273dc7",
+      "kind": "html",
+      "en": "Flow",
+      "tr": "Flow"
+    },
+    {
+      "id": "h-46d4c476",
+      "kind": "html",
+      "en": "\"a typed dialect of JavaScript\" (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "\"a typed dialect of JavaScript\" (<a href=\"https://flow.org/\">flow.org</a>)"
+    },
+    {
+      "id": "h-144a2170",
+      "kind": "html",
+      "en": "JavaScript, after Babel or <code>flow-remove-types</code> strips the types (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)",
+      "tr": "JavaScript หลังจาก Babel หรือ <code>flow-remove-types</code> ลบ type ออก (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)"
+    },
+    {
+      "id": "h-14d38444",
+      "kind": "html",
+      "en": "A library definition in <code>flow-typed/</code>; without one, every export is <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)",
+      "tr": "library definition ใน <code>flow-typed/</code> ถ้าไม่มี ทุก export จะเป็น <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)"
+    },
+    {
+      "id": "h-74517e29",
+      "kind": "html",
+      "en": "No; the annotations are stripped before the code runs",
+      "tr": "ไม่ annotation ถูกลบออกก่อนโค้ดจะรัน"
+    },
+    {
+      "id": "h-0e027ff7",
+      "kind": "html",
+      "en": "Codebases already on Flow; React components (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "codebase ที่ใช้ Flow อยู่แล้ว และ component ของ React (<a href=\"https://flow.org/\">flow.org</a>)"
+    },
+    {
+      "id": "h-03178c40",
+      "kind": "html",
+      "en": "ReScript",
+      "tr": "ReScript"
+    },
+    {
+      "id": "h-9993a5a0",
+      "kind": "html",
+      "en": "A typed language that \"compiles to clean, efficient JavaScript\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "ภาษาที่มี type ซึ่ง \"compiles to clean, efficient JavaScript\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-3d0453e1",
+      "kind": "html",
+      "en": "JavaScript, plus generated TypeScript types (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "JavaScript พร้อม type ของ TypeScript ที่ generate ให้ (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-1d023269",
+      "kind": "html",
+      "en": "An <code>external</code> binding whose type you write (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>)",
+      "tr": "binding แบบ <code>external</code> ที่คุณเขียน type เอง (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>)"
+    },
+    {
+      "id": "h-f84c4b75",
+      "kind": "html",
+      "en": "A typed <code>JSON.parse</code> binding has \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)",
+      "tr": "binding <code>JSON.parse</code> ที่มี type นั้น \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)"
+    },
+    {
+      "id": "h-035e547b",
+      "kind": "html",
+      "en": "New code added to a JavaScript project through npm (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "โค้ดใหม่ที่เพิ่มเข้าไปในโปรเจกต์ JavaScript ผ่าน npm (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-bff0aac9",
+      "kind": "html",
+      "en": "Elm",
+      "tr": "Elm"
+    },
+    {
+      "id": "h-73e1f3e8",
+      "kind": "html",
+      "en": "\"A delightful language for reliable web applications\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "\"A delightful language for reliable web applications\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+    },
+    {
+      "id": "h-0bc08870",
+      "kind": "html",
+      "en": "A JavaScript file exposing <code>Elm.Main.init()</code> (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "ไฟล์ JavaScript ที่เปิดให้เรียก <code>Elm.Main.init()</code> (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)"
+    },
+    {
+      "id": "h-89bf86dd",
+      "kind": "html",
+      "en": "Not from Elm code: flags, ports and custom elements talk to JavaScript (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "เรียกจากโค้ด Elm ไม่ได้ ต้องคุยกับ JavaScript ผ่าน flag, port และ custom element (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)"
+    },
+    {
+      "id": "h-613a2508",
+      "kind": "html",
+      "en": "Decoders you write (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)",
+      "tr": "decoder ที่คุณเขียนเอง (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
+    },
+    {
+      "id": "h-5ebc9d1b",
+      "kind": "html",
+      "en": "Front ends that can live inside Elm (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "front end ที่อยู่ภายใน Elm ได้ทั้งหมด (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+    },
+    {
+      "id": "h-d5a13e16",
+      "kind": "html",
+      "en": "PureScript",
+      "tr": "PureScript"
+    },
+    {
+      "id": "h-f0ed876f",
+      "kind": "html",
+      "en": "\"A strongly-typed functional programming language that compiles to JavaScript\" (<a href=\"https://www.purescript.org/\">purescript.org</a>)",
+      "tr": "\"A strongly-typed functional programming language that compiles to JavaScript\" (<a href=\"https://www.purescript.org/\">purescript.org</a>)"
+    },
+    {
+      "id": "h-f05375ff",
+      "kind": "html",
+      "en": "One ES module per PureScript module (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)",
+      "tr": "ES module หนึ่งตัวต่อหนึ่ง module ของ PureScript (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)"
+    },
+    {
+      "id": "h-b7e9797a",
+      "kind": "html",
+      "en": "A foreign module whose exports you assign types (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)",
+      "tr": "foreign module ที่คุณกำหนด type ให้ export ของมันเอง (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)"
+    },
+    {
+      "id": "h-6d0ea8ae",
+      "kind": "html",
+      "en": "Not documented",
+      "tr": "ไม่ได้ระบุไว้ในเอกสาร"
+    },
+    {
+      "id": "h-b95728b6",
+      "kind": "html",
+      "en": "Teams that want Haskell-style functional code on JavaScript",
+      "tr": "ทีมที่อยากเขียนโค้ด functional สไตล์ Haskell บน JavaScript"
+    },
+    {
+      "id": "h-b93ece7e",
+      "kind": "html",
+      "en": "Gleam",
+      "tr": "Gleam"
+    },
+    {
+      "id": "h-7a8190e5",
+      "kind": "html",
+      "en": "\"a friendly language for building type-safe systems that scale\" (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "\"a friendly language for building type-safe systems that scale\" (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-d6fe1de0",
+      "kind": "html",
+      "en": "Erlang, or JavaScript with TypeScript definitions (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "Erlang หรือ JavaScript พร้อม TypeScript definition (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-9cdb7c64",
+      "kind": "html",
+      "en": "An external with type annotations the compiler \"cannot verify\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)",
+      "tr": "external ที่มี type annotation ซึ่งคอมไพเลอร์ \"cannot verify\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)"
+    },
+    {
+      "id": "h-7f972253",
+      "kind": "html",
+      "en": "Decoders from <code>gleam/dynamic/decode</code> (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)",
+      "tr": "decoder จาก <code>gleam/dynamic/decode</code> (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)"
+    },
+    {
+      "id": "h-629426c2",
+      "kind": "html",
+      "en": "Projects on the Erlang VM that also want the browser (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "โปรเจกต์บน Erlang VM ที่อยากได้เบราว์เซอร์ด้วย (<a href=\"https://gleam.run/\">gleam.run</a>)"
+    },
+    {
+      "id": "h-b8928584",
+      "kind": "html",
+      "en": "Reason + Melange",
+      "tr": "Reason + Melange"
+    },
+    {
+      "id": "h-1de771de",
+      "kind": "html",
+      "en": "Reason, a syntax for OCaml, with Melange, \"OCaml for JavaScript developers\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>, <a href=\"https://melange.re/v7.0.1/\">melange.re</a>)",
+      "tr": "Reason ซึ่งเป็น syntax สำหรับ OCaml ใช้คู่กับ Melange ซึ่งเป็น \"OCaml for JavaScript developers\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>, <a href=\"https://melange.re/v7.0.1/\">melange.re</a>)"
+    },
+    {
+      "id": "h-433b7802",
+      "kind": "html",
+      "en": "JavaScript, through Melange (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "JavaScript ผ่าน Melange (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)"
+    },
+    {
+      "id": "h-3733d951",
+      "kind": "html",
+      "en": "A binding with type annotations (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)",
+      "tr": "binding ที่มี type annotation (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)"
+    },
+    {
+      "id": "h-aecba71e",
+      "kind": "html",
+      "en": "Code shared between OCaml and JavaScript (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "โค้ดที่ใช้ร่วมกันระหว่าง OCaml และ JavaScript (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)"
+    },
+    {
+      "id": "h-5a5c3f75",
+      "kind": "html",
+      "en": "Dart",
+      "tr": "Dart"
+    },
+    {
+      "id": "h-8edb810d",
+      "kind": "html",
+      "en": "\"a client-optimized language for developing fast apps on any platform\" (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "\"a client-optimized language for developing fast apps on any platform\" (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-e4857c3c",
+      "kind": "html",
+      "en": "JavaScript or WebAssembly on the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "JavaScript หรือ WebAssembly บนเว็บ (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-475895e3",
+      "kind": "html",
+      "en": "External interop members you declare (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)",
+      "tr": "external interop member ที่คุณประกาศเอง (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)"
+    },
+    {
+      "id": "h-932f0f7b",
+      "kind": "html",
+      "en": "Generated code from <code>json_serializable</code> (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)",
+      "tr": "โค้ดที่ generate จาก <code>json_serializable</code> (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)"
+    },
+    {
+      "id": "h-ad016608",
+      "kind": "html",
+      "en": "Flutter apps that also target the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "แอป Flutter ที่มีเว็บเป็น target ด้วย (<a href=\"https://dart.dev/overview\">dart.dev</a>)"
+    },
+    {
+      "id": "h-db594aa1",
+      "kind": "html",
+      "en": "Kotlin's JavaScript target (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "target JavaScript ของ Kotlin (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
+    },
+    {
+      "id": "h-d6634c76",
+      "kind": "html",
+      "en": "JavaScript, ES5 to ES2020 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "JavaScript ตั้งแต่ ES5 ถึง ES2020 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
+    },
+    {
+      "id": "h-593aea81",
+      "kind": "html",
+      "en": "Wrappers or <code>external</code> declarations, or <code>dynamic</code> without type safety (<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)",
+      "tr": "wrapper หรือ declaration แบบ <code>external</code> หรือ <code>dynamic</code> ที่ไม่มี type safety (<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)"
+    },
+    {
+      "id": "h-67c0503f",
+      "kind": "html",
+      "en": "<code>kotlinx.serialization</code> (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)",
+      "tr": "<code>kotlinx.serialization</code> (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)"
+    },
+    {
+      "id": "h-9f35d6bd",
+      "kind": "html",
+      "en": "Logic shared with a JVM backend or mobile apps (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "logic ที่ใช้ร่วมกับ backend บน JVM หรือแอปมือถือ (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)"
     },
     {
       "id": "h-1aff4871",
@@ -143,16 +513,218 @@
       "tr": "Glyph"
     },
     {
+      "id": "h-bebc16cc",
+      "kind": "html",
+      "en": "A typed language for code that agents write and people review",
+      "tr": "ภาษาที่มี type สำหรับโค้ดที่เอเจนต์เขียนและคนรีวิว"
+    },
+    {
+      "id": "h-3988d011",
+      "kind": "html",
+      "en": "TypeScript source, checked by <code>tsc --strict</code> (<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">emitted TypeScript</a>)",
+      "tr": "ซอร์ส TypeScript ที่ <code>tsc --strict</code> ตรวจ (<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">TypeScript ที่ emit ออกมา</a>)"
+    },
+    {
+      "id": "h-2e1499d4",
+      "kind": "html",
+      "en": "Imported by name and typed from its own <code>.d.ts</code>, by <code>tsc</code> (<a href=\"/answers/imports/\">imports</a>)",
+      "tr": "import ด้วยชื่อ และได้ type จาก <code>.d.ts</code> ของแพ็กเกจเองโดย <code>tsc</code> (<a href=\"/answers/imports/\">imports</a>)"
+    },
+    {
+      "id": "h-457e0f78",
+      "kind": "html",
+      "en": "A check generated from the type: <code>json.parse&lt;User&gt;</code> (<a href=\"/answers/typed-apis/\">validators</a>)",
+      "tr": "การตรวจที่ generate จาก type: <code>json.parse&lt;User&gt;</code> (<a href=\"/answers/typed-apis/\">validator</a>)"
+    },
+    {
+      "id": "h-faccef5d",
+      "kind": "html",
+      "en": "TypeScript codebases where an agent writes much of the code; pre-1.0",
+      "tr": "codebase TypeScript ที่เอเจนต์เขียนโค้ดส่วนใหญ่ ยังไม่ถึง 1.0"
+    },
+    {
+      "id": "h-9c47037f",
+      "kind": "html",
+      "en": "The documentation was read on 2026-12-11. The rows follow how often each option comes up when people ask for TypeScript alternatives, which is not a ranking. Runtimes such as Deno and Bun are left out: they run TypeScript rather than replace it.",
+      "tr": "อ่านเอกสารเมื่อ 2026-12-11 ลำดับแถวเรียงตามความถี่ที่แต่ละตัวถูกพูดถึงเมื่อมีคนถามหาทางเลือกแทน TypeScript ไม่ใช่การจัดอันดับ runtime อย่าง Deno และ Bun ไม่ได้รวมไว้ เพราะพวกมันรัน TypeScript ไม่ได้มาแทนที่"
+    },
+    {
+      "id": "h-81716e31",
+      "kind": "html",
+      "en": "When to stay on TypeScript",
+      "tr": "เมื่อไรควรอยู่กับ TypeScript ต่อ"
+    },
+    {
+      "id": "h-a2162542",
+      "kind": "html",
+      "en": "Many of the reasons people look for an alternative can be met without leaving TypeScript. A stricter <code>tsconfig</code> (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>) closes several of the holes that start the search. If the build step is the problem, JSDoc with <code>@ts-check</code> keeps plain <code>.js</code> files under the same checker. If error handling is, a library such as Effect gives typed errors inside TypeScript; <a href=\"/design/vs-effect/\">Glyph and Effect</a> compares a library with a language. If it is consistency across a team, a lint setup and a schema library cover a lot, and <a href=\"/answers/vs-tooled-ts/\">Glyph vs tooled TypeScript</a> lists what strict <code>tsc</code>, zod and eslint still let through.",
+      "tr": "เหตุผลหลายข้อที่ทำให้คนมองหาทางเลือกอื่นแก้ได้โดยไม่ต้องออกจาก TypeScript <code>tsconfig</code> ที่เข้มขึ้น (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>) ปิดช่องโหว่หลายจุดที่เป็นจุดเริ่มของการค้นหา ถ้าปัญหาคือขั้นตอน build การใช้ JSDoc กับ <code>@ts-check</code> ทำให้ไฟล์ <code>.js</code> ธรรมดาอยู่ใต้ตัวตรวจตัวเดียวกัน ถ้าปัญหาคือการจัดการ error ไลบรารีอย่าง Effect ให้ error ที่มี type ภายใน TypeScript <a href=\"/design/vs-effect/\">Glyph และ Effect</a> เปรียบเทียบไลบรารีกับภาษา ถ้าปัญหาคือความสม่ำเสมอทั่วทั้งทีม ชุด lint และไลบรารี schema ช่วยได้มาก และ <a href=\"/answers/vs-tooled-ts/\">Glyph เทียบกับ TypeScript ที่มีเครื่องมือครบ</a> แสดงสิ่งที่ <code>tsc</code> แบบ strict, zod และ eslint ยังปล่อยผ่าน"
+    },
+    {
+      "id": "h-656d7063",
+      "kind": "html",
+      "en": "A separate language earns its cost when you want guarantees a config file cannot switch off, or a runtime model TypeScript does not have: Elm's architecture, the Erlang VM, or Flutter.",
+      "tr": "ภาษาแยกจะคุ้มค่าก็ต่อเมื่อคุณต้องการการรับประกันที่ไฟล์ config ปิดไม่ได้ หรือโมเดล runtime ที่ TypeScript ไม่มี: architecture ของ Elm, Erlang VM หรือ Flutter"
+    },
+    {
+      "id": "h-92eccc7a",
+      "kind": "html",
+      "en": "JSDoc and @ts-check",
+      "tr": "JSDoc และ @ts-check"
+    },
+    {
+      "id": "h-6e9ddcc4",
+      "kind": "html",
+      "en": "TypeScript can check plain JavaScript. Its handbook says that in a <code>.js</code> file \"types can often be inferred\", and that when they can't, \"they can be specified using JSDoc syntax\". Adding <code>// @ts-check</code> to the first line of a file makes TypeScript report errors there (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS projects</a>). Import types and the <code>@import</code> tag bring in another module's declarations, and these \"don't actually import files at runtime\" (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>).",
+      "tr": "TypeScript ตรวจ JavaScript ธรรมดาได้ handbook ของมันบอกว่าในไฟล์ <code>.js</code> \"types can often be inferred\" และเมื่ออนุมานไม่ได้ \"they can be specified using JSDoc syntax\" การเพิ่ม <code>// @ts-check</code> ที่บรรทัดแรกของไฟล์ทำให้ TypeScript รายงาน error ในไฟล์นั้น (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS projects</a>) import type และแท็ก <code>@import</code> ดึง declaration ของ module อื่นเข้ามา และสิ่งเหล่านี้ \"don't actually import files at runtime\" (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)"
+    },
+    {
+      "id": "h-79a1745f",
+      "kind": "html",
+      "en": "Pick it when the code has to stay JavaScript: a library that ships its source unchanged, a team that wants no compile step, or a codebase taking on types one file at a time. The trade-off is that the types live in comments, which get long once generics and unions appear, and that it is the same checker with the same exits (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>). It is another way to write TypeScript's types, not a stricter one.",
+      "tr": "เลือกมันเมื่อโค้ดต้องเป็น JavaScript ต่อไป: ไลบรารีที่ปล่อยซอร์สออกไปโดยไม่แก้ ทีมที่ไม่อยากมีขั้นตอนคอมไพล์ หรือ codebase ที่ค่อยๆ เพิ่ม type ทีละไฟล์ ข้อแลกเปลี่ยนคือ type อยู่ใน comment ซึ่งยาวขึ้นเมื่อมี generic และ union และมันคือตัวตรวจตัวเดิมที่มีทางออกแบบเดิม (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>) มันเป็นอีกวิธีหนึ่งในการเขียน type ของ TypeScript ไม่ได้เข้มกว่า"
+    },
+    {
+      "id": "h-45dbbd91",
+      "kind": "html",
+      "en": "Flow's home page calls it \"a typed dialect of JavaScript\" that \"looks like TypeScript now\", with <code>component</code>, <code>renders</code> and <code>match</code> added (<a href=\"https://flow.org/\">flow.org</a>), and it was at v0.346.0 when this page was checked. Before the code runs, you \"setup a compiler to strip away Flow types\", either Babel or <code>flow-remove-types</code> (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>).",
+      "tr": "หน้าแรกของ Flow เรียกมันว่า \"a typed dialect of JavaScript\" ที่ \"looks like TypeScript now\" โดยเพิ่ม <code>component</code>, <code>renders</code> และ <code>match</code> เข้ามา (<a href=\"https://flow.org/\">flow.org</a>) และอยู่ที่ v0.346.0 ตอนที่ตรวจหน้านี้ ก่อนโค้ดจะรัน คุณต้อง \"setup a compiler to strip away Flow types\" จะเป็น Babel หรือ <code>flow-remove-types</code> ก็ได้ (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)"
+    },
+    {
+      "id": "h-33a1a24d",
+      "kind": "html",
+      "en": "Pick it when a codebase already uses Flow, or when its React features are what you are after: a prop that only accepts components rendering a given component, and a <code>match</code> checked for missing cases. The trade-off is npm. Flow does not read a package's TypeScript declarations; it reads a library definition from <code>flow-typed/</code>, found in the flow-typed repository or written by you, and a dependency without one has \"all of its exports\" marked <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>).",
+      "tr": "เลือกมันเมื่อ codebase ใช้ Flow อยู่แล้ว หรือเมื่อสิ่งที่คุณต้องการคือฟีเจอร์ด้าน React ของมัน: prop ที่รับเฉพาะ component ที่ render component ที่กำหนด และ <code>match</code> ที่ตรวจว่ามี case ขาดหรือไม่ ข้อแลกเปลี่ยนคือ npm Flow ไม่อ่าน declaration แบบ TypeScript ของแพ็กเกจ มันอ่าน library definition จาก <code>flow-typed/</code> ที่หาได้จาก repository ของ flow-typed หรือที่คุณเขียนเอง และ dependency ที่ไม่มีจะถูกกำหนดให้ \"all of its exports\" เป็น <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)"
+    },
+    {
+      "id": "h-4b8d55fb",
+      "kind": "html",
+      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and promises \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It \"compiles to clean, efficient JavaScript\", can \"automatically generate TypeScript types\", and says that to leave, you \"remove all source files and keep its clean JavaScript output\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "tr": "หน้าแรกของ ReScript เปิดด้วย \"JavaScript Made Simple for Humans and AI\" และสัญญาว่า \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" มัน \"compiles to clean, efficient JavaScript\" สามารถ \"automatically generate TypeScript types\" และบอกว่าถ้าจะเลิกใช้ คุณ \"remove all source files and keep its clean JavaScript output\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)"
+    },
+    {
+      "id": "h-80f539dd",
+      "kind": "html",
+      "en": "Pick it for new code where you want a sound type system from the OCaml family and can add it to an existing JavaScript project through npm. The trade-off is the boundary. \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\", and \"The type for the binding is mandatory\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>): you write the type of each JavaScript value you use, and the compiler takes your word for it. Its JSON guide binds <code>JSON.parse</code> to an expected type and notes there is \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>).",
+      "tr": "เลือกมันสำหรับโค้ดใหม่ที่คุณต้องการระบบ type ที่ sound จากตระกูล OCaml และเพิ่มเข้าไปในโปรเจกต์ JavaScript ที่มีอยู่ผ่าน npm ได้ ข้อแลกเปลี่ยนคือขอบเขตระหว่างสองฝั่ง \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" และ \"The type for the binding is mandatory\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>): คุณเขียน type ของค่า JavaScript ทุกตัวที่ใช้ และคอมไพเลอร์เชื่อตามที่คุณบอก คู่มือ JSON ของมัน bind <code>JSON.parse</code> เข้ากับ type ที่คาดไว้ และระบุว่า \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)"
+    },
+    {
+      "id": "h-edd61c8e",
+      "kind": "html",
+      "en": "Elm describes itself as \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\" Its home page cites NoRedInk: 300k+ lines later, \"they still have not had to scramble to fix a confusing runtime exception in production.\" It also says Elm can \"guarantee that every single Elm package follows semantic versioning precisely\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "tr": "Elm อธิบายตัวเองว่า \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\" หน้าแรกของมันอ้างถึง NoRedInk: หลังจากโค้ดมากกว่า 300k บรรทัด \"they still have not had to scramble to fix a confusing runtime exception in production.\" และยังบอกว่า Elm สามารถ \"guarantee that every single Elm package follows semantic versioning precisely\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)"
+    },
+    {
+      "id": "h-39e3e8d5",
+      "kind": "html",
+      "en": "Pick it for a front end you can build inside Elm's architecture, where its guarantees cover the whole application. The trade-off is the wall around it. Elm reaches JavaScript through \"three interop mechanisms\", flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>), so an npm package runs on the JavaScript side of a port rather than being called from Elm. JSON comes in through decoders you write; the guide notes that \"The decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "tr": "เลือกมันสำหรับ front end ที่คุณสร้างภายใน architecture ของ Elm ได้ ซึ่งการรับประกันของมันครอบคลุมทั้งแอปพลิเคชัน ข้อแลกเปลี่ยนคือกำแพงที่ล้อมมันไว้ Elm ติดต่อ JavaScript ผ่าน \"three interop mechanisms\" คือ flag, port และ custom element (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>) แพ็กเกจ npm จึงรันอยู่ฝั่ง JavaScript ของ port แทนที่จะถูกเรียกจาก Elm JSON เข้ามาผ่าน decoder ที่คุณเขียน คู่มือบอกว่า \"The decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
+    },
+    {
+      "id": "h-1ba6b43d",
+      "kind": "html",
+      "en": "PureScript is \"A strongly-typed functional programming language that compiles to JavaScript\", and lists the benefit \"Compile to readable JavaScript and reuse existing JavaScript code easily\" (<a href=\"https://www.purescript.org/\">purescript.org</a>). Each module becomes its own ES module, and \"PureScript code does not rely on any runtime libraries\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>).",
+      "tr": "PureScript คือ \"A strongly-typed functional programming language that compiles to JavaScript\" และระบุข้อดีว่า \"Compile to readable JavaScript and reuse existing JavaScript code easily\" (<a href=\"https://www.purescript.org/\">purescript.org</a>) แต่ละ module กลายเป็น ES module ของตัวเอง และ \"PureScript code does not rely on any runtime libraries\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)"
+    },
+    {
+      "id": "h-c1549741",
+      "kind": "html",
+      "en": "Pick it if your team is at home with Haskell-style type classes and wants that on a JavaScript runtime. The trade-off is distance from TypeScript, in syntax and in idiom, and the foreign function interface. JavaScript comes in through a foreign module where \"we simply assign a type to the exports\", and the guide is plain about the edge: \"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>).",
+      "tr": "เลือกมันถ้าทีมของคุณคุ้นกับ type class สไตล์ Haskell และอยากได้แบบนั้นบน runtime ของ JavaScript ข้อแลกเปลี่ยนคือระยะห่างจาก TypeScript ทั้งด้าน syntax และสำนวนการเขียน และ foreign function interface JavaScript เข้ามาผ่าน foreign module ที่ \"we simply assign a type to the exports\" และคู่มือพูดถึงขอบเขตนี้ตรงๆ: \"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)"
+    },
+    {
+      "id": "h-e10ed4cb",
+      "kind": "html",
+      "en": "Gleam is \"a friendly language for building type-safe systems that scale\", running on the Erlang virtual machine. It \"can additionally compile to JavaScript\", \"also generates TypeScript definitions\", and comes with \"compiler, build tool, formatter, editor integrations, and package manager all built in\" (<a href=\"https://gleam.run/\">gleam.run</a>). Untyped data goes through <code>gleam/dynamic/decode</code>, \"a type-safe and composable way to convert dynamic data into some desired type\" (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>).",
+      "tr": "Gleam คือ \"a friendly language for building type-safe systems that scale\" ที่รันบน Erlang virtual machine มัน \"can additionally compile to JavaScript\" \"also generates TypeScript definitions\" และมาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" (<a href=\"https://gleam.run/\">gleam.run</a>) ข้อมูลที่ไม่มี type ผ่าน <code>gleam/dynamic/decode</code> ซึ่งเป็น \"a type-safe and composable way to convert dynamic data into some desired type\" (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)"
+    },
+    {
+      "id": "h-0052e65a",
+      "kind": "html",
+      "en": "Pick it when the Erlang VM is part of the plan, or when one language for a BEAM backend and a browser front end appeals. The trade-off for a TypeScript team is that JavaScript is the second target, and npm code comes in through externals. Their annotations \"must always be written\", and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>).",
+      "tr": "เลือกมันเมื่อ Erlang VM เป็นส่วนหนึ่งของแผน หรือเมื่อการใช้ภาษาเดียวทั้ง backend บน BEAM และ front end ในเบราว์เซอร์ฟังดูน่าสนใจ ข้อแลกเปลี่ยนสำหรับทีม TypeScript คือ JavaScript เป็น target อันดับสอง และโค้ดจาก npm เข้ามาผ่าน external ซึ่ง annotation ของมัน \"must always be written\" และคอมไพเลอร์ \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)"
+    },
+    {
+      "id": "h-4861b00b",
+      "kind": "html",
+      "en": "Reason and Melange",
+      "tr": "Reason และ Melange"
+    },
+    {
+      "id": "h-5cced394",
+      "kind": "html",
+      "en": "Reason \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\", and its site says to \"Use Melange to compile to JavaScript\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>). Melange calls itself \"OCaml for JavaScript developers\", says you can \"Use existing JavaScript packages from NPM\", and \"has first-class integration with Dune, OCaml's most used build system\" (<a href=\"https://melange.re/v7.0.1/\">melange.re</a>). A JavaScript value comes in through a binding, which \"includes type annotations so that there's no ambiguity about the types\" (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>).",
+      "tr": "Reason \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\" และเว็บไซต์ของมันบอกให้ \"Use Melange to compile to JavaScript\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>) Melange เรียกตัวเองว่า \"OCaml for JavaScript developers\" บอกว่าคุณสามารถ \"Use existing JavaScript packages from NPM\" และ \"has first-class integration with Dune, OCaml's most used build system\" (<a href=\"https://melange.re/v7.0.1/\">melange.re</a>) ค่า JavaScript เข้ามาผ่าน binding ซึ่ง \"includes type annotations so that there's no ambiguity about the types\" (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)"
+    },
+    {
+      "id": "h-4390cdbf",
+      "kind": "html",
+      "en": "Older articles that say \"ReasonML\" may mean what is now either ReScript or Reason with Melange; the two are separate projects with separate syntax. Pick Reason and Melange when you already work in OCaml, or want one codebase across an OCaml server and a JavaScript front end. The trade-off is two toolchains to learn, OCaml's and npm's, and a binding for each package.",
+      "tr": "บทความเก่าที่พูดถึง \"ReasonML\" อาจหมายถึงสิ่งที่ปัจจุบันเป็น ReScript หรือ Reason กับ Melange ก็ได้ ทั้งสองเป็นโปรเจกต์แยกกันและมี syntax แยกกัน เลือก Reason และ Melange เมื่อคุณทำงานกับ OCaml อยู่แล้ว หรืออยากได้ codebase เดียวที่ครอบคลุมทั้งเซิร์ฟเวอร์ OCaml และ front end JavaScript ข้อแลกเปลี่ยนคือต้องเรียนสอง toolchain คือของ OCaml และของ npm และต้องมี binding สำหรับแต่ละแพ็กเกจ"
+    },
+    {
+      "id": "h-a9c69530",
+      "kind": "html",
+      "en": "Dart is \"a client-optimized language for developing fast apps on any platform\", and \"Its web compilers translate Dart into JavaScript or WebAssembly\". It powers Flutter, \"a popular, multi-platform UI toolkit\" (<a href=\"https://dart.dev/overview\">dart.dev</a>). JSON goes through <code>dart:convert</code>, or through <code>json_serializable</code>, where \"the Dart build system generates serialization and deserialization code for you\" (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>).",
+      "tr": "Dart คือ \"a client-optimized language for developing fast apps on any platform\" และ \"Its web compilers translate Dart into JavaScript or WebAssembly\" มันเป็นฐานของ Flutter ซึ่งเป็น \"a popular, multi-platform UI toolkit\" (<a href=\"https://dart.dev/overview\">dart.dev</a>) JSON ผ่าน <code>dart:convert</code> หรือผ่าน <code>json_serializable</code> ที่ \"the Dart build system generates serialization and deserialization code for you\" (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)"
+    },
+    {
+      "id": "h-35c32553",
+      "kind": "html",
+      "en": "Pick it when the product is a Flutter app and the web is one of its targets. The trade-off is that Dart is a platform of its own rather than a layer over JavaScript. To use a JavaScript API you \"Declare external interop members to call JS APIs and receive JS values\", with interop types that are \"a JS type provided by Dart or an extension type wrapping an interop type\" (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>).",
+      "tr": "เลือกมันเมื่อผลิตภัณฑ์เป็นแอป Flutter และเว็บเป็นหนึ่งใน target ข้อแลกเปลี่ยนคือ Dart เป็นแพลตฟอร์มของตัวเอง ไม่ใช่ชั้นที่ครอบ JavaScript การจะใช้ JavaScript API คุณต้อง \"Declare external interop members to call JS APIs and receive JS values\" โดยใช้ interop type ที่เป็น \"a JS type provided by Dart or an extension type wrapping an interop type\" (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)"
+    },
+    {
+      "id": "h-c9e4cd5e",
+      "kind": "html",
+      "en": "Kotlin/JS \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\". It is set up through the Kotlin Multiplatform Gradle plugin, which handles bundling and \"adding JavaScript dependencies directly from npm\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>). JSON goes through <code>kotlinx.serialization</code>, which supports \"all platforms, including JVM, JavaScript, and Native\" (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>).",
+      "tr": "Kotlin/JS \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\" ตั้งค่าผ่าน Gradle plugin ของ Kotlin Multiplatform ซึ่งจัดการเรื่อง bundling และ \"adding JavaScript dependencies directly from npm\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>) JSON ผ่าน <code>kotlinx.serialization</code> ซึ่งรองรับ \"all platforms, including JVM, JavaScript, and Native\" (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)"
+    },
+    {
+      "id": "h-ae54a0f6",
+      "kind": "html",
+      "en": "Pick it when a team already writes Kotlin, for Android or a JVM backend, and wants to share that logic with the web; sharing logic between a frontend and a JVM backend is the first use case its docs list. The trade-off is the npm boundary. To use a library \"you can create your own type-safe wrappers or use community-maintained wrappers\", or use the <code>dynamic</code> type \"at the cost of type safety\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>, <a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>).",
+      "tr": "เลือกมันเมื่อทีมเขียน Kotlin อยู่แล้ว สำหรับ Android หรือ backend บน JVM และอยากใช้ logic นั้นร่วมกับเว็บ การใช้ logic ร่วมกันระหว่าง frontend กับ backend บน JVM เป็น use case แรกที่เอกสารของมันระบุ ข้อแลกเปลี่ยนคือขอบเขตกับ npm การจะใช้ไลบรารี \"you can create your own type-safe wrappers or use community-maintained wrappers\" หรือใช้ type <code>dynamic</code> \"at the cost of type safety\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>, <a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)"
+    },
+    {
+      "id": "h-cb1468cf",
+      "kind": "html",
+      "en": "Where they are ahead",
+      "tr": "จุดที่พวกมันเหนือกว่า"
+    },
+    {
+      "id": "h-c26ef213",
+      "kind": "html",
+      "en": "Set against Glyph, the options above have these on their side.",
+      "tr": "เมื่อเทียบกับ Glyph ตัวเลือกด้านบนมีข้อได้เปรียบเหล่านี้"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "ด้าน"
+    },
+    {
+      "id": "h-a12e4d54",
+      "kind": "html",
+      "en": "The other options",
+      "tr": "ตัวเลือกอื่นๆ",
+      "was_en": "ReScript, Gleam, Elm",
+      "was_tr": "ReScript, Gleam, Elm"
+    },
+    {
       "id": "h-25e271b6",
       "kind": "html",
       "en": "Maturity",
       "tr": "ความเติบโตเต็มที่"
     },
     {
-      "id": "h-1114b65a",
+      "id": "h-2a09187b",
       "kind": "html",
-      "en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ ReScript แสดงโลโก้บริษัทเต็มหน้า ส่วน Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production"
+      "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
+      "tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production Flutter รันบน Dart และ Flow ออกรุ่นมาจนเลย v0.346 แล้ว",
+      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
+      "was_tr": "ใช้งานจริงใน production มาหลายปี หน้าแรกของ ReScript แสดงโลโก้บริษัทเต็มหน้า ส่วน Elm อ้างถึง NoRedInk ที่มีโค้ดมากกว่า 300k บรรทัดและไม่มี runtime exception ที่สับสนใน production"
     },
     {
       "id": "h-d39753e9",
@@ -203,16 +775,20 @@
       "tr": "เครื่องมือและ ecosystem"
     },
     {
-      "id": "h-c2efa572",
+      "id": "h-5d36aed8",
       "kind": "html",
-      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ส่วน Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน"
+      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
+      "tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน และ Flutter มี UI toolkit ของตัวเอง",
+      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
+      "was_tr": "Gleam มาพร้อม \"compiler, build tool, formatter, editor integrations, and package manager all built in\" ส่วน Elm บังคับใช้ semantic versioning กับแพ็กเกจของมัน"
     },
     {
-      "id": "h-dd64be5b",
+      "id": "h-9e47459b",
       "kind": "html",
-      "en": "npm for packages; the VS Code extension is built from source",
-      "tr": "ใช้ npm สำหรับแพ็กเกจ extension ของ VS Code ต้อง build จากซอร์ส"
+      "en": "npm for packages; a VS Code extension on the Marketplace",
+      "tr": "ใช้ npm สำหรับแพ็กเกจ และมี extension ของ VS Code บน Marketplace",
+      "was_en": "npm for packages; the VS Code extension is built from source",
+      "was_tr": "ใช้ npm สำหรับแพ็กเกจ extension ของ VS Code ต้อง build จากซอร์ส"
     },
     {
       "id": "h-27445f6a",
@@ -221,10 +797,12 @@
       "tr": "เป้าหมาย"
     },
     {
-      "id": "h-449df469",
+      "id": "h-6c5c5a02",
       "kind": "html",
-      "en": "Gleam also runs on the Erlang VM",
-      "tr": "Gleam รันบน Erlang VM ได้ด้วย"
+      "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
+      "tr": "Gleam รันบน Erlang VM ได้ด้วย Dart คอมไพล์เป็น WebAssembly ได้นอกจาก JavaScript และ Kotlin ใช้โค้ดร่วมกับ Android, iOS และ JVM ได้",
+      "was_en": "Gleam also runs on the Erlang VM",
+      "was_tr": "Gleam รันบน Erlang VM ได้ด้วย"
     },
     {
       "id": "h-216bd394",
@@ -233,16 +811,44 @@
       "tr": "TypeScript เท่านั้น สำหรับ Node และเบราว์เซอร์"
     },
     {
-      "id": "h-939c7737",
+      "id": "h-24b31b4d",
       "kind": "html",
-      "en": "What Glyph does differently",
-      "tr": "สิ่งที่ Glyph ทำต่างออกไป"
+      "en": "No build step",
+      "tr": "ไม่มีขั้นตอน build",
+      "was_en": "What Glyph does differently",
+      "was_tr": "สิ่งที่ Glyph ทำต่างออกไป"
     },
     {
-      "id": "h-3e2381c1",
+      "id": "h-b1ba4e5b",
       "kind": "html",
-      "en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "tr": "แต่ละข้อนี้รันบน Glyph 0.1.149 สำหรับหน้านี้"
+      "en": "JSDoc with <code>@ts-check</code> runs as written",
+      "tr": "JSDoc กับ <code>@ts-check</code> รันได้ตามที่เขียน",
+      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
+      "was_tr": "แต่ละข้อนี้รันบน Glyph 0.1.149 สำหรับหน้านี้"
+    },
+    {
+      "id": "h-874a917a",
+      "kind": "html",
+      "en": "<code>glyph build</code> and <code>tsc</code> run before anything else does",
+      "tr": "<code>glyph build</code> และ <code>tsc</code> ต้องรันก่อนสิ่งอื่นทั้งหมด"
+    },
+    {
+      "id": "h-459bb5bb",
+      "kind": "html",
+      "en": "Where Glyph fits",
+      "tr": "Glyph อยู่ตรงไหน"
+    },
+    {
+      "id": "h-b6c7784a",
+      "kind": "html",
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "tr": "Glyph คง output และ ecosystem ของ TypeScript ไว้ และเปลี่ยนสิ่งที่คุณเขียน: ภาษาที่เข้มกว่า ไม่มี <code>any</code> และไม่มี cast โดยคอมไพเลอร์ของมันเป็นตัวเขียน TypeScript มันมุ่งไปที่ codebase ที่เอเจนต์เขียนโค้ดส่วนใหญ่และคนเป็นผู้รีวิว ถ้าคุณค้นหาภาษาที่คอมไพล์เป็น TypeScript นี่คือหนึ่งในนั้น และตัวอย่างสี่ข้อด้านล่างแสดงว่าในทางปฏิบัติหมายความว่าอย่างไร"
+    },
+    {
+      "id": "h-5e1055d5",
+      "kind": "html",
+      "en": "<strong>Checked against Glyph 0.1.229 on 2026-12-11.</strong>",
+      "tr": "<strong>ตรวจกับ Glyph 0.1.229 เมื่อ 2026-12-11</strong>"
     },
     {
       "id": "h-d2f85608",
@@ -263,16 +869,20 @@
       "tr": "มัน import แพ็กเกจ npm โดยได้ type จาก declaration ของแพ็กเกจเอง"
     },
     {
-      "id": "h-0c3ce6cd",
+      "id": "h-8d190e75",
       "kind": "html",
-      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ใน ReScript \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>) โดยประกาศ type ไว้ฝั่ง ReScript ส่วน external ของ Gleam ต้องมี type annotation และคอมไพเลอร์ \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>) Elm คุยกับ JavaScript ผ่าน flag, port และ custom element (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>) เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:"
+      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ขณะที่ ReScript, Gleam, PureScript, Melange, Dart และ Kotlin/JS ต่างให้คุณประกาศฝั่ง JavaScript เอง เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:",
+      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "was_tr": "module หนึ่ง import แพ็กเกจด้วยชื่อ และ <code>.d.ts</code> ของแพ็กเกจให้ type กับทุกจุดที่ใช้ ไม่มี binding ที่ต้องเขียนก่อน ใน ReScript \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>) โดยประกาศ type ไว้ฝั่ง ReScript ส่วน external ของ Gleam ต้องมี type annotation และคอมไพเลอร์ \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>) Elm คุยกับ JavaScript ผ่าน flag, port และ custom element (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>) เมื่อติดตั้ง <code>pg</code> และ <code>@types/pg</code> แล้ว โค้ดนี้จะถูกปฏิเสธ:"
     },
     {
-      "id": "h-8d75025c",
+      "id": "h-8232e95b",
       "kind": "html",
-      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี แล้ว map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองมองไม่เห็นค่าเหล่านี้ <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงพลาด error นี้ (G257) type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย"
+      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี และ error ถูก map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองไม่อ่านไฟล์ <code>.d.ts</code> ดังนั้น <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงปล่อยโปรแกรมนี้ผ่าน ตามที่การรันครั้งที่สองแสดง hook ของ React เป็นข้อยกเว้นเดียว: ตัวตรวจให้ type กับมันจากตารางที่มันถือไว้ type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย",
+      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "was_tr": "รหัสเป็น <code>TS2322</code> เพราะ <code>tsc</code> คือตัวที่ตรวจค่าของไลบรารี แล้ว map กลับมาที่บรรทัดของ Glyph ตัวตรวจของ Glyph เองมองไม่เห็นค่าเหล่านี้ <code>glyph check --no-tsc</code>, editor และเครื่องมือ MCP จึงพลาด error นี้ (G257) type ที่ import จาก <code>.d.ts</code> ก็ไม่มีการตรวจตอนรันด้วย"
     },
     {
       "id": "h-7d263a14",
@@ -281,16 +891,20 @@
       "tr": "มัน generate validator จาก type"
     },
     {
-      "id": "h-af555a20",
+      "id": "h-a66c86c4",
       "kind": "html",
-      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง ใน Elm คุณเขียน decoder ให้แต่ละรูปร่าง และคู่มือของมันบอกว่า \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
+      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
+      "tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง Elm และ Gleam ให้คุณเขียน decoder ให้แต่ละรูปร่าง และ binding <code>JSON.parse</code> ที่มี type ของ ReScript ไม่ได้ตรวจอะไรเลย",
+      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "was_tr": "ทุก record และ union มีการตรวจตอนรันที่ generate จาก declaration ของมัน <code>json.parse&lt;User&gt;</code> จึงคืน <code>Err</code> เมื่อข้อมูลไม่ตรง ใน Elm คุณเขียน decoder ให้แต่ละรูปร่าง และคู่มือของมันบอกว่า \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)"
     },
     {
-      "id": "h-e12a02b6",
+      "id": "h-e00a98a5",
       "kind": "html",
-      "en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "tr": "main.glyph: พิมพ์ \"refused\" เพราะ JSON ไม่มี email"
+      "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
+      "tr": "JSON ไม่มี <code>email</code> โปรแกรมจึงพิมพ์ <code>refused</code> และ exit 1",
+      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
+      "was_tr": "main.glyph: พิมพ์ \"refused\" เพราะ JSON ไม่มี email"
     },
     {
       "id": "h-0b211920",
@@ -299,16 +913,20 @@
       "tr": "คอมไพเลอร์ของมันตอบได้ว่าการเปลี่ยนแปลงจะทำอะไรพัง"
     },
     {
-      "id": "h-e65ec874",
+      "id": "h-681c6181",
       "kind": "html",
-      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> บน union <code>Plan = Free | Pro | Team</code> ที่มี <code>match</code> แบบครบทุกกรณีหนึ่งจุด และอีกจุดที่ลงท้ายด้วย <code>else</code> การถามถึง variant ใหม่จะได้คำตอบรายจุด:"
+      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
+      "tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> นี่คือ union ที่มี <code>match</code> หนึ่งจุดซึ่งลงท้ายด้วย <code>else</code> และอีกจุดที่ระบุทุก variant:",
+      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
+      "was_tr": "ก่อนแก้ เอเจนต์ถามได้ว่าการเปลี่ยนแปลงไปถึงจุดไหนบ้าง ผ่าน MCP (<code>glyph_impact</code>) หรือด้วย <code>glyph query impact</code> บน union <code>Plan = Free | Pro | Team</code> ที่มี <code>match</code> แบบครบทุกกรณีหนึ่งจุด และอีกจุดที่ลงท้ายด้วย <code>else</code> การถามถึง variant ใหม่จะได้คำตอบรายจุด:"
     },
     {
-      "id": "h-4227f025",
+      "id": "h-6929c137",
       "kind": "html",
-      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ของทั้งสามภาษาก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ"
+      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ตัวไหนในหน้านี้ก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/answers/impact/\">คำตอบเรื่อง impact</a> อธิบาย output ส่วนที่เหลือ และ <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ",
+      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "was_tr": "จุดที่สองจะคอมไพล์ไม่ผ่านหลังการเปลี่ยนแปลง ซึ่งคอมไพเลอร์ของทั้งสามภาษาก็บอกได้เมื่อเปลี่ยนไปแล้ว จุดแรกจะยังคอมไพล์ผ่านและส่ง case ใหม่ไปที่ <code>else</code> ของมัน และคิวรีนี้คือสิ่งที่ระบุชื่อมัน <a href=\"/agents/\">สำหรับคนสร้างเอเจนต์</a>แสดงเครื่องมืออื่นๆ"
     },
     {
       "id": "h-738097d0",
@@ -317,10 +935,18 @@
       "tr": "สิ่งที่หน้านี้ไม่ได้อ้าง"
     },
     {
-      "id": "h-9acaa78c",
+      "id": "h-c9ba1227",
       "kind": "html",
-      "en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ หรือประสิทธิภาพตอนรัน และไม่ได้ลองเรียกภาษาใดในสามภาษานี้จาก Glyph หรือในทางกลับกัน ข้อความที่ยกมาอธิบายแต่ละโปรเจกต์ด้วยถ้อยคำของมันเอง แต่ละตัวทำได้ตามนั้นแค่ไหนเป็นสิ่งที่คุณต้องตรวจเอง เช่นเดียวกับข้อกล่าวอ้างของ Glyph เองใน<a href=\"/evidence/\">หน้าหลักฐาน</a>"
+      "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
+      "tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ ขนาด bundle หรือประสิทธิภาพตอนรัน และไม่ได้สร้างโปรแกรมเดียวกันในแต่ละภาษา ไม่ได้ลองเรียกภาษาใดเหล่านี้จาก Glyph หรือในทางกลับกัน คอลัมน์ \"เหมาะที่สุดกับ\" เป็นการอ่านจากเอกสารของแต่ละโปรเจกต์เอง ไม่ใช่การวัด และตำแหน่งของตัวเลือกในรายการไม่ใช่การจัดอันดับ",
+      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "was_tr": "หน้านี้ไม่ได้เปรียบเทียบข้อความ error ความเร็วในการคอมไพล์ หรือประสิทธิภาพตอนรัน และไม่ได้ลองเรียกภาษาใดในสามภาษานี้จาก Glyph หรือในทางกลับกัน ข้อความที่ยกมาอธิบายแต่ละโปรเจกต์ด้วยถ้อยคำของมันเอง แต่ละตัวทำได้ตามนั้นแค่ไหนเป็นสิ่งที่คุณต้องตรวจเอง เช่นเดียวกับข้อกล่าวอ้างของ Glyph เองใน<a href=\"/evidence/\">หน้าหลักฐาน</a>"
+    },
+    {
+      "id": "h-7fb92c99",
+      "kind": "html",
+      "en": "The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "tr": "ข้อความที่ยกมาอธิบายแต่ละโปรเจกต์ด้วยถ้อยคำของมันเอง แต่ละตัวทำได้ตามนั้นแค่ไหนเป็นสิ่งที่คุณต้องตรวจเอง เช่นเดียวกับข้อกล่าวอ้างของ Glyph เองใน<a href=\"/evidence/\">หน้าหลักฐาน</a>"
     }
   ]
 }

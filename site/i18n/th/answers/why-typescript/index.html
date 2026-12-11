@@ -1,7 +1,7 @@
 ---
 title: ทำไมต้อง TypeScript ไม่ใช่ Go หรือภาษาใหม่? · Glyph
 description: TypeScript คือที่ที่เอเจนต์เขียนโค้ดมากที่สุดอยู่แล้ว และเป็นที่อยู่ของ npm, React และ Node Glyph นำมาใช้ทีละไฟล์ได้ก็เพราะเป้าหมายของมันคือ TS
-source_hash: 4df0de0ec8bd7ba2
+source_hash: 7160ea202e9affb9
 prev: /answers/greppability/ | &larr; ก่อนหน้า | เอเจนต์ (หรือฉัน) หาได้ไหมว่าอะไรถูกนิยามไว้ที่ไหน?
 next: /answers/vs-tooled-ts/ | ถัดไป &rarr; | ทำไมไม่ใช้แค่ TypeScript แบบ strict + zod + eslint + ts-pattern?
 ---
@@ -26,7 +26,7 @@ import { total } from "./cart.glyph"</pre>
 
       <h2 class="ak-h" id="why-it-matters">ทำไมเรื่องนี้สำคัญ<a class="ak-anchor" href="#why-it-matters" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ภาษาใหม่จะรอดหรือไม่ขึ้นกับว่าคุณไปจากศูนย์ถึงการปล่อยของจริงได้อย่างไร การคอมไพล์เป็น TypeScript หมายความว่าคุณไม่ต้องออกจาก codebase, bundler, test runner หรือวิธี deploy ของคุณเลย
+        ภาษาใหม่จะรอดหรือไม่ขึ้นกับว่าคุณไปจากศูนย์ถึงการปล่อยของจริงได้อย่างไร การคอมไพล์เป็น TypeScript หมายความว่าคุณไม่ต้องออกจาก codebase, bundler, test runner หรือวิธี deploy ของคุณเลย ถ้าคุณกำลังชั่งน้ำหนักภาษาที่คอมไพล์เป็น JavaScript แทน <a href="/design/vs-rescript-gleam-elm/">เปรียบเทียบทางเลือกแทน TypeScript</a> วางพวกมันไว้เคียงกัน
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>คุณใส่ Go ลงใน codebase TypeScript ทีละไฟล์ไม่ได้: runtime ต่างกัน ระบบ module ต่างกัน ecosystem ต่างกัน ข้อเท็จจริงข้อเดียวนี้คือเหตุผลที่เป้าหมายเป็น TS</p></div>
 

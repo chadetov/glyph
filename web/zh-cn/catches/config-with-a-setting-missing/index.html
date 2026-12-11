@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的缺了一项设置的配置","item":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#article","headline":"TypeScript 中的缺了一项设置的配置","description":"每个套餐的限额，从一个有人忘了更新的文件加载。 类型承诺每个套餐都有限额。文件里却没有。","url":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/","inLanguage":"zh-Hans","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"TypeScript 放过、Glyph 能发现的问题","item":"https://glyphlang.io/zh-cn/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript 中的缺了一项设置的配置","item":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#article","headline":"TypeScript 中的缺了一项设置的配置","description":"每个套餐的限额，从一个有人忘了更新的文件加载。 类型承诺每个套餐都有限额。文件里却没有。","url":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/catches/config-with-a-setting-missing/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/config-with-a-setting-missing/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/config-with-a-setting-missing/" />
@@ -432,14 +432,14 @@
         <p class="c-why">每个套餐的限额，从一个有人忘了更新的文件加载。</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">能编译，运行时用的是错误数据</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">能编译，运行时用的是错误数据</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> limits = <span class="t">JSON</span>.parse(text) <span class="k">as</span> <span class="t">Record</span>&lt;<span class="t">Plan</span>, <span class="t">number</span>&gt;;
 console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b>类型承诺每个套餐都有限额。</b>文件里却没有。</p>
             <p class="c-cfg none"><b>没有任何工具能发现</b>即使打开所有编译器 flag 并启用严格模式的 typescript-eslint 也不行</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">数据到达时检查</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">数据到达时检查</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> out = <span class="k">match</span> json.parse&lt;<span class="t">Record</span>&lt;<span class="t">Plan</span>, <span class="t">int</span>&gt;&gt;(text) {
   <span class="t">Ok</span>(limits) <span class="op">=&gt;</span> <span class="s">"loaded"</span>,
   <span class="t">Err</span>(issues) <span class="op">=&gt;</span> <span class="s">"rejected: </span><span class="ip">${</span>json.stringify(issues)<span class="ip">}</span><span class="s">"</span>,
@@ -450,6 +450,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> 承诺每个套餐都有值，而 <code>as</code> 从来不检查。Glyph 要求类型里的每个键都存在，并拒绝多余的键。</p>
         <p class="c-links"><a class="c-answer" href="/zh-cn/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">不同意这个评分？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/catches/value-outside-the-list/">
           <span class="dir">上一个案例</span>

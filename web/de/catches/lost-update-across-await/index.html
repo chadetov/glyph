@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/lost-update-across-await/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Ein verlorenes Update über ein await hinweg in TypeScript","item":"https://glyphlang.io/de/catches/lost-update-across-await/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/lost-update-across-await/#article","headline":"Ein verlorenes Update über ein await hinweg in TypeScript","description":"Zwei Requests belasten gleichzeitig dasselbe Konto. Eine Buchung verschwindet. Kein Test findet das zuverlässig.","url":"https://glyphlang.io/de/catches/lost-update-across-await/","inLanguage":"de","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/lost-update-across-await/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/lost-update-across-await/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Ein verlorenes Update über ein await hinweg in TypeScript","item":"https://glyphlang.io/de/catches/lost-update-across-await/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/lost-update-across-await/#article","headline":"Ein verlorenes Update über ein await hinweg in TypeScript","description":"Zwei Requests belasten gleichzeitig dasselbe Konto. Eine Buchung verschwindet. Kein Test findet das zuverlässig.","url":"https://glyphlang.io/de/catches/lost-update-across-await/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/lost-update-across-await/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/lost-update-across-await/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/lost-update-across-await/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Zwei Requests belasten gleichzeitig dasselbe Konto.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">kompiliert, verliert dann zur Laufzeit Geld</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">kompiliert, verliert dann zur Laufzeit Geld</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> before = a.balance;
 <span class="k">const</span> f = <span class="k">await</span> fee();
 a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">balance 90</span></pre></div>
@@ -436,7 +436,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
             <p class="c-cfg lint"><b>Nur Lint</b>gefunden durch die Lint-Regel <code>require-atomic-updates</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0225</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0225</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> before = a.balance
 <span class="k">let</span> f = <span class="k">await</span> fee()
 <span class="k">mut</span> a.balance = before - f</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0225] Error: typecheck: `a.balance` is read before an `await` and written after it, so a concurrent write in between is lost</span>
@@ -447,6 +447,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
         <p class="c-note">Während ein Aufruf auf <code>fee()</code> wartet, kann ein anderer den Kontostand ändern. Der erste schreibt dann einen veralteten Wert zurück.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=lost-update-across-await">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/lost-update-across-await">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=lost-update-across-await&amp;title=Score%3A+A+lost+update+across+await">Anderer Meinung bei der Bewertung?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/catches/unvalidated-boundary-read/">
           <span class="dir">Vorheriger Fall</span>

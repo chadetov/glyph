@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/split-into-a-pair/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Destructuring eines split in TypeScript","item":"https://glyphlang.io/de/catches/split-into-a-pair/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/split-into-a-pair/#article","headline":"Destructuring eines split in TypeScript","description":"Eine Adresse in User und Host aufteilen. TypeScript nimmt an, dass der zweite Teil existiert. Ohne @ lautet der Text \"nobody at undefined\".","url":"https://glyphlang.io/de/catches/split-into-a-pair/","inLanguage":"de","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/split-into-a-pair/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/split-into-a-pair/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Destructuring eines split in TypeScript","item":"https://glyphlang.io/de/catches/split-into-a-pair/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/split-into-a-pair/#article","headline":"Destructuring eines split in TypeScript","description":"Eine Adresse in User und Host aufteilen. TypeScript nimmt an, dass der zweite Teil existiert. Ohne @ lautet der Text \"nobody at undefined\".","url":"https://glyphlang.io/de/catches/split-into-a-pair/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/split-into-a-pair/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/split-into-a-pair/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/split-into-a-pair/" />
@@ -428,14 +428,14 @@
         <p class="c-why">Eine Adresse in User und Host aufteilen.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">kompiliert, gibt dann den falschen Text aus</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">kompiliert, gibt dann den falschen Text aus</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> [user, host] = s.split(<span class="s">"@"</span>);
 <span class="k">return</span> <span class="s">`</span><span class="ip">${</span>user<span class="ip">}</span><span class="s"> at </span><span class="ip">${</span>host<span class="ip">}</span><span class="s">`</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">nobody at undefined</span></pre></div>
             <p class="c-result"><b>TypeScript nimmt an, dass der zweite Teil existiert.</b> Ohne <code>@</code> lautet der Text "nobody at undefined".</p>
             <p class="c-cfg lint"><b>Nur Lint</b>gefunden durch die Lint-Regel <code>restrict-template-expressions</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0230</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0230</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> [user, host] = <span class="t">string</span>.split(s, <span class="s">"@"</span>)
 <span class="k">return</span> <span class="s">"</span><span class="ip">${</span>user<span class="ip">}</span><span class="s"> at </span><span class="ip">${</span>host<span class="ip">}</span><span class="s">"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0230] Error: typecheck: the length of `Array&lt;string&gt;` is not known, so a name in the pattern could hold `undefined`</span>
 <span class="h">Help: Its length is known only at run time, so match on it with a fallback arm: `match xs { [a, b] =&gt; ..., else =&gt; ... }`.</span></pre></div>
@@ -445,6 +445,7 @@
         <p class="c-note"><code>split</code> kann ein einziges Stück zurückgeben. TypeScript typisiert <code>host</code> trotzdem als <code>string</code>.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=split-into-a-pair">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/split-into-a-pair">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=split-into-a-pair&amp;title=Score%3A+Destructuring+a+split">Anderer Meinung bei der Bewertung?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/catches/lost-update-across-await/">
           <span class="dir">Vorheriger Fall</span>

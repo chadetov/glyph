@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/array-covariance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 배열 공변성","item":"https://glyphlang.io/ko/catches/array-covariance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/array-covariance/#article","headline":"TypeScript의 배열 공변성","description":"동물 목록이 필요한 곳에 개 목록을 넘기는 경우. 개 목록에 고양이가 들어갑니다.","url":"https://glyphlang.io/ko/catches/array-covariance/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/array-covariance/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/array-covariance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 배열 공변성","item":"https://glyphlang.io/ko/catches/array-covariance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/array-covariance/#article","headline":"TypeScript의 배열 공변성","description":"동물 목록이 필요한 곳에 개 목록을 넘기는 경우. 개 목록에 고양이가 들어갑니다.","url":"https://glyphlang.io/ko/catches/array-covariance/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/array-covariance/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/array-covariance/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/array-covariance/" />
@@ -432,7 +432,7 @@
         <p class="c-why">동물 목록이 필요한 곳에 개 목록을 넘기는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 실행 중에 충돌</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> adopt(shelter: <span class="t">Animal</span>[]): <span class="k">void</span> {
   shelter.push({ name: <span class="s">"Tom the cat"</span> });
 }
@@ -442,7 +442,7 @@ adopt(dogs);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span c
             <p class="c-cfg none"><b>아무것도 잡지 못함</b>모든 컴파일러 플래그와 strict 모드의 typescript-eslint를 켜도 잡지 못합니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">빌드 시 거부</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>adopt(dogs)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;Animal&gt;`, found `Array&lt;Dog&gt;`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
             <p class="c-result"><b>개 목록은 쓰기 가능한 동물 목록이 아닙니다.</b></p>
@@ -451,6 +451,7 @@ adopt(dogs);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span c
         <p class="c-note">TypeScript는 함수가 배열에 값을 추가하는 경우에도 <code>Dog[]</code>를 <code>Animal[]</code> 대신 쓸 수 있게 허용합니다.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=array-covariance">플레이그라운드에서 열기</a><a href="https://github.com/chadetov/glyph/tree/main/catches/array-covariance">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=array-covariance&amp;title=Score%3A+Array+covariance">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/arrow-function-returns-nothing/">
           <span class="dir">이전 사례</span>

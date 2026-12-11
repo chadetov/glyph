@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una mediana con un índice fraccionario en TypeScript","item":"https://glyphlang.io/es/catches/median-with-a-fractional-index/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#article","headline":"Una mediana con un índice fraccionario en TypeScript","description":"Tomar el elemento central de una lista ordenada. Leer el índice 1.5 da undefined, y la aritmética de quien llama lo convierte en NaN.","url":"https://glyphlang.io/es/catches/median-with-a-fractional-index/","inLanguage":"es","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una mediana con un índice fraccionario en TypeScript","item":"https://glyphlang.io/es/catches/median-with-a-fractional-index/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#article","headline":"Una mediana con un índice fraccionario en TypeScript","description":"Tomar el elemento central de una lista ordenada. Leer el índice 1.5 da undefined, y la aritmética de quien llama lo convierte en NaN.","url":"https://glyphlang.io/es/catches/median-with-a-fractional-index/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/median-with-a-fractional-index/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/median-with-a-fractional-index/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/median-with-a-fractional-index/" />
@@ -428,13 +428,13 @@
         <p class="c-why">Tomar el elemento central de una lista ordenada.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego da una respuesta incorrecta</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> sorted[sorted.length / <span class="n">2</span>];</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b>Leer el índice 1.5 da <code>undefined</code>,</b> y la aritmética de quien llama lo convierte en <code>NaN</code>.</p>
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">detenido al ejecutarse</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">detenido al ejecutarse</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> sorted[sorted.length / <span class="n">2</span>]</pre><span class="cap">$ glyph run</span><pre class="c-out"><span class="e">RangeError: index 1.5 is out of range for an array of length 3</span></pre></div>
             <p class="c-result"><b>Un índice incorrecto detiene el programa</b> en lugar de propagar <code>NaN</code>.</p>
           </div>
@@ -442,6 +442,7 @@
         <p class="c-note">Glyph comprueba cada índice de array cuando se ejecuta el código. Este no se detecta al compilar.</p>
         <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/median-with-a-fractional-index">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=median-with-a-fractional-index&amp;title=Score%3A+A+median+with+a+fractional+index">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/switch-fallthrough/">
           <span class="dir">Caso anterior</span>

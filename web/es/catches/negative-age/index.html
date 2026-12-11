@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/negative-age/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una edad negativa en TypeScript","item":"https://glyphlang.io/es/catches/negative-age/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/negative-age/#article","headline":"Una edad negativa en TypeScript","description":"Una regla sobre un valor, no solo sobre su tipo. La regla vive en un comentario, donde nada la hace cumplir.","url":"https://glyphlang.io/es/catches/negative-age/","inLanguage":"es","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/negative-age/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/negative-age/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Una edad negativa en TypeScript","item":"https://glyphlang.io/es/catches/negative-age/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/negative-age/#article","headline":"Una edad negativa en TypeScript","description":"Una regla sobre un valor, no solo sobre su tipo. La regla vive en un comentario, donde nada la hace cumplir.","url":"https://glyphlang.io/es/catches/negative-age/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/negative-age/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/negative-age/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/negative-age/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Una regla sobre un valor, no solo sobre su tipo.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila y luego trabaja con datos incorrectos</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila y luego trabaja con datos incorrectos</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">type</span> <span class="t">Person</span> = { age: <span class="t">number</span> }; <span class="c">// must be &gt;= 0</span>
 
 <span class="k">const</span> text = <span class="s">'{"age": -5}'</span>;
@@ -437,7 +437,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">comprobado cuando llegan los datos</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">comprobado cuando llegan los datos</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">type</span> <span class="t">Age</span> = <span class="t">int</span> <span class="k">where</span> value &gt;= <span class="n">0</span>
 
 <span class="k">type</span> <span class="t">Person</span> = { age: <span class="t">Age</span> }
@@ -452,6 +452,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
         <p class="c-note">En TypeScript, una regla como "nunca negativo" vive en un comentario o en un validador aparte. En Glyph forma parte del tipo, así que cada comprobación del tipo la hace cumplir.</p>
         <p class="c-links"><a class="c-answer" href="/es/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/change-hidden-in-a-helper/">
           <span class="dir">Caso anterior</span>

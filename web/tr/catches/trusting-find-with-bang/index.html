@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te find'a ! ile güvenmek","item":"https://glyphlang.io/tr/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#article","headline":"TypeScript'te find'a ! ile güvenmek","description":"Bir kaydı id'sine göre bulmak. ! derleyiciye \"bana güven\" der. Çalışma zamanında hiçbir şey yapmaz.","url":"https://glyphlang.io/tr/catches/trusting-find-with-bang/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te find'a ! ile güvenmek","item":"https://glyphlang.io/tr/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#article","headline":"TypeScript'te find'a ! ile güvenmek","description":"Bir kaydı id'sine göre bulmak. ! derleyiciye \"bana güven\" der. Çalışma zamanında hiçbir şey yapmaz.","url":"https://glyphlang.io/tr/catches/trusting-find-with-bang/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
@@ -428,13 +428,13 @@
         <p class="c-why">Bir kaydı id'sine göre bulmak.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">derlenir, sonra çalışırken çöker</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">derlenir, sonra çalışırken çöker</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> users.find((u) <span class="op">=&gt;</span> u.id === id)!.name;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'name')</span></pre></div>
             <p class="c-result"><b><code>!</code> derleyiciye "bana güven" der.</b> Çalışma zamanında hiçbir şey yapmaz.</p>
             <p class="c-cfg lint"><b>Yalnızca lint</b><code>no-non-null-assertion</code> lint kuralı yakalıyor</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0210</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0210</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> array.find(users, <span class="k">fn</span>(u: <span class="t">User</span>) <span class="op">-&gt;</span> <span class="t">bool</span> { u.id == id }).name</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0210] Error: typecheck: type `Option&lt;User&gt;` has no field `name`: an `Option` has no members</span>
 <span class="h">Help: Open it with `match array.find(...) { Some(u) =&gt; u.name, None =&gt; &lt;default&gt; }`. If the absence is a JSON `null` from the wire, declare the type `Nullable&lt;User&gt;` (D45).</span></pre></div>
             <p class="c-result"><b><code>find</code> bir <code>Option</code> döndürür,</b> bu yüzden boş durumun ele alınması gerekir.</p>
@@ -443,6 +443,7 @@
         <p class="c-note"><code>!</code> olmadan <code>tsc --strict</code> bu satırı reddeder. O kontrolü kapatan şey <code>!</code>'dir ve çalışma zamanında hiçbir şey yapmaz. Glyph'te <code>!</code> yoktur.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/catches/non-exhaustive-match/">
           <span class="dir">Önceki vaka</span>

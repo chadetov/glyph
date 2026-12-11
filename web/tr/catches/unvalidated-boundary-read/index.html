@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te Kontrol edilmeden tip verilmiş, parse edilmiş bir gövde","item":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#article","headline":"TypeScript'te Kontrol edilmeden tip verilmiş, parse edilmiş bir gövde","description":"Bir istek gövdesini tipli bir değişkene okumak. Tip anotasyonu, hiçbir şeyin tutmadığı bir sözdür. JSON.parse any döndürür, bu yüzden her yapıdaki gövde geçer.","url":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"TypeScript'in geçirdikleri ve Glyph'in yakaladıkları","item":"https://glyphlang.io/tr/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript'te Kontrol edilmeden tip verilmiş, parse edilmiş bir gövde","item":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#article","headline":"TypeScript'te Kontrol edilmeden tip verilmiş, parse edilmiş bir gövde","description":"Bir istek gövdesini tipli bir değişkene okumak. Tip anotasyonu, hiçbir şeyin tutmadığı bir sözdür. JSON.parse any döndürür, bu yüzden her yapıdaki gövde geçer.","url":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/catches/unvalidated-boundary-read/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unvalidated-boundary-read/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unvalidated-boundary-read/" />
@@ -428,13 +428,13 @@
         <p class="c-why">Bir istek gövdesini tipli bir değişkene okumak.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">derlenir, sonra hatalı veriyle çalışır</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">derlenir, sonra hatalı veriyle çalışır</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> user: <span class="t">User</span> = <span class="t">JSON</span>.parse(body);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">undefined</span></pre></div>
             <p class="c-result"><b>Tip anotasyonu, hiçbir şeyin tutmadığı bir sözdür.</b> <code>JSON.parse</code> <code>any</code> döndürür, bu yüzden her yapıdaki gövde geçer.</p>
             <p class="c-cfg lint"><b>Yalnızca lint</b><code>no-unsafe-assignment</code> lint kuralı yakalıyor</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0204</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">derlerken reddedilir</span><code class="c-ecode">E0204</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> user: <span class="t">User</span> = json.parse(body)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0204] Error: typecheck: type mismatch: expected `User`, found `Result&lt;unknown, Array&lt;Issue&gt;&gt;`</span>
 <span class="h">Help: Change the value, or the declared type, so the two agree.</span></pre></div>
             <p class="c-result"><b><code>json.parse</code>, <code>unknown</code> içeren bir <code>Result</code> döndürür</b> ve bu bir <code>User</code> değildir.</p>
@@ -443,6 +443,7 @@
         <p class="c-note"><code>const user: User</code> yazmak bir kontrol gibi görünür ama değildir. Glyph'te <code>json.parse&lt;User&gt;(body)</code> gövdeyi kontrol eder ve üzerinde match yapılacak bir <code>Result</code> döndürür.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Playground'da aç</a><a class="c-answer" href="/tr/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/catches/as-unknown-as/">
           <span class="dir">Önceki vaka</span>

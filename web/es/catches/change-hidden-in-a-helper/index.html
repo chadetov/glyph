@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un cambio escondido en un helper en TypeScript","item":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#article","headline":"Un cambio escondido en un helper en TypeScript","description":"Una función que modifica el objeto que recibe. El usuario del llamador cambia de nombre. Nada en la llamada lo indica.","url":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/","inLanguage":"es","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Lo que TypeScript deja pasar y Glyph detecta","item":"https://glyphlang.io/es/catches/"},{"@type":"ListItem","position":3,"name":"Un cambio escondido en un helper en TypeScript","item":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#article","headline":"Un cambio escondido en un helper en TypeScript","description":"Una función que modifica el objeto que recibe. El usuario del llamador cambia de nombre. Nada en la llamada lo indica.","url":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/catches/change-hidden-in-a-helper/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/change-hidden-in-a-helper/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/change-hidden-in-a-helper/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Una función que modifica el objeto que recibe.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compila sin ningún aviso</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">compila sin ningún aviso</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">function</span> label(u: <span class="t">User</span>): <span class="t">string</span> {
   u.name = <span class="s">"admin"</span>;
   <span class="k">return</span> u.name;
@@ -437,7 +437,7 @@
             <p class="c-cfg none"><b>Nada lo detecta</b>ni siquiera con todos los flags del compilador y typescript-eslint en modo estricto</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">rechazado al compilar</span><span class="c-verdict">rechazado hasta que se marca</span><code class="c-ecode">E0008</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">rechazado al compilar</span><span class="c-verdict">rechazado hasta que se marca</span><code class="c-ecode">E0008</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>u.name = <span class="s">"admin"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0008] Error: parse: assignment requires `mut`</span>
 <span class="h">Help: Glyph marks every mutation (D5): write `mut x = ...` to reassign an existing binding, or `let x = ...` to introduce a new one.</span></pre></div>
             <p class="c-result"><b>Cambiar un campo requiere <code>mut</code>.</b></p>
@@ -446,6 +446,7 @@
         <p class="c-note">Glyph no prohíbe el cambio. Lo hace visible: buscar <code>mut</code> lista cada campo que escribe una función.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Abrir en el playground</a><a class="c-answer" href="/es/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">Reproducir</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">¿No estás de acuerdo con la puntuación?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/catches/comparing-records-with-triple-equals/">
           <span class="dir">Caso anterior</span>

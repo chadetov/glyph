@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Доверие к find через ! в TypeScript","item":"https://glyphlang.io/ru/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#article","headline":"Доверие к find через ! в TypeScript","description":"Поиск записи по id. ! говорит компилятору «поверь мне». Во время выполнения он ничего не делает.","url":"https://glyphlang.io/ru/catches/trusting-find-with-bang/","inLanguage":"ru","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Что TypeScript пропускает, а Glyph ловит","item":"https://glyphlang.io/ru/catches/"},{"@type":"ListItem","position":3,"name":"Доверие к find через ! в TypeScript","item":"https://glyphlang.io/ru/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#article","headline":"Доверие к find через ! в TypeScript","description":"Поиск записи по id. ! говорит компилятору «поверь мне». Во время выполнения он ничего не делает.","url":"https://glyphlang.io/ru/catches/trusting-find-with-bang/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
@@ -428,13 +428,13 @@
         <p class="c-why">Поиск записи по id.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">компилируется, а потом падает во время выполнения</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">компилируется, а потом падает во время выполнения</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">return</span> users.find((u) <span class="op">=&gt;</span> u.id === id)!.name;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">TypeError: Cannot read properties of undefined (reading 'name')</span></pre></div>
             <p class="c-result"><b><code>!</code> говорит компилятору «поверь мне».</b> Во время выполнения он ничего не делает.</p>
             <p class="c-cfg lint"><b>Только линтер</b>ловит правило линтера <code>no-non-null-assertion</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">отклонено при сборке</span><code class="c-ecode">E0210</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">отклонено при сборке</span><code class="c-ecode">E0210</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">return</span> array.find(users, <span class="k">fn</span>(u: <span class="t">User</span>) <span class="op">-&gt;</span> <span class="t">bool</span> { u.id == id }).name</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0210] Error: typecheck: type `Option&lt;User&gt;` has no field `name`: an `Option` has no members</span>
 <span class="h">Help: Open it with `match array.find(...) { Some(u) =&gt; u.name, None =&gt; &lt;default&gt; }`. If the absence is a JSON `null` from the wire, declare the type `Nullable&lt;User&gt;` (D45).</span></pre></div>
             <p class="c-result"><b><code>find</code> возвращает <code>Option</code>,</b> поэтому пустой случай нужно обработать.</p>
@@ -443,6 +443,7 @@
         <p class="c-note">Без <code>!</code> <code>tsc --strict</code> отклоняет эту строку. Именно <code>!</code> выключает эту проверку, а во время выполнения он ничего не делает. В Glyph нет <code>!</code>.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Открыть в песочнице</a><a class="c-answer" href="/ru/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Воспроизвести</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Не согласны с оценкой?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/catches/non-exhaustive-match/">
           <span class="dir">Предыдущий случай</span>

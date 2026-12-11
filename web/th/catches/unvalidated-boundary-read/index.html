@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"body ที่ parse แล้วได้ type โดยไม่มีการตรวจ ใน TypeScript","item":"https://glyphlang.io/th/catches/unvalidated-boundary-read/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#article","headline":"body ที่ parse แล้วได้ type โดยไม่มีการตรวจ ใน TypeScript","description":"อ่าน request body ใส่ตัวแปรที่มี type annotation เป็นสัญญาที่ไม่มีอะไรรักษา JSON.parse คืนค่า any body รูปร่างไหนก็ผ่านได้","url":"https://glyphlang.io/th/catches/unvalidated-boundary-read/","inLanguage":"th","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"body ที่ parse แล้วได้ type โดยไม่มีการตรวจ ใน TypeScript","item":"https://glyphlang.io/th/catches/unvalidated-boundary-read/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#article","headline":"body ที่ parse แล้วได้ type โดยไม่มีการตรวจ ใน TypeScript","description":"อ่าน request body ใส่ตัวแปรที่มี type annotation เป็นสัญญาที่ไม่มีอะไรรักษา JSON.parse คืนค่า any body รูปร่างไหนก็ผ่านได้","url":"https://glyphlang.io/th/catches/unvalidated-boundary-read/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/unvalidated-boundary-read/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/unvalidated-boundary-read/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/unvalidated-boundary-read/" />
@@ -432,13 +432,13 @@
         <p class="c-why">อ่าน request body ใส่ตัวแปรที่มี type</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้วทำงานกับข้อมูลที่ผิด</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้วทำงานกับข้อมูลที่ผิด</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> user: <span class="t">User</span> = <span class="t">JSON</span>.parse(body);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">undefined</span></pre></div>
             <p class="c-result"><b>annotation เป็นสัญญาที่ไม่มีอะไรรักษา</b> <code>JSON.parse</code> คืนค่า <code>any</code> body รูปร่างไหนก็ผ่านได้</p>
             <p class="c-cfg lint"><b>จับได้เฉพาะ lint</b>จับได้ด้วยกฎ lint <code>no-unsafe-assignment</code></p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0204</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0204</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> user: <span class="t">User</span> = json.parse(body)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0204] Error: typecheck: type mismatch: expected `User`, found `Result&lt;unknown, Array&lt;Issue&gt;&gt;`</span>
 <span class="h">Help: Change the value, or the declared type, so the two agree.</span></pre></div>
             <p class="c-result"><b><code>json.parse</code> คืนค่า <code>Result</code> ของ <code>unknown</code></b> ซึ่งไม่ใช่ <code>User</code></p>
@@ -447,6 +447,7 @@
         <p class="c-note">การเขียน <code>const user: User</code> ดูเหมือนการตรวจ แต่ไม่ใช่ ใน Glyph <code>json.parse&lt;User&gt;(body)</code> ตรวจ body และคืนค่าเป็น <code>Result</code> ให้ match ต่อ</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=unvalidated-boundary-read">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/as-unknown-as/">
           <span class="dir">กรณีก่อนหน้า</span>

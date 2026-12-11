@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript のenum として受け入れられる数値","item":"https://glyphlang.io/ja/catches/number-accepted-as-enum/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#article","headline":"TypeScript のenum として受け入れられる数値","description":"データベースから読み込んだステータスコード。 未知のコードが実在するステータスになります。","url":"https://glyphlang.io/ja/catches/number-accepted-as-enum/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"TypeScript が通してしまい、Glyph が検出するもの","item":"https://glyphlang.io/ja/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript のenum として受け入れられる数値","item":"https://glyphlang.io/ja/catches/number-accepted-as-enum/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#article","headline":"TypeScript のenum として受け入れられる数値","description":"データベースから読み込んだステータスコード。 未知のコードが実在するステータスになります。","url":"https://glyphlang.io/ja/catches/number-accepted-as-enum/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/catches/number-accepted-as-enum/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/number-accepted-as-enum/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/number-accepted-as-enum/" />
@@ -432,14 +432,14 @@
         <p class="c-why">データベースから読み込んだステータスコード。</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">コンパイルは通り、誤った状態を選ぶ</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">コンパイルは通り、誤った状態を選ぶ</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> fromDb: <span class="t">number</span> = <span class="n">7</span>;
 console.log(label(fromDb));</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">suspended</span></pre></div>
             <p class="c-result"><b>未知のコードが実在するステータスになります。</b></p>
             <p class="c-cfg lint"><b>lint のみ</b>lint ルール <code>no-unsafe-enum-assignment</code> で検出されます</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ビルド時に拒否</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> from_db: <span class="t">number</span> = <span class="n">7</span>
 print(label(from_db))</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `Status`, found `number`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
@@ -449,6 +449,7 @@ print(label(from_db))</pre><span class="cap">$ glyph build</span><pre class="c-o
         <p class="c-note">TypeScript では、数値の enum にはどんな数値でも代入できます。対応するメンバーがない数値でもです。</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=number-accepted-as-enum">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/number-accepted-as-enum">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=number-accepted-as-enum&amp;title=Score%3A+A+number+accepted+as+an+enum">この評価に異論がありますか？</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026年12月10日</time>.</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/catches/config-with-a-setting-missing/">
           <span class="dir">前のケース</span>

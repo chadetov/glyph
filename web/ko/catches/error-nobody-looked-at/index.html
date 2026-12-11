@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 확인하지 않은 오류","item":"https://glyphlang.io/ko/catches/error-nobody-looked-at/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#article","headline":"TypeScript의 아무도 확인하지 않은 오류","description":"실패할 수 있는 것을 호출하고 그냥 넘어가는 경우. 실패는 버려지고 사용자에게는 성공했다고 알립니다.","url":"https://glyphlang.io/ko/catches/error-nobody-looked-at/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 아무도 확인하지 않은 오류","item":"https://glyphlang.io/ko/catches/error-nobody-looked-at/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#article","headline":"TypeScript의 아무도 확인하지 않은 오류","description":"실패할 수 있는 것을 호출하고 그냥 넘어가는 경우. 실패는 버려지고 사용자에게는 성공했다고 알립니다.","url":"https://glyphlang.io/ko/catches/error-nobody-looked-at/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/error-nobody-looked-at/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/error-nobody-looked-at/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/error-nobody-looked-at/" />
@@ -432,14 +432,14 @@
         <p class="c-why">실패할 수 있는 것을 호출하고 그냥 넘어가는 경우.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">경고 없이 컴파일</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">경고 없이 컴파일</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre>save(user); <span class="c">// returns { ok: false }</span>
 <span class="k">return</span> <span class="s">"done"</span>;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">done</span></pre></div>
             <p class="c-result"><b>실패는 버려지고</b> 사용자에게는 성공했다고 알립니다.</p>
             <p class="c-cfg none"><b>아무것도 잡지 못함</b>모든 컴파일러 플래그와 strict 모드의 typescript-eslint를 켜도 잡지 못합니다</p>
           </div>
           <div class="c-side gl warn">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">경고</span><code class="c-ecode">E0217</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">경고</span><code class="c-ecode">E0217</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>save(user)
 <span class="k">return</span> <span class="s">"done"</span></pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="w">[E0217] Warning: typecheck: this `Result` is discarded; its `Err` case is silently ignored</span>
 <span class="h">Help: Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional.</span></pre></div>
@@ -449,6 +449,7 @@
         <p class="c-note">오류가 아니라 경고입니다. 일부러 버리려면 그렇다고 명시합니다: <code>let _ = save(user)</code>.</p>
         <p class="c-links"><a class="c-answer" href="/ko/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/error-the-signature-hides/">
           <span class="dir">이전 사례</span>

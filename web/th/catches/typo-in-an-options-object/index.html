@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"พิมพ์ผิดใน options object ใน TypeScript","item":"https://glyphlang.io/th/catches/typo-in-an-options-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#article","headline":"พิมพ์ผิดใน options object ใน TypeScript","description":"สร้าง options ไว้ในตัวแปรก่อน แล้วค่อยส่งเข้าไป option ที่สะกดผิดถูกทิ้งไปเงียบๆ","url":"https://glyphlang.io/th/catches/typo-in-an-options-object/","inLanguage":"th","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สิ่งที่ TypeScript ปล่อยผ่านแต่ Glyph จับได้","item":"https://glyphlang.io/th/catches/"},{"@type":"ListItem","position":3,"name":"พิมพ์ผิดใน options object ใน TypeScript","item":"https://glyphlang.io/th/catches/typo-in-an-options-object/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#article","headline":"พิมพ์ผิดใน options object ใน TypeScript","description":"สร้าง options ไว้ในตัวแปรก่อน แล้วค่อยส่งเข้าไป option ที่สะกดผิดถูกทิ้งไปเงียบๆ","url":"https://glyphlang.io/th/catches/typo-in-an-options-object/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/catches/typo-in-an-options-object/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/typo-in-an-options-object/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/typo-in-an-options-object/" />
@@ -432,14 +432,14 @@
         <p class="c-why">สร้าง options ไว้ในตัวแปรก่อน แล้วค่อยส่งเข้าไป</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">คอมไพล์ผ่าน แล้วใช้ค่าตั้งผิด</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">คอมไพล์ผ่าน แล้วใช้ค่าตั้งผิด</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> opts = { host: <span class="s">"db"</span>, timeoutMS: <span class="n">500</span> };
 console.log(<span class="s">"timeout"</span>, connect(opts));</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">timeout 30000</span></pre></div>
             <p class="c-result"><b>option ที่สะกดผิดถูกทิ้งไปเงียบๆ</b></p>
             <p class="c-cfg none"><b>ไม่มีอะไรจับได้</b>แม้จะเปิด compiler flag ทุกตัวและใช้ typescript-eslint แบบ strict แล้วก็ตาม</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">ถูกปฏิเสธตอน build</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> opts = { host: <span class="s">"db"</span>, timeout_MS: <span class="t">Some</span>(<span class="n">500</span>) }
 print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<span class="ip">}</span><span class="s">"</span>)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `ConnectOptions`, found `record`: missing field `timeout_ms`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
@@ -449,6 +449,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
         <p class="c-note">TypeScript ตรวจ key ที่ไม่รู้จักเฉพาะใน literal ที่เขียนลงไปในการเรียกโดยตรง ไม่ตรวจ literal ที่สร้างไว้ในตัวแปรก่อน</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=typo-in-an-options-object">เปิดใน Playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-in-an-options-object">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-in-an-options-object&amp;title=Score%3A+A+typo+in+an+options+object">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10 ธ.ค. 2026</time>.</p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/catches/absent-map-key/">
           <span class="dir">กรณีก่อนหน้า</span>

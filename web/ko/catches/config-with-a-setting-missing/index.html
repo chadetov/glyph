@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 설정 하나가 빠진 config","item":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#article","headline":"TypeScript의 설정 하나가 빠진 config","description":"요금제별 한도를, 누군가 갱신을 잊은 파일에서 읽어 오는 경우. 타입은 모든 요금제에 한도가 있다고 약속합니다. 파일은 그렇지 않습니다.","url":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/","inLanguage":"ko","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"TypeScript가 통과시키고 Glyph가 잡아내는 것","item":"https://glyphlang.io/ko/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript의 설정 하나가 빠진 config","item":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#article","headline":"TypeScript의 설정 하나가 빠진 config","description":"요금제별 한도를, 누군가 갱신을 잊은 파일에서 읽어 오는 경우. 타입은 모든 요금제에 한도가 있다고 약속합니다. 파일은 그렇지 않습니다.","url":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/catches/config-with-a-setting-missing/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/config-with-a-setting-missing/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/config-with-a-setting-missing/" />
@@ -432,14 +432,14 @@
         <p class="c-why">요금제별 한도를, 누군가 갱신을 잊은 파일에서 읽어 오는 경우.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">컴파일된 뒤 잘못된 데이터로 실행</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">컴파일된 뒤 잘못된 데이터로 실행</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">const</span> limits = <span class="t">JSON</span>.parse(text) <span class="k">as</span> <span class="t">Record</span>&lt;<span class="t">Plan</span>, <span class="t">number</span>&gt;;
 console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span class="e">NaN</span></pre></div>
             <p class="c-result"><b>타입은 모든 요금제에 한도가 있다고 약속합니다.</b> 파일은 그렇지 않습니다.</p>
             <p class="c-cfg none"><b>아무것도 잡지 못함</b>모든 컴파일러 플래그와 strict 모드의 typescript-eslint를 켜도 잡지 못합니다</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">데이터가 들어올 때 검사</span></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">데이터가 들어올 때 검사</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="k">let</span> out = <span class="k">match</span> json.parse&lt;<span class="t">Record</span>&lt;<span class="t">Plan</span>, <span class="t">int</span>&gt;&gt;(text) {
   <span class="t">Ok</span>(limits) <span class="op">=&gt;</span> <span class="s">"loaded"</span>,
   <span class="t">Err</span>(issues) <span class="op">=&gt;</span> <span class="s">"rejected: </span><span class="ip">${</span>json.stringify(issues)<span class="ip">}</span><span class="s">"</span>,
@@ -450,6 +450,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code>는 모든 요금제에 값이 있다고 약속하고, <code>as</code>는 아무것도 확인하지 않습니다. Glyph는 타입에 있는 모든 키를 요구하고 그 밖의 키는 거부합니다.</p>
         <p class="c-links"><a class="c-answer" href="/ko/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">재현하기</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">점수에 동의하지 않나요?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">2026년 12월 10일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/catches/value-outside-the-list/">
           <span class="dir">이전 사례</span>

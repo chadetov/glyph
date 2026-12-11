@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/two-types-same-shape/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Zwei Typen mit derselben Form in TypeScript","item":"https://glyphlang.io/de/catches/two-types-same-shape/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/two-types-same-shape/#article","headline":"Zwei Typen mit derselben Form in TypeScript","description":"Verifizierte und nicht verifizierte E-Mail-Adressen. Eine nicht verifizierte Adresse bekommt die Rechnung.","url":"https://glyphlang.io/de/catches/two-types-same-shape/","inLanguage":"de","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/two-types-same-shape/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/catches/two-types-same-shape/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Was TypeScript durchlässt und Glyph findet","item":"https://glyphlang.io/de/catches/"},{"@type":"ListItem","position":3,"name":"Zwei Typen mit derselben Form in TypeScript","item":"https://glyphlang.io/de/catches/two-types-same-shape/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/catches/two-types-same-shape/#article","headline":"Zwei Typen mit derselben Form in TypeScript","description":"Verifizierte und nicht verifizierte E-Mail-Adressen. Eine nicht verifizierte Adresse bekommt die Rechnung.","url":"https://glyphlang.io/de/catches/two-types-same-shape/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/catches/two-types-same-shape/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/two-types-same-shape/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/two-types-same-shape/" />
@@ -428,7 +428,7 @@
         <p class="c-why">Verifizierte und nicht verifizierte E-Mail-Adressen.</p>
         <div class="c-pair">
           <div class="c-side ts">
-            <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">kompiliert ohne Warnung</span></div>
+            <div class="c-tags"><h2 class="c-lang">TypeScript</h2><span class="c-verdict">kompiliert ohne Warnung</span></div>
             <div class="code c-code"><span class="cap">ts.ts</span><pre><span class="k">type</span> <span class="t">UnverifiedEmail</span> = { address: <span class="t">string</span> };
 <span class="k">type</span> <span class="t">VerifiedEmail</span> = { address: <span class="t">string</span> };
 
@@ -437,7 +437,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
             <p class="c-cfg none"><b>Nichts findet es</b>auch nicht mit allen Compiler-Flags und typescript-eslint im strikten Modus</p>
           </div>
           <div class="c-side gl">
-            <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0211</code></div>
+            <div class="c-tags"><h2 class="c-lang">Glyph</h2><span class="c-kind">beim Build abgelehnt</span><code class="c-ecode">E0211</code></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre>send_invoice(signup)</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0211] Error: typecheck: argument type mismatch: expected `VerifiedEmail`, found `UnverifiedEmail`</span>
 <span class="h">Help: Pass a value of the expected type, or change the parameter's type.</span></pre></div>
             <p class="c-result"><b>Zwei benannte Typen sind verschiedene Typen.</b></p>
@@ -446,6 +446,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
         <p class="c-note">TypeScript vergleicht Objekttypen nach ihrer Form, also sind gleich geformte Typen austauschbar, egal wie sie heißen.</p>
         <p class="c-links"><a class="c-play" href="/playground/#example=two-types-same-shape">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/two-types-same-shape">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=two-types-same-shape&amp;title=Score%3A+Two+types+with+the+same+shape">Anderer Meinung bei der Bewertung?</a></p>
       </article>
+      <p class="page-stamp">The output on this page was checked against Glyph 0.1.229 on <time datetime="2026-12-10">10. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/catches/array-covariance/">
           <span class="dir">Vorheriger Fall</span>

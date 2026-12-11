@@ -99,6 +99,7 @@
     "catches.disagree": "Disagree with this score?",
     "catches.playground": "Open in playground",
     "catches.answer": "More on this",
+    "catches.checked": "The output on this page was checked against Glyph {version} on {date}.",
     "catches.page_title": "{title} in TypeScript",
     "catches.all": "All TypeScript cases",
     "catches.case_of": "Case {n} of {count}",

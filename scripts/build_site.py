@@ -725,6 +725,23 @@ def stamp_answer(body: str, version: str, date: str, s: site_i18n.Strings) -> st
     return body[:i] + line.replace("        ", "      ", 1) + body[i:]
 
 
+def stamp_case(body: str, version: str, s: site_i18n.Strings) -> str:
+    """The line on a case page that says which compiler its output was
+    checked against, under the case. scripts/check_catches.py runs every
+    case in CI on every push and in each release's ceremony, so the
+    version is the one this build is, and the date is the day that version
+    shipped (its release notes in site/releases/). It is added after the
+    page is dated, like the answer stamp, so a release alone does not
+    re-date every case page."""
+    day = site_versions.load()[0].day
+    when = f'<time datetime="{day}">{s.date(day)}</time>'
+    line = f'      <p class="page-stamp">{s("catches.checked", version=version, date=when)}</p>\n'
+    i = body.find('      <nav class="prevnext"')
+    if i < 0:
+        raise SiteError("a case page has no prev/next nav to put its stamp before")
+    return body[:i] + line + body[i:]
+
+
 def with_next_steps(site: dict, fm: dict, body: str, where: str) -> str:
     body = re.sub(r"\{\{icon:([a-z-]+)\}\}", lambda m: icon(site, m.group(1), where), body)
     if fm.get("next_steps"):
@@ -770,6 +787,8 @@ def render(path: pathlib.Path, site: dict, version: str, fm: dict, body: str, ur
     body = body.replace("{{version}}", version)
     if url.startswith("/answers/") and url != "/answers/" and not fm.get("noindex"):
         body = stamp_answer(body, version, date, t)
+    if url.startswith("/catches/") and url != "/catches/":
+        body = stamp_case(body, version, t)
     markdown = None
     if ctx.loc == "en" and site_markdown.wanted(url) and not fm.get("noindex"):
         markdown = site_markdown.convert(body, url, short_title(fm["title"]), date)

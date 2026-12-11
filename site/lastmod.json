@@ -420,6 +420,7 @@
   "/pillars/diff-stability/": {"date": "2026-11-21", "hash": "dc8bfc3cb47b8104"},
   "/pillars/greppability/": {"date": "2026-11-21", "hash": "8c4feceb98081007"},
   "/pillars/verifiability/": {"date": "2026-11-21", "hash": "2e75c814395be581"},
+  "/playground/": {"date": "2026-11-20", "hash": "d4d8728a7eacaf90"},
   "/pt-br/": {"date": "2026-12-11", "hash": "8089af150da131eb"},
   "/pt-br/agents/": {"date": "2026-12-11", "hash": "c37ea96199f05851"},
   "/pt-br/answers/": {"date": "2026-11-25", "hash": "b0f0412932ef1d59"},

@@ -200,7 +200,8 @@
   "extra_sitemap": [
     {
       "loc": "/playground/",
-      "lastmod": "2026-11-18"
+      "source": "playground",
+      "files": ["index.html", "playground.js", "style.css", "examples/*.glyph"]
     }
   ],
   "actions": {

@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo manejar datos binarios, o todo es un string? · Glyph
 description: std/bytes le da a Glyph una secuencia de bytes inmutable, con codecs hex, base64 y base32 que rechazan la entrada mal formada, además de E/S de archivos y HMACs sobre bytes.
-source_hash: 73f5a80f255c385a
+source_hash: 9c826f87f489e8d4
 prev: /answers/long-running/ | &larr; Anterior | ¿Puedo escribir un servidor, o el proceso simplemente termina?
 next: /answers/impact/ | Siguiente &rarr; | ¿Puede el compilador decirme qué va a romper un cambio antes de hacerlo?
 ---
@@ -9,7 +9,7 @@ next: /answers/impact/ | Siguiente &rarr; | ¿Puede el compilador decirme qué v
       <h1 class="q-title">¿Puedo manejar datos binarios, o todo es un string?</h1>
 
       <p class="short-answer">
-        <code>std/bytes</code> te da una secuencia inmutable de octetos, y tanto <code>std/fs</code> como <code>std/crypto</code> la entienden. Hasta la 0.1.78 no era así: cada frontera de la librería estándar recibía un string y devolvía un string, así que no se podía leer un PNG ni darle a un HMAC una clave de verdad.
+        Sí. El <code>std/bytes</code> de Glyph es una secuencia inmutable de octetos, y <code>std/fs</code> y <code>std/crypto</code> lo aceptan, así que un programa puede leer un PNG y darle a un HMAC una clave en bruto.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">Por qué importa<a class="ak-anchor" href="#why-it-matters" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Dos aplicaciones escritas por separado, un lector de PNG y un autenticador, se toparon con esta misma frase la misma semana. Ninguna de las dos podía esquivarlo dentro del lenguaje.
+        Hasta la 0.1.78, cada frontera de la librería estándar era string de entrada y string de salida, así que no se podía leer un PNG ni darle a un HMAC una clave de verdad. Dos aplicaciones escritas por separado, un lector de PNG y un autenticador, se toparon con eso la misma semana. Ninguna de las dos podía esquivarlo dentro del lenguaje.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Un archivo leído como texto</b>El primer byte de un PNG es <code>0x89</code>, que por sí solo no es UTF-8 válido. Si lees ese archivo como texto, cada byte que el decodificador no sabe interpretar se convierte en U+FFFD, así que el archivo está corrupto antes de que tu programa lo vea y nada informa de un error.</li>

@@ -14,10 +14,10 @@ head: |
       <h1 class="q-title">When a parse fails, do I find out why?</h1>
 
       <p class="short-answer">
-        Yes. Every issue names the field, says <strong>which rule the value broke</strong>,
-        and carries a <code>code</code> you can branch on. A field constrained by a
-        <code>where</code> predicate reports the predicate itself, so the rejection greps
-        back to the line that imposed it.
+        Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule
+        the value broke</strong>, and carries a <code>code</code> you can branch on. A field
+        constrained by a <code>where</code> predicate reports the predicate itself, so the
+        rejection greps back to the line that imposed it.
       </p>
 
       <figure class="ak-hero" id="see-it">

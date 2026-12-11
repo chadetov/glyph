@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "es",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "¿Puede el compilador decirme qué va a romper un cambio antes de hacerlo?"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Para siete tipos de edición, sí. <code>glyph_impact</code> recibe la declaración que vas a cambiar y el propio cambio (renombrarla, quitar una variante, cambiar el tipo de un parámetro, cambiar su aridad, eliminarla, cambiar lo que hace), y responde con <strong>un veredicto por sitio</strong> de una lista cerrada, cada uno con el motivo de ese veredicto y no otro."
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Para siete tipos de edición, sí. El <code>glyph_impact</code> de Glyph recibe la declaración que vas a cambiar y el propio cambio (renombrarla, quitar una variante, cambiar el tipo de un parámetro, cambiar su aridad, eliminarla, cambiar lo que hace) y responde con <strong>un veredicto por sitio</strong> de una lista cerrada, cada uno con el motivo de ese veredicto y de ningún otro."
     },
     {
       "id": "h-86ba488a",

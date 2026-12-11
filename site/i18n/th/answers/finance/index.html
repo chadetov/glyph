@@ -1,7 +1,7 @@
 ---
 title: ไว้ใจมันกับเรื่องเงินและ input ที่ไม่น่าไว้ใจได้ไหม? · Glyph
 description: เงินมีความแม่นยำ (ทศนิยม และจำนวนเต็มที่เกิน 2^53) invariant เป็น type ที่ขอบเขตบังคับใช้ และ input ที่ไม่น่าไว้ใจไปถึง sink ของ SQL หรือ shell โดยไม่ผ่านการ sanitize ไม่ได้
-source_hash: ea0cf18a5e027680
+source_hash: 45366e05e0275432
 prev: /answers/language/ | &larr; ก่อนหน้า | นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่?
 next: /answers/web-serving/ | ถัดไป &rarr; | ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | ถัดไป &rarr; | ให้บริกา�
       <h1 class="q-title">ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?</h1>
 
       <p class="short-answer">
-        ได้ เงิน<strong>แม่นยำ</strong> invariant อย่างไม่ติดลบเป็น<strong>type ที่ขอบเขตบังคับใช้</strong> และ input ที่ไม่น่าไว้ใจ<strong>ไปถึง sink ของ SQL หรือ shell ไม่ได้</strong>ถ้าไม่ผ่านการ sanitize แต่ละข้อเป็น error ตอนคอมไพล์หรือตอน parse ถ้าคุณทำผิด ไม่ใช่ธรรมเนียมที่ใครสักคนต้องจำไว้ห่างออกไปสามฟังก์ชัน
+        ได้ ใน Glyph เงินเป็นค่า<strong>แม่นยำ</strong> เงื่อนไขอย่างห้ามติดลบเป็น<strong>ชนิดที่ขอบเขตบังคับ</strong> และอินพุตที่ไม่น่าเชื่อถือ<strong>ไปไม่ถึงปลายทาง SQL หรือ shell</strong> ถ้าไม่ผ่านการ sanitize ถ้าทำผิด แต่ละข้อจะเป็น error ตอนคอมไพล์หรือตอน parse ไม่ใช่ธรรมเนียมที่ใครต้องจำไว้ห่างไปสามฟังก์ชัน
       </p>
 
       <figure class="ak-hero">
@@ -118,7 +118,7 @@ pub fn handle(body: string) -&gt; string {
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        ส่งค่าที่ tainted ให้ sink ตรงๆ แล้ว <code>tsc</code> จะไม่ยอมคอมไพล์
+        ส่งค่าที่ปนเปื้อนให้ปลายทางตรง ๆ แล้ว checker ของ Glyph จะปฏิเสธ (E0211) ก่อน <code>tsc</code> จะรัน
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>bigint</code> สำหรับจำนวนเต็มขนาดใหญ่ที่แม่นยำ</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">refinement แบบ <code>where</code> เพื่อให้ invariant ถูก validate ที่ขอบเขต</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/taint</code> เพื่อให้ input ที่ไม่น่าไว้ใจไปถึง sink ที่ป้องกันไว้ไม่ได้ถ้าไม่มี <code>sanitize</code> ที่ชัดแจ้ง</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">แต่ละข้อถูกตรวจ: จำนวนเงินหรือ id ที่ผิด fail ที่ <code>parse</code>, invariant ที่ผิด fail ที่ <code>parse</code> และค่าที่ไม่ผ่านการ sanitize fail ที่ <code>tsc</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ทุกข้อถูกตรวจ: จำนวนเงินหรือ id ที่ผิดจะ fail ที่ <code>parse</code> เงื่อนไขที่ผิดจะ fail ที่ <code>parse</code> และค่าที่ไม่ได้ sanitize จะถูก checker ของ Glyph ปฏิเสธ</span></span></li>
           </ul>
         </section>
 

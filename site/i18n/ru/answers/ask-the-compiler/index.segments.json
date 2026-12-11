@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ru",
-  "source_hash": "ab95b52a8525afd7",
+  "source_hash": "25e38f233452ee36",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Может ли агент спросить у компилятора, что такое символ, до того как писать код?"
     },
     {
-      "id": "h-11f2ff30",
+      "id": "h-98ba9fce",
       "kind": "html",
-      "en": "In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
-      "tr": "За один вызов. <code>glyph_symbol</code> принимает <code>module::name</code>, который уже напечатала диагностика, или позицию в файле, и отвечает полями записи с их типами, вариантами union с их данными <em>и синтаксисом, который создаёт каждый из них</em>, параметрами и возвращаемым типом вызываемого объекта, членами интерфейса и тем, должен ли <code>match</code> по нему быть исчерпывающим."
+      "en": "In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
+      "tr": "За один вызов. Инструмент Glyph <code>glyph_symbol</code> принимает <code>module::name</code>, который уже напечатала диагностика, или позицию в файле, и отвечает полями record и их типами, вариантами объединения с их полезной нагрузкой <em>и синтаксисом, который создаёт каждый из них</em>, параметрами и результатом функции, членами интерфейса и тем, должен ли <code>match</code> по нему быть исчерпывающим."
     },
     {
       "id": "h-5a61b662",
@@ -245,10 +245,10 @@
       "tr": "Каждая сторона это <code>module::name</code> или запись типа на Glyph, прочитанная в области видимости указанного файла, а вердикт говорит, какой из трёх исходов получился."
     },
     {
-      "id": "h-0215b8b5",
+      "id": "h-85acbfea",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing: two function types come back that way, because the relation underneath compares the returns and says nothing about the parameters. Its silence there is not an acceptance, and the tool won't report it as one.",
-      "tr": "Слово здесь <code>COMPATIBLE</code>, а не <code>SAFE</code>, и разница стоит пояснения. <code>SAFE</code> это слово <code>glyph_impact</code>, и оно значит, что конкретное место остаётся корректным после конкретной правки. Этот ответ касается двух типов, и ни места, ни правки в вопросе нет. Третий вердикт <code>UNDETERMINED</code>, и он выдаётся всякий раз, когда ни одно правило не покрывает пару: так возвращаются два типа функций, потому что лежащее в основе отношение сравнивает возвращаемые типы и ничего не говорит о параметрах. Его молчание здесь не означает согласия, и инструмент не выдаст его за согласие."
+      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "Слово здесь <code>COMPATIBLE</code>, а не <code>SAFE</code>, и разница стоит пояснения. <code>SAFE</code> это слово <code>glyph_impact</code>, и оно значит, что конкретное место остаётся корректным после конкретной правки. Этот ответ касается двух типов, и ни места, ни правки в вопросе нет. Третий вердикт <code>UNDETERMINED</code>, и он выдаётся всякий раз, когда ни одно правило не покрывает пару. Функция, возвращающая <code>void</code>, там, где объявлена функция со значением, возвращается именно так, потому что отношение пропускает возврат <code>void</code>. Его молчание здесь не означает согласия, и инструмент не выдаст его за согласие. В остальном с 0.1.185 два типа функций сравниваются полностью: по виду, по числу параметров, по каждому параметру и по результату."
     },
     {
       "id": "h-b23684df",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "ru",
-  "source_hash": "ea0cf18a5e027680",
+  "source_hash": "45366e05e0275432",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Можно ли доверить ему деньги и ввод, который я не контролирую?"
     },
     {
-      "id": "h-6d9773aa",
+      "id": "h-6e636418",
       "kind": "html",
-      "en": "Yes. Money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "Да. Деньги считаются <strong>точно</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяется на границе</strong>, а недоверенный ввод <strong>не может попасть в SQL или shell</strong> без очистки. Ошибка в любом из этих мест это ошибка компиляции или разбора, а не соглашение, о котором кто-то должен помнить через три функции."
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "tr": "Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора, а не соглашением, которое кто-то должен помнить через три функции."
     },
     {
       "id": "h-73ae9568",
@@ -221,10 +221,10 @@
       "tr": "путь для инъекции нет"
     },
     {
-      "id": "h-2f6fe04a",
+      "id": "h-66d9bb7c",
       "kind": "html",
-      "en": "Hand a sink the tainted value directly and <code>tsc</code> refuses to compile it.",
-      "tr": "Передайте приёмнику tainted-значение напрямую, и <code>tsc</code> откажется это компилировать."
+      "en": "Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) before <code>tsc</code> runs.",
+      "tr": "Передайте загрязнённое значение прямо в приёмник, и checker Glyph отклонит его (E0211) ещё до запуска <code>tsc</code>."
     },
     {
       "id": "h-b55f380c",
@@ -263,10 +263,10 @@
       "tr": "<code>std/taint</code>, чтобы недоверенный ввод не мог попасть в защищённый приёмник без явного <code>sanitize</code>"
     },
     {
-      "id": "h-3177afa4",
+      "id": "h-05aebb6f",
       "kind": "html",
-      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value fails <code>tsc</code>.",
-      "tr": "Всё это проверяется: некорректная сумма или идентификатор не проходят <code>parse</code>, нарушенный инвариант не проходит <code>parse</code>, а неочищенное значение не проходит <code>tsc</code>."
+      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value is refused by Glyph's checker.",
+      "tr": "Каждое проверяется: неверная сумма или id не проходят <code>parse</code>, нарушенный инвариант не проходит <code>parse</code>, а неочищенное значение отклоняет checker Glyph."
     },
     {
       "id": "h-c647197d",

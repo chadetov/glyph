@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/repair-protocol/index.html",
   "locale": "th",
-  "source_hash": "9144b88783814c1a",
+  "source_hash": "37346a8df9ab464e",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "เมื่อ build ล้มเหลว คอมไพเลอร์บอกเอเจนต์ไหมว่าต้องแก้อย่างไร?"
     },
     {
-      "id": "h-a89b956d",
+      "id": "h-8b2be694",
       "kind": "html",
-      "en": "It tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
-      "tr": "มันบอกว่าอะไรผิดในรูปข้อมูล ไม่ใช่ประโยคที่ต้อง parse: type ทั้งสอง สัญลักษณ์ที่ผิดในรูป <code>module::name</code> และรายการจำกัดของสิ่งที่วางแทนตรงที่ผิดได้อย่างถูกต้อง <code>glyph check --agent</code> เพิ่มสิ่งที่การแก้ต้องไม่ทำพัง ในกรณีที่คำตอบถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้"
+      "en": "Glyph's compiler tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
+      "tr": "คอมไพเลอร์ของ Glyph บอกสิ่งที่ผิดเป็นข้อมูล ไม่ใช่ประโยคที่ต้องมานั่งแยก: ชนิดทั้งสอง สัญลักษณ์ที่ผิดในรูป <code>module::name</code> และรายการจำกัดของสิ่งที่วางแทนที่สิ่งผิดได้อย่างถูกต้อง <code>glyph check --agent</code> เพิ่มสิ่งที่การแก้ห้ามทำพัง และเมื่อคำตอบชัดเจนทั้งหมด <code>glyph fix</code> จะเขียนให้"
     },
     {
       "id": "h-22f8192a",

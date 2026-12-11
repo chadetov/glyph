@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanım önce derleyiciye bir sembolü sorabilir mi?","item":"https://glyphlang.io/tr/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#article","headline":"Ajanım önce derleyiciye bir sembolü sorabilir mi?","description":"glyph_symbol tek çağrıda yanıt verir: bir union'ın variant'ları, bir record'un alanları, bir fonksiyonun imzası ve onun üzerindeki bir match'in kapsamının tam olması gerekip gerekmediği.","url":"https://glyphlang.io/tr/answers/ask-the-compiler/","inLanguage":"tr","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanım önce derleyiciye bir sembolü sorabilir mi?","item":"https://glyphlang.io/tr/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#article","headline":"Ajanım önce derleyiciye bir sembolü sorabilir mi?","description":"glyph_symbol tek çağrıda yanıt verir: bir union'ın variant'ları, bir record'un alanları, bir fonksiyonun imzası ve onun üzerindeki bir match'in kapsamının tam olması gerekip gerekmediği.","url":"https://glyphlang.io/tr/answers/ask-the-compiler/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Tek çağrıda. <code>glyph_symbol</code>, bir diagnostic'in zaten yazdırdığı <code>module::name</code>'i ya da bir dosyadaki bir konumu alır ve şunlarla yanıt verir: bir record'un alanları ve tipleri, bir union'ın variant'ları, payload'ları <em>ve her birini oluşturan sözdizimi</em>, çağrılabilir bir yapının parametreleri ve dönüşü, bir interface'in üyeleri ve onun üzerindeki bir <code>match</code>'in kapsamının tam olması gerekip gerekmediği.
+        Tek çağrıda. Glyph'in <code>glyph_symbol</code> aracı, bir diagnostic'in zaten yazdırdığı <code>module::name</code>'i ya da bir dosyadaki konumu alır ve şunlarla yanıt verir: bir record'un alanları ve tipleri, bir union'ın varyantları, payload'ları <em>ve her birini kuran sözdizimi</em>, bir fonksiyonun parametreleri ve dönüşü, bir interface'in üyeleri ve onun üzerindeki bir <code>match</code>'in eksiksiz olması gerekip gerekmediği.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -599,7 +598,7 @@
           Her taraf bir <code>module::name</code> ya da bir Glyph tip yazımıdır, adını verdiğiniz dosyanın kapsamında okunur ve hüküm üç şeyden hangisinin olduğunu söyler.
         </p>
         <p>
-          Kelime <code>SAFE</code> değil <code>COMPATIBLE</code> ve aradaki fark bir cümleyi hak ediyor. <code>SAFE</code>, <code>glyph_impact</code>'in kelimesidir ve belirli bir yerin belirli bir düzenlemeden sonra doğru kaldığı anlamına gelir. Bu yanıt ise soruda hiçbir yer ve hiçbir düzenleme olmayan iki tip hakkındadır. Üçüncü hüküm <code>UNDETERMINED</code>'dir ve hiçbir kural eşleşmeyi kapsamadığında verilir: iki fonksiyon tipi bu şekilde döner, çünkü alttaki ilişki dönüşleri karşılaştırır ve parametreler hakkında hiçbir şey söylemez. Oradaki sessizliği bir kabul değildir ve araç onu kabulmüş gibi raporlamaz.
+          Kelime <code>SAFE</code> değil <code>COMPATIBLE</code> ve aradaki fark bir cümleyi hak ediyor. <code>SAFE</code>, <code>glyph_impact</code>'in kelimesidir ve belirli bir yerin belirli bir düzenlemeden sonra doğru kaldığı anlamına gelir. Bu yanıt ise soruda hiçbir yer ve hiçbir düzenleme olmayan iki tip hakkındadır. Üçüncü hüküm <code>UNDETERMINED</code>'dir ve hiçbir kural eşleşmeyi kapsamadığında verilir. Değer döndüren bir fonksiyonun beklendiği yerde <code>void</code> döndüren bir fonksiyon bu şekilde döner, çünkü ilişki <code>void</code> dönüşünü atlar. Oradaki sessizliği bir kabul değildir ve araç onu kabulmüş gibi raporlamaz. Bunun dışında 0.1.185'ten beri iki fonksiyon tipi baştan sona karşılaştırılır: türüne, aritesine, her parametresine ve dönüşüne göre.
         </p>
       </div></details>
 
@@ -717,7 +716,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-07">7 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/impact/">
           <span class="dir">&larr; Önceki</span>

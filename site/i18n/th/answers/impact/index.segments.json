@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "th",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "คอมไพเลอร์บอกได้ไหมว่าการเปลี่ยนแปลงจะทำอะไรพัง ก่อนที่ฉันจะแก้?"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "สำหรับการแก้เจ็ดแบบ ได้ <code>glyph_impact</code> รับ declaration ที่คุณกำลังจะเปลี่ยนและตัวการเปลี่ยนแปลง (เปลี่ยนชื่อ ลบ variant เปลี่ยน type ของ parameter เปลี่ยนจำนวน argument ลบทิ้ง เปลี่ยนสิ่งที่มันทำ) แล้วตอบด้วย<strong>คำตัดสินหนึ่งข้อต่อจุด</strong>จากรายการที่ปิดไว้ แต่ละข้อพร้อมเหตุผลว่าทำไมเป็นคำตัดสินนั้นและไม่ใช่ข้ออื่น"
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "สำหรับการแก้เจ็ดแบบ ได้ <code>glyph_impact</code> ของ Glyph รับการประกาศที่คุณกำลังจะเปลี่ยนและตัวการเปลี่ยนแปลง (เปลี่ยนชื่อ ตัด variant เปลี่ยนชนิดของพารามิเตอร์ เปลี่ยนจำนวนพารามิเตอร์ ลบ เปลี่ยนสิ่งที่มันทำ) แล้วตอบด้วย<strong>คำตัดสินหนึ่งข้อต่อหนึ่งจุด</strong>จากรายการปิด แต่ละข้อมีเหตุผลว่าทำไมเป็นคำตัดสินนั้นและไม่ใช่ข้ออื่น"
     },
     {
       "id": "h-86ba488a",

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo escribir un servidor, o el proceso simplemente termina?","item":"https://glyphlang.io/es/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/long-running/#article","headline":"¿Puedo escribir un servidor, o el proceso simplemente termina?","description":"Un programa en Glyph puede ser un servidor que se ejecuta indefinidamente. main prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, exactamente como hace Node.","url":"https://glyphlang.io/es/answers/long-running/","inLanguage":"es","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo escribir un servidor, o el proceso simplemente termina?","item":"https://glyphlang.io/es/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/long-running/#article","headline":"¿Puedo escribir un servidor, o el proceso simplemente termina?","description":"Un programa en Glyph puede ser un servidor que se ejecuta indefinidamente. main prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, exactamente como hace Node.","url":"https://glyphlang.io/es/answers/long-running/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Puedes escribir un servidor. <code>main</code> prepara las cosas y retorna, y el proceso <strong>sigue vivo mientras haya sockets y timers pendientes</strong>, la misma regla que usa Node. Hasta la 0.1.63 no era así: el runner terminaba el proceso en cuanto <code>main</code> retornaba, así que un servidor abría su puerto y moría en el mismo tick.
+        Puedes escribir un servidor. El <code>main</code> de un programa Glyph prepara las cosas y devuelve, y el proceso <strong>sigue vivo mientras haya sockets y temporizadores pendientes</strong>, la misma regla que usa Node.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -526,7 +526,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">cómo fallaba antes de la 0.1.63</span></summary><div class="body">
         <p>
-          El comportamiento anterior fallaba de la peor forma posible, en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
+          Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Eso fallaba de la peor manera posible, que es en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
         </p>
       </div></details>
 
@@ -621,7 +621,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.229 en cada build. Último cambio: <time datetime="2026-11-25">25 nov 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.229 en cada build. Último cambio: <time datetime="2026-12-12">12 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/interactive-cli/">
           <span class="dir">&larr; Anterior</span>

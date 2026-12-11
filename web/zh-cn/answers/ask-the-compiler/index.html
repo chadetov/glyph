@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        一次调用就够。<code>glyph_symbol</code> 接受诊断里已经打印出来的 <code>module::name</code>，或者文件中的一个位置，然后回答：记录的字段及其类型，联合类型的各个变体及其负载<em>以及构造每个变体的语法</em>，可调用对象的参数和返回值，接口的成员，以及对它的 <code>match</code> 是否必须穷尽。
+        一次调用即可。Glyph 的 <code>glyph_symbol</code> 工具接收诊断信息已经打印出的 <code>module::name</code>，或文件中的一个位置，然后返回 record 的字段及其类型、联合类型的各个变体及其载荷<em>以及构造每个变体的语法</em>、函数的参数和返回值、接口的成员，以及对它的 <code>match</code> 是否必须穷尽。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -603,7 +602,7 @@
           两边各是一个 <code>module::name</code> 或一个 Glyph 类型写法，在你指定的文件的作用域中解读，结论会说明发生的是三种情况中的哪一种。
         </p>
         <p>
-          这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出：两个函数类型就会得到这个结论，因为底层的关系只比较返回值，对参数什么也不说。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。
+          这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出。在声明为返回值的函数的位置放一个返回 <code>void</code> 的函数，就会得到这个结论，因为该关系会跳过 <code>void</code> 返回。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。除此之外，从 0.1.185 起，两个函数类型会被完整比较：比较种类、参数个数、每个参数以及返回值。
         </p>
       </div></details>
 
@@ -721,7 +720,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-07">2026年12月7日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/impact/">
           <span class="dir">&larr; 上一篇</span>

@@ -1,7 +1,7 @@
 ---
 title: Posso escrever um programa em que alguém digita? · Glyph
 description: io.read_line retorna assim que uma linha chega, em vez de esperar o stdin fechar, então um REPL, um game loop ou um cliente de chat responde enquanto você digita.
-source_hash: c24cfcd7d7641f13
+source_hash: e3726eb5da2a3849
 prev: /answers/web-serving/ | &larr; Anterior | Posso servir uma página web, ou só uma API JSON?
 next: /answers/long-running/ | Próxima &rarr; | Posso escrever um servidor, ou o processo simplesmente termina?
 ---
@@ -9,7 +9,7 @@ next: /answers/long-running/ | Próxima &rarr; | Posso escrever um servidor, ou 
       <h1 class="q-title">Posso escrever um programa em que alguém digita?</h1>
 
       <p class="short-answer">
-        Pode. <code>io.read_line</code> retorna <strong>assim que uma linha inteira chega</strong> e não espera o stdin fechar, então um REPL, um game loop ou um cliente de chat responde a cada linha antes de ler a próxima. Até a 0.1.62 ele esperava, e vale dizer isso com todas as letras, porque tornava impossível qualquer programa interativo.
+        Sim. No Glyph, <code>io.read_line</code> retorna <strong>assim que uma linha completa chega</strong> e não espera o stdin fechar, então um REPL, um loop de jogo ou um cliente de chat responde a cada linha antes de ler a próxima.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -60,7 +60,7 @@ next: /answers/long-running/ | Próxima &rarr; | Posso escrever um servidor, ou 
 
       <h2 class="ak-h" id="why-it-matters">Por que isso importa<a class="ak-anchor" href="#why-it-matters" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Um leitor de linhas que só retorna no fim da entrada é um leitor de arquivos com nome de leitor de linhas.
+        Até a 0.1.62, <code>io.read_line</code> esperava o stdin fechar, o que tornava impossível qualquer programa interativo. Um leitor de linhas que só retorna no fim da entrada é um leitor de arquivo com nome de leitor de linhas.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Passar um arquivo por pipe funciona perfeitamente, e é por isso que nada pegou o problema: todos os apps do repositório que liam stdin liam um pipe. Aí alguém escreveu um cliente de chat, e ele ficou em silêncio enquanto a pessoa digitava e imprimiu todas as respostas de uma vez depois do Ctrl-D.

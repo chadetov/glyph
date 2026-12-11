@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?","item":"https://glyphlang.io/tr/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/long-running/#article","headline":"Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?","description":"Bir Glyph programı uzun süre çalışan bir sunucu olabilir. main kurulumu yapar ve döner; süreç, bekleyen socket'ler ve timer'lar olduğu sürece ayakta kalır, tıpkı Node'da olduğu gibi.","url":"https://glyphlang.io/tr/answers/long-running/","inLanguage":"tr","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?","item":"https://glyphlang.io/tr/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/long-running/#article","headline":"Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?","description":"Bir Glyph programı uzun süre çalışan bir sunucu olabilir. main kurulumu yapar ve döner; süreç, bekleyen socket'ler ve timer'lar olduğu sürece ayakta kalır, tıpkı Node'da olduğu gibi.","url":"https://glyphlang.io/tr/answers/long-running/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Bir sunucu yazabilirsiniz. <code>main</code> kurulumu yapar ve döner; süreç <strong>bekleyen socket'ler ve timer'lar olduğu sürece ayakta kalır</strong>, Node'un kullandığı kuralın aynısı. 0.1.63'e kadar böyle değildi: çalıştırıcı <code>main</code> döndüğü anda süreci sonlandırıyordu, bu yüzden bir sunucu port'unu bağlıyor ve aynı tick içinde ölüyordu.
+        Bir sunucu yazabilirsiniz. Bir Glyph programının <code>main</code>'i hazırlığı yapıp döner ve süreç <strong>soketler ve zamanlayıcılar beklerken canlı kalır</strong>; Node'un kullandığı kuralın aynısı.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -526,7 +526,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">0.1.63 öncesinde nasıl başarısız oluyordu</span></summary><div class="body">
         <p>
-          Eski davranış mümkün olan en kötü şekilde, sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur.
+          0.1.63'e kadar runner, <code>main</code> döndüğü anda süreci kapatıyordu, bu yüzden bir sunucu portunu açıp aynı tick'te ölüyordu. Bu, mümkün olan en kötü şekilde, yani sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur.
         </p>
       </div></details>
 
@@ -621,7 +621,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-11-25">25 Kas 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/interactive-cli/">
           <span class="dir">&larr; Önceki</span>

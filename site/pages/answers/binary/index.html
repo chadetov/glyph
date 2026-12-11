@@ -14,10 +14,9 @@ head: |
       <h1 class="q-title">Can I handle binary data, or is everything a string?</h1>
 
       <p class="short-answer">
-        <code>std/bytes</code> gives you an immutable sequence of octets, and
-        <code>std/fs</code> and <code>std/crypto</code> both speak it. Until 0.1.78 they
-        did not: every boundary in the standard library was string-in, string-out, so a
-        PNG could not be read and an HMAC could not be given a real key.
+        Yes. Glyph's <code>std/bytes</code> is an immutable sequence of octets, and
+        <code>std/fs</code> and <code>std/crypto</code> both take it, so a program can read a
+        PNG and give an HMAC a raw key.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -71,9 +70,11 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">Why it matters<a class="ak-anchor" href="#why-it-matters" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Two applications written independently, one a PNG reader and one an
-        authenticator, stopped on this same sentence in the same week. Neither could be
-        worked around inside the language.
+        Until 0.1.78 every boundary in the standard library was string-in, string-out, so
+        a PNG could not be read and an HMAC could not be given a real key. Two
+        applications written independently, one a PNG reader and one an authenticator,
+        stopped on that in the same week. Neither could be worked around inside the
+        language.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>A file read as text</b>A PNG's first byte is <code>0x89</code>, which is not valid UTF-8 on its own.

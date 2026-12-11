@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-11-26. -->
+<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 16 · Language completeness
 
 # Is this a real language, or a toy with gaps?
 
-It has the things you reach for in a real codebase: **module visibility**, **interfaces** to constrain generics, **defer** for cleanup, and **concurrency** helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.
+Glyph has the things you reach for in a real codebase: **module visibility**, **interfaces** to constrain generics, **defer** for cleanup, and **concurrency** helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.
 
 visibility: private by default
 
@@ -505,4 +505,4 @@ Patterns
 
   Binding a field, or matching a tag with no payload in one, works in every case.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 26 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?","item":"https://glyphlang.io/de/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/long-running/#article","headline":"Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?","description":"Ein Glyph-Programm kann ein lange laufender Server sein. main richtet alles ein und kehrt zurück; der Prozess bleibt am Leben, solange Sockets und Timer ausstehen, genau wie bei Node.","url":"https://glyphlang.io/de/answers/long-running/","inLanguage":"de","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?","item":"https://glyphlang.io/de/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/long-running/#article","headline":"Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?","description":"Ein Glyph-Programm kann ein lange laufender Server sein. main richtet alles ein und kehrt zurück; der Prozess bleibt am Leben, solange Sockets und Timer ausstehen, genau wie bei Node.","url":"https://glyphlang.io/de/answers/long-running/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Du kannst einen Server schreiben. <code>main</code> richtet alles ein und kehrt zurück, und der Prozess <strong>bleibt am Leben, solange Sockets und Timer noch ausstehen</strong>, dieselbe Regel, die Node verwendet. Bis 0.1.63 war das nicht so: Der Runner beendete den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick.
+        Du kannst einen Server schreiben. Das <code>main</code> eines Glyph-Programms richtet alles ein und kehrt zurück, und der Prozess <strong>bleibt am Leben, solange Sockets und Timer noch offen sind</strong>, dieselbe Regel, die Node verwendet.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -526,7 +526,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">wie es vor 0.1.63 scheiterte</span></summary><div class="body">
         <p>
-          Das alte Verhalten scheiterte auf die schlimmstmögliche Art, nämlich still. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist.
+          Bis 0.1.63 beendete der Runner den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick. Das scheiterte auf die schlimmste Art, nämlich still. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist.
         </p>
       </div></details>
 
@@ -621,7 +621,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-11-25">25. Nov. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-12-12">12. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/interactive-cli/">
           <span class="dir">&larr; Zurück</span>

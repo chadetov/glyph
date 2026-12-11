@@ -1,7 +1,7 @@
 ---
 title: 바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요? · Glyph
 description: std/bytes는 Glyph에 불변 바이트 시퀀스를 제공하며, 잘못된 입력을 거부하는 hex, base64, base32 코덱과 바이트 단위 파일 I/O와 HMAC을 함께 제공합니다.
-source_hash: 73f5a80f255c385a
+source_hash: 9c826f87f489e8d4
 prev: /answers/long-running/ | &larr; 이전 | 서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요?
 next: /answers/impact/ | 다음 &rarr; | 변경하기 전에 그 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/impact/ | 다음 &rarr; | 변경하기 전에 그 변경이 무�
       <h1 class="q-title">바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?</h1>
 
       <p class="short-answer">
-        <code>std/bytes</code>는 옥텟의 불변 시퀀스를 제공하며, <code>std/fs</code>와 <code>std/crypto</code> 모두 이를 다룹니다. 0.1.78까지는 그렇지 않았습니다. 표준 라이브러리의 모든 경계가 문자열을 받고 문자열을 내보냈으므로, PNG를 읽을 수 없었고 HMAC에 실제 키를 줄 수도 없었습니다.
+        네. Glyph의 <code>std/bytes</code>는 변경할 수 없는 옥텟 시퀀스이고, <code>std/fs</code>와 <code>std/crypto</code> 모두 이를 받습니다. 그래서 프로그램은 PNG를 읽을 수 있고 HMAC에 원시 키를 줄 수 있습니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">왜 중요한가<a class="ak-anchor" href="#why-it-matters" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        따로 작성된 두 애플리케이션, 하나는 PNG 리더이고 하나는 인증기였는데, 같은 주에 바로 이 문장에서 멈췄습니다. 둘 다 언어 안에서는 우회할 방법이 없었습니다.
+        0.1.78 전까지는 표준 라이브러리의 모든 경계가 문자열을 받아 문자열을 돌려주었기 때문에, PNG를 읽을 수도 없었고 HMAC에 진짜 키를 줄 수도 없었습니다. 따로 작성된 두 애플리케이션, PNG 리더와 인증기가 같은 주에 여기서 멈췄습니다. 둘 다 언어 안에서는 우회할 수 없었습니다.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>텍스트로 읽은 파일</b>PNG의 첫 바이트는 <code>0x89</code>인데, 이것만으로는 올바른 UTF-8이 아닙니다. 이 파일을 텍스트로 읽으면 디코더가 해석하지 못하는 모든 바이트가 U+FFFD가 되므로, 프로그램이 보기도 전에 파일이 손상되고 아무것도 오류를 보고하지 않습니다.</li>

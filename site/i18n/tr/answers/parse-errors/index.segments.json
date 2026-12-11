@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "tr",
-  "source_hash": "6ad3bf0debfead6b",
+  "source_hash": "1386cb6b958a72af",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Bir parse başarısız olduğunda nedenini öğrenebiliyor muyum?"
     },
     {
-      "id": "h-dc11cff3",
+      "id": "h-e37dfec1",
       "kind": "html",
-      "en": "Yes. Every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
-      "tr": "Evet. Her sorun alanı adıyla belirtir, <strong>değerin hangi kuralı ihlal ettiğini</strong> söyler ve üzerinde dallanabileceğiniz bir <code>code</code> taşır. Bir <code>where</code> koşuluyla kısıtlanmış bir alan koşulun kendisini bildirir; böylece reddetme, grep ile onu koyan satıra kadar izlenebilir."
+      "en": "Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
+      "tr": "Evet. Glyph bir değeri reddettiğinde her sorun alanı adlandırır, <strong>değerin hangi kuralı çiğnediğini</strong> söyler ve üzerinde dallanabileceğiniz bir <code>code</code> taşır. Bir <code>where</code> yüklemiyle kısıtlanmış bir alan yüklemin kendisini bildirir, böylece ret grep ile onu koyan satıra geri götürür."
     },
     {
       "id": "h-bddd14ad",

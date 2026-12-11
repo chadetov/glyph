@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Говорит ли компилятор агенту, как это починить?","item":"https://glyphlang.io/ru/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/repair-protocol/#article","headline":"Говорит ли компилятор агенту, как это починить?","description":"Каждая диагностика содержит типы, виновный символ и допустимые альтернативы, а glyph fix записывает те исправления, которые компилятор может определить сам.","url":"https://glyphlang.io/ru/answers/repair-protocol/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/repair-protocol/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Говорит ли компилятор агенту, как это починить?","item":"https://glyphlang.io/ru/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/repair-protocol/#article","headline":"Говорит ли компилятор агенту, как это починить?","description":"Каждая диагностика содержит типы, виновный символ и допустимые альтернативы, а glyph fix записывает те исправления, которые компилятор может определить сам.","url":"https://glyphlang.io/ru/answers/repair-protocol/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/repair-protocol/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/repair-protocol/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/repair-protocol/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Он сообщает, что не так, в виде данных, а не фразы, которую надо разбирать: два типа, виновный символ в виде <code>module::name</code> и конечный список того, что может законно стоять на месте неправильного. <code>glyph check --agent</code> добавляет то, что исправляющая правка не должна сломать. Там, где ответ определён полностью, его записывает <code>glyph fix</code>.
+        Компилятор Glyph сообщает, что не так, данными, а не фразой, которую надо разбирать: два типа, виновный символ в виде <code>module::name</code> и конечный список того, что законно может стоять на месте неверного. <code>glyph check --agent</code> добавляет, что не должна сломать исправляющая правка. Когда ответ полностью определён, <code>glyph fix</code> записывает его.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -664,7 +664,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/ask-the-compiler/">
           <span class="dir">&larr; Назад</span>

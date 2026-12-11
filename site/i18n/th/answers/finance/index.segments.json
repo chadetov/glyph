@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "th",
-  "source_hash": "ea0cf18a5e027680",
+  "source_hash": "45366e05e0275432",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?"
     },
     {
-      "id": "h-6d9773aa",
+      "id": "h-6e636418",
       "kind": "html",
-      "en": "Yes. Money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "ได้ เงิน<strong>แม่นยำ</strong> invariant อย่างไม่ติดลบเป็น<strong>type ที่ขอบเขตบังคับใช้</strong> และ input ที่ไม่น่าไว้ใจ<strong>ไปถึง sink ของ SQL หรือ shell ไม่ได้</strong>ถ้าไม่ผ่านการ sanitize แต่ละข้อเป็น error ตอนคอมไพล์หรือตอน parse ถ้าคุณทำผิด ไม่ใช่ธรรมเนียมที่ใครสักคนต้องจำไว้ห่างออกไปสามฟังก์ชัน"
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "tr": "ได้ ใน Glyph เงินเป็นค่า<strong>แม่นยำ</strong> เงื่อนไขอย่างห้ามติดลบเป็น<strong>ชนิดที่ขอบเขตบังคับ</strong> และอินพุตที่ไม่น่าเชื่อถือ<strong>ไปไม่ถึงปลายทาง SQL หรือ shell</strong> ถ้าไม่ผ่านการ sanitize ถ้าทำผิด แต่ละข้อจะเป็น error ตอนคอมไพล์หรือตอน parse ไม่ใช่ธรรมเนียมที่ใครต้องจำไว้ห่างไปสามฟังก์ชัน"
     },
     {
       "id": "h-73ae9568",
@@ -221,10 +221,10 @@
       "tr": "เส้นทางที่มี injection คอมไพล์ไม่ผ่าน"
     },
     {
-      "id": "h-2f6fe04a",
+      "id": "h-66d9bb7c",
       "kind": "html",
-      "en": "Hand a sink the tainted value directly and <code>tsc</code> refuses to compile it.",
-      "tr": "ส่งค่าที่ tainted ให้ sink ตรงๆ แล้ว <code>tsc</code> จะไม่ยอมคอมไพล์"
+      "en": "Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) before <code>tsc</code> runs.",
+      "tr": "ส่งค่าที่ปนเปื้อนให้ปลายทางตรง ๆ แล้ว checker ของ Glyph จะปฏิเสธ (E0211) ก่อน <code>tsc</code> จะรัน"
     },
     {
       "id": "h-b55f380c",
@@ -263,10 +263,10 @@
       "tr": "<code>std/taint</code> เพื่อให้ input ที่ไม่น่าไว้ใจไปถึง sink ที่ป้องกันไว้ไม่ได้ถ้าไม่มี <code>sanitize</code> ที่ชัดแจ้ง"
     },
     {
-      "id": "h-3177afa4",
+      "id": "h-05aebb6f",
       "kind": "html",
-      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value fails <code>tsc</code>.",
-      "tr": "แต่ละข้อถูกตรวจ: จำนวนเงินหรือ id ที่ผิด fail ที่ <code>parse</code>, invariant ที่ผิด fail ที่ <code>parse</code> และค่าที่ไม่ผ่านการ sanitize fail ที่ <code>tsc</code>"
+      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value is refused by Glyph's checker.",
+      "tr": "ทุกข้อถูกตรวจ: จำนวนเงินหรือ id ที่ผิดจะ fail ที่ <code>parse</code> เงื่อนไขที่ผิดจะ fail ที่ <code>parse</code> และค่าที่ไม่ได้ sanitize จะถูก checker ของ Glyph ปฏิเสธ"
     },
     {
       "id": "h-c647197d",

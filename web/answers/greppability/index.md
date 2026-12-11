@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/greppability/, generated from the same source as the page. Last changed 2026-11-23. -->
+<!-- Markdown copy of https://glyphlang.io/answers/greppability/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 03 · Navigation by search
 
 # Can an agent (or I) find where anything is defined?
 
-Every construct has **exactly one shape** to search for. A plain `grep` (the way agents actually navigate) lands on the one definition, **not fifty near-misses**.
+Every Glyph construct has **exactly one shape** to search for. A plain `grep` (the way agents navigate) lands on the one definition, **not fifty near-misses**.
 
 grep -rn "mut " src/ (every mutation in the codebase)
 
@@ -73,4 +73,4 @@ The constructs Glyph leaves out so that a search can be trusted, and why a lint 
 
 - The language server adds workspace-wide go-to-definition and find-references: the same guarantee, now interactive in your editor.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 23 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

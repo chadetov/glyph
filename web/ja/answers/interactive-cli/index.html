@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"人が入力するプログラムは書けるか","item":"https://glyphlang.io/ja/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/interactive-cli/#article","headline":"人が入力するプログラムは書けるか","description":"io.read_line は stdin が閉じるのを待たず、行が届いた時点で return するので、REPL、ゲームループ、チャットクライアントは入力しながら応答できます。","url":"https://glyphlang.io/ja/answers/interactive-cli/","inLanguage":"ja","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/interactive-cli/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"人が入力するプログラムは書けるか","item":"https://glyphlang.io/ja/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/interactive-cli/#article","headline":"人が入力するプログラムは書けるか","description":"io.read_line は stdin が閉じるのを待たず、行が届いた時点で return するので、REPL、ゲームループ、チャットクライアントは入力しながら応答できます。","url":"https://glyphlang.io/ja/answers/interactive-cli/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/interactive-cli/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        書けます。<code>io.read_line</code> は <strong>1 行が届いた時点で</strong> return し、stdin が閉じるのを待ちません。そのため REPL、ゲームループ、チャットクライアントは、次の行を読む前に各行に応答します。0.1.62 までは待っていました。これははっきり書いておく価値があります。それが原因で、対話型のプログラムはどれも書けなかったからです。
+        はい。Glyph の <code>io.read_line</code> は<strong>1 行がそろった時点で</strong>戻り、stdin が閉じるのを待ちません。だから REPL もゲームループもチャットクライアントも、次の行を読む前にその行に応答します。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -532,7 +532,7 @@
 
       <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        入力の終わりでしか return しない行リーダーは、行リーダーの名前を付けたファイルリーダーです。
+        0.1.62 までは <code>io.read_line</code> が stdin が閉じるのを待っていたため、対話的なプログラムはどれも作れませんでした。入力の終わりでしか戻らない行リーダーは、行リーダーという名前のファイルリーダーです。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         ファイルをパイプで通すと完璧に動くので、誰も気づきませんでした。リポジトリで stdin を読むアプリはどれもパイプから読んでいたのです。そこへ誰かがチャットクライアントを書いたところ、入力している間は黙ったままで、Ctrl-D を押した後にすべての応答を一度に出力しました。
@@ -595,7 +595,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.229 で検証しています。最終更新：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.229 で検証しています。最終更新：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/web-serving/">
           <span class="dir">&larr; 前へ</span>

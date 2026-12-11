@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "ko",
-  "source_hash": "6ad3bf0debfead6b",
+  "source_hash": "1386cb6b958a72af",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "파싱이 실패하면 이유를 알 수 있나요?"
     },
     {
-      "id": "h-dc11cff3",
+      "id": "h-e37dfec1",
       "kind": "html",
-      "en": "Yes. Every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
-      "tr": "네. 모든 문제는 필드를 짚고, <strong>값이 어떤 규칙을 어겼는지</strong> 말하며, 분기에 쓸 수 있는 <code>code</code>를 담고 있습니다. <code>where</code> 조건식으로 제약된 필드는 조건식 자체를 보고하므로, 거부 메시지를 grep하면 그 제약을 건 줄로 돌아갈 수 있습니다."
+      "en": "Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
+      "tr": "네. Glyph가 값을 거부하면 각 문제는 필드를 지목하고, <strong>값이 어떤 규칙을 어겼는지</strong> 말하며, 분기에 쓸 수 있는 <code>code</code>를 담습니다. <code>where</code> 술어로 제약된 필드는 술어 자체를 보고하므로, 거부 내용에서 grep으로 그것을 부과한 줄로 돌아갈 수 있습니다."
     },
     {
       "id": "h-bddd14ad",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/binary/index.html",
   "locale": "ko",
-  "source_hash": "73f5a80f255c385a",
+  "source_hash": "9c826f87f489e8d4",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?"
     },
     {
-      "id": "h-50ebd61b",
+      "id": "h-2a918e9f",
       "kind": "html",
-      "en": "<code>std/bytes</code> gives you an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both speak it. Until 0.1.78 they did not: every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key.",
-      "tr": "<code>std/bytes</code>는 옥텟의 불변 시퀀스를 제공하며, <code>std/fs</code>와 <code>std/crypto</code> 모두 이를 다룹니다. 0.1.78까지는 그렇지 않았습니다. 표준 라이브러리의 모든 경계가 문자열을 받고 문자열을 내보냈으므로, PNG를 읽을 수 없었고 HMAC에 실제 키를 줄 수도 없었습니다."
+      "en": "Yes. Glyph's <code>std/bytes</code> is an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both take it, so a program can read a PNG and give an HMAC a raw key.",
+      "tr": "네. Glyph의 <code>std/bytes</code>는 변경할 수 없는 옥텟 시퀀스이고, <code>std/fs</code>와 <code>std/crypto</code> 모두 이를 받습니다. 그래서 프로그램은 PNG를 읽을 수 있고 HMAC에 원시 키를 줄 수 있습니다."
     },
     {
       "id": "h-e573d962",
@@ -125,10 +125,10 @@
       "tr": "이 섹션으로 연결되는 링크"
     },
     {
-      "id": "h-2923da28",
+      "id": "h-8cd4edfd",
       "kind": "html",
-      "en": "Two applications written independently, one a PNG reader and one an authenticator, stopped on this same sentence in the same week. Neither could be worked around inside the language.",
-      "tr": "따로 작성된 두 애플리케이션, 하나는 PNG 리더이고 하나는 인증기였는데, 같은 주에 바로 이 문장에서 멈췄습니다. 둘 다 언어 안에서는 우회할 방법이 없었습니다."
+      "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
+      "tr": "0.1.78 전까지는 표준 라이브러리의 모든 경계가 문자열을 받아 문자열을 돌려주었기 때문에, PNG를 읽을 수도 없었고 HMAC에 진짜 키를 줄 수도 없었습니다. 따로 작성된 두 애플리케이션, PNG 리더와 인증기가 같은 주에 여기서 멈췄습니다. 둘 다 언어 안에서는 우회할 수 없었습니다."
     },
     {
       "id": "h-f1a8dd29",

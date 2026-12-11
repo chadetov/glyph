@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/binary/index.html",
   "locale": "de",
-  "source_hash": "73f5a80f255c385a",
+  "source_hash": "9c826f87f489e8d4",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Kann ich Binärdaten verarbeiten, oder ist alles ein String?"
     },
     {
-      "id": "h-50ebd61b",
+      "id": "h-2a918e9f",
       "kind": "html",
-      "en": "<code>std/bytes</code> gives you an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both speak it. Until 0.1.78 they did not: every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key.",
-      "tr": "<code>std/bytes</code> gibt dir eine unveränderliche Folge von Oktetten, und <code>std/fs</code> und <code>std/crypto</code> sprechen sie beide. Bis 0.1.78 taten sie das nicht: Jede Grenze in der Standardbibliothek war String rein, String raus, also ließ sich ein PNG nicht lesen und einem HMAC kein echter Schlüssel geben."
+      "en": "Yes. Glyph's <code>std/bytes</code> is an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both take it, so a program can read a PNG and give an HMAC a raw key.",
+      "tr": "Ja. Glyphs <code>std/bytes</code> ist eine unveränderliche Folge von Oktetten, und <code>std/fs</code> und <code>std/crypto</code> nehmen sie beide an, also kann ein Programm ein PNG lesen und einem HMAC einen rohen Schlüssel geben."
     },
     {
       "id": "h-e573d962",
@@ -125,10 +125,10 @@
       "tr": "Link zu diesem Abschnitt"
     },
     {
-      "id": "h-2923da28",
+      "id": "h-8cd4edfd",
       "kind": "html",
-      "en": "Two applications written independently, one a PNG reader and one an authenticator, stopped on this same sentence in the same week. Neither could be worked around inside the language.",
-      "tr": "Zwei unabhängig voneinander geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche an genau diesem Satz hängen. Keine von beiden ließ sich innerhalb der Sprache umgehen."
+      "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
+      "tr": "Bis 0.1.78 war jede Grenze der Standardbibliothek String rein, String raus, also ließ sich weder ein PNG lesen noch einem HMAC ein echter Schlüssel geben. Zwei unabhängig geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche daran hängen. Keine von beiden ließ sich innerhalb der Sprache darum herum schreiben."
     },
     {
       "id": "h-f1a8dd29",

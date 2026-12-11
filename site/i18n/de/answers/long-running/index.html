@@ -1,7 +1,7 @@
 ---
 title: Kann ich einen Server schreiben, oder beendet sich der Prozess einfach? · Glyph
 description: Ein Glyph-Programm kann ein lange laufender Server sein. main richtet alles ein und kehrt zurück; der Prozess bleibt am Leben, solange Sockets und Timer ausstehen, genau wie bei Node.
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; Zurück | Kann ich ein Programm schreiben, in das jemand etwas eintippt?
 next: /answers/binary/ | Weiter &rarr; | Kann ich Binärdaten verarbeiten, oder ist alles ein String?
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | Weiter &rarr; | Kann ich Binärdaten verarbeiten, oder 
       <h1 class="q-title">Kann ich einen Server schreiben, oder beendet sich der Prozess einfach?</h1>
 
       <p class="short-answer">
-        Du kannst einen Server schreiben. <code>main</code> richtet alles ein und kehrt zurück, und der Prozess <strong>bleibt am Leben, solange Sockets und Timer noch ausstehen</strong>, dieselbe Regel, die Node verwendet. Bis 0.1.63 war das nicht so: Der Runner beendete den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick.
+        Du kannst einen Server schreiben. Das <code>main</code> eines Glyph-Programms richtet alles ein und kehrt zurück, und der Prozess <strong>bleibt am Leben, solange Sockets und Timer noch offen sind</strong>, dieselbe Regel, die Node verwendet.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">wie es vor 0.1.63 scheiterte</span></summary><div class="body">
         <p>
-          Das alte Verhalten scheiterte auf die schlimmstmögliche Art, nämlich still. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist.
+          Bis 0.1.63 beendete der Runner den Prozess in dem Moment, in dem <code>main</code> zurückkehrte, also band ein Server seinen Port und starb im selben Tick. Das scheiterte auf die schlimmste Art, nämlich still. <code>glyph run app.glyph --serve 4100</code> gab nichts aus, nicht einmal die Zeile im <code>listen</code>-Callback, und endete mit 0. Nichts im Quellcode sah falsch aus, und die Typprüfung lief durch. Ein Agent, der darauf trifft, hat keinen Fehler zu melden und keinen Grund anzunehmen, dass etwas schiefgegangen ist.
         </p>
       </div></details>
 

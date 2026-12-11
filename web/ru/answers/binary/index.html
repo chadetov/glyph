@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли работать с бинарными данными, или всё строка?","item":"https://glyphlang.io/ru/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/binary/#article","headline":"Можно ли работать с бинарными данными, или всё строка?","description":"std/bytes даёт Glyph неизменяемую последовательность байтов с кодеками hex, base64 и base32, которые отклоняют некорректный ввод, а также файловый ввод-вывод и HMAC над байтами.","url":"https://glyphlang.io/ru/answers/binary/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/binary/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли работать с бинарными данными, или всё строка?","item":"https://glyphlang.io/ru/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/binary/#article","headline":"Можно ли работать с бинарными данными, или всё строка?","description":"std/bytes даёт Glyph неизменяемую последовательность байтов с кодеками hex, base64 и base32, которые отклоняют некорректный ввод, а также файловый ввод-вывод и HMAC над байтами.","url":"https://glyphlang.io/ru/answers/binary/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/binary/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>std/bytes</code> даёт неизменяемую последовательность октетов, и с ней работают и <code>std/fs</code>, и <code>std/crypto</code>. До 0.1.78 так не было: каждая граница стандартной библиотеки принимала и возвращала строки, поэтому PNG нельзя было прочитать, а HMAC нельзя было передать настоящий ключ.
+        Да. <code>std/bytes</code> в Glyph это неизменяемая последовательность октетов, и <code>std/fs</code> и <code>std/crypto</code> оба её принимают, так что программа может прочитать PNG и передать HMAC сырой ключ.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +529,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Два независимо написанных приложения, одно читает PNG, другое аутентификатор, упёрлись в одну и ту же проблему на одной неделе. Ни одно не могло обойти её средствами языка.
+        До 0.1.78 каждая граница стандартной библиотеки принимала строку и возвращала строку, поэтому нельзя было ни прочитать PNG, ни дать HMAC настоящий ключ. Два независимо написанных приложения, читатель PNG и аутентификатор, упёрлись в это на одной неделе. Ни одно не могло обойти это внутри языка.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Файл, прочитанный как текст</b>Первый байт PNG равен <code>0x89</code>, и сам по себе это некорректный UTF-8. Прочитайте такой файл как текст, и каждый байт, который декодер не может понять, станет U+FFFD, так что файл испорчен ещё до того, как его увидит ваша программа, и никто не сообщает об ошибке.</li>
@@ -621,7 +621,7 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/long-running/">
           <span class="dir">&larr; Назад</span>

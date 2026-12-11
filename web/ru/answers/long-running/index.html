@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли написать сервер, или процесс просто завершится?","item":"https://glyphlang.io/ru/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/long-running/#article","headline":"Можно ли написать сервер, или процесс просто завершится?","description":"Программа на Glyph может быть долгоживущим сервером. main выполняет настройку и возвращается; процесс живёт, пока есть ожидающие сокеты и таймеры, точно как в Node.","url":"https://glyphlang.io/ru/answers/long-running/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли написать сервер, или процесс просто завершится?","item":"https://glyphlang.io/ru/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/long-running/#article","headline":"Можно ли написать сервер, или процесс просто завершится?","description":"Программа на Glyph может быть долгоживущим сервером. main выполняет настройку и возвращается; процесс живёт, пока есть ожидающие сокеты и таймеры, точно как в Node.","url":"https://glyphlang.io/ru/answers/long-running/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Сервер написать можно. <code>main</code> выполняет настройку и возвращается, а процесс <strong>живёт, пока есть ожидающие сокеты и таймеры</strong>, по тому же правилу, что и в Node. До 0.1.63 так не было: раннер завершал процесс в момент возврата из <code>main</code>, так что сервер занимал порт и умирал в том же тике.
+        Можно написать сервер. <code>main</code> программы на Glyph всё настраивает и возвращается, а процесс <strong>живёт, пока есть ожидающие сокеты и таймеры</strong>, по тому же правилу, что и Node.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -526,7 +526,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">как это ломалось до 0.1.63</span></summary><div class="body">
         <p>
-          Старое поведение ломалось худшим из возможных способов, то есть молча. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось.
+          До 0.1.63 раннер завершал процесс в момент возврата из <code>main</code>, поэтому сервер открывал порт и умирал в том же тике. Это был худший способ упасть, то есть молча. <code>glyph run app.glyph --serve 4100</code> ничего не печатал, даже строку внутри колбэка <code>listen</code>, и завершался с кодом 0. В исходнике ничего не выглядело неправильным, и проверка типов проходила. У агента, который на это наткнётся, нет ни ошибки, о которой можно сообщить, ни причины думать, что что-то сломалось.
         </p>
       </div></details>
 
@@ -621,7 +621,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/interactive-cli/">
           <span class="dir">&larr; Назад</span>

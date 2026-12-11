@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่?","item":"https://glyphlang.io/th/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/language/#article","headline":"นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่?","description":"การมองเห็นของ module, interface เชิงโครงสร้างสำหรับข้อจำกัดของ generic, defer, structured concurrency และ match ที่เป็นค่า พร้อม semantics ของ JavaScript ที่มันสืบทอดมา","url":"https://glyphlang.io/th/answers/language/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่?","item":"https://glyphlang.io/th/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/language/#article","headline":"นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่?","description":"การมองเห็นของ module, interface เชิงโครงสร้างสำหรับข้อจำกัดของ generic, defer, structured concurrency และ match ที่เป็นค่า พร้อม semantics ของ JavaScript ที่มันสืบทอดมา","url":"https://glyphlang.io/th/answers/language/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/answers/language/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        มันมีสิ่งที่คุณต้องใช้ใน codebase จริง: <strong>การมองเห็นของ module</strong>, <strong>interface</strong> สำหรับจำกัด generic, <strong>defer</strong> สำหรับ cleanup และ helper สำหรับ<strong>concurrency</strong> ตรงไหนที่มันพึ่ง JavaScript มันก็บอกไว้ แทนที่จะแกล้งทำเป็นไม่ใช่
+        Glyph มีสิ่งที่คุณต้องใช้ใน codebase จริง: <strong>การมองเห็นระดับโมดูล</strong>, <strong>interface</strong> สำหรับจำกัด generic, <strong>defer</strong> สำหรับเก็บกวาด และตัวช่วยด้าน<strong>การทำงานพร้อมกัน</strong> ตรงไหนที่พึ่ง JavaScript มันก็บอกไว้ตรง ๆ แทนที่จะทำเป็นว่าไม่ใช่
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +528,7 @@
 
       <h2 class="ak-h" id="interfaces">interface กำหนดข้อจำกัดของ generic<a class="ak-anchor" href="#interfaces" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code> เป็นเชิงโครงสร้างเหมือนของ TypeScript: เป็นชุดของ signature ของ member ที่ generic กำหนดได้ ไม่มี <code>implements</code> ไม่มีพิธีแบบ nominal ค่าใดที่มี member ครบก็ผ่าน และ <code>tsc</code> บังคับใช้
+        <code>interface</code> เป็นเชิงโครงสร้างเหมือนของ TypeScript: เป็นชุดของ signature ของ member ที่ generic กำหนดได้ ไม่มี <code>implements</code> ไม่มีพิธีแบบ nominal ค่าใดที่มี member ครบก็ผ่าน และ <code>tsc</code> บังคับใช้ interface แบบ generic ถูกอ่านผ่านอาร์กิวเมนต์ของมัน: ภายใต้ <code>interface Cmp&lt;X&gt;</code> ค่า <code>Cmp&lt;number&gt;</code> มี <code>cmp(o: number)</code> ดังนั้น <code>c.cmp("a")</code> บนค่านั้นถูกปฏิเสธก่อน <code>tsc</code> จะรัน และภายใน <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> การเรียก <code>a.cmp(b)</code> รับ <code>T</code>
       </p>
       <div class="code">
         <span class="cap">interface จำกัด generic</span>
@@ -817,7 +816,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">จำนวนเต็มขนาดใหญ่<a class="ak-anchor" href="#bigint" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        สำหรับจำนวน<em>เต็ม</em>ขนาดใหญ่ที่แม่นยำ อย่าง id บัญชีและตัวนับ มี type <code>bigint</code>: literal เป็น <code>123n</code> มัน emit เป็น <code>bigint</code> จริงของ TypeScript และ field ของ record ที่มี type เป็น <code>bigint</code> จะ validate <code>typeof === "bigint"</code> ที่ขอบเขต id ที่ส่งมาเป็น <code>number</code> ใน JSON จึงถูกปฏิเสธแทนที่จะถูกปัดเงียบๆ เมื่อเกิน 2<sup>53</sup>
+        สำหรับจำนวน<em>เต็ม</em>ขนาดใหญ่ที่แม่นยำ อย่าง id บัญชีและตัวนับ มี type <code>bigint</code>: literal เป็น <code>123n</code> มัน emit เป็น <code>bigint</code> จริงของ TypeScript และ field ของ record ที่มี type เป็น <code>bigint</code> จะ validate <code>typeof === "bigint"</code> ที่ขอบเขต id ที่ส่งมาเป็น <code>number</code> ใน JSON จึงถูกปฏิเสธแทนที่จะถูกปัดเงียบๆ เมื่อเกิน 2<sup>53</sup> checker แยก <code>bigint</code> กับ <code>number</code> ออกจากกัน และ <code>std/bigint</code> แปลงระหว่างสองชนิด <code>bigint.from_number(n)</code> เป็น <code>Err</code> สำหรับเศษส่วน <code>NaN</code> หรืออนันต์ ในที่ที่ <code>BigInt(1.5)</code> จะโยน exception และ <code>bigint.to_number(b)</code> เป็น <code>Err</code> เมื่อเกิน 2<sup>53</sup> ในที่ที่ <code>Number(b)</code> จะปัดเศษโดยไม่บอก
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">callback แบบ async มี type ในที่สุด<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -881,7 +880,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">module และ type</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">การมองเห็นแบบ <code>pub</code> ที่บังคับใช้กับทั้งสองวิธีในการอ้างถึง type ของ module ข้างเคียง (import ด้วยชื่อ และ annotation <code>lib.Secret</code>)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ข้อจำกัดแบบ <code>interface</code> เชิงโครงสร้าง</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ข้อจำกัดแบบ <code>interface</code> เชิงโครงสร้าง โดย interface แบบ generic อ่านผ่านอาร์กิวเมนต์</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>async fn(A) -&gt; T</code> เป็น type ที่เขียนได้</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">union ที่อ้างถึงตัวเองใน payload ซึ่ง match ได้ด้วย arm ที่ซ้อน constructor pattern ไว้ใน field ของอีกตัว</span></span></li>
           </ul>
@@ -1004,7 +1003,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-12">12 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/state/">
           <span class="dir">&larr; ก่อนหน้า</span>

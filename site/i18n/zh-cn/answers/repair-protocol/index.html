@@ -1,7 +1,7 @@
 ---
 title: 编译器会告诉智能体怎么修吗？ · Glyph
 description: 每条诊断都带有相关类型、出错的符号和合法的替代写法，编译器能自行确定的修复由 glyph fix 直接写入。
-source_hash: 9144b88783814c1a
+source_hash: 37346a8df9ab464e
 prev: /answers/ask-the-compiler/ | &larr; 上一篇 | 我的智能体能在写代码之前问编译器某个符号是什么吗？
 next: /answers/generated-docs/ | 下一篇 &rarr; | 智能体读的文档是生成的，还是手写的、已经过时的？
 ---
@@ -9,7 +9,7 @@ next: /answers/generated-docs/ | 下一篇 &rarr; | 智能体读的文档是生�
       <h1 class="q-title">构建失败时，编译器会告诉智能体怎么修吗？</h1>
 
       <p class="short-answer">
-        它以数据的形式告诉你哪里错了，而不是一句需要解析的话：两个类型，以 <code>module::name</code> 表示的出错符号，以及能合法放在出错位置上的有限候选列表。<code>glyph check --agent</code> 还会加上修复性编辑不能破坏的东西。当答案完全确定时，<code>glyph fix</code> 会直接写入。
+        Glyph 的编译器以数据而不是需要解析的句子告诉你哪里错了：两个类型、以 <code>module::name</code> 表示的出错符号，以及可以合法替换错误之处的有限候选列表。<code>glyph check --agent</code> 会补充修复性编辑不能破坏的内容。如果答案完全确定，<code>glyph fix</code> 会直接写入。
       </p>
 
       <figure class="ak-hero" id="see-it">

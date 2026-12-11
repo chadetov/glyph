@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ja",
-  "source_hash": "c08fdfb59eb737de",
+  "source_hash": "a00c968aa56b71a5",
   "segments": [
     {
       "id": "title",
@@ -41,10 +41,10 @@
       "tr": "エージェントがコードを気づかれずに壊すのを、何が防ぐのか"
     },
     {
-      "id": "h-8860267a",
+      "id": "h-9950f58c",
       "kind": "html",
-      "en": "A whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) becomes a <strong>compile error the agent has to fix before it can ship</strong>.",
-      "tr": "TypeScript では<strong>そのままコンパイルが通ってしまう</strong>種類の変更（ケースの抜け、処理されないエラー、フィールド名の変更）が、<strong>出荷前にエージェントが直さなければならないコンパイルエラー</strong>になります。"
+      "en": "In Glyph, a whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) is a <strong>compile error the agent has to fix before it can ship</strong>.",
+      "tr": "Glyph では、TypeScript なら<strong>黙ってコンパイルが通ってしまう</strong>種類の変更（ケースの抜け、処理されないエラー、名前が変わったフィールド）が、<strong>エージェントが出荷前に直さなければならないコンパイルエラー</strong>になります。"
     },
     {
       "id": "h-0dca38d0",
@@ -887,10 +887,10 @@
       "tr": "型注釈の付いたモジュールレベルの <code>const</code> は、注釈の内容にかかわらず <code>Ty::Unknown</code> に変換されていました。そのため、関数の中の同じ注釈付き <code>let</code> ならすでに報告されていたフィールドのタイプミスが、ちょうどそこで見えなくなっていました。"
     },
     {
-      "id": "h-909e48dc",
+      "id": "h-3c167374",
       "kind": "html",
-      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the playground, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
-      "tr": "0.1.166 以降、注釈のない <code>const</code> は初期化子の型を持ちます。エミッタが書く TypeScript の <code>const</code> を <code>tsc</code> が読むのと同じ読み方です。<code>const MODE = \"read\"</code> はリテラル型を保ち、オブジェクトや配列の中のリテラルは広げられるので、<code>const ITEMS = [1, 2]</code> は <code>Array&lt;number&gt;</code> になり、<code>mut</code> の外での <code>ITEMS.push(3)</code> は E0240 です。チェッカーが型を付けられない初期化子では、その <code>const</code> は型なしのままです。どちらの修正も <code>glyph check --no-tsc</code>、言語サーバー、プレイグラウンドでは破壊的変更です。それぞれ前のリリースが受け入れていたプログラムを捕まえ始めるからです。完全な <code>glyph build</code> はどちらの場合もすでに <code>tsc</code> によって赤でした。"
+      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the <a href=\"/playground/\">playground</a>, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
+      "tr": "0.1.166 以降、注釈のない <code>const</code> は初期化子の型を持ちます。エミッタが書く TypeScript の <code>const</code> を <code>tsc</code> が読むのと同じ読み方です。<code>const MODE = \"read\"</code> はリテラル型を保ち、オブジェクトや配列の中のリテラルは広げられるので、<code>const ITEMS = [1, 2]</code> は <code>Array&lt;number&gt;</code> になり、<code>mut</code> の外での <code>ITEMS.push(3)</code> は E0240 です。チェッカーが型を付けられない初期化子では、その <code>const</code> は型なしのままです。どちらの修正も <code>glyph check --no-tsc</code>、言語サーバー、<a href=\"/playground/\">プレイグラウンド</a>では破壊的変更です。それぞれ前のリリースが受け入れていたプログラムを捕まえ始めるからです。完全な <code>glyph build</code> はどちらの場合もすでに <code>tsc</code> によって赤でした。"
     },
     {
       "id": "h-ec63b0ad",

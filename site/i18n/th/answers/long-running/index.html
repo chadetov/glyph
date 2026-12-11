@@ -1,7 +1,7 @@
 ---
 title: เขียน server ได้ไหม หรือ process จะจบไปเลย? · Glyph
 description: โปรแกรม Glyph เป็น server ที่ทำงานยาวได้ main เตรียมการแล้ว return และ process ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่ เหมือนที่ Node ทำ
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; ก่อนหน้า | เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?
 next: /answers/binary/ | ถัดไป &rarr; | จัดการข้อมูลไบนารีได้ไหม หรือทุกอย่างเป็น string?
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | ถัดไป &rarr; | จัดการข้อม
       <h1 class="q-title">เขียน server ได้ไหม หรือ process จะจบไปเลย?</h1>
 
       <p class="short-answer">
-        คุณเขียน server ได้ <code>main</code> เตรียมการแล้ว return และ process <strong>ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้ จนถึง 0.1.63 ยังไม่ใช่แบบนี้: ตัวรันปิด process ทันทีที่ <code>main</code> return server จึง bind port แล้วตายใน tick เดียวกัน
+        เขียนเซิร์ฟเวอร์ได้ <code>main</code> ของโปรแกรม Glyph ตั้งค่าเสร็จแล้วคืนค่า และโพรเซส<strong>ยังอยู่ตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">มันล้มเหลวอย่างไรก่อน 0.1.63</span></summary><div class="body">
         <p>
-          พฤติกรรมเดิมล้มเหลวในแบบที่แย่ที่สุด คือแบบเงียบๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว
+          จนถึง 0.1.63 runner ปิดโพรเซสทันทีที่ <code>main</code> คืนค่า เซิร์ฟเวอร์จึงเปิดพอร์ตแล้วตายใน tick เดียวกัน มันพังแบบที่แย่ที่สุด คือพังเงียบ ๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว
         </p>
       </div></details>
 

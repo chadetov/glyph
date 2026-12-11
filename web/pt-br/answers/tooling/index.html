@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Como é a experiência de editor, depuração e erros?","item":"https://glyphlang.io/pt-br/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/tooling/#article","headline":"Como é a experiência de editor, depuração e erros?","description":"Um language server para qualquer editor, uma extensão para VS Code, mensagens de erro com códigos estáveis e glyph --explain. Você depura o TypeScript legível que ele emite.","url":"https://glyphlang.io/pt-br/answers/tooling/","inLanguage":"pt-BR","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/tooling/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Como é a experiência de editor, depuração e erros?","item":"https://glyphlang.io/pt-br/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/tooling/#article","headline":"Como é a experiência de editor, depuração e erros?","description":"Um language server para qualquer editor, uma extensão para VS Code, mensagens de erro com códigos estáveis e glyph --explain. Você depura o TypeScript legível que ele emite.","url":"https://glyphlang.io/pt-br/answers/tooling/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/tooling/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Ftooling%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Ftooling%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftooling%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/tooling/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>glyph lsp</code> fala o Language Server Protocol via stdio, então qualquer editor com cliente LSP ganha diagnósticos, tipos no hover, go-to-definition, autocomplete e format-on-save. Há uma extensão para VS Code no repositório; ela ainda não está no Marketplace, então você faz o build a partir do código-fonte. Todo erro traz um código estável, a correção e o motivo.
+        <code>glyph lsp</code>, o servidor de linguagem do Glyph, fala o Language Server Protocol via stdio, então qualquer editor com um cliente LSP ganha diagnósticos, tipos no hover, ir para a definição, autocompletar e formatação ao salvar. A extensão do VS Code está no Marketplace como <code>chadetov.glyph-vscode</code>. Todo erro traz um código estável, a correção e o motivo.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -612,9 +611,9 @@
                 <p>Um language server (<code>glyph lsp</code> via stdio, qualquer editor; extensão de VS Code incluída) com highlighting, diagnósticos, hover, go-to-def, autocomplete, símbolos, find-references e rename em todo o workspace e format-on-save, respondendo através de fronteiras de módulo desde a 0.1.124: o servidor mantém um banco por projeto com os buffers abertos sobrepostos aos arquivos em disco, então o hover numa função importada ou num campo de um record importado dá a mesma resposta que <code>glyph query hover</code>, uma edição não salva num arquivo é vista de outro, e cada tecla custa de um a nove por cento a mais do que custava com um só arquivo;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um servidor Model Context Protocol <code>glyph mcp</code> com onze ferramentas</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um servidor Model Context Protocol <code>glyph mcp</code> com doze ferramentas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>um servidor Model Context Protocol <code>glyph mcp</code> com onze ferramentas, as consultas do editor mais <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>, cada uma com um verbo de <code>glyph query</code> que imprime o mesmo JSON para um agente sem cliente MCP;</p>
+                <p>um servidor Model Context Protocol <code>glyph mcp</code> com doze ferramentas, as consultas do editor mais <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> e <code>glyph_exports</code>, cada uma com um verbo de <code>glyph query</code> que imprime o mesmo JSON para um agente sem cliente MCP;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Códigos de erro estáveis, <code>glyph --explain</code>, erros do back-end <code>tsc</code> mapeados para o código <code>.glyph</code>, um nível de warning (import/binding não usado, código inalcançável) e diagnósticos estruturados em <code>--json</code>.</span></span></li>
@@ -631,7 +630,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.229 a cada build. Última alteração: <time datetime="2026-11-25">25 nov 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.229 a cada build. Última alteração: <time datetime="2026-12-12">12 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/answers/banned-imports/">
           <span class="dir">&larr; Anterior</span>

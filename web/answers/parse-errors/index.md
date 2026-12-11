@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/parse-errors/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/parse-errors/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 29 · Parse failures
 
 # When a parse fails, do I find out why?
 
-Yes. Every issue names the field, says **which rule the value broke**, and carries a `code` you can branch on. A field constrained by a `where` predicate reports the predicate itself, so the rejection greps back to the line that imposed it.
+Yes. When Glyph rejects a value, every issue names the field, says **which rule the value broke**, and carries a `code` you can branch on. A field constrained by a `where` predicate reports the predicate itself, so the rejection greps back to the line that imposed it.
 
 One type, one constraint:
 
@@ -117,4 +117,4 @@ fn status_for(issues: Array<Issue>) -> number {
 
   A module that declares its own type called `Issue` used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is `E0110` at the line that names the type, so you find out where the problem is instead of reading a `tsc` error about generated code.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/language/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        它具备你在真实代码库中会用到的东西：<strong>模块可见性</strong>、约束泛型的<strong>接口</strong>、用于清理的 <strong>defer</strong>，以及<strong>并发</strong>辅助函数。在依赖 JavaScript 的地方，它会直接说明，而不是假装不是这样。
+        Glyph 具备你在真实代码库中会用到的东西：<strong>模块可见性</strong>、约束泛型的<strong>接口</strong>、用于清理的 <strong>defer</strong>，以及<strong>并发</strong>辅助工具。凡是依赖 JavaScript 的地方，它都直说，而不是假装不是这样。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +528,7 @@
 
       <h2 class="ak-h" id="interfaces">接口约束泛型<a class="ak-anchor" href="#interfaces" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code> 是结构化的，和 TypeScript 一样：它是一组泛型可以要求的成员签名。没有 <code>implements</code>，没有名义类型的繁琐手续。任何具有这些成员的值都符合要求，由 <code>tsc</code> 强制检查。
+        <code>interface</code> 是结构化的，和 TypeScript 一样：它是一组泛型可以要求的成员签名。没有 <code>implements</code>，没有名义类型的繁琐手续。任何具有这些成员的值都符合要求，由 <code>tsc</code> 强制检查。泛型接口会按其类型参数来读：在 <code>interface Cmp&lt;X&gt;</code> 之下，<code>Cmp&lt;number&gt;</code> 拥有 <code>cmp(o: number)</code>，所以对它调用 <code>c.cmp("a")</code> 会在 <code>tsc</code> 运行之前被拒绝；而在 <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> 内部，调用 <code>a.cmp(b)</code> 接收的是 <code>T</code>。
       </p>
       <div class="code">
         <span class="cap">接口约束泛型</span>
@@ -817,7 +816,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">大整数<a class="ak-anchor" href="#bigint" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        对于精确的大<em>整数</em>，比如账户 id 和计数器，有 <code>bigint</code> 类型：字面量写作 <code>123n</code>，生成真正的 TypeScript <code>bigint</code>，类型为 <code>bigint</code> 的记录字段会在边界上校验 <code>typeof === "bigint"</code>，所以以 JSON <code>number</code> 发送的 id 会被拒绝，而不是在超过 2<sup>53</sup> 后被悄悄舍入。
+        对于精确的大<em>整数</em>，比如账户 id 和计数器，有 <code>bigint</code> 类型：字面量写作 <code>123n</code>，生成真正的 TypeScript <code>bigint</code>，类型为 <code>bigint</code> 的记录字段会在边界上校验 <code>typeof === "bigint"</code>，所以以 JSON <code>number</code> 发送的 id 会被拒绝，而不是在超过 2<sup>53</sup> 后被悄悄舍入。检查器把 <code>bigint</code> 和 <code>number</code> 分开，<code>std/bigint</code> 负责两者之间的转换。<code>bigint.from_number(n)</code> 遇到小数、<code>NaN</code> 或无穷大时返回 <code>Err</code>，而 <code>BigInt(1.5)</code> 会直接抛出异常；<code>bigint.to_number(b)</code> 超过 2<sup>53</sup> 时返回 <code>Err</code>，而 <code>Number(b)</code> 会一声不吭地舍入。
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">异步回调终于有了类型<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -881,7 +880,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">模块与类型</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">对引用兄弟模块类型的两种写法（具名导入和 <code>lib.Secret</code> 注解）都强制执行的 <code>pub</code> 可见性</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">结构化的 <code>interface</code> 约束</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">结构化的 <code>interface</code> 约束，泛型接口按其类型参数读取</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">作为可书写类型的 <code>async fn(A) -&gt; T</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在自己的负载中引用自身的联合类型，以及在另一个构造函数模式的字段中嵌套构造函数模式的分支</span></span></li>
           </ul>
@@ -1004,7 +1003,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/state/">
           <span class="dir">&larr; 上一篇</span>

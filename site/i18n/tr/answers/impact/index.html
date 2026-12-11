@@ -1,7 +1,7 @@
 ---
 title: Derleyici bir değişikliğin neyi bozacağını söyleyebilir mi? · Glyph
 description: glyph_impact, değiştirmek üzere olduğunuz tanımı ve düzenlemeyi alır; dosyaya dokunmadan önce her yer için bir hüküm ve bir gerekçeyle yanıt verir.
-source_hash: 3b111b906a6daad9
+source_hash: b77426a8e3ddebfd
 prev: /answers/binary/ | &larr; Önceki | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
       <h1 class="q-title">Derleyici bir değişikliğin neyi bozacağını ben yapmadan önce söyleyebilir mi?</h1>
 
       <p class="short-answer">
-        Yedi düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur.
+        Yedi tür düzenleme için evet. Glyph'in <code>glyph_impact</code>'i değiştirmek üzere olduğunuz bildirimi ve değişikliğin kendisini (yeniden adlandırma, bir varyantı çıkarma, bir parametrenin tipini değiştirme, aritesini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için bir hüküm</strong> verir; her biri, başka bir hüküm değil de o hükmün nedeniyle birlikte gelir.
       </p>
 
       <figure class="ak-hero" id="see-it">

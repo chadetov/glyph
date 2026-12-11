@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"컴파일러가 에이전트에게 고치는 방법을 알려 주나요?","item":"https://glyphlang.io/ko/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/repair-protocol/#article","headline":"컴파일러가 에이전트에게 고치는 방법을 알려 주나요?","description":"각 진단에는 타입, 문제가 된 심볼, 가능한 대안이 담기고, 컴파일러가 스스로 결정할 수 있는 수정은 glyph fix가 직접 씁니다.","url":"https://glyphlang.io/ko/answers/repair-protocol/","inLanguage":"ko","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/repair-protocol/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"컴파일러가 에이전트에게 고치는 방법을 알려 주나요?","item":"https://glyphlang.io/ko/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/repair-protocol/#article","headline":"컴파일러가 에이전트에게 고치는 방법을 알려 주나요?","description":"각 진단에는 타입, 문제가 된 심볼, 가능한 대안이 담기고, 컴파일러가 스스로 결정할 수 있는 수정은 glyph fix가 직접 씁니다.","url":"https://glyphlang.io/ko/answers/repair-protocol/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/repair-protocol/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/repair-protocol/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/repair-protocol/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        무엇이 잘못됐는지를 파싱해야 할 문장이 아니라 데이터로 알려 줍니다. 두 타입, <code>module::name</code> 형태의 문제가 된 심볼, 그리고 잘못된 것이 있는 자리에 올 수 있는 유한한 목록입니다. <code>glyph check --agent</code>는 수정하는 편집이 깨뜨리면 안 되는 것을 더합니다. 답이 완전히 정해지는 경우에는 <code>glyph fix</code>가 직접 씁니다.
+        Glyph의 컴파일러는 무엇이 잘못됐는지를 해석해야 할 문장이 아니라 데이터로 알려 줍니다. 두 타입, <code>module::name</code>으로 나타낸 잘못된 심볼, 그리고 잘못된 것 대신 합법적으로 놓일 수 있는 것들의 유한한 목록입니다. <code>glyph check --agent</code>는 고치는 편집이 깨뜨리면 안 되는 것을 덧붙입니다. 답이 완전히 정해지면 <code>glyph fix</code>가 그것을 씁니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -668,7 +668,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-11-25">2026년 11월 25일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-12-12">2026년 12월 12일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/ask-the-compiler/">
           <span class="dir">&larr; 이전</span>

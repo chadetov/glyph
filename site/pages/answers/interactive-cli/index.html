@@ -14,10 +14,9 @@ head: |
       <h1 class="q-title">Can I write a program someone types into?</h1>
 
       <p class="short-answer">
-        Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong>
-        and does not wait for stdin to close, so a REPL, a game loop, or a chat client
-        answers each line before it reads the next one. Until 0.1.62 it did wait, and that
-        is worth saying out loud, because it made every interactive program impossible.
+        Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line
+        arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat
+        client answers each line before it reads the next one.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -71,8 +70,9 @@ head: |
 
       <h2 class="ak-h" id="why-it-matters">Why it matters<a class="ak-anchor" href="#why-it-matters" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        A line reader that only returns at end of input is a file reader wearing a line
-        reader's name.
+        Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every
+        interactive program impossible. A line reader that only returns at end of input is
+        a file reader wearing a line reader's name.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Piping a file through it works perfectly, which is why nothing

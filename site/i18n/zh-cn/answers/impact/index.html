@@ -1,7 +1,7 @@
 ---
 title: 编译器能告诉我改动会破坏什么吗？ · Glyph
 description: glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。
-source_hash: 3b111b906a6daad9
+source_hash: b77426a8e3ddebfd
 prev: /answers/binary/ | &larr; 上一篇 | 能处理二进制数据吗，还是一切都是字符串？
 next: /answers/ask-the-compiler/ | 下一篇 &rarr; | 我的智能体能在写代码之前问编译器某个符号是什么吗？
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | 下一篇 &rarr; | 我的智能体能在写�
       <h1 class="q-title">编译器能在我改动之前告诉我改动会破坏什么吗？</h1>
 
       <p class="short-answer">
-        对于七种编辑，可以。<code>glyph_impact</code> 接受你将要修改的声明和修改本身（改名、删除一个变体、修改参数类型、修改参数个数、删除声明、改变它做的事），然后<strong>为每个位置给出一个结论</strong>，结论来自一个固定列表，每个都附有为什么是这个结论而不是其他结论的原因。
+        对七种编辑来说，可以。Glyph 的 <code>glyph_impact</code> 接收你要修改的声明和修改本身（重命名、删除一个变体、修改参数类型、修改参数个数、删除、修改它的行为），并从一个封闭列表中为<strong>每个位置给出一个结论</strong>，每个结论都附带为什么是这个结论而不是别的。
       </p>
 
       <figure class="ak-hero" id="see-it">

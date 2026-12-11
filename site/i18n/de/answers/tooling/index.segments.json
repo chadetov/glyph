@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "de",
-  "source_hash": "0f28a2b815f000a6",
+  "source_hash": "70d5051a79f9a8b6",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Wie sieht es mit Editor, Debugging und Fehlermeldungen aus?"
     },
     {
-      "id": "h-cfd8c6fd",
+      "id": "h-ddcb3dc0",
       "kind": "html",
-      "en": "<code>glyph lsp</code> speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. A VS Code extension is in the repository; it is not on the Marketplace yet, so you build it from source. Every error carries a stable code, the fix, and the reason.",
-      "tr": "<code>glyph lsp</code> spricht das Language Server Protocol über stdio, also bekommt jeder Editor mit LSP-Client Diagnosen, Typen beim Hover, Go-to-Definition, Vervollständigung und Formatieren beim Speichern. Eine VS-Code-Erweiterung liegt im Repository; sie ist noch nicht im Marketplace, also baust du sie aus dem Quellcode. Jeder Fehler hat einen stabilen Code, den Fix und den Grund."
+      "en": "<code>glyph lsp</code>, Glyph's language server, speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as <code>chadetov.glyph-vscode</code>. Every error carries a stable code, the fix, and the reason.",
+      "tr": "<code>glyph lsp</code>, Glyphs Language Server, spricht das Language Server Protocol über stdio, also bekommt jeder Editor mit LSP-Client Diagnosen, Typen beim Hover, Sprung zur Definition, Vervollständigung und Formatieren beim Speichern. Die VS-Code-Erweiterung steht im Marketplace als <code>chadetov.glyph-vscode</code>. Jeder Fehler trägt einen stabilen Code, die Korrektur und den Grund."
     },
     {
       "id": "h-b37fe312",
@@ -401,16 +401,16 @@
       "tr": "Ein Language Server (<code>glyph lsp</code> über stdio, jeder Editor; VS-Code-Erweiterung mitgeliefert) mit Syntaxhervorhebung, Diagnosen, Hover, Go-to-Definition, Vervollständigung, Symbolen, Find-References und Umbenennen über den ganzen Workspace und Formatieren beim Speichern, mit Antworten über Modulgrenzen hinweg seit 0.1.124: Der Server hält eine Datenbank pro Projekt, in der deine offenen Buffer über den Dateien auf der Platte liegen, also liefert Hover über einer importierten Funktion oder einem Feld eines importierten Records dieselbe Antwort wie <code>glyph query hover</code>, eine ungespeicherte Änderung in einer Datei ist von einer anderen aus sichtbar, und ein Tastendruck kostet ein bis neun Prozent mehr als bei einer einzelnen Datei;"
     },
     {
-      "id": "h-5d2d8166",
+      "id": "h-307caea8",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with eleven tools",
-      "tr": "Ein Model-Context-Protocol-Server <code>glyph mcp</code> mit elf Tools"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
+      "tr": "Ein Model-Context-Protocol-Server <code>glyph mcp</code> mit zwölf Tools"
     },
     {
-      "id": "h-04977e83",
+      "id": "h-99fdb046",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with eleven tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "ein Model-Context-Protocol-Server <code>glyph mcp</code> mit elf Tools, den Abfragen des Editors plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> und <code>glyph_exports</code>, jedes mit einem Verb von <code>glyph query</code>, das dasselbe JSON für einen Agenten ohne MCP-Client ausgibt;"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "tr": "ein Model-Context-Protocol-Server <code>glyph mcp</code> mit zwölf Tools, den Abfragen des Editors plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> und <code>glyph_exports</code>, jedes mit einem Verb von <code>glyph query</code>, das dasselbe JSON für einen Agenten ohne MCP-Client ausgibt;"
     },
     {
       "id": "h-88c1a36e",

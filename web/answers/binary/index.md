@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/binary/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/binary/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 21 · Binary data
 
 # Can I handle binary data, or is everything a string?
 
-`std/bytes` gives you an immutable sequence of octets, and `std/fs` and `std/crypto` both speak it. Until 0.1.78 they did not: every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key.
+Yes. Glyph's `std/bytes` is an immutable sequence of octets, and `std/fs` and `std/crypto` both take it, so a program can read a PNG and give an HMAC a raw key.
 
 One-time password, start to finish
 
@@ -44,7 +44,7 @@ See it: an RFC 6238 authenticator, which needs bytes on both sides of the HMAC. 
 
 ## Why it matters
 
-Two applications written independently, one a PNG reader and one an authenticator, stopped on this same sentence in the same week. Neither could be worked around inside the language.
+Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.
 
 - **A file read as text** A PNG's first byte is `0x89`, which is not valid UTF-8 on its own. Read that file as text and every byte the decoder cannot make sense of becomes U+FFFD, so the file is corrupt before your program sees it and nothing reports an error.
 - **A key routed through a string** The same thing happens to a key: an HMAC secret is arbitrary octets, and routing one through a string changes it, so you compute a different MAC than the specification says and every test you wrote against your own code passes.
@@ -115,4 +115,4 @@ Verifying an attacker-supplied value against a secret uses `crypto.timing_safe_e
 - The codecs are written in TypeScript rather than delegating to node's `Buffer`, which is what lets them run in a Web Worker, and they are between 1x and 35x slower than the platform's on a megabyte.
 - Encoding a key or a token costs nothing you can measure either way; the performance guide has the table if you are moving tens of megabytes.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

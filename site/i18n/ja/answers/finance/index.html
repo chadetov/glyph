@@ -1,7 +1,7 @@
 ---
 title: お金や信頼できない入力を任せられるか · Glyph
 description: 金額は正確に扱われ（10 進数、そして 2^53 を超える整数）、不変条件は境界で強制される型になり、信頼できない入力はサニタイズされずに SQL やシェルのシンクに届くことはありません。
-source_hash: ea0cf18a5e027680
+source_hash: 45366e05e0275432
 prev: /answers/language/ | &larr; 前へ | これは本物の言語ですか。それとも穴だらけのおもちゃですか。
 next: /answers/web-serving/ | 次へ &rarr; | Web ページを配信できるのか、それとも JSON API だけなのか
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | 次へ &rarr; | Web ページを配信できるの
       <h1 class="q-title">お金や、自分で制御できない入力を任せられるか</h1>
 
       <p class="short-answer">
-        任せられます。金額は<strong>正確</strong>に扱われ、「負でない」のような不変条件は<strong>境界で強制される型</strong>になり、信頼できない入力はサニタイズされないかぎり <strong>SQL やシェルのシンクに届きません</strong>。どれも、間違えればコンパイルエラーかパースエラーになります。3 つ離れた関数で誰かが覚えておかなければならない慣習ではありません。
+        はい。Glyph では、金額は<strong>正確</strong>で、負にならないといった不変条件は<strong>境界が強制する型</strong>であり、信頼できない入力はサニタイズされないかぎり <strong>SQL やシェルのシンクに届きません</strong>。どれも間違えればコンパイルエラーかパースエラーになり、3 つ先の関数で誰かが覚えておくべき慣習ではありません。
       </p>
 
       <figure class="ak-hero">
@@ -118,7 +118,7 @@ pub fn handle(body: string) -&gt; string {
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        汚染された値をシンクに直接渡すと、<code>tsc</code> がコンパイルを拒否します。
+        汚染された値をそのままシンクに渡すと、<code>tsc</code> が動く前に Glyph のチェッカーが拒否します（E0211）。
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">正確な大きい整数のための <code>bigint</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">不変条件を境界で検証する <code>where</code> による絞り込み</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">信頼できない入力が明示的な <code>sanitize</code> なしに保護されたシンクへ届かないようにする <code>std/taint</code></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">どれも検査されます。不正な金額や ID は <code>parse</code> で失敗し、不変条件を満たさない値も <code>parse</code> で失敗し、サニタイズされていない値は <code>tsc</code> で失敗します。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">どれも検査されます。不正な金額や ID は <code>parse</code> で失敗し、不正な不変条件も <code>parse</code> で失敗し、サニタイズされていない値は Glyph のチェッカーが拒否します。</span></span></li>
           </ul>
         </section>
 

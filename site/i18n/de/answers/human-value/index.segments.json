@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "de",
-  "source_hash": "afc93229f6bea704",
+  "source_hash": "d28638ec12366db5",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Lohnt sich Glyph, wenn ich keine KI verwende?"
     },
     {
-      "id": "h-2474df6a",
+      "id": "h-1536b5aa",
       "kind": "html",
-      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee underneath is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can actually grep. None of it requires an LLM.",
-      "tr": "Ja. Die Ausrichtung auf KI-Agenten ist die Überschrift, weil Agenten diese Dinge ständig kaputtmachen, aber jede Garantie darunter ist ein <strong>ganz normaler technischer Vorteil, den ein Mensch direkt hat</strong>. Weniger Überraschungen zur Laufzeit, kleinere Diffs, Code, den du wirklich greppen kannst. Nichts davon braucht ein LLM."
+      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee Glyph makes is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can grep. None of it requires an LLM.",
+      "tr": "Ja. Die KI-Agenten sind die Schlagzeile, weil Agenten diese Dinge ständig kaputtmachen, aber jede Garantie, die Glyph gibt, ist ein <strong>schlichter technischer Gewinn, den ein Mensch direkt bekommt</strong>. Weniger Überraschungen zur Laufzeit, kleinere Diffs, Code, den man greppen kann. Nichts davon braucht ein LLM."
     },
     {
       "id": "a-92dc7c75",

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","item":"https://glyphlang.io/es/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/ask-the-compiler/#article","headline":"¿Puede mi agente preguntarle antes al compilador por un símbolo?","description":"glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.","url":"https://glyphlang.io/es/answers/ask-the-compiler/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        En una sola llamada. <code>glyph_symbol</code> recibe el <code>module::name</code> que ya imprimió un diagnóstico, o una posición en un archivo, y responde con los campos de un record y sus tipos, las variantes de una unión con sus payloads <em>y la sintaxis que construye cada una</em>, los parámetros y el retorno de algo invocable, los miembros de una interfaz y si un <code>match</code> sobre él tiene que ser exhaustivo.
+        En una llamada. La herramienta <code>glyph_symbol</code> de Glyph recibe el <code>module::name</code> que ya imprimió un diagnóstico, o una posición en un archivo, y responde con los campos de un record y sus tipos, las variantes de una unión con sus payloads <em>y la sintaxis que construye cada una</em>, los parámetros y el retorno de una función, los miembros de una interfaz y si un <code>match</code> sobre él tiene que ser exhaustivo.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -599,7 +598,7 @@
           Cada lado es un <code>module::name</code> o un tipo escrito en Glyph, leído en el ámbito del archivo que indicas, y el veredicto dice cuál de tres cosas ha pasado.
         </p>
         <p>
-          La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación: dos tipos de función vuelven así, porque la relación que hay debajo compara los retornos y no dice nada de los parámetros. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal.
+          La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno.
         </p>
       </div></details>
 
@@ -717,7 +716,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.229 en cada build. Último cambio: <time datetime="2026-12-07">7 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.229 en cada build. Último cambio: <time datetime="2026-12-12">12 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/impact/">
           <span class="dir">&larr; Anterior</span>

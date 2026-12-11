@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能处理二进制数据吗，还是一切都是字符串？","item":"https://glyphlang.io/zh-cn/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/binary/#article","headline":"能处理二进制数据吗，还是一切都是字符串？","description":"std/bytes 为 Glyph 提供不可变的字节序列，以及会拒绝格式错误输入的 hex、base64 和 base32 编解码器，还有基于字节的文件 I/O 和 HMAC。","url":"https://glyphlang.io/zh-cn/answers/binary/","inLanguage":"zh-Hans","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能处理二进制数据吗，还是一切都是字符串？","item":"https://glyphlang.io/zh-cn/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/binary/#article","headline":"能处理二进制数据吗，还是一切都是字符串？","description":"std/bytes 为 Glyph 提供不可变的字节序列，以及会拒绝格式错误输入的 hex、base64 和 base32 编解码器，还有基于字节的文件 I/O 和 HMAC。","url":"https://glyphlang.io/zh-cn/answers/binary/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>std/bytes</code> 为你提供不可变的八位字节序列，<code>std/fs</code> 和 <code>std/crypto</code> 都支持它。在 0.1.78 之前并非如此：标准库的每个边界都是字符串进、字符串出，所以无法读取 PNG，也无法给 HMAC 一个真正的密钥。
+        可以。Glyph 的 <code>std/bytes</code> 是不可变的字节序列，<code>std/fs</code> 和 <code>std/crypto</code> 都接受它，所以程序可以读取 PNG，也可以把原始密钥交给 HMAC。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -533,7 +533,7 @@
 
       <h2 class="ak-h" id="why-it-matters">为什么这很重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        两个独立编写的应用，一个是 PNG 读取器，一个是身份验证器，在同一周卡在了同一个问题上。两者都无法在语言内部绕过。
+        在 0.1.78 之前，标准库的每个边界都是字符串进、字符串出，所以既读不了 PNG，也没法给 HMAC 一个真正的密钥。两个各自独立编写的应用，一个 PNG 读取器和一个身份验证器，在同一周卡在了这里。两者都无法在语言内部绕过去。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>当作文本读取的文件</b>PNG 的第一个字节是 <code>0x89</code>，它单独出现时不是合法的 UTF-8。把这个文件当文本读取，解码器无法理解的每个字节都会变成 U+FFFD，所以文件在你的程序看到之前就已经损坏了，而且没有任何报错。</li>
@@ -625,7 +625,7 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/long-running/">
           <span class="dir">&larr; 上一篇</span>

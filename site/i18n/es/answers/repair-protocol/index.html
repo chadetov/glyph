@@ -1,7 +1,7 @@
 ---
 title: ¿El compilador le dice a mi agente cómo arreglarlo? · Glyph
 description: Cada diagnóstico lleva los tipos, el símbolo culpable y las alternativas válidas, y glyph fix escribe las reparaciones que el compilador puede resolver por su cuenta.
-source_hash: 9144b88783814c1a
+source_hash: 37346a8df9ab464e
 prev: /answers/ask-the-compiler/ | &larr; Anterior | ¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?
 next: /answers/generated-docs/ | Siguiente &rarr; | ¿La documentación que lee mi agente se genera, o está escrita a mano y desactualizada?
 ---
@@ -9,7 +9,7 @@ next: /answers/generated-docs/ | Siguiente &rarr; | ¿La documentación que lee 
       <h1 class="q-title">Cuando el build falla, ¿el compilador le dice a mi agente cómo arreglarlo?</h1>
 
       <p class="short-answer">
-        Te dice qué está mal en forma de datos, no como una frase que haya que parsear: los dos tipos, el símbolo culpable como <code>module::name</code> y la lista finita de cosas que podrían ir legalmente donde está lo que está mal. <code>glyph check --agent</code> añade lo que la edición de reparación no debe romper. Cuando la respuesta está totalmente determinada, <code>glyph fix</code> la escribe.
+        El compilador de Glyph te dice qué está mal como datos, no como una frase que analizar: los dos tipos, el símbolo culpable como <code>module::name</code> y la lista finita de cosas que podrían ir legalmente donde está la equivocada. <code>glyph check --agent</code> añade lo que la edición que lo repara no debe romper. Cuando la respuesta está totalmente determinada, <code>glyph fix</code> la escribe.
       </p>
 
       <figure class="ak-hero" id="see-it">

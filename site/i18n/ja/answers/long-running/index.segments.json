@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "ja",
-  "source_hash": "d5bda3d05688fbf3",
+  "source_hash": "cad880b98c823710",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "サーバーは書けるのか、それともプロセスはすぐ終了するのか"
     },
     {
-      "id": "h-357d442e",
+      "id": "h-c9709020",
       "kind": "html",
-      "en": "You can write a server. <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses. Until 0.1.63 it did not: the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick.",
-      "tr": "サーバーは書けます。<code>main</code> が準備をして return し、<strong>ソケットやタイマーが待機中の間はプロセスが生き続けます</strong>。Node と同じルールです。0.1.63 より前はそうではありませんでした。<code>main</code> が return した瞬間にランナーがプロセスを終了させていたので、サーバーはポートをバインドしたその tick のうちに終了していました。"
+      "en": "You can write a server. A Glyph program's <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses.",
+      "tr": "サーバーを書けます。Glyph プログラムの <code>main</code> は準備をして戻り、プロセスは<strong>ソケットやタイマーが残っているあいだ生き続けます</strong>。Node と同じ規則です。"
     },
     {
       "id": "h-72b727b4",
@@ -137,10 +137,10 @@
       "tr": "経緯 <span class=\"hint\">0.1.63 より前の失敗の仕方</span>"
     },
     {
-      "id": "h-ddc1b8fa",
+      "id": "h-071771cc",
       "kind": "html",
-      "en": "The old behaviour failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "以前の挙動は最悪の形で失敗していました。黙って失敗するのです。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。"
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていたので、サーバーはポートを開いた同じティックで死んでいました。これは最悪の失敗の仕方、つまり何も言わずに失敗していました。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。"
     },
     {
       "id": "h-80b986b7",

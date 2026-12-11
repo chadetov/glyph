@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "pt-br",
-  "source_hash": "c08fdfb59eb737de",
+  "source_hash": "a00c968aa56b71a5",
   "segments": [
     {
       "id": "title",
@@ -41,10 +41,10 @@
       "tr": "O que impede um agente de quebrar meu código sem ninguém perceber?"
     },
     {
-      "id": "h-8860267a",
+      "id": "h-9950f58c",
       "kind": "html",
-      "en": "A whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) becomes a <strong>compile error the agent has to fix before it can ship</strong>.",
-      "tr": "Uma categoria inteira de mudança que <strong>compila sem alarde</strong> em TypeScript (um caso esquecido, um erro não tratado, um campo renomeado) vira um <strong>erro de compilação que o agente precisa corrigir antes de ir para produção</strong>."
+      "en": "In Glyph, a whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) is a <strong>compile error the agent has to fix before it can ship</strong>.",
+      "tr": "No Glyph, toda uma classe de mudança que <strong>compila em silêncio</strong> no TypeScript (um caso faltando, um erro não tratado, um campo renomeado) é um <strong>erro de compilação que o agente precisa corrigir antes de poder entregar</strong>."
     },
     {
       "id": "h-0dca38d0",
@@ -887,10 +887,10 @@
       "tr": "Um <code>const</code> no nível do módulo com uma anotação de tipo virava <code>Ty::Unknown</code> independentemente do que a anotação dizia, então um erro de digitação num campo dele ficava invisível justo onde o mesmo <code>let</code> anotado dentro de uma função já reportava o erro."
     },
     {
-      "id": "h-909e48dc",
+      "id": "h-3c167374",
       "kind": "html",
-      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the playground, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
-      "tr": "Desde a 0.1.166 uma <code>const</code> sem anotação tem o tipo do seu inicializador, lido do jeito que o <code>tsc</code> lê a <code>const</code> TypeScript que o emissor escreve: <code>const MODE = \"read\"</code> mantém seu tipo literal, e um literal dentro de um objeto ou array é alargado, então <code>const ITEMS = [1, 2]</code> é um <code>Array&lt;number&gt;</code> e <code>ITEMS.push(3)</code> fora de <code>mut</code> é E0240. Um inicializador que o checker não consegue tipar deixa a <code>const</code> sem tipo. As duas correções quebram compatibilidade em <code>glyph check --no-tsc</code>, no servidor de linguagem e no playground, já que cada uma passa a pegar um programa que a versão anterior aceitava; um <code>glyph build</code> completo já ficava vermelho pelo <code>tsc</code> nos dois casos."
+      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the <a href=\"/playground/\">playground</a>, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
+      "tr": "Desde a 0.1.166 uma <code>const</code> sem anotação tem o tipo do seu inicializador, lido do jeito que o <code>tsc</code> lê a <code>const</code> TypeScript que o emissor escreve: <code>const MODE = \"read\"</code> mantém seu tipo literal, e um literal dentro de um objeto ou array é alargado, então <code>const ITEMS = [1, 2]</code> é um <code>Array&lt;number&gt;</code> e <code>ITEMS.push(3)</code> fora de <code>mut</code> é E0240. Um inicializador que o checker não consegue tipar deixa a <code>const</code> sem tipo. As duas correções quebram compatibilidade em <code>glyph check --no-tsc</code>, no servidor de linguagem e no <a href=\"/playground/\">playground</a>, já que cada uma passa a pegar um programa que a versão anterior aceitava; um <code>glyph build</code> completo já ficava vermelho pelo <code>tsc</code> nos dois casos."
     },
     {
       "id": "h-ec63b0ad",

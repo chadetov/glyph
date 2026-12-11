@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能写服务器吗，还是进程直接就退出了？","item":"https://glyphlang.io/zh-cn/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/long-running/#article","headline":"能写服务器吗，还是进程直接就退出了？","description":"Glyph 程序可以是长时间运行的服务器。main 完成初始化后返回；只要还有挂起的 socket 和定时器，进程就保持运行，和 Node 的做法完全一样。","url":"https://glyphlang.io/zh-cn/answers/long-running/","inLanguage":"zh-Hans","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能写服务器吗，还是进程直接就退出了？","item":"https://glyphlang.io/zh-cn/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/long-running/#article","headline":"能写服务器吗，还是进程直接就退出了？","description":"Glyph 程序可以是长时间运行的服务器。main 完成初始化后返回；只要还有挂起的 socket 和定时器，进程就保持运行，和 Node 的做法完全一样。","url":"https://glyphlang.io/zh-cn/answers/long-running/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        可以写服务器。<code>main</code> 完成初始化后返回，<strong>只要还有挂起的 socket 和定时器，进程就保持运行</strong>，和 Node 用的是同一条规则。在 0.1.63 之前并非如此：<code>main</code> 一返回，运行器就结束进程，所以服务器绑定端口后在同一个 tick 里就退出了。
+        可以写服务器。Glyph 程序的 <code>main</code> 完成准备后返回，进程<strong>在还有待处理的 socket 和定时器时保持运行</strong>，与 Node 使用的规则相同。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -530,7 +530,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.63 之前它是怎么失败的</span></summary><div class="body">
         <p>
-          旧的行为以最糟糕的方式失败，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
+          在 0.1.63 之前，<code>main</code> 一返回，运行器就会结束进程，所以服务器绑定端口后在同一个 tick 内就退出了。这是最糟糕的失败方式，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
         </p>
       </div></details>
 
@@ -625,7 +625,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/interactive-cli/">
           <span class="dir">&larr; 上一篇</span>

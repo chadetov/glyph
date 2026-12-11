@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"이것은 진짜 언어인가요, 구멍 많은 장난감인가요?","item":"https://glyphlang.io/ko/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/language/#article","headline":"이것은 진짜 언어인가요, 구멍 많은 장난감인가요?","description":"모듈 가시성, 제네릭 제약을 위한 구조적 인터페이스, defer, 구조적 동시성, 값으로서의 match, 그리고 JavaScript에서 물려받은 의미.","url":"https://glyphlang.io/ko/answers/language/","inLanguage":"ko","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"이것은 진짜 언어인가요, 구멍 많은 장난감인가요?","item":"https://glyphlang.io/ko/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/language/#article","headline":"이것은 진짜 언어인가요, 구멍 많은 장난감인가요?","description":"모듈 가시성, 제네릭 제약을 위한 구조적 인터페이스, defer, 구조적 동시성, 값으로서의 match, 그리고 JavaScript에서 물려받은 의미.","url":"https://glyphlang.io/ko/answers/language/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/language/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, 그리고 <strong>동시성</strong> 헬퍼입니다. JavaScript에 기대는 부분은 아닌 척하지 않고 그렇다고 밝힙니다.
+        Glyph에는 실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, 그리고 <strong>동시성</strong> 도우미입니다. JavaScript에 기대는 곳에서는 아닌 척하지 않고 그렇다고 말합니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +528,7 @@
 
       <h2 class="ak-h" id="interfaces">인터페이스로 제네릭 제약하기<a class="ak-anchor" href="#interfaces" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code>는 TypeScript처럼 구조적입니다. 제네릭이 요구할 수 있는 멤버 시그니처의 집합입니다. <code>implements</code>도, 명목적 형식도 없습니다. 그 멤버를 가진 값이면 무엇이든 해당되며, <code>tsc</code>가 이를 강제합니다.
+        <code>interface</code>는 TypeScript처럼 구조적입니다. 제네릭이 요구할 수 있는 멤버 시그니처의 집합입니다. <code>implements</code>도, 명목적 형식도 없습니다. 그 멤버를 가진 값이면 무엇이든 해당되며, <code>tsc</code>가 이를 강제합니다. 제네릭 인터페이스는 인자를 통해 읽힙니다. <code>interface Cmp&lt;X&gt;</code> 아래에서 <code>Cmp&lt;number&gt;</code>는 <code>cmp(o: number)</code>를 가지므로, 그 값에 대한 <code>c.cmp("a")</code>는 <code>tsc</code>가 돌기 전에 거부되고, <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> 안에서 호출 <code>a.cmp(b)</code>은 <code>T</code>를 받습니다.
       </p>
       <div class="code">
         <span class="cap">인터페이스로 제네릭 제약하기</span>
@@ -817,7 +816,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">큰 정수<a class="ak-anchor" href="#bigint" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        계정 id나 카운터처럼 정확해야 하는 큰 <em>정수</em>에는 <code>bigint</code> 타입이 있습니다. 리터럴은 <code>123n</code>이고, 실제 TypeScript <code>bigint</code>로 생성되며, <code>bigint</code> 타입의 레코드 필드는 경계에서 <code>typeof === "bigint"</code>를 검증하므로, JSON <code>number</code>로 보낸 id는 2<sup>53</sup>을 넘어 조용히 반올림되지 않고 거부됩니다.
+        계정 id나 카운터처럼 정확해야 하는 큰 <em>정수</em>에는 <code>bigint</code> 타입이 있습니다. 리터럴은 <code>123n</code>이고, 실제 TypeScript <code>bigint</code>로 생성되며, <code>bigint</code> 타입의 레코드 필드는 경계에서 <code>typeof === "bigint"</code>를 검증하므로, JSON <code>number</code>로 보낸 id는 2<sup>53</sup>을 넘어 조용히 반올림되지 않고 거부됩니다. 체커는 <code>bigint</code>와 <code>number</code>를 구분하고, <code>std/bigint</code>가 둘 사이를 변환합니다. <code>bigint.from_number(n)</code>은 소수, <code>NaN</code>, 무한대에 대해 <code>Err</code>이며, <code>BigInt(1.5)</code>라면 예외를 던졌을 것입니다. <code>bigint.to_number(b)</code>은 2<sup>53</sup>를 넘으면 <code>Err</code>이며, <code>Number(b)</code>라면 아무 말 없이 반올림했을 것입니다.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">비동기 콜백에 드디어 타입이 생겼습니다<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -881,7 +880,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">모듈과 타입</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">형제 모듈의 타입을 가리키는 두 방식(이름 import와 <code>lib.Secret</code> 타입 표기) 모두에서 강제되는 <code>pub</code> 가시성</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">구조적 <code>interface</code> 제약</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">구조적 <code>interface</code> 제약, 제네릭 인터페이스는 인자를 통해 읽음</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">작성할 수 있는 타입으로서의 <code>async fn(A) -&gt; T</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">생성자 패턴의 필드 안에 다른 생성자 패턴을 중첩한 arm으로 매칭되는 자기 자신을 payload에 담은 유니언</span></span></li>
           </ul>
@@ -1004,7 +1003,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-11-25">2026년 11월 25일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-12-12">2026년 12월 12일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/state/">
           <span class="dir">&larr; 이전</span>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "pt-br",
-  "source_hash": "6ad3bf0debfead6b",
+  "source_hash": "1386cb6b958a72af",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Quando um parse falha, eu descubro o motivo?"
     },
     {
-      "id": "h-dc11cff3",
+      "id": "h-e37dfec1",
       "kind": "html",
-      "en": "Yes. Every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
-      "tr": "Sim. Cada issue aponta o campo, diz <strong>qual regra o valor violou</strong> e carrega um <code>code</code> que você pode usar para ramificar. Um campo restrito por um predicado <code>where</code> informa o próprio predicado, então a rejeição leva por grep à linha que impôs a regra."
+      "en": "Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
+      "tr": "Sim. Quando o Glyph rejeita um valor, cada problema nomeia o campo, diz <strong>qual regra o valor quebrou</strong> e traz um <code>code</code> sobre o qual você pode decidir. Um campo restrito por um predicado <code>where</code> informa o próprio predicado, então a rejeição leva por grep de volta à linha que a impôs."
     },
     {
       "id": "h-bddd14ad",

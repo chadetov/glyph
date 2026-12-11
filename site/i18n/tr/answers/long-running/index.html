@@ -1,7 +1,7 @@
 ---
 title: Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu? · Glyph
 description: Bir Glyph programı uzun süre çalışan bir sunucu olabilir. main kurulumu yapar ve döner; süreç, bekleyen socket'ler ve timer'lar olduğu sürece ayakta kalır, tıpkı Node'da olduğu gibi.
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; Önceki | Birinin içine yazı yazdığı bir program yazabilir miyim?
 next: /answers/binary/ | Sonraki &rarr; | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | Sonraki &rarr; | Binary veriyle çalışabilir miyim, y
       <h1 class="q-title">Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?</h1>
 
       <p class="short-answer">
-        Bir sunucu yazabilirsiniz. <code>main</code> kurulumu yapar ve döner; süreç <strong>bekleyen socket'ler ve timer'lar olduğu sürece ayakta kalır</strong>, Node'un kullandığı kuralın aynısı. 0.1.63'e kadar böyle değildi: çalıştırıcı <code>main</code> döndüğü anda süreci sonlandırıyordu, bu yüzden bir sunucu port'unu bağlıyor ve aynı tick içinde ölüyordu.
+        Bir sunucu yazabilirsiniz. Bir Glyph programının <code>main</code>'i hazırlığı yapıp döner ve süreç <strong>soketler ve zamanlayıcılar beklerken canlı kalır</strong>; Node'un kullandığı kuralın aynısı.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">0.1.63 öncesinde nasıl başarısız oluyordu</span></summary><div class="body">
         <p>
-          Eski davranış mümkün olan en kötü şekilde, sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur.
+          0.1.63'e kadar runner, <code>main</code> döndüğü anda süreci kapatıyordu, bu yüzden bir sunucu portunu açıp aynı tick'te ölüyordu. Bu, mümkün olan en kötü şekilde, yani sessizce başarısız oluyordu. <code>glyph run app.glyph --serve 4100</code> hiçbir şey yazdırmıyordu, <code>listen</code> callback'i içindeki satırı bile, ve 0 ile çıkıyordu. Kaynakta hiçbir şey yanlış görünmüyordu ve tip kontrolünden geçiyordu. Buna takılan bir ajanın bildirecek bir hatası ve bir şeyin başarısız olduğunu düşünmesi için bir nedeni yoktur.
         </p>
       </div></details>
 

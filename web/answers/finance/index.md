@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/finance/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/finance/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 17 · Money & safety
 
 # Can I trust it with money, and with input I don't control?
 
-Yes. Money is **exact**, an invariant like non-negative is a **type the boundary enforces**, and untrusted input **cannot reach a SQL or shell sink** without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.
+Yes. In Glyph, money is **exact**, an invariant like non-negative is a **type the boundary enforces**, and untrusted input **cannot reach a SQL or shell sink** without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.
 
 std/decimal
 
@@ -118,4 +118,4 @@ Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) be
 
   Taint is discipline you opt into by typing a sink `Trusted`, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

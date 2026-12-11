@@ -1,7 +1,7 @@
 ---
 title: 서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요? · Glyph
 description: Glyph 프로그램은 오래 실행되는 서버가 될 수 있습니다. main은 준비를 마치고 반환하며, 소켓과 타이머가 대기 중인 동안 프로세스는 살아 있습니다. Node와 똑같습니다.
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; 이전 | 사용자가 입력하는 프로그램을 작성할 수 있나요?
 next: /answers/binary/ | 다음 &rarr; | 바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | 다음 &rarr; | 바이너리 데이터를 다룰 수 �
       <h1 class="q-title">서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요?</h1>
 
       <p class="short-answer">
-        서버를 작성할 수 있습니다. <code>main</code>은 준비를 마치고 반환하며, <strong>소켓과 타이머가 아직 대기 중인 동안 프로세스는 살아 있습니다</strong>. Node와 같은 규칙입니다. 0.1.63까지는 그렇지 않았습니다. 러너가 <code>main</code>이 반환하는 순간 프로세스를 종료했으므로, 서버는 포트를 바인딩하고 같은 틱에 죽었습니다.
+        서버를 작성할 수 있습니다. Glyph 프로그램의 <code>main</code>은 준비를 마치고 반환하며, 프로세스는 <strong>소켓과 타이머가 남아 있는 동안 살아 있습니다</strong>. Node와 같은 규칙입니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint">0.1.63 이전에 실패하던 방식</span></summary><div class="body">
         <p>
-          예전 동작은 가능한 최악의 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다.
+          0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸기 때문에, 서버는 포트를 연 바로 그 틱에 죽었습니다. 이는 가장 나쁜 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다.
         </p>
       </div></details>
 

@@ -1,7 +1,7 @@
 ---
 title: 파싱이 실패하면 이유를 알 수 있나요? · Glyph
 description: 실패한 파싱은 필드를 짚고, 값이 어떤 규칙을 어겼는지 말하고, 위반한 where 조건식을 인용하며, 분기에 쓸 수 있는 코드를 붙입니다.
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; 이전 | Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요?
 next: /answers/debugging/ | 다음 &rarr; | 새벽 3시에 프로덕션에서 장애가 나면 온콜 담당자는 무엇을 보나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | 다음 &rarr; | 새벽 3시에 프로덕션에서 �
       <h1 class="q-title">파싱이 실패하면 이유를 알 수 있나요?</h1>
 
       <p class="short-answer">
-        네. 모든 문제는 필드를 짚고, <strong>값이 어떤 규칙을 어겼는지</strong> 말하며, 분기에 쓸 수 있는 <code>code</code>를 담고 있습니다. <code>where</code> 조건식으로 제약된 필드는 조건식 자체를 보고하므로, 거부 메시지를 grep하면 그 제약을 건 줄로 돌아갈 수 있습니다.
+        네. Glyph가 값을 거부하면 각 문제는 필드를 지목하고, <strong>값이 어떤 규칙을 어겼는지</strong> 말하며, 분기에 쓸 수 있는 <code>code</code>를 담습니다. <code>where</code> 술어로 제약된 필드는 술어 자체를 보고하므로, 거부 내용에서 grep으로 그것을 부과한 줄로 돌아갈 수 있습니다.
       </p>
 
       <figure class="ak-hero" id="see-it">

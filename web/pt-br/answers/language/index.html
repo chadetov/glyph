@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Isto é uma linguagem de verdade, ou um brinquedo cheio de buracos?","item":"https://glyphlang.io/pt-br/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/language/#article","headline":"Isto é uma linguagem de verdade, ou um brinquedo cheio de buracos?","description":"Visibilidade de módulos, interfaces estruturais para restringir genéricos, defer, concorrência estruturada e match como valor, e a semântica de JavaScript que ela herda.","url":"https://glyphlang.io/pt-br/answers/language/","inLanguage":"pt-BR","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"Isto é uma linguagem de verdade, ou um brinquedo cheio de buracos?","item":"https://glyphlang.io/pt-br/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/language/#article","headline":"Isto é uma linguagem de verdade, ou um brinquedo cheio de buracos?","description":"Visibilidade de módulos, interfaces estruturais para restringir genéricos, defer, concorrência estruturada e match como valor, e a semântica de JavaScript que ela herda.","url":"https://glyphlang.io/pt-br/answers/language/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/language/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Ela tem o que você procura numa base de código real: <strong>visibilidade de módulos</strong>, <strong>interfaces</strong> para restringir genéricos, <strong>defer</strong> para limpeza e helpers de <strong>concorrência</strong>. Onde ela se apoia em JavaScript, ela diz isso em vez de fingir o contrário.
+        O Glyph tem o que você procura numa base de código real: <strong>visibilidade de módulo</strong>, <strong>interfaces</strong> para restringir genéricos, <strong>defer</strong> para limpeza e utilitários de <strong>concorrência</strong>. Onde ele se apoia no JavaScript, ele diz isso em vez de fingir o contrário.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="interfaces">Interfaces restringem genéricos<a class="ak-anchor" href="#interfaces" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Uma <code>interface</code> é estrutural, como uma do TypeScript: é um conjunto de assinaturas de membros que um genérico pode exigir. Sem <code>implements</code>, sem cerimônia nominal. Qualquer valor com os membros se qualifica, e o <code>tsc</code> garante isso.
+        Uma <code>interface</code> é estrutural, como uma do TypeScript: é um conjunto de assinaturas de membros que um genérico pode exigir. Sem <code>implements</code>, sem cerimônia nominal. Qualquer valor com os membros se qualifica, e o <code>tsc</code> garante isso. Uma interface genérica é lida através dos seus argumentos: sob <code>interface Cmp&lt;X&gt;</code>, um <code>Cmp&lt;number&gt;</code> tem <code>cmp(o: number)</code>, então <code>c.cmp("a")</code> sobre um deles é recusado antes de o <code>tsc</code> rodar, e dentro de <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> a chamada <code>a.cmp(b)</code> recebe um <code>T</code>.
       </p>
       <div class="code">
         <span class="cap">interfaces restringem genéricos</span>
@@ -813,7 +812,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">Inteiros grandes<a class="ak-anchor" href="#bigint" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Para números <em>inteiros</em> grandes e exatos, ids de conta e contadores, existe o tipo <code>bigint</code>: os literais são <code>123n</code>, ele vira um <code>bigint</code> de verdade no TypeScript, e um campo de record tipado como <code>bigint</code> valida <code>typeof === "bigint"</code> na fronteira, então um id enviado como <code>number</code> no JSON é rejeitado em vez de ser arredondado em silêncio acima de 2<sup>53</sup>.
+        Para números <em>inteiros</em> grandes e exatos, ids de conta e contadores, existe o tipo <code>bigint</code>: os literais são <code>123n</code>, ele vira um <code>bigint</code> de verdade no TypeScript, e um campo de record tipado como <code>bigint</code> valida <code>typeof === "bigint"</code> na fronteira, então um id enviado como <code>number</code> no JSON é rejeitado em vez de ser arredondado em silêncio acima de 2<sup>53</sup>. O checker mantém <code>bigint</code> e <code>number</code> separados, e <code>std/bigint</code> converte entre eles. <code>bigint.from_number(n)</code> é um <code>Err</code> para uma fração, <code>NaN</code> ou um infinito, onde <code>BigInt(1.5)</code> lançaria uma exceção, e <code>bigint.to_number(b)</code> é um <code>Err</code> acima de 2<sup>53</sup>, onde <code>Number(b)</code> arredondaria sem dizer nada.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">Um callback async finalmente tem um tipo<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -877,7 +876,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">Módulos e tipos</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Visibilidade <code>pub</code> aplicada nas duas formas de nomear o tipo de um módulo vizinho (o import nomeado e a anotação <code>lib.Secret</code>)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Restrições estruturais com <code>interface</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Restrições estruturais com <code>interface</code>, uma genérica lida através dos seus argumentos</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>async fn(A) -&gt; T</code> como tipo escrito</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Uma union que cita a si mesma no próprio conteúdo casada por um braço que aninha um padrão de construtor dentro do campo de outro</span></span></li>
           </ul>
@@ -1000,7 +999,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.229 a cada build. Última alteração: <time datetime="2026-11-25">25 nov 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.229 a cada build. Última alteração: <time datetime="2026-12-12">12 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/answers/state/">
           <span class="dir">&larr; Anterior</span>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "de",
-  "source_hash": "bd89686413d0755a",
+  "source_hash": "a87e5bb902e58e74",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Ist das eine echte Sprache oder ein Spielzeug mit Lücken?"
     },
     {
-      "id": "h-5e5186b9",
+      "id": "h-38575d23",
       "kind": "html",
-      "en": "It has the things you reach for in a real codebase: <strong>module visibility</strong>, <strong>interfaces</strong> to constrain generics, <strong>defer</strong> for cleanup, and <strong>concurrency</strong> helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.",
-      "tr": "Es hat die Dinge, zu denen du in einer echten Codebasis greifst: <strong>Modul-Sichtbarkeit</strong>, <strong>Interfaces</strong>, um Generics einzuschränken, <strong>defer</strong> zum Aufräumen und Helfer für <strong>Nebenläufigkeit</strong>. Wo es sich auf JavaScript stützt, sagt es das, statt so zu tun, als wäre es anders."
+      "en": "Glyph has the things you reach for in a real codebase: <strong>module visibility</strong>, <strong>interfaces</strong> to constrain generics, <strong>defer</strong> for cleanup, and <strong>concurrency</strong> helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.",
+      "tr": "Glyph hat, was man in einer echten Codebasis braucht: <strong>Modul-Sichtbarkeit</strong>, <strong>Interfaces</strong>, um Generics einzuschränken, <strong>defer</strong> zum Aufräumen und Helfer für <strong>Nebenläufigkeit</strong>. Wo es sich auf JavaScript stützt, sagt es das, statt etwas anderes vorzugeben."
     },
     {
       "id": "h-45b4debe",
@@ -221,10 +221,10 @@
       "tr": "Interfaces schränken Generics ein"
     },
     {
-      "id": "h-a581c329",
+      "id": "h-b6438200",
       "kind": "html",
-      "en": "An <code>interface</code> is structural, like a TypeScript one: it's a set of member signatures a generic can require. No <code>implements</code>, no nominal ceremony. Any value with the members qualifies, and <code>tsc</code> enforces it.",
-      "tr": "Ein <code>interface</code> ist strukturell, wie in TypeScript: eine Menge von Member-Signaturen, die ein Generic verlangen kann. Kein <code>implements</code>, keine nominale Zeremonie. Jeder Wert mit den Membern erfüllt es, und <code>tsc</code> setzt es durch."
+      "en": "An <code>interface</code> is structural, like a TypeScript one: it's a set of member signatures a generic can require. No <code>implements</code>, no nominal ceremony. Any value with the members qualifies, and <code>tsc</code> enforces it. A generic interface is read through its arguments: under <code>interface Cmp&lt;X&gt;</code>, a <code>Cmp&lt;number&gt;</code> has <code>cmp(o: number)</code>, so <code>c.cmp(\"a\")</code> on one is refused before <code>tsc</code> runs, and inside <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> the call <code>a.cmp(b)</code> takes a <code>T</code>.",
+      "tr": "Ein <code>interface</code> ist strukturell, wie in TypeScript: eine Menge von Member-Signaturen, die ein Generic verlangen kann. Kein <code>implements</code>, keine nominale Zeremonie. Jeder Wert mit den Membern erfüllt es, und <code>tsc</code> setzt es durch. Ein generisches Interface wird über seine Argumente gelesen: unter <code>interface Cmp&lt;X&gt;</code> hat ein <code>Cmp&lt;number&gt;</code> die Methode <code>cmp(o: number)</code>, also wird <code>c.cmp(\"a\")</code> darauf abgelehnt, bevor <code>tsc</code> läuft, und innerhalb von <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> nimmt der Aufruf <code>a.cmp(b)</code> ein <code>T</code>."
     },
     {
       "id": "h-b42c746e",
@@ -755,10 +755,10 @@
       "tr": "Große ganze Zahlen"
     },
     {
-      "id": "h-e374ef99",
+      "id": "h-6961d5fa",
       "kind": "html",
-      "en": "For exact large <em>whole</em> numbers, account ids and counters, there is the <code>bigint</code> type: literals are <code>123n</code>, it emits to a real TypeScript <code>bigint</code>, and a record field typed <code>bigint</code> validates <code>typeof === \"bigint\"</code> at the boundary, so an id sent as a JSON <code>number</code> is rejected rather than silently rounded past 2<sup>53</sup>.",
-      "tr": "Für exakte große <em>ganze</em> Zahlen, Konto-IDs und Zähler, gibt es den Typ <code>bigint</code>: Literale sind <code>123n</code>, er wird zu einem echten TypeScript-<code>bigint</code>, und ein Record-Feld vom Typ <code>bigint</code> validiert <code>typeof === \"bigint\"</code> an der Systemgrenze, also wird eine ID, die als JSON-<code>number</code> geschickt wird, abgelehnt statt jenseits von 2<sup>53</sup> still gerundet."
+      "en": "For exact large <em>whole</em> numbers, account ids and counters, there is the <code>bigint</code> type: literals are <code>123n</code>, it emits to a real TypeScript <code>bigint</code>, and a record field typed <code>bigint</code> validates <code>typeof === \"bigint\"</code> at the boundary, so an id sent as a JSON <code>number</code> is rejected rather than silently rounded past 2<sup>53</sup>. The checker keeps <code>bigint</code> and <code>number</code> apart, and <code>std/bigint</code> converts between them. <code>bigint.from_number(n)</code> is an <code>Err</code> for a fraction, <code>NaN</code> or an infinity, where <code>BigInt(1.5)</code> would throw, and <code>bigint.to_number(b)</code> is an <code>Err</code> past 2<sup>53</sup>, where <code>Number(b)</code> would round without a word.",
+      "tr": "Für exakte große <em>ganze</em> Zahlen, Konto-IDs und Zähler, gibt es den Typ <code>bigint</code>: Literale sind <code>123n</code>, er wird zu einem echten TypeScript-<code>bigint</code>, und ein Record-Feld vom Typ <code>bigint</code> validiert <code>typeof === \"bigint\"</code> an der Systemgrenze, also wird eine ID, die als JSON-<code>number</code> geschickt wird, abgelehnt statt jenseits von 2<sup>53</sup> still gerundet. Der Checker hält <code>bigint</code> und <code>number</code> auseinander, und <code>std/bigint</code> wandelt zwischen ihnen um. <code>bigint.from_number(n)</code> ist ein <code>Err</code> für einen Bruch, <code>NaN</code> oder eine Unendlichkeit, wo <code>BigInt(1.5)</code> werfen würde, und <code>bigint.to_number(b)</code> ist ein <code>Err</code> jenseits von 2<sup>53</sup>, wo <code>Number(b)</code> kommentarlos runden würde."
     },
     {
       "id": "h-78490aad",
@@ -851,10 +851,10 @@
       "tr": "<code>pub</code>-Sichtbarkeit, durchgesetzt für beide Arten, den Typ eines Geschwistermoduls zu nennen (der benannte Import und die Annotation <code>lib.Secret</code>)"
     },
     {
-      "id": "h-782a2882",
+      "id": "h-efdf1549",
       "kind": "html",
-      "en": "Structural <code>interface</code> bounds",
-      "tr": "Strukturelle <code>interface</code>-Bounds"
+      "en": "Structural <code>interface</code> bounds, a generic one read through its arguments",
+      "tr": "Strukturelle <code>interface</code>-Bounds, ein generisches über seine Argumente gelesen"
     },
     {
       "id": "h-6d391e18",

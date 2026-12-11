@@ -1,14 +1,14 @@
 ---
 title: ¿Qué impide que un agente rompa mi código sin que nadie lo note? · Glyph
 description: Los cambios que en TypeScript compilan y luego fallan, como un caso que falta, un error sin manejar o un campo renombrado, son en Glyph errores de compilación que el agente tiene que corregir.
-source_hash: c08fdfb59eb737de
+source_hash: a00c968aa56b71a5
 next: /answers/diff-stability/ | Siguiente &rarr; | ¿Las ediciones del agente se quedarán limpias, o me reformatearán el archivo entero?
 ---
       <p class="q-eyebrow">01 &middot; La promesa central</p>
       <h1 class="q-title">¿Qué impide que un agente rompa mi código sin que nadie lo note?</h1>
 
       <p class="short-answer">
-        Toda una categoría de cambios que en TypeScript <strong>compilan sin avisar</strong> (un caso que falta, un error sin manejar, un campo renombrado) se convierte en un <strong>error de compilación que el agente tiene que corregir antes de poder publicar</strong>.
+        En Glyph, toda una clase de cambios que <strong>compilan sin decir nada</strong> en TypeScript (un caso que falta, un error sin tratar, un campo renombrado) es un <strong>error de compilación que el agente tiene que corregir antes de poder publicar</strong>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -501,7 +501,7 @@ fn f() -&gt; number {
           Un <code>const</code> de nivel de módulo con una anotación de tipo se traducía a <code>Ty::Unknown</code> dijera lo que dijera la anotación, así que una errata en un campo era invisible justo donde el <code>let</code> anotado idéntico dentro de una función ya la informaba.
         </p>
         <p>
-          Desde 0.1.166 una <code>const</code> sin anotar tiene el tipo de su inicializador, leído como <code>tsc</code> lee la <code>const</code> de TypeScript que escribe el emisor: <code>const MODE = "read"</code> conserva su tipo literal, y un literal dentro de un objeto o un array se ensancha, así que <code>const ITEMS = [1, 2]</code> es un <code>Array&lt;number&gt;</code> y <code>ITEMS.push(3)</code> fuera de <code>mut</code> es E0240. Un inicializador que el checker no puede tipar deja la <code>const</code> sin tipo. Ambos arreglos rompen compatibilidad en <code>glyph check --no-tsc</code>, el servidor de lenguaje y el playground, porque cada uno empieza a detectar un programa que la versión anterior aceptaba; un <code>glyph build</code> completo ya estaba en rojo por <code>tsc</code> en ambos casos.
+          Desde 0.1.166 una <code>const</code> sin anotar tiene el tipo de su inicializador, leído como <code>tsc</code> lee la <code>const</code> de TypeScript que escribe el emisor: <code>const MODE = "read"</code> conserva su tipo literal, y un literal dentro de un objeto o un array se ensancha, así que <code>const ITEMS = [1, 2]</code> es un <code>Array&lt;number&gt;</code> y <code>ITEMS.push(3)</code> fuera de <code>mut</code> es E0240. Un inicializador que el checker no puede tipar deja la <code>const</code> sin tipo. Ambos arreglos rompen compatibilidad en <code>glyph check --no-tsc</code>, el servidor de lenguaje y el <a href="/playground/">playground</a>, porque cada uno empieza a detectar un programa que la versión anterior aceptaba; un <code>glyph build</code> completo ya estaba en rojo por <code>tsc</code> en ambos casos.
         </p>
       </div></details>
 

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/parse-errors/index.html",
   "locale": "ru",
-  "source_hash": "6ad3bf0debfead6b",
+  "source_hash": "1386cb6b958a72af",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Когда разбор не удаётся, узнаю ли я почему?"
     },
     {
-      "id": "h-dc11cff3",
+      "id": "h-e37dfec1",
       "kind": "html",
-      "en": "Yes. Every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
-      "tr": "Да. Каждая проблема называет поле, говорит, <strong>какое правило нарушило значение</strong>, и несёт <code>code</code>, по которому можно ветвиться. Поле, ограниченное предикатом <code>where</code>, сообщает сам предикат, так что по отказу grep приводит к строке, где это ограничение задано."
+      "en": "Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule the value broke</strong>, and carries a <code>code</code> you can branch on. A field constrained by a <code>where</code> predicate reports the predicate itself, so the rejection greps back to the line that imposed it.",
+      "tr": "Да. Когда Glyph отклоняет значение, каждая проблема называет поле, говорит, <strong>какое правило значение нарушило</strong>, и несёт <code>code</code>, по которому можно ветвиться. Поле, ограниченное предикатом <code>where</code>, сообщает сам предикат, так что по отказу grep приводит к строке, которая его наложила."
     },
     {
       "id": "h-bddd14ad",

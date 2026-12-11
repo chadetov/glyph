@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo confiarle dinero y entradas no fiables? · Glyph
 description: El dinero es exacto (decimales y enteros más allá de 2^53), los invariantes son tipos que la frontera hace cumplir, y una entrada no fiable no puede llegar sin sanear a un destino SQL o de shell.
-source_hash: ea0cf18a5e027680
+source_hash: 45366e05e0275432
 prev: /answers/language/ | &larr; Anterior | ¿Es un lenguaje de verdad o un juguete con huecos?
 next: /answers/web-serving/ | Siguiente &rarr; | ¿Puedo servir una página web, o solo una API JSON?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | Siguiente &rarr; | ¿Puedo servir una página web,
       <h1 class="q-title">¿Puedo confiarle dinero, y entradas que no controlo?</h1>
 
       <p class="short-answer">
-        Sí. El dinero es <strong>exacto</strong>, un invariante como "no negativo" es un <strong>tipo que la frontera hace cumplir</strong>, y una entrada no fiable <strong>no puede llegar a un destino SQL o de shell</strong> sin sanearse. Cada una de estas cosas es un error de compilación o de parseo si te equivocas, no una convención que alguien tiene que recordar tres funciones más allá.
+        Sí. En Glyph, el dinero es <strong>exacto</strong>, una invariante como no negativo es un <strong>tipo que la frontera hace cumplir</strong>, y la entrada no confiable <strong>no puede llegar a un destino SQL o de shell</strong> sin sanearse. Cada una de estas cosas es un error de compilación o de parseo si te equivocas, no una convención que alguien tiene que recordar tres funciones más allá.
       </p>
 
       <figure class="ak-hero">
@@ -118,7 +118,7 @@ pub fn handle(body: string) -&gt; string {
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Pásale a un destino el valor contaminado directamente y <code>tsc</code> se niega a compilarlo.
+        Pásale a un destino el valor contaminado directamente y el checker de Glyph lo rechaza (E0211) antes de que se ejecute <code>tsc</code>.
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>bigint</code> para enteros grandes exactos</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Refinamientos <code>where</code> para que un invariante se valide en la frontera</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/taint</code> para que una entrada no fiable no pueda llegar a un destino protegido sin un <code>sanitize</code> explícito</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Cada uno se comprueba: una cantidad o un id incorrectos fallan en <code>parse</code>, un invariante incumplido falla en <code>parse</code>, y un valor sin sanear falla en <code>tsc</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Cada una se comprueba: un importe o un id incorrecto falla en <code>parse</code>, una invariante incorrecta falla en <code>parse</code>, y un valor sin sanear lo rechaza el checker de Glyph.</span></span></li>
           </ul>
         </section>
 

@@ -1,7 +1,7 @@
 ---
 title: Birinin içine yazı yazdığı bir program yazabilir miyim? · Glyph
 description: io.read_line, stdin'in kapanmasını beklemek yerine bir satır gelir gelmez döner; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi siz yazarken yanıt verir.
-source_hash: c24cfcd7d7641f13
+source_hash: e3726eb5da2a3849
 prev: /answers/web-serving/ | &larr; Önceki | Bir web sayfası sunabilir miyim, yoksa yalnızca JSON API mi?
 next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoksa süreç hemen çıkıyor mu?
 ---
@@ -9,7 +9,7 @@ next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoks
       <h1 class="q-title">Birinin içine yazı yazdığı bir program yazabilir miyim?</h1>
 
       <p class="short-answer">
-        Evet. <code>io.read_line</code>, <strong>tam bir satır gelir gelmez</strong> döner ve stdin'in kapanmasını beklemez; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi, bir sonraki satırı okumadan önce her satıra yanıt verir. 0.1.62'ye kadar bekliyordu ve bunu açıkça söylemek gerekir, çünkü bu her etkileşimli programı imkânsız kılıyordu.
+        Evet. Glyph'te <code>io.read_line</code>, <strong>tam bir satır gelir gelmez</strong> döner ve stdin'in kapanmasını beklemez; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi bir sonrakini okumadan önce her satıra yanıt verir.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -60,7 +60,7 @@ next: /answers/long-running/ | Sonraki &rarr; | Bir sunucu yazabilir miyim, yoks
 
       <h2 class="ak-h" id="why-it-matters">Neden önemli<a class="ak-anchor" href="#why-it-matters" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Yalnızca girdinin sonunda dönen bir satır okuyucu, satır okuyucu adını taşıyan bir dosya okuyucudur.
+        0.1.62'ye kadar <code>io.read_line</code> stdin'in kapanmasını bekliyordu ve bu, etkileşimli her programı imkânsız kılıyordu. Yalnızca girdinin sonunda dönen bir satır okuyucu, satır okuyucu adını taşıyan bir dosya okuyucudur.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Bir dosyayı pipe ile ondan geçirmek mükemmel çalışır; hiçbir şeyin bunu yakalamamasının nedeni de bu: repoda stdin okuyan her uygulama bir pipe okuyordu. Sonra biri bir sohbet istemcisi yazdı ve istemci, kişi yazarken sessiz kaldı, Ctrl-D'den sonra tüm yanıtları bir anda yazdırdı.

@@ -1,14 +1,14 @@
 ---
 title: 什么能防止智能体悄悄改坏我的代码？ · Glyph
 description: 在 TypeScript 中能编译通过随后出错的改动，比如漏掉的分支、未处理的错误或被改名的字段，在 Glyph 中都是智能体必须修复的编译错误。
-source_hash: c08fdfb59eb737de
+source_hash: a00c968aa56b71a5
 next: /answers/diff-stability/ | 下一篇 &rarr; | 智能体的编辑会保持干净，还是会把整个文件重新格式化？
 ---
       <p class="q-eyebrow">01 &middot; 核心承诺</p>
       <h1 class="q-title">什么能防止智能体悄悄改坏我的代码？</h1>
 
       <p class="short-answer">
-        一整类在 TypeScript 中<strong>悄悄编译通过</strong>的改动（漏掉的分支、未处理的错误、被改名的字段），在 Glyph 中会变成<strong>智能体必须先修复才能发布的编译错误</strong>。
+        在 Glyph 里，一整类在 TypeScript 中<strong>悄悄通过编译</strong>的修改（漏掉的情况、未处理的错误、改名的字段）都是<strong>智能体必须在发布前修复的编译错误</strong>。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -501,7 +501,7 @@ fn f() -&gt; number {
           带类型标注的模块级 <code>const</code>，无论标注写的是什么，都会降级为 <code>Ty::Unknown</code>，所以它上面的字段拼写错误不可见，而函数内部同样带标注的 <code>let</code> 早就能报告这个错误。
         </p>
         <p>
-          从 0.1.166 起，没有注解的 <code>const</code> 具有其初始化表达式的类型，读法与 <code>tsc</code> 读取发射器写出的 TypeScript <code>const</code> 相同：<code>const MODE = "read"</code> 保留其字面量类型，而对象或数组中的字面量会被拓宽，所以 <code>const ITEMS = [1, 2]</code> 是 <code>Array&lt;number&gt;</code>，在 <code>mut</code> 之外的 <code>ITEMS.push(3)</code> 是 E0240。检查器无法确定类型的初始化表达式会让该 <code>const</code> 保持无类型。两项修复在 <code>glyph check --no-tsc</code>、语言服务器和 playground 下都是破坏性的，因为每一项都开始捕获上一个版本接受的程序；完整的 <code>glyph build</code> 在两种情况下早已因 <code>tsc</code> 而报红。
+          从 0.1.166 起，没有注解的 <code>const</code> 具有其初始化表达式的类型，读法与 <code>tsc</code> 读取发射器写出的 TypeScript <code>const</code> 相同：<code>const MODE = "read"</code> 保留其字面量类型，而对象或数组中的字面量会被拓宽，所以 <code>const ITEMS = [1, 2]</code> 是 <code>Array&lt;number&gt;</code>，在 <code>mut</code> 之外的 <code>ITEMS.push(3)</code> 是 E0240。检查器无法确定类型的初始化表达式会让该 <code>const</code> 保持无类型。两项修复在 <code>glyph check --no-tsc</code>、语言服务器和 <a href="/playground/">playground</a> 下都是破坏性的，因为每一项都开始捕获上一个版本接受的程序；完整的 <code>glyph build</code> 在两种情况下早已因 <code>tsc</code> 而报红。
         </p>
       </div></details>
 

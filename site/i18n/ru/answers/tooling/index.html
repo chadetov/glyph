@@ -1,7 +1,7 @@
 ---
 title: Как обстоят дела с редактором, отладкой и ошибками? · Glyph
 description: Языковой сервер для любого редактора, расширение для VS Code, сообщения об ошибках со стабильными кодами и glyph --explain. Отлаживаете вы читаемый TypeScript, который он генерирует.
-source_hash: 0f28a2b815f000a6
+source_hash: 70d5051a79f9a8b6
 prev: /answers/banned-imports/ | &larr; Назад | Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?
 next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит то же, что tsc, но раньше?
 ---
@@ -9,7 +9,7 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
       <h1 class="q-title">Как обстоят дела с редактором, отладкой и ошибками?</h1>
 
       <p class="short-answer">
-        <code>glyph lsp</code> работает по Language Server Protocol через stdio, поэтому любой редактор с LSP-клиентом получает диагностики, типы при наведении, переход к определению, автодополнение и форматирование при сохранении. Расширение для VS Code лежит в репозитории; в Marketplace его пока нет, так что его собирают из исходников. Каждая ошибка содержит стабильный код, исправление и причину.
+        <code>glyph lsp</code>, языковой сервер Glyph, говорит на Language Server Protocol через stdio, поэтому любой редактор с LSP-клиентом получает диагностику, типы при наведении, переход к определению, автодополнение и форматирование при сохранении. Расширение для VS Code есть в Marketplace как <code>chadetov.glyph-vscode</code>. Каждая ошибка несёт стабильный код, исправление и причину.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | Далее &rarr; | Почему Glyph ловит
                 <p>Языковой сервер (<code>glyph lsp</code> через stdio, любой редактор; расширение для VS Code в комплекте) с подсветкой, диагностиками, наведением, переходом к определению, автодополнением, символами, поиском ссылок и переименованием по всему рабочему пространству и форматированием при сохранении, который с 0.1.124 отвечает через границу модуля: сервер держит одну базу данных на проект, где ваши открытые буферы наложены поверх файлов на диске, так что наведение на импортированную функцию или поле импортированной записи даёт тот же ответ, что и <code>glyph query hover</code>, несохранённая правка в одном файле видна из другого, а нажатие клавиши стоит на один-девять процентов больше, чем в однофайловом режиме;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP-сервер <code>glyph mcp</code> с одиннадцатью инструментами</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>MCP-сервер <code>glyph mcp</code> с одиннадцатью инструментами, запросами редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента;</p>
+                <p>MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами, запросами редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Стабильные коды ошибок, <code>glyph --explain</code>, ошибки бэкенда <code>tsc</code>, перенесённые на исходник <code>.glyph</code>, уровень предупреждений (неиспользуемый импорт или привязка, недостижимый код) и структурированные диагностики <code>--json</code>.</span></span></li>

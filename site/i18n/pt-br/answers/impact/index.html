@@ -1,7 +1,7 @@
 ---
 title: O compilador consegue dizer o que uma mudança vai quebrar? · Glyph
 description: glyph_impact recebe a declaração que você está prestes a mudar e a edição, e responde com um veredito e um motivo para cada ponto de uso, antes de você mexer no arquivo.
-source_hash: 3b111b906a6daad9
+source_hash: b77426a8e3ddebfd
 prev: /answers/binary/ | &larr; Anterior | Consigo lidar com dados binários, ou tudo é string?
 next: /answers/ask-the-compiler/ | Próxima &rarr; | Meu agente pode perguntar ao compilador o que é um símbolo antes de escrever código?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Próxima &rarr; | Meu agente pode perguntar a
       <h1 class="q-title">O compilador consegue me dizer o que uma mudança vai quebrar antes de eu fazê-la?</h1>
 
       <p class="short-answer">
-        Para sete tipos de edição, sim. <code>glyph_impact</code> recebe a declaração que você está prestes a mudar e a própria mudança (renomear, remover uma variante, mudar o tipo de um parâmetro, mudar a aridade, remover a declaração, mudar o que ela faz) e responde com <strong>um veredito por ponto de uso</strong>, tirado de uma lista fechada, cada um com o motivo daquele veredito e de nenhum outro.
+        Para sete tipos de edição, sim. O <code>glyph_impact</code> do Glyph recebe a declaração que você vai mudar e a própria mudança (renomear, tirar uma variante, mudar o tipo de um parâmetro, mudar a aridade, remover, mudar o que ela faz) e responde com <strong>um veredito por ponto</strong> de uma lista fechada, cada um com o motivo daquele veredito e de nenhum outro.
       </p>
 
       <figure class="ak-hero" id="see-it">

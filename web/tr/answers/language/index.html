@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","item":"https://glyphlang.io/tr/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/language/#article","headline":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","description":"Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.","url":"https://glyphlang.io/tr/answers/language/","inLanguage":"tr","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","item":"https://glyphlang.io/tr/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/language/#article","headline":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","description":"Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.","url":"https://glyphlang.io/tr/answers/language/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/answers/language/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Gerçek bir kod tabanında ihtiyaç duyduğunuz şeyler var: <strong>modül görünürlüğü</strong>, generic'leri kısıtlayan <strong>interface'ler</strong>, temizlik için <strong>defer</strong> ve <strong>eşzamanlılık</strong> yardımcıları. JavaScript'e dayandığı yerlerde bunu gizlemek yerine açıkça söyler.
+        Glyph'te gerçek bir kod tabanında aradığınız şeyler var: <strong>modül görünürlüğü</strong>, generic'leri kısıtlamak için <strong>interface</strong>'ler, temizlik için <strong>defer</strong> ve <strong>eşzamanlılık</strong> yardımcıları. JavaScript'e yaslandığı yerde, aksini iddia etmek yerine bunu söyler.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="interfaces">Interface'ler generic'leri kısıtlar<a class="ak-anchor" href="#interfaces" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir <code>interface</code>, TypeScript'teki gibi yapısaldır: bir generic'in şart koşabileceği üye imzalarından oluşan bir kümedir. <code>implements</code> yok, nominal tören yok. Bu üyelere sahip her değer uyar ve bunu <code>tsc</code> zorunlu kılar.
+        Bir <code>interface</code>, TypeScript'teki gibi yapısaldır: bir generic'in şart koşabileceği üye imzalarından oluşan bir kümedir. <code>implements</code> yok, nominal tören yok. Bu üyelere sahip her değer uyar ve bunu <code>tsc</code> zorunlu kılar. Generic bir interface argümanları üzerinden okunur: <code>interface Cmp&lt;X&gt;</code> altında bir <code>Cmp&lt;number&gt;</code>'in <code>cmp(o: number)</code>'u vardır, bu yüzden onun üzerindeki <code>c.cmp("a")</code> <code>tsc</code> çalışmadan önce reddedilir ve <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> içinde <code>a.cmp(b)</code> çağrısı bir <code>T</code> alır.
       </p>
       <div class="code">
         <span class="cap">interface'ler generic'leri kısıtlar</span>
@@ -813,7 +812,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">Büyük tam sayılar<a class="ak-anchor" href="#bigint" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Kesin, büyük <em>tam</em> sayılar, yani hesap id'leri ve sayaçlar için <code>bigint</code> tipi var: literal'ler <code>123n</code> biçimindedir, gerçek bir TypeScript <code>bigint</code>'ine derlenir ve <code>bigint</code> tipli bir record alanı sınırda <code>typeof === "bigint"</code> doğrulaması yapar; böylece JSON <code>number</code> olarak gönderilen bir id, 2<sup>53</sup>'ün ötesinde sessizce yuvarlanmak yerine reddedilir.
+        Kesin, büyük <em>tam</em> sayılar, yani hesap id'leri ve sayaçlar için <code>bigint</code> tipi var: literal'ler <code>123n</code> biçimindedir, gerçek bir TypeScript <code>bigint</code>'ine derlenir ve <code>bigint</code> tipli bir record alanı sınırda <code>typeof === "bigint"</code> doğrulaması yapar; böylece JSON <code>number</code> olarak gönderilen bir id, 2<sup>53</sup>'ün ötesinde sessizce yuvarlanmak yerine reddedilir. Checker <code>bigint</code> ile <code>number</code>'ı ayrı tutar ve <code>std/bigint</code> ikisi arasında dönüştürür. <code>bigint.from_number(n)</code> bir kesir, <code>NaN</code> ya da sonsuz için bir <code>Err</code>'dir, oysa <code>BigInt(1.5)</code> hata fırlatırdı; <code>bigint.to_number(b)</code> ise 2<sup>53</sup>'in ötesinde bir <code>Err</code>'dir, oysa <code>Number(b)</code> tek söz etmeden yuvarlardı.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">Async bir callback'in nihayet bir tipi var<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -877,7 +876,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">Modüller ve tipler</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir kardeş modülün tipini adlandırmanın iki yolunda da (adlı import ve <code>lib.Secret</code> annotation'ı) zorunlu kılınan <code>pub</code> görünürlüğü</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yapısal <code>interface</code> sınırları</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yapısal <code>interface</code> sınırları, generic olan argümanları üzerinden okunur</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yazılı bir tip olarak <code>async fn(A) -&gt; T</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Kendi payload'ında kendini adlandıran ve bir constructor pattern'ini bir diğerinin alanına yerleştiren bir arm ile eşlenen bir union</span></span></li>
           </ul>
@@ -1000,7 +999,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-11-25">25 Kas 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/state/">
           <span class="dir">&larr; Önceki</span>

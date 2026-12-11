@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/greppability/index.html",
   "locale": "th",
-  "source_hash": "052cf5d74e78192e",
+  "source_hash": "c0dd84348884a9a8",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "เอเจนต์ (หรือฉัน) หาได้ไหมว่าอะไรถูกนิยามไว้ที่ไหน?"
     },
     {
-      "id": "h-0104db85",
+      "id": "h-f2eaf376",
       "kind": "html",
-      "en": "Every construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents actually navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
-      "tr": "ทุก construct มี<strong>รูปแบบเดียวเท่านั้น</strong>ให้ค้นหา <code>grep</code> ธรรมดา (ซึ่งเป็นวิธีที่เอเจนต์ใช้นำทางจริงๆ) เจอนิยามเดียว <strong>ไม่ใช่ห้าสิบจุดที่เกือบใช่</strong>"
+      "en": "Every Glyph construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
+      "tr": "ทุกโครงสร้างใน Glyph มี<strong>รูปเดียวพอดี</strong>ให้ค้น <code>grep</code> ธรรมดา (วิธีที่เอเจนต์ใช้ไล่โค้ด) จะเจอนิยามเดียว <strong>ไม่ใช่ห้าสิบผลที่เกือบใช่</strong>"
     },
     {
       "id": "h-f3493d94",

@@ -1,7 +1,7 @@
 ---
 title: ¿Cómo es la experiencia con el editor, la depuración y los errores? · Glyph
 description: Un servidor de lenguaje para cualquier editor, una extensión de VS Code, mensajes de error con códigos estables y glyph --explain. Depuras el TypeScript legible que genera.
-source_hash: 0f28a2b815f000a6
+source_hash: 70d5051a79f9a8b6
 prev: /answers/banned-imports/ | &larr; Anterior | ¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?
 next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mismo que tsc, pero antes?
 ---
@@ -9,7 +9,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
       <h1 class="q-title">¿Cómo es la experiencia con el editor, la depuración y los errores?</h1>
 
       <p class="short-answer">
-        <code>glyph lsp</code> habla el Language Server Protocol por stdio, así que cualquier editor con un cliente LSP tiene diagnósticos, tipos al pasar el ratón, ir a la definición, autocompletado y formateo al guardar. Hay una extensión de VS Code en el repositorio; todavía no está en el Marketplace, así que la compilas desde el código fuente. Cada error lleva un código estable, el arreglo y el motivo.
+        <code>glyph lsp</code>, el servidor de lenguaje de Glyph, habla el Language Server Protocol por stdio, así que cualquier editor con un cliente LSP obtiene diagnósticos, tipos al pasar el ratón, ir a la definición, autocompletado y formato al guardar. La extensión de VS Code está en el Marketplace como <code>chadetov.glyph-vscode</code>. Cada error lleva un código estable, la corrección y el motivo.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
                 <p>Un servidor de lenguaje (<code>glyph lsp</code> por stdio, cualquier editor; extensión de VS Code incluida) con resaltado, diagnósticos, hover, ir a la definición, autocompletado, símbolos, buscar referencias y renombrar en todo el workspace, y formateo al guardar, que responde a través de la frontera entre módulos desde la 0.1.124: el servidor mantiene una base de datos por proyecto con tus buffers abiertos superpuestos a los archivos del disco, así que pasar el ratón sobre una función importada o un campo de un record importado da la misma respuesta que <code>glyph query hover</code>, una edición sin guardar en un archivo se ve desde otro, y una pulsación de tecla cuesta entre un uno y un nueve por ciento más que con un solo archivo;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Un servidor de Model Context Protocol <code>glyph mcp</code> con once herramientas</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Un servidor de Model Context Protocol <code>glyph mcp</code> con doce herramientas</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>un servidor de Model Context Protocol <code>glyph mcp</code> con once herramientas, las consultas del editor más <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>, cada una con un verbo de <code>glyph query</code> que imprime el mismo JSON para un agente sin cliente MCP;</p>
+                <p>un servidor de Model Context Protocol <code>glyph mcp</code> con doce herramientas, las consultas del editor más <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> y <code>glyph_exports</code>, cada una con un verbo de <code>glyph query</code> que imprime el mismo JSON para un agente sin cliente MCP;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Códigos de error estables, <code>glyph --explain</code>, errores del back-end <code>tsc</code> trasladados al código <code>.glyph</code>, un nivel de avisos (import o binding sin usar, código inalcanzable) y diagnósticos estructurados con <code>--json</code>.</span></span></li>

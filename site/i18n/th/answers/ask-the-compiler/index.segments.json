@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "th",
-  "source_hash": "ab95b52a8525afd7",
+  "source_hash": "25e38f233452ee36",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "เอเจนต์ของฉันถามคอมไพเลอร์ได้ไหมว่าสัญลักษณ์คืออะไร ก่อนเขียนโค้ด?"
     },
     {
-      "id": "h-11f2ff30",
+      "id": "h-98ba9fce",
       "kind": "html",
-      "en": "In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
-      "tr": "ในการเรียกครั้งเดียว <code>glyph_symbol</code> รับ <code>module::name</code> ที่ diagnostic พิมพ์ไว้แล้ว หรือตำแหน่งในไฟล์ แล้วตอบด้วย field ของ record พร้อม type, variant ของ union พร้อม payload <em>และ syntax ที่ใช้สร้างแต่ละตัว</em>, parameter และ return ของสิ่งที่เรียกได้, member ของ interface และ <code>match</code> บนมันต้องครบทุกกรณีหรือไม่"
+      "en": "In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
+      "tr": "เรียกครั้งเดียว เครื่องมือ <code>glyph_symbol</code> ของ Glyph รับ <code>module::name</code> ที่ diagnostic พิมพ์ออกมาแล้ว หรือตำแหน่งในไฟล์ แล้วตอบด้วยฟิลด์ของ record และชนิดของมัน, variant ของ union พร้อม payload <em>และไวยากรณ์ที่ใช้สร้างแต่ละตัว</em>, พารามิเตอร์และค่าที่คืนของฟังก์ชัน, สมาชิกของ interface และบอกว่า <code>match</code> บนมันต้องครอบคลุมครบหรือไม่"
     },
     {
       "id": "h-5a61b662",
@@ -245,10 +245,10 @@
       "tr": "แต่ละฝั่งเป็น <code>module::name</code> หรือการเขียน type ของ Glyph อ่านในขอบเขตของไฟล์ที่คุณระบุ และคำตัดสินบอกว่าเกิดอะไรขึ้นในสามแบบ"
     },
     {
-      "id": "h-0215b8b5",
+      "id": "h-85acbfea",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing: two function types come back that way, because the relation underneath compares the returns and says nothing about the parameters. Its silence there is not an acceptance, and the tool won't report it as one.",
-      "tr": "คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น type ของฟังก์ชันสองตัวกลับมาแบบนั้น เพราะความสัมพันธ์ข้างใต้เปรียบเทียบ return และไม่บอกอะไรเกี่ยวกับ parameter ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ"
+      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น ฟังก์ชันที่คืน <code>void</code> ในที่ที่ประกาศว่าต้องคืนค่าจะกลับมาแบบนั้น เพราะความสัมพันธ์ข้ามการคืน <code>void</code> ไป ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ นอกนั้น ตั้งแต่ 0.1.185 type ของฟังก์ชันสองตัวจะถูกเทียบครบทั้งหมด: ตามชนิด จำนวนพารามิเตอร์ ทีละพารามิเตอร์ และค่าที่คืน"
     },
     {
       "id": "h-b23684df",

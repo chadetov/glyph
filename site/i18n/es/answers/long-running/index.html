@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo escribir un servidor, o el proceso simplemente termina? · Glyph
 description: Un programa en Glyph puede ser un servidor que se ejecuta indefinidamente. main prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, exactamente como hace Node.
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; Anterior | ¿Puedo escribir un programa en el que alguien teclee?
 next: /answers/binary/ | Siguiente &rarr; | ¿Puedo manejar datos binarios, o todo es un string?
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | Siguiente &rarr; | ¿Puedo manejar datos binarios, o to
       <h1 class="q-title">¿Puedo escribir un servidor, o el proceso simplemente termina?</h1>
 
       <p class="short-answer">
-        Puedes escribir un servidor. <code>main</code> prepara las cosas y retorna, y el proceso <strong>sigue vivo mientras haya sockets y timers pendientes</strong>, la misma regla que usa Node. Hasta la 0.1.63 no era así: el runner terminaba el proceso en cuanto <code>main</code> retornaba, así que un servidor abría su puerto y moría en el mismo tick.
+        Puedes escribir un servidor. El <code>main</code> de un programa Glyph prepara las cosas y devuelve, y el proceso <strong>sigue vivo mientras haya sockets y temporizadores pendientes</strong>, la misma regla que usa Node.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">cómo fallaba antes de la 0.1.63</span></summary><div class="body">
         <p>
-          El comportamiento anterior fallaba de la peor forma posible, en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
+          Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Eso fallaba de la peor manera posible, que es en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
         </p>
       </div></details>
 

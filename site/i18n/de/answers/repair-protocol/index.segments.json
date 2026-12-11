@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/repair-protocol/index.html",
   "locale": "de",
-  "source_hash": "9144b88783814c1a",
+  "source_hash": "37346a8df9ab464e",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?"
     },
     {
-      "id": "h-a89b956d",
+      "id": "h-8b2be694",
       "kind": "html",
-      "en": "It tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
-      "tr": "Er sagt dir als Daten, was falsch ist, nicht als Satz, den man parsen muss: die beiden Typen, das schuldige Symbol als <code>module::name</code> und die endliche Liste der Dinge, die zulässigerweise dort stehen könnten, wo das Falsche steht. <code>glyph check --agent</code> ergänzt, was die reparierende Änderung nicht kaputtmachen darf. Wo die Antwort vollständig feststeht, schreibt <code>glyph fix</code> sie."
+      "en": "Glyph's compiler tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
+      "tr": "Glyphs Compiler sagt dir als Daten, was falsch ist, nicht als Satz, den man parsen muss: die beiden Typen, das schuldige Symbol als <code>module::name</code> und die endliche Liste dessen, was an der Stelle des Falschen legal stehen könnte. <code>glyph check --agent</code> ergänzt, was die reparierende Änderung nicht kaputtmachen darf. Wo die Antwort vollständig feststeht, schreibt <code>glyph fix</code> sie."
     },
     {
       "id": "h-22f8192a",

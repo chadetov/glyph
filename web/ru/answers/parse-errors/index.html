@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Когда разбор не удаётся, узнаю ли я почему?","item":"https://glyphlang.io/ru/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/parse-errors/#article","headline":"Когда разбор не удаётся, узнаю ли я почему?","description":"Неудачный разбор называет поле, говорит, какое правило нарушило значение, цитирует нарушенный предикат where и помечает проблему кодом, по которому можно ветвиться.","url":"https://glyphlang.io/ru/answers/parse-errors/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/parse-errors/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Когда разбор не удаётся, узнаю ли я почему?","item":"https://glyphlang.io/ru/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/parse-errors/#article","headline":"Когда разбор не удаётся, узнаю ли я почему?","description":"Неудачный разбор называет поле, говорит, какое правило нарушило значение, цитирует нарушенный предикат where и помечает проблему кодом, по которому можно ветвиться.","url":"https://glyphlang.io/ru/answers/parse-errors/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/parse-errors/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/parse-errors/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/parse-errors/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Да. Каждая проблема называет поле, говорит, <strong>какое правило нарушило значение</strong>, и несёт <code>code</code>, по которому можно ветвиться. Поле, ограниченное предикатом <code>where</code>, сообщает сам предикат, так что по отказу grep приводит к строке, где это ограничение задано.
+        Да. Когда Glyph отклоняет значение, каждая проблема называет поле, говорит, <strong>какое правило значение нарушило</strong>, и несёт <code>code</code>, по которому можно ветвиться. Поле, ограниченное предикатом <code>where</code>, сообщает сам предикат, так что по отказу grep приводит к строке, которая его наложила.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -612,7 +612,7 @@ type        []            expected Signup (an object), got an array</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/early-errors/">
           <span class="dir">&larr; Назад</span>

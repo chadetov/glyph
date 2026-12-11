@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/human-value/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/human-value/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 06 · For humans too
 
 # Is Glyph worth it if I'm not using AI?
 
-Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee underneath is a **plain engineering win a human gets directly**. Fewer runtime surprises, smaller diffs, code you can actually grep. None of it requires an LLM.
+Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee Glyph makes is a **plain engineering win a human gets directly**. Fewer runtime surprises, smaller diffs, code you can grep. None of it requires an LLM.
 
 ## These are language features, not AI features
 
@@ -40,4 +40,4 @@ Think of it as a stricter TypeScript that happens to be great for agents, not an
 
 - The escape hatch is permanent: it compiles to readable TypeScript you own, so trying it on one module is cheap and reversible.
 
-Last changed 21 Nov 2026.
+Last changed 12 Dec 2026.

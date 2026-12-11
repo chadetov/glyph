@@ -15,9 +15,9 @@ head: |
 
       <p class="short-answer">
         Yes. List the import path under <code>glyph.banned_imports</code> in
-        <code>package.json</code> with the module to use instead. An import of it anywhere else is
-        error <code>E0115</code>, and its help names your wrapper. The check runs in
-        <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.
+        <code>package.json</code> with the module to use instead, and Glyph rejects an import of
+        it anywhere else with error <code>E0115</code>, whose help names your wrapper. The check
+        runs in <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.
       </p>
 
       <figure class="ak-hero" id="see-it">

@@ -1,7 +1,7 @@
 ---
 title: 能写服务器吗，还是进程直接就退出了？ · Glyph
 description: Glyph 程序可以是长时间运行的服务器。main 完成初始化后返回；只要还有挂起的 socket 和定时器，进程就保持运行，和 Node 的做法完全一样。
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; 上一篇 | 能写一个让人输入命令的程序吗？
 next: /answers/binary/ | 下一篇 &rarr; | 能处理二进制数据吗，还是一切都是字符串？
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | 下一篇 &rarr; | 能处理二进制数据吗，还是
       <h1 class="q-title">能写服务器吗，还是进程直接就退出了？</h1>
 
       <p class="short-answer">
-        可以写服务器。<code>main</code> 完成初始化后返回，<strong>只要还有挂起的 socket 和定时器，进程就保持运行</strong>，和 Node 用的是同一条规则。在 0.1.63 之前并非如此：<code>main</code> 一返回，运行器就结束进程，所以服务器绑定端口后在同一个 tick 里就退出了。
+        可以写服务器。Glyph 程序的 <code>main</code> 完成准备后返回，进程<strong>在还有待处理的 socket 和定时器时保持运行</strong>，与 Node 使用的规则相同。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.63 之前它是怎么失败的</span></summary><div class="body">
         <p>
-          旧的行为以最糟糕的方式失败，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
+          在 0.1.63 之前，<code>main</code> 一返回，运行器就会结束进程，所以服务器绑定端口后在同一个 tick 内就退出了。这是最糟糕的失败方式，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
         </p>
       </div></details>
 

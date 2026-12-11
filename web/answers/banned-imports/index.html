@@ -35,7 +35,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/banned-imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I stop an agent importing the raw library?","item":"https://glyphlang.io/answers/banned-imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/banned-imports/#article","headline":"Can I stop an agent importing the raw library?","description":"Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.","url":"https://glyphlang.io/answers/banned-imports/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/banned-imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/banned-imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I stop an agent importing the raw library?","item":"https://glyphlang.io/answers/banned-imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/banned-imports/#article","headline":"Can I stop an agent importing the raw library?","description":"Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.","url":"https://glyphlang.io/answers/banned-imports/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/banned-imports/#breadcrumb"}}]}</script>
 
   </head>
   <body>
@@ -437,9 +437,9 @@
 
       <p class="short-answer">
         Yes. List the import path under <code>glyph.banned_imports</code> in
-        <code>package.json</code> with the module to use instead. An import of it anywhere else is
-        error <code>E0115</code>, and its help names your wrapper. The check runs in
-        <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.
+        <code>package.json</code> with the module to use instead, and Glyph rejects an import of
+        it anywhere else with error <code>E0115</code>, whose help names your wrapper. The check
+        runs in <code>glyph check</code>, <code>glyph build</code>, the editor and the MCP server.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -559,7 +559,7 @@ Glyph reads (known: <span class="q">`use`</span>, <span class="q">`reason`</span
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-12-11">11 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/generated-docs/">
           <span class="dir">&larr; Previous</span>

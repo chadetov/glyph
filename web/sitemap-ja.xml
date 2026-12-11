@@ -58,7 +58,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/ask-the-compiler/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/ask-the-compiler/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/ask-the-compiler/" />
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/binary/</loc>
@@ -73,7 +73,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/binary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/binary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/binary/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/codegen/</loc>
@@ -163,7 +163,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/finance/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/finance/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/finance/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/generated-docs/</loc>
@@ -193,7 +193,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/greppability/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/greppability/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/greppability/" />
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/human-value/</loc>
@@ -208,7 +208,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/human-value/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/human-value/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/human-value/" />
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/impact/</loc>
@@ -223,7 +223,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/impact/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/impact/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/impact/" />
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/imports/</loc>
@@ -268,7 +268,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/interactive-cli/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/interactive-cli/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/interactive-cli/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/language/</loc>
@@ -283,7 +283,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/language/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/language/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/language/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/long-running/</loc>
@@ -298,7 +298,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/long-running/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/long-running/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/long-running/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/parse-errors/</loc>
@@ -313,7 +313,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/parse-errors/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/parse-errors/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/parse-errors/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/react/</loc>
@@ -343,7 +343,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/repair-protocol/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/repair-protocol/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/repair-protocol/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/state/</loc>
@@ -373,7 +373,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/tooling/" />
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/typed-apis/</loc>
@@ -418,7 +418,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/verifiability/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/verifiability/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/verifiability/" />
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/ja/answers/vs-tooled-ts/</loc>

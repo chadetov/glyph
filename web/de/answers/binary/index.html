@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich Binärdaten verarbeiten, oder ist alles ein String?","item":"https://glyphlang.io/de/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/binary/#article","headline":"Kann ich Binärdaten verarbeiten, oder ist alles ein String?","description":"std/bytes gibt Glyph eine unveränderliche Bytefolge mit Hex-, Base64- und Base32-Codecs, die fehlerhafte Eingaben ablehnen, dazu Datei-I/O und HMACs über Bytes.","url":"https://glyphlang.io/de/answers/binary/","inLanguage":"de","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/binary/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich Binärdaten verarbeiten, oder ist alles ein String?","item":"https://glyphlang.io/de/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/binary/#article","headline":"Kann ich Binärdaten verarbeiten, oder ist alles ein String?","description":"std/bytes gibt Glyph eine unveränderliche Bytefolge mit Hex-, Base64- und Base32-Codecs, die fehlerhafte Eingaben ablehnen, dazu Datei-I/O und HMACs über Bytes.","url":"https://glyphlang.io/de/answers/binary/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/binary/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>std/bytes</code> gibt dir eine unveränderliche Folge von Oktetten, und <code>std/fs</code> und <code>std/crypto</code> sprechen sie beide. Bis 0.1.78 taten sie das nicht: Jede Grenze in der Standardbibliothek war String rein, String raus, also ließ sich ein PNG nicht lesen und einem HMAC kein echter Schlüssel geben.
+        Ja. Glyphs <code>std/bytes</code> ist eine unveränderliche Folge von Oktetten, und <code>std/fs</code> und <code>std/crypto</code> nehmen sie beide an, also kann ein Programm ein PNG lesen und einem HMAC einen rohen Schlüssel geben.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +529,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Warum das wichtig ist<a class="ak-anchor" href="#why-it-matters" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Zwei unabhängig voneinander geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche an genau diesem Satz hängen. Keine von beiden ließ sich innerhalb der Sprache umgehen.
+        Bis 0.1.78 war jede Grenze der Standardbibliothek String rein, String raus, also ließ sich weder ein PNG lesen noch einem HMAC ein echter Schlüssel geben. Zwei unabhängig geschriebene Anwendungen, ein PNG-Leser und ein Authenticator, blieben in derselben Woche daran hängen. Keine von beiden ließ sich innerhalb der Sprache darum herum schreiben.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Eine als Text gelesene Datei</b>Das erste Byte eines PNG ist <code>0x89</code>, was allein kein gültiges UTF-8 ist. Liest du diese Datei als Text, wird jedes Byte, mit dem der Decoder nichts anfangen kann, zu U+FFFD, also ist die Datei beschädigt, bevor dein Programm sie sieht, und nichts meldet einen Fehler.</li>
@@ -621,7 +621,7 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-11-25">25. Nov. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-12-12">12. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/long-running/">
           <span class="dir">&larr; Zurück</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich ein Programm schreiben, in das jemand etwas eintippt?","item":"https://glyphlang.io/de/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/interactive-cli/#article","headline":"Kann ich ein Programm schreiben, in das jemand etwas eintippt?","description":"io.read_line kehrt zurück, sobald eine Zeile ankommt, statt zu warten, bis stdin geschlossen wird, also antwortet eine REPL, eine Spielschleife oder ein Chat-Client, während du tippst.","url":"https://glyphlang.io/de/answers/interactive-cli/","inLanguage":"de","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/interactive-cli/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich ein Programm schreiben, in das jemand etwas eintippt?","item":"https://glyphlang.io/de/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/interactive-cli/#article","headline":"Kann ich ein Programm schreiben, in das jemand etwas eintippt?","description":"io.read_line kehrt zurück, sobald eine Zeile ankommt, statt zu warten, bis stdin geschlossen wird, also antwortet eine REPL, eine Spielschleife oder ein Chat-Client, während du tippst.","url":"https://glyphlang.io/de/answers/interactive-cli/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/interactive-cli/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Ja. <code>io.read_line</code> kehrt zurück, <strong>sobald eine vollständige Zeile ankommt</strong>, und wartet nicht darauf, dass stdin geschlossen wird, also beantwortet eine REPL, eine Spielschleife oder ein Chat-Client jede Zeile, bevor er die nächste liest. Bis 0.1.62 hat es gewartet, und das sollte man offen sagen, weil es jedes interaktive Programm unmöglich gemacht hat.
+        Ja. In Glyph kehrt <code>io.read_line</code> zurück, <strong>sobald eine ganze Zeile da ist</strong>, und wartet nicht darauf, dass stdin schließt. So antwortet eine REPL, eine Spielschleife oder ein Chat-Client auf jede Zeile, bevor er die nächste liest.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -528,7 +528,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Warum das wichtig ist<a class="ak-anchor" href="#why-it-matters" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Ein Zeilenleser, der erst am Ende der Eingabe zurückkehrt, ist ein Dateileser, der den Namen eines Zeilenlesers trägt.
+        Bis 0.1.62 wartete <code>io.read_line</code> darauf, dass stdin schließt, und das machte jedes interaktive Programm unmöglich. Ein Zeilenleser, der erst am Ende der Eingabe zurückkehrt, ist ein Dateileser, der den Namen eines Zeilenlesers trägt.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Eine Datei hindurchzuleiten funktioniert einwandfrei, und deshalb hat es nichts bemerkt: Jede App im Repository, die stdin las, las eine Pipe. Dann schrieb jemand einen Chat-Client, und der blieb still, während getippt wurde, und gab nach Ctrl-D alle Antworten auf einmal aus.
@@ -591,7 +591,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-11-25">25. Nov. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.229 geprüft. Zuletzt geändert: <time datetime="2026-12-12">12. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/web-serving/">
           <span class="dir">&larr; Zurück</span>

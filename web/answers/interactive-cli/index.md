@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/interactive-cli/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/interactive-cli/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 19 · Programs you type into
 
 # Can I write a program someone types into?
 
-Yes. `io.read_line` returns **as soon as a full line arrives** and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one. Until 0.1.62 it did wait, and that is worth saying out loud, because it made every interactive program impossible.
+Yes. In Glyph, `io.read_line` returns **as soon as a full line arrives** and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one.
 
 The whole live-session loop of the chat app. Read, apply, print, repeat:
 
@@ -55,7 +55,7 @@ Before the fix, nothing printed until 6460ms, which is when stdin closed. The fi
 
 ## Why it matters
 
-A line reader that only returns at end of input is a file reader wearing a line reader's name.
+Until 0.1.62 `io.read_line` waited for stdin to close, which made every interactive program impossible. A line reader that only returns at end of input is a file reader wearing a line reader's name.
 
 Piping a file through it works perfectly, which is why nothing caught it: every app in the repository that read stdin read a pipe. Then someone wrote a chat client, and it sat silent while they typed and printed every answer at once after Ctrl-D.
 
@@ -109,4 +109,4 @@ let body = io.read_to_string()
 
   A program that wants to redraw a screen has no cursor control: `std/io` has no cursor or screen functions and no other stdlib module adds them, so a full-screen terminal UI still means writing the escape codes yourself.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

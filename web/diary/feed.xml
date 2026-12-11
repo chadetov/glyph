@@ -13,6 +13,6 @@
     <id>https://glyphlang.io/diary/typescript-numeric-string-keys/</id>
     <published>2026-12-06T00:00:00Z</published>
     <updated>2026-12-06T00:00:00Z</updated>
-    <summary>An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down. Covers 0.1.184, 0.1.199 and 0.1.200.</summary>
+    <summary>An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down. Covers 0.1.184, 0.1.199, 0.1.200 and 0.1.202.</summary>
   </entry>
 </feed>

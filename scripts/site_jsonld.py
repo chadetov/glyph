@@ -7,15 +7,23 @@ site points at, each with a stable @id:
   https://glyphlang.io/#project   Organization, "The Glyph project"
   https://glyphlang.io/#software  SoftwareApplication, the compiler on npm
   https://glyphlang.io/#source    SoftwareSourceCode, the GitHub repository
+  https://glyphlang.io/#language  ComputerLanguage, Glyph itself
+
+The language node carries a disambiguatingDescription and sameAs links to
+the identifiers no other "Glyph" shares: the repository, the npm package and
+the VS Code Marketplace listing. The compiler (SoftwareApplication) is
+`about` the language, and so is every article.
 
 Every other page carries a BreadcrumbList built from its URL path and the
 titles of the pages along it. Articles (the answers, the pages for TypeScript
 developers, teams and agent builders, the design and pillar pages,
 /start/, and each TypeScript case's page under /catches/) add a TechArticle whose dateModified is the page's date from
 site/lastmod.json, and /answers/ adds a CollectionPage listing every answer
-in sub-nav order. A page's references to the four entities resolve to the
-home page's graph; scripts/check_site.py checks that every @id a page
-references is defined on that page or on /.
+in sub-nav order. Search engines read structured data one page at a time,
+so a page that names the site, the project or the language carries a
+minimal node for it (@type, @id, name, url) rather than a bare @id that only
+the home page defines; scripts/check_site.py fails on a bare reference to an
+@id the page does not define.
 
 There is no FAQPage (no longer a rich result) and nothing about ratings or
 reviews, which do not exist.
@@ -33,8 +41,28 @@ WEBSITE = f"{ORIGIN}/#website"
 PROJECT = f"{ORIGIN}/#project"
 SOFTWARE = f"{ORIGIN}/#software"
 SOURCE = f"{ORIGIN}/#source"
+LANGUAGE = f"{ORIGIN}/#language"
 REPO = "https://github.com/chadetov/glyph"
 NPM = "https://www.npmjs.com/package/@glyphlang/glyph"
+# The extension's id is publisher.name from editors/vscode/package.json
+# (chadetov, glyph-vscode); the Marketplace serves a listing at this address
+# for every id.
+MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=chadetov.glyph-vscode"
+DEFINITION = "Glyph is a statically typed programming language that compiles to readable TypeScript."
+DISAMBIGUATION = ("A statically typed language that compiles to TypeScript; npm package @glyphlang/glyph; "
+                  "source github.com/chadetov/glyph. Not related to GlyphLang (glyphlang.dev).")
+
+
+def ref_website() -> dict:
+    return {"@type": "WebSite", "@id": WEBSITE, "name": "Glyph", "url": f"{ORIGIN}/"}
+
+
+def ref_project() -> dict:
+    return {"@type": "Organization", "@id": PROJECT, "name": "The Glyph project", "url": f"{ORIGIN}/"}
+
+
+def ref_language() -> dict:
+    return {"@type": "ComputerLanguage", "@id": LANGUAGE, "name": "Glyph", "url": f"{ORIGIN}/"}
 # The licence is MIT OR Apache-2.0: either, at the user's choice.
 LICENSES = ["https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0"]
 # The npm package ships binaries for darwin-arm64, darwin-x64, linux-arm64,
@@ -61,14 +89,17 @@ def site_nodes(version: str, languages: list[str]) -> list[dict]:
          "inLanguage": languages, "publisher": {"@id": PROJECT}},
         {"@type": "Organization", "@id": PROJECT, "name": "The Glyph project", "url": f"{ORIGIN}/",
          "logo": {"@type": "ImageObject", "url": f"{ORIGIN}/apple-touch-icon.png", "width": 180, "height": 180},
-         "sameAs": [REPO, NPM]},
+         "sameAs": [REPO, NPM, MARKETPLACE]},
+        {"@type": "ComputerLanguage", "@id": LANGUAGE, "name": "Glyph", "url": f"{ORIGIN}/",
+         "description": DEFINITION, "disambiguatingDescription": DISAMBIGUATION,
+         "sameAs": [REPO, NPM, MARKETPLACE]},
         {"@type": "SoftwareApplication", "@id": SOFTWARE, "name": "Glyph", "url": f"{ORIGIN}/",
          "applicationCategory": "DeveloperApplication", "operatingSystem": OPERATING_SYSTEMS,
          "softwareRequirements": "Node.js 18 or later", "softwareVersion": version,
          "downloadUrl": NPM, "installUrl": f"{ORIGIN}/start/", "releaseNotes": f"{ORIGIN}/versions/",
          "license": LICENSES, "isAccessibleForFree": True,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-         "publisher": {"@id": PROJECT}},
+         "about": {"@id": LANGUAGE}, "publisher": {"@id": PROJECT}},
         {"@type": "SoftwareSourceCode", "@id": SOURCE, "name": "Glyph compiler", "codeRepository": REPO,
          "programmingLanguage": "Rust", "license": LICENSES, "targetProduct": {"@id": SOFTWARE},
          "publisher": {"@id": PROJECT}},
@@ -104,20 +135,20 @@ def graph(*, url: str, here: str, lang: str, title: str, description: str, date:
         nodes += site_nodes(version, languages)
         nodes.append({"@type": "WebPage", "@id": f"{page}#webpage", "url": page, "name": plain(title),
                       "description": plain(description), "inLanguage": lang, "isPartOf": {"@id": WEBSITE},
-                      "about": {"@id": SOFTWARE}, "dateModified": date})
+                      "about": {"@id": LANGUAGE}, "dateModified": date})
     else:
         nodes.append(breadcrumbs(url, titles, page, localize))
     if is_article(url):
         nodes.append({"@type": "TechArticle", "@id": f"{page}#article", "headline": plain(title)[:110],
                       "description": plain(description), "url": page, "inLanguage": lang,
                       "dateModified": date, "image": f"{ORIGIN}/og.png",
-                      "isPartOf": {"@id": WEBSITE}, "about": {"@id": SOFTWARE},
-                      "author": {"@id": PROJECT}, "publisher": {"@id": PROJECT},
+                      "isPartOf": ref_website(), "about": ref_language(),
+                      "author": ref_project(), "publisher": ref_project(),
                       "breadcrumb": {"@id": f"{page}#breadcrumb"}})
     if url == "/answers/":
         nodes.append({"@type": "CollectionPage", "@id": f"{page}#webpage", "url": page, "name": plain(title),
                       "description": plain(description), "inLanguage": lang, "dateModified": date,
-                      "isPartOf": {"@id": WEBSITE}, "about": {"@id": SOFTWARE},
+                      "isPartOf": ref_website(), "about": ref_language(),
                       "breadcrumb": {"@id": f"{page}#breadcrumb"},
                       "mainEntity": {"@type": "ItemList", "numberOfItems": len(answers),
                                      "itemListElement": [{"@type": "ListItem", "position": i,

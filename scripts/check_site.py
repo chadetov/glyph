@@ -240,8 +240,9 @@ def ld_nodes(value, defined, refs):
 
 def check_structured_data():
     """Every JSON-LD block parses, every @id it refers to is defined on the
-    same page or on the home page (which defines the site, the project, the
-    software and its source; see scripts/site_jsonld.py), and every page but
+    same page (an inner page carries a minimal node for the site, the project
+    and the language rather than a bare reference to the home page's; see
+    scripts/site_jsonld.py), and every page but
     a home page and a 404 page (in any language) carries a BreadcrumbList."""
     pages = {}
     for f in sorted(html_files()):
@@ -258,10 +259,10 @@ def check_structured_data():
             for node in data.get("@graph", [data]):
                 types.add(node.get("@type"))
         pages[url] = (f, defined, refs, types)
-    home = pages.get("/", (None, set(), set(), set()))[1]
     for url, (f, defined, refs, types) in sorted(pages.items()):
-        for ref in sorted(refs - defined - home):
-            errors.append(f"{f}: JSON-LD refers to {ref}, which neither this page nor / defines")
+        for ref in sorted(refs - defined):
+            errors.append(f"{f}: JSON-LD refers to {ref} by @id alone, and this page does not define it; "
+                          "search engines read each page's structured data on its own")
         if url not in HOMES and not url.endswith("/404.html") and "BreadcrumbList" not in types:
             errors.append(f"{f}: no BreadcrumbList in its JSON-LD")
 

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A negative age in TypeScript · Glyph</title>
-    <meta name="description" content="A rule about a value, not just its type. The rule lives in a comment, where nothing enforces it." />
+    <title>TypeScript type for a non-negative number · Glyph</title>
+    <meta name="description" content="TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type." />
     <link rel="canonical" href="https://glyphlang.io/catches/negative-age/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/negative-age/" />
-    <meta property="og:title" content="A negative age in TypeScript" />
-    <meta property="og:description" content="A rule about a value, not just its type. The rule lives in a comment, where nothing enforces it." />
+    <meta property="og:title" content="TypeScript type for a non-negative number" />
+    <meta property="og:description" content="TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/negative-age/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"A negative age in TypeScript","item":"https://glyphlang.io/catches/negative-age/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/negative-age/#article","headline":"A negative age in TypeScript","description":"A rule about a value, not just its type. The rule lives in a comment, where nothing enforces it.","url":"https://glyphlang.io/catches/negative-age/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/negative-age/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/negative-age/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript type for a non-negative number","item":"https://glyphlang.io/catches/negative-age/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/negative-age/#article","headline":"TypeScript type for a non-negative number","description":"TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type.","url":"https://glyphlang.io/catches/negative-age/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/negative-age/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/negative-age/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/negative-age/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="none" data-glyph="data">
         <div class="c-head">
           <span class="c-num">25</span>
-          <h1>A negative age</h1>
+          <h1>TypeScript type for a non-negative number</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 3 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span><span class="c-score severe" title="Severity: 3 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span></div>
         </div>
-        <p class="c-why">A rule about a value, not just its type.</p>
+        <p class="c-why">TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then runs on bad data</span></div>
@@ -456,7 +456,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">In TypeScript, a rule like "never negative" lives in a comment or a separate validator. In Glyph it is part of the type, so every check of the type enforces it.</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Disagree with this score?</a></p>
+        <p class="c-links"><a class="c-answer" href="/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Disagree with this score?</a></p>
       </article>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/change-hidden-in-a-helper/">

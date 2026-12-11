@@ -468,7 +468,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>as User</code> hiçbir şeyi kontrol etmez. Derleyiciye size güvenmesini söyler. Glyph'te <code>as</code> yoktur.</p>
-        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="non-exhaustive-match" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -507,7 +507,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript, bir <code>switch</code>'in tüm durumları kapsadığını yalnızca fonksiyon her daldan bir değer döndürdüğünde ya da <code>assertNever</code> kalıbıyla kontrol eder. Hiçbir şey döndürmeyen bir handler bunların hiçbirinden yararlanamaz. Glyph'te her <code>match</code> her durumu kapsamak zorundadır; bu yüzden bir variant eklemek, değişmesi gereken her yeri listeler.</p>
-        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="trusting-find-with-bang" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -531,7 +531,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>!</code> olmadan <code>tsc --strict</code> bu satırı reddeder. O kontrolü kapatan şey <code>!</code>'dir ve çalışma zamanında hiçbir şey yapmaz. Glyph'te <code>!</code> yoktur.</p>
-        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="error-the-signature-hides" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -589,7 +589,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">Bu bir hata değil, uyarı. Bilerek yok saymak için bunu açıkça yazın: <code>let _ = save(user)</code>.</p>
-        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="filter-that-keeps-everyone" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -642,7 +642,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript, bir <code>x is User</code> fonksiyonuna, gövdesi gerçekte neyi kontrol ederse etsin tamamen güvenir.</p>
-        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="as-unknown-as" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -666,7 +666,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>as unknown as T</code>, ajanların düzeltemedikleri bir tip hatasını susturma yoludur.</p>
-        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=as-unknown-as">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=as-unknown-as">Playground'da aç</a><a class="c-answer" href="/tr/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="unvalidated-boundary-read" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -690,7 +690,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>const user: User</code> yazmak bir kontrol gibi görünür ama değildir. Glyph'te <code>json.parse&lt;User&gt;(body)</code> gövdeyi kontrol eder ve üzerinde match yapılacak bir <code>Result</code> döndürür.</p>
-        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Playground'da aç</a><a class="c-answer" href="/tr/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="lost-update-across-await" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -775,7 +775,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
           </div>
         </div>
         <p class="c-note">TypeScript'te <code>"active" | "banned"</code> gibi bir union yalnızca derleme sırasında vardır. Çalışma zamanında üçüncü bir değeri hiçbir şey durdurmaz. Glyph bunu veri geldiğinde kontrol eder.</p>
-        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="config-with-a-setting-missing" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -802,7 +802,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
           </div>
         </div>
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> her plan için bir değer vaat eder ve <code>as</code> hiç bakmaz. Glyph tipteki her anahtarı zorunlu tutar ve fazladan olanları reddeder.</p>
-        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="number-accepted-as-enum" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -885,7 +885,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>any</code>, dokunduğu her şey için tip kontrolünü kapatır ve yayılır: <code>data.usr</code> da <code>any</code> olur. Glyph'te <code>any</code> yoktur. Glyph'in kendi checker'ı bu okumayı reddeder (E0265), bu yüzden editör ve ajan araçları da görür ve yardım <code>json.parse&lt;User&gt;</code>'i gösterir.</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Playground'da aç</a><a class="c-answer" href="/tr/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -913,7 +913,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note">TypeScript'in <code>Record&lt;string, string&gt;</code> tipi, olası her anahtarın bir string'i olduğunu iddia eder. Glyph onu, bir aramanın hiçbir şey bulamayabileceği bir map olarak ele alır; bu yüzden doğru yazılmış <code>row.name</code>'i de reddeder.</p>
-        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=absent-map-key">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=absent-map-key">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/#map-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="typo-in-an-options-object" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -967,7 +967,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">JavaScript'in <code>Date</code>'i 30 Şubat'ı hiç itiraz etmeden 2 Mart'a çevirir. Glyph'te <code>Date</code> yoktur; <code>time.parse_iso</code> <code>None</code> döndürür.</p>
-        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="computed-value-never-used" data-ts="flag" data-glyph="warned">
         <div class="c-head">
@@ -993,7 +993,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code>, <code>--strict</code>'in parçası değildir; bu yüzden TypeScript varsayılan olarak hiçbir şey söylemez.</p>
-        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="template-prints-undefined" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1076,7 +1076,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Bu, JavaScript'in tasarlandığı gibi çalışmasıdır: nesnelerde <code>===</code> kimliği karşılaştırır, veriyi karşılaştırmak için lodash'in <code>isEqual</code>'ı gibi bir yardımcı gerekir. Hata, kastedilen veri iken <code>===</code>'e uzanmaktır. Glyph'te record'larda <code>==</code> veriyi karşılaştırır, yani akla ilk gelen yazım doğru olandır.</p>
-        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="change-hidden-in-a-helper" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1103,7 +1103,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Glyph bu değişikliği yasaklamaz, görünür kılar: <code>mut</code> diye arama yapmak, bir fonksiyonun yazdığı her alanı listeler.</p>
-        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Playground'da aç</a><a class="c-answer" href="/tr/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="negative-age" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1136,7 +1136,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript'te "asla negatif olamaz" gibi bir kural bir yorumda ya da ayrı bir validator'da yaşar. Glyph'te tipin parçasıdır, bu yüzden tipin her kontrolü onu da zorlar.</p>
-        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="one-function-many-names" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1162,7 +1162,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">Bir ajanın bir fonksiyonu güvenle değiştirebilmesini sağlayan şey budur: onu kullanan her yeri düz bir metin aramasıyla bulabilir.</p>
-        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="switch-fallthrough" data-ts="flag" data-glyph="design">
         <div class="c-head">
@@ -1265,7 +1265,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
           </div>
         </div>
         <p class="c-note">TypeScript, erişilemeyen kodu varsayılan olarak editörde yalnızca soluk bir ipucu olarak gösterir.</p>
-        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="arrow-function-returns-nothing" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1375,7 +1375,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
           </div>
         </div>
         <p class="c-note">Wire tipini domain tipinden ayırın: kontrol edilebilen alanları parse edin, sonra record'u socket'in etrafında kurun.</p>
-        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=unverifiable-parse">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=unverifiable-parse">Playground'da aç</a><a class="c-answer" href="/tr/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="method-forgets-its-object" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1399,7 +1399,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
           </div>
         </div>
         <p class="c-note">Bir TypeScript metodu, üzerinde çağrıldığı nesneye (<code>this</code>) bağlıdır. <code>name.toUpperCase()</code>'tan değer olarak çıkarıldığında, hangi string'i kullanacağını artık bilmez.</p>
-        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Playground'da aç</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">Bağlantıyı kopyala</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Playground'da aç</a><a class="c-answer" href="/tr/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="quantity-of-one-and-a-half" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1430,7 +1430,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript'te tam sayılar ve kesirli sayılar için tek bir <code>number</code> tipi vardır. Glyph'te <code>int</code> vardır ve veri geldiğinde kontrol edilir.</p>
-        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">Bağlantıyı kopyala</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Puanlamaya katılmıyor musunuz?</a></p>
+        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">Bağlantıyı kopyala</a><a class="c-answer" href="/tr/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Yeniden üret</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Puanlamaya katılmıyor musunuz?</a></p>
       </article>
       <article class="catch" id="duplicate-case" data-ts="lint" data-glyph="build">
         <div class="c-head">

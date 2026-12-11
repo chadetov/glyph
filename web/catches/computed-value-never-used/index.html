@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A computed value that is never used in TypeScript · Glyph</title>
-    <meta name="description" content="Cleaning an input, then returning the original by mistake. The cleaning never happens." />
+    <title>noUnusedLocals: an unused value TypeScript ignores · Glyph</title>
+    <meta name="description" content="A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107)." />
     <link rel="canonical" href="https://glyphlang.io/catches/computed-value-never-used/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/computed-value-never-used/" />
-    <meta property="og:title" content="A computed value that is never used in TypeScript" />
-    <meta property="og:description" content="Cleaning an input, then returning the original by mistake. The cleaning never happens." />
+    <meta property="og:title" content="noUnusedLocals: an unused value TypeScript ignores" />
+    <meta property="og:description" content="A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107)." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"A computed value that is never used in TypeScript","item":"https://glyphlang.io/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/computed-value-never-used/#article","headline":"A computed value that is never used in TypeScript","description":"Cleaning an input, then returning the original by mistake. The cleaning never happens.","url":"https://glyphlang.io/catches/computed-value-never-used/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/computed-value-never-used/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/computed-value-never-used/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"noUnusedLocals: an unused value TypeScript ignores","item":"https://glyphlang.io/catches/computed-value-never-used/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/computed-value-never-used/#article","headline":"noUnusedLocals: an unused value TypeScript ignores","description":"A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107).","url":"https://glyphlang.io/catches/computed-value-never-used/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/computed-value-never-used/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/computed-value-never-used/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/computed-value-never-used/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="flag" data-glyph="warned">
         <div class="c-head">
           <span class="c-num">20</span>
-          <h1>A computed value that is never used</h1>
+          <h1>noUnusedLocals: an unused value TypeScript ignores</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 4 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span><span class="c-score severe" title="Severity: 3 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span></div>
         </div>
-        <p class="c-why">Cleaning an input, then returning the original by mistake.</p>
+        <p class="c-why">A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107).</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles with no warning</span></div>
@@ -449,7 +449,7 @@
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code> is not part of <code>--strict</code>, so TypeScript says nothing by default.</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Disagree with this score?</a></p>
+        <p class="c-links"><a class="c-answer" href="/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Disagree with this score?</a></p>
       </article>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/invalid-date/">

@@ -510,7 +510,7 @@ def extract(english: pathlib.Path, loc: str) -> tuple[pathlib.Path, dict]:
 # ---------------------------------------------------------------- catches
 
 CASE_FIELDS = ("page_title", "why", "ts_verdict", "glyph_verdict", "ts_result", "glyph_result",
-               "page_note", "summary")
+               "page_note", "summary", "search_title", "search_description")
 CATCHES_ABOUT = ("The texts of each case in catches/ as the generated pages show them. Translate "
                  "each \"tr\" from its \"en\"; keep tags, <code> content and placeholders. A case "
                  "whose English changes shows in English until its \"tr\" is redone. See "

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A quantity of 1.5 in TypeScript · Glyph</title>
-    <meta name="description" content="An order line that can only be a whole number. TypeScript has one number. Half an item ships." />
+    <title>TypeScript has no integer type: 1.5 items ship · Glyph</title>
+    <meta name="description" content="number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives." />
     <link rel="canonical" href="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
-    <meta property="og:title" content="A quantity of 1.5 in TypeScript" />
-    <meta property="og:description" content="An order line that can only be a whole number. TypeScript has one number. Half an item ships." />
+    <meta property="og:title" content="TypeScript has no integer type: 1.5 items ship" />
+    <meta property="og:description" content="number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"A quantity of 1.5 in TypeScript","item":"https://glyphlang.io/catches/quantity-of-one-and-a-half/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#article","headline":"A quantity of 1.5 in TypeScript","description":"An order line that can only be a whole number. TypeScript has one number. Half an item ships.","url":"https://glyphlang.io/catches/quantity-of-one-and-a-half/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript has no integer type: 1.5 items ship","item":"https://glyphlang.io/catches/quantity-of-one-and-a-half/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#article","headline":"TypeScript has no integer type: 1.5 items ship","description":"number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives.","url":"https://glyphlang.io/catches/quantity-of-one-and-a-half/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/quantity-of-one-and-a-half/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/quantity-of-one-and-a-half/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/quantity-of-one-and-a-half/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="none" data-glyph="data">
         <div class="c-head">
           <span class="c-num">36</span>
-          <h1>A quantity of 1.5</h1>
+          <h1>TypeScript has no integer type: 1.5 items ship</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 2 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="sr">2 of 5</span></span><span class="c-score severe" title="Severity: 3 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span></div>
         </div>
-        <p class="c-why">An order line that can only be a whole number.</p>
+        <p class="c-why">number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then runs on bad data</span></div>
@@ -454,7 +454,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript has one <code>number</code> type for whole numbers and fractions alike. Glyph has <code>int</code>, and checks it when the data arrives.</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Disagree with this score?</a></p>
+        <p class="c-links"><a class="c-answer" href="/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Disagree with this score?</a></p>
       </article>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/method-forgets-its-object/">

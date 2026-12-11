@@ -470,7 +470,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>as User</code> は何も検査しません。自分を信じるようにコンパイラに伝えるだけです。Glyph には <code>as</code> がありません。</p>
-        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="non-exhaustive-match" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -509,7 +509,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript が <code>switch</code> ですべてのケースが扱われているかを検査するのは、関数がすべての分岐から値を返す場合か、<code>assertNever</code> のイディオムを使った場合だけです。何も返さないハンドラはどちらにも当てはまりません。Glyph ではすべての <code>match</code> がすべてのケースを扱わなければならないので、バリアントを追加すると、変更が必要な箇所がすべて一覧されます。</p>
-        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">リンクをコピー</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">リンクをコピー</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Playground で開く</a><a class="c-answer" href="/ja/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="trusting-find-with-bang" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -533,7 +533,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>!</code> がなければ、<code>tsc --strict</code> はこの行を拒否します。その検査を無効にしているのが <code>!</code> で、実行時には何もしません。Glyph には <code>!</code> がありません。</p>
-        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">リンクをコピー</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">リンクをコピー</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Playground で開く</a><a class="c-answer" href="/ja/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="error-the-signature-hides" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -591,7 +591,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">エラーではなく警告です。意図して捨てる場合は、そう書きます：<code>let _ = save(user)</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">リンクをコピー</a><a class="c-answer" href="/ja/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="filter-that-keeps-everyone" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -644,7 +644,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript は <code>x is User</code> 関数を、その本体が実際に何を検査していようと完全に信用します。</p>
-        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="as-unknown-as" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -668,7 +668,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>as unknown as T</code> は、エージェントが直せない型エラーを黙らせるときに使う手です。</p>
-        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">リンクをコピー</a><a class="c-play" href="/playground/#example=as-unknown-as">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">リンクをコピー</a><a class="c-play" href="/playground/#example=as-unknown-as">Playground で開く</a><a class="c-answer" href="/ja/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="unvalidated-boundary-read" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -692,7 +692,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>const user: User</code> と書くと検査のように見えますが、検査ではありません。Glyph では <code>json.parse&lt;User&gt;(body)</code> がボディを検査し、match で扱う <code>Result</code> を返します。</p>
-        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">リンクをコピー</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">リンクをコピー</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Playground で開く</a><a class="c-answer" href="/ja/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="lost-update-across-await" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -777,7 +777,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
           </div>
         </div>
         <p class="c-note">TypeScript では <code>"active" | "banned"</code> のようなユニオンはコンパイル中にしか存在しません。実行時には 3 つ目の値を止めるものは何もありません。Glyph はデータが入ってきたときに検査します。</p>
-        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="config-with-a-setting-missing" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -804,7 +804,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
           </div>
         </div>
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> はすべてのプランに値があると約束し、<code>as</code> は中身を一切見ません。Glyph は型にあるキーをすべて要求し、余分なキーは拒否します。</p>
-        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="number-accepted-as-enum" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -887,7 +887,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>any</code> は触れるものすべての型検査を無効にし、しかも広がります。<code>data.usr</code> も <code>any</code> です。Glyph には <code>any</code> がありません。Glyph 自身の型検査がこの読み取りを拒否する（E0265）ので、エディタとエージェントのツールにも見え、ヘルプは <code>json.parse&lt;User&gt;</code> を示します。</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">リンクをコピー</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">リンクをコピー</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Playground で開く</a><a class="c-answer" href="/ja/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -915,7 +915,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note">TypeScript の <code>Record&lt;string, string&gt;</code> は、あらゆるキーに文字列があると主張します。Glyph はこれをマップとして扱い、検索が何も見つけない場合があるとみなすので、正しく綴った <code>row.name</code> も拒否します。</p>
-        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">リンクをコピー</a><a class="c-play" href="/playground/#example=absent-map-key">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">リンクをコピー</a><a class="c-play" href="/playground/#example=absent-map-key">Playground で開く</a><a class="c-answer" href="/ja/answers/verifiability/#map-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="typo-in-an-options-object" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -969,7 +969,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">JavaScript の <code>Date</code> は、2 月 30 日を何も言わずに 3 月 2 日に変えます。Glyph には <code>Date</code> がなく、<code>time.parse_iso</code> は <code>None</code> を返します。</p>
-        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="computed-value-never-used" data-ts="flag" data-glyph="warned">
         <div class="c-head">
@@ -995,7 +995,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code> は <code>--strict</code> に含まれないので、TypeScript はデフォルトでは何も言いません。</p>
-        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">リンクをコピー</a><a class="c-answer" href="/ja/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="template-prints-undefined" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1078,7 +1078,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">これは JavaScript の仕様どおりの動作です。オブジェクトに対する <code>===</code> は同一性を比較し、データを比較するには lodash の <code>isEqual</code> のようなヘルパーが必要です。誤りは、データを比べるつもりで <code>===</code> を使ってしまうことにあります。Glyph ではレコードに対する <code>==</code> がデータを比較するので、素直な書き方がそのまま正しい書き方になります。</p>
-        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">リンクをコピー</a><a class="c-answer" href="/ja/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="change-hidden-in-a-helper" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1105,7 +1105,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Glyph は変更そのものを禁止しません。変更を見えるようにします。<code>mut</code> を検索すれば、関数が書き込むフィールドがすべて一覧できます。</p>
-        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">リンクをコピー</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">リンクをコピー</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Playground で開く</a><a class="c-answer" href="/ja/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="negative-age" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1138,7 +1138,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript では「負にならない」のようなルールは、コメントか別のバリデータに書かれます。Glyph ではそれが型の一部なので、型を検査するたびにルールも強制されます。</p>
-        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">リンクをコピー</a><a class="c-answer" href="/ja/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="one-function-many-names" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1164,7 +1164,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">これがあるから、エージェントは関数を安全に変更できます。普通のテキスト検索で、その関数を使っている場所をすべて見つけられるからです。</p>
-        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">リンクをコピー</a><a class="c-answer" href="/ja/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="switch-fallthrough" data-ts="flag" data-glyph="design">
         <div class="c-head">
@@ -1267,7 +1267,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
           </div>
         </div>
         <p class="c-note">TypeScript はデフォルトでは、到達不能なコードをエディタ上で薄く表示するだけです。</p>
-        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">リンクをコピー</a><a class="c-answer" href="/ja/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="arrow-function-returns-nothing" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1377,7 +1377,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
           </div>
         </div>
         <p class="c-note">通信用の型とドメインの型を分けてください。検査できるフィールドをパースしてから、ソケットを含めてレコードを組み立てます。</p>
-        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">リンクをコピー</a><a class="c-play" href="/playground/#example=unverifiable-parse">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">リンクをコピー</a><a class="c-play" href="/playground/#example=unverifiable-parse">Playground で開く</a><a class="c-answer" href="/ja/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="method-forgets-its-object" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1401,7 +1401,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
           </div>
         </div>
         <p class="c-note">TypeScript のメソッドは、呼び出されたオブジェクト（<code>this</code>）に依存します。<code>name.toUpperCase()</code> から値として取り出すと、どの文字列を使えばよいかがわからなくなります。</p>
-        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">リンクをコピー</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Playground で開く</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">リンクをコピー</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Playground で開く</a><a class="c-answer" href="/ja/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="quantity-of-one-and-a-half" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1432,7 +1432,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript では、整数にも小数にも同じ <code>number</code> 型を使います。Glyph には <code>int</code> があり、データの到着時に検査します。</p>
-        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">リンクをコピー</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">この評価に異論がありますか？</a></p>
+        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">リンクをコピー</a><a class="c-answer" href="/ja/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">再現する</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">この評価に異論がありますか？</a></p>
       </article>
       <article class="catch" id="duplicate-case" data-ts="lint" data-glyph="build">
         <div class="c-head">

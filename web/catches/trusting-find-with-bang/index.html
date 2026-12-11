@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trusting find with ! in TypeScript · Glyph</title>
-    <meta name="description" content="Looking a record up by id. ! tells the compiler &quot;trust me&quot;. At run time it does nothing." />
+    <title>find()! then Cannot read properties of undefined · Glyph</title>
+    <meta name="description" content="users.find(...)! compiles, then throws Cannot read properties of undefined (reading &#x27;name&#x27;). Glyph&#x27;s find returns an Option and has no ! to skip it." />
     <link rel="canonical" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/trusting-find-with-bang/" />
-    <meta property="og:title" content="Trusting find with ! in TypeScript" />
-    <meta property="og:description" content="Looking a record up by id. ! tells the compiler &quot;trust me&quot;. At run time it does nothing." />
+    <meta property="og:title" content="find()! then Cannot read properties of undefined" />
+    <meta property="og:description" content="users.find(...)! compiles, then throws Cannot read properties of undefined (reading &#x27;name&#x27;). Glyph&#x27;s find returns an Option and has no ! to skip it." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Trusting find with ! in TypeScript","item":"https://glyphlang.io/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/trusting-find-with-bang/#article","headline":"Trusting find with ! in TypeScript","description":"Looking a record up by id. ! tells the compiler \"trust me\". At run time it does nothing.","url":"https://glyphlang.io/catches/trusting-find-with-bang/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/trusting-find-with-bang/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"find()! then Cannot read properties of undefined","item":"https://glyphlang.io/catches/trusting-find-with-bang/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/trusting-find-with-bang/#article","headline":"find()! then Cannot read properties of undefined","description":"users.find(...)! compiles, then throws Cannot read properties of undefined (reading 'name'). Glyph's find returns an Option and has no ! to skip it.","url":"https://glyphlang.io/catches/trusting-find-with-bang/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/trusting-find-with-bang/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/trusting-find-with-bang/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/trusting-find-with-bang/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="lint" data-glyph="build">
         <div class="c-head">
           <span class="c-num">3</span>
-          <h1>Trusting <code>find</code> with <code>!</code></h1>
+          <h1>find()! then Cannot read properties of undefined</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 5 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="sr">5 of 5</span></span><span class="c-score severe" title="Severity: 4 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span></div>
         </div>
-        <p class="c-why">Looking a record up by id.</p>
+        <p class="c-why">users.find(...)! compiles, then throws Cannot read properties of undefined (reading 'name'). Glyph's find returns an Option and has no ! to skip it.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then crashes at run time</span></div>
@@ -447,7 +447,7 @@
           </div>
         </div>
         <p class="c-note">Without the <code>!</code>, <code>tsc --strict</code> refuses this line. The <code>!</code> is what switches that check off, and it does nothing at run time. Glyph has no <code>!</code>.</p>
-        <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Open in playground</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Disagree with this score?</a></p>
+        <p class="c-links"><a class="c-play" href="/playground/#example=trusting-find-with-bang">Open in playground</a><a class="c-answer" href="/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Disagree with this score?</a></p>
       </article>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/non-exhaustive-match/">

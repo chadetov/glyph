@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A type guard that checks less than it claims in TypeScript · Glyph</title>
-    <meta name="description" content="Validating a request body by hand. The guard says &quot;User&quot; after checking one field." />
+    <title>TypeScript type guard passes, then undefined crash · Glyph</title>
+    <meta name="description" content="An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph&#x27;s User.is checks every field." />
     <link rel="canonical" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/type-guard-that-checks-less/" />
-    <meta property="og:title" content="A type guard that checks less than it claims in TypeScript" />
-    <meta property="og:description" content="Validating a request body by hand. The guard says &quot;User&quot; after checking one field." />
+    <meta property="og:title" content="TypeScript type guard passes, then undefined crash" />
+    <meta property="og:description" content="An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph&#x27;s User.is checks every field." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"A type guard that checks less than it claims in TypeScript","item":"https://glyphlang.io/catches/type-guard-that-checks-less/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#article","headline":"A type guard that checks less than it claims in TypeScript","description":"Validating a request body by hand. The guard says \"User\" after checking one field.","url":"https://glyphlang.io/catches/type-guard-that-checks-less/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"TypeScript type guard passes, then undefined crash","item":"https://glyphlang.io/catches/type-guard-that-checks-less/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#article","headline":"TypeScript type guard passes, then undefined crash","description":"An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph's User.is checks every field.","url":"https://glyphlang.io/catches/type-guard-that-checks-less/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/type-guard-that-checks-less/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/type-guard-that-checks-less/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/type-guard-that-checks-less/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="none" data-glyph="data">
         <div class="c-head">
           <span class="c-num">7</span>
-          <h1>A type guard that checks less than it claims</h1>
+          <h1>TypeScript type guard passes, then undefined crash</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 4 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span><span class="c-score severe" title="Severity: 4 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="sr">4 of 5</span></span></div>
         </div>
-        <p class="c-why">Validating a request body by hand.</p>
+        <p class="c-why">An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph's User.is checks every field.</p>
         <div class="c-pair stack">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then crashes at run time</span></div>
@@ -451,7 +451,7 @@
           </div>
         </div>
         <p class="c-note">TypeScript trusts a <code>x is User</code> function completely, whatever its body actually checks.</p>
-        <p class="c-links"><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Disagree with this score?</a></p>
+        <p class="c-links"><a class="c-answer" href="/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Reproduce</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Disagree with this score?</a></p>
       </article>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/catches/filter-that-keeps-everyone/">

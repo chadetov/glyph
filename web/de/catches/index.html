@@ -468,7 +468,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>as User</code> prüft gar nichts. Es sagt dem Compiler, dass er dir vertrauen soll. Glyph hat kein <code>as</code>.</p>
-        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="non-exhaustive-match" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -507,7 +507,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript prüft nur dann, ob ein <code>switch</code> jeden Fall abdeckt, wenn die Funktion aus jedem Zweig einen Wert zurückgibt, oder mit dem Idiom <code>assertNever</code>. Ein Handler, der nichts zurückgibt, bekommt keins von beidem. In Glyph muss jedes <code>match</code> jeden Fall abdecken, also listet eine neue Variante jede Stelle, die sich ändern muss.</p>
-        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">Link kopieren</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">Link kopieren</a><a class="c-play" href="/playground/#example=non-exhaustive-match">Im Playground öffnen</a><a class="c-answer" href="/de/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="trusting-find-with-bang" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -531,7 +531,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">Ohne das <code>!</code> lehnt <code>tsc --strict</code> diese Zeile ab. Das <code>!</code> ist genau das, was diese Prüfung abschaltet, und zur Laufzeit tut es nichts. Glyph hat kein <code>!</code>.</p>
-        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">Link kopieren</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">Link kopieren</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">Im Playground öffnen</a><a class="c-answer" href="/de/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="error-the-signature-hides" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -589,7 +589,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">Eine Warnung, kein Fehler. Um ihn bewusst zu verwerfen, schreib es hin: <code>let _ = save(user)</code>.</p>
-        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">Link kopieren</a><a class="c-answer" href="/de/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="filter-that-keeps-everyone" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -642,7 +642,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript vertraut einer <code>x is User</code>-Funktion vollständig, egal was ihr Rumpf tatsächlich prüft.</p>
-        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="as-unknown-as" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -666,7 +666,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note">Mit <code>as unknown as T</code> bringen Agenten einen Typfehler zum Schweigen, den sie nicht beheben können.</p>
-        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">Link kopieren</a><a class="c-play" href="/playground/#example=as-unknown-as">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">Link kopieren</a><a class="c-play" href="/playground/#example=as-unknown-as">Im Playground öffnen</a><a class="c-answer" href="/de/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="unvalidated-boundary-read" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -690,7 +690,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>const user: User</code> zu schreiben sieht wie eine Prüfung aus und ist keine. In Glyph prüft <code>json.parse&lt;User&gt;(body)</code> den Body und gibt ein <code>Result</code> zurück, auf das du matchst.</p>
-        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">Link kopieren</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">Link kopieren</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">Im Playground öffnen</a><a class="c-answer" href="/de/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="lost-update-across-await" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -775,7 +775,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
           </div>
         </div>
         <p class="c-note">In TypeScript existiert eine Union wie <code>"active" | "banned"</code> nur beim Kompilieren. Zur Laufzeit hält nichts einen dritten Wert auf. Glyph prüft ihn, wenn die Daten hereinkommen.</p>
-        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="config-with-a-setting-missing" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -802,7 +802,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
           </div>
         </div>
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> verspricht einen Wert für jeden Tarif, und <code>as</code> schaut nie nach. Glyph verlangt jeden Schlüssel des Typs und lehnt zusätzliche ab.</p>
-        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="number-accepted-as-enum" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -885,7 +885,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>any</code> schaltet die Typprüfung für alles ab, was es berührt, und es breitet sich aus: <code>data.usr</code> ist ebenfalls <code>any</code>. Glyph hat kein <code>any</code>. Glyphs eigener Checker lehnt den Zugriff ab (E0265), also sehen ihn auch der Editor und die Agenten-Tools, und die Hilfe verweist auf <code>json.parse&lt;User&gt;</code>.</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Link kopieren</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">Link kopieren</a><a class="c-play" href="/playground/#example=typo-nobody-sees">Im Playground öffnen</a><a class="c-answer" href="/de/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -913,7 +913,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note">TypeScripts <code>Record&lt;string, string&gt;</code> behauptet, dass jeder mögliche Schlüssel einen String hat. Glyph behandelt es als Map, in der ein Lookup nichts finden kann, und lehnt deshalb auch das korrekt geschriebene <code>row.name</code> ab.</p>
-        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">Link kopieren</a><a class="c-play" href="/playground/#example=absent-map-key">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">Link kopieren</a><a class="c-play" href="/playground/#example=absent-map-key">Im Playground öffnen</a><a class="c-answer" href="/de/answers/verifiability/#map-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="typo-in-an-options-object" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -967,7 +967,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">JavaScripts <code>Date</code> macht aus dem 30. Februar ohne Beschwerde den 2. März. Glyph hat kein <code>Date</code>; <code>time.parse_iso</code> gibt <code>None</code> zurück.</p>
-        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="computed-value-never-used" data-ts="flag" data-glyph="warned">
         <div class="c-head">
@@ -993,7 +993,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code> ist nicht Teil von <code>--strict</code>, also sagt TypeScript standardmäßig nichts.</p>
-        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">Link kopieren</a><a class="c-answer" href="/de/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="template-prints-undefined" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1076,7 +1076,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Das ist JavaScript, das wie vorgesehen funktioniert: <code>===</code> vergleicht bei Objekten die Identität, und für einen Datenvergleich braucht man einen Helper wie <code>isEqual</code> aus lodash. Der Fehler ist, zu <code>===</code> zu greifen, wenn die Daten gemeint waren. In Glyph vergleicht <code>==</code> bei Records die Daten, also ist die naheliegende Schreibweise die richtige.</p>
-        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">Link kopieren</a><a class="c-answer" href="/de/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="change-hidden-in-a-helper" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1103,7 +1103,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Glyph verbietet die Änderung nicht. Es macht sie sichtbar: Eine Suche nach <code>mut</code> listet jedes Feld, das eine Funktion schreibt.</p>
-        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">Link kopieren</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">Link kopieren</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">Im Playground öffnen</a><a class="c-answer" href="/de/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="negative-age" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1136,7 +1136,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">In TypeScript steht eine Regel wie "nie negativ" in einem Kommentar oder einem separaten Validator. In Glyph ist sie Teil des Typs, also setzt jede Prüfung des Typs sie durch.</p>
-        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">Link kopieren</a><a class="c-answer" href="/de/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="one-function-many-names" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1162,7 +1162,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">Das ist es, was einen Agenten eine Funktion sicher ändern lässt: Er findet mit einer einfachen Textsuche jede Stelle, die sie verwendet.</p>
-        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">Link kopieren</a><a class="c-answer" href="/de/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="switch-fallthrough" data-ts="flag" data-glyph="design">
         <div class="c-head">
@@ -1265,7 +1265,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
           </div>
         </div>
         <p class="c-note">TypeScript zeigt unerreichbaren Code standardmäßig nur als ausgegrauten Hinweis im Editor.</p>
-        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">Link kopieren</a><a class="c-answer" href="/de/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="arrow-function-returns-nothing" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1375,7 +1375,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
           </div>
         </div>
         <p class="c-note">Trenne den Wire-Typ vom Domänentyp: Parse die Felder, die sich prüfen lassen, und baue dann den Record um den Socket herum.</p>
-        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">Link kopieren</a><a class="c-play" href="/playground/#example=unverifiable-parse">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">Link kopieren</a><a class="c-play" href="/playground/#example=unverifiable-parse">Im Playground öffnen</a><a class="c-answer" href="/de/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="method-forgets-its-object" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1399,7 +1399,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
           </div>
         </div>
         <p class="c-note">Eine TypeScript-Methode hängt von dem Objekt ab, auf dem sie aufgerufen wird (<code>this</code>). Als Wert aus <code>name.toUpperCase()</code> herausgelöst, weiß sie nicht mehr, welchen String sie verwenden soll.</p>
-        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">Link kopieren</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Im Playground öffnen</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">Link kopieren</a><a class="c-play" href="/playground/#example=method-forgets-its-object">Im Playground öffnen</a><a class="c-answer" href="/de/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="quantity-of-one-and-a-half" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1430,7 +1430,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript hat einen einzigen <code>number</code>-Typ für ganze Zahlen und Brüche gleichermaßen. Glyph hat <code>int</code> und prüft es, wenn die Daten eintreffen.</p>
-        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">Link kopieren</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Anderer Meinung bei der Bewertung?</a></p>
+        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">Link kopieren</a><a class="c-answer" href="/de/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">Reproduzieren</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">Anderer Meinung bei der Bewertung?</a></p>
       </article>
       <article class="catch" id="duplicate-case" data-ts="lint" data-glyph="build">
         <div class="c-head">

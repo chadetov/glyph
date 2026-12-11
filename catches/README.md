@@ -111,6 +111,18 @@ display text copied from the page, HTML included. A mistake has
 has the one-line `summary` the page lists. `title` stays plain text with no
 quotes or HTML, because `glyph llms --negative` prints it as it is.
 
+A mistake also has its own page, `/catches/<slug>/`, and two texts only that
+page uses. `search_title` is its `<title>` and `h1`, and `search_description`
+its meta description and the line under the `h1`. They lead with what a
+TypeScript developer types into a search box: the run-time error, the
+surprising `tsc` behaviour, or the flag involved. `page_title` and `why` name
+the concept and stay on the list. Both are plain text; the check holds
+`search_title` to 52 characters, so the title stays within 60 with " · Glyph"
+after it, and `search_description` to 155. An optional `answer`, a path such
+as `"/answers/typed-apis/#see-it"`, links the card and the page to the answer
+page that covers the case; the check fails when that page or that id does not
+exist.
+
 The lines the page shows are marked in the sources with `// show` and
 `// end show` on lines of their own, in both `ts.ts` and `glyph.glyph`, so the
 excerpt on the page is code this check ran.

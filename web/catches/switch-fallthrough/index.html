@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Switch fallthrough in TypeScript · Glyph</title>
-    <meta name="description" content="A discount per plan. The missing break runs the next case." />
+    <title>Missing break in switch: noFallthroughCasesInSwitch · Glyph</title>
+    <meta name="description" content="A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph&#x27;s match never falls through." />
     <link rel="canonical" href="https://glyphlang.io/catches/switch-fallthrough/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/catches/switch-fallthrough/" />
-    <meta property="og:title" content="Switch fallthrough in TypeScript" />
-    <meta property="og:description" content="A discount per plan. The missing break runs the next case." />
+    <meta property="og:title" content="Missing break in switch: noFallthroughCasesInSwitch" />
+    <meta property="og:description" content="A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph&#x27;s match never falls through." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/switch-fallthrough/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Switch fallthrough in TypeScript","item":"https://glyphlang.io/catches/switch-fallthrough/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/switch-fallthrough/#article","headline":"Switch fallthrough in TypeScript","description":"A discount per plan. The missing break runs the next case.","url":"https://glyphlang.io/catches/switch-fallthrough/","inLanguage":"en","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/switch-fallthrough/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/catches/switch-fallthrough/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"What TypeScript lets through and Glyph catches","item":"https://glyphlang.io/catches/"},{"@type":"ListItem","position":3,"name":"Missing break in switch: noFallthroughCasesInSwitch","item":"https://glyphlang.io/catches/switch-fallthrough/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/catches/switch-fallthrough/#article","headline":"Missing break in switch: noFallthroughCasesInSwitch","description":"A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph's match never falls through.","url":"https://glyphlang.io/catches/switch-fallthrough/","inLanguage":"en","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/catches/switch-fallthrough/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/catches/switch-fallthrough/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/catches/switch-fallthrough/" />
@@ -428,10 +428,10 @@
       <article class="catch c-page" data-ts="flag" data-glyph="design">
         <div class="c-head">
           <span class="c-num">27</span>
-          <h1>Switch fallthrough</h1>
+          <h1>Missing break in switch: noFallthroughCasesInSwitch</h1>
           <div class="c-scores"><span class="c-score likely" title="Likely: 3 of 5">Likely <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span><span class="c-score severe" title="Severity: 3 of 5">Severity <span class="c-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="sr">3 of 5</span></span></div>
         </div>
-        <p class="c-why">A discount per plan.</p>
+        <p class="c-why">A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph's match never falls through.</p>
         <div class="c-pair">
           <div class="c-side ts">
             <div class="c-tags"><span class="c-lang">TypeScript</span><span class="c-verdict">compiles, then charges the wrong price</span></div>

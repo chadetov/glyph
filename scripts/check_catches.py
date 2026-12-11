@@ -165,6 +165,11 @@ MISTAKE_FIELDS = (
     "page_title", "why", "ts_verdict", "glyph_verdict", "ts_result", "glyph_result", "page_note",
 )
 LISTED_FIELDS = ("summary",)
+# A mistake's own page leads with what a TypeScript developer would search
+# for: its <title> and h1 are `search_title` (with " · Glyph" after it, so
+# 52 characters keeps the whole title within 60), its meta description and
+# lede `search_description`. Both are plain text.
+SEARCH_LIMITS = {"search_title": 52, "search_description": 155}
 
 TSC_LINE = re.compile(r"^(cases/([^/]+)/([^(]+))\((\d+),(\d+)\): error (TS\d+): (.*)$")
 
@@ -524,6 +529,15 @@ def check_meta(d: pathlib.Path, meta: dict) -> list[str]:
             for f in MISTAKE_FIELDS:
                 if not isinstance(meta.get(f, None), str):
                     problems.append(f"a mistake on the page needs `{f}`")
+            for f, limit in SEARCH_LIMITS.items():
+                v = meta.get(f)
+                if not isinstance(v, str) or not v.strip():
+                    problems.append(f"a mistake on the page needs `{f}`")
+                elif len(v) > limit:
+                    problems.append(f"`{f}` is {len(v)} characters; keep it within {limit}")
+                elif re.search(r"</?(?:a|b|br|code|em|i|kbd|span|strong|sub|sup)\b[^>]*>|&#?[a-z0-9]+;", v):
+                    problems.append(f"`{f}` is plain text; it has markup")
+            problems += answer_problems(meta.get("answer"))
             for f in ("likelihood", "severity"):
                 v = meta.get(f)
                 if not (isinstance(v, int) and 1 <= v <= 5):
@@ -542,6 +556,22 @@ def check_meta(d: pathlib.Path, meta: dict) -> list[str]:
         if bad:
             problems.append(f"`{f.name}`: {bad}")
     return [f"{name}: {p}" for p in problems]
+
+
+def answer_problems(answer: object) -> list[str]:
+    """An `answer` is a path on the site, optionally with a #fragment, whose
+    page exists under site/pages/ and, with a fragment, has that id."""
+    if answer is None:
+        return []
+    m = re.fullmatch(r"(/answers/[a-z0-9-]+/)(?:#([a-z0-9-]+))?", answer) if isinstance(answer, str) else None
+    if not m:
+        return [f"`answer` must be a path such as \"/answers/typed-apis/#see-it\", not {answer!r}"]
+    page = ROOT / "site" / "pages" / m.group(1).strip("/") / "index.html"
+    if not page.is_file():
+        return [f"`answer` names {m.group(1)}, which has no page at {page.relative_to(ROOT)}"]
+    if m.group(2) and f'id="{m.group(2)}"' not in page.read_text():
+        return [f"`answer` names #{m.group(2)}, which is not an id on {m.group(1)}"]
+    return []
 
 
 def marks(f: pathlib.Path) -> list[str]:

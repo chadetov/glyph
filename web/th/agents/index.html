@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","item":"https://glyphlang.io/th/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/agents/#article","headline":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","description":"เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง","url":"https://glyphlang.io/th/agents/","inLanguage":"th","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","item":"https://glyphlang.io/th/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/agents/#article","headline":"สำหรับเอเจนต์และคนสร้างเครื่องมือ","description":"เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง","url":"https://glyphlang.io/th/agents/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -451,7 +451,7 @@
       <div class="detail">
         <h2 class="block-label" id="one-call-with-its-real-answer">การเรียกหนึ่งครั้ง พร้อมคำตอบจริง<a class="h-anchor" href="#one-call-with-its-real-answer" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          ไฟล์หนึ่งอ่าน field ที่ record ของมันไม่ได้ประกาศไว้ (<code>u.naem</code>) เอเจนต์เรียก <code>glyph_diagnostics</code> และได้ diagnostic ของคอมไพเลอร์เอง พร้อม field ที่ record ประกาศไว้จริงและ record ที่เป็นเจ้าของ นี่คือ output ของเครื่องมือบน 0.1.149 ตัดเฉพาะจุดที่ทำเครื่องหมายไว้
+          ไฟล์หนึ่งอ่าน field ที่ record ของมันไม่ได้ประกาศไว้ (<code>u.naem</code>) เอเจนต์เรียก <code>glyph_diagnostics</code> และได้ diagnostic ของคอมไพเลอร์เอง พร้อม field ที่ record ประกาศไว้จริงและ record ที่เป็นเจ้าของ นี่คือ output ของเครื่องมือบน 0.1.229 ตัดเฉพาะจุดที่ทำเครื่องหมายไว้
         </p>
       </div>
 
@@ -488,6 +488,7 @@
     <span class="c">...</span>
   } ],
   <span class="pk">"member"</span>: <span class="k">true</span>,
+  <span class="pk">"member_detail"</span>: <span class="k">null</span>,
   <span class="pk">"module"</span>: <span class="s">"user"</span>,
   <span class="pk">"not_run"</span>: [
     { <span class="pk">"what"</span>: <span class="s">"tsc"</span>, <span class="c">...</span> },
@@ -617,7 +618,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">อ่านภาษาแบบออฟไลน์<a class="h-anchor" href="#reading-the-language-offline" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 77 ตัว ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 117 ตัวใน 0.1.149 (139 ตัวตั้งแต่รุ่นถัดไป) พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
+          <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 97 ตัว ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
       </div>
 

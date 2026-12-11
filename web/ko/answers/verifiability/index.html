@@ -519,7 +519,7 @@
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc, 0.1.149 (발췌)</span>
+              <span class="cap">glyph check --no-tsc, 0.1.229 (발췌)</span>
 <pre class="wraps"><span class="del"><span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Status`</span>: missing variants <span class="q">`Cancelled`</span></span>
     <span class="bx">╭─</span>[ status:6:10 ]
   6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match s {
@@ -562,7 +562,7 @@
         오류도 마찬가지입니다. <code>Result&lt;T, E&gt;</code>를 반환하는 함수는 <code>match</code>로 처리하거나 <code>?</code>로 전달하도록 되어 있습니다(컴파일러는 오류 타입이 맞는지 검사합니다). 그리고 <code>Result</code>를 <em>버리면</em>(문장으로 호출하고 반환값을 무시하면) Glyph가 경고합니다(<code>E0217</code>). 버려진 오류는 삼켜진 실패이기 때문입니다.
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc, 0.1.149 (발췌)</span>
+        <span class="cap">glyph check --no-tsc, 0.1.229 (발췌)</span>
 <pre class="wraps"><span class="p">13 │</span>   save("a")
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>

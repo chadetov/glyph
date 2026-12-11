@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ja",
-  "source_hash": "5007cb2479a8b26b",
+  "source_hash": "19fd0ee4816d88ea",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,10 @@
       "tr": "1 回の呼び出しと、その実際の答え"
     },
     {
-      "id": "h-d90f4a66",
+      "id": "h-7bda54e8",
       "kind": "html",
-      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.",
-      "tr": "あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.149 でのツールの出力で、印を付けた箇所だけを省略しています。"
+      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.",
+      "tr": "あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.229 でのツールの出力で、印を付けた箇所だけを省略しています。"
     },
     {
       "id": "h-1f58b914",
@@ -287,10 +287,10 @@
       "tr": "オフラインで言語を読む"
     },
     {
-      "id": "h-ea0de117",
+      "id": "h-0d3e4ea3",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 77 個、prelude の名前 24 個、エクスポート 340 個を持つ標準ライブラリのモジュール 40 個、言語の設計判断 49 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.149 で 117 個（次のリリースからは 139 個）の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
     },
     {
       "id": "h-d7b19eb8",

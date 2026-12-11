@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "tr",
-  "source_hash": "5007cb2479a8b26b",
+  "source_hash": "19fd0ee4816d88ea",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,10 @@
       "tr": "Tek bir çağrı ve gerçek yanıtı"
     },
     {
-      "id": "h-d90f4a66",
+      "id": "h-7bda54e8",
       "kind": "html",
-      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.",
-      "tr": "Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.149'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı."
+      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.",
+      "tr": "Bir dosya, record'unun tanımlamadığı bir alanı okuyor (<code>u.naem</code>). Ajan <code>glyph_diagnostics</code>'i çağırır ve derleyicinin kendi diagnostic'ini, record'un tanımladığı alanlar ve bu alanların ait olduğu record ile birlikte alır. Bu, aracın 0.1.229'daki çıktısıdır; yalnızca işaretli yerlerde kırpıldı."
     },
     {
       "id": "h-1f58b914",
@@ -287,10 +287,10 @@
       "tr": "Dili çevrimdışı okumak"
     },
     {
-      "id": "h-ea0de117",
+      "id": "h-0d3e4ea3",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur."
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 97 diagnostic kodu, 24 prelude ismi, 367 export içeren 42 stdlib modülü, 80 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur."
     },
     {
       "id": "h-d7b19eb8",

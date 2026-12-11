@@ -519,7 +519,7 @@
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc、0.1.149（抜粋）</span>
+              <span class="cap">glyph check --no-tsc、0.1.229（抜粋）</span>
 <pre class="wraps"><span class="del"><span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Status`</span>: missing variants <span class="q">`Cancelled`</span></span>
     <span class="bx">╭─</span>[ status:6:10 ]
   6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match s {
@@ -562,7 +562,7 @@
         エラーも同じです。<code>Result&lt;T, E&gt;</code> を返す関数は、<code>match</code> で処理するか <code>?</code> で伝播させるものです（そしてコンパイラはエラー型が一致するかを検査します）。<code>Result</code> を<em>捨てる</em>と（文として呼び出して戻り値を無視すると）、Glyph は警告します（<code>E0217</code>）。捨てられたエラーは握りつぶされた失敗だからです。
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc、0.1.149（抜粋）</span>
+        <span class="cap">glyph check --no-tsc、0.1.229（抜粋）</span>
 <pre class="wraps"><span class="p">13 │</span>   save("a")
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>

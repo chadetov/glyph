@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ko",
-  "source_hash": "5007cb2479a8b26b",
+  "source_hash": "19fd0ee4816d88ea",
   "segments": [
     {
       "id": "title",
@@ -149,10 +149,10 @@
       "tr": "호출 하나와 실제 응답"
     },
     {
-      "id": "h-d90f4a66",
+      "id": "h-7bda54e8",
       "kind": "html",
-      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.149, trimmed only where marked.",
-      "tr": "어떤 파일이 레코드에 선언되지 않은 필드(<code>u.naem</code>)를 읽습니다. 에이전트가 <code>glyph_diagnostics</code>를 호출하면, 레코드가 실제로 선언한 필드와 그 필드를 가진 레코드를 담은 컴파일러 자체의 진단을 받습니다. 0.1.149에서 이 도구가 출력한 내용이며, 표시한 곳만 줄였습니다."
+      "en": "A file reads a field that its record doesn't declare (<code>u.naem</code>). The agent calls <code>glyph_diagnostics</code> and gets the compiler's own diagnostic, with the fields the record does declare and the record that owns them. This is the tool's output on 0.1.229, trimmed only where marked.",
+      "tr": "어떤 파일이 레코드에 선언되지 않은 필드(<code>u.naem</code>)를 읽습니다. 에이전트가 <code>glyph_diagnostics</code>를 호출하면, 레코드가 실제로 선언한 필드와 그 필드를 가진 레코드를 담은 컴파일러 자체의 진단을 받습니다. 0.1.229에서 이 도구가 출력한 내용이며, 표시한 곳만 줄였습니다."
     },
     {
       "id": "h-1f58b914",
@@ -287,10 +287,10 @@
       "tr": "오프라인에서 언어 읽기"
     },
     {
-      "id": "h-ea0de117",
+      "id": "h-0d3e4ea3",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 77개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 언어 결정 49개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.149에서 잘못된 프로그램 117개(다음 릴리스부터는 139개)를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다."
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 97개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 언어 결정 80개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다."
     },
     {
       "id": "h-d7b19eb8",

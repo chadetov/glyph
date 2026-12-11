@@ -515,7 +515,7 @@
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc, 0.1.149 (trecho)</span>
+              <span class="cap">glyph check --no-tsc, 0.1.229 (trecho)</span>
 <pre class="wraps"><span class="del"><span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Status`</span>: missing variants <span class="q">`Cancelled`</span></span>
     <span class="bx">╭─</span>[ status:6:10 ]
   6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match s {
@@ -558,7 +558,7 @@
         O mesmo vale para erros: uma função que retorna <code>Result&lt;T, E&gt;</code> deve ser tratada com <code>match</code> ou propagada com <code>?</code> (e o compilador confere se o tipo de erro bate). E se você <em>larga</em> um <code>Result</code> no chão (chama como uma instrução e ignora o que ela retornou), o Glyph avisa (<code>E0217</code>), porque um erro descartado é uma falha engolida.
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc, 0.1.149 (trecho)</span>
+        <span class="cap">glyph check --no-tsc, 0.1.229 (trecho)</span>
 <pre class="wraps"><span class="p">13 │</span>   save("a")
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>

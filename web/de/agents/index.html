@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Agenten und Tool-Entwickler","item":"https://glyphlang.io/de/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/agents/#article","headline":"Für Agenten und Tool-Entwickler","description":"Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.","url":"https://glyphlang.io/de/agents/","inLanguage":"de","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Agenten und Tool-Entwickler","item":"https://glyphlang.io/de/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/agents/#article","headline":"Für Agenten und Tool-Entwickler","description":"Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.","url":"https://glyphlang.io/de/agents/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -447,7 +447,7 @@
       <div class="detail">
         <h2 class="block-label" id="one-call-with-its-real-answer">Ein Aufruf, mit seiner echten Antwort<a class="h-anchor" href="#one-call-with-its-real-answer" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Eine Datei liest ein Feld, das ihr Record nicht deklariert (<code>u.naem</code>). Der Agent ruft <code>glyph_diagnostics</code> auf und bekommt die Diagnose des Compilers selbst, mit den Feldern, die der Record tatsächlich deklariert, und dem Record, zu dem sie gehören. Das ist die Ausgabe des Tools auf 0.1.149, nur an den markierten Stellen gekürzt.
+          Eine Datei liest ein Feld, das ihr Record nicht deklariert (<code>u.naem</code>). Der Agent ruft <code>glyph_diagnostics</code> auf und bekommt die Diagnose des Compilers selbst, mit den Feldern, die der Record tatsächlich deklariert, und dem Record, zu dem sie gehören. Das ist die Ausgabe des Tools auf 0.1.229, nur an den markierten Stellen gekürzt.
         </p>
       </div>
 
@@ -484,6 +484,7 @@
     <span class="c">...</span>
   } ],
   <span class="pk">"member"</span>: <span class="k">true</span>,
+  <span class="pk">"member_detail"</span>: <span class="k">null</span>,
   <span class="pk">"module"</span>: <span class="s">"user"</span>,
   <span class="pk">"not_run"</span>: [
     { <span class="pk">"what"</span>: <span class="s">"tsc"</span>, <span class="c">...</span> },
@@ -613,7 +614,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Die Sprache offline lesen<a class="h-anchor" href="#reading-the-language-offline" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 77 Diagnosecodes, 24 Prelude-Namen, 40 Stdlib-Module mit 340 Exports, 49 Sprachentscheidungen und die zwölf Tools. <code>glyph llms --negative</code> liefert 117 fehlerhafte Programme in 0.1.149 (139 ab dem nächsten Release) mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
+          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 97 Diagnosecodes, 24 Prelude-Namen, 42 Stdlib-Module mit 367 Exports, 80 Sprachentscheidungen und die zwölf Tools. <code>glyph llms --negative</code> liefert 172 fehlerhafte Programme in 0.1.229 mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
         </p>
       </div>
 

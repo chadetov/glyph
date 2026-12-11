@@ -1,7 +1,7 @@
 ---
 title: Para agentes y para quien construye herramientas · Glyph
 description: Cómo trabaja un agente con Glyph: un servidor MCP con doce herramientas, las mismas consultas en la línea de comandos y glyph check --agent para reparar un build en rojo.
-source_hash: 5007cb2479a8b26b
+source_hash: 19fd0ee4816d88ea
 next_steps: |
   Cada pieza en detalle
   Empieza aquí | /mcp/ | agents | El servidor MCP | Configuración, las doce herramientas con sus argumentos, los verbos de <code>glyph query</code> y lo que el servidor todavía no hace. | Configurar el servidor
@@ -40,7 +40,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">Una llamada, con su respuesta real</h2>
         <p>
-          Un archivo lee un campo que su record no declara (<code>u.naem</code>). El agente llama a <code>glyph_diagnostics</code> y recibe el diagnóstico del propio compilador, con los campos que sí declara el record y el record al que pertenecen. Esta es la salida de la herramienta en la 0.1.149, recortada solo donde se indica.
+          Un archivo lee un campo que su record no declara (<code>u.naem</code>). El agente llama a <code>glyph_diagnostics</code> y recibe el diagnóstico del propio compilador, con los campos que sí declara el record y el record al que pertenecen. Esta es la salida de la herramienta en la 0.1.229, recortada solo donde se indica.
         </p>
       </div>
 
@@ -77,6 +77,7 @@ next_steps: |
     ...
   } ],
   "member": true,
+  "member_detail": null,
   "module": "user",
   "not_run": [
     { "what": "tsc", ... },
@@ -206,7 +207,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Leer el lenguaje sin conexión</h2>
         <p>
-          <code>glyph llms</code> imprime la referencia del lenguaje, y <code>/llms.txt</code> en este sitio es el mismo documento. <code>glyph llms --json</code> es ese conocimiento en forma de datos, leído de las propias tablas del compilador: 77 códigos de diagnóstico, 24 nombres del preludio, 40 módulos de la librería estándar con 340 exports, 49 decisiones del lenguaje y las doce herramientas. <code>glyph llms --negative</code> devuelve 117 programas incorrectos en la 0.1.149 (139 a partir de la próxima versión) con el código que genera cada uno, compilados cuando lo pides. <code>scripts/check_llms_sync.py</code> falla cuando las tablas de diagnósticos y palabras reservadas de la referencia se desvían de las del compilador.
+          <code>glyph llms</code> imprime la referencia del lenguaje, y <code>/llms.txt</code> en este sitio es el mismo documento. <code>glyph llms --json</code> es ese conocimiento en forma de datos, leído de las propias tablas del compilador: 97 códigos de diagnóstico, 24 nombres del preludio, 42 módulos de la librería estándar con 367 exports, 80 decisiones del lenguaje y las doce herramientas. <code>glyph llms --negative</code> devuelve 172 programas incorrectos en la 0.1.229 con el código que genera cada uno, compilados cuando lo pides. <code>scripts/check_llms_sync.py</code> falla cuando las tablas de diagnósticos y palabras reservadas de la referencia se desvían de las del compilador.
         </p>
       </div>
 

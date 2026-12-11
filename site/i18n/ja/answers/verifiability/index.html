@@ -1,7 +1,7 @@
 ---
 title: エージェントがコードを気づかれずに壊すのを、何が防ぐのか · Glyph
 description: TypeScript ではコンパイルが通ってから壊れる変更（ケースの抜け、処理されないエラー、フィールド名の変更）が、Glyph ではエージェントが直さなければならないコンパイルエラーになります。
-source_hash: a00c968aa56b71a5
+source_hash: 6daedc9d80440598
 next: /answers/diff-stability/ | 次へ &rarr; | エージェントの編集は差分がきれいなままか、それともファイル全体を整形し直してしまうのか？
 ---
       <p class="q-eyebrow">01 &middot; 中心となる約束</p>
@@ -46,7 +46,7 @@ fn label(s: Status) -&gt; string {
 }</pre>
             </div>
             <div class="code term">
-              <span class="cap">glyph check --no-tsc、0.1.149（抜粋）</span>
+              <span class="cap">glyph check --no-tsc、0.1.229（抜粋）</span>
 <pre><span class="del">[E0200] Error: typecheck: non-exhaustive match on `Status`: missing variants `Cancelled`</span>
     ╭─[ status:6:10 ]
   6 │ ╭─▶   return match s {
@@ -89,7 +89,7 @@ fn label(s: Status) -&gt; string {
         エラーも同じです。<code>Result&lt;T, E&gt;</code> を返す関数は、<code>match</code> で処理するか <code>?</code> で伝播させるものです（そしてコンパイラはエラー型が一致するかを検査します）。<code>Result</code> を<em>捨てる</em>と（文として呼び出して戻り値を無視すると）、Glyph は警告します（<code>E0217</code>）。捨てられたエラーは握りつぶされた失敗だからです。
       </p>
       <div class="code term wraps">
-        <span class="cap">glyph check --no-tsc、0.1.149（抜粋）</span>
+        <span class="cap">glyph check --no-tsc、0.1.229（抜粋）</span>
 <pre><span class="p">13 │</span>   save("a")
 <span class="del">[E0217] Warning: typecheck: this `Result` is discarded; its `Err` case is silently ignored</span>
     │ Help: Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional.</pre>

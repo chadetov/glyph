@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。
-source_hash: 5007cb2479a8b26b
+source_hash: 19fd0ee4816d88ea
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -40,7 +40,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">1 回の呼び出しと、その実際の答え</h2>
         <p>
-          あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.149 でのツールの出力で、印を付けた箇所だけを省略しています。
+          あるファイルが、レコードに宣言されていないフィールド（<code>u.naem</code>）を読んでいます。エージェントは <code>glyph_diagnostics</code> を呼び出し、コンパイラ自身の診断を受け取ります。そこにはレコードが実際に宣言しているフィールドと、それを持つレコードが含まれます。これは 0.1.229 でのツールの出力で、印を付けた箇所だけを省略しています。
         </p>
       </div>
 
@@ -77,6 +77,7 @@ next_steps: |
     ...
   } ],
   "member": true,
+  "member_detail": null,
   "module": "user",
   "not_run": [
     { "what": "tsc", ... },
@@ -206,7 +207,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">オフラインで言語を読む</h2>
         <p>
-          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 77 個、prelude の名前 24 個、エクスポート 340 個を持つ標準ライブラリのモジュール 40 個、言語の設計判断 49 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.149 で 117 個（次のリリースからは 139 個）の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> は言語リファレンスを出力し、このサイトの <code>/llms.txt</code> は同じ文書です。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 97 個、prelude の名前 24 個、エクスポート 367 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 80 個、そして 12 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 

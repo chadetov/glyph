@@ -1,5 +1,11 @@
 # Glyph for agents
 
+- Site: https://glyphlang.io/
+- Source: https://github.com/chadetov/glyph
+- npm package: `@glyphlang/glyph`
+- VS Code extension: `chadetov.glyph-vscode`
+- Markdown copies of the site's pages: https://glyphlang.io/llms-pages.txt
+
 This file takes you from zero to writing correct, runnable Glyph in one read.
 No source-diving required. If you only fetch one file about Glyph, fetch this one.
 
@@ -2619,10 +2625,10 @@ variants' `construct` in `glyph check --agent`.
 
 ## Where to go deeper
 
-- Five-minute tour: `docs/guide/tour.md`
-- For TypeScript developers (deltas + gotchas): `docs/guide/for-typescript-developers.md`
-- Tutorial (a todo CLI): `docs/guide/tutorial.md`
-- Full standard-library reference: `docs/reference/stdlib.md`
-- Language spec: `docs/language/spec.md`
-- Error codes and fixes: `docs/error-codes.md`
-- Editor setup: `docs/guide/editor-setup.md`
+- Five-minute tour: https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md
+- For TypeScript developers (deltas + gotchas): https://github.com/chadetov/glyph/blob/main/docs/guide/for-typescript-developers.md
+- Tutorial (a todo CLI): https://github.com/chadetov/glyph/blob/main/docs/guide/tutorial.md
+- Full standard-library reference: https://github.com/chadetov/glyph/blob/main/docs/reference/stdlib.md
+- Language spec: https://github.com/chadetov/glyph/blob/main/docs/language/spec.md
+- Error codes and fixes: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md
+- Editor setup: https://github.com/chadetov/glyph/blob/main/docs/guide/editor-setup.md

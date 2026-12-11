@@ -1,5 +1,7 @@
 # Glyph for TypeScript developers
 
+The website covers the same ground at https://glyphlang.io/from-typescript/.
+
 You already know 90% of Glyph. It has the same primitive types, the same
 function-call syntax, generics with `<>`, `async`/`await`, and JSX. It compiles
 to TypeScript you can read.

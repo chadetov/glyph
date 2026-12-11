@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "zh-cn",
-  "source_hash": "fab0d5495e4ecc0c",
+  "source_hash": "3b111b906a6daad9",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,10 @@
       "tr": "详情 <span class=\"hint\">与之对应的编译器测试</span>"
     },
     {
-      "id": "h-b0f93c00",
+      "id": "h-213126ab",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would, and that the compiler stays silent at the other two.",
-      "tr": "这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在另外两个位置不报错。"
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
+      "tr": "这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。"
     },
     {
       "id": "a-92dc7c75",
@@ -255,6 +255,36 @@
       "kind": "html",
       "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
       "tr": "<code>examples</code> 列表列出调用能到达这次修改的每个 <code>@example</code>，以及到达它的链；<code>uncovered</code> 是没有任何例子到达的调用者。改动函数的返回值之前，应该读的就是这个列表：<code>main</code> 被到达了两次，却没有任何东西测试它。<code>CALLED</code> 表示例子通过编译器解析的调用到达 <code>normalize</code>，并不表示它会执行你改的那一行。<code>--depth N</code> 会提前停止遍历，答案里写着 <code>complete: false</code>。"
+    },
+    {
+      "id": "h-72aefee0",
+      "kind": "html",
+      "en": "Which tests does it find?",
+      "tr": "它能找到哪些测试？"
+    },
+    {
+      "id": "h-fa747665",
+      "kind": "html",
+      "en": "Glyph's own tests: an <code>@example</code> line above a declaration, and a <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under <code>change_behavior</code>, each entry in <code>examples</code> names the test's <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a <code>reach</code>. Asked about <code>is_digits</code> in <code>examples/apps/csvql</code>, it finds 13 tests:",
+      "tr": "Glyph 自己的测试：声明上方的 <code>@example</code> 行，以及标记为 <code>glyph @run</code> 的 <code>@doc</code> 代码块。构建会运行这两种测试。用 TypeScript 写的测试，或者给构建不驱动的测试运行器写的测试，都不在索引里。使用 <code>change_behavior</code> 时，<code>examples</code> 中的每一项给出测试的 <code>owner</code>、从测试到修改处的调用 <code>chain</code>，以及一个 <code>reach</code>。在 <code>examples/apps/csvql</code> 里查询 <code>is_digits</code>，会找到 13 个测试："
+    },
+    {
+      "id": "h-42b9cced",
+      "kind": "html",
+      "en": "the rest of the answer, abridged",
+      "tr": "答案的其余部分（节选）"
+    },
+    {
+      "id": "h-2cdf752c",
+      "kind": "html",
+      "en": "<code>reach</code> is <code>CALLED</code> when every link in the chain is a call the compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place where the function is handed over as a value, as <code>indirect</code> does in the walk above. <code>uncovered</code> is the list to read before you change what a function returns: here it is <code>build</code> and every caller above it, which no test reaches.",
+      "tr": "如果链上的每一环都是编译器解析过的调用，<code>reach</code> 就是 <code>CALLED</code>；如果链经过一个把函数当作值传出去的地方，就是 <code>UNDETERMINED</code>，就像上面例子里的 <code>indirect</code>。<code>uncovered</code> 是在修改函数返回值之前要读的列表：这里是 <code>build</code> 及其上方的所有调用方，没有任何测试到达它们。"
+    },
+    {
+      "id": "h-8a2b87ed",
+      "kind": "html",
+      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "有些用法不会被索引，答案会把它们列出来，而不是悄悄略过。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。"
     },
     {
       "id": "h-ed0c982f",

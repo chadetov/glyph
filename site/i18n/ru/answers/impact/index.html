@@ -1,7 +1,7 @@
 ---
 title: Может ли компилятор сказать, что сломает изменение? · Glyph
 description: glyph_impact принимает объявление, которое вы собираетесь изменить, и саму правку, и отвечает вердиктом с причиной для каждого места, ещё до того, как вы тронете файл.
-source_hash: fab0d5495e4ecc0c
+source_hash: 3b111b906a6daad9
 prev: /answers/binary/ | &larr; Назад | Можно ли работать с бинарными данными, или всё строка?
 next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли агент спросить у компилятора, что такое символ, до того как писать код?
 ---
@@ -79,7 +79,7 @@ next: /answers/ask-the-compiler/ | Далее &rarr; | Может ли аген�
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Одна правка, три места, три вердикта, и <code>because</code> у каждого это настоящая фраза, которую выдаёт компилятор, а не метка категории.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">тест компилятора, который это повторяет</span></summary><div class="body">
           <p>
-            Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в двух других местах компилятор молчит.
+            Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения с пометкой <code>NOT_INDEXED</code> с 0.1.185 получает от checker E0204: checker сравнивает значение-функцию с типом, в котором оно хранится, а impact пока не следит за значением до этого места.
           </p>
         </div></details>
       </figure>
@@ -204,6 +204,51 @@ complete: true</pre>
       <p class="ak-lede">
         Список <code>examples</code> содержит каждый <code>@example</code>, чьи вызовы доходят до изменения, с цепочкой до него, а <code>uncovered</code> это вызывающие, до которых не доходит ни один. Этот список стоит прочитать перед тем, как менять то, что функция возвращает: до <code>main</code> доходят дважды, и ничто его не проверяет. <code>CALLED</code> значит, что пример доходит до <code>normalize</code> через вызовы, которые разрешил компилятор, а не что он выполняет изменённую строку. <code>--depth N</code> останавливает обход раньше, и ответ говорит <code>complete: false</code>.
       </p>
+
+      <h2 class="ak-h" id="tests">Какие тесты он находит?<a class="ak-anchor" href="#tests" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Собственные тесты Glyph: строку <code>@example</code> над объявлением и блок <code>@doc</code> с пометкой <code>glyph @run</code>. Сборка запускает и те, и другие. Тест на TypeScript или для раннера, которым сборка не управляет, в индекс не попадает. С <code>change_behavior</code> каждая запись в <code>examples</code> называет <code>owner</code> теста, <code>chain</code> вызовов от теста до изменения и <code>reach</code>. На вопрос об <code>is_digits</code> в <code>examples/apps/csvql</code> он находит 13 тестов:
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">остальная часть ответа, в сокращении</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>reach</code> равен <code>CALLED</code>, когда каждое звено цепочки это вызов, который разрешил компилятор, и <code>UNDETERMINED</code>, когда цепочка проходит через место, где функция передаётся как значение, как делает <code>indirect</code> в обходе выше. <code>uncovered</code> это список, который стоит прочитать, прежде чем менять то, что возвращает функция: здесь это <code>build</code> и все вызывающие выше, до которых не доходит ни один тест.
+      </p>
+      <p class="ak-lede">
+        Некоторые использования не индексируются, и ответ называет их, а не молча опускает. Чтение поля или <code>match</code> внутри теста одно из них (G547): индекс полей записывает checker по программе, а checker не типизирует тесты. Переименованное поле всё равно уронит тест, когда сборка его запустит. Вызов через функцию, хранящуюся в поле record, переданную как параметр или доступную через метод интерфейса, тоже не индексируется, как и callback из кода npm. Тест, который доходит до изменения только таким путём, в список не попадает.
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">На реальном приложении<a class="ak-anchor" href="#on-a-real-application" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

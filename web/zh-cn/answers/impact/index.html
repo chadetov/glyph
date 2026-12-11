@@ -411,7 +411,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/impact/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -550,7 +549,7 @@
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器实际生成的那句话，而不是一个分类标签。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">与之对应的编译器测试</span></summary><div class="body">
           <p>
-            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在另外两个位置不报错。
+            这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。
           </p>
         </div></details>
       </figure>
@@ -675,6 +674,51 @@ complete: true</pre>
       <p class="ak-lede">
         <code>examples</code> 列表列出调用能到达这次修改的每个 <code>@example</code>，以及到达它的链；<code>uncovered</code> 是没有任何例子到达的调用者。改动函数的返回值之前，应该读的就是这个列表：<code>main</code> 被到达了两次，却没有任何东西测试它。<code>CALLED</code> 表示例子通过编译器解析的调用到达 <code>normalize</code>，并不表示它会执行你改的那一行。<code>--depth N</code> 会提前停止遍历，答案里写着 <code>complete: false</code>。
       </p>
+
+      <h2 class="ak-h" id="tests">它能找到哪些测试？<a class="ak-anchor" href="#tests" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph 自己的测试：声明上方的 <code>@example</code> 行，以及标记为 <code>glyph @run</code> 的 <code>@doc</code> 代码块。构建会运行这两种测试。用 TypeScript 写的测试，或者给构建不驱动的测试运行器写的测试，都不在索引里。使用 <code>change_behavior</code> 时，<code>examples</code> 中的每一项给出测试的 <code>owner</code>、从测试到修改处的调用 <code>chain</code>，以及一个 <code>reach</code>。在 <code>examples/apps/csvql</code> 里查询 <code>is_digits</code>，会找到 13 个测试：
+      </p>
+      <div class="two-up stack">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">{
+  <span class="pk">"chain"</span>: [
+    <span class="s">"table::coerce_cell"</span>,
+    <span class="s">"table::looks_like_int"</span>,
+    <span class="s">"table::is_digits"</span>
+  ],
+  <span class="pk">"context"</span>: <span class="s">"example"</span>,
+  <span class="pk">"line"</span>: <span class="n">79</span>,
+  <span class="pk">"owner"</span>: <span class="s">"table::coerce_cell"</span>,
+  <span class="pk">"path"</span>: <span class="s">"table.glyph"</span>,
+  <span class="pk">"reach"</span>: <span class="s">"CALLED"</span>,
+  <span class="pk">"text"</span>: <span class="s">"coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"</span>
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">答案的其余部分（节选）</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        如果链上的每一环都是编译器解析过的调用，<code>reach</code> 就是 <code>CALLED</code>；如果链经过一个把函数当作值传出去的地方，就是 <code>UNDETERMINED</code>，就像上面例子里的 <code>indirect</code>。<code>uncovered</code> 是在修改函数返回值之前要读的列表：这里是 <code>build</code> 及其上方的所有调用方，没有任何测试到达它们。
+      </p>
+      <p class="ak-lede">
+        有些用法不会被索引，答案会把它们列出来，而不是悄悄略过。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre class="wraps">"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">在真实应用上<a class="ak-anchor" href="#on-a-real-application" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ja",
-  "source_hash": "fab0d5495e4ecc0c",
+  "source_hash": "3b111b906a6daad9",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,10 @@
       "tr": "詳細 <span class=\"hint\">これと同じ内容のコンパイラのテスト</span>"
     },
     {
-      "id": "h-b0f93c00",
+      "id": "h-213126ab",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would, and that the compiler stays silent at the other two.",
-      "tr": "これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所にだけ出て、残りの 2 か所ではコンパイラが何も言わないことを確認しています。"
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
+      "tr": "これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所に出て、<code>UNDETERMINED</code> の場所ではコンパイラが何も言わないことを確認しています。<code>NOT_INDEXED</code> の値の読み出しには、0.1.185 からチェッカーが E0204 を出します。チェッカーは関数の値を格納先の型と比べますが、impact はまだそこまで値を追いません。"
     },
     {
       "id": "a-92dc7c75",
@@ -255,6 +255,36 @@
       "kind": "html",
       "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
       "tr": "<code>examples</code> は、呼び出しが変更に届くすべての <code>@example</code> と、そこまでの連鎖の一覧です。<code>uncovered</code> は、どの例も届かない呼び出し元です。関数の返す値を変える前に読むべきなのはこの一覧で、<code>main</code> は 2 回届くのに、何もそれを試していません。<code>CALLED</code> は、例がコンパイラの解決した呼び出しを通って <code>normalize</code> に届くという意味で、変更した行を実行するという意味ではありません。<code>--depth N</code> を付けると途中で止まり、答えには <code>complete: false</code> と出ます。"
+    },
+    {
+      "id": "h-72aefee0",
+      "kind": "html",
+      "en": "Which tests does it find?",
+      "tr": "どのテストを見つけますか？"
+    },
+    {
+      "id": "h-fa747665",
+      "kind": "html",
+      "en": "Glyph's own tests: an <code>@example</code> line above a declaration, and a <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under <code>change_behavior</code>, each entry in <code>examples</code> names the test's <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a <code>reach</code>. Asked about <code>is_digits</code> in <code>examples/apps/csvql</code>, it finds 13 tests:",
+      "tr": "Glyph 自身のテストです。宣言の上の <code>@example</code> 行と、<code>glyph @run</code> を付けた <code>@doc</code> ブロックで、ビルドはどちらも実行します。TypeScript で書いたテストや、ビルドが動かさないランナー向けのテストはインデックスにありません。<code>change_behavior</code> では、<code>examples</code> の各エントリがテストの <code>owner</code>、テストから変更までの呼び出しの <code>chain</code>、そして <code>reach</code> を示します。<code>examples/apps/csvql</code> の <code>is_digits</code> について聞くと、13 個のテストが見つかります。"
+    },
+    {
+      "id": "h-42b9cced",
+      "kind": "html",
+      "en": "the rest of the answer, abridged",
+      "tr": "答えの残り（要約）"
+    },
+    {
+      "id": "h-2cdf752c",
+      "kind": "html",
+      "en": "<code>reach</code> is <code>CALLED</code> when every link in the chain is a call the compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place where the function is handed over as a value, as <code>indirect</code> does in the walk above. <code>uncovered</code> is the list to read before you change what a function returns: here it is <code>build</code> and every caller above it, which no test reaches.",
+      "tr": "<code>reach</code> は、チェーンのどのつながりもコンパイラが解決した呼び出しであれば <code>CALLED</code>、関数が値として渡される場所をチェーンが通る場合は <code>UNDETERMINED</code> です。上の例の <code>indirect</code> がそれにあたります。<code>uncovered</code> は関数の戻り値を変える前に読むべきリストで、ここでは <code>build</code> とその上のすべての呼び出し元であり、どのテストも届いていません。"
+    },
+    {
+      "id": "h-8a2b87ed",
+      "kind": "html",
+      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "インデックスされない使い方もあり、答えはそれを黙って省かずに名前を挙げます。テストの中のフィールド読み出しや <code>match</code> がその 1 つです（G547）。フィールドのインデックスはチェッカーがプログラムに対して書き出すもので、チェッカーはテストを型付けしません。それでも名前を変えたフィールドは、ビルドがテストを実行したときに失敗させます。レコードのフィールドに入れた関数、引数として渡した関数、インターフェースのメソッド経由の呼び出しも同様で、npm のコードからのコールバックもそうです。その経路でしか変更に届かないテストはリストに出ません。"
     },
     {
       "id": "h-ed0c982f",

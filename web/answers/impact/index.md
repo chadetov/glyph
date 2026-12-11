@@ -183,6 +183,52 @@ complete: true
 
 The `examples` list is every `@example` whose calls reach the change, with the chain that gets there, and `uncovered` is the callers none of them reaches. That is the list to read before you change what a function returns: `main` is reached twice and exercised by nothing. `CALLED` means the example reaches `normalize` through calls the compiler resolved, not that it runs the line you changed. `--depth N` stops the walk early and the answer says `complete: false`.
 
+## Which tests does it find?
+
+Glyph's own tests: an `@example` line above a declaration, and a `@doc` fence tagged `glyph @run`. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under `change_behavior`, each entry in `examples` names the test's `owner`, the `chain` of calls from the test to the change, and a `reach`. Asked about `is_digits` in `examples/apps/csvql`, it finds 13 tests:
+
+$ glyph query impact --entity table::is_digits --change change_behavior
+
+```
+{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}
+```
+
+the rest of the answer, abridged
+
+```
+examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true
+```
+
+`reach` is `CALLED` when every link in the chain is a call the compiler resolved, and `UNDETERMINED` when the chain passes through a place where the function is handed over as a value, as `indirect` does in the walk above. `uncovered` is the list to read before you change what a function returns: here it is `build` and every caller above it, which no test reaches.
+
+Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a `match` inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.
+
+$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry
+
+```
+"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."
+```
+
 ## On a real application
 
 `examples/apps/csvql`, an eleven-file CSV query engine in this repository, has one tagged union, `Value`, with four variants today. Asking `glyph_impact` what adding a fifth (`Blob`) does finds 10 match sites across 4 files: 8 will fail compilation, and 2 contain a catch-all arm that will silently absorb the new variant.

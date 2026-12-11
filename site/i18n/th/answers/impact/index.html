@@ -1,7 +1,7 @@
 ---
 title: คอมไพเลอร์บอกได้ไหมว่าการเปลี่ยนแปลงจะทำอะไรพัง? · Glyph
 description: glyph_impact รับ declaration ที่คุณกำลังจะเปลี่ยนและการแก้ แล้วตอบด้วยคำตัดสินพร้อมเหตุผลสำหรับทุกจุด ก่อนที่คุณจะแตะไฟล์
-source_hash: fab0d5495e4ecc0c
+source_hash: 3b111b906a6daad9
 prev: /answers/binary/ | &larr; ก่อนหน้า | จัดการข้อมูลไบนารีได้ไหม หรือทุกอย่างเป็น string?
 next: /answers/ask-the-compiler/ | ถัดไป &rarr; | เอเจนต์ของฉันถามคอมไพเลอร์ได้ไหมว่าสัญลักษณ์คืออะไร ก่อนเขียนโค้ด?
 ---
@@ -79,7 +79,7 @@ next: /answers/ask-the-compiler/ | ถัดไป &rarr; | เอเจนต�
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>การแก้เดียวกัน สามจุด สามคำตัดสิน และ <code>because</code> ในแต่ละข้อคือประโยคจริงที่คอมไพเลอร์สร้าง ไม่ใช่ป้ายหมวดหมู่</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">เทสต์ของคอมไพเลอร์ที่สิ่งนี้สะท้อน</span></summary><div class="body">
           <p>
-            นี่สะท้อนเทสต์ของคอมไพเลอร์เองสำหรับการเปลี่ยนแปลงนี้ (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> ใน <code>glyph-cli/tests/agent_loop.rs</code>): เทสต์ทำการแก้หลังจากนั้น และตรวจว่า E0211 เกิดตรงจุดที่ <code>WILL_FAIL</code> บอกไว้พอดี และคอมไพเลอร์เงียบในอีกสองจุด
+            นี่สะท้อนเทสต์ของคอมไพเลอร์เองสำหรับการเปลี่ยนแปลงนี้ (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> ใน <code>glyph-cli/tests/agent_loop.rs</code>): เทสต์ทำการแก้หลังจากนั้น และตรวจว่า E0211 เกิดตรงจุดที่ <code>WILL_FAIL</code> บอกไว้พอดี และคอมไพเลอร์เงียบที่จุด <code>UNDETERMINED</code> การอ่านค่าที่ได้ <code>NOT_INDEXED</code> ได้ E0204 จาก checker ตั้งแต่ 0.1.185 ซึ่งเทียบค่าฟังก์ชันกับชนิดที่มันถูกเก็บไว้ ส่วน impact ยังไม่ได้ตามค่านั้นไปถึงตรงนั้น
           </p>
         </div></details>
       </figure>
@@ -204,6 +204,51 @@ complete: true</pre>
       <p class="ak-lede">
         รายการ <code>examples</code> คือทุก <code>@example</code> ที่การเรียกไปถึงจุดที่เปลี่ยน พร้อมสายที่พาไปถึง และ <code>uncovered</code> คือผู้เรียกที่ไม่มีตัวอย่างไหนไปถึง นี่คือรายการที่ควรอ่านก่อนเปลี่ยนสิ่งที่ฟังก์ชันคืนค่า <code>main</code> ถูกไปถึงสองครั้งแต่ไม่มีอะไรทดสอบมันเลย <code>CALLED</code> แปลว่าตัวอย่างไปถึง <code>normalize</code> ผ่านการเรียกที่คอมไพเลอร์ resolve แล้ว ไม่ได้แปลว่ามันรันบรรทัดที่คุณเปลี่ยน <code>--depth N</code> หยุดการเดินก่อน และคำตอบจะบอกว่า <code>complete: false</code>
       </p>
+
+      <h2 class="ak-h" id="tests">มันหาเทสต์อะไรเจอบ้าง?<a class="ak-anchor" href="#tests" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        เทสต์ของ Glyph เอง: บรรทัด <code>@example</code> เหนือการประกาศ และบล็อก <code>@doc</code> ที่ติด <code>glyph @run</code> build รันทั้งสองแบบ เทสต์ที่เขียนด้วย TypeScript หรือเขียนให้ runner ที่ build ไม่ได้ควบคุมจะไม่อยู่ในดัชนี ภายใต้ <code>change_behavior</code> แต่ละรายการใน <code>examples</code> บอก <code>owner</code> ของเทสต์ <code>chain</code> ของการเรียกจากเทสต์ไปถึงจุดที่เปลี่ยน และ <code>reach</code> เมื่อถามถึง <code>is_digits</code> ใน <code>examples/apps/csvql</code> จะเจอ 13 เทสต์:
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">ส่วนที่เหลือของคำตอบ แบบย่อ</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>reach</code> เป็น <code>CALLED</code> เมื่อทุกข้อต่อในสายเป็นการเรียกที่คอมไพเลอร์ resolve ได้ และเป็น <code>UNDETERMINED</code> เมื่อสายผ่านจุดที่ฟังก์ชันถูกส่งต่อเป็นค่า แบบที่ <code>indirect</code> ทำในตัวอย่างข้างบน <code>uncovered</code> คือรายการที่ควรอ่านก่อนเปลี่ยนสิ่งที่ฟังก์ชันคืน ในที่นี้คือ <code>build</code> และผู้เรียกทุกตัวที่อยู่เหนือขึ้นไป ซึ่งไม่มีเทสต์ไหนไปถึง
+      </p>
+      <p class="ak-lede">
+        การใช้บางแบบไม่ถูกทำดัชนี และคำตอบจะระบุชื่อไว้แทนที่จะตัดทิ้งเงียบ ๆ การอ่านฟิลด์หรือ <code>match</code> ภายในเทสต์เป็นหนึ่งในนั้น (G547): ดัชนีฟิลด์เขียนโดย checker จากตัวโปรแกรม และ checker ไม่ได้ตรวจชนิดของเทสต์ ฟิลด์ที่ถูกเปลี่ยนชื่อยังคงทำให้เทสต์ fail เมื่อ build รันมัน การเรียกผ่านฟังก์ชันที่เก็บในฟิลด์ของ record ส่งเป็นพารามิเตอร์ หรือเข้าถึงผ่านเมธอดของ interface ก็เป็นอีกแบบหนึ่ง เช่นเดียวกับ callback จากโค้ด npm เทสต์ที่ไปถึงจุดที่เปลี่ยนได้ทางนี้เท่านั้นจะไม่อยู่ในรายการ
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">บนแอปพลิเคชันจริง<a class="ak-anchor" href="#on-a-real-application" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

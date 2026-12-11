@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "tr",
-  "source_hash": "fab0d5495e4ecc0c",
+  "source_hash": "3b111b906a6daad9",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">bunun yansıttığı derleyici testi</span>"
     },
     {
-      "id": "h-b0f93c00",
+      "id": "h-213126ab",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would, and that the compiler stays silent at the other two.",
-      "tr": "Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin diğer ikisinde sessiz kaldığını kontrol eder."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
+      "tr": "Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. <code>NOT_INDEXED</code> olan değer okuması 0.1.185'ten beri checker'dan E0204 alır; checker bir fonksiyon değerini saklandığı tiple karşılaştırır, impact ise değeri henüz oraya kadar izlemez."
     },
     {
       "id": "a-92dc7c75",
@@ -255,6 +255,36 @@
       "kind": "html",
       "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
       "tr": "<code>examples</code> listesi, çağrıları değişikliğe ulaşan her <code>@example</code>'ı oraya giden zincirle birlikte verir; <code>uncovered</code> ise hiçbirinin ulaşmadığı çağıranlardır. Bir fonksiyonun döndürdüğünü değiştirmeden önce okunacak liste budur: <code>main</code> iki kez ulaşılıyor ve hiçbir şey onu denemiyor. <code>CALLED</code>, örneğin <code>normalize</code>'a derleyicinin çözümlediği çağrılarla ulaştığı anlamına gelir, değiştirdiğiniz satırı çalıştırdığı anlamına gelmez. <code>--depth N</code> yürüyüşü erken durdurur ve yanıt <code>complete: false</code> der."
+    },
+    {
+      "id": "h-72aefee0",
+      "kind": "html",
+      "en": "Which tests does it find?",
+      "tr": "Hangi testleri buluyor?"
+    },
+    {
+      "id": "h-fa747665",
+      "kind": "html",
+      "en": "Glyph's own tests: an <code>@example</code> line above a declaration, and a <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under <code>change_behavior</code>, each entry in <code>examples</code> names the test's <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a <code>reach</code>. Asked about <code>is_digits</code> in <code>examples/apps/csvql</code>, it finds 13 tests:",
+      "tr": "Glyph'in kendi testlerini: bir bildirimin üstündeki <code>@example</code> satırını ve <code>glyph @run</code> ile işaretlenmiş bir <code>@doc</code> bloğunu. Build ikisini de çalıştırır. TypeScript ile yazılmış bir test ya da build'in sürmediği bir runner için yazılmış bir test indekste yoktur. <code>change_behavior</code> altında <code>examples</code>'taki her girdi testin <code>owner</code>'ını, testten değişikliğe giden çağrı <code>chain</code>'ini ve bir <code>reach</code> değerini verir. <code>examples/apps/csvql</code> içindeki <code>is_digits</code> sorulduğunda 13 test bulur:"
+    },
+    {
+      "id": "h-42b9cced",
+      "kind": "html",
+      "en": "the rest of the answer, abridged",
+      "tr": "yanıtın geri kalanı, kısaltılmış"
+    },
+    {
+      "id": "h-2cdf752c",
+      "kind": "html",
+      "en": "<code>reach</code> is <code>CALLED</code> when every link in the chain is a call the compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place where the function is handed over as a value, as <code>indirect</code> does in the walk above. <code>uncovered</code> is the list to read before you change what a function returns: here it is <code>build</code> and every caller above it, which no test reaches.",
+      "tr": "Zincirdeki her halka derleyicinin çözdüğü bir çağrıysa <code>reach</code> <code>CALLED</code> olur; zincir, fonksiyonun bir değer olarak verildiği bir yerden geçiyorsa <code>UNDETERMINED</code> olur, yukarıdaki yürüyüşte <code>indirect</code>'in yaptığı gibi. <code>uncovered</code>, bir fonksiyonun döndürdüğü şeyi değiştirmeden önce okunacak listedir: burada <code>build</code> ve onun üstündeki bütün çağıranlardır, hiçbir test onlara ulaşmaz."
+    },
+    {
+      "id": "h-8a2b87ed",
+      "kind": "html",
+      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "Bazı kullanımlar indekslenmez ve yanıt bunları sessizce dışarıda bırakmak yerine adlarıyla verir. Bir testin içindeki alan okuması ya da <code>match</code> bunlardan biridir (G547): alan indeksi checker tarafından program üzerinden yazılır ve checker testlerin tiplerini çıkarmaz. Adı değiştirilen bir alan, build testi çalıştırdığında testi yine düşürür. Bir record alanında saklanan, parametre olarak geçirilen ya da bir interface metodu üzerinden ulaşılan bir fonksiyonla yapılan çağrı da bunlardan biridir, npm kodundan gelen bir callback de öyle. Değişikliğe yalnızca bu yoldan ulaşan bir test listelenmez."
     },
     {
       "id": "h-ed0c982f",

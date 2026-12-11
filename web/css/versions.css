@@ -4142,6 +4142,29 @@ body {
   margin: 0;
 }
 
+/* ============ the hub: one line per recent release ============ */
+.rel-index {
+  list-style: none;
+  margin: 0 0 var(--s6);
+  padding: 0;
+}
+.rel-index .ri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.rel-index .ri-ver {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rel-index .ri-headline {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+
 /* ============ one release ============ */
 .releases {
 }

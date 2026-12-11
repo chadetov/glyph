@@ -29,15 +29,18 @@ out without notes.
 
 scripts/build_site.py hands this module the page that carries a
 `{{versions:...}}` placeholder (site/pages/versions/index.html) and gets back
-several pages rendered from it: /versions/ with the newest month's releases,
-and /versions/YYYY-MM/ for every month with a release. It also gets
+several pages rendered from it: /versions/, the hub, and /versions/YYYY-MM/
+for every month with a release. It also gets
 /versions/feed.xml, an Atom feed of the newest releases.
 
 Placeholders, in that page's body:
 
-  {{versions:months}}    the month selector and the breaking-only toggle
-  {{versions:releases}}  this page's releases, newest first
-  {{versions:pager}}     links to the next newer and older month
+  {{versions:months}}    the month selector and the breaking-only toggle; on
+                         /versions/, the month index and the list's heading
+  {{versions:releases}}  this page's releases, newest first; on /versions/,
+                         the newest HUB_SIZE as one line each
+  {{versions:pager}}     links to the next newer and older month (empty on
+                         /versions/)
   {{versions:script}}    the toggle, copy-link and old-anchor script
 
 Any other page may quote the notes with `{{releases:...}}`, which
@@ -61,11 +64,12 @@ people write it; ids may contain dots and start with a digit in HTML, and
 nothing here selects a release by id in CSS (the script uses getElementById
 and the CSS uses :target), so there is nothing to escape.
 
-/versions/ and the newest month's page show the same releases. /versions/ is
-the canonical one of the two, because it is the address the nav, the docs and
-outside links use; the newest month's page points its canonical at it. Once a
-newer month exists, that page stops being newest, its content stops being a
-duplicate, and its canonical becomes itself.
+The notes themselves live only on the month pages. /versions/ is a hub: the
+month index and the newest releases, each with its version, date, Breaking
+tag and headline, linking to its permanent link on the month page. So no two
+pages carry the same notes, every month page is its own canonical and in the
+sitemap from the day it exists, and the feed's links, which are permanent
+links, never point at a page whose canonical is somewhere else.
 
 Python standard library only.
 """
@@ -91,6 +95,7 @@ KEYS = {"version", "month", "date", "tags", "headline"}
 TAGS = {"breaking", "shipped"}
 OPEN_NEWEST = 3   # how many of the newest releases show their notes expanded
 FEED_SIZE = 30
+HUB_SIZE = 20     # how many of the newest releases /versions/ lists
 
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December"]
@@ -287,6 +292,41 @@ def months_html(releases: list[Release], current: str, on_index: bool) -> str:
     return "\n".join(out) + "\n"
 
 
+def hub_months_html(releases: list[Release]) -> str:
+    """The month index and the heading of /versions/'s list of the newest
+    releases. Nothing is active: the hub is not a month."""
+    out = ['      <nav class="month-nav" aria-label="Releases by month">']
+    for m in months(releases):
+        rs = [r for r in releases if r.month == m]
+        b = sum(r.breaking for r in rs)
+        out.append(f'        <a href="/versions/{m}/"><span class="mn-month">{month_name(m, short=True)}</span>'
+                   f' <span class="mn-count">· {count_label(len(rs), b)}</span></a>')
+    out.append("      </nav>")
+    n = min(HUB_SIZE, len(releases))
+    out += [
+        '      <div class="month-head">',
+        '        <h2 class="month-title">Recent releases</h2>',
+        f'        <p class="month-sum">the newest {n} of {len(releases)}; each links to its notes on its month&rsquo;s page</p>',
+        "      </div>",
+    ]
+    return "\n".join(out) + "\n"
+
+
+def hub_html(releases: list[Release]) -> str:
+    """The newest releases as one line each, linking to the notes."""
+    latest = releases[0].version
+    rows = []
+    for r in releases[:HUB_SIZE]:
+        tags = ""
+        if r.version == latest:
+            tags += '<span class="rel-tag latest">Latest</span>'
+        if r.breaking:
+            tags += '<span class="rel-tag breaking">Breaking</span>'
+        rows.append(f'        <li class="ri"><a class="ri-ver" href="{r.permalink}">{esc(r.version)}</a>{tags}'
+                    f'{date_html(r)}<span class="ri-headline">{r.headline}</span></li>\n')
+    return '      <ol class="rel-index">\n' + "".join(rows) + "      </ol>\n"
+
+
 def release_html(r: Release, latest: str, open_set: set[str]) -> str:
     tags = []
     if r.version == latest:
@@ -435,13 +475,22 @@ def pages(fm: dict, body: str, where: str) -> list[tuple[str, dict, str]]:
     out = []
     for url, month in [("/versions/", newest)] + [(f"/versions/{m}/", m) for m in ms]:
         on_index = url == "/versions/"
-        shown = [r for r in releases if r.month == month]
-        blocks = {
-            "months": months_html(releases, month, on_index),
-            "releases": releases_html(releases, shown, month),
-            "pager": pager_html(releases, month),
-            "script": script_html(releases),
-        }
+        if on_index:
+            shown = releases[:HUB_SIZE]
+            blocks = {
+                "months": hub_months_html(releases),
+                "releases": hub_html(releases),
+                "pager": "",
+                "script": script_html(releases),
+            }
+        else:
+            shown = [r for r in releases if r.month == month]
+            blocks = {
+                "months": months_html(releases, month, on_index),
+                "releases": releases_html(releases, shown, month),
+                "pager": pager_html(releases, month),
+                "script": script_html(releases),
+            }
 
         def sub(m: re.Match) -> str:
             if m.group(1) not in blocks:
@@ -460,8 +509,6 @@ def pages(fm: dict, body: str, where: str) -> list[tuple[str, dict, str]]:
             page_fm["description"] = (f"What changed in each Glyph release of {month_name(month)}: "
                                       f"{span}, {count_label(len(shown), b).replace(' · ', ', ')}. "
                                       "Each one with its ship date and its notes.")
-            if month == newest:
-                page_fm["canonical"] = ORIGIN + "/versions/"
         # A page of releases last changed when its newest release shipped.
         page_fm["lastmod"] = max(r.day for r in shown)
         out.append((url, page_fm, page_body))

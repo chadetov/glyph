@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/why-typescript/index.html",
   "locale": "tr",
-  "source_hash": "4df0de0ec8bd7ba2",
+  "source_hash": "7160ea202e9affb9",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "Bu bölüme bağlantı"
     },
     {
-      "id": "h-5ee1e84f",
+      "id": "h-a19db282",
       "kind": "html",
-      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
-      "tr": "Yeni bir dilin kaderi, sıfırdan yayına çıkmaya nasıl gittiğinize bağlıdır. TypeScript'e derlemek, kod tabanınızdan, bundler'ınızdan, test çalıştırıcınızdan ya da deploy sürecinizden hiç ayrılmamanız demektir."
+      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "tr": "Yeni bir dilin kaderi, sıfırdan yayına çıkmaya nasıl gittiğinize bağlıdır. TypeScript'e derlemek, kod tabanınızdan, bundler'ınızdan, test çalıştırıcınızdan ya da deploy sürecinizden hiç ayrılmamanız demektir. Bunun yerine JavaScript'e derlenen dilleri tartıyorsanız, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatiflerinin karşılaştırması</a> onları yan yana koyuyor.",
+      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
+      "was_tr": "Yeni bir dilin kaderi, sıfırdan yayına çıkmaya nasıl gittiğinize bağlıdır. TypeScript'e derlemek, kod tabanınızdan, bundler'ınızdan, test çalıştırıcınızdan ya da deploy sürecinizden hiç ayrılmamanız demektir."
     },
     {
       "id": "h-4eb97fa1",

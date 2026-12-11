@@ -1,56 +1,159 @@
 ---
-title: Por que não ReScript, Gleam ou Elm? · Glyph
-description: Três linguagens tipadas que compilam para JavaScript, mais antigas e mais testadas que o Glyph. Onde cada uma está na frente, e as quatro coisas que o Glyph faz diferente.
-source_hash: c1473253c170e78d
+title: Alternativas ao TypeScript comparadas: Flow, ReScript, Elm · Glyph
+description: JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart e Kotlin/JS lado a lado: saída, uso do npm, JSON em runtime, melhor uso. O Glyph é uma das linhas.
+source_hash: befabb9e22feb3a9
 next_steps: |
   Por onde seguir
   Recomendado | /catches/ | catches | O que o Glyph recusa | Cada caso, verificado com <code>tsc --strict</code> e com o Glyph. | Ver o que ele detecta
+  /start/ | start | Escreva seu primeiro programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos.
   /design/vs-effect/ | compare | Glyph e Effect | Uma biblioteca de TypeScript comparada com uma linguagem.
   /design/ | design | Voltar ao design | Os quatro pilares, a especificação e as outras comparações.
 ---
       <p class="q-eyebrow">Design &middot; Comparação</p>
-      <h1 class="q-title">Por que não ReScript, Gleam ou Elm?</h1>
+      <h1 class="q-title">Alternativas ao TypeScript comparadas</h1>
 
       <p class="short-answer">
-        As três são linguagens tipadas que compilam para JavaScript, e as três são mais antigas, mais usadas e mais estáveis que o Glyph. Se você está escolhendo uma linguagem para um codebase novo e não precisa ficar perto do TypeScript, vale olhar para elas primeiro. As diferenças do Glyph são mais estreitas: ele gera código-fonte TypeScript em vez de JavaScript, importa pacotes npm tipados pelo próprio <code>.d.ts</code>, gera validadores de runtime a partir dos seus tipos, e o compilador responde a consultas de impacto para um agente.
+        As alternativas se dividem em três tipos. Algumas verificam JavaScript comum e o deixam como JavaScript: JSDoc com <code>@ts-check</code>, e Flow. Algumas são linguagens separadas que compilam para JavaScript: ReScript, Elm, PureScript, Gleam, e Reason com Melange. Algumas são linguagens de uso geral com um alvo JavaScript: Dart e Kotlin/JS. O Glyph não é nenhuma delas. Ele compila para código-fonte TypeScript, então a saída é <code>.ts</code> comum, que o <code>tsc</code> verifica e que você mantém se parar de usar o Glyph.
       </p>
 
       <div class="detail">
-        <h2 class="block-label">Como cada uma se descreve</h2>
         <p>
-          A página inicial do ReScript abre com "JavaScript Made Simple for Humans and AI" e "Types &gt; Vibes", e diz que ele "compiles to clean, efficient JavaScript" com "No <code>any</code>, no magic types, no surprise <code>undefined</code>." Ela oferece "automatically generate TypeScript types" (<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+          Verificado pela última vez em 2026-12-11, contra a documentação de cada projeto e contra o Glyph 0.1.229. Cada célula abaixo tem link para a página de onde veio; "não documentado" quer dizer que as páginas lidas não dizem, não que o recurso falta.
         </p>
-        <p>
-          A página inicial do Gleam o chama de "a friendly language for building type-safe systems that scale", com "No null values, no exceptions, clear error messages". Ele roda na VM do Erlang e "can additionally compile to JavaScript", e "also generates TypeScript definitions" (<a href="https://gleam.run/">gleam.run</a>).
-        </p>
-        <p>
-          A página inicial do Elm descreve "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions", para "reliable web applications", e diz que o Elm "detects all API changes automatically" para "guarantee that every single Elm package follows semantic versioning" (<a href="https://elm-lang.org/">elm-lang.org</a>).
-        </p>
-        <p>Essas citações foram lidas em 2026-11-19.</p>
-
-        <h2 class="block-label">Onde elas estão na frente</h2>
       </div>
 
       <div class="table-scroll">
         <table class="ref-table">
           <thead>
-            <tr><th>Área</th><th>ReScript, Gleam, Elm</th><th>Glyph</th></tr>
+            <tr><th>Opção</th><th>O que é</th><th>Saída</th><th>Usar um pacote npm</th><th>JSON tipado em runtime</th><th>Melhor uso</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Area">Maturidade</td><td data-label="ReScript, Gleam, Elm">Anos de uso em produção. A página inicial do ReScript mostra um mural de logos de empresas; a do Elm cita a NoRedInk, com mais de 300 mil linhas e nenhuma exceção de runtime confusa em produção</td><td data-label="Glyph">Versão preliminar, pré-1.0, mantida principalmente por uma pessoa, e muitas releases são Breaking</td></tr>
-            <tr><td data-label="Area">Garantias</td><td data-label="ReScript, Gleam, Elm">O Elm afirma não ter exceções em runtime; o Gleam, não ter valores nulos nem exceções; o ReScript, não ter <code>any</code> nem <code>undefined</code> surpresa</td><td data-label="Glyph">Sem <code>any</code> e sem cast, mas há {{catches:gap-cases}} falhas conhecidas <a href="/catches/#not-yet">listadas</a>, e uma exceção lançada dentro de um pacote npm ainda passa por fora do <code>Result</code></td></tr>
-            <tr><td data-label="Area">Mensagens de erro</td><td data-label="ReScript, Gleam, Elm">A página inicial do Elm abre com "friendly error messages" e a do Gleam promete "clear error messages", as duas com anos de usuários por trás</td><td data-label="Glyph">Todo erro tem um código estável e uma linha de ajuda, mas foram muito menos usados</td></tr>
-            <tr><td data-label="Area">Ferramentas e ecossistema</td><td data-label="ReScript, Gleam, Elm">O Gleam traz "compiler, build tool, formatter, editor integrations, and package manager all built in"; o Elm impõe versionamento semântico aos seus pacotes</td><td data-label="Glyph">npm para pacotes; a extensão do VS Code é buildada a partir do código-fonte</td></tr>
-            <tr><td data-label="Area">Alvos</td><td data-label="ReScript, Gleam, Elm">O Gleam também roda na VM do Erlang</td><td data-label="Glyph">Só TypeScript, para Node e navegador</td></tr>
+            <tr><td data-label="Option">O próprio TypeScript</td><td data-label="What it is">"JavaScript with syntax for types" (<a href="https://www.typescriptlang.org/">typescriptlang.org</a>)</td><td data-label="Output">JavaScript; as anotações de tipo são apagadas (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Using an npm package">Lê as declarações que vêm no pacote ou o pacote <code>@types</code> dele (<a href="https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html">consumption</a>)</td><td data-label="Typed JSON at run time">Não: "Type annotations never change the runtime behavior" (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Best fit">A base contra a qual todas as outras linhas são medidas</td></tr>
+            <tr><td data-label="Option">JSDoc + <code>@ts-check</code></td><td data-label="What it is">O checker do TypeScript sobre comentários JSDoc em arquivos <code>.js</code> (<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">handbook</a>)</td><td data-label="Output">O JavaScript que você escreveu</td><td data-label="Using an npm package">Import types e <code>@import</code> leem as declarações de outro módulo (<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>)</td><td data-label="Typed JSON at run time">Não; os tipos existem só para a verificação</td><td data-label="Best fit">Código que precisa continuar JavaScript</td></tr>
+            <tr><td data-label="Option">Flow</td><td data-label="What it is">"a typed dialect of JavaScript" (<a href="https://flow.org/">flow.org</a>)</td><td data-label="Output">JavaScript, depois que o Babel ou o <code>flow-remove-types</code> remove os tipos (<a href="https://flow.org/en/docs/getting-started/">getting started</a>)</td><td data-label="Using an npm package">Uma library definition em <code>flow-typed/</code>; sem ela, todo export é <code>any</code> (<a href="https://flow.org/en/docs/libdefs/">libdefs</a>)</td><td data-label="Typed JSON at run time">Não; as anotações são removidas antes de o código rodar</td><td data-label="Best fit">Codebases que já usam Flow; componentes React (<a href="https://flow.org/">flow.org</a>)</td></tr>
+            <tr><td data-label="Option">ReScript</td><td data-label="What it is">Uma linguagem tipada que "compiles to clean, efficient JavaScript" (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Output">JavaScript, mais tipos TypeScript gerados (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Using an npm package">Um binding <code>external</code> cujo tipo você escreve (<a href="https://rescript-lang.org/docs/manual/external">external</a>)</td><td data-label="Typed JSON at run time">Um binding tipado de <code>JSON.parse</code> tem "no guarantee that e.g. the data is correctly shaped" (<a href="https://rescript-lang.org/docs/manual/json">JSON</a>)</td><td data-label="Best fit">Código novo adicionado a um projeto JavaScript via npm (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">Elm</td><td data-label="What it is">"A delightful language for reliable web applications" (<a href="https://elm-lang.org/">elm-lang.org</a>)</td><td data-label="Output">Um arquivo JavaScript que expõe <code>Elm.Main.init()</code> (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Using an npm package">Não a partir do código Elm: flags, ports e custom elements conversam com o JavaScript (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Typed JSON at run time">Decoders que você escreve (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>)</td><td data-label="Best fit">Front-ends que cabem dentro do Elm (<a href="https://elm-lang.org/">elm-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">PureScript</td><td data-label="What it is">"A strongly-typed functional programming language that compiles to JavaScript" (<a href="https://www.purescript.org/">purescript.org</a>)</td><td data-label="Output">Um ES module por módulo PureScript (<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>)</td><td data-label="Using an npm package">Um foreign module a cujos exports você atribui tipos (<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>)</td><td data-label="Typed JSON at run time">Não documentado</td><td data-label="Best fit">Times que querem código funcional no estilo Haskell rodando em JavaScript</td></tr>
+            <tr><td data-label="Option">Gleam</td><td data-label="What it is">"a friendly language for building type-safe systems that scale" (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Output">Erlang, ou JavaScript com definições TypeScript (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Using an npm package">Um external com anotações de tipo que o compilador "cannot verify" (<a href="https://gleam.run/documentation/externals/">externals</a>)</td><td data-label="Typed JSON at run time">Decoders de <code>gleam/dynamic/decode</code> (<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>)</td><td data-label="Best fit">Projetos na VM do Erlang que também querem o navegador (<a href="https://gleam.run/">gleam.run</a>)</td></tr>
+            <tr><td data-label="Option">Reason + Melange</td><td data-label="What it is">Reason, uma sintaxe para OCaml, com Melange, "OCaml for JavaScript developers" (<a href="https://reasonml.github.io/">reasonml.github.io</a>, <a href="https://melange.re/v7.0.1/">melange.re</a>)</td><td data-label="Output">JavaScript, via Melange (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td><td data-label="Using an npm package">Um binding com anotações de tipo (<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>)</td><td data-label="Typed JSON at run time">Não documentado</td><td data-label="Best fit">Código compartilhado entre OCaml e JavaScript (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td></tr>
+            <tr><td data-label="Option">Dart</td><td data-label="What it is">"a client-optimized language for developing fast apps on any platform" (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Output">JavaScript ou WebAssembly na web (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Using an npm package">Membros de interop external que você declara (<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>)</td><td data-label="Typed JSON at run time">Código gerado pelo <code>json_serializable</code> (<a href="https://dart.dev/libraries/serialization/json">JSON</a>)</td><td data-label="Best fit">Apps Flutter que também têm a web como alvo (<a href="https://dart.dev/overview">dart.dev</a>)</td></tr>
+            <tr><td data-label="Option">Kotlin/JS</td><td data-label="What it is">O alvo JavaScript do Kotlin (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Output">JavaScript, de ES5 a ES2020 (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Using an npm package">Wrappers ou declarações <code>external</code>, ou <code>dynamic</code> sem segurança de tipos (<a href="https://kotlinlang.org/docs/js-interop.html">interop</a>)</td><td data-label="Typed JSON at run time"><code>kotlinx.serialization</code> (<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>)</td><td data-label="Best fit">Lógica compartilhada com um backend JVM ou apps mobile (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td></tr>
+            <tr><td data-label="Option">Glyph</td><td data-label="What it is">Uma linguagem tipada para código que agentes escrevem e pessoas revisam</td><td data-label="Output">Código-fonte TypeScript, verificado pelo <code>tsc --strict</code> (<a href="/from-typescript/#what-the-emitted-typescript-looks-like">TypeScript gerado</a>)</td><td data-label="Using an npm package">Importado pelo nome e tipado pelo próprio <code>.d.ts</code>, pelo <code>tsc</code> (<a href="/answers/imports/">imports</a>)</td><td data-label="Typed JSON at run time">Uma checagem gerada a partir do tipo: <code>json.parse&lt;User&gt;</code> (<a href="/answers/typed-apis/">validadores</a>)</td><td data-label="Best fit">Codebases TypeScript em que um agente escreve boa parte do código; pré-1.0</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="detail">
-        <h2 class="block-label">O que o Glyph faz diferente</h2>
         <p>
-          Cada um destes foi rodado no Glyph 0.1.149 para esta página.
+          A documentação foi lida em 2026-12-11. As linhas seguem a frequência com que cada opção aparece quando as pessoas pedem alternativas ao TypeScript, o que não é um ranking. Runtimes como Deno e Bun ficaram de fora: eles rodam TypeScript em vez de substituí-lo.
         </p>
+
+        <h2 class="block-label">Quando ficar no TypeScript</h2>
+        <p>
+          Muitos dos motivos que levam as pessoas a procurar uma alternativa podem ser resolvidos sem sair do TypeScript. Um <code>tsconfig</code> mais estrito (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>) fecha vários dos buracos que motivam a busca. Se o problema é o passo de build, JSDoc com <code>@ts-check</code> mantém arquivos <code>.js</code> comuns sob o mesmo checker. Se é o tratamento de erros, uma biblioteca como o Effect dá erros tipados dentro do TypeScript; <a href="/design/vs-effect/">Glyph e Effect</a> compara uma biblioteca com uma linguagem. Se é a consistência dentro de um time, uma configuração de lint e uma biblioteca de schemas cobrem bastante coisa, e <a href="/answers/vs-tooled-ts/">Glyph vs TypeScript com ferramentas</a> lista o que o <code>tsc</code> estrito, o zod e o eslint ainda deixam passar.
+        </p>
+        <p>
+          Uma linguagem separada compensa o custo quando você quer garantias que um arquivo de configuração não consegue desligar, ou um modelo de runtime que o TypeScript não tem: a arquitetura do Elm, a VM do Erlang ou o Flutter.
+        </p>
+
+        <h2 class="block-label">JSDoc e @ts-check</h2>
+        <p>
+          O TypeScript consegue verificar JavaScript comum. O handbook diz que num arquivo <code>.js</code> "types can often be inferred", e que, quando não dá, "they can be specified using JSDoc syntax". Colocar <code>// @ts-check</code> na primeira linha de um arquivo faz o TypeScript reportar erros ali (<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">JS projects</a>). Import types e a tag <code>@import</code> trazem as declarações de outro módulo, e eles "don't actually import files at runtime" (<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>).
+        </p>
+        <p>
+          Escolha quando o código precisa continuar JavaScript: uma biblioteca que publica o código-fonte sem alterações, um time que não quer passo de compilação, ou um codebase que vai ganhando tipos um arquivo de cada vez. A contrapartida é que os tipos vivem em comentários, que ficam longos assim que aparecem generics e unions, e que é o mesmo checker com as mesmas saídas (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>). É outra forma de escrever os tipos do TypeScript, não uma forma mais estrita.
+        </p>
+
+        <h2 class="block-label">Flow</h2>
+        <p>
+          A página inicial do Flow o chama de "a typed dialect of JavaScript" que "looks like TypeScript now", com <code>component</code>, <code>renders</code> e <code>match</code> acrescentados (<a href="https://flow.org/">flow.org</a>), e ele estava na v0.346.0 quando esta página foi verificada. Antes de o código rodar, você "setup a compiler to strip away Flow types", seja o Babel, seja o <code>flow-remove-types</code> (<a href="https://flow.org/en/docs/getting-started/">getting started</a>).
+        </p>
+        <p>
+          Escolha quando um codebase já usa Flow, ou quando são os recursos de React dele que você procura: uma prop que só aceita componentes que renderizam um componente específico, e um <code>match</code> verificado contra casos faltando. A contrapartida é o npm. O Flow não lê as declarações TypeScript de um pacote; ele lê uma library definition de <code>flow-typed/</code>, encontrada no repositório flow-typed ou escrita por você, e uma dependência sem ela tem "all of its exports" marcados como <code>any</code> (<a href="https://flow.org/en/docs/libdefs/">libdefs</a>).
+        </p>
+
+        <h2 class="block-label">ReScript</h2>
+        <p>
+          A página inicial do ReScript abre com "JavaScript Made Simple for Humans and AI" e promete "No <code>any</code>, no magic types, no surprise <code>undefined</code>." Ele "compiles to clean, efficient JavaScript", pode "automatically generate TypeScript types", e diz que, para sair, você "remove all source files and keep its clean JavaScript output" (<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+        </p>
+        <p>
+          Escolha para código novo em que você quer um sistema de tipos sound da família OCaml e pode adicioná-lo a um projeto JavaScript existente via npm. A contrapartida é a fronteira. "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values", e "The type for the binding is mandatory" (<a href="https://rescript-lang.org/docs/manual/external">external</a>): você escreve o tipo de cada valor JavaScript que usa, e o compilador acredita na sua palavra. O guia de JSON faz o binding de <code>JSON.parse</code> para um tipo esperado e avisa que há "no guarantee that e.g. the data is correctly shaped" (<a href="https://rescript-lang.org/docs/manual/json">JSON</a>).
+        </p>
+
+        <h2 class="block-label">Elm</h2>
+        <p>
+          O Elm se descreve como "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions." A página inicial cita a NoRedInk: mais de 300 mil linhas depois, "they still have not had to scramble to fix a confusing runtime exception in production." Ela também diz que o Elm consegue "guarantee that every single Elm package follows semantic versioning precisely" (<a href="https://elm-lang.org/">elm-lang.org</a>).
+        </p>
+        <p>
+          Escolha para um front-end que você consegue construir dentro da arquitetura do Elm, onde as garantias dele cobrem a aplicação inteira. A contrapartida é o muro em volta. O Elm chega ao JavaScript por "three interop mechanisms", flags, ports e custom elements (<a href="https://guide.elm-lang.org/interop/">interop</a>), então um pacote npm roda do lado JavaScript de um port em vez de ser chamado a partir do Elm. O JSON entra por decoders que você escreve; o guia observa que "The decoders people write end up working as a validation phase" (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+        </p>
+
+        <h2 class="block-label">PureScript</h2>
+        <p>
+          O PureScript é "A strongly-typed functional programming language that compiles to JavaScript", e lista a vantagem "Compile to readable JavaScript and reuse existing JavaScript code easily" (<a href="https://www.purescript.org/">purescript.org</a>). Cada módulo vira seu próprio ES module, e "PureScript code does not rely on any runtime libraries" (<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>).
+        </p>
+        <p>
+          Escolha se o seu time está à vontade com type classes no estilo Haskell e quer isso num runtime JavaScript. A contrapartida é a distância do TypeScript, em sintaxe e em idioma, e a foreign function interface. O JavaScript entra por um foreign module em que "we simply assign a type to the exports", e o guia é direto sobre o limite: "Once you step outside the safe confines of the PureScript type system, nothing is guaranteed" (<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>).
+        </p>
+
+        <h2 class="block-label">Gleam</h2>
+        <p>
+          O Gleam é "a friendly language for building type-safe systems that scale", rodando na máquina virtual do Erlang. Ele "can additionally compile to JavaScript", "also generates TypeScript definitions", e vem com "compiler, build tool, formatter, editor integrations, and package manager all built in" (<a href="https://gleam.run/">gleam.run</a>). Dados sem tipo passam por <code>gleam/dynamic/decode</code>, "a type-safe and composable way to convert dynamic data into some desired type" (<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>).
+        </p>
+        <p>
+          Escolha quando a VM do Erlang faz parte do plano, ou quando uma só linguagem para um backend na BEAM e um front-end no navegador te atrai. A contrapartida para um time TypeScript é que o JavaScript é o segundo alvo, e código npm entra por externals. As anotações deles "must always be written", e o compilador "cannot verify that the function implemented in the other language returns the specified types" (<a href="https://gleam.run/documentation/externals/">externals</a>).
+        </p>
+
+        <h2 class="block-label">Reason e Melange</h2>
+        <p>
+          O Reason "lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems", e o site dele diz para "Use Melange to compile to JavaScript" (<a href="https://reasonml.github.io/">reasonml.github.io</a>). O Melange se chama de "OCaml for JavaScript developers", diz que você pode "Use existing JavaScript packages from NPM", e "has first-class integration with Dune, OCaml's most used build system" (<a href="https://melange.re/v7.0.1/">melange.re</a>). Um valor JavaScript entra por um binding, que "includes type annotations so that there's no ambiguity about the types" (<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>).
+        </p>
+        <p>
+          Artigos mais antigos que falam em "ReasonML" podem se referir ao que hoje é o ReScript ou o Reason com Melange; os dois são projetos separados, com sintaxes separadas. Escolha Reason e Melange quando você já trabalha com OCaml, ou quer um só codebase entre um servidor OCaml e um front-end JavaScript. A contrapartida são duas toolchains para aprender, a do OCaml e a do npm, e um binding para cada pacote.
+        </p>
+
+        <h2 class="block-label">Dart</h2>
+        <p>
+          O Dart é "a client-optimized language for developing fast apps on any platform", e "Its web compilers translate Dart into JavaScript or WebAssembly". Ele é a base do Flutter, "a popular, multi-platform UI toolkit" (<a href="https://dart.dev/overview">dart.dev</a>). O JSON passa por <code>dart:convert</code>, ou por <code>json_serializable</code>, em que "the Dart build system generates serialization and deserialization code for you" (<a href="https://dart.dev/libraries/serialization/json">JSON</a>).
+        </p>
+        <p>
+          Escolha quando o produto é um app Flutter e a web é um dos alvos. A contrapartida é que o Dart é uma plataforma própria, e não uma camada sobre o JavaScript. Para usar uma API JavaScript você precisa "Declare external interop members to call JS APIs and receive JS values", com tipos de interop que são "a JS type provided by Dart or an extension type wrapping an interop type" (<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>).
+        </p>
+
+        <h2 class="block-label">Kotlin/JS</h2>
+        <p>
+          O Kotlin/JS "lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript". Ele é configurado pelo plugin Gradle do Kotlin Multiplatform, que cuida do bundling e de "adding JavaScript dependencies directly from npm" (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>). O JSON passa por <code>kotlinx.serialization</code>, que suporta "all platforms, including JVM, JavaScript, and Native" (<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>).
+        </p>
+        <p>
+          Escolha quando um time já escreve Kotlin, para Android ou para um backend JVM, e quer compartilhar essa lógica com a web; compartilhar lógica entre um frontend e um backend JVM é o primeiro caso de uso que a documentação lista. A contrapartida é a fronteira com o npm. Para usar uma biblioteca "you can create your own type-safe wrappers or use community-maintained wrappers", ou usar o tipo <code>dynamic</code> "at the cost of type safety" (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>, <a href="https://kotlinlang.org/docs/js-interop.html">interop</a>).
+        </p>
+
+        <h2 class="block-label">Onde elas estão na frente</h2>
+        <p>Comparadas com o Glyph, as opções acima têm isto a seu favor.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Área</th><th>As outras opções</th><th>Glyph</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">Maturidade</td><td data-label="The other options">Anos de uso em produção. A página inicial do Elm cita a NoRedInk, com mais de 300 mil linhas e nenhuma exceção de runtime confusa em produção; o Flutter roda sobre o Dart; o Flow já passou da v0.346</td><td data-label="Glyph">Versão preliminar, pré-1.0, mantida principalmente por uma pessoa, e muitas releases são Breaking</td></tr>
+            <tr><td data-label="Area">Garantias</td><td data-label="The other options">O Elm afirma não ter exceções em runtime; o Gleam, não ter valores nulos nem exceções; o ReScript, não ter <code>any</code> nem <code>undefined</code> surpresa</td><td data-label="Glyph">Sem <code>any</code> e sem cast, mas há {{catches:gap-cases}} falhas conhecidas <a href="/catches/#not-yet">listadas</a>, e uma exceção lançada dentro de um pacote npm ainda passa por fora do <code>Result</code></td></tr>
+            <tr><td data-label="Area">Mensagens de erro</td><td data-label="The other options">A página inicial do Elm abre com "friendly error messages" e a do Gleam promete "clear error messages", as duas com anos de usuários por trás</td><td data-label="Glyph">Todo erro tem um código estável e uma linha de ajuda, mas foram muito menos usados</td></tr>
+            <tr><td data-label="Area">Ferramentas e ecossistema</td><td data-label="The other options">O Gleam traz "compiler, build tool, formatter, editor integrations, and package manager all built in"; o Elm impõe versionamento semântico aos seus pacotes; o Flutter traz seu próprio toolkit de UI</td><td data-label="Glyph">npm para pacotes; uma extensão do VS Code no Marketplace</td></tr>
+            <tr><td data-label="Area">Alvos</td><td data-label="The other options">O Gleam também roda na VM do Erlang; o Dart compila para WebAssembly além de JavaScript; o Kotlin compartilha código com Android, iOS e a JVM</td><td data-label="Glyph">Só TypeScript, para Node e navegador</td></tr>
+            <tr><td data-label="Area">Sem passo de build</td><td data-label="The other options">JSDoc com <code>@ts-check</code> roda do jeito que foi escrito</td><td data-label="Glyph"><code>glyph build</code> e <code>tsc</code> rodam antes de qualquer outra coisa</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Onde o Glyph se encaixa</h2>
+        <p>
+          O Glyph mantém a saída e o ecossistema do TypeScript e muda o que você escreve: uma linguagem mais estrita, sem <code>any</code> e sem cast, cujo compilador escreve o TypeScript. Ele é pensado para codebases em que um agente escreve boa parte do código e pessoas o revisam. Se você procurou uma linguagem que compila para TypeScript, esta é uma, e os quatro exemplos abaixo mostram o que isso significa na prática.
+        </p>
+        <p><strong>Verificado contra o Glyph 0.1.229 em 2026-12-11.</strong></p>
 
         <h3>Ele gera código-fonte TypeScript</h3>
         <p>
@@ -59,7 +162,7 @@ next_steps: |
 
         <h3>Ele importa pacotes npm tipados pelas próprias declarações</h3>
         <p>
-          Um módulo importa um pacote pelo nome, e o <code>.d.ts</code> do pacote tipa cada uso. Não há binding para escrever antes. No ReScript, "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values" (<a href="https://rescript-lang.org/docs/manual/external">external</a>), com os tipos declarados do lado do ReScript. Os externals do Gleam precisam de anotações de tipo, e o compilador "cannot verify that the function implemented in the other language returns the specified types" (<a href="https://gleam.run/documentation/externals/">externals</a>). O Elm conversa com JavaScript por flags, ports e custom elements (<a href="https://guide.elm-lang.org/interop/">interop</a>). Com <code>pg</code> e <code>@types/pg</code> instalados, isto é recusado:
+          Um módulo importa um pacote pelo nome, e o <code>.d.ts</code> do pacote tipa cada uso. Não há binding para escrever antes, enquanto ReScript, Gleam, PureScript, Melange, Dart e Kotlin/JS fazem você declarar o lado JavaScript por conta própria. Com <code>pg</code> e <code>@types/pg</code> instalados, isto é recusado:
         </p>
       </div>
 
@@ -75,28 +178,36 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 }</pre>
       </div>
       <div class="code">
-        <span class="cap">$ glyph check (trimmed)</span>
+        <span class="cap">$ glyph check main.glyph</span>
 <pre><span class="del">[TS2322] Error: tsc: Type 'string' is not assignable to type 'number'.</span>
    ╭─[ main:6:24 ]
    │
  6 │   let _pool = new Pool({ max: "two", })
    │                        ───────┬───────
-   │                               ╰───────── Type 'string' is not assignable to type 'number'.</pre>
+   │                               ╰───────── Type 'string' is not assignable to type 'number'.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph check --no-tsc main.glyph</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
       </div>
 
       <div class="detail">
         <p>
-          O código é <code>TS2322</code> porque é o <code>tsc</code> que verifica os valores de uma biblioteca, mapeado de volta para a linha do Glyph. O checker do próprio Glyph não os vê, então <code>glyph check --no-tsc</code>, o editor e as ferramentas MCP não pegam esse erro (G257). Um tipo importado de um <code>.d.ts</code> também não tem checagem em runtime.
+          O código é <code>TS2322</code> porque é o <code>tsc</code> que verifica os valores de uma biblioteca, e o erro é mapeado de volta para a linha do Glyph. O checker do próprio Glyph não lê arquivos <code>.d.ts</code>, então <code>glyph check --no-tsc</code>, o editor e as ferramentas MCP aceitam este programa, como mostra a segunda execução. Os hooks do React são a única exceção: o checker os tipa a partir de uma tabela que ele mantém. Um tipo importado de um <code>.d.ts</code> também não tem checagem em runtime.
         </p>
 
         <h3>Ele gera o validador a partir do tipo</h3>
         <p>
-          Todo record e toda union carregam uma checagem de runtime gerada a partir da declaração, então <code>json.parse&lt;User&gt;</code> retorna <code>Err</code> quando os dados não batem. No Elm você escreve um decoder para cada formato, e o guia observa que "the decoders people write end up working as a validation phase" (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+          Todo record e toda union carregam uma checagem de runtime gerada a partir da declaração, então <code>json.parse&lt;User&gt;</code> retorna <code>Err</code> quando os dados não batem. Elm e Gleam fazem você escrever um decoder para cada formato, e o binding tipado de <code>JSON.parse</code> do ReScript não verifica nada.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">main.glyph: imprime "refused", porque o JSON não tem email</span>
+        <span class="cap">main.glyph</span>
 <pre>module main
 
 import std/io
@@ -120,27 +231,61 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
   }
 }</pre>
       </div>
+      <div class="code">
+        <span class="cap">$ glyph run main.glyph</span>
+<pre>refused</pre>
+      </div>
 
       <div class="detail">
+        <p>O JSON não tem <code>email</code>, então o programa imprime <code>refused</code> e sai com 1.</p>
+
         <h3>O compilador responde o que uma mudança vai quebrar</h3>
         <p>
-          Antes de uma edição, um agente pode perguntar até onde uma mudança chega, via MCP (<code>glyph_impact</code>) ou com <code>glyph query impact</code>. Numa union <code>Plan = Free | Pro | Team</code> com um <code>match</code> exaustivo e um que termina em <code>else</code>, perguntar sobre uma variante nova dá uma resposta por ponto de uso:
+          Antes de uma edição, um agente pode perguntar até onde uma mudança chega, via MCP (<code>glyph_impact</code>) ou com <code>glyph query impact</code>. Aqui está uma union com um <code>match</code> que termina em <code>else</code> e outro que nomeia todas as variantes:
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise (three fields of each site)</span>
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+type Plan = Free | Pro | Team
+
+fn seats(p: Plan) -&gt; number {
+  return match p {
+    Team =&gt; 50,
+    else =&gt; 1,
+  }
+}
+
+fn label(p: Plan) -&gt; string {
+  return match p {
+    Free =&gt; "free",
+    Pro =&gt; "pro",
+    Team =&gt; "team",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  return seats(Pro)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise --path main.glyph (three fields of each site)</span>
 <pre>{"entity": "main::seats", "verdict": "ABSORBS", "diagnostic": null}
 {"entity": "main::label", "verdict": "WILL_FAIL", "diagnostic": "E0200"}</pre>
       </div>
 
       <div class="detail">
         <p>
-          O segundo ponto deixaria de compilar depois da mudança, o que qualquer um desses compiladores também diria quando a mudança fosse feita. O primeiro continuaria compilando e mandaria o caso novo para o seu <code>else</code>, e é a consulta que o aponta. <a href="/agents/">Para quem constrói agentes</a> lista as outras ferramentas.
+          O segundo ponto deixaria de compilar depois da mudança, o que qualquer um desses compiladores também diria quando a mudança fosse feita. O primeiro continuaria compilando e mandaria o caso novo para o seu <code>else</code>, e é a consulta que o aponta. A <a href="/answers/impact/">resposta sobre impacto</a> percorre o resto da saída, e <a href="/agents/">Para quem constrói agentes</a> lista as outras ferramentas.
         </p>
 
         <h2 class="block-label">O que esta página não afirma</h2>
         <p>
-          Ela não comparou mensagens de erro, velocidade de compilação nem desempenho em runtime, e não tentou chamar nenhuma das três a partir do Glyph nem o contrário. As citações descrevem cada projeto com as próprias palavras dele; até que ponto cada um cumpre o que diz é algo para você verificar, assim como as afirmações do próprio Glyph na <a href="/evidence/">página de evidências</a>.
+          Ela não comparou mensagens de erro, velocidade de compilação, tamanho de bundle nem desempenho em runtime, e não construiu o mesmo programa em cada linguagem. Não tentou chamar nenhuma dessas linguagens a partir do Glyph nem o contrário. A coluna "Melhor uso" é uma leitura da documentação de cada projeto, não uma medição, e a posição de uma opção na lista não é um ranking.
+        </p>
+        <p>
+          As citações descrevem cada projeto com as próprias palavras dele; até que ponto cada um cumpre o que diz é algo para você verificar, assim como as afirmações do próprio Glyph na <a href="/evidence/">página de evidências</a>.
         </p>
       </div>

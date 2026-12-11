@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/index.html",
   "locale": "zh-cn",
-  "source_hash": "b519aa42b5487ebc",
+  "source_hash": "017db33e53c56cd0",
   "segments": [
     {
       "id": "title",
@@ -251,16 +251,20 @@
       "tr": "一个带类型化错误和庞大生态的 TypeScript 库，对比一门去掉了逃生口的语言。"
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "为什么不用 ReScript、Gleam 或 Elm？"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript 替代方案比较",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "为什么不用 ReScript、Gleam 或 Elm？"
     },
     {
-      "id": "h-d8c3b4ac",
+      "id": "h-c78bfdd6",
       "kind": "html",
-      "en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
-      "tr": "三门更早的、编译到 JavaScript 的类型化语言，各自领先在哪里，以及 Glyph 有什么不同。"
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side, where each is ahead, and where Glyph fits.",
+      "tr": "JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart 和 Kotlin/JS 并排比较，各自领先在哪里，以及 Glyph 处在什么位置。",
+      "was_en": "Three older typed languages that compile to JavaScript, where each is ahead, and what Glyph does differently.",
+      "was_tr": "三门更早的、编译到 JavaScript 的类型化语言，各自领先在哪里，以及 Glyph 有什么不同。"
     },
     {
       "id": "h-49ee7f98",

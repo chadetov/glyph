@@ -2,19 +2,21 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "design/vs-rescript-gleam-elm/index.html",
   "locale": "ja",
-  "source_hash": "c1473253c170e78d",
+  "source_hash": "befabb9e22feb3a9",
   "segments": [
     {
       "id": "title",
       "kind": "title",
-      "en": "Why not ReScript, Gleam or Elm? · Glyph",
-      "tr": "ReScript、Gleam、Elm ではなぜ駄目なのか · Glyph"
+      "en": "TypeScript alternatives compared: Flow, ReScript, Elm · Glyph",
+      "tr": "TypeScript の代替言語の比較：Flow、ReScript、Elm · Glyph",
+      "was_tr": "ReScript、Gleam、Elm ではなぜ駄目なのか · Glyph"
     },
     {
       "id": "description",
       "kind": "description",
-      "en": "Three typed languages that compile to JavaScript and are older and more proven than Glyph. Where each is ahead, and the four things Glyph does differently.",
-      "tr": "JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。"
+      "en": "JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart and Kotlin/JS side by side: output, npm use, JSON at run time, best fit. Glyph is one row.",
+      "tr": "JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較：出力、npm の使い方、実行時の JSON、向いている用途。Glyph はその 1 行です。",
+      "was_tr": "JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。"
     },
     {
       "id": "ns.heading",
@@ -47,6 +49,18 @@
       "tr": "検出できるものを見る"
     },
     {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Write your first program",
+      "tr": "最初のプログラムを書く"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。"
+    },
+    {
       "id": "ns./design/vs-effect/.title",
       "kind": "ns.title",
       "en": "Glyph and Effect",
@@ -77,64 +91,420 @@
       "tr": "設計 &middot; 比較"
     },
     {
-      "id": "h-389767f5",
+      "id": "h-2045757d",
       "kind": "html",
-      "en": "Why not ReScript, Gleam or Elm?",
-      "tr": "ReScript、Gleam、Elm ではなぜ駄目なのか"
+      "en": "TypeScript alternatives compared",
+      "tr": "TypeScript の代替言語の比較",
+      "was_en": "Why not ReScript, Gleam or Elm?",
+      "was_tr": "ReScript、Gleam、Elm ではなぜ駄目なのか"
     },
     {
-      "id": "h-af688b28",
+      "id": "h-6a074b85",
       "kind": "html",
-      "en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
-      "tr": "3 つとも JavaScript にコンパイルされる型付き言語で、どれも Glyph より歴史が長く、広く使われ、安定しています。新しいコードベースのために言語を選んでいて、TypeScript に近い位置にとどまる必要がないなら、まずこれらを検討する価値があります。Glyph の違いはもっと限られたものです。JavaScript ではなく TypeScript のソースを出力すること、npm パッケージをそれ自身の <code>.d.ts</code> の型付きで import すること、型から実行時バリデータを生成すること、そしてコンパイラがエージェントのために影響範囲のクエリに答えることです。"
+      "en": "The alternatives come in three kinds. Some check plain JavaScript and leave it JavaScript: JSDoc with <code>@ts-check</code>, and Flow. Some are separate languages that compile to JavaScript: ReScript, Elm, PureScript, Gleam, and Reason with Melange. Some are general languages with a JavaScript target: Dart and Kotlin/JS. Glyph is none of these. It compiles to TypeScript source, so the output is ordinary <code>.ts</code> that <code>tsc</code> checks and that you keep if you stop using Glyph.",
+      "tr": "代替手段は 3 種類に分かれます。1 つ目は素の JavaScript を検査し、JavaScript のまま残すもので、<code>@ts-check</code> を付けた JSDoc と Flow がこれにあたります。2 つ目は JavaScript にコンパイルされる別の言語で、ReScript、Elm、PureScript、Gleam、そして Reason と Melange の組み合わせです。3 つ目は JavaScript をターゲットに持つ汎用言語で、Dart と Kotlin/JS です。Glyph はどれにもあたりません。TypeScript のソースにコンパイルされるので、出力は <code>tsc</code> が検査する普通の <code>.ts</code> で、Glyph をやめてもそのまま手元に残ります。",
+      "was_en": "All three are typed languages that compile to JavaScript, and all three are older, more widely used and more settled than Glyph. If you are choosing a language for a new codebase and don't need to stay close to TypeScript, they deserve a look first. Glyph's differences are narrower: it emits TypeScript source rather than JavaScript, it imports npm packages typed from their own <code>.d.ts</code>, it generates runtime validators from your types, and its compiler answers impact queries for an agent.",
+      "was_tr": "3 つとも JavaScript にコンパイルされる型付き言語で、どれも Glyph より歴史が長く、広く使われ、安定しています。新しいコードベースのために言語を選んでいて、TypeScript に近い位置にとどまる必要がないなら、まずこれらを検討する価値があります。Glyph の違いはもっと限られたものです。JavaScript ではなく TypeScript のソースを出力すること、npm パッケージをそれ自身の <code>.d.ts</code> の型付きで import すること、型から実行時バリデータを生成すること、そしてコンパイラがエージェントのために影響範囲のクエリに答えることです。"
     },
     {
-      "id": "h-9db697b1",
+      "id": "h-0179e277",
       "kind": "html",
-      "en": "How each describes itself",
-      "tr": "それぞれが自身をどう説明しているか"
+      "en": "Last checked on 2026-12-11, against each project's own documentation and against Glyph 0.1.229. Every cell below links to the page it comes from; \"not documented\" means the pages read do not say, not that the feature is missing.",
+      "tr": "2026-12-11 に、各プロジェクト自身のドキュメントと Glyph 0.1.229 に照らして確認しました。下の各セルは出典のページにリンクしています。「記載なし」は読んだページに書かれていないという意味で、その機能がないという意味ではありません。",
+      "was_en": "How each describes itself",
+      "was_tr": "それぞれが自身をどう説明しているか"
     },
     {
-      "id": "h-50946247",
+      "id": "h-45aaacba",
       "kind": "html",
-      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
-      "tr": "ReScript のホームページは \"JavaScript Made Simple for Humans and AI\" と \"Types &gt; Vibes\" を掲げ、\"compiles to clean, efficient JavaScript\" で \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" だと述べています。また \"automatically generate TypeScript types\" できるとしています（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）。"
+      "en": "Option",
+      "tr": "選択肢",
+      "was_en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and \"Types &gt; Vibes\", and says it \"compiles to clean, efficient JavaScript\" with \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It offers to \"automatically generate TypeScript types\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "was_tr": "ReScript のホームページは \"JavaScript Made Simple for Humans and AI\" と \"Types &gt; Vibes\" を掲げ、\"compiles to clean, efficient JavaScript\" で \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" だと述べています。また \"automatically generate TypeScript types\" できるとしています（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）。"
     },
     {
-      "id": "h-07f5d70c",
+      "id": "h-1f36becc",
       "kind": "html",
-      "en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
-      "tr": "Gleam のホームページは自身を \"a friendly language for building type-safe systems that scale\" と呼び、\"No null values, no exceptions, clear error messages\" を挙げています。Erlang VM 上で動き、\"can additionally compile to JavaScript\"、さらに \"also generates TypeScript definitions\" とあります（<a href=\"https://gleam.run/\">gleam.run</a>）。"
+      "en": "What it is",
+      "tr": "どんなものか",
+      "was_en": "Gleam's home page calls it \"a friendly language for building type-safe systems that scale\" with \"No null values, no exceptions, clear error messages\". It runs on the Erlang VM and \"can additionally compile to JavaScript\", and \"also generates TypeScript definitions\" (<a href=\"https://gleam.run/\">gleam.run</a>).",
+      "was_tr": "Gleam のホームページは自身を \"a friendly language for building type-safe systems that scale\" と呼び、\"No null values, no exceptions, clear error messages\" を挙げています。Erlang VM 上で動き、\"can additionally compile to JavaScript\"、さらに \"also generates TypeScript definitions\" とあります（<a href=\"https://gleam.run/\">gleam.run</a>）。"
     },
     {
-      "id": "h-2b945603",
+      "id": "h-b2439bcb",
       "kind": "html",
-      "en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
-      "tr": "Elm のホームページは \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" を \"reliable web applications\" のための言語として紹介し、Elm は \"detects all API changes automatically\" ことで \"guarantee that every single Elm package follows semantic versioning\" と述べています（<a href=\"https://elm-lang.org/\">elm-lang.org</a>）。"
+      "en": "Output",
+      "tr": "出力",
+      "was_en": "Elm's home page describes \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\", for \"reliable web applications\", and says Elm \"detects all API changes automatically\" to \"guarantee that every single Elm package follows semantic versioning\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "was_tr": "Elm のホームページは \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions\" を \"reliable web applications\" のための言語として紹介し、Elm は \"detects all API changes automatically\" ことで \"guarantee that every single Elm package follows semantic versioning\" と述べています（<a href=\"https://elm-lang.org/\">elm-lang.org</a>）。"
     },
     {
-      "id": "h-01ac98c4",
+      "id": "h-0350139c",
       "kind": "html",
-      "en": "These quotes were read on 2026-11-19.",
-      "tr": "これらの引用は 2026-11-19 に確認したものです。"
+      "en": "Using an npm package",
+      "tr": "npm パッケージの使い方",
+      "was_en": "These quotes were read on 2026-11-19.",
+      "was_tr": "これらの引用は 2026-11-19 に確認したものです。"
     },
     {
-      "id": "h-cb1468cf",
+      "id": "h-4a1bcf63",
       "kind": "html",
-      "en": "Where they are ahead",
-      "tr": "相手のほうが優れている点"
+      "en": "Typed JSON at run time",
+      "tr": "実行時の型付き JSON"
     },
     {
-      "id": "h-024dc204",
+      "id": "h-54879da2",
       "kind": "html",
-      "en": "Area",
-      "tr": "分野"
+      "en": "Best fit",
+      "tr": "向いている用途"
     },
     {
-      "id": "h-13abaeff",
+      "id": "h-98f75409",
       "kind": "html",
-      "en": "ReScript, Gleam, Elm",
-      "tr": "ReScript、Gleam、Elm"
+      "en": "TypeScript itself",
+      "tr": "TypeScript そのもの"
+    },
+    {
+      "id": "h-37478b4e",
+      "kind": "html",
+      "en": "\"JavaScript with syntax for types\" (<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>)",
+      "tr": "\"JavaScript with syntax for types\"（<a href=\"https://www.typescriptlang.org/\">typescriptlang.org</a>）"
+    },
+    {
+      "id": "h-50a84c6f",
+      "kind": "html",
+      "en": "JavaScript; type annotations are erased (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "JavaScript。型注釈は消去される（<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">ハンドブック</a>）"
+    },
+    {
+      "id": "h-62f712c0",
+      "kind": "html",
+      "en": "Reads the package's bundled declarations or its <code>@types</code> package (<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">consumption</a>)",
+      "tr": "<code>@types</code> パッケージ、またはパッケージに同梱された型宣言を読む（<a href=\"https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html\">型宣言の利用</a>）"
+    },
+    {
+      "id": "h-7527dd0c",
+      "kind": "html",
+      "en": "No: \"Type annotations never change the runtime behavior\" (<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">handbook</a>)",
+      "tr": "いいえ：\"Type annotations never change the runtime behavior\"（<a href=\"https://www.typescriptlang.org/docs/handbook/2/basic-types.html\">ハンドブック</a>）"
+    },
+    {
+      "id": "h-586ae296",
+      "kind": "html",
+      "en": "The baseline every other row is measured against",
+      "tr": "他のすべての行を測る基準"
+    },
+    {
+      "id": "h-82ce0d71",
+      "kind": "html",
+      "en": "JSDoc + <code>@ts-check</code>",
+      "tr": "JSDoc + <code>@ts-check</code>"
+    },
+    {
+      "id": "h-cbbf98ca",
+      "kind": "html",
+      "en": "TypeScript's checker over JSDoc comments in <code>.js</code> files (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">handbook</a>)",
+      "tr": "<code>.js</code> ファイル内の JSDoc コメントに対する TypeScript の型検査（<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">ハンドブック</a>）"
+    },
+    {
+      "id": "h-793ad4f3",
+      "kind": "html",
+      "en": "The JavaScript you wrote",
+      "tr": "書いたままの JavaScript"
+    },
+    {
+      "id": "h-b20bd445",
+      "kind": "html",
+      "en": "Import types and <code>@import</code> read another module's declarations (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>)",
+      "tr": "import 型と <code>@import</code> で別モジュールの型宣言を読む（<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc の型</a>）"
+    },
+    {
+      "id": "h-2420fa67",
+      "kind": "html",
+      "en": "No; the types exist only for checking",
+      "tr": "いいえ。型は検査のためだけに存在する"
+    },
+    {
+      "id": "h-ceb8c8d3",
+      "kind": "html",
+      "en": "Code that has to stay JavaScript",
+      "tr": "JavaScript のままでなければならないコード"
+    },
+    {
+      "id": "h-f1273dc7",
+      "kind": "html",
+      "en": "Flow",
+      "tr": "Flow"
+    },
+    {
+      "id": "h-46d4c476",
+      "kind": "html",
+      "en": "\"a typed dialect of JavaScript\" (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "\"a typed dialect of JavaScript\"（<a href=\"https://flow.org/\">flow.org</a>）"
+    },
+    {
+      "id": "h-144a2170",
+      "kind": "html",
+      "en": "JavaScript, after Babel or <code>flow-remove-types</code> strips the types (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>)",
+      "tr": "JavaScript。Babel か <code>flow-remove-types</code> で型を取り除いた後のもの（<a href=\"https://flow.org/en/docs/getting-started/\">入門</a>）"
+    },
+    {
+      "id": "h-14d38444",
+      "kind": "html",
+      "en": "A library definition in <code>flow-typed/</code>; without one, every export is <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>)",
+      "tr": "<code>flow-typed/</code> に置くライブラリ定義。ない場合、すべての export が <code>any</code> になる（<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>）"
+    },
+    {
+      "id": "h-74517e29",
+      "kind": "html",
+      "en": "No; the annotations are stripped before the code runs",
+      "tr": "いいえ。注釈はコードの実行前に取り除かれる"
+    },
+    {
+      "id": "h-0e027ff7",
+      "kind": "html",
+      "en": "Codebases already on Flow; React components (<a href=\"https://flow.org/\">flow.org</a>)",
+      "tr": "すでに Flow を使っているコードベース、React コンポーネント（<a href=\"https://flow.org/\">flow.org</a>）"
+    },
+    {
+      "id": "h-03178c40",
+      "kind": "html",
+      "en": "ReScript",
+      "tr": "ReScript"
+    },
+    {
+      "id": "h-9993a5a0",
+      "kind": "html",
+      "en": "A typed language that \"compiles to clean, efficient JavaScript\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "\"compiles to clean, efficient JavaScript\" とされる型付き言語（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）"
+    },
+    {
+      "id": "h-3d0453e1",
+      "kind": "html",
+      "en": "JavaScript, plus generated TypeScript types (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "JavaScript と、生成された TypeScript の型（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）"
+    },
+    {
+      "id": "h-1d023269",
+      "kind": "html",
+      "en": "An <code>external</code> binding whose type you write (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>)",
+      "tr": "型を自分で書く <code>external</code> バインディング（<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>）"
+    },
+    {
+      "id": "h-f84c4b75",
+      "kind": "html",
+      "en": "A typed <code>JSON.parse</code> binding has \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>)",
+      "tr": "型付きの <code>JSON.parse</code> バインディングには \"no guarantee that e.g. the data is correctly shaped\"（<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>）"
+    },
+    {
+      "id": "h-035e547b",
+      "kind": "html",
+      "en": "New code added to a JavaScript project through npm (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>)",
+      "tr": "npm を通じて JavaScript プロジェクトに追加する新しいコード（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）"
+    },
+    {
+      "id": "h-bff0aac9",
+      "kind": "html",
+      "en": "Elm",
+      "tr": "Elm"
+    },
+    {
+      "id": "h-73e1f3e8",
+      "kind": "html",
+      "en": "\"A delightful language for reliable web applications\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "\"A delightful language for reliable web applications\"（<a href=\"https://elm-lang.org/\">elm-lang.org</a>）"
+    },
+    {
+      "id": "h-0bc08870",
+      "kind": "html",
+      "en": "A JavaScript file exposing <code>Elm.Main.init()</code> (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "<code>Elm.Main.init()</code> を公開する JavaScript ファイル（<a href=\"https://guide.elm-lang.org/interop/\">interop</a>）"
+    },
+    {
+      "id": "h-89bf86dd",
+      "kind": "html",
+      "en": "Not from Elm code: flags, ports and custom elements talk to JavaScript (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>)",
+      "tr": "Elm のコードからは使えない。flags、ports、カスタム要素で JavaScript とやり取りする（<a href=\"https://guide.elm-lang.org/interop/\">interop</a>）"
+    },
+    {
+      "id": "h-613a2508",
+      "kind": "html",
+      "en": "Decoders you write (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>)",
+      "tr": "自分で書くデコーダ（<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>）"
+    },
+    {
+      "id": "h-5ebc9d1b",
+      "kind": "html",
+      "en": "Front ends that can live inside Elm (<a href=\"https://elm-lang.org/\">elm-lang.org</a>)",
+      "tr": "Elm の中で完結できるフロントエンド（<a href=\"https://elm-lang.org/\">elm-lang.org</a>）"
+    },
+    {
+      "id": "h-d5a13e16",
+      "kind": "html",
+      "en": "PureScript",
+      "tr": "PureScript"
+    },
+    {
+      "id": "h-f0ed876f",
+      "kind": "html",
+      "en": "\"A strongly-typed functional programming language that compiles to JavaScript\" (<a href=\"https://www.purescript.org/\">purescript.org</a>)",
+      "tr": "\"A strongly-typed functional programming language that compiles to JavaScript\"（<a href=\"https://www.purescript.org/\">purescript.org</a>）"
+    },
+    {
+      "id": "h-f05375ff",
+      "kind": "html",
+      "en": "One ES module per PureScript module (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>)",
+      "tr": "PureScript のモジュールごとに 1 つの ES モジュール（<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">入門</a>）"
+    },
+    {
+      "id": "h-b7e9797a",
+      "kind": "html",
+      "en": "A foreign module whose exports you assign types (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>)",
+      "tr": "export に自分で型を割り当てる foreign モジュール（<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>）"
+    },
+    {
+      "id": "h-6d0ea8ae",
+      "kind": "html",
+      "en": "Not documented",
+      "tr": "記載なし"
+    },
+    {
+      "id": "h-b95728b6",
+      "kind": "html",
+      "en": "Teams that want Haskell-style functional code on JavaScript",
+      "tr": "JavaScript 上で Haskell 風の関数型コードを書きたいチーム"
+    },
+    {
+      "id": "h-b93ece7e",
+      "kind": "html",
+      "en": "Gleam",
+      "tr": "Gleam"
+    },
+    {
+      "id": "h-7a8190e5",
+      "kind": "html",
+      "en": "\"a friendly language for building type-safe systems that scale\" (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "\"a friendly language for building type-safe systems that scale\"（<a href=\"https://gleam.run/\">gleam.run</a>）"
+    },
+    {
+      "id": "h-d6fe1de0",
+      "kind": "html",
+      "en": "Erlang, or JavaScript with TypeScript definitions (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "Erlang、または TypeScript の型定義付きの JavaScript（<a href=\"https://gleam.run/\">gleam.run</a>）"
+    },
+    {
+      "id": "h-9cdb7c64",
+      "kind": "html",
+      "en": "An external with type annotations the compiler \"cannot verify\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>)",
+      "tr": "コンパイラが \"cannot verify\" とする型注釈を付けた external（<a href=\"https://gleam.run/documentation/externals/\">externals</a>）"
+    },
+    {
+      "id": "h-7f972253",
+      "kind": "html",
+      "en": "Decoders from <code>gleam/dynamic/decode</code> (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>)",
+      "tr": "<code>gleam/dynamic/decode</code> のデコーダ（<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>）"
+    },
+    {
+      "id": "h-629426c2",
+      "kind": "html",
+      "en": "Projects on the Erlang VM that also want the browser (<a href=\"https://gleam.run/\">gleam.run</a>)",
+      "tr": "Erlang VM 上で動き、ブラウザでも動かしたいプロジェクト（<a href=\"https://gleam.run/\">gleam.run</a>）"
+    },
+    {
+      "id": "h-b8928584",
+      "kind": "html",
+      "en": "Reason + Melange",
+      "tr": "Reason + Melange"
+    },
+    {
+      "id": "h-1de771de",
+      "kind": "html",
+      "en": "Reason, a syntax for OCaml, with Melange, \"OCaml for JavaScript developers\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>, <a href=\"https://melange.re/v7.0.1/\">melange.re</a>)",
+      "tr": "OCaml の構文の 1 つである Reason と、\"OCaml for JavaScript developers\" とされる Melange（<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>、<a href=\"https://melange.re/v7.0.1/\">melange.re</a>）"
+    },
+    {
+      "id": "h-433b7802",
+      "kind": "html",
+      "en": "JavaScript, through Melange (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "Melange を通じた JavaScript（<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>）"
+    },
+    {
+      "id": "h-3733d951",
+      "kind": "html",
+      "en": "A binding with type annotations (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>)",
+      "tr": "型注釈付きのバインディング（<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">バインディング</a>）"
+    },
+    {
+      "id": "h-aecba71e",
+      "kind": "html",
+      "en": "Code shared between OCaml and JavaScript (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>)",
+      "tr": "OCaml と JavaScript で共有するコード（<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>）"
+    },
+    {
+      "id": "h-5a5c3f75",
+      "kind": "html",
+      "en": "Dart",
+      "tr": "Dart"
+    },
+    {
+      "id": "h-8edb810d",
+      "kind": "html",
+      "en": "\"a client-optimized language for developing fast apps on any platform\" (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "\"a client-optimized language for developing fast apps on any platform\"（<a href=\"https://dart.dev/overview\">dart.dev</a>）"
+    },
+    {
+      "id": "h-e4857c3c",
+      "kind": "html",
+      "en": "JavaScript or WebAssembly on the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "Web 向けには JavaScript または WebAssembly（<a href=\"https://dart.dev/overview\">dart.dev</a>）"
+    },
+    {
+      "id": "h-475895e3",
+      "kind": "html",
+      "en": "External interop members you declare (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>)",
+      "tr": "自分で宣言する external な interop メンバー（<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>）"
+    },
+    {
+      "id": "h-932f0f7b",
+      "kind": "html",
+      "en": "Generated code from <code>json_serializable</code> (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>)",
+      "tr": "<code>json_serializable</code> が生成するコード（<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>）"
+    },
+    {
+      "id": "h-ad016608",
+      "kind": "html",
+      "en": "Flutter apps that also target the web (<a href=\"https://dart.dev/overview\">dart.dev</a>)",
+      "tr": "Web もターゲットにする Flutter アプリ（<a href=\"https://dart.dev/overview\">dart.dev</a>）"
+    },
+    {
+      "id": "h-db594aa1",
+      "kind": "html",
+      "en": "Kotlin's JavaScript target (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "Kotlin の JavaScript ターゲット（<a href=\"https://kotlinlang.org/docs/js-overview.html\">概要</a>）"
+    },
+    {
+      "id": "h-d6634c76",
+      "kind": "html",
+      "en": "JavaScript, ES5 to ES2020 (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "JavaScript、ES5 から ES2020 まで（<a href=\"https://kotlinlang.org/docs/js-overview.html\">概要</a>）"
+    },
+    {
+      "id": "h-593aea81",
+      "kind": "html",
+      "en": "Wrappers or <code>external</code> declarations, or <code>dynamic</code> without type safety (<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>)",
+      "tr": "ラッパーか <code>external</code> 宣言、または型安全性のない <code>dynamic</code>（<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>）"
+    },
+    {
+      "id": "h-67c0503f",
+      "kind": "html",
+      "en": "<code>kotlinx.serialization</code> (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>)",
+      "tr": "<code>kotlinx.serialization</code>（<a href=\"https://kotlinlang.org/docs/serialization.html\">シリアライズ</a>）"
+    },
+    {
+      "id": "h-9f35d6bd",
+      "kind": "html",
+      "en": "Logic shared with a JVM backend or mobile apps (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>)",
+      "tr": "JVM のバックエンドやモバイルアプリと共有するロジック（<a href=\"https://kotlinlang.org/docs/js-overview.html\">概要</a>）"
     },
     {
       "id": "h-1aff4871",
@@ -143,16 +513,218 @@
       "tr": "Glyph"
     },
     {
+      "id": "h-bebc16cc",
+      "kind": "html",
+      "en": "A typed language for code that agents write and people review",
+      "tr": "エージェントが書き、人がレビューするコードのための型付き言語"
+    },
+    {
+      "id": "h-3988d011",
+      "kind": "html",
+      "en": "TypeScript source, checked by <code>tsc --strict</code> (<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">emitted TypeScript</a>)",
+      "tr": "<code>tsc --strict</code> で検査される TypeScript のソース（<a href=\"/from-typescript/#what-the-emitted-typescript-looks-like\">出力される TypeScript</a>）"
+    },
+    {
+      "id": "h-2e1499d4",
+      "kind": "html",
+      "en": "Imported by name and typed from its own <code>.d.ts</code>, by <code>tsc</code> (<a href=\"/answers/imports/\">imports</a>)",
+      "tr": "名前で import し、パッケージ自身の <code>.d.ts</code> をもとに <code>tsc</code> が型を付ける（<a href=\"/answers/imports/\">import</a>）"
+    },
+    {
+      "id": "h-457e0f78",
+      "kind": "html",
+      "en": "A check generated from the type: <code>json.parse&lt;User&gt;</code> (<a href=\"/answers/typed-apis/\">validators</a>)",
+      "tr": "型から生成される検査：<code>json.parse&lt;User&gt;</code>（<a href=\"/answers/typed-apis/\">バリデータ</a>）"
+    },
+    {
+      "id": "h-faccef5d",
+      "kind": "html",
+      "en": "TypeScript codebases where an agent writes much of the code; pre-1.0",
+      "tr": "エージェントがコードの多くを書く TypeScript のコードベース。1.0 前"
+    },
+    {
+      "id": "h-9c47037f",
+      "kind": "html",
+      "en": "The documentation was read on 2026-12-11. The rows follow how often each option comes up when people ask for TypeScript alternatives, which is not a ranking. Runtimes such as Deno and Bun are left out: they run TypeScript rather than replace it.",
+      "tr": "ドキュメントは 2026-12-11 に読んだものです。行の並びは、TypeScript の代替を尋ねられたときに各選択肢が挙がる頻度に従ったもので、順位ではありません。Deno や Bun のようなランタイムは含めていません。これらは TypeScript を置き換えるのではなく、TypeScript を実行するものだからです。"
+    },
+    {
+      "id": "h-81716e31",
+      "kind": "html",
+      "en": "When to stay on TypeScript",
+      "tr": "TypeScript にとどまるべきとき"
+    },
+    {
+      "id": "h-a2162542",
+      "kind": "html",
+      "en": "Many of the reasons people look for an alternative can be met without leaving TypeScript. A stricter <code>tsconfig</code> (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>) closes several of the holes that start the search. If the build step is the problem, JSDoc with <code>@ts-check</code> keeps plain <code>.js</code> files under the same checker. If error handling is, a library such as Effect gives typed errors inside TypeScript; <a href=\"/design/vs-effect/\">Glyph and Effect</a> compares a library with a language. If it is consistency across a team, a lint setup and a schema library cover a lot, and <a href=\"/answers/vs-tooled-ts/\">Glyph vs tooled TypeScript</a> lists what strict <code>tsc</code>, zod and eslint still let through.",
+      "tr": "代替を探す理由の多くは、TypeScript を離れなくても解決できます。より厳しい <code>tsconfig</code>（<code>strict</code>、<code>noUncheckedIndexedAccess</code>、<code>exactOptionalPropertyTypes</code>）で、探し始めるきっかけになる穴のいくつかは塞がります。ビルドの手順が問題なら、<code>@ts-check</code> を付けた JSDoc で素の <code>.js</code> ファイルを同じ型検査の下に置けます。エラー処理が問題なら、Effect のようなライブラリが TypeScript の中で型付きのエラーを提供します。ライブラリと言語の比較は <a href=\"/design/vs-effect/\">Glyph と Effect</a> にあります。チーム内の一貫性が問題なら、lint の設定とスキーマライブラリでかなりの部分をまかなえます。厳格な <code>tsc</code>、zod、eslint でもまだ通ってしまうものは <a href=\"/answers/vs-tooled-ts/\">Glyph とツールを揃えた TypeScript の比較</a>に挙げています。"
+    },
+    {
+      "id": "h-656d7063",
+      "kind": "html",
+      "en": "A separate language earns its cost when you want guarantees a config file cannot switch off, or a runtime model TypeScript does not have: Elm's architecture, the Erlang VM, or Flutter.",
+      "tr": "別の言語がそのコストに見合うのは、設定ファイルで無効にできない保証が欲しいとき、あるいは TypeScript にない実行モデルが欲しいときです。Elm のアーキテクチャ、Erlang VM、Flutter がそれにあたります。"
+    },
+    {
+      "id": "h-92eccc7a",
+      "kind": "html",
+      "en": "JSDoc and @ts-check",
+      "tr": "JSDoc と @ts-check"
+    },
+    {
+      "id": "h-6e9ddcc4",
+      "kind": "html",
+      "en": "TypeScript can check plain JavaScript. Its handbook says that in a <code>.js</code> file \"types can often be inferred\", and that when they can't, \"they can be specified using JSDoc syntax\". Adding <code>// @ts-check</code> to the first line of a file makes TypeScript report errors there (<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS projects</a>). Import types and the <code>@import</code> tag bring in another module's declarations, and these \"don't actually import files at runtime\" (<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc types</a>).",
+      "tr": "TypeScript は素の JavaScript を検査できます。ハンドブックによれば、<code>.js</code> ファイルでは \"types can often be inferred\" とされ、できない場合は \"they can be specified using JSDoc syntax\" とあります。ファイルの 1 行目に <code>// @ts-check</code> を加えると、TypeScript はそのファイルのエラーを報告します（<a href=\"https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html\">JS プロジェクト</a>）。import 型と <code>@import</code> タグは別モジュールの型宣言を取り込み、これらは \"don't actually import files at runtime\" とされています（<a href=\"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html\">JSDoc の型</a>）。"
+    },
+    {
+      "id": "h-79a1745f",
+      "kind": "html",
+      "en": "Pick it when the code has to stay JavaScript: a library that ships its source unchanged, a team that wants no compile step, or a codebase taking on types one file at a time. The trade-off is that the types live in comments, which get long once generics and unions appear, and that it is the same checker with the same exits (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>). It is another way to write TypeScript's types, not a stricter one.",
+      "tr": "コードを JavaScript のままにしておく必要があるときに選びます。ソースをそのまま配布するライブラリ、コンパイルの手順を持ちたくないチーム、1 ファイルずつ型を入れていくコードベースなどです。トレードオフとして、型はコメントの中に書くので、ジェネリクスやユニオンが出てくると長くなります。また、型検査は同じもので、抜け道（<code>any</code>、<code>// @ts-ignore</code>、<code>// @ts-expect-error</code>）も同じです。TypeScript の型の別の書き方であって、より厳しいものではありません。"
+    },
+    {
+      "id": "h-45dbbd91",
+      "kind": "html",
+      "en": "Flow's home page calls it \"a typed dialect of JavaScript\" that \"looks like TypeScript now\", with <code>component</code>, <code>renders</code> and <code>match</code> added (<a href=\"https://flow.org/\">flow.org</a>), and it was at v0.346.0 when this page was checked. Before the code runs, you \"setup a compiler to strip away Flow types\", either Babel or <code>flow-remove-types</code> (<a href=\"https://flow.org/en/docs/getting-started/\">getting started</a>).",
+      "tr": "Flow のホームページは自身を \"a typed dialect of JavaScript\" と呼び、\"looks like TypeScript now\" としています。<code>component</code>、<code>renders</code>、<code>match</code> が追加されています（<a href=\"https://flow.org/\">flow.org</a>）。このページの確認時点では v0.346.0 でした。コードを実行する前に \"setup a compiler to strip away Flow types\" 必要があり、Babel か <code>flow-remove-types</code> を使います（<a href=\"https://flow.org/en/docs/getting-started/\">入門</a>）。"
+    },
+    {
+      "id": "h-33a1a24d",
+      "kind": "html",
+      "en": "Pick it when a codebase already uses Flow, or when its React features are what you are after: a prop that only accepts components rendering a given component, and a <code>match</code> checked for missing cases. The trade-off is npm. Flow does not read a package's TypeScript declarations; it reads a library definition from <code>flow-typed/</code>, found in the flow-typed repository or written by you, and a dependency without one has \"all of its exports\" marked <code>any</code> (<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>).",
+      "tr": "コードベースがすでに Flow を使っているとき、あるいは React 向けの機能が目当てのときに選びます。特定のコンポーネントを描画するコンポーネントだけを受け付ける prop や、ケースの漏れが検査される <code>match</code> です。トレードオフは npm です。Flow はパッケージの TypeScript の型宣言を読みません。flow-typed リポジトリで見つけるか自分で書いた、<code>flow-typed/</code> のライブラリ定義を読みます。ライブラリ定義のない依存パッケージは \"all of its exports\" が <code>any</code> になります（<a href=\"https://flow.org/en/docs/libdefs/\">libdefs</a>）。"
+    },
+    {
+      "id": "h-4b8d55fb",
+      "kind": "html",
+      "en": "ReScript's home page leads with \"JavaScript Made Simple for Humans and AI\" and promises \"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" It \"compiles to clean, efficient JavaScript\", can \"automatically generate TypeScript types\", and says that to leave, you \"remove all source files and keep its clean JavaScript output\" (<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>).",
+      "tr": "ReScript のホームページは \"JavaScript Made Simple for Humans and AI\" を掲げ、\"No <code>any</code>, no magic types, no surprise <code>undefined</code>.\" を約束しています。\"compiles to clean, efficient JavaScript\" で、\"automatically generate TypeScript types\" ことができ、やめるときは \"remove all source files and keep its clean JavaScript output\" とあります（<a href=\"https://rescript-lang.org/\">rescript-lang.org</a>）。"
+    },
+    {
+      "id": "h-80f539dd",
+      "kind": "html",
+      "en": "Pick it for new code where you want a sound type system from the OCaml family and can add it to an existing JavaScript project through npm. The trade-off is the boundary. \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\", and \"The type for the binding is mandatory\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>): you write the type of each JavaScript value you use, and the compiler takes your word for it. Its JSON guide binds <code>JSON.parse</code> to an expected type and notes there is \"no guarantee that e.g. the data is correctly shaped\" (<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>).",
+      "tr": "OCaml 系の健全な型システムが欲しく、既存の JavaScript プロジェクトに npm で追加できる新しいコードに選びます。トレードオフは境界です。\"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" であり、\"The type for the binding is mandatory\" です（<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>）。使う JavaScript の値ごとに型を自分で書き、コンパイラはそれをそのまま信じます。JSON のガイドは <code>JSON.parse</code> を期待する型にバインドし、\"no guarantee that e.g. the data is correctly shaped\" と注記しています（<a href=\"https://rescript-lang.org/docs/manual/json\">JSON</a>）。"
+    },
+    {
+      "id": "h-edd61c8e",
+      "kind": "html",
+      "en": "Elm describes itself as \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\" Its home page cites NoRedInk: 300k+ lines later, \"they still have not had to scramble to fix a confusing runtime exception in production.\" It also says Elm can \"guarantee that every single Elm package follows semantic versioning precisely\" (<a href=\"https://elm-lang.org/\">elm-lang.org</a>).",
+      "tr": "Elm は自身を \"A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions.\" と説明しています。ホームページは NoRedInk を挙げ、30 万行以上を書いた後も \"they still have not had to scramble to fix a confusing runtime exception in production.\" としています。また、Elm は \"guarantee that every single Elm package follows semantic versioning precisely\" できるとしています（<a href=\"https://elm-lang.org/\">elm-lang.org</a>）。"
+    },
+    {
+      "id": "h-39e3e8d5",
+      "kind": "html",
+      "en": "Pick it for a front end you can build inside Elm's architecture, where its guarantees cover the whole application. The trade-off is the wall around it. Elm reaches JavaScript through \"three interop mechanisms\", flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>), so an npm package runs on the JavaScript side of a port rather than being called from Elm. JSON comes in through decoders you write; the guide notes that \"The decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "tr": "Elm のアーキテクチャの中で作れるフロントエンドに選びます。その場合、保証がアプリケーション全体に及びます。トレードオフは周りを囲む壁です。Elm は flags、ports、カスタム要素という \"three interop mechanisms\" で JavaScript とつながります（<a href=\"https://guide.elm-lang.org/interop/\">interop</a>）。そのため npm パッケージは Elm から呼び出されるのではなく、port の JavaScript 側で動きます。JSON は自分で書くデコーダを通して入ってきます。ガイドには \"The decoders people write end up working as a validation phase\" とあります（<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>）。"
+    },
+    {
+      "id": "h-1ba6b43d",
+      "kind": "html",
+      "en": "PureScript is \"A strongly-typed functional programming language that compiles to JavaScript\", and lists the benefit \"Compile to readable JavaScript and reuse existing JavaScript code easily\" (<a href=\"https://www.purescript.org/\">purescript.org</a>). Each module becomes its own ES module, and \"PureScript code does not rely on any runtime libraries\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">getting started</a>).",
+      "tr": "PureScript は \"A strongly-typed functional programming language that compiles to JavaScript\" で、利点として \"Compile to readable JavaScript and reuse existing JavaScript code easily\" を挙げています（<a href=\"https://www.purescript.org/\">purescript.org</a>）。各モジュールはそれぞれ 1 つの ES モジュールになり、\"PureScript code does not rely on any runtime libraries\" とされています（<a href=\"https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md\">入門</a>）。"
+    },
+    {
+      "id": "h-c1549741",
+      "kind": "html",
+      "en": "Pick it if your team is at home with Haskell-style type classes and wants that on a JavaScript runtime. The trade-off is distance from TypeScript, in syntax and in idiom, and the foreign function interface. JavaScript comes in through a foreign module where \"we simply assign a type to the exports\", and the guide is plain about the edge: \"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\" (<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>).",
+      "tr": "チームが Haskell 風の型クラスに慣れていて、それを JavaScript のランタイムで使いたいなら選びます。トレードオフは、構文と書き方の両面での TypeScript との距離と、外部関数インターフェースです。JavaScript は foreign モジュールを通して入ってきて、そこでは \"we simply assign a type to the exports\" です。ガイドはその境界について率直で、\"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed\" と書いています（<a href=\"https://github.com/purescript/documentation/blob/master/guides/FFI.md\">FFI</a>）。"
+    },
+    {
+      "id": "h-e10ed4cb",
+      "kind": "html",
+      "en": "Gleam is \"a friendly language for building type-safe systems that scale\", running on the Erlang virtual machine. It \"can additionally compile to JavaScript\", \"also generates TypeScript definitions\", and comes with \"compiler, build tool, formatter, editor integrations, and package manager all built in\" (<a href=\"https://gleam.run/\">gleam.run</a>). Untyped data goes through <code>gleam/dynamic/decode</code>, \"a type-safe and composable way to convert dynamic data into some desired type\" (<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>).",
+      "tr": "Gleam は \"a friendly language for building type-safe systems that scale\" で、Erlang 仮想マシン上で動きます。\"can additionally compile to JavaScript\"、\"also generates TypeScript definitions\" とあり、\"compiler, build tool, formatter, editor integrations, and package manager all built in\" で提供されます（<a href=\"https://gleam.run/\">gleam.run</a>）。型のないデータは <code>gleam/dynamic/decode</code> を通ります。これは \"a type-safe and composable way to convert dynamic data into some desired type\" です（<a href=\"https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html\">decode</a>）。"
+    },
+    {
+      "id": "h-0052e65a",
+      "kind": "html",
+      "en": "Pick it when the Erlang VM is part of the plan, or when one language for a BEAM backend and a browser front end appeals. The trade-off for a TypeScript team is that JavaScript is the second target, and npm code comes in through externals. Their annotations \"must always be written\", and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>).",
+      "tr": "Erlang VM を使う計画があるとき、あるいは BEAM のバックエンドとブラウザのフロントエンドを 1 つの言語で書けることに魅力を感じるときに選びます。TypeScript のチームにとってのトレードオフは、JavaScript が 2 番目のターゲットであることと、npm のコードが external を通して入ってくることです。その型注釈は \"must always be written\" で、コンパイラは \"cannot verify that the function implemented in the other language returns the specified types\" とされています（<a href=\"https://gleam.run/documentation/externals/\">externals</a>）。"
+    },
+    {
+      "id": "h-4861b00b",
+      "kind": "html",
+      "en": "Reason and Melange",
+      "tr": "Reason と Melange"
+    },
+    {
+      "id": "h-5cced394",
+      "kind": "html",
+      "en": "Reason \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\", and its site says to \"Use Melange to compile to JavaScript\" (<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>). Melange calls itself \"OCaml for JavaScript developers\", says you can \"Use existing JavaScript packages from NPM\", and \"has first-class integration with Dune, OCaml's most used build system\" (<a href=\"https://melange.re/v7.0.1/\">melange.re</a>). A JavaScript value comes in through a binding, which \"includes type annotations so that there's no ambiguity about the types\" (<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">bindings</a>).",
+      "tr": "Reason は \"lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems\" もので、サイトには \"Use Melange to compile to JavaScript\" とあります（<a href=\"https://reasonml.github.io/\">reasonml.github.io</a>）。Melange は自身を \"OCaml for JavaScript developers\" と呼び、\"Use existing JavaScript packages from NPM\" ことができ、\"has first-class integration with Dune, OCaml's most used build system\" としています（<a href=\"https://melange.re/v7.0.1/\">melange.re</a>）。JavaScript の値はバインディングを通して入ってきます。バインディングは \"includes type annotations so that there's no ambiguity about the types\" ものです（<a href=\"https://melange.re/v7.0.1/communicate-with-javascript.html\">バインディング</a>）。"
+    },
+    {
+      "id": "h-4390cdbf",
+      "kind": "html",
+      "en": "Older articles that say \"ReasonML\" may mean what is now either ReScript or Reason with Melange; the two are separate projects with separate syntax. Pick Reason and Melange when you already work in OCaml, or want one codebase across an OCaml server and a JavaScript front end. The trade-off is two toolchains to learn, OCaml's and npm's, and a binding for each package.",
+      "tr": "\"ReasonML\" と書いている古い記事は、今でいう ReScript か、Reason と Melange の組み合わせのどちらかを指していることがあります。2 つは別々のプロジェクトで、構文も別です。すでに OCaml を使っているとき、あるいは OCaml のサーバーと JavaScript のフロントエンドで 1 つのコードベースを共有したいときに、Reason と Melange を選びます。トレードオフは、OCaml と npm の 2 つのツールチェーンを覚える必要があることと、パッケージごとにバインディングが要ることです。"
+    },
+    {
+      "id": "h-a9c69530",
+      "kind": "html",
+      "en": "Dart is \"a client-optimized language for developing fast apps on any platform\", and \"Its web compilers translate Dart into JavaScript or WebAssembly\". It powers Flutter, \"a popular, multi-platform UI toolkit\" (<a href=\"https://dart.dev/overview\">dart.dev</a>). JSON goes through <code>dart:convert</code>, or through <code>json_serializable</code>, where \"the Dart build system generates serialization and deserialization code for you\" (<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>).",
+      "tr": "Dart は \"a client-optimized language for developing fast apps on any platform\" で、\"Its web compilers translate Dart into JavaScript or WebAssembly\" とあります。Dart は \"a popular, multi-platform UI toolkit\" である Flutter を支えています（<a href=\"https://dart.dev/overview\">dart.dev</a>）。JSON は <code>dart:convert</code> か <code>json_serializable</code> を通します。後者では \"the Dart build system generates serialization and deserialization code for you\" とされています（<a href=\"https://dart.dev/libraries/serialization/json\">JSON</a>）。"
+    },
+    {
+      "id": "h-35c32553",
+      "kind": "html",
+      "en": "Pick it when the product is a Flutter app and the web is one of its targets. The trade-off is that Dart is a platform of its own rather than a layer over JavaScript. To use a JavaScript API you \"Declare external interop members to call JS APIs and receive JS values\", with interop types that are \"a JS type provided by Dart or an extension type wrapping an interop type\" (<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>).",
+      "tr": "製品が Flutter アプリで、Web がそのターゲットの 1 つであるときに選びます。トレードオフは、Dart が JavaScript の上に載る層ではなく、それ自体が 1 つのプラットフォームであることです。JavaScript の API を使うには \"Declare external interop members to call JS APIs and receive JS values\" とあり、その interop の型は \"a JS type provided by Dart or an extension type wrapping an interop type\" です（<a href=\"https://dart.dev/interop/js-interop/usage\">JS interop</a>）。"
+    },
+    {
+      "id": "h-c9e4cd5e",
+      "kind": "html",
+      "en": "Kotlin/JS \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\". It is set up through the Kotlin Multiplatform Gradle plugin, which handles bundling and \"adding JavaScript dependencies directly from npm\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>). JSON goes through <code>kotlinx.serialization</code>, which supports \"all platforms, including JVM, JavaScript, and Native\" (<a href=\"https://kotlinlang.org/docs/serialization.html\">serialization</a>).",
+      "tr": "Kotlin/JS は \"lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript\" ものです。Kotlin Multiplatform の Gradle プラグインで設定し、このプラグインがバンドルや \"adding JavaScript dependencies directly from npm\" を扱います（<a href=\"https://kotlinlang.org/docs/js-overview.html\">概要</a>）。JSON は <code>kotlinx.serialization</code> を通します。これは \"all platforms, including JVM, JavaScript, and Native\" をサポートしています（<a href=\"https://kotlinlang.org/docs/serialization.html\">シリアライズ</a>）。"
+    },
+    {
+      "id": "h-ae54a0f6",
+      "kind": "html",
+      "en": "Pick it when a team already writes Kotlin, for Android or a JVM backend, and wants to share that logic with the web; sharing logic between a frontend and a JVM backend is the first use case its docs list. The trade-off is the npm boundary. To use a library \"you can create your own type-safe wrappers or use community-maintained wrappers\", or use the <code>dynamic</code> type \"at the cost of type safety\" (<a href=\"https://kotlinlang.org/docs/js-overview.html\">overview</a>, <a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>).",
+      "tr": "チームがすでに Android や JVM のバックエンドのために Kotlin を書いていて、そのロジックを Web と共有したいときに選びます。フロントエンドと JVM のバックエンドでロジックを共有することは、ドキュメントが最初に挙げるユースケースです。トレードオフは npm との境界です。ライブラリを使うには \"you can create your own type-safe wrappers or use community-maintained wrappers\" とあり、あるいは <code>dynamic</code> 型を \"at the cost of type safety\" で使います（<a href=\"https://kotlinlang.org/docs/js-overview.html\">概要</a>、<a href=\"https://kotlinlang.org/docs/js-interop.html\">interop</a>）。"
+    },
+    {
+      "id": "h-cb1468cf",
+      "kind": "html",
+      "en": "Where they are ahead",
+      "tr": "相手のほうが優れている点"
+    },
+    {
+      "id": "h-c26ef213",
+      "kind": "html",
+      "en": "Set against Glyph, the options above have these on their side.",
+      "tr": "Glyph と比べると、上の選択肢には次のような強みがあります。"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "分野"
+    },
+    {
+      "id": "h-a12e4d54",
+      "kind": "html",
+      "en": "The other options",
+      "tr": "他の選択肢",
+      "was_en": "ReScript, Gleam, Elm",
+      "was_tr": "ReScript、Gleam、Elm"
+    },
+    {
       "id": "h-25e271b6",
       "kind": "html",
       "en": "Maturity",
       "tr": "成熟度"
     },
     {
-      "id": "h-1114b65a",
+      "id": "h-2a09187b",
       "kind": "html",
-      "en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
-      "tr": "何年もの本番運用の実績。ReScript のホームページには企業ロゴが並び、Elm のホームページは 30 万行以上のコードを持ちながら本番で不可解な実行時例外が出ていない NoRedInk を挙げている"
+      "en": "Years of production use. Elm's home page cites NoRedInk with 300k+ lines and no confusing runtime exception in production; Flutter runs on Dart; Flow has shipped past v0.346",
+      "tr": "何年もの本番運用の実績。Elm のホームページは 30 万行以上のコードを持ちながら本番で分かりにくい実行時例外が出ていない NoRedInk を挙げている。Flutter は Dart の上で動き、Flow は v0.346 を超えてリリースを重ねている",
+      "was_en": "Years of production use. ReScript's home page shows a wall of company logos; Elm's cites NoRedInk with 300k+ lines and no confusing runtime exception in production",
+      "was_tr": "何年もの本番運用の実績。ReScript のホームページには企業ロゴが並び、Elm のホームページは 30 万行以上のコードを持ちながら本番で不可解な実行時例外が出ていない NoRedInk を挙げている"
     },
     {
       "id": "h-d39753e9",
@@ -203,16 +775,20 @@
       "tr": "ツールとエコシステム"
     },
     {
-      "id": "h-c2efa572",
+      "id": "h-5d36aed8",
       "kind": "html",
-      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
-      "tr": "Gleam は \"compiler, build tool, formatter, editor integrations, and package manager all built in\" で提供され、Elm はパッケージにセマンティックバージョニングを強制する"
+      "en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages; Flutter brings its own UI toolkit",
+      "tr": "Gleam は \"compiler, build tool, formatter, editor integrations, and package manager all built in\" で提供され、Elm はパッケージにセマンティックバージョニングを強制し、Flutter は独自の UI ツールキットを持つ",
+      "was_en": "Gleam ships \"compiler, build tool, formatter, editor integrations, and package manager all built in\"; Elm enforces semantic versioning on its packages",
+      "was_tr": "Gleam は \"compiler, build tool, formatter, editor integrations, and package manager all built in\" で提供され、Elm はパッケージにセマンティックバージョニングを強制する"
     },
     {
-      "id": "h-dd64be5b",
+      "id": "h-9e47459b",
       "kind": "html",
-      "en": "npm for packages; the VS Code extension is built from source",
-      "tr": "パッケージは npm。VS Code 拡張機能はソースからビルドする"
+      "en": "npm for packages; a VS Code extension on the Marketplace",
+      "tr": "パッケージは npm。VS Code 拡張機能は Marketplace にある",
+      "was_en": "npm for packages; the VS Code extension is built from source",
+      "was_tr": "パッケージは npm。VS Code 拡張機能はソースからビルドする"
     },
     {
       "id": "h-27445f6a",
@@ -221,10 +797,12 @@
       "tr": "出力先"
     },
     {
-      "id": "h-449df469",
+      "id": "h-6c5c5a02",
       "kind": "html",
-      "en": "Gleam also runs on the Erlang VM",
-      "tr": "Gleam は Erlang VM 上でも動く"
+      "en": "Gleam also runs on the Erlang VM; Dart compiles to WebAssembly as well as JavaScript; Kotlin shares code with Android, iOS and the JVM",
+      "tr": "Gleam は Erlang VM 上でも動く。Dart は JavaScript に加えて WebAssembly にもコンパイルされ、Kotlin は Android、iOS、JVM とコードを共有できる",
+      "was_en": "Gleam also runs on the Erlang VM",
+      "was_tr": "Gleam は Erlang VM 上でも動く"
     },
     {
       "id": "h-216bd394",
@@ -233,16 +811,44 @@
       "tr": "TypeScript のみ。Node とブラウザ向け"
     },
     {
-      "id": "h-939c7737",
+      "id": "h-24b31b4d",
       "kind": "html",
-      "en": "What Glyph does differently",
-      "tr": "Glyph が違うやり方をしている点"
+      "en": "No build step",
+      "tr": "ビルド手順なし",
+      "was_en": "What Glyph does differently",
+      "was_tr": "Glyph が違うやり方をしている点"
     },
     {
-      "id": "h-3e2381c1",
+      "id": "h-b1ba4e5b",
       "kind": "html",
-      "en": "Each of these was run on Glyph 0.1.149 for this page.",
-      "tr": "以下はどれも、このページのために Glyph 0.1.149 で実行したものです。"
+      "en": "JSDoc with <code>@ts-check</code> runs as written",
+      "tr": "<code>@ts-check</code> を付けた JSDoc は書いたまま動く",
+      "was_en": "Each of these was run on Glyph 0.1.149 for this page.",
+      "was_tr": "以下はどれも、このページのために Glyph 0.1.149 で実行したものです。"
+    },
+    {
+      "id": "h-874a917a",
+      "kind": "html",
+      "en": "<code>glyph build</code> and <code>tsc</code> run before anything else does",
+      "tr": "何かが動く前に <code>glyph build</code> と <code>tsc</code> が走る"
+    },
+    {
+      "id": "h-459bb5bb",
+      "kind": "html",
+      "en": "Where Glyph fits",
+      "tr": "Glyph の位置づけ"
+    },
+    {
+      "id": "h-b6c7784a",
+      "kind": "html",
+      "en": "Glyph keeps TypeScript's output and ecosystem and changes what you write: a stricter language with no <code>any</code> and no cast, whose compiler writes the TypeScript. It is aimed at codebases where an agent writes much of the code and people review it. If you searched for a language that compiles to TypeScript, this is one, and the four examples below show what that means in practice.",
+      "tr": "Glyph は TypeScript の出力とエコシステムをそのまま使い、書くものを変えます。<code>any</code> もキャストもない、より厳しい言語で、TypeScript はそのコンパイラが書きます。エージェントがコードの多くを書き、人がそれをレビューするコードベースを対象にしています。TypeScript にコンパイルされる言語を探していたなら、Glyph はその 1 つです。それが実際に何を意味するかを、下の 4 つの例で示します。"
+    },
+    {
+      "id": "h-5e1055d5",
+      "kind": "html",
+      "en": "<strong>Checked against Glyph 0.1.229 on 2026-12-11.</strong>",
+      "tr": "<strong>2026-12-11 に Glyph 0.1.229 で確認しました。</strong>"
     },
     {
       "id": "h-d2f85608",
@@ -263,16 +869,20 @@
       "tr": "npm パッケージをそれ自身の型宣言の型付きで import する"
     },
     {
-      "id": "h-0c3ce6cd",
+      "id": "h-8d190e75",
       "kind": "html",
-      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
-      "tr": "モジュールはパッケージを名前で import し、パッケージの <code>.d.ts</code> がすべての使用箇所に型を付けます。先に書いておくバインディングはありません。ReScript では \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\"（<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>）で、型は ReScript 側で宣言します。Gleam の external には型注釈が必要で、コンパイラは \"cannot verify that the function implemented in the other language returns the specified types\"（<a href=\"https://gleam.run/documentation/externals/\">externals</a>）とされています。Elm は flags、ports、カスタム要素を通じて JavaScript とやり取りします（<a href=\"https://guide.elm-lang.org/interop/\">interop</a>）。<code>pg</code> と <code>@types/pg</code> をインストールした状態で、次のコードは拒否されます。"
+      "en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first, where ReScript, Gleam, PureScript, Melange, Dart and Kotlin/JS each have you declare the JavaScript side yourself. With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "tr": "モジュールはパッケージを名前で import し、パッケージの <code>.d.ts</code> がすべての使用箇所に型を付けます。先に書いておくバインディングはありません。ReScript、Gleam、PureScript、Melange、Dart、Kotlin/JS では、どれも JavaScript 側を自分で宣言します。<code>pg</code> と <code>@types/pg</code> をインストールした状態で、次のコードは拒否されます。",
+      "was_en": "A module imports a package by name, and the package's <code>.d.ts</code> types every use. There is no binding to write first. In ReScript, \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\" (<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>), with the types declared on the ReScript side. Gleam's externals need type annotations, and the compiler \"cannot verify that the function implemented in the other language returns the specified types\" (<a href=\"https://gleam.run/documentation/externals/\">externals</a>). Elm talks to JavaScript through flags, ports and custom elements (<a href=\"https://guide.elm-lang.org/interop/\">interop</a>). With <code>pg</code> and <code>@types/pg</code> installed, this is refused:",
+      "was_tr": "モジュールはパッケージを名前で import し、パッケージの <code>.d.ts</code> がすべての使用箇所に型を付けます。先に書いておくバインディングはありません。ReScript では \"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values\"（<a href=\"https://rescript-lang.org/docs/manual/external\">external</a>）で、型は ReScript 側で宣言します。Gleam の external には型注釈が必要で、コンパイラは \"cannot verify that the function implemented in the other language returns the specified types\"（<a href=\"https://gleam.run/documentation/externals/\">externals</a>）とされています。Elm は flags、ports、カスタム要素を通じて JavaScript とやり取りします（<a href=\"https://guide.elm-lang.org/interop/\">interop</a>）。<code>pg</code> と <code>@types/pg</code> をインストールした状態で、次のコードは拒否されます。"
     },
     {
-      "id": "h-8d75025c",
+      "id": "h-8232e95b",
       "kind": "html",
-      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
-      "tr": "コードが <code>TS2322</code> なのは、ライブラリの値を検査するのが <code>tsc</code> で、その結果が Glyph の行に対応付けられているからです。Glyph 自身の型検査はそれらを見ないので、<code>glyph check --no-tsc</code>、エディタ、MCP のツールはこのエラーを見逃します（G257）。また、<code>.d.ts</code> から import した型には実行時の検査がありません。"
+      "en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, and the error is mapped back onto the Glyph line. Glyph's own checker does not read <code>.d.ts</code> files, so <code>glyph check --no-tsc</code>, the editor and the MCP tools pass this program, as the second run shows. React's hooks are the one exception: the checker types them from a table it holds. A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "tr": "コードが <code>TS2322</code> なのは、ライブラリの値を検査するのが <code>tsc</code> だからで、そのエラーが Glyph の行に対応付けられています。Glyph 自身の型検査は <code>.d.ts</code> ファイルを読まないので、2 回目の実行が示すとおり、<code>glyph check --no-tsc</code>、エディタ、MCP のツールはこのプログラムを通します。唯一の例外は React のフックで、型検査は内部に持つ表をもとにその型を付けます。また、<code>.d.ts</code> から import した型には実行時の検査がありません。",
+      "was_en": "The code is <code>TS2322</code> because <code>tsc</code> is what checks a library's values, mapped back onto the Glyph line. Glyph's own checker does not see them, so <code>glyph check --no-tsc</code>, the editor and the MCP tools miss this error (G257). A type imported from a <code>.d.ts</code> also has no runtime check.",
+      "was_tr": "コードが <code>TS2322</code> なのは、ライブラリの値を検査するのが <code>tsc</code> で、その結果が Glyph の行に対応付けられているからです。Glyph 自身の型検査はそれらを見ないので、<code>glyph check --no-tsc</code>、エディタ、MCP のツールはこのエラーを見逃します（G257）。また、<code>.d.ts</code> から import した型には実行時の検査がありません。"
     },
     {
       "id": "h-7d263a14",
@@ -281,16 +891,20 @@
       "tr": "型からバリデータを生成する"
     },
     {
-      "id": "h-af555a20",
+      "id": "h-a66c86c4",
       "kind": "html",
-      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
-      "tr": "すべてのレコードとユニオンは宣言から生成された実行時の検査を持つので、データが合わないとき <code>json.parse&lt;User&gt;</code> は <code>Err</code> を返します。Elm では形ごとにデコーダを書き、ガイドには \"the decoders people write end up working as a validation phase\" とあります（<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>）。"
+      "en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. Elm and Gleam have you write a decoder for each shape, and ReScript's typed <code>JSON.parse</code> binding checks nothing.",
+      "tr": "すべてのレコードとユニオンは宣言から生成された実行時の検査を持つので、データが合わないとき <code>json.parse&lt;User&gt;</code> は <code>Err</code> を返します。Elm と Gleam では形ごとにデコーダを書き、ReScript の型付き <code>JSON.parse</code> バインディングは何も検査しません。",
+      "was_en": "Every record and union carries a runtime check generated from its declaration, so <code>json.parse&lt;User&gt;</code> returns <code>Err</code> when the data does not match. In Elm you write a decoder for each shape, and its guide notes that \"the decoders people write end up working as a validation phase\" (<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>).",
+      "was_tr": "すべてのレコードとユニオンは宣言から生成された実行時の検査を持つので、データが合わないとき <code>json.parse&lt;User&gt;</code> は <code>Err</code> を返します。Elm では形ごとにデコーダを書き、ガイドには \"the decoders people write end up working as a validation phase\" とあります（<a href=\"https://guide.elm-lang.org/effects/json.html\">JSON</a>）。"
     },
     {
-      "id": "h-e12a02b6",
+      "id": "h-e00a98a5",
       "kind": "html",
-      "en": "main.glyph: prints \"refused\", because the JSON has no email",
-      "tr": "main.glyph：JSON に email がないので \"refused\" と出力する"
+      "en": "The JSON has no <code>email</code>, so the program prints <code>refused</code> and exits 1.",
+      "tr": "JSON に <code>email</code> がないので、プログラムは <code>refused</code> と出力し、終了コード 1 で終わります。",
+      "was_en": "main.glyph: prints \"refused\", because the JSON has no email",
+      "was_tr": "main.glyph：JSON に email がないので \"refused\" と出力する"
     },
     {
       "id": "h-0b211920",
@@ -299,16 +913,20 @@
       "tr": "変更が何を壊すかにコンパイラが答える"
     },
     {
-      "id": "h-e65ec874",
+      "id": "h-681c6181",
       "kind": "html",
-      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
-      "tr": "編集の前に、エージェントは変更がどの箇所に及ぶかを、MCP（<code>glyph_impact</code>）や <code>glyph query impact</code> で問い合わせられます。網羅的な <code>match</code> が 1 つと <code>else</code> で終わる match が 1 つあるユニオン <code>Plan = Free | Pro | Team</code> で新しいバリアントについて聞くと、箇所ごとに答えが返ります。"
+      "en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. Here is a union with one <code>match</code> that ends in <code>else</code> and one that names every variant:",
+      "tr": "編集の前に、エージェントは変更がどの箇所に及ぶかを、MCP（<code>glyph_impact</code>）や <code>glyph query impact</code> で問い合わせられます。次のユニオンには、<code>else</code> で終わる <code>match</code> が 1 つと、すべてのバリアントを名指しする match が 1 つあります。",
+      "was_en": "Before an edit, an agent can ask which places a change reaches, over MCP (<code>glyph_impact</code>) or with <code>glyph query impact</code>. On a union <code>Plan = Free | Pro | Team</code> with one exhaustive <code>match</code> and one that ends in <code>else</code>, asking about a new variant answers per site:",
+      "was_tr": "編集の前に、エージェントは変更がどの箇所に及ぶかを、MCP（<code>glyph_impact</code>）や <code>glyph query impact</code> で問い合わせられます。網羅的な <code>match</code> が 1 つと <code>else</code> で終わる match が 1 つあるユニオン <code>Plan = Free | Pro | Team</code> で新しいバリアントについて聞くと、箇所ごとに答えが返ります。"
     },
     {
-      "id": "h-4227f025",
+      "id": "h-6929c137",
       "kind": "html",
-      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
-      "tr": "2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。その他のツールは<a href=\"/agents/\">エージェント開発者向け</a>のページにあります。"
+      "en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. The <a href=\"/answers/impact/\">impact answer</a> walks through the rest of the output, and <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "tr": "2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。出力の残りは<a href=\"/answers/impact/\">影響範囲の回答</a>で順に説明しており、その他のツールは<a href=\"/agents/\">エージェント開発者向け</a>のページにあります。",
+      "was_en": "The second site would fail to compile after the change, which any of these compilers would also tell you once the change is made. The first would keep compiling and send the new case to its <code>else</code>, and the query is what names it. <a href=\"/agents/\">For agent builders</a> lists the other tools.",
+      "was_tr": "2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。その他のツールは<a href=\"/agents/\">エージェント開発者向け</a>のページにあります。"
     },
     {
       "id": "h-738097d0",
@@ -317,10 +935,18 @@
       "tr": "このページが主張しないこと"
     },
     {
-      "id": "h-9acaa78c",
+      "id": "h-c9ba1227",
       "kind": "html",
-      "en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
-      "tr": "エラーメッセージ、コンパイル速度、実行時の性能は比較していません。また、3 つのどれかを Glyph から呼び出すことも、その逆も試していません。引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href=\"/evidence/\">根拠のページ</a>を見てご自身で確かめてください。"
+      "en": "It has not compared error messages, compile speed, bundle size or runtime performance, and it has not built the same program in each language. It has not tried calling any of these languages from Glyph or the other way round. The \"Best fit\" column is a reading of each project's own documentation, not a measurement, and an option's place in the list is not a ranking.",
+      "tr": "エラーメッセージ、コンパイル速度、バンドルサイズ、実行時の性能は比較していません。同じプログラムを各言語で作ることもしていません。これらの言語のどれかを Glyph から呼び出すことも、その逆も試していません。「向いている用途」の列は各プロジェクト自身のドキュメントを読んだもので、測定ではありません。一覧の中の順番も順位ではありません。",
+      "was_en": "It has not compared error messages, compile speed or runtime performance, and it has not tried calling any of the three from Glyph or the other way round. The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "was_tr": "エラーメッセージ、コンパイル速度、実行時の性能は比較していません。また、3 つのどれかを Glyph から呼び出すことも、その逆も試していません。引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href=\"/evidence/\">根拠のページ</a>を見てご自身で確かめてください。"
+    },
+    {
+      "id": "h-7fb92c99",
+      "kind": "html",
+      "en": "The quotes describe each project in its own words; how well each lives up to them is for you to check, as it is for Glyph's own claims on <a href=\"/evidence/\">the evidence page</a>.",
+      "tr": "引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href=\"/evidence/\">根拠のページ</a>を見てご自身で確かめてください。"
     }
   ]
 }

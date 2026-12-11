@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ReScript、Gleam、Elm ではなぜ駄目なのか · Glyph</title>
-    <meta name="description" content="JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。" />
+    <title>TypeScript の代替言語の比較：Flow、ReScript、Elm · Glyph</title>
+    <meta name="description" content="JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較：出力、npm の使い方、実行時の JSON、向いている用途。Glyph はその 1 行です。" />
     <link rel="canonical" href="https://glyphlang.io/ja/design/vs-rescript-gleam-elm/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/ja/design/vs-rescript-gleam-elm/" />
-    <meta property="og:title" content="ReScript、Gleam、Elm ではなぜ駄目なのか" />
-    <meta property="og:description" content="JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。" />
+    <meta property="og:title" content="TypeScript の代替言語の比較：Flow、ReScript、Elm" />
+    <meta property="og:description" content="JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較：出力、npm の使い方、実行時の JSON、向いている用途。Glyph はその 1 行です。" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"},{"@type":"ListItem","position":3,"name":"ReScript、Gleam、Elm ではなぜ駄目なのか","item":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#article","headline":"ReScript、Gleam、Elm ではなぜ駄目なのか","description":"JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。","url":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb"},"mentions":[{"@type":"ComputerLanguage","name":"TypeScript","url":"https://www.typescriptlang.org/","sameAs":["https://en.wikipedia.org/wiki/TypeScript","https://www.wikidata.org/wiki/Q978185"]},{"@type":"ComputerLanguage","name":"JSDoc","url":"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html","sameAs":["https://en.wikipedia.org/wiki/JSDoc","https://www.wikidata.org/wiki/Q2089685"]},{"@type":"ComputerLanguage","name":"Flow","url":"https://flow.org/"},{"@type":"ComputerLanguage","name":"ReScript","url":"https://rescript-lang.org/","sameAs":["https://en.wikipedia.org/wiki/ReScript","https://www.wikidata.org/wiki/Q116885321"]},{"@type":"ComputerLanguage","name":"Elm","url":"https://elm-lang.org/","sameAs":["https://en.wikipedia.org/wiki/Elm_(programming_language)","https://www.wikidata.org/wiki/Q5366250"]},{"@type":"ComputerLanguage","name":"PureScript","url":"https://www.purescript.org/","sameAs":["https://en.wikipedia.org/wiki/PureScript","https://www.wikidata.org/wiki/Q65082796"]},{"@type":"ComputerLanguage","name":"Gleam","url":"https://gleam.run/","sameAs":["https://en.wikipedia.org/wiki/Gleam_(programming_language)","https://www.wikidata.org/wiki/Q66370905"]},{"@type":"ComputerLanguage","name":"Reason","url":"https://reasonml.github.io/","sameAs":["https://en.wikipedia.org/wiki/Reason_(programming_language)","https://www.wikidata.org/wiki/Q63565848"]},{"@type":"SoftwareApplication","name":"Melange","url":"https://melange.re/"},{"@type":"ComputerLanguage","name":"Dart","url":"https://dart.dev/","sameAs":["https://en.wikipedia.org/wiki/Dart_(programming_language)","https://www.wikidata.org/wiki/Q406009"]},{"@type":"ComputerLanguage","name":"Kotlin","url":"https://kotlinlang.org/","sameAs":["https://en.wikipedia.org/wiki/Kotlin","https://www.wikidata.org/wiki/Q3816639"]}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"},{"@type":"ListItem","position":3,"name":"TypeScript の代替言語の比較：Flow、ReScript、Elm","item":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#article","headline":"TypeScript の代替言語の比較：Flow、ReScript、Elm","description":"JSDoc、Flow、ReScript、Elm、PureScript、Gleam、Dart、Kotlin/JS を並べて比較：出力、npm の使い方、実行時の JSON、向いている用途。Glyph はその 1 行です。","url":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb"},"mentions":[{"@type":"ComputerLanguage","name":"TypeScript","url":"https://www.typescriptlang.org/","sameAs":["https://en.wikipedia.org/wiki/TypeScript","https://www.wikidata.org/wiki/Q978185"]},{"@type":"ComputerLanguage","name":"JSDoc","url":"https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html","sameAs":["https://en.wikipedia.org/wiki/JSDoc","https://www.wikidata.org/wiki/Q2089685"]},{"@type":"ComputerLanguage","name":"Flow","url":"https://flow.org/"},{"@type":"ComputerLanguage","name":"ReScript","url":"https://rescript-lang.org/","sameAs":["https://en.wikipedia.org/wiki/ReScript","https://www.wikidata.org/wiki/Q116885321"]},{"@type":"ComputerLanguage","name":"Elm","url":"https://elm-lang.org/","sameAs":["https://en.wikipedia.org/wiki/Elm_(programming_language)","https://www.wikidata.org/wiki/Q5366250"]},{"@type":"ComputerLanguage","name":"PureScript","url":"https://www.purescript.org/","sameAs":["https://en.wikipedia.org/wiki/PureScript","https://www.wikidata.org/wiki/Q65082796"]},{"@type":"ComputerLanguage","name":"Gleam","url":"https://gleam.run/","sameAs":["https://en.wikipedia.org/wiki/Gleam_(programming_language)","https://www.wikidata.org/wiki/Q66370905"]},{"@type":"ComputerLanguage","name":"Reason","url":"https://reasonml.github.io/","sameAs":["https://en.wikipedia.org/wiki/Reason_(programming_language)","https://www.wikidata.org/wiki/Q63565848"]},{"@type":"SoftwareApplication","name":"Melange","url":"https://melange.re/"},{"@type":"ComputerLanguage","name":"Dart","url":"https://dart.dev/","sameAs":["https://en.wikipedia.org/wiki/Dart_(programming_language)","https://www.wikidata.org/wiki/Q406009"]},{"@type":"ComputerLanguage","name":"Kotlin","url":"https://kotlinlang.org/","sameAs":["https://en.wikipedia.org/wiki/Kotlin","https://www.wikidata.org/wiki/Q3816639"]}]}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-rescript-gleam-elm/" />
@@ -405,7 +405,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fdesign%2Fvs-rescript-gleam-elm%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fdesign%2Fvs-rescript-gleam-elm%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2Fvs-rescript-gleam-elm%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/design/vs-rescript-gleam-elm/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -424,48 +423,150 @@
     <main id="main">
     <article class="answer-page">
       <p class="q-eyebrow">設計 &middot; 比較</p>
-      <h1 class="q-title">ReScript、Gleam、Elm ではなぜ駄目なのか</h1>
+      <h1 class="q-title">TypeScript の代替言語の比較</h1>
 
       <p class="short-answer">
-        3 つとも JavaScript にコンパイルされる型付き言語で、どれも Glyph より歴史が長く、広く使われ、安定しています。新しいコードベースのために言語を選んでいて、TypeScript に近い位置にとどまる必要がないなら、まずこれらを検討する価値があります。Glyph の違いはもっと限られたものです。JavaScript ではなく TypeScript のソースを出力すること、npm パッケージをそれ自身の <code>.d.ts</code> の型付きで import すること、型から実行時バリデータを生成すること、そしてコンパイラがエージェントのために影響範囲のクエリに答えることです。
+        代替手段は 3 種類に分かれます。1 つ目は素の JavaScript を検査し、JavaScript のまま残すもので、<code>@ts-check</code> を付けた JSDoc と Flow がこれにあたります。2 つ目は JavaScript にコンパイルされる別の言語で、ReScript、Elm、PureScript、Gleam、そして Reason と Melange の組み合わせです。3 つ目は JavaScript をターゲットに持つ汎用言語で、Dart と Kotlin/JS です。Glyph はどれにもあたりません。TypeScript のソースにコンパイルされるので、出力は <code>tsc</code> が検査する普通の <code>.ts</code> で、Glyph をやめてもそのまま手元に残ります。
       </p>
 
       <div class="detail">
-        <h2 class="block-label" id="when-to-stay-on-typescript">それぞれが自身をどう説明しているか<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          ReScript のホームページは "JavaScript Made Simple for Humans and AI" と "Types &gt; Vibes" を掲げ、"compiles to clean, efficient JavaScript" で "No <code>any</code>, no magic types, no surprise <code>undefined</code>." だと述べています。また "automatically generate TypeScript types" できるとしています（<a href="https://rescript-lang.org/">rescript-lang.org</a>）。
+          2026-12-11 に、各プロジェクト自身のドキュメントと Glyph 0.1.229 に照らして確認しました。下の各セルは出典のページにリンクしています。「記載なし」は読んだページに書かれていないという意味で、その機能がないという意味ではありません。
         </p>
-        <p>
-          Gleam のホームページは自身を "a friendly language for building type-safe systems that scale" と呼び、"No null values, no exceptions, clear error messages" を挙げています。Erlang VM 上で動き、"can additionally compile to JavaScript"、さらに "also generates TypeScript definitions" とあります（<a href="https://gleam.run/">gleam.run</a>）。
-        </p>
-        <p>
-          Elm のホームページは "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions" を "reliable web applications" のための言語として紹介し、Elm は "detects all API changes automatically" ことで "guarantee that every single Elm package follows semantic versioning" と述べています（<a href="https://elm-lang.org/">elm-lang.org</a>）。
-        </p>
-        <p>これらの引用は 2026-11-19 に確認したものです。</p>
-
-        <h2 class="block-label" id="jsdoc-and-ts-check">相手のほうが優れている点<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="このセクションへのリンク">#</a></h2>
       </div>
 
       <div class="table-scroll">
         <table class="ref-table">
           <thead>
-            <tr><th>分野</th><th>ReScript、Gleam、Elm</th><th>Glyph</th></tr>
+            <tr><th>選択肢</th><th>どんなものか</th><th>出力</th><th>npm パッケージの使い方</th><th>実行時の型付き JSON</th><th>向いている用途</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Area">成熟度</td><td data-label="ReScript, Gleam, Elm">何年もの本番運用の実績。ReScript のホームページには企業ロゴが並び、Elm のホームページは 30 万行以上のコードを持ちながら本番で不可解な実行時例外が出ていない NoRedInk を挙げている</td><td data-label="Glyph">アーリープレビューで 1.0 前。主に 1 人でメンテナンスしており、多くのリリースが Breaking</td></tr>
-            <tr><td data-label="Area">保証</td><td data-label="ReScript, Gleam, Elm">Elm は実行時例外なし、Gleam は null 値も例外もなし、ReScript は <code>any</code> も予期しない <code>undefined</code> もなしと主張している</td><td data-label="Glyph"><code>any</code> もキャストもないが、既知の穴 1 件を<a href="/ja/catches/#not-yet">公開しており</a>、npm パッケージの中で throw された例外は今も <code>Result</code> をすり抜ける</td></tr>
-            <tr><td data-label="Area">エラーメッセージ</td><td data-label="ReScript, Gleam, Elm">Elm のホームページは "friendly error messages" を掲げ、Gleam は "clear error messages" を約束している。どちらも長年の利用者に支えられている</td><td data-label="Glyph">すべてのエラーに固定のコードとヘルプ行があるが、使われてきた量ははるかに少ない</td></tr>
-            <tr><td data-label="Area">ツールとエコシステム</td><td data-label="ReScript, Gleam, Elm">Gleam は "compiler, build tool, formatter, editor integrations, and package manager all built in" で提供され、Elm はパッケージにセマンティックバージョニングを強制する</td><td data-label="Glyph">パッケージは npm。VS Code 拡張機能はソースからビルドする</td></tr>
-            <tr><td data-label="Area">出力先</td><td data-label="ReScript, Gleam, Elm">Gleam は Erlang VM 上でも動く</td><td data-label="Glyph">TypeScript のみ。Node とブラウザ向け</td></tr>
+            <tr><td data-label="Option">TypeScript そのもの</td><td data-label="What it is">"JavaScript with syntax for types"（<a href="https://www.typescriptlang.org/">typescriptlang.org</a>）</td><td data-label="Output">JavaScript。型注釈は消去される（<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">ハンドブック</a>）</td><td data-label="Using an npm package"><code>@types</code> パッケージ、またはパッケージに同梱された型宣言を読む（<a href="https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html">型宣言の利用</a>）</td><td data-label="Typed JSON at run time">いいえ："Type annotations never change the runtime behavior"（<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">ハンドブック</a>）</td><td data-label="Best fit">他のすべての行を測る基準</td></tr>
+            <tr><td data-label="Option">JSDoc + <code>@ts-check</code></td><td data-label="What it is"><code>.js</code> ファイル内の JSDoc コメントに対する TypeScript の型検査（<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">ハンドブック</a>）</td><td data-label="Output">書いたままの JavaScript</td><td data-label="Using an npm package">import 型と <code>@import</code> で別モジュールの型宣言を読む（<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc の型</a>）</td><td data-label="Typed JSON at run time">いいえ。型は検査のためだけに存在する</td><td data-label="Best fit">JavaScript のままでなければならないコード</td></tr>
+            <tr><td data-label="Option">Flow</td><td data-label="What it is">"a typed dialect of JavaScript"（<a href="https://flow.org/">flow.org</a>）</td><td data-label="Output">JavaScript。Babel か <code>flow-remove-types</code> で型を取り除いた後のもの（<a href="https://flow.org/en/docs/getting-started/">入門</a>）</td><td data-label="Using an npm package"><code>flow-typed/</code> に置くライブラリ定義。ない場合、すべての export が <code>any</code> になる（<a href="https://flow.org/en/docs/libdefs/">libdefs</a>）</td><td data-label="Typed JSON at run time">いいえ。注釈はコードの実行前に取り除かれる</td><td data-label="Best fit">すでに Flow を使っているコードベース、React コンポーネント（<a href="https://flow.org/">flow.org</a>）</td></tr>
+            <tr><td data-label="Option">ReScript</td><td data-label="What it is">"compiles to clean, efficient JavaScript" とされる型付き言語（<a href="https://rescript-lang.org/">rescript-lang.org</a>）</td><td data-label="Output">JavaScript と、生成された TypeScript の型（<a href="https://rescript-lang.org/">rescript-lang.org</a>）</td><td data-label="Using an npm package">型を自分で書く <code>external</code> バインディング（<a href="https://rescript-lang.org/docs/manual/external">external</a>）</td><td data-label="Typed JSON at run time">型付きの <code>JSON.parse</code> バインディングには "no guarantee that e.g. the data is correctly shaped"（<a href="https://rescript-lang.org/docs/manual/json">JSON</a>）</td><td data-label="Best fit">npm を通じて JavaScript プロジェクトに追加する新しいコード（<a href="https://rescript-lang.org/">rescript-lang.org</a>）</td></tr>
+            <tr><td data-label="Option">Elm</td><td data-label="What it is">"A delightful language for reliable web applications"（<a href="https://elm-lang.org/">elm-lang.org</a>）</td><td data-label="Output"><code>Elm.Main.init()</code> を公開する JavaScript ファイル（<a href="https://guide.elm-lang.org/interop/">interop</a>）</td><td data-label="Using an npm package">Elm のコードからは使えない。flags、ports、カスタム要素で JavaScript とやり取りする（<a href="https://guide.elm-lang.org/interop/">interop</a>）</td><td data-label="Typed JSON at run time">自分で書くデコーダ（<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>）</td><td data-label="Best fit">Elm の中で完結できるフロントエンド（<a href="https://elm-lang.org/">elm-lang.org</a>）</td></tr>
+            <tr><td data-label="Option">PureScript</td><td data-label="What it is">"A strongly-typed functional programming language that compiles to JavaScript"（<a href="https://www.purescript.org/">purescript.org</a>）</td><td data-label="Output">PureScript のモジュールごとに 1 つの ES モジュール（<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">入門</a>）</td><td data-label="Using an npm package">export に自分で型を割り当てる foreign モジュール（<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>）</td><td data-label="Typed JSON at run time">記載なし</td><td data-label="Best fit">JavaScript 上で Haskell 風の関数型コードを書きたいチーム</td></tr>
+            <tr><td data-label="Option">Gleam</td><td data-label="What it is">"a friendly language for building type-safe systems that scale"（<a href="https://gleam.run/">gleam.run</a>）</td><td data-label="Output">Erlang、または TypeScript の型定義付きの JavaScript（<a href="https://gleam.run/">gleam.run</a>）</td><td data-label="Using an npm package">コンパイラが "cannot verify" とする型注釈を付けた external（<a href="https://gleam.run/documentation/externals/">externals</a>）</td><td data-label="Typed JSON at run time"><code>gleam/dynamic/decode</code> のデコーダ（<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>）</td><td data-label="Best fit">Erlang VM 上で動き、ブラウザでも動かしたいプロジェクト（<a href="https://gleam.run/">gleam.run</a>）</td></tr>
+            <tr><td data-label="Option">Reason + Melange</td><td data-label="What it is">OCaml の構文の 1 つである Reason と、"OCaml for JavaScript developers" とされる Melange（<a href="https://reasonml.github.io/">reasonml.github.io</a>、<a href="https://melange.re/v7.0.1/">melange.re</a>）</td><td data-label="Output">Melange を通じた JavaScript（<a href="https://reasonml.github.io/">reasonml.github.io</a>）</td><td data-label="Using an npm package">型注釈付きのバインディング（<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">バインディング</a>）</td><td data-label="Typed JSON at run time">記載なし</td><td data-label="Best fit">OCaml と JavaScript で共有するコード（<a href="https://reasonml.github.io/">reasonml.github.io</a>）</td></tr>
+            <tr><td data-label="Option">Dart</td><td data-label="What it is">"a client-optimized language for developing fast apps on any platform"（<a href="https://dart.dev/overview">dart.dev</a>）</td><td data-label="Output">Web 向けには JavaScript または WebAssembly（<a href="https://dart.dev/overview">dart.dev</a>）</td><td data-label="Using an npm package">自分で宣言する external な interop メンバー（<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>）</td><td data-label="Typed JSON at run time"><code>json_serializable</code> が生成するコード（<a href="https://dart.dev/libraries/serialization/json">JSON</a>）</td><td data-label="Best fit">Web もターゲットにする Flutter アプリ（<a href="https://dart.dev/overview">dart.dev</a>）</td></tr>
+            <tr><td data-label="Option">Kotlin/JS</td><td data-label="What it is">Kotlin の JavaScript ターゲット（<a href="https://kotlinlang.org/docs/js-overview.html">概要</a>）</td><td data-label="Output">JavaScript、ES5 から ES2020 まで（<a href="https://kotlinlang.org/docs/js-overview.html">概要</a>）</td><td data-label="Using an npm package">ラッパーか <code>external</code> 宣言、または型安全性のない <code>dynamic</code>（<a href="https://kotlinlang.org/docs/js-interop.html">interop</a>）</td><td data-label="Typed JSON at run time"><code>kotlinx.serialization</code>（<a href="https://kotlinlang.org/docs/serialization.html">シリアライズ</a>）</td><td data-label="Best fit">JVM のバックエンドやモバイルアプリと共有するロジック（<a href="https://kotlinlang.org/docs/js-overview.html">概要</a>）</td></tr>
+            <tr><td data-label="Option">Glyph</td><td data-label="What it is">エージェントが書き、人がレビューするコードのための型付き言語</td><td data-label="Output"><code>tsc --strict</code> で検査される TypeScript のソース（<a href="/ja/from-typescript/#what-the-emitted-typescript-looks-like">出力される TypeScript</a>）</td><td data-label="Using an npm package">名前で import し、パッケージ自身の <code>.d.ts</code> をもとに <code>tsc</code> が型を付ける（<a href="/ja/answers/imports/">import</a>）</td><td data-label="Typed JSON at run time">型から生成される検査：<code>json.parse&lt;User&gt;</code>（<a href="/ja/answers/typed-apis/">バリデータ</a>）</td><td data-label="Best fit">エージェントがコードの多くを書く TypeScript のコードベース。1.0 前</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="flow">Glyph が違うやり方をしている点<a class="h-anchor" href="#flow" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          以下はどれも、このページのために Glyph 0.1.149 で実行したものです。
+          ドキュメントは 2026-12-11 に読んだものです。行の並びは、TypeScript の代替を尋ねられたときに各選択肢が挙がる頻度に従ったもので、順位ではありません。Deno や Bun のようなランタイムは含めていません。これらは TypeScript を置き換えるのではなく、TypeScript を実行するものだからです。
         </p>
+
+        <h2 class="block-label" id="when-to-stay-on-typescript">TypeScript にとどまるべきとき<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          代替を探す理由の多くは、TypeScript を離れなくても解決できます。より厳しい <code>tsconfig</code>（<code>strict</code>、<code>noUncheckedIndexedAccess</code>、<code>exactOptionalPropertyTypes</code>）で、探し始めるきっかけになる穴のいくつかは塞がります。ビルドの手順が問題なら、<code>@ts-check</code> を付けた JSDoc で素の <code>.js</code> ファイルを同じ型検査の下に置けます。エラー処理が問題なら、Effect のようなライブラリが TypeScript の中で型付きのエラーを提供します。ライブラリと言語の比較は <a href="/ja/design/vs-effect/">Glyph と Effect</a> にあります。チーム内の一貫性が問題なら、lint の設定とスキーマライブラリでかなりの部分をまかなえます。厳格な <code>tsc</code>、zod、eslint でもまだ通ってしまうものは <a href="/ja/answers/vs-tooled-ts/">Glyph とツールを揃えた TypeScript の比較</a>に挙げています。
+        </p>
+        <p>
+          別の言語がそのコストに見合うのは、設定ファイルで無効にできない保証が欲しいとき、あるいは TypeScript にない実行モデルが欲しいときです。Elm のアーキテクチャ、Erlang VM、Flutter がそれにあたります。
+        </p>
+
+        <h2 class="block-label" id="jsdoc-and-ts-check">JSDoc と @ts-check<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          TypeScript は素の JavaScript を検査できます。ハンドブックによれば、<code>.js</code> ファイルでは "types can often be inferred" とされ、できない場合は "they can be specified using JSDoc syntax" とあります。ファイルの 1 行目に <code>// @ts-check</code> を加えると、TypeScript はそのファイルのエラーを報告します（<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">JS プロジェクト</a>）。import 型と <code>@import</code> タグは別モジュールの型宣言を取り込み、これらは "don't actually import files at runtime" とされています（<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc の型</a>）。
+        </p>
+        <p>
+          コードを JavaScript のままにしておく必要があるときに選びます。ソースをそのまま配布するライブラリ、コンパイルの手順を持ちたくないチーム、1 ファイルずつ型を入れていくコードベースなどです。トレードオフとして、型はコメントの中に書くので、ジェネリクスやユニオンが出てくると長くなります。また、型検査は同じもので、抜け道（<code>any</code>、<code>// @ts-ignore</code>、<code>// @ts-expect-error</code>）も同じです。TypeScript の型の別の書き方であって、より厳しいものではありません。
+        </p>
+
+        <h2 class="block-label" id="flow">Flow<a class="h-anchor" href="#flow" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Flow のホームページは自身を "a typed dialect of JavaScript" と呼び、"looks like TypeScript now" としています。<code>component</code>、<code>renders</code>、<code>match</code> が追加されています（<a href="https://flow.org/">flow.org</a>）。このページの確認時点では v0.346.0 でした。コードを実行する前に "setup a compiler to strip away Flow types" 必要があり、Babel か <code>flow-remove-types</code> を使います（<a href="https://flow.org/en/docs/getting-started/">入門</a>）。
+        </p>
+        <p>
+          コードベースがすでに Flow を使っているとき、あるいは React 向けの機能が目当てのときに選びます。特定のコンポーネントを描画するコンポーネントだけを受け付ける prop や、ケースの漏れが検査される <code>match</code> です。トレードオフは npm です。Flow はパッケージの TypeScript の型宣言を読みません。flow-typed リポジトリで見つけるか自分で書いた、<code>flow-typed/</code> のライブラリ定義を読みます。ライブラリ定義のない依存パッケージは "all of its exports" が <code>any</code> になります（<a href="https://flow.org/en/docs/libdefs/">libdefs</a>）。
+        </p>
+
+        <h2 class="block-label" id="rescript">ReScript<a class="h-anchor" href="#rescript" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          ReScript のホームページは "JavaScript Made Simple for Humans and AI" を掲げ、"No <code>any</code>, no magic types, no surprise <code>undefined</code>." を約束しています。"compiles to clean, efficient JavaScript" で、"automatically generate TypeScript types" ことができ、やめるときは "remove all source files and keep its clean JavaScript output" とあります（<a href="https://rescript-lang.org/">rescript-lang.org</a>）。
+        </p>
+        <p>
+          OCaml 系の健全な型システムが欲しく、既存の JavaScript プロジェクトに npm で追加できる新しいコードに選びます。トレードオフは境界です。"<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values" であり、"The type for the binding is mandatory" です（<a href="https://rescript-lang.org/docs/manual/external">external</a>）。使う JavaScript の値ごとに型を自分で書き、コンパイラはそれをそのまま信じます。JSON のガイドは <code>JSON.parse</code> を期待する型にバインドし、"no guarantee that e.g. the data is correctly shaped" と注記しています（<a href="https://rescript-lang.org/docs/manual/json">JSON</a>）。
+        </p>
+
+        <h2 class="block-label" id="elm">Elm<a class="h-anchor" href="#elm" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Elm は自身を "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions." と説明しています。ホームページは NoRedInk を挙げ、30 万行以上を書いた後も "they still have not had to scramble to fix a confusing runtime exception in production." としています。また、Elm は "guarantee that every single Elm package follows semantic versioning precisely" できるとしています（<a href="https://elm-lang.org/">elm-lang.org</a>）。
+        </p>
+        <p>
+          Elm のアーキテクチャの中で作れるフロントエンドに選びます。その場合、保証がアプリケーション全体に及びます。トレードオフは周りを囲む壁です。Elm は flags、ports、カスタム要素という "three interop mechanisms" で JavaScript とつながります（<a href="https://guide.elm-lang.org/interop/">interop</a>）。そのため npm パッケージは Elm から呼び出されるのではなく、port の JavaScript 側で動きます。JSON は自分で書くデコーダを通して入ってきます。ガイドには "The decoders people write end up working as a validation phase" とあります（<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>）。
+        </p>
+
+        <h2 class="block-label" id="purescript">PureScript<a class="h-anchor" href="#purescript" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          PureScript は "A strongly-typed functional programming language that compiles to JavaScript" で、利点として "Compile to readable JavaScript and reuse existing JavaScript code easily" を挙げています（<a href="https://www.purescript.org/">purescript.org</a>）。各モジュールはそれぞれ 1 つの ES モジュールになり、"PureScript code does not rely on any runtime libraries" とされています（<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">入門</a>）。
+        </p>
+        <p>
+          チームが Haskell 風の型クラスに慣れていて、それを JavaScript のランタイムで使いたいなら選びます。トレードオフは、構文と書き方の両面での TypeScript との距離と、外部関数インターフェースです。JavaScript は foreign モジュールを通して入ってきて、そこでは "we simply assign a type to the exports" です。ガイドはその境界について率直で、"Once you step outside the safe confines of the PureScript type system, nothing is guaranteed" と書いています（<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>）。
+        </p>
+
+        <h2 class="block-label" id="gleam">Gleam<a class="h-anchor" href="#gleam" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Gleam は "a friendly language for building type-safe systems that scale" で、Erlang 仮想マシン上で動きます。"can additionally compile to JavaScript"、"also generates TypeScript definitions" とあり、"compiler, build tool, formatter, editor integrations, and package manager all built in" で提供されます（<a href="https://gleam.run/">gleam.run</a>）。型のないデータは <code>gleam/dynamic/decode</code> を通ります。これは "a type-safe and composable way to convert dynamic data into some desired type" です（<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>）。
+        </p>
+        <p>
+          Erlang VM を使う計画があるとき、あるいは BEAM のバックエンドとブラウザのフロントエンドを 1 つの言語で書けることに魅力を感じるときに選びます。TypeScript のチームにとってのトレードオフは、JavaScript が 2 番目のターゲットであることと、npm のコードが external を通して入ってくることです。その型注釈は "must always be written" で、コンパイラは "cannot verify that the function implemented in the other language returns the specified types" とされています（<a href="https://gleam.run/documentation/externals/">externals</a>）。
+        </p>
+
+        <h2 class="block-label" id="reason-and-melange">Reason と Melange<a class="h-anchor" href="#reason-and-melange" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Reason は "lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems" もので、サイトには "Use Melange to compile to JavaScript" とあります（<a href="https://reasonml.github.io/">reasonml.github.io</a>）。Melange は自身を "OCaml for JavaScript developers" と呼び、"Use existing JavaScript packages from NPM" ことができ、"has first-class integration with Dune, OCaml's most used build system" としています（<a href="https://melange.re/v7.0.1/">melange.re</a>）。JavaScript の値はバインディングを通して入ってきます。バインディングは "includes type annotations so that there's no ambiguity about the types" ものです（<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">バインディング</a>）。
+        </p>
+        <p>
+          "ReasonML" と書いている古い記事は、今でいう ReScript か、Reason と Melange の組み合わせのどちらかを指していることがあります。2 つは別々のプロジェクトで、構文も別です。すでに OCaml を使っているとき、あるいは OCaml のサーバーと JavaScript のフロントエンドで 1 つのコードベースを共有したいときに、Reason と Melange を選びます。トレードオフは、OCaml と npm の 2 つのツールチェーンを覚える必要があることと、パッケージごとにバインディングが要ることです。
+        </p>
+
+        <h2 class="block-label" id="dart">Dart<a class="h-anchor" href="#dart" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Dart は "a client-optimized language for developing fast apps on any platform" で、"Its web compilers translate Dart into JavaScript or WebAssembly" とあります。Dart は "a popular, multi-platform UI toolkit" である Flutter を支えています（<a href="https://dart.dev/overview">dart.dev</a>）。JSON は <code>dart:convert</code> か <code>json_serializable</code> を通します。後者では "the Dart build system generates serialization and deserialization code for you" とされています（<a href="https://dart.dev/libraries/serialization/json">JSON</a>）。
+        </p>
+        <p>
+          製品が Flutter アプリで、Web がそのターゲットの 1 つであるときに選びます。トレードオフは、Dart が JavaScript の上に載る層ではなく、それ自体が 1 つのプラットフォームであることです。JavaScript の API を使うには "Declare external interop members to call JS APIs and receive JS values" とあり、その interop の型は "a JS type provided by Dart or an extension type wrapping an interop type" です（<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>）。
+        </p>
+
+        <h2 class="block-label" id="kotlin-js">Kotlin/JS<a class="h-anchor" href="#kotlin-js" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Kotlin/JS は "lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript" ものです。Kotlin Multiplatform の Gradle プラグインで設定し、このプラグインがバンドルや "adding JavaScript dependencies directly from npm" を扱います（<a href="https://kotlinlang.org/docs/js-overview.html">概要</a>）。JSON は <code>kotlinx.serialization</code> を通します。これは "all platforms, including JVM, JavaScript, and Native" をサポートしています（<a href="https://kotlinlang.org/docs/serialization.html">シリアライズ</a>）。
+        </p>
+        <p>
+          チームがすでに Android や JVM のバックエンドのために Kotlin を書いていて、そのロジックを Web と共有したいときに選びます。フロントエンドと JVM のバックエンドでロジックを共有することは、ドキュメントが最初に挙げるユースケースです。トレードオフは npm との境界です。ライブラリを使うには "you can create your own type-safe wrappers or use community-maintained wrappers" とあり、あるいは <code>dynamic</code> 型を "at the cost of type safety" で使います（<a href="https://kotlinlang.org/docs/js-overview.html">概要</a>、<a href="https://kotlinlang.org/docs/js-interop.html">interop</a>）。
+        </p>
+
+        <h2 class="block-label" id="where-they-are-ahead">相手のほうが優れている点<a class="h-anchor" href="#where-they-are-ahead" aria-label="このセクションへのリンク">#</a></h2>
+        <p>Glyph と比べると、上の選択肢には次のような強みがあります。</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>分野</th><th>他の選択肢</th><th>Glyph</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">成熟度</td><td data-label="The other options">何年もの本番運用の実績。Elm のホームページは 30 万行以上のコードを持ちながら本番で分かりにくい実行時例外が出ていない NoRedInk を挙げている。Flutter は Dart の上で動き、Flow は v0.346 を超えてリリースを重ねている</td><td data-label="Glyph">アーリープレビューで 1.0 前。主に 1 人でメンテナンスしており、多くのリリースが Breaking</td></tr>
+            <tr><td data-label="Area">保証</td><td data-label="The other options">Elm は実行時例外なし、Gleam は null 値も例外もなし、ReScript は <code>any</code> も予期しない <code>undefined</code> もなしと主張している</td><td data-label="Glyph"><code>any</code> もキャストもないが、既知の穴 1 件を<a href="/ja/catches/#not-yet">公開しており</a>、npm パッケージの中で throw された例外は今も <code>Result</code> をすり抜ける</td></tr>
+            <tr><td data-label="Area">エラーメッセージ</td><td data-label="The other options">Elm のホームページは "friendly error messages" を掲げ、Gleam は "clear error messages" を約束している。どちらも長年の利用者に支えられている</td><td data-label="Glyph">すべてのエラーに固定のコードとヘルプ行があるが、使われてきた量ははるかに少ない</td></tr>
+            <tr><td data-label="Area">ツールとエコシステム</td><td data-label="The other options">Gleam は "compiler, build tool, formatter, editor integrations, and package manager all built in" で提供され、Elm はパッケージにセマンティックバージョニングを強制し、Flutter は独自の UI ツールキットを持つ</td><td data-label="Glyph">パッケージは npm。VS Code 拡張機能は Marketplace にある</td></tr>
+            <tr><td data-label="Area">出力先</td><td data-label="The other options">Gleam は Erlang VM 上でも動く。Dart は JavaScript に加えて WebAssembly にもコンパイルされ、Kotlin は Android、iOS、JVM とコードを共有できる</td><td data-label="Glyph">TypeScript のみ。Node とブラウザ向け</td></tr>
+            <tr><td data-label="Area">ビルド手順なし</td><td data-label="The other options"><code>@ts-check</code> を付けた JSDoc は書いたまま動く</td><td data-label="Glyph">何かが動く前に <code>glyph build</code> と <code>tsc</code> が走る</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label" id="where-glyph-fits">Glyph の位置づけ<a class="h-anchor" href="#where-glyph-fits" aria-label="このセクションへのリンク">#</a></h2>
+        <p>
+          Glyph は TypeScript の出力とエコシステムをそのまま使い、書くものを変えます。<code>any</code> もキャストもない、より厳しい言語で、TypeScript はそのコンパイラが書きます。エージェントがコードの多くを書き、人がそれをレビューするコードベースを対象にしています。TypeScript にコンパイルされる言語を探していたなら、Glyph はその 1 つです。それが実際に何を意味するかを、下の 4 つの例で示します。
+        </p>
+        <p><strong>2026-12-11 に Glyph 0.1.229 で確認しました。</strong></p>
 
         <h3>TypeScript のソースを出力する</h3>
         <p>
@@ -474,7 +575,7 @@
 
         <h3>npm パッケージをそれ自身の型宣言の型付きで import する</h3>
         <p>
-          モジュールはパッケージを名前で import し、パッケージの <code>.d.ts</code> がすべての使用箇所に型を付けます。先に書いておくバインディングはありません。ReScript では "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values"（<a href="https://rescript-lang.org/docs/manual/external">external</a>）で、型は ReScript 側で宣言します。Gleam の external には型注釈が必要で、コンパイラは "cannot verify that the function implemented in the other language returns the specified types"（<a href="https://gleam.run/documentation/externals/">externals</a>）とされています。Elm は flags、ports、カスタム要素を通じて JavaScript とやり取りします（<a href="https://guide.elm-lang.org/interop/">interop</a>）。<code>pg</code> と <code>@types/pg</code> をインストールした状態で、次のコードは拒否されます。
+          モジュールはパッケージを名前で import し、パッケージの <code>.d.ts</code> がすべての使用箇所に型を付けます。先に書いておくバインディングはありません。ReScript、Gleam、PureScript、Melange、Dart、Kotlin/JS では、どれも JavaScript 側を自分で宣言します。<code>pg</code> と <code>@types/pg</code> をインストールした状態で、次のコードは拒否されます。
         </p>
       </div>
 
@@ -490,28 +591,36 @@
 }</pre>
       </div>
       <div class="code">
-        <span class="cap">$ glyph check (trimmed)</span>
+        <span class="cap">$ glyph check main.glyph</span>
 <pre class="wraps"><span class="del">[<span class="e">TS2322</span>] <span class="e">Error:</span> tsc: Type 'string' is not assignable to type 'number'.</span>
    <span class="bx">╭─</span>[ main:6:24 ]
    <span class="bx">│</span>
  6 <span class="bx">│</span>   let _pool = new Pool({ max: "two", })
    <span class="bx">│</span>                        <span class="bx">───────┬───────</span>
-   <span class="bx">│</span>                               <span class="bx">╰─────────</span> Type 'string' is not assignable to type 'number'.</pre>
+   <span class="bx">│</span>                               <span class="bx">╰─────────</span> Type 'string' is not assignable to type 'number'.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+<span class="bx">───╯</span>
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph check --no-tsc main.glyph</span>
+<pre class="wraps"><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.</pre>
       </div>
 
       <div class="detail">
         <p>
-          コードが <code>TS2322</code> なのは、ライブラリの値を検査するのが <code>tsc</code> で、その結果が Glyph の行に対応付けられているからです。Glyph 自身の型検査はそれらを見ないので、<code>glyph check --no-tsc</code>、エディタ、MCP のツールはこのエラーを見逃します（G257）。また、<code>.d.ts</code> から import した型には実行時の検査がありません。
+          コードが <code>TS2322</code> なのは、ライブラリの値を検査するのが <code>tsc</code> だからで、そのエラーが Glyph の行に対応付けられています。Glyph 自身の型検査は <code>.d.ts</code> ファイルを読まないので、2 回目の実行が示すとおり、<code>glyph check --no-tsc</code>、エディタ、MCP のツールはこのプログラムを通します。唯一の例外は React のフックで、型検査は内部に持つ表をもとにその型を付けます。また、<code>.d.ts</code> から import した型には実行時の検査がありません。
         </p>
 
         <h3>型からバリデータを生成する</h3>
         <p>
-          すべてのレコードとユニオンは宣言から生成された実行時の検査を持つので、データが合わないとき <code>json.parse&lt;User&gt;</code> は <code>Err</code> を返します。Elm では形ごとにデコーダを書き、ガイドには "the decoders people write end up working as a validation phase" とあります（<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>）。
+          すべてのレコードとユニオンは宣言から生成された実行時の検査を持つので、データが合わないとき <code>json.parse&lt;User&gt;</code> は <code>Err</code> を返します。Elm と Gleam では形ごとにデコーダを書き、ReScript の型付き <code>JSON.parse</code> バインディングは何も検査しません。
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">main.glyph：JSON に email がないので "refused" と出力する</span>
+        <span class="cap">main.glyph</span>
 <pre><span class="k">module</span> main
 
 <span class="k">import</span> std/io
@@ -535,39 +644,74 @@
   }
 }</pre>
       </div>
+      <div class="code">
+        <span class="cap">$ glyph run main.glyph</span>
+<pre class="wraps">refused</pre>
+      </div>
 
       <div class="detail">
+        <p>JSON に <code>email</code> がないので、プログラムは <code>refused</code> と出力し、終了コード 1 で終わります。</p>
+
         <h3>変更が何を壊すかにコンパイラが答える</h3>
         <p>
-          編集の前に、エージェントは変更がどの箇所に及ぶかを、MCP（<code>glyph_impact</code>）や <code>glyph query impact</code> で問い合わせられます。網羅的な <code>match</code> が 1 つと <code>else</code> で終わる match が 1 つあるユニオン <code>Plan = Free | Pro | Team</code> で新しいバリアントについて聞くと、箇所ごとに答えが返ります。
+          編集の前に、エージェントは変更がどの箇所に及ぶかを、MCP（<code>glyph_impact</code>）や <code>glyph query impact</code> で問い合わせられます。次のユニオンには、<code>else</code> で終わる <code>match</code> が 1 つと、すべてのバリアントを名指しする match が 1 つあります。
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise (three fields of each site)</span>
+        <span class="cap">main.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="t">Free</span> | <span class="t">Pro</span> | <span class="t">Team</span>
+
+<span class="k">fn</span> seats(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="k">match</span> p {
+    <span class="t">Team</span> <span class="op">=&gt;</span> <span class="n">50</span>,
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="n">1</span>,
+  }
+}
+
+<span class="k">fn</span> label(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
+  <span class="k">return</span> <span class="k">match</span> p {
+    <span class="t">Free</span> <span class="op">=&gt;</span> <span class="s">"free"</span>,
+    <span class="t">Pro</span> <span class="op">=&gt;</span> <span class="s">"pro"</span>,
+    <span class="t">Team</span> <span class="op">=&gt;</span> <span class="s">"team"</span>,
+  }
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> seats(<span class="t">Pro</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise --path main.glyph (three fields of each site)</span>
 <pre class="wraps">{<span class="pk">"entity"</span>: <span class="s">"main::seats"</span>, <span class="pk">"verdict"</span>: <span class="s">"ABSORBS"</span>, <span class="pk">"diagnostic"</span>: <span class="k">null</span>}
 {<span class="pk">"entity"</span>: <span class="s">"main::label"</span>, <span class="pk">"verdict"</span>: <span class="s">"WILL_FAIL"</span>, <span class="pk">"diagnostic"</span>: <span class="s">"E0200"</span>}</pre>
       </div>
 
       <div class="detail">
         <p>
-          2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。その他のツールは<a href="/ja/agents/">エージェント開発者向け</a>のページにあります。
+          2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。出力の残りは<a href="/ja/answers/impact/">影響範囲の回答</a>で順に説明しており、その他のツールは<a href="/ja/agents/">エージェント開発者向け</a>のページにあります。
         </p>
 
-        <h2 class="block-label" id="rescript">このページが主張しないこと<a class="h-anchor" href="#rescript" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="what-this-page-does-not-claim">このページが主張しないこと<a class="h-anchor" href="#what-this-page-does-not-claim" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          エラーメッセージ、コンパイル速度、実行時の性能は比較していません。また、3 つのどれかを Glyph から呼び出すことも、その逆も試していません。引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href="/ja/evidence/">根拠のページ</a>を見てご自身で確かめてください。
+          エラーメッセージ、コンパイル速度、バンドルサイズ、実行時の性能は比較していません。同じプログラムを各言語で作ることもしていません。これらの言語のどれかを Glyph から呼び出すことも、その逆も試していません。「向いている用途」の列は各プロジェクト自身のドキュメントを読んだもので、測定ではありません。一覧の中の順番も順位ではありません。
+        </p>
+        <p>
+          引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href="/ja/evidence/">根拠のページ</a>を見てご自身で確かめてください。
         </p>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="elm">次に読むもの<a class="h-anchor" href="#elm" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="where-to-go-next">次に読むもの<a class="h-anchor" href="#where-to-go-next" aria-label="このセクションへのリンク">#</a></h2>
         <a class="ns-primary" href="/ja/catches/">
           <span class="ns-body"><span class="ns-eyebrow">おすすめ</span><span class="ns-title">Glyph が拒否するもの</span><span class="ns-desc">各ケースを <code>tsc --strict</code> と Glyph の両方で検証しています。</span><span class="ns-cta">検出できるものを見る <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
         </a>
         <div class="ns-grid">
-          <a class="ns-card span-3" href="/ja/design/vs-effect/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="ns-card-title">Glyph と Effect</span><span class="ns-card-desc">TypeScript のライブラリと言語の比較。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-          <a class="ns-card span-3" href="/ja/design/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="ns-card-title">設計に戻る</span><span class="ns-card-desc">4 つの柱、仕様、その他の比較。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ja/start/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="ns-card-title">最初のプログラムを書く</span><span class="ns-card-desc">インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ja/design/vs-effect/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="ns-card-title">Glyph と Effect</span><span class="ns-card-desc">TypeScript のライブラリと言語の比較。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="ns-card span-2" href="/ja/design/"><span class="ns-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="ns-card-title">設計に戻る</span><span class="ns-card-desc">4 つの柱、仕様、その他の比較。</span><span class="ns-go"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </div>
       </section>
     </article>

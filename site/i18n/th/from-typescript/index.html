@@ -1,7 +1,7 @@
 ---
 title: สำหรับคนที่มาจาก TypeScript · อะไรเปลี่ยนใน Glyph · Glyph
 description: Glyph อ่านแล้วแทบเหมือน TypeScript และคอมไพล์เป็น TypeScript สิ่งที่เปลี่ยน: syntax ต่างกันไม่กี่จุด ไม่มี any, as หรือ ! มีทางออกฉุกเฉินทางเดียวที่ grep หาได้ และวิธีใช้ npm
-source_hash: f4df1e44b966a00c
+source_hash: dd93c7cb3ad4c85c
 next_steps: |
   ไปต่อที่ไหน
   แนะนำ | /catches/ | catches | ดูว่า TypeScript ปล่อยอะไรผ่าน | แต่ละกรณีรันทั้งใน <code>tsc --strict</code> และใน Glyph พร้อม error | ดูสิ่งที่จับได้
@@ -231,7 +231,7 @@ pub fn now_ms() -&gt; number {
       <div class="detail">
         <h2 class="block-label">TypeScript ที่ถูก emit ออกมาหน้าตาเป็นอย่างไร</h2>
         <p>
-          TypeScript ธรรมดา หนึ่งไฟล์ต่อหนึ่ง module ที่คุณอ่านและ commit ได้ union กลายเป็น discriminated union บวกกับค่าที่ถือการตรวจตอนรันของมัน และ <code>match</code> กลายเป็น <code>switch</code> บน tag นี่คือ output ของ <code>glyph build</code> สำหรับ module ทางซ้าย โดยตัดบรรทัด import ออก
+          TypeScript ธรรมดา หนึ่งไฟล์ต่อหนึ่ง module ที่คุณอ่านและ commit ได้ union กลายเป็น discriminated union บวกกับค่าที่ถือการตรวจตอนรันของมัน และ <code>match</code> กลายเป็น <code>switch</code> บน tag นี่คือ output ของ <code>glyph build</code> สำหรับ module ทางซ้าย โดยตัดบรรทัด import ออก ทางเลือกอื่นแทน TypeScript ส่วนใหญ่คอมไพล์เป็น JavaScript แทน <a href="/design/vs-rescript-gleam-elm/">เปรียบเทียบทางเลือกแทน TypeScript</a> วางพวกมันไว้ข้าง Glyph
         </p>
       </div>
 

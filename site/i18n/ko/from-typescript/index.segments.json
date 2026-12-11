@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "ko",
-  "source_hash": "f4df1e44b966a00c",
+  "source_hash": "dd93c7cb3ad4c85c",
   "segments": [
     {
       "id": "title",
@@ -341,10 +341,10 @@
       "tr": "생성된 TypeScript의 모습"
     },
     {
-      "id": "h-169034ff",
+      "id": "h-9601cf68",
       "kind": "html",
-      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed.",
-      "tr": "읽고 커밋할 수 있는 평범한 TypeScript이며, 모듈마다 파일 하나입니다. 유니언은 판별 유니언과 그 런타임 검사를 담은 값이 되고, <code>match</code>는 태그에 대한 <code>switch</code>가 됩니다. 왼쪽 모듈에 대한 <code>glyph build</code>의 출력이며, import 줄은 줄였습니다."
+      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed. Most other TypeScript alternatives compile to JavaScript instead; <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them beside Glyph.",
+      "tr": "읽고 커밋할 수 있는 평범한 TypeScript이며, 모듈마다 파일 하나입니다. 유니언은 판별 유니언과 그 런타임 검사를 담은 값이 되고, <code>match</code>는 태그에 대한 <code>switch</code>가 됩니다. 왼쪽 모듈에 대한 <code>glyph build</code>의 출력이며, import 줄은 줄였습니다. 다른 TypeScript 대안 대부분은 대신 JavaScript로 컴파일합니다. <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript 대안 비교</a>에서 Glyph와 나란히 비교합니다."
     },
     {
       "id": "h-563a40e0",

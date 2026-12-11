@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/why-typescript/index.html",
   "locale": "de",
-  "source_hash": "4df0de0ec8bd7ba2",
+  "source_hash": "7160ea202e9affb9",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "Link zu diesem Abschnitt"
     },
     {
-      "id": "h-5ee1e84f",
+      "id": "h-a19db282",
       "kind": "html",
-      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
-      "tr": "Eine neue Sprache steht und fällt damit, wie du von null bis zur Auslieferung kommst. Zu TypeScript zu kompilieren heißt, dass du nie deine Codebasis, deinen Bundler, deinen Test-Runner oder dein Deployment verlässt."
+      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "tr": "Eine neue Sprache steht und fällt damit, wie du von null bis zur Auslieferung kommst. Zu TypeScript zu kompilieren heißt, dass du nie deine Codebasis, deinen Bundler, deinen Test-Runner oder dein Deployment verlässt. Wenn du stattdessen die Sprachen abwägst, die zu JavaScript kompilieren, stellt <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript-Alternativen im Vergleich</a> sie nebeneinander.",
+      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
+      "was_tr": "Eine neue Sprache steht und fällt damit, wie du von null bis zur Auslieferung kommst. Zu TypeScript zu kompilieren heißt, dass du nie deine Codebasis, deinen Bundler, deinen Test-Runner oder dein Deployment verlässt."
     },
     {
       "id": "h-4eb97fa1",

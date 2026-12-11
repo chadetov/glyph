@@ -1,7 +1,7 @@
 ---
 title: 为什么是 TypeScript，而不是 Go 或者一门全新的语言？ · Glyph
 description: 智能体写得最多的代码就是 TypeScript，npm、React 和 Node 也都在这里。Glyph 能逐个文件地引入，正是因为它的目标语言是 TS。
-source_hash: 4df0de0ec8bd7ba2
+source_hash: 7160ea202e9affb9
 prev: /answers/greppability/ | &larr; 上一篇 | 智能体（或者我）能找到任何东西的定义位置吗？
 next: /answers/vs-tooled-ts/ | 下一篇 &rarr; | 为什么不直接用严格模式的 TypeScript + zod + eslint + ts-pattern？
 ---
@@ -26,7 +26,7 @@ import { total } from "./cart.glyph"</pre>
 
       <h2 class="ak-h" id="why-it-matters">为什么重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        一门新语言的成败，取决于从零到上线的路有多长。编译成 TypeScript 意味着你不用离开自己的代码库、打包工具、测试运行器或部署流程。
+        一门新语言的成败，取决于从零到上线的路有多长。编译成 TypeScript 意味着你不用离开自己的代码库、打包工具、测试运行器或部署流程。如果你在权衡的是编译到 JavaScript 的那些语言，<a href="/design/vs-rescript-gleam-elm/">TypeScript 替代方案比较</a>把它们并排列了出来。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>你没法把 Go 逐个文件地放进 TypeScript 代码库：它是不同的运行时、不同的模块系统、不同的生态。仅这一点，就决定了目标语言是 TS。</p></div>
 

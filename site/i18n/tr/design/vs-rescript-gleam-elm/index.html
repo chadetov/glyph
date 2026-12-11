@@ -1,56 +1,159 @@
 ---
-title: Neden ReScript, Gleam ya da Elm değil? · Glyph
-description: JavaScript'e derlenen, Glyph'ten daha eski ve kendini daha çok kanıtlamış üç tipli dil. Her birinin önde olduğu yerler ve Glyph'in farklı yaptığı dört şey.
-source_hash: c1473253c170e78d
+title: TypeScript alternatiflerinin karşılaştırması: Flow, ReScript, Elm · Glyph
+description: JSDoc, Flow, ReScript, Elm, PureScript, Gleam, Dart ve Kotlin/JS yan yana: çıktı, npm kullanımı, çalışma zamanında JSON, en uygun kullanım. Glyph bir satır.
+source_hash: befabb9e22feb3a9
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | Glyph'in reddettikleri | Her vaka, <code>tsc --strict</code> altında ve Glyph altında kontrol edildi. | Yakaladıklarını görün
+  /start/ | start | İlk programınızı yazın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. Yaklaşık on dakika.
   /design/vs-effect/ | compare | Glyph ve Effect | Bir TypeScript kütüphanesi ile bir dilin karşılaştırması.
   /design/ | design | Tasarıma geri dön | Dört temel ilke, spesifikasyon ve diğer karşılaştırmalar.
 ---
       <p class="q-eyebrow">Tasarım &middot; Karşılaştırma</p>
-      <h1 class="q-title">Neden ReScript, Gleam ya da Elm değil?</h1>
+      <h1 class="q-title">TypeScript alternatiflerinin karşılaştırması</h1>
 
       <p class="short-answer">
-        Üçü de JavaScript'e derlenen tipli diller ve üçü de Glyph'ten daha eski, daha yaygın kullanılan ve daha oturmuş. Yeni bir kod tabanı için dil seçiyorsanız ve TypeScript'e yakın kalmanız gerekmiyorsa, önce onlara bakmaya değer. Glyph'in farkları daha dar: JavaScript yerine TypeScript kaynak kodu üretir, npm paketlerini kendi <code>.d.ts</code>'lerinden gelen tiplerle import eder, tiplerinizden çalışma zamanı validator'ları üretir ve derleyicisi bir ajan için etki sorgularını yanıtlar.
+        Alternatifler üç türe ayrılıyor. Bazıları düz JavaScript'i kontrol eder ve onu JavaScript olarak bırakır: <code>@ts-check</code> ile JSDoc ve Flow. Bazıları JavaScript'e derlenen ayrı dillerdir: ReScript, Elm, PureScript, Gleam ve Melange ile Reason. Bazıları da JavaScript hedefi olan genel amaçlı dillerdir: Dart ve Kotlin/JS. Glyph bunların hiçbiri değil. TypeScript kaynak koduna derlenir; yani çıktı, <code>tsc</code>'nin kontrol ettiği ve Glyph'i kullanmayı bırakırsanız elinizde kalan sıradan <code>.ts</code> dosyalarıdır.
       </p>
 
       <div class="detail">
-        <h2 class="block-label">Her biri kendini nasıl tanımlıyor</h2>
         <p>
-          ReScript'in ana sayfası "JavaScript Made Simple for Humans and AI" ve "Types &gt; Vibes" ile açılıyor ve dilin "compiles to clean, efficient JavaScript" olduğunu, "No <code>any</code>, no magic types, no surprise <code>undefined</code>." sunduğunu söylüyor. "automatically generate TypeScript types" seçeneği de sunuyor (<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+          Son kontrol 2026-12-11'de, her projenin kendi dokümantasyonuna ve Glyph 0.1.229'a karşı yapıldı. Aşağıdaki her hücre bilginin alındığı sayfaya bağlanıyor; "belgelenmemiş", özelliğin olmadığı anlamına gelmez, okunan sayfaların bundan söz etmediği anlamına gelir.
         </p>
-        <p>
-          Gleam'in ana sayfası onu "a friendly language for building type-safe systems that scale" olarak, "No null values, no exceptions, clear error messages" ile tanımlıyor. Erlang VM üzerinde çalışıyor, "can additionally compile to JavaScript" ve "also generates TypeScript definitions" (<a href="https://gleam.run/">gleam.run</a>).
-        </p>
-        <p>
-          Elm'in ana sayfası "reliable web applications" için "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions" tanımını yapıyor ve Elm'in "detects all API changes automatically" ederek "guarantee that every single Elm package follows semantic versioning" sağladığını söylüyor (<a href="https://elm-lang.org/">elm-lang.org</a>).
-        </p>
-        <p>Bu alıntılar 2026-11-19'da okundu.</p>
-
-        <h2 class="block-label">Önde oldukları yerler</h2>
       </div>
 
       <div class="table-scroll">
         <table class="ref-table">
           <thead>
-            <tr><th>Alan</th><th>ReScript, Gleam, Elm</th><th>Glyph</th></tr>
+            <tr><th>Seçenek</th><th>Nedir</th><th>Çıktı</th><th>Bir npm paketini kullanmak</th><th>Çalışma zamanında tipli JSON</th><th>En uygun olduğu yer</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Area">Olgunluk</td><td data-label="ReScript, Gleam, Elm">Yıllarca production'da kullanım. ReScript'in ana sayfası bir şirket logoları duvarı gösteriyor; Elm'inki 300 bin+ satırla ve production'da kafa karıştırıcı tek bir çalışma zamanı exception'ı olmadan NoRedInk'i örnek veriyor</td><td data-label="Glyph">Erken önizleme, 1.0 öncesi, ağırlıklı olarak tek bir kişi tarafından geliştiriliyor ve birçok sürüm Breaking</td></tr>
-            <tr><td data-label="Area">Garantiler</td><td data-label="ReScript, Gleam, Elm">Elm çalışma zamanı exception'ı olmadığını iddia ediyor; Gleam null değer ve exception olmadığını; ReScript <code>any</code> ve sürpriz <code>undefined</code> olmadığını</td><td data-label="Glyph"><code>any</code> ve cast yok, ama bilinen {{catches:gap-cases}} açık <a href="/catches/#not-yet">listelenmiş</a> durumda ve bir npm paketinin içinde fırlatılan bir exception yine <code>Result</code>'ı atlıyor</td></tr>
-            <tr><td data-label="Area">Hata mesajları</td><td data-label="ReScript, Gleam, Elm">Elm'in ana sayfası "friendly error messages" ile açılıyor, Gleam'inki "clear error messages" vaat ediyor; ikisinin de arkasında yılların kullanıcısı var</td><td data-label="Glyph">Her hatanın kararlı bir kodu ve bir yardım satırı var, ama çok daha az kullanıldılar</td></tr>
-            <tr><td data-label="Area">Araçlar ve ekosistem</td><td data-label="ReScript, Gleam, Elm">Gleam "compiler, build tool, formatter, editor integrations, and package manager all built in" ile geliyor; Elm paketlerinde semantic versioning'i zorunlu tutuyor</td><td data-label="Glyph">Paketler için npm; VS Code eklentisi kaynak koddan build ediliyor</td></tr>
-            <tr><td data-label="Area">Hedefler</td><td data-label="ReScript, Gleam, Elm">Gleam ayrıca Erlang VM üzerinde de çalışıyor</td><td data-label="Glyph">Yalnızca TypeScript, Node ve tarayıcı için</td></tr>
+            <tr><td data-label="Option">TypeScript'in kendisi</td><td data-label="What it is">"JavaScript with syntax for types" (<a href="https://www.typescriptlang.org/">typescriptlang.org</a>)</td><td data-label="Output">JavaScript; tip anotasyonları silinir (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Using an npm package">Paketin kendi içinde gelen tanımlarını ya da <code>@types</code> paketini okur (<a href="https://www.typescriptlang.org/docs/handbook/declaration-files/consumption.html">consumption</a>)</td><td data-label="Typed JSON at run time">Hayır: "Type annotations never change the runtime behavior" (<a href="https://www.typescriptlang.org/docs/handbook/2/basic-types.html">handbook</a>)</td><td data-label="Best fit">Diğer her satırın kıyaslandığı temel</td></tr>
+            <tr><td data-label="Option">JSDoc + <code>@ts-check</code></td><td data-label="What it is"><code>.js</code> dosyalarındaki JSDoc yorumları üzerinde çalışan TypeScript checker'ı (<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">handbook</a>)</td><td data-label="Output">Yazdığınız JavaScript'in kendisi</td><td data-label="Using an npm package">Import tipleri ve <code>@import</code> başka bir modülün tanımlarını okur (<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>)</td><td data-label="Typed JSON at run time">Hayır; tipler yalnızca kontrol için var</td><td data-label="Best fit">JavaScript olarak kalması gereken kod</td></tr>
+            <tr><td data-label="Option">Flow</td><td data-label="What it is">"a typed dialect of JavaScript" (<a href="https://flow.org/">flow.org</a>)</td><td data-label="Output">Babel ya da <code>flow-remove-types</code> tipleri ayıkladıktan sonra JavaScript (<a href="https://flow.org/en/docs/getting-started/">getting started</a>)</td><td data-label="Using an npm package"><code>flow-typed/</code> içinde bir kütüphane tanımı; tanım yoksa her export <code>any</code> olur (<a href="https://flow.org/en/docs/libdefs/">libdefs</a>)</td><td data-label="Typed JSON at run time">Hayır; anotasyonlar kod çalışmadan önce ayıklanır</td><td data-label="Best fit">Zaten Flow kullanan kod tabanları; React bileşenleri (<a href="https://flow.org/">flow.org</a>)</td></tr>
+            <tr><td data-label="Option">ReScript</td><td data-label="What it is">"compiles to clean, efficient JavaScript" olan tipli bir dil (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Output">JavaScript, artı üretilmiş TypeScript tipleri (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td><td data-label="Using an npm package">Tipini sizin yazdığınız bir <code>external</code> binding (<a href="https://rescript-lang.org/docs/manual/external">external</a>)</td><td data-label="Typed JSON at run time">Tipli bir <code>JSON.parse</code> binding'i için "no guarantee that e.g. the data is correctly shaped" (<a href="https://rescript-lang.org/docs/manual/json">JSON</a>)</td><td data-label="Best fit">Bir JavaScript projesine npm üzerinden eklenen yeni kod (<a href="https://rescript-lang.org/">rescript-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">Elm</td><td data-label="What it is">"A delightful language for reliable web applications" (<a href="https://elm-lang.org/">elm-lang.org</a>)</td><td data-label="Output"><code>Elm.Main.init()</code> sunan bir JavaScript dosyası (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Using an npm package">Elm kodundan değil: JavaScript ile flag'ler, port'lar ve custom element'ler konuşur (<a href="https://guide.elm-lang.org/interop/">interop</a>)</td><td data-label="Typed JSON at run time">Sizin yazdığınız decoder'lar (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>)</td><td data-label="Best fit">Tamamen Elm içinde yaşayabilen ön yüzler (<a href="https://elm-lang.org/">elm-lang.org</a>)</td></tr>
+            <tr><td data-label="Option">PureScript</td><td data-label="What it is">"A strongly-typed functional programming language that compiles to JavaScript" (<a href="https://www.purescript.org/">purescript.org</a>)</td><td data-label="Output">Her PureScript modülü için bir ES modülü (<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>)</td><td data-label="Using an npm package">Export'larına sizin tip atadığınız bir foreign modül (<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>)</td><td data-label="Typed JSON at run time">Belgelenmemiş</td><td data-label="Best fit">JavaScript üzerinde Haskell tarzı fonksiyonel kod isteyen ekipler</td></tr>
+            <tr><td data-label="Option">Gleam</td><td data-label="What it is">"a friendly language for building type-safe systems that scale" (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Output">Erlang ya da TypeScript tanımlarıyla birlikte JavaScript (<a href="https://gleam.run/">gleam.run</a>)</td><td data-label="Using an npm package">Derleyicinin tip anotasyonlarını "cannot verify" olduğu bir external (<a href="https://gleam.run/documentation/externals/">externals</a>)</td><td data-label="Typed JSON at run time"><code>gleam/dynamic/decode</code> ile yazılan decoder'lar (<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>)</td><td data-label="Best fit">Erlang VM üzerinde olup tarayıcıyı da isteyen projeler (<a href="https://gleam.run/">gleam.run</a>)</td></tr>
+            <tr><td data-label="Option">Reason + Melange</td><td data-label="What it is">OCaml için bir sözdizimi olan Reason ve "OCaml for JavaScript developers" olan Melange (<a href="https://reasonml.github.io/">reasonml.github.io</a>, <a href="https://melange.re/v7.0.1/">melange.re</a>)</td><td data-label="Output">Melange üzerinden JavaScript (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td><td data-label="Using an npm package">Tip anotasyonları içeren bir binding (<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>)</td><td data-label="Typed JSON at run time">Belgelenmemiş</td><td data-label="Best fit">OCaml ile JavaScript arasında paylaşılan kod (<a href="https://reasonml.github.io/">reasonml.github.io</a>)</td></tr>
+            <tr><td data-label="Option">Dart</td><td data-label="What it is">"a client-optimized language for developing fast apps on any platform" (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Output">Web'de JavaScript ya da WebAssembly (<a href="https://dart.dev/overview">dart.dev</a>)</td><td data-label="Using an npm package">Sizin tanımladığınız external interop üyeleri (<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>)</td><td data-label="Typed JSON at run time"><code>json_serializable</code> ile üretilen kod (<a href="https://dart.dev/libraries/serialization/json">JSON</a>)</td><td data-label="Best fit">Web'i de hedefleyen Flutter uygulamaları (<a href="https://dart.dev/overview">dart.dev</a>)</td></tr>
+            <tr><td data-label="Option">Kotlin/JS</td><td data-label="What it is">Kotlin'in JavaScript hedefi (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Output">JavaScript, ES5'ten ES2020'ye (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td><td data-label="Using an npm package">Wrapper'lar ya da <code>external</code> tanımları, veya tip güvenliği olmadan <code>dynamic</code> (<a href="https://kotlinlang.org/docs/js-interop.html">interop</a>)</td><td data-label="Typed JSON at run time"><code>kotlinx.serialization</code> (<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>)</td><td data-label="Best fit">Bir JVM backend'i ya da mobil uygulamalarla paylaşılan mantık (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>)</td></tr>
+            <tr><td data-label="Option">Glyph</td><td data-label="What it is">Ajanların yazdığı ve insanların gözden geçirdiği kod için tipli bir dil</td><td data-label="Output"><code>tsc --strict</code> ile kontrol edilen TypeScript kaynak kodu (<a href="/from-typescript/#what-the-emitted-typescript-looks-like">üretilen TypeScript</a>)</td><td data-label="Using an npm package">Adıyla import edilir ve <code>tsc</code> tarafından kendi <code>.d.ts</code>'inden tiplenir (<a href="/answers/imports/">import'lar</a>)</td><td data-label="Typed JSON at run time">Tipten üretilen bir kontrol: <code>json.parse&lt;User&gt;</code> (<a href="/answers/typed-apis/">validator'lar</a>)</td><td data-label="Best fit">Kodun büyük kısmını bir ajanın yazdığı TypeScript kod tabanları; 1.0 öncesi</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="detail">
-        <h2 class="block-label">Glyph'in farklı yaptıkları</h2>
         <p>
-          Bunların her biri bu sayfa için Glyph 0.1.149 üzerinde çalıştırıldı.
+          Dokümantasyon 2026-12-11'de okundu. Satırlar, insanlar TypeScript alternatifleri sorduğunda her seçeneğin ne sıklıkla gündeme geldiğine göre sıralanıyor; bu bir derecelendirme değil. Deno ve Bun gibi çalışma ortamları dışarıda bırakıldı: TypeScript'in yerini almıyorlar, onu çalıştırıyorlar.
         </p>
+
+        <h2 class="block-label">Ne zaman TypeScript'te kalmalı</h2>
+        <p>
+          İnsanların alternatif aramasının nedenlerinin çoğu TypeScript'ten ayrılmadan karşılanabilir. Daha sıkı bir <code>tsconfig</code> (<code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>), aramayı başlatan açıkların birçoğunu kapatır. Sorun build adımıysa, <code>@ts-check</code> ile JSDoc düz <code>.js</code> dosyalarını aynı checker altında tutar. Sorun hata yönetimiyse, Effect gibi bir kütüphane TypeScript içinde tipli hatalar verir; <a href="/design/vs-effect/">Glyph ve Effect</a> bir kütüphaneyi bir dille karşılaştırıyor. Sorun bir ekip içindeki tutarlılıksa, bir lint kurulumu ve bir şema kütüphanesi çoğunu karşılar; <a href="/answers/vs-tooled-ts/">Glyph ve araçlarla donatılmış TypeScript</a> sayfası strict <code>tsc</code>, zod ve eslint'in hâlâ neleri geçirdiğini listeliyor.
+        </p>
+        <p>
+          Ayrı bir dil, bir yapılandırma dosyasının kapatamayacağı garantiler ya da TypeScript'te olmayan bir çalışma zamanı modeli istediğinizde maliyetine değer: Elm'in mimarisi, Erlang VM ya da Flutter.
+        </p>
+
+        <h2 class="block-label">JSDoc ve @ts-check</h2>
+        <p>
+          TypeScript düz JavaScript'i kontrol edebilir. Handbook'u, bir <code>.js</code> dosyasında "types can often be inferred" diyor, çıkarılamadıklarında da "they can be specified using JSDoc syntax". Bir dosyanın ilk satırına <code>// @ts-check</code> eklemek, TypeScript'in o dosyadaki hataları raporlamasını sağlar (<a href="https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html">JS projects</a>). Import tipleri ve <code>@import</code> etiketi başka bir modülün tanımlarını getirir ve bunlar "don't actually import files at runtime" (<a href="https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html">JSDoc types</a>).
+        </p>
+        <p>
+          Kodun JavaScript olarak kalması gerektiğinde seçin: kaynağını olduğu gibi yayımlayan bir kütüphane, derleme adımı istemeyen bir ekip ya da tiplere dosya dosya geçen bir kod tabanı. Bedeli şu: tipler yorumlarda yaşar ve generic'ler ile union'lar devreye girince yorumlar uzar; ayrıca aynı kaçış yollarına (<code>any</code>, <code>// @ts-ignore</code>, <code>// @ts-expect-error</code>) sahip aynı checker'dır. TypeScript'in tiplerini yazmanın başka bir yoludur, daha sıkı bir yolu değil.
+        </p>
+
+        <h2 class="block-label">Flow</h2>
+        <p>
+          Flow'un ana sayfası onu, <code>component</code>, <code>renders</code> ve <code>match</code> eklenmiş ve "looks like TypeScript now" olan "a typed dialect of JavaScript" olarak tanımlıyor (<a href="https://flow.org/">flow.org</a>); bu sayfa kontrol edildiğinde sürümü v0.346.0'dı. Kod çalışmadan önce "setup a compiler to strip away Flow types": Babel ya da <code>flow-remove-types</code> (<a href="https://flow.org/en/docs/getting-started/">getting started</a>).
+        </p>
+        <p>
+          Bir kod tabanı zaten Flow kullanıyorsa ya da aradığınız şey onun React özellikleriyse seçin: yalnızca belirli bir bileşeni render eden bileşenleri kabul eden bir prop ve eksik durumlar için kontrol edilen bir <code>match</code>. Bedeli npm. Flow bir paketin TypeScript tanımlarını okumaz; flow-typed deposunda bulunan ya da sizin yazdığınız, <code>flow-typed/</code> içindeki bir kütüphane tanımını okur ve tanımı olmayan bir bağımlılığın "all of its exports" <code>any</code> olarak işaretlenir (<a href="https://flow.org/en/docs/libdefs/">libdefs</a>).
+        </p>
+
+        <h2 class="block-label">ReScript</h2>
+        <p>
+          ReScript'in ana sayfası "JavaScript Made Simple for Humans and AI" ile açılıyor ve "No <code>any</code>, no magic types, no surprise <code>undefined</code>." sözünü veriyor. "compiles to clean, efficient JavaScript", "automatically generate TypeScript types" yapabiliyor ve ayrılmak isterseniz "remove all source files and keep its clean JavaScript output" diyor (<a href="https://rescript-lang.org/">rescript-lang.org</a>).
+        </p>
+        <p>
+          OCaml ailesinden sağlam (sound) bir tip sistemi istediğiniz ve mevcut bir JavaScript projesine npm üzerinden ekleyebileceğiniz yeni kod için seçin. Bedeli sınır noktası. "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values" ve "The type for the binding is mandatory" (<a href="https://rescript-lang.org/docs/manual/external">external</a>): kullandığınız her JavaScript değerinin tipini siz yazarsınız ve derleyici sözünüze güvenir. JSON rehberi <code>JSON.parse</code>'ı beklenen bir tipe bağlıyor ve "no guarantee that e.g. the data is correctly shaped" olduğunu not ediyor (<a href="https://rescript-lang.org/docs/manual/json">JSON</a>).
+        </p>
+
+        <h2 class="block-label">Elm</h2>
+        <p>
+          Elm kendini "A delightful language with friendly error messages, great performance, small assets, and no runtime exceptions." olarak tanımlıyor. Ana sayfası NoRedInk'i örnek veriyor: 300 bin+ satır sonra "they still have not had to scramble to fix a confusing runtime exception in production." Ayrıca Elm'in "guarantee that every single Elm package follows semantic versioning precisely" yapabildiğini söylüyor (<a href="https://elm-lang.org/">elm-lang.org</a>).
+        </p>
+        <p>
+          Elm'in mimarisi içinde kurabileceğiniz, garantilerinin tüm uygulamayı kapsadığı bir ön yüz için seçin. Bedeli etrafındaki duvar. Elm JavaScript'e "three interop mechanisms" ile ulaşır: flag'ler, port'lar ve custom element'ler (<a href="https://guide.elm-lang.org/interop/">interop</a>); yani bir npm paketi Elm'den çağrılmaz, bir port'un JavaScript tarafında çalışır. JSON sizin yazdığınız decoder'lardan geçerek gelir; rehber "The decoders people write end up working as a validation phase" diye not ediyor (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+        </p>
+
+        <h2 class="block-label">PureScript</h2>
+        <p>
+          PureScript "A strongly-typed functional programming language that compiles to JavaScript" ve faydaları arasında "Compile to readable JavaScript and reuse existing JavaScript code easily" maddesini sayıyor (<a href="https://www.purescript.org/">purescript.org</a>). Her modül kendi ES modülüne dönüşür ve "PureScript code does not rely on any runtime libraries" (<a href="https://github.com/purescript/documentation/blob/master/guides/Getting-Started.md">getting started</a>).
+        </p>
+        <p>
+          Ekibiniz Haskell tarzı type class'larla rahatsa ve bunu bir JavaScript çalışma ortamında istiyorsa seçin. Bedeli, sözdiziminde ve deyimlerde TypeScript'ten uzaklık ile foreign function interface. JavaScript, "we simply assign a type to the exports" denen bir foreign modül üzerinden gelir ve rehber sınır konusunda açık konuşuyor: "Once you step outside the safe confines of the PureScript type system, nothing is guaranteed" (<a href="https://github.com/purescript/documentation/blob/master/guides/FFI.md">FFI</a>).
+        </p>
+
+        <h2 class="block-label">Gleam</h2>
+        <p>
+          Gleam, Erlang sanal makinesinde çalışan "a friendly language for building type-safe systems that scale". "can additionally compile to JavaScript", "also generates TypeScript definitions" ve "compiler, build tool, formatter, editor integrations, and package manager all built in" ile gelir (<a href="https://gleam.run/">gleam.run</a>). Tipsiz veri, "a type-safe and composable way to convert dynamic data into some desired type" olan <code>gleam/dynamic/decode</code>'dan geçer (<a href="https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html">decode</a>).
+        </p>
+        <p>
+          Erlang VM planın bir parçasıysa ya da bir BEAM backend'i ve bir tarayıcı ön yüzü için tek dil fikri cazip geliyorsa seçin. Bir TypeScript ekibi için bedeli, JavaScript'in ikinci hedef olması ve npm kodunun external'lar üzerinden gelmesi. Bunların anotasyonları "must always be written" ve derleyici "cannot verify that the function implemented in the other language returns the specified types" (<a href="https://gleam.run/documentation/externals/">externals</a>).
+        </p>
+
+        <h2 class="block-label">Reason ve Melange</h2>
+        <p>
+          Reason "lets you write simple, fast and quality type safe code while leveraging both the JavaScript &amp; OCaml ecosystems" ve sitesi "Use Melange to compile to JavaScript" diyor (<a href="https://reasonml.github.io/">reasonml.github.io</a>). Melange kendini "OCaml for JavaScript developers" olarak tanımlıyor, "Use existing JavaScript packages from NPM" diyor ve "has first-class integration with Dune, OCaml's most used build system" (<a href="https://melange.re/v7.0.1/">melange.re</a>). Bir JavaScript değeri, "includes type annotations so that there's no ambiguity about the types" olan bir binding üzerinden gelir (<a href="https://melange.re/v7.0.1/communicate-with-javascript.html">bindings</a>).
+        </p>
+        <p>
+          "ReasonML" diyen eski yazılar, bugün ya ReScript ya da Melange ile Reason olan şeyi kastediyor olabilir; ikisi ayrı sözdizimine sahip ayrı projeler. Zaten OCaml ile çalışıyorsanız ya da bir OCaml sunucusu ve bir JavaScript ön yüzü arasında tek kod tabanı istiyorsanız Reason ve Melange'ı seçin. Bedeli, öğrenilecek iki araç zinciri (OCaml'ınki ve npm'inki) ve her paket için bir binding.
+        </p>
+
+        <h2 class="block-label">Dart</h2>
+        <p>
+          Dart "a client-optimized language for developing fast apps on any platform" ve "Its web compilers translate Dart into JavaScript or WebAssembly". "a popular, multi-platform UI toolkit" olan Flutter'a güç veriyor (<a href="https://dart.dev/overview">dart.dev</a>). JSON, <code>dart:convert</code> üzerinden ya da "the Dart build system generates serialization and deserialization code for you" olan <code>json_serializable</code> üzerinden geçer (<a href="https://dart.dev/libraries/serialization/json">JSON</a>).
+        </p>
+        <p>
+          Ürün bir Flutter uygulamasıysa ve web hedeflerinden biriyse seçin. Bedeli, Dart'ın JavaScript üzerinde bir katman değil, kendi başına bir platform olması. Bir JavaScript API'si kullanmak için "Declare external interop members to call JS APIs and receive JS values"; interop tipleri de "a JS type provided by Dart or an extension type wrapping an interop type" olur (<a href="https://dart.dev/interop/js-interop/usage">JS interop</a>).
+        </p>
+
+        <h2 class="block-label">Kotlin/JS</h2>
+        <p>
+          Kotlin/JS "lets you transpile your Kotlin code, the Kotlin standard library, and any compatible dependencies to JavaScript". Kurulumu, paketlemeyi ve "adding JavaScript dependencies directly from npm" işini üstlenen Kotlin Multiplatform Gradle eklentisiyle yapılır (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>). JSON, "all platforms, including JVM, JavaScript, and Native" destekleyen <code>kotlinx.serialization</code> üzerinden geçer (<a href="https://kotlinlang.org/docs/serialization.html">serialization</a>).
+        </p>
+        <p>
+          Bir ekip zaten Android ya da bir JVM backend'i için Kotlin yazıyorsa ve o mantığı web ile paylaşmak istiyorsa seçin; bir ön yüz ile bir JVM backend'i arasında mantık paylaşmak, dokümanlarının listelediği ilk kullanım senaryosu. Bedeli npm sınırı. Bir kütüphaneyi kullanmak için "you can create your own type-safe wrappers or use community-maintained wrappers", ya da <code>dynamic</code> tipini "at the cost of type safety" kullanabilirsiniz (<a href="https://kotlinlang.org/docs/js-overview.html">overview</a>, <a href="https://kotlinlang.org/docs/js-interop.html">interop</a>).
+        </p>
+
+        <h2 class="block-label">Önde oldukları yerler</h2>
+        <p>Glyph ile kıyaslandığında yukarıdaki seçeneklerin lehine olanlar şunlar.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>Alan</th><th>Diğer seçenekler</th><th>Glyph</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">Olgunluk</td><td data-label="The other options">Yıllarca production'da kullanım. Elm'in ana sayfası 300 bin+ satırla ve production'da kafa karıştırıcı bir çalışma zamanı exception'ı olmadan NoRedInk'i örnek veriyor; Flutter Dart üzerinde çalışıyor; Flow v0.346'yı geçti</td><td data-label="Glyph">Erken önizleme, 1.0 öncesi, ağırlıklı olarak tek bir kişi tarafından geliştiriliyor ve birçok sürüm Breaking</td></tr>
+            <tr><td data-label="Area">Garantiler</td><td data-label="The other options">Elm çalışma zamanı exception'ı olmadığını iddia ediyor; Gleam null değer ve exception olmadığını; ReScript <code>any</code> ve sürpriz <code>undefined</code> olmadığını</td><td data-label="Glyph"><code>any</code> ve cast yok, ama bilinen {{catches:gap-cases}} açık <a href="/catches/#not-yet">listelenmiş</a> durumda ve bir npm paketinin içinde fırlatılan bir exception yine <code>Result</code>'ı atlıyor</td></tr>
+            <tr><td data-label="Area">Hata mesajları</td><td data-label="The other options">Elm'in ana sayfası "friendly error messages" ile açılıyor, Gleam'inki "clear error messages" vaat ediyor; ikisinin de arkasında yılların kullanıcısı var</td><td data-label="Glyph">Her hatanın kararlı bir kodu ve bir yardım satırı var, ama çok daha az kullanıldılar</td></tr>
+            <tr><td data-label="Area">Araçlar ve ekosistem</td><td data-label="The other options">Gleam "compiler, build tool, formatter, editor integrations, and package manager all built in" ile geliyor; Elm paketlerinde semantic versioning'i zorunlu tutuyor; Flutter kendi UI araç takımını getiriyor</td><td data-label="Glyph">Paketler için npm; Marketplace'te bir VS Code eklentisi</td></tr>
+            <tr><td data-label="Area">Hedefler</td><td data-label="The other options">Gleam ayrıca Erlang VM üzerinde de çalışıyor; Dart JavaScript'in yanı sıra WebAssembly'ye de derleniyor; Kotlin Android, iOS ve JVM ile kod paylaşıyor</td><td data-label="Glyph">Yalnızca TypeScript, Node ve tarayıcı için</td></tr>
+            <tr><td data-label="Area">Build adımı yok</td><td data-label="The other options"><code>@ts-check</code> ile JSDoc yazıldığı gibi çalışır</td><td data-label="Glyph">Her şeyden önce <code>glyph build</code> ve <code>tsc</code> çalışır</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Glyph nereye oturuyor</h2>
+        <p>
+          Glyph, TypeScript'in çıktısını ve ekosistemini korur, yazdığınız şeyi değiştirir: <code>any</code> ve cast içermeyen, TypeScript'i derleyicisinin yazdığı daha sıkı bir dil. Kodun büyük kısmını bir ajanın yazdığı ve insanların gözden geçirdiği kod tabanlarını hedefler. TypeScript'e derlenen bir dil aradıysanız bu onlardan biri; aşağıdaki dört örnek bunun pratikte ne anlama geldiğini gösteriyor.
+        </p>
+        <p><strong>2026-12-11'de Glyph 0.1.229'a karşı kontrol edildi.</strong></p>
 
         <h3>TypeScript kaynak kodu üretir</h3>
         <p>
@@ -59,7 +162,7 @@ next_steps: |
 
         <h3>npm paketlerini kendi tanımlarından gelen tiplerle import eder</h3>
         <p>
-          Bir modül bir paketi adıyla import eder ve paketin <code>.d.ts</code>'i her kullanımı tipler. Önce yazılması gereken bir binding yoktur. ReScript'te "<code>external</code> is the primary ReScript feature for bringing in and using JavaScript values" (<a href="https://rescript-lang.org/docs/manual/external">external</a>) ve tipler ReScript tarafında tanımlanır. Gleam'in external'ları tip anotasyonu gerektirir ve derleyici "cannot verify that the function implemented in the other language returns the specified types" (<a href="https://gleam.run/documentation/externals/">externals</a>). Elm, JavaScript ile flag'ler, port'lar ve custom element'ler üzerinden konuşur (<a href="https://guide.elm-lang.org/interop/">interop</a>). <code>pg</code> ve <code>@types/pg</code> kuruluyken şu reddedilir:
+          Bir modül bir paketi adıyla import eder ve paketin <code>.d.ts</code>'i her kullanımı tipler. Önce yazılması gereken bir binding yoktur; ReScript, Gleam, PureScript, Melange, Dart ve Kotlin/JS'nin her birinde ise JavaScript tarafını kendiniz tanımlarsınız. <code>pg</code> ve <code>@types/pg</code> kuruluyken şu reddedilir:
         </p>
       </div>
 
@@ -75,28 +178,36 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 }</pre>
       </div>
       <div class="code">
-        <span class="cap">$ glyph check (trimmed)</span>
+        <span class="cap">$ glyph check main.glyph</span>
 <pre><span class="del">[TS2322] Error: tsc: Type 'string' is not assignable to type 'number'.</span>
    ╭─[ main:6:24 ]
    │
  6 │   let _pool = new Pool({ max: "two", })
    │                        ───────┬───────
-   │                               ╰───────── Type 'string' is not assignable to type 'number'.</pre>
+   │                               ╰───────── Type 'string' is not assignable to type 'number'.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph check --no-tsc main.glyph</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
       </div>
 
       <div class="detail">
         <p>
-          Kod <code>TS2322</code>'dir, çünkü bir kütüphanenin değerlerini kontrol eden <code>tsc</code>'dir ve sonuç Glyph satırına geri eşlenir. Glyph'in kendi checker'ı bunları görmez; bu yüzden <code>glyph check --no-tsc</code>, editör ve MCP araçları bu hatayı kaçırır (G257). Bir <code>.d.ts</code>'ten import edilen tipin çalışma zamanı kontrolü de yoktur.
+          Kod <code>TS2322</code>'dir, çünkü bir kütüphanenin değerlerini kontrol eden <code>tsc</code>'dir ve hata Glyph satırına geri eşlenir. Glyph'in kendi checker'ı <code>.d.ts</code> dosyalarını okumaz; bu yüzden ikinci çalıştırmanın gösterdiği gibi <code>glyph check --no-tsc</code>, editör ve MCP araçları bu programı geçirir. Tek istisna React'in hook'larıdır: checker onları elinde tuttuğu bir tablodan tipler. Bir <code>.d.ts</code>'ten import edilen tipin çalışma zamanı kontrolü de yoktur.
         </p>
 
         <h3>Validator'ı tipten üretir</h3>
         <p>
-          Her record ve union, tanımından üretilen bir çalışma zamanı kontrolü taşır; bu yüzden veri eşleşmediğinde <code>json.parse&lt;User&gt;</code> <code>Err</code> döndürür. Elm'de her yapı için bir decoder yazarsınız ve rehberi "the decoders people write end up working as a validation phase" diye not düşer (<a href="https://guide.elm-lang.org/effects/json.html">JSON</a>).
+          Her record ve union, tanımından üretilen bir çalışma zamanı kontrolü taşır; bu yüzden veri eşleşmediğinde <code>json.parse&lt;User&gt;</code> <code>Err</code> döndürür. Elm ve Gleam'de her yapı için bir decoder yazarsınız, ReScript'in tipli <code>JSON.parse</code> binding'i ise hiçbir şeyi kontrol etmez.
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">main.glyph: JSON'da email olmadığı için "refused" yazdırır</span>
+        <span class="cap">main.glyph</span>
 <pre>module main
 
 import std/io
@@ -120,27 +231,61 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
   }
 }</pre>
       </div>
+      <div class="code">
+        <span class="cap">$ glyph run main.glyph</span>
+<pre>refused</pre>
+      </div>
 
       <div class="detail">
+        <p>JSON'da <code>email</code> yok, bu yüzden program <code>refused</code> yazdırır ve 1 ile çıkar.</p>
+
         <h3>Derleyicisi bir değişikliğin neyi bozacağını yanıtlar</h3>
         <p>
-          Bir düzenlemeden önce bir ajan, bir değişikliğin hangi yerlere ulaştığını MCP üzerinden (<code>glyph_impact</code>) ya da <code>glyph query impact</code> ile sorabilir. Biri kapsamı tam bir <code>match</code>, diğeri <code>else</code> ile biten iki eşleşme içeren bir <code>Plan = Free | Pro | Team</code> union'ında, yeni bir variant hakkında sormak her yer için ayrı yanıt verir:
+          Bir düzenlemeden önce bir ajan, bir değişikliğin hangi yerlere ulaştığını MCP üzerinden (<code>glyph_impact</code>) ya da <code>glyph query impact</code> ile sorabilir. İşte biri <code>else</code> ile biten, diğeri her variant'ı adıyla sayan iki <code>match</code> içeren bir union:
         </p>
       </div>
 
       <div class="code">
-        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise (three fields of each site)</span>
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+type Plan = Free | Pro | Team
+
+fn seats(p: Plan) -&gt; number {
+  return match p {
+    Team =&gt; 50,
+    else =&gt; 1,
+  }
+}
+
+fn label(p: Plan) -&gt; string {
+  return match p {
+    Free =&gt; "free",
+    Pro =&gt; "pro",
+    Team =&gt; "team",
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  return seats(Pro)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ glyph query impact --entity main::Plan --change add_variant --variant Enterprise --path main.glyph (three fields of each site)</span>
 <pre>{"entity": "main::seats", "verdict": "ABSORBS", "diagnostic": null}
 {"entity": "main::label", "verdict": "WILL_FAIL", "diagnostic": "E0200"}</pre>
       </div>
 
       <div class="detail">
         <p>
-          İkinci yer değişiklikten sonra derlenemez; değişiklik yapıldığında bu derleyicilerin herhangi biri de bunu söylerdi. Birincisi derlenmeye devam eder ve yeni durumu kendi <code>else</code>'ine gönderir; onu adıyla belirten şey sorgudur. Diğer araçlar <a href="/agents/">Ajan geliştirenler için</a> sayfasında listeleniyor.
+          İkinci yer değişiklikten sonra derlenemez; değişiklik yapıldığında bu derleyicilerin herhangi biri de bunu söylerdi. Birincisi derlenmeye devam eder ve yeni durumu kendi <code>else</code>'ine gönderir; onu adıyla belirten şey sorgudur. Çıktının geri kalanını <a href="/answers/impact/">etki yanıtı</a> adım adım anlatıyor, diğer araçlar da <a href="/agents/">Ajan geliştirenler için</a> sayfasında listeleniyor.
         </p>
 
         <h2 class="block-label">Bu sayfanın iddia etmedikleri</h2>
         <p>
-          Hata mesajlarını, derleme hızını ya da çalışma zamanı performansını karşılaştırmadı ve üçünden herhangi birini Glyph'ten ya da tersi yönde çağırmayı denemedi. Alıntılar her projeyi kendi sözleriyle anlatıyor; her birinin bunlara ne kadar uyduğunu kontrol etmek size kalıyor, tıpkı Glyph'in <a href="/evidence/">kanıtlar sayfasındaki</a> kendi iddiaları için olduğu gibi.
+          Hata mesajlarını, derleme hızını, bundle boyutunu ya da çalışma zamanı performansını karşılaştırmadı ve aynı programı her dilde yazmadı. Bu dillerden herhangi birini Glyph'ten ya da tersi yönde çağırmayı denemedi. "En uygun olduğu yer" sütunu her projenin kendi dokümantasyonunun bir yorumudur, bir ölçüm değildir; bir seçeneğin listedeki yeri de bir derecelendirme değildir.
+        </p>
+        <p>
+          Alıntılar her projeyi kendi sözleriyle anlatıyor; her birinin bunlara ne kadar uyduğunu kontrol etmek size kalıyor, tıpkı Glyph'in <a href="/evidence/">kanıtlar sayfasındaki</a> kendi iddiaları için olduğu gibi.
         </p>
       </div>

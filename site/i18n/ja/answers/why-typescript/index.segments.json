@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/why-typescript/index.html",
   "locale": "ja",
-  "source_hash": "4df0de0ec8bd7ba2",
+  "source_hash": "7160ea202e9affb9",
   "segments": [
     {
       "id": "title",
@@ -83,10 +83,12 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-5ee1e84f",
+      "id": "h-a19db282",
       "kind": "html",
-      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
-      "tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。"
+      "en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy. If you are weighing the languages that compile to JavaScript instead, <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them side by side.",
+      "tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。代わりに JavaScript にコンパイルされる言語を検討しているなら、<a href=\"/design/vs-rescript-gleam-elm/\">TypeScript の代替言語の比較</a>でそれらを並べて比較しています。",
+      "was_en": "A new language stands or falls on how you get from zero to shipping. Compiling to TypeScript means you never leave your codebase, your bundler, your test runner, or your deploy.",
+      "was_tr": "新しい言語が使われるかどうかは、ゼロから出荷までをどう進めるかで決まります。TypeScript にコンパイルされるので、今のコードベース、バンドラ、テストランナー、デプロイ環境から離れる必要がありません。"
     },
     {
       "id": "h-4eb97fa1",

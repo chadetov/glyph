@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "tr",
-  "source_hash": "f4df1e44b966a00c",
+  "source_hash": "dd93c7cb3ad4c85c",
   "segments": [
     {
       "id": "title",
@@ -341,10 +341,10 @@
       "tr": "Üretilen TypeScript neye benziyor"
     },
     {
-      "id": "h-169034ff",
+      "id": "h-9601cf68",
       "kind": "html",
-      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed.",
-      "tr": "Düz TypeScript, modül başına bir dosya, okuyup commit edebileceğiniz şekilde. Bir union, discriminated union artı çalışma zamanı kontrolünü taşıyan bir değere dönüşür; bir <code>match</code> ise tag üzerinde bir <code>switch</code> olur. Bu, soldaki modül için <code>glyph build</code>'in çıktısıdır, import satırları kırpılmış hâlde."
+      "en": "Plain TypeScript, one file per module, that you can read and commit. A union becomes a discriminated union plus a value carrying its runtime check, and a <code>match</code> becomes a <code>switch</code> on the tag. This is <code>glyph build</code>'s output for the module on the left, with the import lines trimmed. Most other TypeScript alternatives compile to JavaScript instead; <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatives compared</a> sets them beside Glyph.",
+      "tr": "Düz TypeScript, modül başına bir dosya, okuyup commit edebileceğiniz şekilde. Bir union, discriminated union artı çalışma zamanı kontrolünü taşıyan bir değere dönüşür; bir <code>match</code> ise tag üzerinde bir <code>switch</code> olur. Bu, soldaki modül için <code>glyph build</code>'in çıktısıdır, import satırları kırpılmış hâlde. Diğer TypeScript alternatiflerinin çoğu bunun yerine JavaScript'e derlenir; <a href=\"/design/vs-rescript-gleam-elm/\">TypeScript alternatiflerinin karşılaştırması</a> onları Glyph'in yanına koyuyor."
     },
     {
       "id": "h-563a40e0",

@@ -1,7 +1,7 @@
 ---
 title: Umstieg von TypeScript · was sich in Glyph ändert · Glyph
 description: Glyph liest sich fast wie TypeScript und kompiliert dazu. Was sich ändert: ein paar Syntaxunterschiede, kein any, as oder !, eine einzige durchsuchbare Hintertür und wie npm funktioniert.
-source_hash: f4df1e44b966a00c
+source_hash: dd93c7cb3ad4c85c
 next_steps: |
   Wie es weitergeht
   Empfohlen | /catches/ | catches | Sehen, was TypeScript durchlässt | Jeder Fall unter <code>tsc --strict</code> und unter Glyph ausgeführt, mit dem Fehler. | Die Fälle ansehen
@@ -231,7 +231,7 @@ pub fn now_ms() -&gt; number {
       <div class="detail">
         <h2 class="block-label">Wie das erzeugte TypeScript aussieht</h2>
         <p>
-          Einfaches TypeScript, eine Datei pro Modul, die du lesen und committen kannst. Eine Union wird zu einer Discriminated Union plus einem Wert, der ihre Laufzeitprüfung trägt, und ein <code>match</code> wird zu einem <code>switch</code> über den Tag. Das ist die Ausgabe von <code>glyph build</code> für das Modul links, mit gekürzten Import-Zeilen.
+          Einfaches TypeScript, eine Datei pro Modul, die du lesen und committen kannst. Eine Union wird zu einer Discriminated Union plus einem Wert, der ihre Laufzeitprüfung trägt, und ein <code>match</code> wird zu einem <code>switch</code> über den Tag. Das ist die Ausgabe von <code>glyph build</code> für das Modul links, mit gekürzten Import-Zeilen. Die meisten anderen TypeScript-Alternativen kompilieren stattdessen zu JavaScript; <a href="/design/vs-rescript-gleam-elm/">TypeScript-Alternativen im Vergleich</a> stellt sie neben Glyph.
         </p>
       </div>
 

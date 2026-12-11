@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/vs-tooled-ts/, generated from the same source as the page. Last changed 2026-11-21. -->
+<!-- Markdown copy of https://glyphlang.io/answers/vs-tooled-ts/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 05 · The comparison
 
@@ -102,9 +102,9 @@ Four places where it is ahead of Glyph today:
 
 If you've fully wired tooled TypeScript and your agents stay inside it, you've got most of this. Glyph's argument is that "stay inside it" is the load-bearing phrase, and it's the phrase an agent breaks. Non-optionality, one-artifact validation, and greppable mutation are the parts you cannot get by adding more opt-in tools.
 
-**Details ReScript, Gleam or Elm **
+**Details Other TypeScript alternatives **
 
-If you are open to leaving TypeScript for an older typed language that compiles to JavaScript, [Why not ReScript, Gleam or Elm?](https://glyphlang.io/design/vs-rescript-gleam-elm/) compares Glyph with those.
+If you are open to leaving TypeScript altogether, the [TypeScript alternatives compared](https://glyphlang.io/design/vs-rescript-gleam-elm/) page sets Flow, ReScript, Elm, Dart and the rest side by side, with Glyph as one row.
 
 ## Where it stands
 
@@ -125,4 +125,4 @@ If you are open to leaving TypeScript for an older typed language that compiles 
 
 - The claim that agents produce fewer escaped defects in Glyph than in *well-configured* strict TS is the benchmark we're building, against tooled TS, not naive TS. See the [benchmarks](https://glyphlang.io/benchmarks/).
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 21 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

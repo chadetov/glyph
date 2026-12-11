@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/de/design/"},{"@type":"ListItem","position":3,"name":"Warum nicht ReScript, Gleam oder Elm?","item":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#article","headline":"Warum nicht ReScript, Gleam oder Elm?","description":"Drei typisierte Sprachen, die zu JavaScript kompilieren und älter und erprobter sind als Glyph. Wo jede vorn liegt und die vier Dinge, die Glyph anders macht.","url":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/","inLanguage":"de","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/de/design/"},{"@type":"ListItem","position":3,"name":"Warum nicht ReScript, Gleam oder Elm?","item":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#article","headline":"Warum nicht ReScript, Gleam oder Elm?","description":"Drei typisierte Sprachen, die zu JavaScript kompilieren und älter und erprobter sind als Glyph. Wo jede vorn liegt und die vier Dinge, die Glyph anders macht.","url":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/design/vs-rescript-gleam-elm/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-rescript-gleam-elm/" />
@@ -427,7 +427,7 @@
       </p>
 
       <div class="detail">
-        <h2 class="block-label" id="how-each-describes-itself">Wie sich jede selbst beschreibt<a class="h-anchor" href="#how-each-describes-itself" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="when-to-stay-on-typescript">Wie sich jede selbst beschreibt<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Die Startseite von ReScript beginnt mit "JavaScript Made Simple for Humans and AI" und "Types &gt; Vibes" und sagt, es "compiles to clean, efficient JavaScript" mit "No <code>any</code>, no magic types, no surprise <code>undefined</code>." Es bietet an, "automatically generate TypeScript types" (<a href="https://rescript-lang.org/">rescript-lang.org</a>).
         </p>
@@ -439,7 +439,7 @@
         </p>
         <p>Diese Zitate wurden am 2026-11-19 gelesen.</p>
 
-        <h2 class="block-label" id="where-they-are-ahead">Wo sie vorn liegen<a class="h-anchor" href="#where-they-are-ahead" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="jsdoc-and-ts-check">Wo sie vorn liegen<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="Link zu diesem Abschnitt">#</a></h2>
       </div>
 
       <div class="table-scroll">
@@ -458,7 +458,7 @@
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="what-glyph-does-differently">Was Glyph anders macht<a class="h-anchor" href="#what-glyph-does-differently" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="flow">Was Glyph anders macht<a class="h-anchor" href="#flow" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Jedes davon wurde für diese Seite auf Glyph 0.1.149 ausgeführt.
         </p>
@@ -550,13 +550,13 @@
           Die zweite Stelle würde nach der Änderung nicht mehr kompilieren, und das würde dir jeder dieser Compiler ebenfalls sagen, sobald die Änderung gemacht ist. Die erste würde weiter kompilieren und den neuen Fall an ihr <code>else</code> schicken, und genau die nennt die Abfrage. <a href="/de/agents/">Für Entwickler von Agenten</a> listet die anderen Tools.
         </p>
 
-        <h2 class="block-label" id="what-this-page-does-not-claim">Was diese Seite nicht behauptet<a class="h-anchor" href="#what-this-page-does-not-claim" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="rescript">Was diese Seite nicht behauptet<a class="h-anchor" href="#rescript" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           Sie hat weder Fehlermeldungen noch Kompiliergeschwindigkeit oder Laufzeit-Performance verglichen, und sie hat nicht versucht, eine der drei aus Glyph aufzurufen oder umgekehrt. Die Zitate beschreiben jedes Projekt in seinen eigenen Worten; wie gut jedes ihnen gerecht wird, musst du selbst prüfen, genau wie bei Glyphs eigenen Aussagen auf <a href="/de/evidence/">der Seite mit den Belegen</a>.
         </p>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="where-to-go-next">Wie es weitergeht<a class="h-anchor" href="#where-to-go-next" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <h2 class="block-label" id="elm">Wie es weitergeht<a class="h-anchor" href="#elm" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <a class="ns-primary" href="/de/catches/">
           <span class="ns-body"><span class="ns-eyebrow">Empfohlen</span><span class="ns-title">Was Glyph ablehnt</span><span class="ns-desc">Jeder Fall, geprüft unter <code>tsc --strict</code> und unter Glyph.</span><span class="ns-cta">Die Fälle ansehen <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>

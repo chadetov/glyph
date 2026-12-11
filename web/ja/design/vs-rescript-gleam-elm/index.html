@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"},{"@type":"ListItem","position":3,"name":"ReScript、Gleam、Elm ではなぜ駄目なのか","item":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#article","headline":"ReScript、Gleam、Elm ではなぜ駄目なのか","description":"JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。","url":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/","inLanguage":"ja","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"設計","item":"https://glyphlang.io/ja/design/"},{"@type":"ListItem","position":3,"name":"ReScript、Gleam、Elm ではなぜ駄目なのか","item":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#article","headline":"ReScript、Gleam、Elm ではなぜ駄目なのか","description":"JavaScript にコンパイルされる、Glyph より歴史が長く実績のある 3 つの型付き言語。それぞれが優れている点と、Glyph が違うやり方をしている 4 つの点。","url":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/design/vs-rescript-gleam-elm/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-rescript-gleam-elm/" />
@@ -431,7 +431,7 @@
       </p>
 
       <div class="detail">
-        <h2 class="block-label" id="how-each-describes-itself">それぞれが自身をどう説明しているか<a class="h-anchor" href="#how-each-describes-itself" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="when-to-stay-on-typescript">それぞれが自身をどう説明しているか<a class="h-anchor" href="#when-to-stay-on-typescript" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           ReScript のホームページは "JavaScript Made Simple for Humans and AI" と "Types &gt; Vibes" を掲げ、"compiles to clean, efficient JavaScript" で "No <code>any</code>, no magic types, no surprise <code>undefined</code>." だと述べています。また "automatically generate TypeScript types" できるとしています（<a href="https://rescript-lang.org/">rescript-lang.org</a>）。
         </p>
@@ -443,7 +443,7 @@
         </p>
         <p>これらの引用は 2026-11-19 に確認したものです。</p>
 
-        <h2 class="block-label" id="where-they-are-ahead">相手のほうが優れている点<a class="h-anchor" href="#where-they-are-ahead" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="jsdoc-and-ts-check">相手のほうが優れている点<a class="h-anchor" href="#jsdoc-and-ts-check" aria-label="このセクションへのリンク">#</a></h2>
       </div>
 
       <div class="table-scroll">
@@ -462,7 +462,7 @@
       </div>
 
       <div class="detail">
-        <h2 class="block-label" id="what-glyph-does-differently">Glyph が違うやり方をしている点<a class="h-anchor" href="#what-glyph-does-differently" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="flow">Glyph が違うやり方をしている点<a class="h-anchor" href="#flow" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           以下はどれも、このページのために Glyph 0.1.149 で実行したものです。
         </p>
@@ -554,13 +554,13 @@
           2 つ目の箇所は変更後にコンパイルが通らなくなります。これは変更を加えれば、どのコンパイラでも教えてくれることです。1 つ目の箇所はコンパイルが通り続け、新しいケースを <code>else</code> に送ります。それを名指しするのがこのクエリです。その他のツールは<a href="/ja/agents/">エージェント開発者向け</a>のページにあります。
         </p>
 
-        <h2 class="block-label" id="what-this-page-does-not-claim">このページが主張しないこと<a class="h-anchor" href="#what-this-page-does-not-claim" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="rescript">このページが主張しないこと<a class="h-anchor" href="#rescript" aria-label="このセクションへのリンク">#</a></h2>
         <p>
           エラーメッセージ、コンパイル速度、実行時の性能は比較していません。また、3 つのどれかを Glyph から呼び出すことも、その逆も試していません。引用は各プロジェクトが自分の言葉で述べたもので、それがどれだけ実態に合っているかは、Glyph 自身の主張と同じく、<a href="/ja/evidence/">根拠のページ</a>を見てご自身で確かめてください。
         </p>
       </div>
       <section class="next-steps">
-        <h2 class="block-label" id="where-to-go-next">次に読むもの<a class="h-anchor" href="#where-to-go-next" aria-label="このセクションへのリンク">#</a></h2>
+        <h2 class="block-label" id="elm">次に読むもの<a class="h-anchor" href="#elm" aria-label="このセクションへのリンク">#</a></h2>
         <a class="ns-primary" href="/ja/catches/">
           <span class="ns-body"><span class="ns-eyebrow">おすすめ</span><span class="ns-title">Glyph が拒否するもの</span><span class="ns-desc">各ケースを <code>tsc --strict</code> と Glyph の両方で検証しています。</span><span class="ns-cta">検出できるものを見る <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>

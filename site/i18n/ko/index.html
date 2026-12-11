@@ -1,7 +1,7 @@
 ---
 title: Glyph: TypeScript로 컴파일되는, AI 에이전트를 위한 타입 언어
 description: Glyph는 TypeScript로 컴파일되는 정적 타입 언어로, AI 에이전트가 작성한 코드를 추측 없이 읽고 검사하고 수정할 수 있도록 설계되었습니다.
-source_hash: 77dd26b0cd309cc4
+source_hash: 8375a486bdc32e95
 head: |
   <meta name="keywords" content="glyph, glyph language, glyphlang, 프로그래밍 언어, typescript, 트랜스파일러, ai 에이전트, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -101,6 +101,99 @@ glyph check: tsc --strict passed.</span></pre>
         <p class="friction-intro h-after">
           <code>WILL_FAIL</code> 항목마다 거기서 날 오류가 함께 나옵니다. 케이스만 추가했을 때 나온 것도 정확히 그 여덟 개의 <code>E0200</code> 오류였습니다. <code>ABSORBS</code> 두 곳은 아무것도 내지 않습니다. <code>render::literal_text</code>는 날짜 리터럴을 따옴표 없이 출력했을 것이고, <code>exec::total</code>은 모든 날짜를 0으로 셌을 것입니다. 컴파일러 오류만 보고 일하는 에이전트는 여덟 곳을 고치고 초록색 빌드에서 멈춥니다. 수정 후 다시 물으면 컴파일러는 열 곳 모두에서 <code>WILL_FAIL</code>이라고 답하므로, 다음 케이스도 빠져나가지 못합니다.
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">편집 전에 물어볼 다섯 가지 질문</h2>
+        <p class="friction-intro">
+          각각은 Glyph MCP 서버의 도구이자 명령줄의 <code>glyph query</code> 동사입니다. 아래 답은 <code>examples/apps/csvql</code>에서 실제로 실행한 결과를 보이는 필드만 남겨 줄인 것이며, 줄 번호는 JSON과 같이 0부터 셉니다.
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#see-it">이 함수를 바꾸면 무엇이 깨지나요?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code>는 이름과 함께 변경 내용도 받습니다. <code>looks_like_int</code>가 받는 매개변수 개수를 바꾸면 여섯 곳이 깨지며, 각 위치에는 그곳에서 날 오류가 함께 나옵니다. 호출하는 함수 하나와 그 함수 자신의 <code>@example</code> 테스트 다섯 개입니다. 계속 컴파일되지만 틀어지는 위치는 <code>ABSORBS</code>로, 올바르게 남는 위치는 <code>SAFE</code>로 돌아옵니다.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#tests">이 동작을 검사하는 테스트는 무엇인가요?</a></h3>
+            <p class="fq-a">
+              <code>change_behavior</code>를 주면 <code>glyph_impact</code>는 함수의 모든 호출자를 따라가고, <code>examples</code> 목록에 그 함수에 닿는 테스트를 적습니다. <code>is_digits</code>에는 <code>looks_like_int</code>와 <code>coerce_cell</code>을 거쳐 테스트 열세 개가 닿고, <code>build</code>나 그 위에는 하나도 닿지 않습니다. Glyph 자체 테스트만 셉니다. <code>@example</code> 줄과 <code>glyph @run</code> 표시가 붙은 <code>@doc</code> 블록입니다. 테스트 안의 필드 읽기나 <code>match</code> 갈래는 인덱싱되지 않습니다.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">필요한 일을 하는 함수가 이미 있나요?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드는 검색하지 않습니다.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">영향을 받는 호출자는 어디인가요?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용을 뜻하는 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 검색하지 않고 <code>unindexed</code>에 올리므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">기존 계약을 깨지 않고 이 변경을 할 수 있나요?</a></h3>
+            <p class="fq-a">
+              여기서 계약은 컴파일러가 강제하는 것, 즉 타입, 빠짐없는 match, <code>@example</code> 테스트를 말합니다. Glyph에는 사전 조건이나 사후 조건이 없습니다. <code>coerce_cell</code>의 첫 매개변수를 <code>ColType</code>에서 <code>string</code>으로 넓혀도 모든 호출자는 계속 컴파일되며, <code>glyph_assignable</code>이 이를 확인하고 <code>glyph_impact</code>는 호출 위치 아홉 곳을 나열합니다. 하지만 그 매개변수에 대한 함수 자신의 <code>match</code>가 더 이상 빠짐없지 않으므로 언어 서버의 편집 게이트가 이 편집을 거부합니다.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+              <span class="cap">편집 게이트 <code>glyph/applyEdit</code>에 같은 변경을 넣은 결과</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

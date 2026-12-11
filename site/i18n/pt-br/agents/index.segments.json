@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "pt-br",
-  "source_hash": "74db8e3bf226ba57",
+  "source_hash": "5007cb2479a8b26b",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "Como um agente trabalha com o Glyph: um servidor MCP com onze ferramentas, as mesmas consultas na linha de comando e glyph check --agent para consertar um build vermelho."
+      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
+      "tr": "Como um agente trabalha com o Glyph: um servidor MCP com doze ferramentas, as mesmas consultas na linha de comando e glyph check --agent para consertar um build vermelho."
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the eleven tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "Configuração, as onze ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz."
+      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "Configuração, as doze ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz."
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "A interface do compilador para agentes"
     },
     {
-      "id": "h-59e0f1f6",
+      "id": "h-3137480d",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eleven tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve onze ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime a referência da linguagem offline."
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
+      "tr": "Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve doze ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime a referência da linguagem offline."
     },
     {
       "id": "h-a044b673",
@@ -191,6 +191,84 @@
       "tr": "a mesma pergunta na linha de comando"
     },
     {
+      "id": "h-9eadc1b2",
+      "kind": "html",
+      "en": "Five questions to ask before an edit",
+      "tr": "Cinco perguntas para fazer antes de uma edição"
+    },
+    {
+      "id": "h-d4701961",
+      "kind": "html",
+      "en": "Each is a tool on Glyph's MCP server and a <code>glyph query</code> verb on the command line. The answers below come from running them on <code>examples/apps/csvql</code>, trimmed to the fields shown; lines are 0-based, as the JSON gives them.",
+      "tr": "Cada uma é uma ferramenta do servidor MCP do Glyph e um verbo do <code>glyph query</code> na linha de comando. As respostas abaixo vêm de rodá-las em <code>examples/apps/csvql</code>, reduzidas aos campos mostrados; as linhas começam em 0, como o JSON as dá."
+    },
+    {
+      "id": "h-6583061d",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#see-it\">What will break if I change this function?</a>",
+      "tr": "<a href=\"/answers/impact/#see-it\">O que vai quebrar se eu mudar esta função?</a>"
+    },
+    {
+      "id": "h-1fe70cc5",
+      "kind": "html",
+      "en": "<code>glyph_impact</code> takes the change as well as the name. Changing how many parameters <code>looks_like_int</code> takes breaks six sites, each listed with the error it will raise: one caller and the function's five <code>@example</code> tests. A site that keeps compiling and goes wrong comes back <code>ABSORBS</code>, and one that stays correct comes back <code>SAFE</code>.",
+      "tr": "<code>glyph_impact</code> recebe a mudança além do nome. Mudar quantos parâmetros <code>looks_like_int</code> recebe quebra seis pontos, cada um listado com o erro que vai gerar: um chamador e os cinco testes <code>@example</code> da própria função. Um ponto que continua compilando e passa a dar errado volta como <code>ABSORBS</code>, e um que continua correto volta como <code>SAFE</code>."
+    },
+    {
+      "id": "h-6c8987ea",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#tests\">Which tests exercise this behaviour?</a>",
+      "tr": "<a href=\"/answers/impact/#tests\">Quais testes exercitam esse comportamento?</a>"
+    },
+    {
+      "id": "h-c6c35077",
+      "kind": "html",
+      "en": "Under <code>change_behavior</code>, <code>glyph_impact</code> walks every caller of a function, and its <code>examples</code> list names the tests that reach it. Thirteen reach <code>is_digits</code>, through <code>looks_like_int</code> and <code>coerce_cell</code>, and none reaches <code>build</code> or anything above it. Only Glyph's own tests count: <code>@example</code> lines and <code>@doc</code> fences tagged <code>glyph @run</code>. A field read or a <code>match</code> arm inside a test is not indexed.",
+      "tr": "Com <code>change_behavior</code>, <code>glyph_impact</code> percorre todos os chamadores de uma função, e a lista <code>examples</code> nomeia os testes que chegam até ela. Treze chegam a <code>is_digits</code>, passando por <code>looks_like_int</code> e <code>coerce_cell</code>, e nenhum chega a <code>build</code> nem a nada acima dela. Só os testes do próprio Glyph contam: linhas <code>@example</code> e blocos <code>@doc</code> marcados com <code>glyph @run</code>. A leitura de um campo ou um braço de <code>match</code> dentro de um teste não é indexado."
+    },
+    {
+      "id": "h-cf8c3d2a",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Is there already a function that does what I need?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Já existe uma função que faz o que eu preciso?</a>"
+    },
+    {
+      "id": "h-a80c31f1",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
+      "tr": "<code>glyph_signatures</code> busca pelo tipo, não pelo significado. Pedir <code>fn(string) -&gt; bool</code> encontra 13 correspondências exatas, e duas delas mostram por que os nomes ainda importam: <code>sql::is_digit</code> testa um caractere e <code>table::is_digits</code> uma string inteira. Métodos de <code>string</code>, <code>Array</code> e <code>number</code> não entram na busca."
+    },
+    {
+      "id": "h-2ce9c8f8",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Which callers are affected?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Quais chamadores são afetados?</a>"
+    },
+    {
+      "id": "h-f64005d5",
+      "kind": "html",
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "tr": "<code>glyph_references</code> separa cada aresta que chega a um símbolo pela relação: <code>CALLS</code>, <code>REFERENCES</code> para um uso que não é uma chamada, e <code>FIELD_ACCESS</code> quando você pergunta por um campo. <code>value::is_null</code> tem sete chamadas em dois arquivos. Um arquivo que não faz parse aparece em <code>unindexed</code> em vez de ser pesquisado, então uma lista vazia ali quer dizer que todos os arquivos foram lidos."
+    },
+    {
+      "id": "h-2237499e",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Can I make this change without violating existing contracts?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Posso fazer esta mudança sem violar contratos existentes?</a>"
+    },
+    {
+      "id": "h-1b1ce7bf",
+      "kind": "html",
+      "en": "Here a contract is what the compiler enforces: types, exhaustive matches and the <code>@example</code> tests. Glyph has no pre- or postconditions. Widening the first parameter of <code>coerce_cell</code> from <code>ColType</code> to <code>string</code> keeps every caller compiling, which <code>glyph_assignable</code> confirms, and <code>glyph_impact</code> lists the nine call sites. The function's own <code>match</code> over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.",
+      "tr": "Aqui, contrato é o que o compilador garante: tipos, matches exaustivos e os testes <code>@example</code>. O Glyph não tem pré nem pós-condições. Alargar o primeiro parâmetro de <code>coerce_cell</code> de <code>ColType</code> para <code>string</code> mantém todos os chamadores compilando, o que <code>glyph_assignable</code> confirma, e <code>glyph_impact</code> lista os nove pontos de chamada. O próprio <code>match</code> da função sobre esse parâmetro deixa de ser exaustivo, então o gate de edição do language server recusa a edição."
+    },
+    {
+      "id": "h-4d2ef15b",
+      "kind": "html",
+      "en": "the edit gate, <code>glyph/applyEdit</code>, given the same change",
+      "tr": "o gate de edição, <code>glyph/applyEdit</code>, com a mesma mudança"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -209,10 +287,10 @@
       "tr": "Lendo a linguagem offline"
     },
     {
-      "id": "h-1f29991a",
+      "id": "h-ea0de117",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the eleven tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> imprime a referência da linguagem, e <code>/llms.txt</code> neste site é o mesmo documento. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 77 códigos de diagnóstico, 24 nomes do prelude, 40 módulos da stdlib com 340 exports, 49 decisões da linguagem e as onze ferramentas. <code>glyph llms --negative</code> devolve 117 programas errados na 0.1.149 (139 a partir da próxima release) com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> imprime a referência da linguagem, e <code>/llms.txt</code> neste site é o mesmo documento. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 77 códigos de diagnóstico, 24 nomes do prelude, 40 módulos da stdlib com 340 exports, 49 decisões da linguagem e as doze ferramentas. <code>glyph llms --negative</code> devolve 117 programas errados na 0.1.149 (139 a partir da próxima release) com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador."
     },
     {
       "id": "h-d7b19eb8",

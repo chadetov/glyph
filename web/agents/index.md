@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/agents/, generated from the same source as the page. Last changed 2026-12-11. -->
 
 For agents and tool builders
 
@@ -84,6 +84,96 @@ the same question on the command line
 ```
 glyph query impact --path value.glyph --entity value::Value \
   --change add_variant --variant Blob
+```
+
+## Five questions to ask before an edit
+
+Each is a tool on Glyph's MCP server and a `glyph query` verb on the command line. The answers below come from running them on `examples/apps/csvql`, trimmed to the fields shown; lines are 0-based, as the JSON gives them.
+
+### [What will break if I change this function?](https://glyphlang.io/answers/impact/#see-it)
+
+1. `glyph_impact` takes the change as well as the name. Changing how many parameters `looks_like_int` takes breaks six sites, each listed with the error it will raise: one caller and the function's five `@example` tests. A site that keeps compiling and goes wrong comes back `ABSORBS`, and one that stays correct comes back `SAFE`.
+
+  $ glyph query impact --entity table::looks_like_int --change change_arity
+
+```
+WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49
+```
+
+### [Which tests exercise this behaviour?](https://glyphlang.io/answers/impact/#tests)
+
+2. Under `change_behavior`, `glyph_impact` walks every caller of a function, and its `examples` list names the tests that reach it. Thirteen reach `is_digits`, through `looks_like_int` and `coerce_cell`, and none reaches `build` or anything above it. Only Glyph's own tests count: `@example` lines and `@doc` fences tagged `glyph @run`. A field read or a `match` arm inside a test is not indexed.
+
+  $ glyph query impact --entity table::is_digits --change change_behavior
+
+```
+examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  ... 10 more, 13 in all, each one CALLED
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]
+```
+
+### [Is there already a function that does what I need?](https://glyphlang.io/answers/ask-the-compiler/#is-there-already-a-function-for-this)
+
+3. `glyph_signatures` searches by type, not by meaning. Asking for `fn(string) -> bool` finds 13 exact matches, and two of them show why the names still matter: `sql::is_digit` tests one character and `table::is_digits` a whole string. Methods of `string`, `Array` and `number` are not searched.
+
+  $ glyph query signatures --path table.glyph --type 'fn(string) -> bool'
+
+```
+EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+... 10 more
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}
+```
+
+### [Which callers are affected?](https://glyphlang.io/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does)
+
+4. `glyph_references` splits every edge into a symbol by relation: `CALLS`, `REFERENCES` for a use that is not a call, and `FIELD_ACCESS` when you ask about a field. `value::is_null` has seven calls in two files. A file that does not parse is listed under `unindexed` rather than searched, so an empty list there means every file was read.
+
+  $ glyph query references --path value.glyph --name is_null
+
+```
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []
+```
+
+### [Can I make this change without violating existing contracts?](https://glyphlang.io/answers/ask-the-compiler/#the-second-question-an-agent-asks)
+
+5. Here a contract is what the compiler enforces: types, exhaustive matches and the `@example` tests. Glyph has no pre- or postconditions. Widening the first parameter of `coerce_cell` from `ColType` to `string` keeps every caller compiling, which `glyph_assignable` confirms, and `glyph_impact` lists the nine call sites. The function's own `match` over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.
+
+  $ glyph query assignable --path table.glyph --from catalog::ColType --to string
+
+```
+"verdict": "COMPATIBLE"
+```
+
+  the edit gate, `glyph/applyEdit`, given the same change
+
+```
+"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]
 ```
 
 ## After a red build: what does the fix have to keep?

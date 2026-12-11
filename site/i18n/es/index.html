@@ -1,7 +1,7 @@
 ---
 title: Glyph: tipado, compila a TypeScript, para agentes de IA
 description: Glyph es un lenguaje de tipado estático que compila a TypeScript, para que el código de un agente de IA se pueda leer, comprobar y modificar sin adivinar.
-source_hash: 77dd26b0cd309cc4
+source_hash: 8375a486bdc32e95
 head: |
   <meta name="keywords" content="glyph, glyph language, glyphlang, lenguaje de programación, typescript, transpilador, agentes de ia, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -101,6 +101,99 @@ glyph check: tsc --strict passed.</span></pre>
         <p class="friction-intro h-after">
           Cada entrada <code>WILL_FAIL</code> trae el error que va a producir, y añadir solo el caso dio exactamente esos ocho errores <code>E0200</code>. Los dos sitios <code>ABSORBS</code> no producen nada: <code>render::literal_text</code> habría impreso un literal de fecha sin comillas, y <code>exec::total</code> habría contado cada fecha como cero. Un agente que trabaja solo con los errores del compilador corrige ocho sitios y se detiene con una build en verde. Si se le vuelve a preguntar después del arreglo, el compilador responde <code>WILL_FAIL</code> en los diez, así que el próximo caso tampoco se cuela.
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">Cinco preguntas antes de una edición</h2>
+        <p class="friction-intro">
+          Cada una es una herramienta del servidor MCP de Glyph y un verbo de <code>glyph query</code> en la línea de comandos. Las respuestas de abajo salen de ejecutarlas sobre <code>examples/apps/csvql</code>, recortadas a los campos que se muestran; las líneas empiezan en 0, como las da el JSON.
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#see-it">¿Qué se rompe si cambio esta función?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> recibe el cambio además del nombre. Cambiar cuántos parámetros recibe <code>looks_like_int</code> rompe seis sitios, cada uno con el error que va a dar: un llamador y los cinco tests <code>@example</code> de la propia función. Un sitio que sigue compilando y pasa a estar mal vuelve como <code>ABSORBS</code>, y uno que sigue siendo correcto vuelve como <code>SAFE</code>.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#tests">¿Qué tests ejercitan este comportamiento?</a></h3>
+            <p class="fq-a">
+              Con <code>change_behavior</code>, <code>glyph_impact</code> recorre todos los llamadores de una función, y su lista <code>examples</code> nombra los tests que llegan a ella. Trece llegan a <code>is_digits</code>, a través de <code>looks_like_int</code> y <code>coerce_cell</code>, y ninguno llega a <code>build</code> ni a nada por encima. Solo cuentan los tests propios de Glyph: líneas <code>@example</code> y bloques <code>@doc</code> marcados <code>glyph @run</code>. La lectura de un campo o un brazo de <code>match</code> dentro de un test no se indexa.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">¿Ya existe una función que haga lo que necesito?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> busca por tipo, no por significado. Pedir <code>fn(string) -&gt; bool</code> encuentra 13 coincidencias exactas, y dos de ellas muestran por qué los nombres siguen importando: <code>sql::is_digit</code> comprueba un carácter y <code>table::is_digits</code> una cadena entera. Los métodos de <code>string</code>, <code>Array</code> y <code>number</code> no se buscan.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">¿Qué llamadores se ven afectados?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">¿Puedo hacer este cambio sin romper contratos existentes?</a></h3>
+            <p class="fq-a">
+              Aquí un contrato es lo que el compilador hace cumplir: tipos, matches exhaustivos y los tests <code>@example</code>. Glyph no tiene precondiciones ni postcondiciones. Ampliar el primer parámetro de <code>coerce_cell</code> de <code>ColType</code> a <code>string</code> deja compilando a todos los llamadores, como confirma <code>glyph_assignable</code>, y <code>glyph_impact</code> lista los nueve sitios de llamada. El propio <code>match</code> de la función sobre ese parámetro deja de ser exhaustivo, así que la puerta de edición del language server rechaza la edición.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+              <span class="cap">la puerta de edición, <code>glyph/applyEdit</code>, con el mismo cambio</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

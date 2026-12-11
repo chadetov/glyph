@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches_home.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/pt-br/#webpage","url":"https://glyphlang.io/pt-br/","name":"Glyph: tipada, compila para TypeScript, para agentes de IA","description":"Glyph é uma linguagem estaticamente tipada que compila para TypeScript, para que o código de um agente de IA seja lido, verificado e alterado sem adivinhar.","inLanguage":"pt-BR","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/pt-br/#webpage","url":"https://glyphlang.io/pt-br/","name":"Glyph: tipada, compila para TypeScript, para agentes de IA","description":"Glyph é uma linguagem estaticamente tipada que compila para TypeScript, para que o código de um agente de IA seja lido, verificado e alterado sem adivinhar.","inLanguage":"pt-BR","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-11"}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/" />
@@ -552,6 +552,99 @@ WILL_FAIL  value.glyph:83    value::text_of</pre>
         <p class="friction-intro h-after">
           Cada entrada <code>WILL_FAIL</code> vem com o erro que vai gerar, e adicionar só o caso deu exatamente esses oito erros <code>E0200</code>. Os dois pontos <code>ABSORBS</code> não geram nada: <code>render::literal_text</code> teria impresso um literal de data sem as aspas, e <code>exec::total</code> teria contado cada data como zero. Um agente que trabalha só com os erros do compilador corrige oito pontos e para com o build verde. Perguntado de novo depois da correção, o compilador responde <code>WILL_FAIL</code> nos dez, então o próximo caso também não passa despercebido.
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">Cinco perguntas para fazer antes de uma edição</h2>
+        <p class="friction-intro">
+          Cada uma é uma ferramenta do servidor MCP do Glyph e um verbo do <code>glyph query</code> na linha de comando. As respostas abaixo vêm de rodá-las em <code>examples/apps/csvql</code>, reduzidas aos campos mostrados; as linhas começam em 0, como o JSON as dá.
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/pt-br/answers/impact/#see-it">O que vai quebrar se eu mudar esta função?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> recebe a mudança além do nome. Mudar quantos parâmetros <code>looks_like_int</code> recebe quebra seis pontos, cada um listado com o erro que vai gerar: um chamador e os cinco testes <code>@example</code> da própria função. Um ponto que continua compilando e passa a dar errado volta como <code>ABSORBS</code>, e um que continua correto volta como <code>SAFE</code>.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre class="wraps">WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/pt-br/answers/impact/#tests">Quais testes exercitam esse comportamento?</a></h3>
+            <p class="fq-a">
+              Com <code>change_behavior</code>, <code>glyph_impact</code> percorre todos os chamadores de uma função, e a lista <code>examples</code> nomeia os testes que chegam até ela. Treze chegam a <code>is_digits</code>, passando por <code>looks_like_int</code> e <code>coerce_cell</code>, e nenhum chega a <code>build</code> nem a nada acima dela. Só os testes do próprio Glyph contam: linhas <code>@example</code> e blocos <code>@doc</code> marcados com <code>glyph @run</code>. A leitura de um campo ou um braço de <code>match</code> dentro de um teste não é indexado.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">examples:
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"42"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"-7"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::coerce_cell     coerce_cell(<span class="s">"int"</span>, <span class="s">"42"</span>) == <span class="t">Some</span>(<span class="t">Num</span>({ n: <span class="n">42</span> }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_table"</span>, <span class="s">"main::load_tables"</span>,
+            <span class="s">"main::answer"</span>, <span class="s">"main::main"</span>]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/pt-br/answers/ask-the-compiler/#is-there-already-a-function-for-this">Já existe uma função que faz o que eu preciso?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> busca pelo tipo, não pelo significado. Pedir <code>fn(string) -&gt; bool</code> encontra 13 correspondências exatas, e duas delas mostram por que os nomes ainda importam: <code>sql::is_digit</code> testa um caractere e <code>table::is_digits</code> uma string inteira. Métodos de <code>string</code>, <code>Array</code> e <code>number</code> não entram na busca.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre class="wraps">EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/pt-br/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Quais chamadores são afetados?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> separa cada aresta que chega a um símbolo pela relação: <code>CALLS</code>, <code>REFERENCES</code> para um uso que não é uma chamada, e <code>FIELD_ACCESS</code> quando você pergunta por um campo. <code>value::is_null</code> tem sete chamadas em dois arquivos. Um arquivo que não faz parse aparece em <code>unindexed</code> em vez de ser pesquisado, então uma lista vazia ali quer dizer que todos os arquivos foram lidos.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre class="wraps">CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/pt-br/answers/ask-the-compiler/#the-second-question-an-agent-asks">Posso fazer esta mudança sem violar contratos existentes?</a></h3>
+            <p class="fq-a">
+              Aqui, contrato é o que o compilador garante: tipos, matches exaustivos e os testes <code>@example</code>. O Glyph não tem pré nem pós-condições. Alargar o primeiro parâmetro de <code>coerce_cell</code> de <code>ColType</code> para <code>string</code> mantém todos os chamadores compilando, o que <code>glyph_assignable</code> confirma, e <code>glyph_impact</code> lista os nove pontos de chamada. O próprio <code>match</code> da função sobre esse parâmetro deixa de ser exaustivo, então o gate de edição do language server recusa a edição.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre class="wraps"><span class="pk">"verdict"</span>: <span class="s">"COMPATIBLE"</span></pre>
+              <span class="cap">o gate de edição, <code>glyph/applyEdit</code>, com a mesma mudança</span>
+<pre><span class="pk">"ok"</span>: <span class="k">false</span>,
+<span class="pk">"rejected"</span>: <span class="s">"verification_failed"</span>,
+<span class="pk">"diagnostics"</span>: [
+  { <span class="pk">"code"</span>: <span class="s">"E0218"</span>, <span class="pk">"message"</span>: <span class="s">"non-exhaustive match on `string`:
+      no catch-all for the other values ..."</span> },
+  { <span class="pk">"code"</span>: <span class="s">"E0106"</span>, <span class="pk">"message"</span>: <span class="s">"unused import `ColType` ..."</span> } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

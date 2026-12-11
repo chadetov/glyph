@@ -1,10 +1,10 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
-description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열한 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: 74db8e3bf226ba57
+description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.
+source_hash: 5007cb2479a8b26b
 next_steps: |
   각 부분 자세히 보기
-  여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열한 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
+  여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열두 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
   /answers/ask-the-compiler/ | lookup | 에이전트가 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요? | <code>glyph_symbol</code>: 유니언의 case와 각 case를 생성하는 문법.
   /answers/impact/ | impact | 변경이 무엇을 깨뜨리는지 컴파일러가 먼저 알려 줄 수 있나요? | 여섯 가지 변경 종류, 위치마다 하나의 판정, 그리고 위에서 본 csvql 실행 전체.
   /answers/repair-protocol/ | repair | 실패한 빌드가 에이전트에게 고치는 방법을 알려 주나요? | <code>check --agent</code>, <code>glyph fix</code>, 그리고 실제 출력으로 따라가는 안내.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">에이전트를 위한 컴파일러 인터페이스</h1>
 
       <p class="short-answer">
-        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열한 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 오프라인에서 언어 레퍼런스를 출력합니다.
+        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열두 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 오프라인에서 언어 레퍼런스를 출력합니다.
       </p>
 
       <div class="detail">
@@ -107,6 +107,98 @@ next_steps: |
       </div>
 
       <div class="detail">
+        <h2 class="block-label">편집 전에 물어볼 다섯 가지 질문</h2>
+        <p>
+          각각은 Glyph MCP 서버의 도구이자 명령줄의 <code>glyph query</code> 동사입니다. 아래 답은 <code>examples/apps/csvql</code>에서 실제로 실행한 결과를 보이는 필드만 남겨 줄인 것이며, 줄 번호는 JSON과 같이 0부터 셉니다.
+        </p>
+      </div>
+
+      <ol class="fq">
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#see-it">이 함수를 바꾸면 무엇이 깨지나요?</a></h3>
+          <p class="fq-a">
+            <code>glyph_impact</code>는 이름과 함께 변경 내용도 받습니다. <code>looks_like_int</code>가 받는 매개변수 개수를 바꾸면 여섯 곳이 깨지며, 각 위치에는 그곳에서 날 오류가 함께 나옵니다. 호출하는 함수 하나와 그 함수 자신의 <code>@example</code> 테스트 다섯 개입니다. 계속 컴파일되지만 틀어지는 위치는 <code>ABSORBS</code>로, 올바르게 남는 위치는 <code>SAFE</code>로 돌아옵니다.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#tests">이 동작을 검사하는 테스트는 무엇인가요?</a></h3>
+          <p class="fq-a">
+            <code>change_behavior</code>를 주면 <code>glyph_impact</code>는 함수의 모든 호출자를 따라가고, <code>examples</code> 목록에 그 함수에 닿는 테스트를 적습니다. <code>is_digits</code>에는 <code>looks_like_int</code>와 <code>coerce_cell</code>을 거쳐 테스트 열세 개가 닿고, <code>build</code>나 그 위에는 하나도 닿지 않습니다. Glyph 자체 테스트만 셉니다. <code>@example</code> 줄과 <code>glyph @run</code> 표시가 붙은 <code>@doc</code> 블록입니다. 테스트 안의 필드 읽기나 <code>match</code> 갈래는 인덱싱되지 않습니다.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">필요한 일을 하는 함수가 이미 있나요?</a></h3>
+          <p class="fq-a">
+            <code>glyph_signatures</code>는 의미가 아니라 타입으로 찾습니다. <code>fn(string) -&gt; bool</code>로 물으면 정확히 일치하는 함수 13개를 찾는데, 그중 두 개를 보면 이름이 여전히 중요한 이유를 알 수 있습니다. <code>sql::is_digit</code>은 문자 하나를, <code>table::is_digits</code>는 문자열 전체를 검사합니다. <code>string</code>, <code>Array</code>, <code>number</code>의 메서드는 검색하지 않습니다.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">영향을 받는 호출자는 어디인가요?</a></h3>
+          <p class="fq-a">
+            <code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용을 뜻하는 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 검색하지 않고 <code>unindexed</code>에 올리므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">기존 계약을 깨지 않고 이 변경을 할 수 있나요?</a></h3>
+          <p class="fq-a">
+            여기서 계약은 컴파일러가 강제하는 것, 즉 타입, 빠짐없는 match, <code>@example</code> 테스트를 말합니다. Glyph에는 사전 조건이나 사후 조건이 없습니다. <code>coerce_cell</code>의 첫 매개변수를 <code>ColType</code>에서 <code>string</code>으로 넓혀도 모든 호출자는 계속 컴파일되며, <code>glyph_assignable</code>이 이를 확인하고 <code>glyph_impact</code>는 호출 위치 아홉 곳을 나열합니다. 하지만 그 매개변수에 대한 함수 자신의 <code>match</code>가 더 이상 빠짐없지 않으므로 언어 서버의 편집 게이트가 이 편집을 거부합니다.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+            <span class="cap">편집 게이트 <code>glyph/applyEdit</code>에 같은 변경을 넣은 결과</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+          </div>
+        </li>
+      </ol>
+
+      <div class="detail">
         <h2 class="block-label">빌드가 실패한 뒤에: 수정이 지켜야 할 것은?</h2>
         <p>
           <code>glyph check --agent</code>는 <code>check --json</code>의 진단에 키 두 개를 더해 출력합니다. <code>constraints</code>는 수정하는 편집이 깨뜨리면 안 되는 것을 나열합니다. 위의 오타라면 "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others"라고 나옵니다. <code>symbols</code>는 진단이 언급한 모든 심볼에 대한 <code>glyph_symbol</code> 응답을 담고 있으므로, 다음 편집에 두 번째 호출이 필요 없습니다. 수정 방법이 완전히 정해지는 경우에는 <code>glyph fix</code>가 직접 수정합니다.
@@ -114,7 +206,7 @@ next_steps: |
 
         <h2 class="block-label">오프라인에서 언어 읽기</h2>
         <p>
-          <code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 77개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 언어 결정 49개, 그리고 도구 열한 개입니다. <code>glyph llms --negative</code>는 0.1.149에서 잘못된 프로그램 117개(다음 릴리스부터는 139개)를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
+          <code>glyph llms</code>는 언어 레퍼런스를 출력하며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 77개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 언어 결정 49개, 그리고 도구 열두 개입니다. <code>glyph llms --negative</code>는 0.1.149에서 잘못된 프로그램 117개(다음 릴리스부터는 139개)를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
         </p>
       </div>
 

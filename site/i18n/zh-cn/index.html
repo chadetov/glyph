@@ -1,7 +1,7 @@
 ---
 title: Glyph：一门编译到 TypeScript 的类型化语言，为 AI 智能体设计
 description: Glyph 是一门编译到 TypeScript 的静态类型语言，目的是让 AI 智能体写出的代码可以被阅读、检查和修改，不用靠猜。
-source_hash: 77dd26b0cd309cc4
+source_hash: 8375a486bdc32e95
 head: |
   <meta name="keywords" content="glyph, glyph language, glyphlang, 编程语言, typescript, 转译器, AI 智能体, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -101,6 +101,99 @@ glyph check: tsc --strict passed.</span></pre>
         <p class="friction-intro h-after">
           每条 <code>WILL_FAIL</code> 都附带它会触发的错误；只加这个 case 时，得到的正好是这八个 <code>E0200</code> 错误。两处 <code>ABSORBS</code> 什么都不报：<code>render::literal_text</code> 会把日期字面量打印成不带引号的样子，<code>exec::total</code> 会把每个日期都算作零。只看编译器错误工作的智能体会修好八处，然后带着通过的构建停手。修完之后再问一次，编译器在全部十处都回答 <code>WILL_FAIL</code>，所以下一个 case 也漏不过去。
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">编辑之前要问的五个问题</h2>
+        <p class="friction-intro">
+          每个问题都对应 Glyph MCP 服务器上的一个工具，也是命令行里的一个 <code>glyph query</code> 子命令。下面的答案来自在 <code>examples/apps/csvql</code> 上实际运行它们，只保留了显示的字段；行号与 JSON 一致，从 0 开始。
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#see-it">改了这个函数会破坏什么？</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> 除了名字还接收修改本身。改变 <code>looks_like_int</code> 的参数个数会破坏六处，每处都列出它会报的错误：一个调用方，以及这个函数自己的五个 <code>@example</code> 测试。仍能编译却会出错的位置返回 <code>ABSORBS</code>，保持正确的位置返回 <code>SAFE</code>。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#tests">哪些测试覆盖了这个行为？</a></h3>
+            <p class="fq-a">
+              使用 <code>change_behavior</code> 时，<code>glyph_impact</code> 会走遍一个函数的所有调用方，它的 <code>examples</code> 列表列出能到达它的测试。有十三个测试经由 <code>looks_like_int</code> 和 <code>coerce_cell</code> 到达 <code>is_digits</code>，没有一个到达 <code>build</code> 或更上层的函数。只统计 Glyph 自己的测试：<code>@example</code> 行和标记为 <code>glyph @run</code> 的 <code>@doc</code> 代码块。测试里的字段读取和 <code>match</code> 分支不会被索引。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">是否已经有函数能做我需要的事？</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> 按类型搜索，而不是按含义。查询 <code>fn(string) -&gt; bool</code> 会找到 13 个精确匹配，其中两个说明了名字为什么仍然重要：<code>sql::is_digit</code> 检查一个字符，<code>table::is_digits</code> 检查整个字符串。<code>string</code>、<code>Array</code> 和 <code>number</code> 的方法不在搜索范围内。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">哪些调用方会受影响？</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里而不是被搜索，所以那里为空就说明每个文件都读过了。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">能在不违反现有契约的情况下做这个修改吗？</a></h3>
+            <p class="fq-a">
+              这里的契约指编译器强制执行的东西：类型、穷尽的 match 和 <code>@example</code> 测试。Glyph 没有前置条件和后置条件。把 <code>coerce_cell</code> 的第一个参数从 <code>ColType</code> 放宽为 <code>string</code>，所有调用方仍能编译，<code>glyph_assignable</code> 确认了这一点，<code>glyph_impact</code> 列出了九个调用点。但函数自身对这个参数的 <code>match</code> 不再穷尽，所以语言服务器的编辑关卡会拒绝这次编辑。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+              <span class="cap">编辑关卡 <code>glyph/applyEdit</code> 收到同一修改时的结果</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

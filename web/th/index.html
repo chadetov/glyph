@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches_home.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/th/#webpage","url":"https://glyphlang.io/th/","name":"Glyph: ภาษามี type ที่คอมไพล์เป็น TypeScript สำหรับเอเจนต์ AI","description":"Glyph เป็นภาษาแบบ static typing ที่คอมไพล์เป็น TypeScript ออกแบบมาให้โค้ดที่เอเจนต์ AI เขียนอ่านได้ ตรวจสอบได้ และแก้ไขได้โดยไม่ต้องเดา","inLanguage":"th","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/th/#webpage","url":"https://glyphlang.io/th/","name":"Glyph: ภาษามี type ที่คอมไพล์เป็น TypeScript สำหรับเอเจนต์ AI","description":"Glyph เป็นภาษาแบบ static typing ที่คอมไพล์เป็น TypeScript ออกแบบมาให้โค้ดที่เอเจนต์ AI เขียนอ่านได้ ตรวจสอบได้ และแก้ไขได้โดยไม่ต้องเดา","inLanguage":"th","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-11"}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/" />
@@ -554,6 +554,99 @@ WILL_FAIL  value.glyph:83    value::text_of</pre>
         <p class="friction-intro h-after">
           แต่ละรายการ <code>WILL_FAIL</code> บอก error ที่จะเกิดขึ้นมาด้วย และเมื่อเพิ่มแค่ case อย่างเดียวก็ได้ error <code>E0200</code> แปดตัวนั้นพอดี ส่วนสองจุด <code>ABSORBS</code> ไม่รายงานอะไรเลย <code>render::literal_text</code> จะพิมพ์ literal วันที่ออกมาโดยไม่มีเครื่องหมายคำพูด และ <code>exec::total</code> จะนับทุกวันที่เป็นศูนย์ เอเจนต์ที่ทำงานจาก error ของคอมไพเลอร์อย่างเดียวจะแก้แปดจุดแล้วหยุดพร้อม build สีเขียว เมื่อถามซ้ำหลังแก้แล้ว คอมไพเลอร์ตอบ <code>WILL_FAIL</code> ทั้งสิบจุด case ถัดไปจึงหลุดรอดไปไม่ได้เช่นกัน
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">ห้าคำถามที่ควรถามก่อนแก้โค้ด</h2>
+        <p class="friction-intro">
+          แต่ละข้อคือเครื่องมือหนึ่งบน MCP server ของ Glyph และเป็นคำสั่งย่อยของ <code>glyph query</code> บนบรรทัดคำสั่ง คำตอบด้านล่างได้จากการรันบน <code>examples/apps/csvql</code> ตัดให้เหลือเฉพาะฟิลด์ที่แสดง เลขบรรทัดนับจาก 0 ตามที่ JSON ให้มา
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/th/answers/impact/#see-it">ถ้าเปลี่ยนฟังก์ชันนี้ อะไรจะพัง?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> รับทั้งชื่อและการเปลี่ยนแปลง การเปลี่ยนจำนวนพารามิเตอร์ของ <code>looks_like_int</code> ทำให้หกจุดพัง แต่ละจุดบอก error ที่จะเกิด ได้แก่ผู้เรียกหนึ่งจุดและเทสต์ <code>@example</code> ห้าตัวของฟังก์ชันเอง จุดที่ยังคอมไพล์ผ่านแต่ผลผิดไปจะได้ <code>ABSORBS</code> และจุดที่ยังถูกต้องจะได้ <code>SAFE</code>
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre class="wraps">WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/th/answers/impact/#tests">เทสต์ไหนทดสอบพฤติกรรมนี้?</a></h3>
+            <p class="fq-a">
+              เมื่อใช้ <code>change_behavior</code> <code>glyph_impact</code> จะไล่ผู้เรียกทั้งหมดของฟังก์ชัน และรายการ <code>examples</code> จะบอกเทสต์ที่ไปถึงมัน มีสิบสามเทสต์ที่ไปถึง <code>is_digits</code> ผ่าน <code>looks_like_int</code> และ <code>coerce_cell</code> และไม่มีเทสต์ไหนไปถึง <code>build</code> หรือสิ่งที่อยู่เหนือขึ้นไป นับเฉพาะเทสต์ของ Glyph เอง คือบรรทัด <code>@example</code> และบล็อก <code>@doc</code> ที่ติด <code>glyph @run</code> การอ่านฟิลด์หรือแขนของ <code>match</code> ภายในเทสต์จะไม่ถูกทำดัชนี
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">examples:
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"42"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"-7"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::coerce_cell     coerce_cell(<span class="s">"int"</span>, <span class="s">"42"</span>) == <span class="t">Some</span>(<span class="t">Num</span>({ n: <span class="n">42</span> }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_table"</span>, <span class="s">"main::load_tables"</span>,
+            <span class="s">"main::answer"</span>, <span class="s">"main::main"</span>]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/th/answers/ask-the-compiler/#is-there-already-a-function-for-this">มีฟังก์ชันที่ทำสิ่งที่ต้องการอยู่แล้วไหม?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> ค้นตามชนิด ไม่ใช่ตามความหมาย การถามหา <code>fn(string) -&gt; bool</code> เจอที่ตรงเป๊ะ 13 ตัว และสองตัวในนั้นแสดงให้เห็นว่าชื่อยังสำคัญ: <code>sql::is_digit</code> ตรวจอักขระตัวเดียว ส่วน <code>table::is_digits</code> ตรวจทั้งสตริง เมธอดของ <code>string</code>, <code>Array</code> และ <code>number</code> ไม่ถูกค้น
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre class="wraps">EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/th/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">ผู้เรียกไหนได้รับผลกระทบ?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> แยกทุกเส้นที่ชี้เข้าหาสัญลักษณ์ตามความสัมพันธ์: <code>CALLS</code>, <code>REFERENCES</code> สำหรับการใช้ที่ไม่ใช่การเรียก และ <code>FIELD_ACCESS</code> เมื่อถามถึงฟิลด์ <code>value::is_null</code> ถูกเรียกเจ็ดครั้งในสองไฟล์ ไฟล์ที่ parse ไม่ผ่านจะถูกระบุใน <code>unindexed</code> แทนที่จะถูกค้น ดังนั้นถ้ารายการนั้นว่างก็แปลว่าอ่านครบทุกไฟล์
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre class="wraps">CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/th/answers/ask-the-compiler/#the-second-question-an-agent-asks">เปลี่ยนแบบนี้ได้โดยไม่ละเมิดสัญญาเดิมไหม?</a></h3>
+            <p class="fq-a">
+              สัญญาในที่นี้คือสิ่งที่คอมไพเลอร์บังคับ: ชนิด, match ที่ครอบคลุมครบ และเทสต์ <code>@example</code> Glyph ไม่มี precondition หรือ postcondition การขยายพารามิเตอร์แรกของ <code>coerce_cell</code> จาก <code>ColType</code> เป็น <code>string</code> ทำให้ผู้เรียกทุกตัวยังคอมไพล์ผ่าน ซึ่ง <code>glyph_assignable</code> ยืนยัน และ <code>glyph_impact</code> ระบุจุดเรียกเก้าจุด แต่ <code>match</code> ของฟังก์ชันเองบนพารามิเตอร์นั้นไม่ครอบคลุมครบอีกต่อไป edit gate ของ language server จึงปฏิเสธการแก้นี้
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre class="wraps"><span class="pk">"verdict"</span>: <span class="s">"COMPATIBLE"</span></pre>
+              <span class="cap">edit gate <code>glyph/applyEdit</code> เมื่อได้รับการเปลี่ยนแปลงเดียวกัน</span>
+<pre><span class="pk">"ok"</span>: <span class="k">false</span>,
+<span class="pk">"rejected"</span>: <span class="s">"verification_failed"</span>,
+<span class="pk">"diagnostics"</span>: [
+  { <span class="pk">"code"</span>: <span class="s">"E0218"</span>, <span class="pk">"message"</span>: <span class="s">"non-exhaustive match on `string`:
+      no catch-all for the other values ..."</span> },
+  { <span class="pk">"code"</span>: <span class="s">"E0106"</span>, <span class="pk">"message"</span>: <span class="s">"unused import `ColType` ..."</span> } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

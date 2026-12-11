@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "zh-cn",
-  "source_hash": "77dd26b0cd309cc4",
+  "source_hash": "8375a486bdc32e95",
   "segments": [
     {
       "id": "title",
@@ -225,6 +225,84 @@
       "kind": "html",
       "en": "Each <code>WILL_FAIL</code> entry comes with the error it will raise, and adding the case alone gave exactly those eight <code>E0200</code> errors. The two <code>ABSORBS</code> sites raise nothing: <code>render::literal_text</code> would have printed a date literal without its quotes, and <code>exec::total</code> would have counted every date as zero. An agent working from compiler errors alone fixes eight sites and stops with a green build. Asked again after the fix, the compiler answers <code>WILL_FAIL</code> at all ten, so the next case cannot slip past either.",
       "tr": "每条 <code>WILL_FAIL</code> 都附带它会触发的错误；只加这个 case 时，得到的正好是这八个 <code>E0200</code> 错误。两处 <code>ABSORBS</code> 什么都不报：<code>render::literal_text</code> 会把日期字面量打印成不带引号的样子，<code>exec::total</code> 会把每个日期都算作零。只看编译器错误工作的智能体会修好八处，然后带着通过的构建停手。修完之后再问一次，编译器在全部十处都回答 <code>WILL_FAIL</code>，所以下一个 case 也漏不过去。"
+    },
+    {
+      "id": "h-9eadc1b2",
+      "kind": "html",
+      "en": "Five questions to ask before an edit",
+      "tr": "编辑之前要问的五个问题"
+    },
+    {
+      "id": "h-d4701961",
+      "kind": "html",
+      "en": "Each is a tool on Glyph's MCP server and a <code>glyph query</code> verb on the command line. The answers below come from running them on <code>examples/apps/csvql</code>, trimmed to the fields shown; lines are 0-based, as the JSON gives them.",
+      "tr": "每个问题都对应 Glyph MCP 服务器上的一个工具，也是命令行里的一个 <code>glyph query</code> 子命令。下面的答案来自在 <code>examples/apps/csvql</code> 上实际运行它们，只保留了显示的字段；行号与 JSON 一致，从 0 开始。"
+    },
+    {
+      "id": "h-6583061d",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#see-it\">What will break if I change this function?</a>",
+      "tr": "<a href=\"/answers/impact/#see-it\">改了这个函数会破坏什么？</a>"
+    },
+    {
+      "id": "h-1fe70cc5",
+      "kind": "html",
+      "en": "<code>glyph_impact</code> takes the change as well as the name. Changing how many parameters <code>looks_like_int</code> takes breaks six sites, each listed with the error it will raise: one caller and the function's five <code>@example</code> tests. A site that keeps compiling and goes wrong comes back <code>ABSORBS</code>, and one that stays correct comes back <code>SAFE</code>.",
+      "tr": "<code>glyph_impact</code> 除了名字还接收修改本身。改变 <code>looks_like_int</code> 的参数个数会破坏六处，每处都列出它会报的错误：一个调用方，以及这个函数自己的五个 <code>@example</code> 测试。仍能编译却会出错的位置返回 <code>ABSORBS</code>，保持正确的位置返回 <code>SAFE</code>。"
+    },
+    {
+      "id": "h-6c8987ea",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#tests\">Which tests exercise this behaviour?</a>",
+      "tr": "<a href=\"/answers/impact/#tests\">哪些测试覆盖了这个行为？</a>"
+    },
+    {
+      "id": "h-c6c35077",
+      "kind": "html",
+      "en": "Under <code>change_behavior</code>, <code>glyph_impact</code> walks every caller of a function, and its <code>examples</code> list names the tests that reach it. Thirteen reach <code>is_digits</code>, through <code>looks_like_int</code> and <code>coerce_cell</code>, and none reaches <code>build</code> or anything above it. Only Glyph's own tests count: <code>@example</code> lines and <code>@doc</code> fences tagged <code>glyph @run</code>. A field read or a <code>match</code> arm inside a test is not indexed.",
+      "tr": "使用 <code>change_behavior</code> 时，<code>glyph_impact</code> 会走遍一个函数的所有调用方，它的 <code>examples</code> 列表列出能到达它的测试。有十三个测试经由 <code>looks_like_int</code> 和 <code>coerce_cell</code> 到达 <code>is_digits</code>，没有一个到达 <code>build</code> 或更上层的函数。只统计 Glyph 自己的测试：<code>@example</code> 行和标记为 <code>glyph @run</code> 的 <code>@doc</code> 代码块。测试里的字段读取和 <code>match</code> 分支不会被索引。"
+    },
+    {
+      "id": "h-cf8c3d2a",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Is there already a function that does what I need?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">是否已经有函数能做我需要的事？</a>"
+    },
+    {
+      "id": "h-a80c31f1",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
+      "tr": "<code>glyph_signatures</code> 按类型搜索，而不是按含义。查询 <code>fn(string) -&gt; bool</code> 会找到 13 个精确匹配，其中两个说明了名字为什么仍然重要：<code>sql::is_digit</code> 检查一个字符，<code>table::is_digits</code> 检查整个字符串。<code>string</code>、<code>Array</code> 和 <code>number</code> 的方法不在搜索范围内。"
+    },
+    {
+      "id": "h-2ce9c8f8",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Which callers are affected?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">哪些调用方会受影响？</a>"
+    },
+    {
+      "id": "h-f64005d5",
+      "kind": "html",
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "tr": "<code>glyph_references</code> 把指向一个符号的每条边按关系分开：<code>CALLS</code>，表示非调用用法的 <code>REFERENCES</code>，以及查询字段时的 <code>FIELD_ACCESS</code>。<code>value::is_null</code> 在两个文件里被调用了七次。无法解析的文件会列在 <code>unindexed</code> 里而不是被搜索，所以那里为空就说明每个文件都读过了。"
+    },
+    {
+      "id": "h-2237499e",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Can I make this change without violating existing contracts?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">能在不违反现有契约的情况下做这个修改吗？</a>"
+    },
+    {
+      "id": "h-1b1ce7bf",
+      "kind": "html",
+      "en": "Here a contract is what the compiler enforces: types, exhaustive matches and the <code>@example</code> tests. Glyph has no pre- or postconditions. Widening the first parameter of <code>coerce_cell</code> from <code>ColType</code> to <code>string</code> keeps every caller compiling, which <code>glyph_assignable</code> confirms, and <code>glyph_impact</code> lists the nine call sites. The function's own <code>match</code> over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.",
+      "tr": "这里的契约指编译器强制执行的东西：类型、穷尽的 match 和 <code>@example</code> 测试。Glyph 没有前置条件和后置条件。把 <code>coerce_cell</code> 的第一个参数从 <code>ColType</code> 放宽为 <code>string</code>，所有调用方仍能编译，<code>glyph_assignable</code> 确认了这一点，<code>glyph_impact</code> 列出了九个调用点。但函数自身对这个参数的 <code>match</code> 不再穷尽，所以语言服务器的编辑关卡会拒绝这次编辑。"
+    },
+    {
+      "id": "h-4d2ef15b",
+      "kind": "html",
+      "en": "the edit gate, <code>glyph/applyEdit</code>, given the same change",
+      "tr": "编辑关卡 <code>glyph/applyEdit</code> 收到同一修改时的结果"
     },
     {
       "id": "h-6e76aed0",

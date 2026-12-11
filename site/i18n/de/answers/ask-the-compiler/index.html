@@ -1,7 +1,7 @@
 ---
 title: Kann mein Agent den Compiler zuerst nach einem Symbol fragen? · Glyph
 description: glyph_symbol antwortet in einem Aufruf: die Varianten einer Union, die Felder eines Records, die Signatur einer Funktion und ob ein match darüber erschöpfend sein muss.
-source_hash: ab95b52a8525afd7
+source_hash: 25e38f233452ee36
 prev: /answers/impact/ | &larr; Zurück | Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?
 next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?
 ---
@@ -9,7 +9,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
       <h1 class="q-title">Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?</h1>
 
       <p class="short-answer">
-        In einem Aufruf. <code>glyph_symbol</code> nimmt das <code>module::name</code>, das eine Diagnose schon ausgegeben hat, oder eine Position in einer Datei und antwortet mit den Feldern eines Records und ihren Typen, den Varianten einer Union mit ihren Payloads <em>und der Syntax, die jede erzeugt</em>, den Parametern und dem Rückgabetyp von etwas Aufrufbarem, den Membern eines Interfaces und damit, ob ein <code>match</code> darüber erschöpfend sein muss.
+        Mit einem Aufruf. Glyphs Tool <code>glyph_symbol</code> nimmt den <code>module::name</code>, den eine Diagnose schon ausgegeben hat, oder eine Position in einer Datei, und antwortet mit den Feldern eines Records und ihren Typen, den Varianten einer Union mit ihren Payloads <em>und der Syntax, die jede erzeugt</em>, den Parametern und der Rückgabe einer Funktion, den Membern eines Interfaces und damit, ob ein <code>match</code> darüber vollständig sein muss.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Weiter &rarr; | Wenn der Build fehlschlägt, s
           Jede Seite ist ein <code>module::name</code> oder eine Glyph-Typschreibweise, gelesen im Scope der Datei, die du nennst, und das Urteil sagt, welche von drei Möglichkeiten eingetreten ist.
         </p>
         <p>
-          Das Wort ist <code>COMPATIBLE</code>, nicht <code>SAFE</code>, und der Unterschied ist einen Satz wert. <code>SAFE</code> ist das Wort von <code>glyph_impact</code> und heißt, dass eine bestimmte Stelle nach einer bestimmten Änderung korrekt bleibt. Diese Antwort betrifft zwei Typen, ohne Stelle und ohne Änderung in der Frage. Das dritte Urteil ist <code>UNDETERMINED</code>, gemeldet, wann immer keine Regel die Kombination abdeckt: Zwei Funktionstypen kommen so zurück, weil die darunterliegende Relation die Rückgabetypen vergleicht und nichts über die Parameter sagt. Ihr Schweigen dort ist keine Zustimmung, und das Tool meldet es auch nicht als solche.
+          Das Wort ist <code>COMPATIBLE</code>, nicht <code>SAFE</code>, und der Unterschied ist einen Satz wert. <code>SAFE</code> ist das Wort von <code>glyph_impact</code> und heißt, dass eine bestimmte Stelle nach einer bestimmten Änderung korrekt bleibt. Diese Antwort betrifft zwei Typen, ohne Stelle und ohne Änderung in der Frage. Das dritte Urteil ist <code>UNDETERMINED</code>, gemeldet, wann immer keine Regel die Kombination abdeckt. Eine Funktion, die <code>void</code> zurückgibt, wo eine mit Rückgabewert deklariert ist, kommt so zurück, weil die Relation eine <code>void</code>-Rückgabe überspringt. Ihr Schweigen dort ist keine Zustimmung, und das Tool meldet es auch nicht als solche. Ansonsten werden zwei Funktionstypen seit 0.1.185 vollständig verglichen: nach Art, Stelligkeit, jedem Parameter und der Rückgabe.
         </p>
       </div></details>
 

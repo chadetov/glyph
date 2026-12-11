@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "pt-br",
-  "source_hash": "c24cfcd7d7641f13",
+  "source_hash": "e3726eb5da2a3849",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Posso escrever um programa em que alguém digita?"
     },
     {
-      "id": "h-3c9a580a",
+      "id": "h-1b794694",
       "kind": "html",
-      "en": "Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one. Until 0.1.62 it did wait, and that is worth saying out loud, because it made every interactive program impossible.",
-      "tr": "Pode. <code>io.read_line</code> retorna <strong>assim que uma linha inteira chega</strong> e não espera o stdin fechar, então um REPL, um game loop ou um cliente de chat responde a cada linha antes de ler a próxima. Até a 0.1.62 ele esperava, e vale dizer isso com todas as letras, porque tornava impossível qualquer programa interativo."
+      "en": "Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one.",
+      "tr": "Sim. No Glyph, <code>io.read_line</code> retorna <strong>assim que uma linha completa chega</strong> e não espera o stdin fechar, então um REPL, um loop de jogo ou um cliente de chat responde a cada linha antes de ler a próxima."
     },
     {
       "id": "h-b3adfa1a",
@@ -107,10 +107,10 @@
       "tr": "Link para esta seção"
     },
     {
-      "id": "h-b79b0674",
+      "id": "h-fba2eec1",
       "kind": "html",
-      "en": "A line reader that only returns at end of input is a file reader wearing a line reader's name.",
-      "tr": "Um leitor de linhas que só retorna no fim da entrada é um leitor de arquivos com nome de leitor de linhas."
+      "en": "Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every interactive program impossible. A line reader that only returns at end of input is a file reader wearing a line reader's name.",
+      "tr": "Até a 0.1.62, <code>io.read_line</code> esperava o stdin fechar, o que tornava impossível qualquer programa interativo. Um leitor de linhas que só retorna no fim da entrada é um leitor de arquivo com nome de leitor de linhas."
     },
     {
       "id": "h-880c0447",

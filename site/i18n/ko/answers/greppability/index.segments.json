@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/greppability/index.html",
   "locale": "ko",
-  "source_hash": "052cf5d74e78192e",
+  "source_hash": "c0dd84348884a9a8",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "에이전트가(또는 내가) 무엇이 어디에 정의되어 있는지 찾을 수 있나요?"
     },
     {
-      "id": "h-0104db85",
+      "id": "h-f2eaf376",
       "kind": "html",
-      "en": "Every construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents actually navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
-      "tr": "모든 구문은 검색할 <strong>모양이 정확히 하나</strong>입니다. 평범한 <code>grep</code>(에이전트가 실제로 코드를 탐색하는 방식)은 <strong>비슷하지만 틀린 결과 쉰 개가 아니라</strong> 정의 하나에 닿습니다."
+      "en": "Every Glyph construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
+      "tr": "Glyph의 모든 구문에는 검색할 형태가 <strong>정확히 하나</strong>입니다. 평범한 <code>grep</code>(에이전트가 코드를 찾아다니는 방식)이 <strong>쉰 개의 비슷한 결과가 아니라</strong> 단 하나의 정의에 닿습니다."
     },
     {
       "id": "h-f3493d94",

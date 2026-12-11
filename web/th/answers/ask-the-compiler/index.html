@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","item":"https://glyphlang.io/th/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#article","headline":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","description":"glyph_symbol ตอบในการเรียกครั้งเดียว: variant ของ union, field ของ record, signature ของฟังก์ชัน และ match บนมันต้องครบทุกกรณีหรือไม่","url":"https://glyphlang.io/th/answers/ask-the-compiler/","inLanguage":"th","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","item":"https://glyphlang.io/th/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/ask-the-compiler/#article","headline":"เอเจนต์ของฉันถามคอมไพเลอร์เรื่องสัญลักษณ์ก่อนได้ไหม?","description":"glyph_symbol ตอบในการเรียกครั้งเดียว: variant ของ union, field ของ record, signature ของฟังก์ชัน และ match บนมันต้องครบทุกกรณีหรือไม่","url":"https://glyphlang.io/th/answers/ask-the-compiler/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        ในการเรียกครั้งเดียว <code>glyph_symbol</code> รับ <code>module::name</code> ที่ diagnostic พิมพ์ไว้แล้ว หรือตำแหน่งในไฟล์ แล้วตอบด้วย field ของ record พร้อม type, variant ของ union พร้อม payload <em>และ syntax ที่ใช้สร้างแต่ละตัว</em>, parameter และ return ของสิ่งที่เรียกได้, member ของ interface และ <code>match</code> บนมันต้องครบทุกกรณีหรือไม่
+        เรียกครั้งเดียว เครื่องมือ <code>glyph_symbol</code> ของ Glyph รับ <code>module::name</code> ที่ diagnostic พิมพ์ออกมาแล้ว หรือตำแหน่งในไฟล์ แล้วตอบด้วยฟิลด์ของ record และชนิดของมัน, variant ของ union พร้อม payload <em>และไวยากรณ์ที่ใช้สร้างแต่ละตัว</em>, พารามิเตอร์และค่าที่คืนของฟังก์ชัน, สมาชิกของ interface และบอกว่า <code>match</code> บนมันต้องครอบคลุมครบหรือไม่
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -603,7 +602,7 @@
           แต่ละฝั่งเป็น <code>module::name</code> หรือการเขียน type ของ Glyph อ่านในขอบเขตของไฟล์ที่คุณระบุ และคำตัดสินบอกว่าเกิดอะไรขึ้นในสามแบบ
         </p>
         <p>
-          คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น type ของฟังก์ชันสองตัวกลับมาแบบนั้น เพราะความสัมพันธ์ข้างใต้เปรียบเทียบ return และไม่บอกอะไรเกี่ยวกับ parameter ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ
+          คำที่ใช้คือ <code>COMPATIBLE</code> ไม่ใช่ <code>SAFE</code> และความต่างควรได้หนึ่งประโยค <code>SAFE</code> เป็นคำของ <code>glyph_impact</code> และหมายถึงจุดหนึ่งยังถูกต้องหลังการแก้หนึ่งครั้ง คำตอบนี้เกี่ยวกับ type สองตัวโดยไม่มีจุดและไม่มีการแก้ในคำถาม คำตัดสินที่สามคือ <code>UNDETERMINED</code> ซึ่งใช้เมื่อไม่มีกฎไหนครอบคลุมการจับคู่นั้น ฟังก์ชันที่คืน <code>void</code> ในที่ที่ประกาศว่าต้องคืนค่าจะกลับมาแบบนั้น เพราะความสัมพันธ์ข้ามการคืน <code>void</code> ไป ความเงียบของมันตรงนั้นไม่ใช่การยอมรับ และเครื่องมือจะไม่รายงานว่าเป็นการยอมรับ นอกนั้น ตั้งแต่ 0.1.185 type ของฟังก์ชันสองตัวจะถูกเทียบครบทั้งหมด: ตามชนิด จำนวนพารามิเตอร์ ทีละพารามิเตอร์ และค่าที่คืน
         </p>
       </div></details>
 
@@ -721,7 +720,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-07">7 ธ.ค. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-12">12 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/impact/">
           <span class="dir">&larr; ก่อนหน้า</span>

@@ -1,7 +1,7 @@
 ---
 title: バイナリデータは扱えるのか、それとも何でも文字列なのか · Glyph
 description: std/bytes は Glyph に不変のバイト列を提供します。不正な入力を拒否する hex、base64、base32 のコーデックに加え、バイト列でのファイル I/O と HMAC もあります。
-source_hash: 73f5a80f255c385a
+source_hash: 9c826f87f489e8d4
 prev: /answers/long-running/ | &larr; 前へ | サーバーは書けるのか、それともプロセスはすぐ終了するのか
 next: /answers/impact/ | 次へ &rarr; | 変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？
 ---
@@ -9,7 +9,7 @@ next: /answers/impact/ | 次へ &rarr; | 変更を加える前に、それが何
       <h1 class="q-title">バイナリデータは扱えるのか、それとも何でも文字列なのか</h1>
 
       <p class="short-answer">
-        <code>std/bytes</code> は不変のオクテット列を提供し、<code>std/fs</code> と <code>std/crypto</code> はどちらもそれを扱えます。0.1.78 より前はそうではありませんでした。標準ライブラリの境界はすべて文字列を受け取って文字列を返す形だったので、PNG を読むことも、HMAC に本物の鍵を渡すこともできませんでした。
+        はい。Glyph の <code>std/bytes</code> は不変のオクテット列で、<code>std/fs</code> と <code>std/crypto</code> はどちらもそれを受け取ります。だからプログラムは PNG を読めますし、HMAC に生の鍵を渡せます。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -61,7 +61,7 @@ pub fn code(secret: string, counter: number) -&gt; Result&lt;number, bytes.Bytes
 
       <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        別々に書かれた 2 つのアプリケーション、PNG リーダーと認証アプリが、同じ週にこの同じ問題で止まりました。どちらも言語の中で回避することはできませんでした。
+        0.1.78 までは、標準ライブラリの境界はすべて文字列を受け取って文字列を返していたので、PNG は読めず、HMAC に本当の鍵を渡すこともできませんでした。別々に書かれた 2 つのアプリケーション、PNG リーダーと認証システムが、同じ週にそこで止まりました。どちらも言語の中では回避できませんでした。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>テキストとして読んだファイル</b>PNG の先頭バイトは <code>0x89</code> で、これ単体では有効な UTF-8 ではありません。このファイルをテキストとして読むと、デコーダが解釈できないバイトはすべて U+FFFD になります。プログラムが目にする前にファイルは壊れていて、エラーを報告するものは何もありません。</li>

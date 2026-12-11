@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"解析失败时，我能知道原因吗？","item":"https://glyphlang.io/zh-cn/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#article","headline":"解析失败时，我能知道原因吗？","description":"解析失败时会指出字段、说明值违反了哪条规则、引用它违反的 where 谓词，并给问题加上一个可以用来分支处理的错误码。","url":"https://glyphlang.io/zh-cn/answers/parse-errors/","inLanguage":"zh-Hans","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"解析失败时，我能知道原因吗？","item":"https://glyphlang.io/zh-cn/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#article","headline":"解析失败时，我能知道原因吗？","description":"解析失败时会指出字段、说明值违反了哪条规则、引用它违反的 where 谓词，并给问题加上一个可以用来分支处理的错误码。","url":"https://glyphlang.io/zh-cn/answers/parse-errors/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/parse-errors/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/parse-errors/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/parse-errors/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        能。每个问题都会指出字段，说明<strong>值违反了哪条规则</strong>，并带有一个可以用来分支处理的 <code>code</code>。受 <code>where</code> 谓词约束的字段会报告谓词本身，所以通过 grep 就能从拒绝信息找回施加这条约束的那一行。
+        会。当 Glyph 拒绝一个值时，每个问题都会指出字段，说明<strong>值违反了哪条规则</strong>，并带有一个可以用来分支判断的 <code>code</code>。受 <code>where</code> 谓词约束的字段会报告谓词本身，所以通过 grep 就能从拒绝信息找回施加约束的那一行。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -616,7 +616,7 @@ type        []            expected Signup (an object), got an array</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/early-errors/">
           <span class="dir">&larr; 上一篇</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Binary veriyle çalışabilir miyim, yoksa her şey string mi?","item":"https://glyphlang.io/tr/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/binary/#article","headline":"Binary veriyle çalışabilir miyim, yoksa her şey string mi?","description":"std/bytes, Glyph'e değiştirilemez bir bayt dizisi verir; bozuk girdiyi reddeden hex, base64 ve base32 codec'leri, ayrıca bayt üzerinden dosya I/O ve HMAC'ler sunar.","url":"https://glyphlang.io/tr/answers/binary/","inLanguage":"tr","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/binary/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Binary veriyle çalışabilir miyim, yoksa her şey string mi?","item":"https://glyphlang.io/tr/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/binary/#article","headline":"Binary veriyle çalışabilir miyim, yoksa her şey string mi?","description":"std/bytes, Glyph'e değiştirilemez bir bayt dizisi verir; bozuk girdiyi reddeden hex, base64 ve base32 codec'leri, ayrıca bayt üzerinden dosya I/O ve HMAC'ler sunar.","url":"https://glyphlang.io/tr/answers/binary/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/binary/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>std/bytes</code> size değiştirilemez bir oktet dizisi verir ve <code>std/fs</code> ile <code>std/crypto</code> bunu doğrudan kullanır. 0.1.78'e kadar böyle değildi: standart kütüphanedeki her sınır string alıp string döndürüyordu, bu yüzden bir PNG okunamıyor ve bir HMAC'e gerçek bir anahtar verilemiyordu.
+        Evet. Glyph'in <code>std/bytes</code>'ı değişmez bir oktet dizisidir; <code>std/fs</code> ve <code>std/crypto</code> ikisi de onu alır, böylece bir program PNG okuyabilir ve bir HMAC'e ham bir anahtar verebilir.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -529,7 +529,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Neden önemli<a class="ak-anchor" href="#why-it-matters" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bağımsız olarak yazılmış iki uygulama, biri bir PNG okuyucu ve diğeri bir authenticator, aynı hafta bu aynı cümlede takıldı. İkisi için de dil içinde bir geçici çözüm yoktu.
+        0.1.78'e kadar standart kütüphanedeki her sınır string alıp string döndürüyordu, bu yüzden ne bir PNG okunabiliyordu ne de bir HMAC'e gerçek bir anahtar verilebiliyordu. Birbirinden bağımsız yazılmış iki uygulama, bir PNG okuyucu ve bir kimlik doğrulayıcı, aynı hafta buna takıldı. İkisi de bunu dilin içinde aşamıyordu.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Metin olarak okunan bir dosya</b>Bir PNG'nin ilk baytı <code>0x89</code>'dur ve bu tek başına geçerli UTF-8 değildir. O dosyayı metin olarak okuyun; decoder'ın anlamlandıramadığı her bayt U+FFFD olur, yani dosya programınız onu görmeden bozulmuştur ve hiçbir şey hata bildirmez.</li>
@@ -621,7 +621,7 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-11-25">25 Kas 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/long-running/">
           <span class="dir">&larr; Önceki</span>

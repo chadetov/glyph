@@ -1,7 +1,7 @@
 ---
 title: Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird? · Glyph
 description: glyph_impact nimmt die Deklaration, die du ändern willst, und die Änderung und antwortet für jede Stelle mit einem Urteil und einer Begründung, bevor du die Datei anfasst.
-source_hash: 3b111b906a6daad9
+source_hash: b77426a8e3ddebfd
 prev: /answers/binary/ | &larr; Zurück | Kann ich Binärdaten verarbeiten, oder ist alles ein String?
 next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler fragen, was ein Symbol ist, bevor er Code schreibt?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | Weiter &rarr; | Kann mein Agent den Compiler 
       <h1 class="q-title">Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?</h1>
 
       <p class="short-answer">
-        Für sieben Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist.
+        Für sieben Arten von Änderungen, ja. Glyphs <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante streichen, den Typ eines Parameters ändern, die Stelligkeit ändern, entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer geschlossenen Liste, jedes mit dem Grund für genau dieses Urteil.
       </p>
 
       <figure class="ak-hero" id="see-it">

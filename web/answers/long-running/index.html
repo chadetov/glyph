@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a server, or does the process just exit?","item":"https://glyphlang.io/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/long-running/#article","headline":"Can I write a server, or does the process just exit?","description":"A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.","url":"https://glyphlang.io/answers/long-running/","inLanguage":"en","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a server, or does the process just exit?","item":"https://glyphlang.io/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/long-running/#article","headline":"Can I write a server, or does the process just exit?","description":"A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.","url":"https://glyphlang.io/answers/long-running/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -484,11 +484,9 @@
       </nav>
 
       <p class="short-answer">
-        You can write a server. <code>main</code> sets things up and returns, and the
-        process <strong>stays alive while sockets and timers are still pending</strong>,
-        the same rule Node uses. Until 0.1.63 it did not: the runner tore the process
-        down the moment <code>main</code> returned, so a server bound its port and died
-        in the same tick.
+        You can write a server. A Glyph program's <code>main</code> sets things up and
+        returns, and the process <strong>stays alive while sockets and timers are still
+        pending</strong>, the same rule Node uses.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -541,7 +539,9 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>History <span class="hint">how it failed before 0.1.63</span></summary><div class="body">
         <p>
-          The old behaviour failed in the worst possible way, which is quietly.
+          Until 0.1.63 the runner tore the process down the moment <code>main</code>
+          returned, so a server bound its port and died in the same tick. That failed in
+          the worst possible way, which is quietly.
           <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line
           inside the <code>listen</code> callback, and exited 0. Nothing in the source
           looked wrong and it type-checked. An agent that hits that has no error to report
@@ -671,7 +671,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-11-25">25 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/interactive-cli/">
           <span class="dir">&larr; Previous</span>

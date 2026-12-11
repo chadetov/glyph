@@ -1,7 +1,7 @@
 ---
 title: エディタ、デバッグ、エラーの使い勝手はどうですか？ · Glyph
 description: どのエディタでも使える言語サーバー、VS Code 拡張、安定したコード付きのエラーメッセージ、そして glyph --explain。デバッグは出力された読みやすい TypeScript に対して行います。
-source_hash: 0f28a2b815f000a6
+source_hash: 70d5051a79f9a8b6
 prev: /answers/banned-imports/ | &larr; 前へ | ラッパーがあるのに、エージェントがライブラリを直接インポートするのを止められますか？
 next: /answers/early-errors/ | 次へ &rarr; | tsc が検出するものを、なぜ Glyph はより早く検出するのか
 ---
@@ -9,7 +9,7 @@ next: /answers/early-errors/ | 次へ &rarr; | tsc が検出するものを、�
       <h1 class="q-title">エディタ、デバッグ、エラーの使い勝手はどうですか？</h1>
 
       <p class="short-answer">
-        <code>glyph lsp</code> は stdio 上で Language Server Protocol を話すので、LSP クライアントを持つエディタならどれでも、診断、hover による型表示、定義へのジャンプ、補完、保存時の整形が使えます。VS Code 拡張はリポジトリにありますが、まだ Marketplace には公開していないので、ソースからビルドしてください。どのエラーにも、安定したコード、直し方、理由が付いています。
+        Glyph の言語サーバー <code>glyph lsp</code> は stdio 上で Language Server Protocol を話すので、LSP クライアントを持つどのエディタでも、診断、ホバーでの型表示、定義へのジャンプ、補完、保存時の整形が使えます。VS Code 拡張は Marketplace に <code>chadetov.glyph-vscode</code> として公開されています。どのエラーにも安定したコード、修正方法、理由が付きます。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | 次へ &rarr; | tsc が検出するものを、�
                 <p>言語サーバー（stdio 上の <code>glyph lsp</code>。どのエディタでも使え、VS Code 拡張を同梱）。ハイライト、診断、hover、定義へのジャンプ、補完、シンボル、ワークスペース全体の参照検索とリネーム、保存時の整形を備え、0.1.124 からはモジュールの境界をまたいで答えます。サーバーはプロジェクトごとに 1 つのデータベースを持ち、開いているバッファをディスク上のファイルに重ねているので、import した関数や import したレコードのフィールドを hover すると <code>glyph query hover</code> と同じ答えが返り、あるファイルの未保存の編集が別のファイルから見え、1 回のキー入力のコストは単一ファイルのときより 1 から 9 パーセント増えるだけです。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">11 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">12 のツールを持つ <code>glyph mcp</code> の Model Context Protocol サーバー</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph mcp</code> の Model Context Protocol サーバーは 11 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。</p>
+                <p><code>glyph mcp</code> の Model Context Protocol サーバーは 12 のツールを持ちます。エディタのクエリに加えて <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code> で、それぞれに MCP クライアントを持たないエージェントのために同じ JSON を出力する <code>glyph query</code> のサブコマンドがあります。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">安定したエラーコード、<code>glyph --explain</code>、<code>.glyph</code> のソースに対応付けた <code>tsc</code> バックエンドのエラー、警告のレベル（未使用の import や束縛、到達不能なコード）、<code>--json</code> による構造化された診断。</span></span></li>

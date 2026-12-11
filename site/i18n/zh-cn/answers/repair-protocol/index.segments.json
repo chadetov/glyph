@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/repair-protocol/index.html",
   "locale": "zh-cn",
-  "source_hash": "9144b88783814c1a",
+  "source_hash": "37346a8df9ab464e",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "构建失败时，编译器会告诉智能体怎么修吗？"
     },
     {
-      "id": "h-a89b956d",
+      "id": "h-8b2be694",
       "kind": "html",
-      "en": "It tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
-      "tr": "它以数据的形式告诉你哪里错了，而不是一句需要解析的话：两个类型，以 <code>module::name</code> 表示的出错符号，以及能合法放在出错位置上的有限候选列表。<code>glyph check --agent</code> 还会加上修复性编辑不能破坏的东西。当答案完全确定时，<code>glyph fix</code> 会直接写入。"
+      "en": "Glyph's compiler tells you what is wrong as data, not as a sentence to parse: the two types, the symbol at fault as a <code>module::name</code>, and the finite list of things that could legally stand where the wrong thing stands. <code>glyph check --agent</code> adds what the repairing edit must not break. Where the answer is fully determined, <code>glyph fix</code> writes it.",
+      "tr": "Glyph 的编译器以数据而不是需要解析的句子告诉你哪里错了：两个类型、以 <code>module::name</code> 表示的出错符号，以及可以合法替换错误之处的有限候选列表。<code>glyph check --agent</code> 会补充修复性编辑不能破坏的内容。如果答案完全确定，<code>glyph fix</code> 会直接写入。"
     },
     {
       "id": "h-22f8192a",

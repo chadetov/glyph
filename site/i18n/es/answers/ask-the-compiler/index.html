@@ -1,7 +1,7 @@
 ---
 title: ¿Puede mi agente preguntarle antes al compilador por un símbolo? · Glyph
 description: glyph_symbol responde en una sola llamada: las variantes de una unión, los campos de un record, la firma de una función y si un match sobre ella tiene que ser exhaustivo.
-source_hash: ab95b52a8525afd7
+source_hash: 25e38f233452ee36
 prev: /answers/impact/ | &larr; Anterior | ¿Puede el compilador decirme qué va a romper un cambio antes de hacerlo?
 next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el compilador le dice a mi agente cómo arreglarlo?
 ---
@@ -9,7 +9,7 @@ next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el
       <h1 class="q-title">¿Puede mi agente preguntarle al compilador qué es un símbolo antes de escribir código?</h1>
 
       <p class="short-answer">
-        En una sola llamada. <code>glyph_symbol</code> recibe el <code>module::name</code> que ya imprimió un diagnóstico, o una posición en un archivo, y responde con los campos de un record y sus tipos, las variantes de una unión con sus payloads <em>y la sintaxis que construye cada una</em>, los parámetros y el retorno de algo invocable, los miembros de una interfaz y si un <code>match</code> sobre él tiene que ser exhaustivo.
+        En una llamada. La herramienta <code>glyph_symbol</code> de Glyph recibe el <code>module::name</code> que ya imprimió un diagnóstico, o una posición en un archivo, y responde con los campos de un record y sus tipos, las variantes de una unión con sus payloads <em>y la sintaxis que construye cada una</em>, los parámetros y el retorno de una función, los miembros de una interfaz y si un <code>match</code> sobre él tiene que ser exhaustivo.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | Siguiente &rarr; | Cuando el build falla, ¿el
           Cada lado es un <code>module::name</code> o un tipo escrito en Glyph, leído en el ámbito del archivo que indicas, y el veredicto dice cuál de tres cosas ha pasado.
         </p>
         <p>
-          La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación: dos tipos de función vuelven así, porque la relación que hay debajo compara los retornos y no dice nada de los parámetros. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal.
+          La palabra es <code>COMPATIBLE</code>, no <code>SAFE</code>, y la diferencia merece una frase. <code>SAFE</code> es la palabra de <code>glyph_impact</code>, y significa que un sitio concreto sigue siendo correcto después de una edición concreta. Esta respuesta trata de dos tipos sin ningún sitio ni edición en la pregunta. El tercer veredicto es <code>UNDETERMINED</code>, que se da siempre que ninguna regla cubre la combinación. Una función que devuelve <code>void</code> donde se declara una que devuelve un valor vuelve así, porque la relación se salta un retorno <code>void</code>. Su silencio ahí no es una aceptación, y la herramienta no lo presenta como tal. Por lo demás, desde la 0.1.185 dos tipos de función se comparan por completo: por clase, por aridad, por cada parámetro y por el retorno.
         </p>
       </div></details>
 

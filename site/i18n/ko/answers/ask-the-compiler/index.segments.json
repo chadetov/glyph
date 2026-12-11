@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ko",
-  "source_hash": "ab95b52a8525afd7",
+  "source_hash": "25e38f233452ee36",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?"
     },
     {
-      "id": "h-11f2ff30",
+      "id": "h-98ba9fce",
       "kind": "html",
-      "en": "In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
-      "tr": "한 번의 호출로 됩니다. <code>glyph_symbol</code>은 진단이 이미 출력한 <code>module::name</code>이나 파일 안의 위치를 받아, 레코드의 필드와 그 타입, 유니언의 variant와 payload <em>그리고 각각을 생성하는 문법</em>, 호출 가능한 것의 매개변수와 반환, 인터페이스의 멤버, 그리고 그에 대한 <code>match</code>가 망라적이어야 하는지를 답합니다."
+      "en": "In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
+      "tr": "한 번의 호출이면 됩니다. Glyph의 <code>glyph_symbol</code> 도구는 진단이 이미 출력한 <code>module::name</code>이나 파일 안의 위치를 받아, 레코드의 필드와 그 타입, 유니언의 변형과 페이로드<em>와 각각을 만드는 문법</em>, 함수의 매개변수와 반환값, 인터페이스의 멤버, 그리고 그것에 대한 <code>match</code>가 빠짐없어야 하는지를 답합니다."
     },
     {
       "id": "h-5a61b662",
@@ -245,10 +245,10 @@
       "tr": "양쪽은 각각 <code>module::name</code>이나 Glyph 타입 표기이고, 지정한 파일의 스코프에서 읽히며, 판정은 세 가지 중 무엇이 일어났는지 알려 줍니다."
     },
     {
-      "id": "h-0215b8b5",
+      "id": "h-85acbfea",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing: two function types come back that way, because the relation underneath compares the returns and says nothing about the parameters. Its silence there is not an acceptance, and the tool won't report it as one.",
-      "tr": "단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 두 함수 타입은 이렇게 돌아오는데, 그 아래의 관계가 반환 타입은 비교하지만 매개변수에 대해서는 아무 말도 하지 않기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다."
+      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이렇게 돌아오는데, 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다. 그 밖에는 0.1.185부터 두 함수 타입을 종류, 매개변수 개수, 각 매개변수, 반환값까지 모두 비교합니다."
     },
     {
       "id": "h-b23684df",

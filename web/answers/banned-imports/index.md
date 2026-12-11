@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/banned-imports/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/answers/banned-imports/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 26 · Guarded libraries
 
 # Can I stop an agent importing the raw library when we have a wrapper for it?
 
-Yes. List the import path under `glyph.banned_imports` in `package.json` with the module to use instead. An import of it anywhere else is error `E0115`, and its help names your wrapper. The check runs in `glyph check`, `glyph build`, the editor and the MCP server.
+Yes. List the import path under `glyph.banned_imports` in `package.json` with the module to use instead, and Glyph rejects an import of it anywhere else with error `E0115`, whose help names your wrapper. The check runs in `glyph check`, `glyph build`, the editor and the MCP server.
 
 package.json
 
@@ -99,4 +99,4 @@ A `use` that names no module, a `use` that is itself banned, and an `allow_in` e
 - A `package.json` that doesn't parse isn't a project marker, so its bans don't apply. Making that an error is filed.
 - No query lists a project's bans yet; an agent reads `package.json` or meets them as `E0115`. A query verb is filed.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 11 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

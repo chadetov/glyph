@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/answers/impact/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 22 · Before you edit
 
 # Can the compiler tell me what a change will break before I make it?
 
-For seven kinds of edit, yes. `glyph_impact` takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with **one verdict per site** from a closed list, each with the reason that verdict and no other.
+For seven kinds of edit, yes. Glyph's `glyph_impact` takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with **one verdict per site** from a closed list, each with the reason that verdict and no other.
 
 A module declares `label(s: string) -> number`. Three callers reach it: one passes a string literal, one passes a value whose type is an alias for `string` imported from another module, and one reads `label` as a value and never calls it. Asking what `change_signature_type` does to each gets three different verdicts, because they're three different claims:
 
@@ -281,4 +281,4 @@ gate is what reports it (G547)."
 - The editor's rename does not reach tests yet, so it leaves an `@example` spelling the old name (G546). A field access or a `match` inside a test is not listed; those searches name the case under `not_indexed` (G547).
 - `ABSORBS` is the one to watch: the site keeps compiling and is proved wrong anyway, which a green build will never show you.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 11 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

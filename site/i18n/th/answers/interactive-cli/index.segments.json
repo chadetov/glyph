@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "th",
-  "source_hash": "c24cfcd7d7641f13",
+  "source_hash": "e3726eb5da2a3849",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?"
     },
     {
-      "id": "h-3c9a580a",
+      "id": "h-1b794694",
       "kind": "html",
-      "en": "Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one. Until 0.1.62 it did wait, and that is worth saying out loud, because it made every interactive program impossible.",
-      "tr": "ได้ <code>io.read_line</code> คืนค่า<strong>ทันทีที่บรรทัดเต็มเข้ามา</strong> และไม่รอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบแต่ละบรรทัดก่อนอ่านบรรทัดถัดไป จนถึง 0.1.62 มันเคยรอ และเรื่องนี้ควรพูดออกมาตรงๆ เพราะมันทำให้โปรแกรมแบบโต้ตอบทุกตัวเป็นไปไม่ได้"
+      "en": "Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one.",
+      "tr": "ได้ ใน Glyph <code>io.read_line</code> คืนค่า<strong>ทันทีที่มีบรรทัดครบหนึ่งบรรทัด</strong> และไม่รอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบแต่ละบรรทัดก่อนอ่านบรรทัดถัดไป"
     },
     {
       "id": "h-b3adfa1a",
@@ -107,10 +107,10 @@
       "tr": "ลิงก์มายังหัวข้อนี้"
     },
     {
-      "id": "h-b79b0674",
+      "id": "h-fba2eec1",
       "kind": "html",
-      "en": "A line reader that only returns at end of input is a file reader wearing a line reader's name.",
-      "tr": "ตัวอ่านบรรทัดที่คืนค่าเฉพาะตอนจบ input คือตัวอ่านไฟล์ที่ใช้ชื่อตัวอ่านบรรทัด"
+      "en": "Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every interactive program impossible. A line reader that only returns at end of input is a file reader wearing a line reader's name.",
+      "tr": "จนถึง 0.1.62 <code>io.read_line</code> รอให้ stdin ปิด ซึ่งทำให้เขียนโปรแกรมโต้ตอบไม่ได้เลย ตัวอ่านบรรทัดที่คืนค่าก็ต่อเมื่ออินพุตจบ คือตัวอ่านไฟล์ที่ใช้ชื่อตัวอ่านบรรทัด"
     },
     {
       "id": "h-880c0447",

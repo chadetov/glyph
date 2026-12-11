@@ -1,7 +1,7 @@
 ---
 title: 能写一个让人输入命令的程序吗？ · Glyph
 description: io.read_line 在一行到达时就返回，而不是等 stdin 关闭，所以 REPL、游戏循环或聊天客户端会在你输入的同时作出回应。
-source_hash: c24cfcd7d7641f13
+source_hash: e3726eb5da2a3849
 prev: /answers/web-serving/ | &larr; 上一篇 | 能提供网页，还是只能做 JSON API？
 next: /answers/long-running/ | 下一篇 &rarr; | 能写服务器吗，还是进程直接就退出了？
 ---
@@ -9,7 +9,7 @@ next: /answers/long-running/ | 下一篇 &rarr; | 能写服务器吗，还是进
       <h1 class="q-title">能写一个让人输入命令的程序吗？</h1>
 
       <p class="short-answer">
-        能。<code>io.read_line</code> <strong>在完整的一行到达时就返回</strong>，不会等 stdin 关闭，所以 REPL、游戏循环或聊天客户端会先回应每一行，再读取下一行。在 0.1.62 之前它确实会等，这一点值得明说，因为它让所有交互式程序都无法实现。
+        可以。在 Glyph 里，<code>io.read_line</code> 会<strong>在一整行到达时立即返回</strong>，不等 stdin 关闭，所以 REPL、游戏循环或聊天客户端会在读取下一行之前回应每一行。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -60,7 +60,7 @@ next: /answers/long-running/ | 下一篇 &rarr; | 能写服务器吗，还是进
 
       <h2 class="ak-h" id="why-it-matters">为什么这很重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        只在输入结束时才返回的行读取器，其实是顶着行读取器名字的文件读取器。
+        在 0.1.62 之前，<code>io.read_line</code> 会等 stdin 关闭，这让任何交互式程序都无法实现。一个只在输入结束时才返回的行读取器，其实是顶着行读取器名字的文件读取器。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         用管道传入一个文件时它工作得很好，所以一直没人发现：仓库里每个读取 stdin 的应用读的都是管道。后来有人写了一个聊天客户端，它在用户输入时毫无反应，直到按下 Ctrl-D 才一次性打印所有回复。

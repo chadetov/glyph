@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "de",
-  "source_hash": "ea0cf18a5e027680",
+  "source_hash": "45366e05e0275432",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?"
     },
     {
-      "id": "h-6d9773aa",
+      "id": "h-6e636418",
       "kind": "html",
-      "en": "Yes. Money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "Ja. Geld ist <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Systemgrenze durchsetzt</strong>, und nicht vertrauenswürdige Eingaben <strong>können ein SQL- oder Shell-Ziel nicht erreichen</strong>, ohne bereinigt zu werden. Jedes davon ist ein Compile- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss."
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "tr": "Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss."
     },
     {
       "id": "h-73ae9568",
@@ -221,10 +221,10 @@
       "tr": "der Injection-Weg nicht"
     },
     {
-      "id": "h-2f6fe04a",
+      "id": "h-66d9bb7c",
       "kind": "html",
-      "en": "Hand a sink the tainted value directly and <code>tsc</code> refuses to compile it.",
-      "tr": "Gib einem Ziel den unbereinigten Wert direkt, und <code>tsc</code> weigert sich, es zu kompilieren."
+      "en": "Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) before <code>tsc</code> runs.",
+      "tr": "Gib einer Senke den belasteten Wert direkt, und Glyphs Checker lehnt ihn ab (E0211), bevor <code>tsc</code> läuft."
     },
     {
       "id": "h-b55f380c",
@@ -263,10 +263,10 @@
       "tr": "<code>std/taint</code>, damit nicht vertrauenswürdige Eingaben ein geschütztes Ziel nicht ohne explizites <code>sanitize</code> erreichen"
     },
     {
-      "id": "h-3177afa4",
+      "id": "h-05aebb6f",
       "kind": "html",
-      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value fails <code>tsc</code>.",
-      "tr": "Jedes davon wird geprüft: Ein ungültiger Betrag oder eine ungültige ID scheitert an <code>parse</code>, eine verletzte Invariante scheitert an <code>parse</code>, und ein unbereinigter Wert scheitert an <code>tsc</code>."
+      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value is refused by Glyph's checker.",
+      "tr": "Jedes wird geprüft: ein falscher Betrag oder eine falsche ID scheitert an <code>parse</code>, eine verletzte Invariante scheitert an <code>parse</code>, und einen unbereinigten Wert lehnt Glyphs Checker ab."
     },
     {
       "id": "h-c647197d",

@@ -1,7 +1,7 @@
 ---
 title: เมื่อ parse ไม่ผ่าน ฉันจะรู้ไหมว่าเพราะอะไร? · Glyph
 description: parse ที่ล้มเหลวบอกชื่อ field บอกว่าค่าผิดกฎข้อไหน ยก predicate where ที่ถูกละเมิดมาให้ดู และติดป้ายปัญหาด้วยรหัสที่ใช้แตก branch ได้
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; ก่อนหน้า | ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?
 next: /answers/debugging/ | ถัดไป &rarr; | เมื่อพังบน production ตอนตีสาม คนที่ on-call เห็นอะไร?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | ถัดไป &rarr; | เมื่อพังบ
       <h1 class="q-title">เมื่อ parse ไม่ผ่าน ฉันจะรู้ไหมว่าเพราะอะไร?</h1>
 
       <p class="short-answer">
-        รู้ ทุกปัญหาบอกชื่อ field บอกว่า<strong>ค่าผิดกฎข้อไหน</strong> และมี <code>code</code> ที่ใช้แตก branch ได้ field ที่ถูกจำกัดด้วย predicate <code>where</code> จะรายงานตัว predicate เอง การปฏิเสธจึง grep ย้อนกลับไปหาบรรทัดที่กำหนดกฎนั้นได้
+        ได้ เมื่อ Glyph ปฏิเสธค่า แต่ละปัญหาจะระบุฟิลด์ บอกว่า<strong>ค่านั้นผิดกฎข้อไหน</strong> และมี <code>code</code> ที่ใช้แยกกรณีได้ ฟิลด์ที่ถูกจำกัดด้วย predicate <code>where</code> จะรายงานตัว predicate เอง การปฏิเสธจึง grep กลับไปถึงบรรทัดที่กำหนดมันได้
       </p>
 
       <figure class="ak-hero" id="see-it">

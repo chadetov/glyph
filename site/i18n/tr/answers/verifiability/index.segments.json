@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "tr",
-  "source_hash": "c08fdfb59eb737de",
+  "source_hash": "a00c968aa56b71a5",
   "segments": [
     {
       "id": "title",
@@ -41,10 +41,10 @@
       "tr": "Bir ajanın kodumu sessizce bozmasını ne engelliyor?"
     },
     {
-      "id": "h-8860267a",
+      "id": "h-9950f58c",
       "kind": "html",
-      "en": "A whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) becomes a <strong>compile error the agent has to fix before it can ship</strong>.",
-      "tr": "TypeScript'te <strong>sessizce derlenen</strong> bütün bir değişiklik sınıfı (eksik bir durum, ele alınmamış bir hata, adı değiştirilmiş bir alan), <strong>ajanın yayına almadan önce düzeltmek zorunda olduğu bir derleme hatasına</strong> dönüşür."
+      "en": "In Glyph, a whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) is a <strong>compile error the agent has to fix before it can ship</strong>.",
+      "tr": "Glyph'te, TypeScript'te <strong>sessizce derlenen</strong> bütün bir değişiklik sınıfı (eksik bir durum, ele alınmamış bir hata, adı değişmiş bir alan) <strong>ajanın yayınlamadan önce düzeltmesi gereken bir derleme hatasıdır</strong>."
     },
     {
       "id": "h-0dca38d0",
@@ -887,10 +887,10 @@
       "tr": "Tip annotation'ı taşıyan modül düzeyindeki bir <code>const</code>, annotation ne derse desin <code>Ty::Unknown</code>'a dönüştürülüyordu; bu yüzden üzerindeki bir alan yazım hatası, bir fonksiyon içindeki aynı annotation'lı <code>let</code>'in zaten bildirdiği yerde görünmüyordu."
     },
     {
-      "id": "h-909e48dc",
+      "id": "h-3c167374",
       "kind": "html",
-      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the playground, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
-      "tr": "0.1.166'dan beri açıklamasız bir <code>const</code>, başlatıcısının tipine sahiptir; <code>tsc</code>'nin, yayıcının yazdığı TypeScript <code>const</code>'unu okuduğu gibi okunur: <code>const MODE = \"read\"</code> literal tipini korur, bir nesne veya dizi içindeki literal ise genişletilir, yani <code>const ITEMS = [1, 2]</code> bir <code>Array&lt;number&gt;</code> olur ve <code>mut</code> dışındaki <code>ITEMS.push(3)</code> E0240'tır. Denetleyicinin tipleyemediği bir başlatıcı, <code>const</code>'u tipsiz bırakır. Her iki düzeltme de <code>glyph check --no-tsc</code>, dil sunucusu ve playground altında uyumluluğu bozar, çünkü her biri önceki sürümün kabul ettiği bir programı yakalamaya başlar; tam bir <code>glyph build</code> her iki durumda da <code>tsc</code> yüzünden zaten kırmızıydı."
+      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the <a href=\"/playground/\">playground</a>, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
+      "tr": "0.1.166'dan beri açıklamasız bir <code>const</code>, başlatıcısının tipine sahiptir; <code>tsc</code>'nin, yayıcının yazdığı TypeScript <code>const</code>'unu okuduğu gibi okunur: <code>const MODE = \"read\"</code> literal tipini korur, bir nesne veya dizi içindeki literal ise genişletilir, yani <code>const ITEMS = [1, 2]</code> bir <code>Array&lt;number&gt;</code> olur ve <code>mut</code> dışındaki <code>ITEMS.push(3)</code> E0240'tır. Denetleyicinin tipleyemediği bir başlatıcı, <code>const</code>'u tipsiz bırakır. Her iki düzeltme de <code>glyph check --no-tsc</code>, dil sunucusu ve <a href=\"/playground/\">playground</a> altında uyumluluğu bozar, çünkü her biri önceki sürümün kabul ettiği bir programı yakalamaya başlar; tam bir <code>glyph build</code> her iki durumda da <code>tsc</code> yüzünden zaten kırmızıydı."
     },
     {
       "id": "h-ec63b0ad",

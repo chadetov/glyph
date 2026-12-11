@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เขียน server ได้ไหม หรือ process จะจบไปเลย?","item":"https://glyphlang.io/th/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/long-running/#article","headline":"เขียน server ได้ไหม หรือ process จะจบไปเลย?","description":"โปรแกรม Glyph เป็น server ที่ทำงานยาวได้ main เตรียมการแล้ว return และ process ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่ เหมือนที่ Node ทำ","url":"https://glyphlang.io/th/answers/long-running/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เขียน server ได้ไหม หรือ process จะจบไปเลย?","item":"https://glyphlang.io/th/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/long-running/#article","headline":"เขียน server ได้ไหม หรือ process จะจบไปเลย?","description":"โปรแกรม Glyph เป็น server ที่ทำงานยาวได้ main เตรียมการแล้ว return และ process ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่ เหมือนที่ Node ทำ","url":"https://glyphlang.io/th/answers/long-running/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        คุณเขียน server ได้ <code>main</code> เตรียมการแล้ว return และ process <strong>ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้ จนถึง 0.1.63 ยังไม่ใช่แบบนี้: ตัวรันปิด process ทันทีที่ <code>main</code> return server จึง bind port แล้วตายใน tick เดียวกัน
+        เขียนเซิร์ฟเวอร์ได้ <code>main</code> ของโปรแกรม Glyph ตั้งค่าเสร็จแล้วคืนค่า และโพรเซส<strong>ยังอยู่ตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -530,7 +530,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">มันล้มเหลวอย่างไรก่อน 0.1.63</span></summary><div class="body">
         <p>
-          พฤติกรรมเดิมล้มเหลวในแบบที่แย่ที่สุด คือแบบเงียบๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว
+          จนถึง 0.1.63 runner ปิดโพรเซสทันทีที่ <code>main</code> คืนค่า เซิร์ฟเวอร์จึงเปิดพอร์ตแล้วตายใน tick เดียวกัน มันพังแบบที่แย่ที่สุด คือพังเงียบ ๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว
         </p>
       </div></details>
 
@@ -625,7 +625,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-12">12 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/interactive-cli/">
           <span class="dir">&larr; ก่อนหน้า</span>

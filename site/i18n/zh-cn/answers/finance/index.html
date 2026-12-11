@@ -1,7 +1,7 @@
 ---
 title: 涉及金额和不可信输入时，能信任它吗？ · Glyph
 description: 金额计算是精确的（小数，以及超过 2^53 的整数），不变式是由边界强制检查的类型，不可信输入未经清洗无法到达 SQL 或 shell 汇点。
-source_hash: ea0cf18a5e027680
+source_hash: 45366e05e0275432
 prev: /answers/language/ | &larr; 上一篇 | 这是一门真正的语言，还是一个有很多缺口的玩具？
 next: /answers/web-serving/ | 下一篇 &rarr; | 能提供网页，还是只能做 JSON API？
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | 下一篇 &rarr; | 能提供网页，还是只能�
       <h1 class="q-title">涉及金额、以及我无法控制的输入时，能信任它吗？</h1>
 
       <p class="short-answer">
-        能。金额计算是<strong>精确的</strong>，像“非负”这样的不变式是<strong>由边界强制检查的类型</strong>，不可信输入未经清洗<strong>无法到达 SQL 或 shell 汇点</strong>。其中任何一项写错，都会是编译错误或解析错误，而不是一条需要有人在三个函数之外记住的约定。
+        可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误，而不是某人得在三个函数之外记住的约定。
       </p>
 
       <figure class="ak-hero">
@@ -118,7 +118,7 @@ pub fn handle(body: string) -&gt; string {
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        直接把被污染的值交给汇点，<code>tsc</code> 会拒绝编译。
+        把被污染的值直接交给接收点，Glyph 的检查器会在 <code>tsc</code> 运行之前拒绝它（E0211）。
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">用于精确大整数的 <code>bigint</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">让不变式在边界上被校验的 <code>where</code> 精化</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">让不可信输入在没有显式 <code>sanitize</code> 的情况下无法到达受保护汇点的 <code>std/taint</code></span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">每一项都会被检查：错误的金额或 id 会在 <code>parse</code> 时失败，违反不变式会在 <code>parse</code> 时失败，未经清洗的值会在 <code>tsc</code> 时失败。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">每一项都会检查：错误的金额或 id 在 <code>parse</code> 时失败，错误的不变量在 <code>parse</code> 时失败，未清洗的值会被 Glyph 的检查器拒绝。</span></span></li>
           </ul>
         </section>
 

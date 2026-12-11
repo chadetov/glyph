@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "tr",
-  "source_hash": "0f28a2b815f000a6",
+  "source_hash": "70d5051a79f9a8b6",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Editör, debug ve hata deneyimi nasıl?"
     },
     {
-      "id": "h-cfd8c6fd",
+      "id": "h-ddcb3dc0",
       "kind": "html",
-      "en": "<code>glyph lsp</code> speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. A VS Code extension is in the repository; it is not on the Marketplace yet, so you build it from source. Every error carries a stable code, the fix, and the reason.",
-      "tr": "<code>glyph lsp</code>, stdio üzerinden Language Server Protocol konuşur; böylece LSP istemcisi olan her editör diagnostic'leri, hover tiplerini, tanıma gitmeyi, tamamlamayı ve kaydederken biçimlendirmeyi alır. Depoda bir VS Code eklentisi var; henüz Marketplace'te değil, bu yüzden onu kaynaktan build edersiniz. Her hata kararlı bir kod, düzeltmeyi ve nedenini taşır."
+      "en": "<code>glyph lsp</code>, Glyph's language server, speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as <code>chadetov.glyph-vscode</code>. Every error carries a stable code, the fix, and the reason.",
+      "tr": "Glyph'in dil sunucusu <code>glyph lsp</code>, stdio üzerinden Language Server Protocol konuşur; böylece LSP istemcisi olan her editör diagnostic'ler, hover tipleri, tanıma gitme, tamamlama ve kaydederken biçimlendirme alır. VS Code eklentisi Marketplace'te <code>chadetov.glyph-vscode</code> olarak yer alır. Her hata kararlı bir kod, düzeltmeyi ve nedeni taşır."
     },
     {
       "id": "h-b37fe312",
@@ -401,16 +401,16 @@
       "tr": "Vurgulama, diagnostic'ler, hover, tanıma gitme, tamamlama, semboller, workspace genelinde referans bulma ve yeniden adlandırma ile kaydederken biçimlendirme sunan bir dil sunucusu (stdio üzerinden <code>glyph lsp</code>, her editör; VS Code eklentisi paketle birlikte). 0.1.124'ten beri modül sınırları arasında da yanıt verir: sunucu proje başına bir veritabanı tutar ve açık buffer'larınızı diskteki dosyaların üzerine katmanlar; böylece import edilmiş bir fonksiyonun ya da import edilmiş bir record'un bir alanının üzerine gelmek <code>glyph query hover</code>'ın verdiği yanıtı verir, bir dosyadaki kaydedilmemiş bir düzenleme başka bir dosyadan görülür ve bir tuş vuruşu tek dosyalı hâline göre yüzde bir ile dokuz arasında daha fazla maliyet getirir;"
     },
     {
-      "id": "h-5d2d8166",
+      "id": "h-307caea8",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with eleven tools",
-      "tr": "On bir araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
+      "tr": "On iki araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu"
     },
     {
-      "id": "h-04977e83",
+      "id": "h-99fdb046",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with eleven tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "on bir araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var;"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "tr": "on iki araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var;"
     },
     {
       "id": "h-88c1a36e",

@@ -1,7 +1,7 @@
 ---
 title: 人が入力するプログラムは書けるか · Glyph
 description: io.read_line は stdin が閉じるのを待たず、行が届いた時点で return するので、REPL、ゲームループ、チャットクライアントは入力しながら応答できます。
-source_hash: c24cfcd7d7641f13
+source_hash: e3726eb5da2a3849
 prev: /answers/web-serving/ | &larr; 前へ | Web ページを配信できるのか、それとも JSON API だけなのか
 next: /answers/long-running/ | 次へ &rarr; | サーバーは書けるのか、それともプロセスはすぐ終了するのか
 ---
@@ -9,7 +9,7 @@ next: /answers/long-running/ | 次へ &rarr; | サーバーは書けるのか、
       <h1 class="q-title">人が入力するプログラムは書けるか</h1>
 
       <p class="short-answer">
-        書けます。<code>io.read_line</code> は <strong>1 行が届いた時点で</strong> return し、stdin が閉じるのを待ちません。そのため REPL、ゲームループ、チャットクライアントは、次の行を読む前に各行に応答します。0.1.62 までは待っていました。これははっきり書いておく価値があります。それが原因で、対話型のプログラムはどれも書けなかったからです。
+        はい。Glyph の <code>io.read_line</code> は<strong>1 行がそろった時点で</strong>戻り、stdin が閉じるのを待ちません。だから REPL もゲームループもチャットクライアントも、次の行を読む前にその行に応答します。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -60,7 +60,7 @@ next: /answers/long-running/ | 次へ &rarr; | サーバーは書けるのか、
 
       <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        入力の終わりでしか return しない行リーダーは、行リーダーの名前を付けたファイルリーダーです。
+        0.1.62 までは <code>io.read_line</code> が stdin が閉じるのを待っていたため、対話的なプログラムはどれも作れませんでした。入力の終わりでしか戻らない行リーダーは、行リーダーという名前のファイルリーダーです。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         ファイルをパイプで通すと完璧に動くので、誰も気づきませんでした。リポジトリで stdin を読むアプリはどれもパイプから読んでいたのです。そこへ誰かがチャットクライアントを書いたところ、入力している間は黙ったままで、Ctrl-D を押した後にすべての応答を一度に出力しました。

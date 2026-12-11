@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"When a parse fails, do I find out why?","item":"https://glyphlang.io/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/parse-errors/#article","headline":"When a parse fails, do I find out why?","description":"A failing parse names the field, says which rule the value broke, quotes the where predicate it violated, and tags the issue with a code you can branch on.","url":"https://glyphlang.io/answers/parse-errors/","inLanguage":"en","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/parse-errors/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/parse-errors/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"When a parse fails, do I find out why?","item":"https://glyphlang.io/answers/parse-errors/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/parse-errors/#article","headline":"When a parse fails, do I find out why?","description":"A failing parse names the field, says which rule the value broke, quotes the where predicate it violated, and tags the issue with a code you can branch on.","url":"https://glyphlang.io/answers/parse-errors/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/parse-errors/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/parse-errors/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/parse-errors/" />
@@ -484,10 +484,10 @@
       </nav>
 
       <p class="short-answer">
-        Yes. Every issue names the field, says <strong>which rule the value broke</strong>,
-        and carries a <code>code</code> you can branch on. A field constrained by a
-        <code>where</code> predicate reports the predicate itself, so the rejection greps
-        back to the line that imposed it.
+        Yes. When Glyph rejects a value, every issue names the field, says <strong>which rule
+        the value broke</strong>, and carries a <code>code</code> you can branch on. A field
+        constrained by a <code>where</code> predicate reports the predicate itself, so the
+        rejection greps back to the line that imposed it.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -649,7 +649,7 @@ type        []            expected Signup (an object), got an array</pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-11-25">25 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/early-errors/">
           <span class="dir">&larr; Previous</span>

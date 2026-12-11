@@ -1,7 +1,7 @@
 ---
 title: Cuando falla un parseo, ¿me entero de por qué? · Glyph
 description: Un parseo que falla nombra el campo, dice qué regla incumplió el valor, cita el predicado where que violó y marca el problema con un código sobre el que puedes bifurcar.
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; Anterior | ¿Por qué Glyph detecta lo mismo que tsc, pero antes?
 next: /answers/debugging/ | Siguiente &rarr; | Cuando se rompe en producción a las 3 de la mañana, ¿qué ve la guardia?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | Siguiente &rarr; | Cuando se rompe en producción a 
       <h1 class="q-title">Cuando falla un parseo, ¿me entero de por qué?</h1>
 
       <p class="short-answer">
-        Sí. Cada problema nombra el campo, dice <strong>qué regla incumplió el valor</strong> y lleva un <code>code</code> sobre el que puedes bifurcar. Un campo restringido por un predicado <code>where</code> informa del propio predicado, así que con grep llegas desde el rechazo a la línea que lo impuso.
+        Sí. Cuando Glyph rechaza un valor, cada problema nombra el campo, dice <strong>qué regla incumplió el valor</strong> y lleva un <code>code</code> sobre el que puedes decidir. Un campo restringido por un predicado <code>where</code> informa del propio predicado, así que el rechazo lleva con grep hasta la línea que lo impuso.
       </p>
 
       <figure class="ak-hero" id="see-it">

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "tr",
-  "source_hash": "c24cfcd7d7641f13",
+  "source_hash": "e3726eb5da2a3849",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Birinin içine yazı yazdığı bir program yazabilir miyim?"
     },
     {
-      "id": "h-3c9a580a",
+      "id": "h-1b794694",
       "kind": "html",
-      "en": "Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one. Until 0.1.62 it did wait, and that is worth saying out loud, because it made every interactive program impossible.",
-      "tr": "Evet. <code>io.read_line</code>, <strong>tam bir satır gelir gelmez</strong> döner ve stdin'in kapanmasını beklemez; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi, bir sonraki satırı okumadan önce her satıra yanıt verir. 0.1.62'ye kadar bekliyordu ve bunu açıkça söylemek gerekir, çünkü bu her etkileşimli programı imkânsız kılıyordu."
+      "en": "Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one.",
+      "tr": "Evet. Glyph'te <code>io.read_line</code>, <strong>tam bir satır gelir gelmez</strong> döner ve stdin'in kapanmasını beklemez; böylece bir REPL, bir oyun döngüsü ya da bir sohbet istemcisi bir sonrakini okumadan önce her satıra yanıt verir."
     },
     {
       "id": "h-b3adfa1a",
@@ -107,10 +107,10 @@
       "tr": "Bu bölüme bağlantı"
     },
     {
-      "id": "h-b79b0674",
+      "id": "h-fba2eec1",
       "kind": "html",
-      "en": "A line reader that only returns at end of input is a file reader wearing a line reader's name.",
-      "tr": "Yalnızca girdinin sonunda dönen bir satır okuyucu, satır okuyucu adını taşıyan bir dosya okuyucudur."
+      "en": "Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every interactive program impossible. A line reader that only returns at end of input is a file reader wearing a line reader's name.",
+      "tr": "0.1.62'ye kadar <code>io.read_line</code> stdin'in kapanmasını bekliyordu ve bu, etkileşimli her programı imkânsız kılıyordu. Yalnızca girdinin sonunda dönen bir satır okuyucu, satır okuyucu adını taşıyan bir dosya okuyucudur."
     },
     {
       "id": "h-880c0447",

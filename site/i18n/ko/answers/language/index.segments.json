@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "ko",
-  "source_hash": "bd89686413d0755a",
+  "source_hash": "a87e5bb902e58e74",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "이것은 진짜 언어인가요, 구멍 많은 장난감인가요?"
     },
     {
-      "id": "h-5e5186b9",
+      "id": "h-38575d23",
       "kind": "html",
-      "en": "It has the things you reach for in a real codebase: <strong>module visibility</strong>, <strong>interfaces</strong> to constrain generics, <strong>defer</strong> for cleanup, and <strong>concurrency</strong> helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.",
-      "tr": "실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, 그리고 <strong>동시성</strong> 헬퍼입니다. JavaScript에 기대는 부분은 아닌 척하지 않고 그렇다고 밝힙니다."
+      "en": "Glyph has the things you reach for in a real codebase: <strong>module visibility</strong>, <strong>interfaces</strong> to constrain generics, <strong>defer</strong> for cleanup, and <strong>concurrency</strong> helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.",
+      "tr": "Glyph에는 실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, 그리고 <strong>동시성</strong> 도우미입니다. JavaScript에 기대는 곳에서는 아닌 척하지 않고 그렇다고 말합니다."
     },
     {
       "id": "h-45b4debe",
@@ -221,10 +221,10 @@
       "tr": "인터페이스로 제네릭 제약하기"
     },
     {
-      "id": "h-a581c329",
+      "id": "h-b6438200",
       "kind": "html",
-      "en": "An <code>interface</code> is structural, like a TypeScript one: it's a set of member signatures a generic can require. No <code>implements</code>, no nominal ceremony. Any value with the members qualifies, and <code>tsc</code> enforces it.",
-      "tr": "<code>interface</code>는 TypeScript처럼 구조적입니다. 제네릭이 요구할 수 있는 멤버 시그니처의 집합입니다. <code>implements</code>도, 명목적 형식도 없습니다. 그 멤버를 가진 값이면 무엇이든 해당되며, <code>tsc</code>가 이를 강제합니다."
+      "en": "An <code>interface</code> is structural, like a TypeScript one: it's a set of member signatures a generic can require. No <code>implements</code>, no nominal ceremony. Any value with the members qualifies, and <code>tsc</code> enforces it. A generic interface is read through its arguments: under <code>interface Cmp&lt;X&gt;</code>, a <code>Cmp&lt;number&gt;</code> has <code>cmp(o: number)</code>, so <code>c.cmp(\"a\")</code> on one is refused before <code>tsc</code> runs, and inside <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> the call <code>a.cmp(b)</code> takes a <code>T</code>.",
+      "tr": "<code>interface</code>는 TypeScript처럼 구조적입니다. 제네릭이 요구할 수 있는 멤버 시그니처의 집합입니다. <code>implements</code>도, 명목적 형식도 없습니다. 그 멤버를 가진 값이면 무엇이든 해당되며, <code>tsc</code>가 이를 강제합니다. 제네릭 인터페이스는 인자를 통해 읽힙니다. <code>interface Cmp&lt;X&gt;</code> 아래에서 <code>Cmp&lt;number&gt;</code>는 <code>cmp(o: number)</code>를 가지므로, 그 값에 대한 <code>c.cmp(\"a\")</code>는 <code>tsc</code>가 돌기 전에 거부되고, <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> 안에서 호출 <code>a.cmp(b)</code>은 <code>T</code>를 받습니다."
     },
     {
       "id": "h-b42c746e",
@@ -755,10 +755,10 @@
       "tr": "큰 정수"
     },
     {
-      "id": "h-e374ef99",
+      "id": "h-6961d5fa",
       "kind": "html",
-      "en": "For exact large <em>whole</em> numbers, account ids and counters, there is the <code>bigint</code> type: literals are <code>123n</code>, it emits to a real TypeScript <code>bigint</code>, and a record field typed <code>bigint</code> validates <code>typeof === \"bigint\"</code> at the boundary, so an id sent as a JSON <code>number</code> is rejected rather than silently rounded past 2<sup>53</sup>.",
-      "tr": "계정 id나 카운터처럼 정확해야 하는 큰 <em>정수</em>에는 <code>bigint</code> 타입이 있습니다. 리터럴은 <code>123n</code>이고, 실제 TypeScript <code>bigint</code>로 생성되며, <code>bigint</code> 타입의 레코드 필드는 경계에서 <code>typeof === \"bigint\"</code>를 검증하므로, JSON <code>number</code>로 보낸 id는 2<sup>53</sup>을 넘어 조용히 반올림되지 않고 거부됩니다."
+      "en": "For exact large <em>whole</em> numbers, account ids and counters, there is the <code>bigint</code> type: literals are <code>123n</code>, it emits to a real TypeScript <code>bigint</code>, and a record field typed <code>bigint</code> validates <code>typeof === \"bigint\"</code> at the boundary, so an id sent as a JSON <code>number</code> is rejected rather than silently rounded past 2<sup>53</sup>. The checker keeps <code>bigint</code> and <code>number</code> apart, and <code>std/bigint</code> converts between them. <code>bigint.from_number(n)</code> is an <code>Err</code> for a fraction, <code>NaN</code> or an infinity, where <code>BigInt(1.5)</code> would throw, and <code>bigint.to_number(b)</code> is an <code>Err</code> past 2<sup>53</sup>, where <code>Number(b)</code> would round without a word.",
+      "tr": "계정 id나 카운터처럼 정확해야 하는 큰 <em>정수</em>에는 <code>bigint</code> 타입이 있습니다. 리터럴은 <code>123n</code>이고, 실제 TypeScript <code>bigint</code>로 생성되며, <code>bigint</code> 타입의 레코드 필드는 경계에서 <code>typeof === \"bigint\"</code>를 검증하므로, JSON <code>number</code>로 보낸 id는 2<sup>53</sup>을 넘어 조용히 반올림되지 않고 거부됩니다. 체커는 <code>bigint</code>와 <code>number</code>를 구분하고, <code>std/bigint</code>가 둘 사이를 변환합니다. <code>bigint.from_number(n)</code>은 소수, <code>NaN</code>, 무한대에 대해 <code>Err</code>이며, <code>BigInt(1.5)</code>라면 예외를 던졌을 것입니다. <code>bigint.to_number(b)</code>은 2<sup>53</sup>를 넘으면 <code>Err</code>이며, <code>Number(b)</code>라면 아무 말 없이 반올림했을 것입니다."
     },
     {
       "id": "h-78490aad",
@@ -851,10 +851,10 @@
       "tr": "형제 모듈의 타입을 가리키는 두 방식(이름 import와 <code>lib.Secret</code> 타입 표기) 모두에서 강제되는 <code>pub</code> 가시성"
     },
     {
-      "id": "h-782a2882",
+      "id": "h-efdf1549",
       "kind": "html",
-      "en": "Structural <code>interface</code> bounds",
-      "tr": "구조적 <code>interface</code> 제약"
+      "en": "Structural <code>interface</code> bounds, a generic one read through its arguments",
+      "tr": "구조적 <code>interface</code> 제약, 제네릭 인터페이스는 인자를 통해 읽음"
     },
     {
       "id": "h-6d391e18",

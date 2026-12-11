@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "pt-br",
-  "source_hash": "afc93229f6bea704",
+  "source_hash": "d28638ec12366db5",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "O Glyph vale a pena se eu não uso IA?"
     },
     {
-      "id": "h-2474df6a",
+      "id": "h-1536b5aa",
       "kind": "html",
-      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee underneath is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can actually grep. None of it requires an LLM.",
-      "tr": "Sim. Os agentes de IA estão em destaque porque eles quebram essas coisas o tempo todo, mas cada garantia por baixo é um <strong>ganho de engenharia comum que uma pessoa aproveita diretamente</strong>. Menos surpresas em runtime, diffs menores, código em que dá para usar grep de verdade. Nada disso exige um LLM."
+      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee Glyph makes is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can grep. None of it requires an LLM.",
+      "tr": "Sim. O enquadramento de agentes de IA é a manchete porque agentes quebram essas coisas o tempo todo, mas cada garantia que o Glyph dá é um <strong>ganho de engenharia simples que uma pessoa recebe direto</strong>. Menos surpresas em tempo de execução, diffs menores, código em que dá para fazer grep. Nada disso exige um LLM."
     },
     {
       "id": "a-92dc7c75",

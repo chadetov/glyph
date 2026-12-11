@@ -1,7 +1,7 @@
 ---
 title: 我的智能体能先向编译器询问某个符号吗？ · Glyph
 description: glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。
-source_hash: ab95b52a8525afd7
+source_hash: 25e38f233452ee36
 prev: /answers/impact/ | &larr; 上一篇 | 编译器能在我改动之前告诉我改动会破坏什么吗？
 next: /answers/repair-protocol/ | 下一篇 &rarr; | 构建失败时，编译器会告诉智能体怎么修吗？
 ---
@@ -9,7 +9,7 @@ next: /answers/repair-protocol/ | 下一篇 &rarr; | 构建失败时，编译器
       <h1 class="q-title">我的智能体能在写代码之前问编译器某个符号是什么吗？</h1>
 
       <p class="short-answer">
-        一次调用就够。<code>glyph_symbol</code> 接受诊断里已经打印出来的 <code>module::name</code>，或者文件中的一个位置，然后回答：记录的字段及其类型，联合类型的各个变体及其负载<em>以及构造每个变体的语法</em>，可调用对象的参数和返回值，接口的成员，以及对它的 <code>match</code> 是否必须穷尽。
+        一次调用即可。Glyph 的 <code>glyph_symbol</code> 工具接收诊断信息已经打印出的 <code>module::name</code>，或文件中的一个位置，然后返回 record 的字段及其类型、联合类型的各个变体及其载荷<em>以及构造每个变体的语法</em>、函数的参数和返回值、接口的成员，以及对它的 <code>match</code> 是否必须穷尽。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -130,7 +130,7 @@ next: /answers/repair-protocol/ | 下一篇 &rarr; | 构建失败时，编译器
           两边各是一个 <code>module::name</code> 或一个 Glyph 类型写法，在你指定的文件的作用域中解读，结论会说明发生的是三种情况中的哪一种。
         </p>
         <p>
-          这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出：两个函数类型就会得到这个结论，因为底层的关系只比较返回值，对参数什么也不说。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。
+          这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出。在声明为返回值的函数的位置放一个返回 <code>void</code> 的函数，就会得到这个结论，因为该关系会跳过 <code>void</code> 返回。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。除此之外，从 0.1.185 起，两个函数类型会被完整比较：比较种类、参数个数、每个参数以及返回值。
         </p>
       </div></details>
 

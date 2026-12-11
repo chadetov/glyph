@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-07","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -413,7 +413,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -482,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        한 번의 호출로 됩니다. <code>glyph_symbol</code>은 진단이 이미 출력한 <code>module::name</code>이나 파일 안의 위치를 받아, 레코드의 필드와 그 타입, 유니언의 variant와 payload <em>그리고 각각을 생성하는 문법</em>, 호출 가능한 것의 매개변수와 반환, 인터페이스의 멤버, 그리고 그에 대한 <code>match</code>가 망라적이어야 하는지를 답합니다.
+        한 번의 호출이면 됩니다. Glyph의 <code>glyph_symbol</code> 도구는 진단이 이미 출력한 <code>module::name</code>이나 파일 안의 위치를 받아, 레코드의 필드와 그 타입, 유니언의 변형과 페이로드<em>와 각각을 만드는 문법</em>, 함수의 매개변수와 반환값, 인터페이스의 멤버, 그리고 그것에 대한 <code>match</code>가 빠짐없어야 하는지를 답합니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -603,7 +602,7 @@
           양쪽은 각각 <code>module::name</code>이나 Glyph 타입 표기이고, 지정한 파일의 스코프에서 읽히며, 판정은 세 가지 중 무엇이 일어났는지 알려 줍니다.
         </p>
         <p>
-          단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 두 함수 타입은 이렇게 돌아오는데, 그 아래의 관계가 반환 타입은 비교하지만 매개변수에 대해서는 아무 말도 하지 않기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다.
+          단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이렇게 돌아오는데, 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다. 그 밖에는 0.1.185부터 두 함수 타입을 종류, 매개변수 개수, 각 매개변수, 반환값까지 모두 비교합니다.
         </p>
       </div></details>
 
@@ -721,7 +720,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-12-07">2026년 12월 7일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.229으로 검사합니다. 마지막 변경: <time datetime="2026-12-12">2026년 12월 12일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/impact/">
           <span class="dir">&larr; 이전</span>

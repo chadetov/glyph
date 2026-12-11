@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Что мешает агенту незаметно сломать мой код?","item":"https://glyphlang.io/ru/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/verifiability/#article","headline":"Что мешает агенту незаметно сломать мой код?","description":"Изменения, которые в TypeScript компилируются и потом ломаются (пропущенный случай, необработанная ошибка, переименованное поле), в Glyph становятся ошибками компиляции, которые агент обязан исправить.","url":"https://glyphlang.io/ru/answers/verifiability/","inLanguage":"ru","dateModified":"2026-11-26","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Что мешает агенту незаметно сломать мой код?","item":"https://glyphlang.io/ru/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/verifiability/#article","headline":"Что мешает агенту незаметно сломать мой код?","description":"Изменения, которые в TypeScript компилируются и потом ломаются (пропущенный случай, необработанная ошибка, переименованное поле), в Glyph становятся ошибками компиляции, которые агент обязан исправить.","url":"https://glyphlang.io/ru/answers/verifiability/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fverifiability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fverifiability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fverifiability%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/verifiability/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Целый класс изменений, которые в TypeScript <strong>тихо компилируются</strong> (пропущенный случай, необработанная ошибка, переименованное поле), становится <strong>ошибкой компиляции, которую агент должен исправить, прежде чем что-то выпустить</strong>.
+        В Glyph целый класс изменений, которые в TypeScript <strong>молча компилируются</strong> (пропущенный случай, необработанная ошибка, переименованное поле), это <strong>ошибка компиляции, которую агент должен исправить до выпуска</strong>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -971,7 +970,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <code>const</code> уровня модуля с аннотацией типа превращался в <code>Ty::Unknown</code>, что бы ни говорила аннотация, поэтому опечатка в его поле была не видна ровно там, где такой же аннотированный <code>let</code> внутри функции уже давал ошибку.
         </p>
         <p>
-          Начиная с 0.1.166 неаннотированная <code>const</code> имеет тип своего инициализатора, прочитанный так, как <code>tsc</code> читает TypeScript-<code>const</code>, который пишет эмиттер: <code>const MODE = "read"</code> сохраняет литеральный тип, а литерал внутри объекта или массива расширяется, поэтому <code>const ITEMS = [1, 2]</code> это <code>Array&lt;number&gt;</code>, а <code>ITEMS.push(3)</code> вне <code>mut</code> это E0240. Инициализатор, которому проверка не может дать тип, оставляет <code>const</code> без типа. Оба исправления ломающие для <code>glyph check --no-tsc</code>, языкового сервера и playground, поскольку каждое начинает ловить программу, которую принимал предыдущий релиз; полный <code>glyph build</code> в обоих случаях уже был красным из-за <code>tsc</code>.
+          Начиная с 0.1.166 неаннотированная <code>const</code> имеет тип своего инициализатора, прочитанный так, как <code>tsc</code> читает TypeScript-<code>const</code>, который пишет эмиттер: <code>const MODE = "read"</code> сохраняет литеральный тип, а литерал внутри объекта или массива расширяется, поэтому <code>const ITEMS = [1, 2]</code> это <code>Array&lt;number&gt;</code>, а <code>ITEMS.push(3)</code> вне <code>mut</code> это E0240. Инициализатор, которому проверка не может дать тип, оставляет <code>const</code> без типа. Оба исправления ломающие для <code>glyph check --no-tsc</code>, языкового сервера и <a href="/playground/">playground</a>, поскольку каждое начинает ловить программу, которую принимал предыдущий релиз; полный <code>glyph build</code> в обоих случаях уже был красным из-за <code>tsc</code>.
         </p>
       </div></details>
 
@@ -1129,7 +1128,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Почему это первый из четырёх принципов Glyph и где заканчивается его гарантия, рассказано на <a href="/ru/pillars/verifiability/">странице принципа проверяемости</a>.
         </p>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-26">26 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <div class="spacer"></div>
         <a href="/ru/answers/diff-stability/" class="nx cta">

@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 23 · Ask the compiler
 
 # Can my agent ask the compiler what a symbol is before it writes code?
 
-In one call. `glyph_symbol` takes the `module::name` a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads *and the syntax that constructs each*, a callable's parameters and return, an interface's members, and whether a `match` over it must be exhaustive.
+In one call. Glyph's `glyph_symbol` tool takes the `module::name` a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads *and the syntax that constructs each*, a callable's parameters and return, an interface's members, and whether a `match` over it must be exhaustive.
 
 glyph query symbol --path src/main.glyph --entity orders::OrderStatus
 
@@ -219,4 +219,4 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   `glyph_diagnostics` skips three checks `glyph check` makes: `tsc`, the `E0104` check for an import naming no module, which needs the build's view of `node_modules`, and `E0400` for a failing `@example`, which needs the emitted project run. It names all three in `not_run` instead of answering as though it had.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

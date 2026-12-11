@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a program someone types into?","item":"https://glyphlang.io/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/interactive-cli/#article","headline":"Can I write a program someone types into?","description":"io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.","url":"https://glyphlang.io/answers/interactive-cli/","inLanguage":"en","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/interactive-cli/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can I write a program someone types into?","item":"https://glyphlang.io/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/interactive-cli/#article","headline":"Can I write a program someone types into?","description":"io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.","url":"https://glyphlang.io/answers/interactive-cli/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/answers/interactive-cli/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
@@ -484,10 +484,9 @@
       </nav>
 
       <p class="short-answer">
-        Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong>
-        and does not wait for stdin to close, so a REPL, a game loop, or a chat client
-        answers each line before it reads the next one. Until 0.1.62 it did wait, and that
-        is worth saying out loud, because it made every interactive program impossible.
+        Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line
+        arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat
+        client answers each line before it reads the next one.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -541,8 +540,9 @@
 
       <h2 class="ak-h" id="why-it-matters">Why it matters<a class="ak-anchor" href="#why-it-matters" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        A line reader that only returns at end of input is a file reader wearing a line
-        reader's name.
+        Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every
+        interactive program impossible. A line reader that only returns at end of input is
+        a file reader wearing a line reader's name.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Piping a file through it works perfectly, which is why nothing
@@ -620,7 +620,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-11-25">25 Nov 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/web-serving/">
           <span class="dir">&larr; Previous</span>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "de",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Kann der Compiler mir sagen, was eine Änderung kaputtmachen wird, bevor ich sie mache?"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Für sieben Arten von Änderungen, ja. <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante entfernen, den Typ eines Parameters ändern, die Anzahl der Parameter ändern, sie entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer festen Liste, jedes mit der Begründung, warum es genau dieses Urteil ist."
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Für sieben Arten von Änderungen, ja. Glyphs <code>glyph_impact</code> nimmt die Deklaration, die du ändern willst, und die Änderung selbst (umbenennen, eine Variante streichen, den Typ eines Parameters ändern, die Stelligkeit ändern, entfernen, ändern, was sie tut) und antwortet mit <strong>einem Urteil pro Stelle</strong> aus einer geschlossenen Liste, jedes mit dem Grund für genau dieses Urteil."
     },
     {
       "id": "h-86ba488a",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "ko",
-  "source_hash": "d5bda3d05688fbf3",
+  "source_hash": "cad880b98c823710",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요?"
     },
     {
-      "id": "h-357d442e",
+      "id": "h-c9709020",
       "kind": "html",
-      "en": "You can write a server. <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses. Until 0.1.63 it did not: the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick.",
-      "tr": "서버를 작성할 수 있습니다. <code>main</code>은 준비를 마치고 반환하며, <strong>소켓과 타이머가 아직 대기 중인 동안 프로세스는 살아 있습니다</strong>. Node와 같은 규칙입니다. 0.1.63까지는 그렇지 않았습니다. 러너가 <code>main</code>이 반환하는 순간 프로세스를 종료했으므로, 서버는 포트를 바인딩하고 같은 틱에 죽었습니다."
+      "en": "You can write a server. A Glyph program's <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses.",
+      "tr": "서버를 작성할 수 있습니다. Glyph 프로그램의 <code>main</code>은 준비를 마치고 반환하며, 프로세스는 <strong>소켓과 타이머가 남아 있는 동안 살아 있습니다</strong>. Node와 같은 규칙입니다."
     },
     {
       "id": "h-72b727b4",
@@ -137,10 +137,10 @@
       "tr": "이력 <span class=\"hint\">0.1.63 이전에 실패하던 방식</span>"
     },
     {
-      "id": "h-ddc1b8fa",
+      "id": "h-071771cc",
       "kind": "html",
-      "en": "The old behaviour failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "예전 동작은 가능한 최악의 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다."
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "0.1.63 전까지는 <code>main</code>이 반환되는 순간 러너가 프로세스를 내렸기 때문에, 서버는 포트를 연 바로 그 틱에 죽었습니다. 이는 가장 나쁜 방식, 즉 조용히 실패했습니다. <code>glyph run app.glyph --serve 4100</code>은 <code>listen</code> 콜백 안의 줄조차 출력하지 않고 0으로 종료했습니다. 소스에는 잘못된 것이 보이지 않았고 타입 검사도 통과했습니다. 이 상황을 만난 에이전트는 보고할 오류도, 무언가 실패했다고 생각할 이유도 없습니다."
     },
     {
       "id": "h-80b986b7",

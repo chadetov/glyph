@@ -1,7 +1,7 @@
 ---
 title: これは本物の言語か、それとも穴だらけのおもちゃか · Glyph
 description: モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。
-source_hash: bd89686413d0755a
+source_hash: a87e5bb902e58e74
 prev: /answers/state/ | &larr; 前へ | 関数の間で可変の状態をどう共有するか
 next: /answers/finance/ | 次へ &rarr; | お金や、自分で制御できない入力を任せられるか
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | 次へ &rarr; | お金や、自分で制御できな�
       <h1 class="q-title">これは本物の言語ですか。それとも穴だらけのおもちゃですか。</h1>
 
       <p class="short-answer">
-        実際のコードベースで必要になるものは揃っています。<strong>モジュールの可視性</strong>、ジェネリクスを制約する<strong>インターフェース</strong>、後始末のための <strong>defer</strong>、そして<strong>並行処理</strong>のヘルパーです。JavaScript に頼っている部分は、そうでないふりをせずにそう明記しています。
+        Glyph には、実際のコードベースで必要になるものがあります。<strong>モジュールの可視性</strong>、ジェネリクスを制約する<strong>インターフェース</strong>、後始末のための <strong>defer</strong>、そして<strong>並行処理</strong>のヘルパーです。JavaScript に頼っている部分は、そうでないふりをせずにそう書いてあります。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -56,7 +56,7 @@ next: /answers/finance/ | 次へ &rarr; | お金や、自分で制御できな�
 
       <h2 class="ak-h" id="interfaces">インターフェースでジェネリクスを制約する<a class="ak-anchor" href="#interfaces" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code> は TypeScript と同じく構造的です。ジェネリクスが要求できるメンバーシグネチャの集合です。<code>implements</code> も名前的型付けの儀式もありません。そのメンバーを持つ値ならどれでも当てはまり、<code>tsc</code> がそれを強制します。
+        <code>interface</code> は TypeScript と同じく構造的です。ジェネリクスが要求できるメンバーシグネチャの集合です。<code>implements</code> も名前的型付けの儀式もありません。そのメンバーを持つ値ならどれでも当てはまり、<code>tsc</code> がそれを強制します。ジェネリックなインターフェースは引数を通して読まれます。<code>interface Cmp&lt;X&gt;</code> のもとでは <code>Cmp&lt;number&gt;</code> は <code>cmp(o: number)</code> を持つので、その値に対する <code>c.cmp("a")</code> は <code>tsc</code> が動く前に拒否され、<code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> の中では呼び出し <code>a.cmp(b)</code> は <code>T</code> を受け取ります。
       </p>
       <div class="code">
         <span class="cap">インターフェースでジェネリクスを制約する</span>
@@ -344,7 +344,7 @@ decimal("9007199254740993")?.add(decimal("2")?)   <span class="cm"># exact past 
       </div>
       <h3 class="ak-h3" id="bigint">大きな整数<a class="ak-anchor" href="#bigint" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        大きな<em>整数</em>を正確に扱う必要がある場合、たとえばアカウント ID やカウンタには <code>bigint</code> 型があります。リテラルは <code>123n</code> で、TypeScript の本物の <code>bigint</code> として出力されます。<code>bigint</code> 型のレコードフィールドは境界で <code>typeof === "bigint"</code> を検証するので、JSON の <code>number</code> として送られてきた ID は、2<sup>53</sup> を超えて黙って丸められるのではなく拒否されます。
+        大きな<em>整数</em>を正確に扱う必要がある場合、たとえばアカウント ID やカウンタには <code>bigint</code> 型があります。リテラルは <code>123n</code> で、TypeScript の本物の <code>bigint</code> として出力されます。<code>bigint</code> 型のレコードフィールドは境界で <code>typeof === "bigint"</code> を検証するので、JSON の <code>number</code> として送られてきた ID は、2<sup>53</sup> を超えて黙って丸められるのではなく拒否されます。チェッカーは <code>bigint</code> と <code>number</code> を区別し、<code>std/bigint</code> が両者を変換します。<code>bigint.from_number(n)</code> は小数、<code>NaN</code>、無限大に対して <code>Err</code> を返します（<code>BigInt(1.5)</code> なら例外を投げます）。<code>bigint.to_number(b)</code> は 2<sup>53</sup> を超えると <code>Err</code> を返します（<code>Number(b)</code> なら黙って丸めます）。
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">非同期コールバックにようやく型ができた<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -408,7 +408,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
           <p class="ak-st-group">モジュールと型</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">兄弟モジュールの型を指定する 2 つの方法（名前付き import と <code>lib.Secret</code> のアノテーション）の両方で強制される <code>pub</code> の可視性</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">構造的な <code>interface</code> による境界</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">構造的な <code>interface</code> による境界（ジェネリックなものは引数を通して読む）</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">型として書ける <code>async fn(A) -&gt; T</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">自身のペイロードで自分を指定するユニオンと、コンストラクタパターンのフィールドに別のコンストラクタパターンを入れ子にしてそれにマッチするアーム</span></span></li>
           </ul>

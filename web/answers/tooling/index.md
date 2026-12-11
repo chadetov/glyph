@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 27 · Day-to-day
 
 # What's the editor, debugging, and error experience?
 
-`glyph lsp` speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as `chadetov.glyph-vscode`. Every error carries a stable code, the fix, and the reason.
+`glyph lsp`, Glyph's language server, speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as `chadetov.glyph-vscode`. Every error carries a stable code, the fix, and the reason.
 
 glyph build
 
@@ -116,4 +116,4 @@ These keep a module honest: a dead import is exactly the kind of greppability no
 - Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).
 - Remapping `glyph run`'s own crash stack, since `tsx` does not chain the emitted map through its transform, so that stack still names the emitted `.ts` rather than your `.glyph`.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 7 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

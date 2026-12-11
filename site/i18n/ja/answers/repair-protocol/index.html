@@ -1,7 +1,7 @@
 ---
 title: コンパイラはエージェントに直し方を教えてくれるか？ · Glyph
 description: 各診断には、型、問題のシンボル、正しい代替案が含まれます。コンパイラが自力で決められる修正は glyph fix が書き込みます。
-source_hash: 9144b88783814c1a
+source_hash: 37346a8df9ab464e
 prev: /answers/ask-the-compiler/ | &larr; 前へ | エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？
 next: /answers/generated-docs/ | 次へ &rarr; | エージェントが読むドキュメントは生成されたものですか。それとも手書きで、内容が古くなっていますか。
 ---
@@ -9,7 +9,7 @@ next: /answers/generated-docs/ | 次へ &rarr; | エージェントが読むド�
       <h1 class="q-title">ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？</h1>
 
       <p class="short-answer">
-        何が間違っているかを、パースが必要な文章ではなくデータとして伝えます。2 つの型、<code>module::name</code> の形の問題のシンボル、そして誤ったものの代わりに正しく置けるものの有限のリストです。<code>glyph check --agent</code> は、修正の編集が壊してはならないものも加えます。答えが完全に決まる場合は、<code>glyph fix</code> がそれを書き込みます。
+        Glyph のコンパイラは、何が間違っているかを解析すべき文ではなくデータで伝えます。2 つの型、<code>module::name</code> で示した原因のシンボル、そして間違ったものの代わりに置ける正当なものの有限のリストです。<code>glyph check --agent</code> は、修正の編集が壊してはならないものを追加します。答えが完全に決まる場合は、<code>glyph fix</code> がそれを書きます。
       </p>
 
       <figure class="ak-hero" id="see-it">

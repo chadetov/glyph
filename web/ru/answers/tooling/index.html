@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Как обстоят дела с редактором, отладкой и ошибками?","item":"https://glyphlang.io/ru/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/tooling/#article","headline":"Как обстоят дела с редактором, отладкой и ошибками?","description":"Языковой сервер для любого редактора, расширение для VS Code, сообщения об ошибках со стабильными кодами и glyph --explain. Отлаживаете вы читаемый TypeScript, который он генерирует.","url":"https://glyphlang.io/ru/answers/tooling/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/tooling/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Как обстоят дела с редактором, отладкой и ошибками?","item":"https://glyphlang.io/ru/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/tooling/#article","headline":"Как обстоят дела с редактором, отладкой и ошибками?","description":"Языковой сервер для любого редактора, расширение для VS Code, сообщения об ошибках со стабильными кодами и glyph --explain. Отлаживаете вы читаемый TypeScript, который он генерирует.","url":"https://glyphlang.io/ru/answers/tooling/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/tooling/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Ftooling%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Ftooling%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftooling%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/tooling/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        <code>glyph lsp</code> работает по Language Server Protocol через stdio, поэтому любой редактор с LSP-клиентом получает диагностики, типы при наведении, переход к определению, автодополнение и форматирование при сохранении. Расширение для VS Code лежит в репозитории; в Marketplace его пока нет, так что его собирают из исходников. Каждая ошибка содержит стабильный код, исправление и причину.
+        <code>glyph lsp</code>, языковой сервер Glyph, говорит на Language Server Protocol через stdio, поэтому любой редактор с LSP-клиентом получает диагностику, типы при наведении, переход к определению, автодополнение и форматирование при сохранении. Расширение для VS Code есть в Marketplace как <code>chadetov.glyph-vscode</code>. Каждая ошибка несёт стабильный код, исправление и причину.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -612,9 +611,9 @@
                 <p>Языковой сервер (<code>glyph lsp</code> через stdio, любой редактор; расширение для VS Code в комплекте) с подсветкой, диагностиками, наведением, переходом к определению, автодополнением, символами, поиском ссылок и переименованием по всему рабочему пространству и форматированием при сохранении, который с 0.1.124 отвечает через границу модуля: сервер держит одну базу данных на проект, где ваши открытые буферы наложены поверх файлов на диске, так что наведение на импортированную функцию или поле импортированной записи даёт тот же ответ, что и <code>glyph query hover</code>, несохранённая правка в одном файле видна из другого, а нажатие клавиши стоит на один-девять процентов больше, чем в однофайловом режиме;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP-сервер <code>glyph mcp</code> с одиннадцатью инструментами</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>MCP-сервер <code>glyph mcp</code> с одиннадцатью инструментами, запросами редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента;</p>
+                <p>MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами, запросами редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Стабильные коды ошибок, <code>glyph --explain</code>, ошибки бэкенда <code>tsc</code>, перенесённые на исходник <code>.glyph</code>, уровень предупреждений (неиспользуемый импорт или привязка, недостижимый код) и структурированные диагностики <code>--json</code>.</span></span></li>
@@ -631,7 +630,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/answers/banned-imports/">
           <span class="dir">&larr; Назад</span>

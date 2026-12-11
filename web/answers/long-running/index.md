@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/long-running/, generated from the same source as the page. Last changed 2026-11-25. -->
+<!-- Markdown copy of https://glyphlang.io/answers/long-running/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 20 · Servers & daemons
 
 # Can I write a server, or does the process just exit?
 
-You can write a server. `main` sets things up and returns, and the process **stays alive while sockets and timers are still pending**, the same rule Node uses. Until 0.1.63 it did not: the runner tore the process down the moment `main` returned, so a server bound its port and died in the same tick.
+You can write a server. A Glyph program's `main` sets things up and returns, and the process **stays alive while sockets and timers are still pending**, the same rule Node uses.
 
 A server, start to finish
 
@@ -41,7 +41,7 @@ This is the difference between a language that can run a script and one that can
 
 **History how it failed before 0.1.63 **
 
-The old behaviour failed in the worst possible way, which is quietly. `glyph run app.glyph --serve 4100` printed nothing, not even the line inside the `listen` callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.
+Until 0.1.63 the runner tore the process down the moment `main` returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. `glyph run app.glyph --serve 4100` printed nothing, not even the line inside the `listen` callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.
 
 ## After `main` returns
 
@@ -131,4 +131,4 @@ Those three examples are each a bug that was in the code first. Writing a mock g
 - The compiler cannot yet warn that you forgot.
 - And there is still no way to write down that a function does not return, so a server's `main` carries a `return 0` that is never reached.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 25 Nov 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

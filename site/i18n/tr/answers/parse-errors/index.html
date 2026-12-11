@@ -1,7 +1,7 @@
 ---
 title: Bir parse başarısız olduğunda nedenini öğrenebiliyor muyum? · Glyph
 description: Başarısız bir parse alanı adıyla belirtir, değerin hangi kuralı ihlal ettiğini söyler, ihlal ettiği where koşulunu aynen aktarır ve sorunu üzerinde dallanabileceğiniz bir kodla etiketler.
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; Önceki | Glyph neden tsc'nin yakaladıklarını daha erken yakalıyor?
 next: /answers/debugging/ | Sonraki &rarr; | Gece 3'te production'da bozulduğunda nöbetçi ne görüyor?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | Sonraki &rarr; | Gece 3'te production'da bozulduğun
       <h1 class="q-title">Bir parse başarısız olduğunda nedenini öğrenebiliyor muyum?</h1>
 
       <p class="short-answer">
-        Evet. Her sorun alanı adıyla belirtir, <strong>değerin hangi kuralı ihlal ettiğini</strong> söyler ve üzerinde dallanabileceğiniz bir <code>code</code> taşır. Bir <code>where</code> koşuluyla kısıtlanmış bir alan koşulun kendisini bildirir; böylece reddetme, grep ile onu koyan satıra kadar izlenebilir.
+        Evet. Glyph bir değeri reddettiğinde her sorun alanı adlandırır, <strong>değerin hangi kuralı çiğnediğini</strong> söyler ve üzerinde dallanabileceğiniz bir <code>code</code> taşır. Bir <code>where</code> yüklemiyle kısıtlanmış bir alan yüklemin kendisini bildirir, böylece ret grep ile onu koyan satıra geri götürür.
       </p>
 
       <figure class="ak-hero" id="see-it">

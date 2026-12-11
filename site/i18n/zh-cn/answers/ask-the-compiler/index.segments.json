@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "zh-cn",
-  "source_hash": "ab95b52a8525afd7",
+  "source_hash": "25e38f233452ee36",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "我的智能体能在写代码之前问编译器某个符号是什么吗？"
     },
     {
-      "id": "h-11f2ff30",
+      "id": "h-98ba9fce",
       "kind": "html",
-      "en": "In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
-      "tr": "一次调用就够。<code>glyph_symbol</code> 接受诊断里已经打印出来的 <code>module::name</code>，或者文件中的一个位置，然后回答：记录的字段及其类型，联合类型的各个变体及其负载<em>以及构造每个变体的语法</em>，可调用对象的参数和返回值，接口的成员，以及对它的 <code>match</code> 是否必须穷尽。"
+      "en": "In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
+      "tr": "一次调用即可。Glyph 的 <code>glyph_symbol</code> 工具接收诊断信息已经打印出的 <code>module::name</code>，或文件中的一个位置，然后返回 record 的字段及其类型、联合类型的各个变体及其载荷<em>以及构造每个变体的语法</em>、函数的参数和返回值、接口的成员，以及对它的 <code>match</code> 是否必须穷尽。"
     },
     {
       "id": "h-5a61b662",
@@ -245,10 +245,10 @@
       "tr": "两边各是一个 <code>module::name</code> 或一个 Glyph 类型写法，在你指定的文件的作用域中解读，结论会说明发生的是三种情况中的哪一种。"
     },
     {
-      "id": "h-0215b8b5",
+      "id": "h-85acbfea",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing: two function types come back that way, because the relation underneath compares the returns and says nothing about the parameters. Its silence there is not an acceptance, and the tool won't report it as one.",
-      "tr": "这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出：两个函数类型就会得到这个结论，因为底层的关系只比较返回值，对参数什么也不说。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。"
+      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出。在声明为返回值的函数的位置放一个返回 <code>void</code> 的函数，就会得到这个结论，因为该关系会跳过 <code>void</code> 返回。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。除此之外，从 0.1.185 起，两个函数类型会被完整比较：比较种类、参数个数、每个参数以及返回值。"
     },
     {
       "id": "h-b23684df",

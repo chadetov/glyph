@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器会告诉智能体怎么修吗？","item":"https://glyphlang.io/zh-cn/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#article","headline":"编译器会告诉智能体怎么修吗？","description":"每条诊断都带有相关类型、出错的符号和合法的替代写法，编译器能自行确定的修复由 glyph fix 直接写入。","url":"https://glyphlang.io/zh-cn/answers/repair-protocol/","inLanguage":"zh-Hans","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器会告诉智能体怎么修吗？","item":"https://glyphlang.io/zh-cn/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#article","headline":"编译器会告诉智能体怎么修吗？","description":"每条诊断都带有相关类型、出错的符号和合法的替代写法，编译器能自行确定的修复由 glyph fix 直接写入。","url":"https://glyphlang.io/zh-cn/answers/repair-protocol/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/repair-protocol/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/repair-protocol/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/repair-protocol/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        它以数据的形式告诉你哪里错了，而不是一句需要解析的话：两个类型，以 <code>module::name</code> 表示的出错符号，以及能合法放在出错位置上的有限候选列表。<code>glyph check --agent</code> 还会加上修复性编辑不能破坏的东西。当答案完全确定时，<code>glyph fix</code> 会直接写入。
+        Glyph 的编译器以数据而不是需要解析的句子告诉你哪里错了：两个类型、以 <code>module::name</code> 表示的出错符号，以及可以合法替换错误之处的有限候选列表。<code>glyph check --agent</code> 会补充修复性编辑不能破坏的内容。如果答案完全确定，<code>glyph fix</code> 会直接写入。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -668,7 +668,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-11-25">2026年11月25日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.229 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/ask-the-compiler/">
           <span class="dir">&larr; 上一篇</span>

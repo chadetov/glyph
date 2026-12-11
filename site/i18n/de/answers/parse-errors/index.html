@@ -1,7 +1,7 @@
 ---
 title: Wenn das Parsen fehlschlägt, erfahre ich warum? · Glyph
 description: Ein fehlgeschlagenes Parsen nennt das Feld, sagt, welche Regel der Wert verletzt hat, zitiert das verletzte where-Prädikat und versieht das Problem mit einem Code, auf den du verzweigen kannst.
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; Zurück | Warum findet Glyph, was tsc findet, nur früher?
 next: /answers/debugging/ | Weiter &rarr; | Wenn es um 3 Uhr nachts in Produktion kaputtgeht, was sieht die Rufbereitschaft?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | Weiter &rarr; | Wenn es um 3 Uhr nachts in Produktio
       <h1 class="q-title">Wenn das Parsen fehlschlägt, erfahre ich warum?</h1>
 
       <p class="short-answer">
-        Ja. Jedes Problem nennt das Feld, sagt, <strong>welche Regel der Wert verletzt hat</strong>, und enthält einen <code>code</code>, auf den du verzweigen kannst. Ein Feld, das durch ein <code>where</code>-Prädikat eingeschränkt ist, meldet das Prädikat selbst, also führt die Ablehnung per grep zurück zu der Zeile, die es festgelegt hat.
+        Ja. Wenn Glyph einen Wert ablehnt, nennt jedes Problem das Feld, sagt, <strong>welche Regel der Wert verletzt hat</strong>, und trägt einen <code>code</code>, auf den du verzweigen kannst. Ein Feld, das ein <code>where</code>-Prädikat einschränkt, meldet das Prädikat selbst, sodass die Ablehnung per grep zur Zeile zurückführt, die es auferlegt hat.
       </p>
 
       <figure class="ak-hero" id="see-it">

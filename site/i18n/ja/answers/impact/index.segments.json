@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ja",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "変更を加える前に、それが何を壊すかをコンパイラが教えてくれるか？"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "7 種類の編集については、教えてくれます。<code>glyph_impact</code> は、これから変更する宣言と変更の内容（名前の変更、バリアントの削除、パラメータの型の変更、引数の数の変更、削除、振る舞いの変更）を受け取り、決まった選択肢の中から<strong>箇所ごとに 1 つの判定</strong>を返します。それぞれに、なぜ他ではなくその判定なのかという理由が付きます。"
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "7 種類の編集については、はい。Glyph の <code>glyph_impact</code> は、変更しようとしている宣言と変更内容（名前の変更、バリアントの削除、引数の型の変更、引数の数の変更、削除、振る舞いの変更）を受け取り、閉じたリストから<strong>場所ごとに 1 つの判定</strong>を返します。それぞれに、その判定であって他ではない理由が付きます。"
     },
     {
       "id": "h-86ba488a",

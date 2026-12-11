@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "ko",
-  "source_hash": "ea0cf18a5e027680",
+  "source_hash": "45366e05e0275432",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "돈을 다루거나, 내가 통제하지 못하는 입력을 맡겨도 되나요?"
     },
     {
-      "id": "h-6d9773aa",
+      "id": "h-6e636418",
       "kind": "html",
-      "en": "Yes. Money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "네. 돈은 <strong>정확하게</strong> 다루고, 음수가 아님 같은 불변식은 <strong>경계에서 강제되는 타입</strong>이며, 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 각각 틀리면 컴파일 오류나 파싱 오류이며, 누군가 함수 세 개 떨어진 곳에서 기억해야 하는 관례가 아닙니다."
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "tr": "네. Glyph에서 금액은 <strong>정확</strong>하고, 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>이며, 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 되며, 세 함수 떨어진 곳에서 누군가 기억해야 하는 관례가 아닙니다."
     },
     {
       "id": "h-73ae9568",
@@ -221,10 +221,10 @@
       "tr": "인젝션 경로는 컴파일되지 않습니다"
     },
     {
-      "id": "h-2f6fe04a",
+      "id": "h-66d9bb7c",
       "kind": "html",
-      "en": "Hand a sink the tainted value directly and <code>tsc</code> refuses to compile it.",
-      "tr": "오염된 값을 싱크에 바로 넘기면 <code>tsc</code>가 컴파일을 거부합니다."
+      "en": "Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) before <code>tsc</code> runs.",
+      "tr": "오염된 값을 싱크에 바로 넘기면 <code>tsc</code>가 돌기 전에 Glyph의 체커가 거부합니다(E0211)."
     },
     {
       "id": "h-b55f380c",
@@ -263,10 +263,10 @@
       "tr": "명시적인 <code>sanitize</code> 없이 신뢰할 수 없는 입력이 보호된 싱크에 닿지 못하게 하는 <code>std/taint</code>"
     },
     {
-      "id": "h-3177afa4",
+      "id": "h-05aebb6f",
       "kind": "html",
-      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value fails <code>tsc</code>.",
-      "tr": "모두 검사됩니다. 잘못된 금액이나 id는 <code>parse</code>에서 실패하고, 잘못된 불변식도 <code>parse</code>에서 실패하며, 정제되지 않은 값은 <code>tsc</code>에서 실패합니다."
+      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value is refused by Glyph's checker.",
+      "tr": "각각 검사됩니다. 잘못된 금액이나 id는 <code>parse</code>에서 실패하고, 잘못된 불변 조건도 <code>parse</code>에서 실패하며, 정제되지 않은 값은 Glyph의 체커가 거부합니다."
     },
     {
       "id": "h-c647197d",

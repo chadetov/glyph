@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "tr",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Derleyici bir değişikliğin neyi bozacağını ben yapmadan önce söyleyebilir mi?"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Yedi düzenleme türü için evet. <code>glyph_impact</code>, değiştirmek üzere olduğunuz tanımı ve değişikliğin kendisini (yeniden adlandırma, bir variant'ı kaldırma, bir parametrenin tipini değiştirme, arity'sini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için tek bir hükümle</strong> yanıt verir; her birinin yanında neden başka bir hüküm değil de o hüküm olduğunun gerekçesi bulunur."
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Yedi tür düzenleme için evet. Glyph'in <code>glyph_impact</code>'i değiştirmek üzere olduğunuz bildirimi ve değişikliğin kendisini (yeniden adlandırma, bir varyantı çıkarma, bir parametrenin tipini değiştirme, aritesini değiştirme, silme, ne yaptığını değiştirme) alır ve kapalı bir listeden <strong>her yer için bir hüküm</strong> verir; her biri, başka bir hüküm değil de o hükmün nedeniyle birlikte gelir."
     },
     {
       "id": "h-86ba488a",

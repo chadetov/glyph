@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/interactive-cli/index.html",
   "locale": "ko",
-  "source_hash": "c24cfcd7d7641f13",
+  "source_hash": "e3726eb5da2a3849",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "사용자가 입력하는 프로그램을 작성할 수 있나요?"
     },
     {
-      "id": "h-3c9a580a",
+      "id": "h-1b794694",
       "kind": "html",
-      "en": "Yes. <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one. Until 0.1.62 it did wait, and that is worth saying out loud, because it made every interactive program impossible.",
-      "tr": "네. <code>io.read_line</code>은 <strong>한 줄이 완전히 도착하는 즉시</strong> 반환하고 stdin이 닫히기를 기다리지 않으므로, REPL, 게임 루프, 채팅 클라이언트가 다음 줄을 읽기 전에 각 줄에 응답합니다. 0.1.62까지는 기다렸고, 이 점은 분명히 말해 둘 만합니다. 그 때문에 모든 대화형 프로그램이 불가능했기 때문입니다."
+      "en": "Yes. In Glyph, <code>io.read_line</code> returns <strong>as soon as a full line arrives</strong> and does not wait for stdin to close, so a REPL, a game loop, or a chat client answers each line before it reads the next one.",
+      "tr": "네. Glyph에서 <code>io.read_line</code>은 <strong>한 줄이 다 도착하는 즉시</strong> 반환하고 stdin이 닫히기를 기다리지 않습니다. 그래서 REPL, 게임 루프, 채팅 클라이언트가 다음 줄을 읽기 전에 각 줄에 응답합니다."
     },
     {
       "id": "h-b3adfa1a",
@@ -107,10 +107,10 @@
       "tr": "이 섹션으로 연결되는 링크"
     },
     {
-      "id": "h-b79b0674",
+      "id": "h-fba2eec1",
       "kind": "html",
-      "en": "A line reader that only returns at end of input is a file reader wearing a line reader's name.",
-      "tr": "입력이 끝날 때만 반환하는 줄 읽기는 이름만 줄 읽기인 파일 읽기입니다."
+      "en": "Until 0.1.62 <code>io.read_line</code> waited for stdin to close, which made every interactive program impossible. A line reader that only returns at end of input is a file reader wearing a line reader's name.",
+      "tr": "0.1.62 전까지 <code>io.read_line</code>은 stdin이 닫히기를 기다렸고, 그래서 대화형 프로그램은 어떤 것도 만들 수 없었습니다. 입력이 끝나야만 반환하는 줄 리더는 줄 리더라는 이름을 단 파일 리더입니다."
     },
     {
       "id": "h-880c0447",

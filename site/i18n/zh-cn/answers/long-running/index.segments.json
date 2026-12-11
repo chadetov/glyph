@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "zh-cn",
-  "source_hash": "d5bda3d05688fbf3",
+  "source_hash": "cad880b98c823710",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "能写服务器吗，还是进程直接就退出了？"
     },
     {
-      "id": "h-357d442e",
+      "id": "h-c9709020",
       "kind": "html",
-      "en": "You can write a server. <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses. Until 0.1.63 it did not: the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick.",
-      "tr": "可以写服务器。<code>main</code> 完成初始化后返回，<strong>只要还有挂起的 socket 和定时器，进程就保持运行</strong>，和 Node 用的是同一条规则。在 0.1.63 之前并非如此：<code>main</code> 一返回，运行器就结束进程，所以服务器绑定端口后在同一个 tick 里就退出了。"
+      "en": "You can write a server. A Glyph program's <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses.",
+      "tr": "可以写服务器。Glyph 程序的 <code>main</code> 完成准备后返回，进程<strong>在还有待处理的 socket 和定时器时保持运行</strong>，与 Node 使用的规则相同。"
     },
     {
       "id": "h-72b727b4",
@@ -137,10 +137,10 @@
       "tr": "历史 <span class=\"hint\">0.1.63 之前它是怎么失败的</span>"
     },
     {
-      "id": "h-ddc1b8fa",
+      "id": "h-071771cc",
       "kind": "html",
-      "en": "The old behaviour failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "旧的行为以最糟糕的方式失败，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。"
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "在 0.1.63 之前，<code>main</code> 一返回，运行器就会结束进程，所以服务器绑定端口后在同一个 tick 内就退出了。这是最糟糕的失败方式，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。"
     },
     {
       "id": "h-80b986b7",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "zh-cn",
-  "source_hash": "c08fdfb59eb737de",
+  "source_hash": "a00c968aa56b71a5",
   "segments": [
     {
       "id": "title",
@@ -41,10 +41,10 @@
       "tr": "什么能防止智能体悄悄改坏我的代码？"
     },
     {
-      "id": "h-8860267a",
+      "id": "h-9950f58c",
       "kind": "html",
-      "en": "A whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) becomes a <strong>compile error the agent has to fix before it can ship</strong>.",
-      "tr": "一整类在 TypeScript 中<strong>悄悄编译通过</strong>的改动（漏掉的分支、未处理的错误、被改名的字段），在 Glyph 中会变成<strong>智能体必须先修复才能发布的编译错误</strong>。"
+      "en": "In Glyph, a whole class of change that <strong>quietly compiles</strong> in TypeScript (a missing case, an unhandled error, a renamed field) is a <strong>compile error the agent has to fix before it can ship</strong>.",
+      "tr": "在 Glyph 里，一整类在 TypeScript 中<strong>悄悄通过编译</strong>的修改（漏掉的情况、未处理的错误、改名的字段）都是<strong>智能体必须在发布前修复的编译错误</strong>。"
     },
     {
       "id": "h-0dca38d0",
@@ -887,10 +887,10 @@
       "tr": "带类型标注的模块级 <code>const</code>，无论标注写的是什么，都会降级为 <code>Ty::Unknown</code>，所以它上面的字段拼写错误不可见，而函数内部同样带标注的 <code>let</code> 早就能报告这个错误。"
     },
     {
-      "id": "h-909e48dc",
+      "id": "h-3c167374",
       "kind": "html",
-      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the playground, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
-      "tr": "从 0.1.166 起，没有注解的 <code>const</code> 具有其初始化表达式的类型，读法与 <code>tsc</code> 读取发射器写出的 TypeScript <code>const</code> 相同：<code>const MODE = \"read\"</code> 保留其字面量类型，而对象或数组中的字面量会被拓宽，所以 <code>const ITEMS = [1, 2]</code> 是 <code>Array&lt;number&gt;</code>，在 <code>mut</code> 之外的 <code>ITEMS.push(3)</code> 是 E0240。检查器无法确定类型的初始化表达式会让该 <code>const</code> 保持无类型。两项修复在 <code>glyph check --no-tsc</code>、语言服务器和 playground 下都是破坏性的，因为每一项都开始捕获上一个版本接受的程序；完整的 <code>glyph build</code> 在两种情况下早已因 <code>tsc</code> 而报红。"
+      "en": "Since 0.1.166 an unannotated <code>const</code> has its initializer's type, read the way <code>tsc</code> reads the TypeScript <code>const</code> the emitter writes: <code>const MODE = \"read\"</code> keeps its literal type, and a literal inside an object or an array widens, so <code>const ITEMS = [1, 2]</code> is an <code>Array&lt;number&gt;</code> and <code>ITEMS.push(3)</code> outside <code>mut</code> is E0240. An initializer the checker cannot type leaves the <code>const</code> untyped. Both fixes are breaking under <code>glyph check --no-tsc</code>, the language server and the <a href=\"/playground/\">playground</a>, since each starts catching a program the previous release accepted; a full <code>glyph build</code> was already red through <code>tsc</code> in both cases.",
+      "tr": "从 0.1.166 起，没有注解的 <code>const</code> 具有其初始化表达式的类型，读法与 <code>tsc</code> 读取发射器写出的 TypeScript <code>const</code> 相同：<code>const MODE = \"read\"</code> 保留其字面量类型，而对象或数组中的字面量会被拓宽，所以 <code>const ITEMS = [1, 2]</code> 是 <code>Array&lt;number&gt;</code>，在 <code>mut</code> 之外的 <code>ITEMS.push(3)</code> 是 E0240。检查器无法确定类型的初始化表达式会让该 <code>const</code> 保持无类型。两项修复在 <code>glyph check --no-tsc</code>、语言服务器和 <a href=\"/playground/\">playground</a> 下都是破坏性的，因为每一项都开始捕获上一个版本接受的程序；完整的 <code>glyph build</code> 在两种情况下早已因 <code>tsc</code> 而报红。"
     },
     {
       "id": "h-ec63b0ad",

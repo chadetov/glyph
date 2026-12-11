@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/ask-the-compiler/index.html",
   "locale": "ja",
-  "source_hash": "ab95b52a8525afd7",
+  "source_hash": "25e38f233452ee36",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？"
     },
     {
-      "id": "h-11f2ff30",
+      "id": "h-98ba9fce",
       "kind": "html",
-      "en": "In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
-      "tr": "1 回の呼び出しで聞けます。<code>glyph_symbol</code> は、診断がすでに出力した <code>module::name</code> か、ファイル内の位置を受け取り、次のことを答えます。レコードのフィールドとその型、ユニオンのバリアントとそのペイロード<em>、そしてそれぞれを構築する構文</em>、呼び出し可能なものの引数と戻り値、インターフェースのメンバー、そしてそれに対する <code>match</code> が網羅的でなければならないかどうかです。"
+      "en": "In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a diagnostic already printed, or a position in a file, and answers with a record's fields and their types, a union's variants with their payloads <em>and the syntax that constructs each</em>, a callable's parameters and return, an interface's members, and whether a <code>match</code> over it must be exhaustive.",
+      "tr": "1 回の呼び出しで済みます。Glyph の <code>glyph_symbol</code> ツールは、診断がすでに出力した <code>module::name</code> か、ファイル内の位置を受け取り、レコードのフィールドとその型、ユニオンのバリアントとペイロード<em>とそれぞれを組み立てる構文</em>、関数の引数と戻り値、インターフェースのメンバー、そしてそれに対する <code>match</code> が網羅的でなければならないかを返します。"
     },
     {
       "id": "h-5a61b662",
@@ -245,10 +245,10 @@
       "tr": "両辺はそれぞれ <code>module::name</code> か Glyph の型表記で、指定したファイルのスコープで読まれます。判定結果は、3 つのうちどれが起きたかを示します。"
     },
     {
-      "id": "h-0215b8b5",
+      "id": "h-85acbfea",
       "kind": "html",
-      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing: two function types come back that way, because the relation underneath compares the returns and says nothing about the parameters. Its silence there is not an acceptance, and the tool won't report it as one.",
-      "tr": "語は <code>SAFE</code> ではなく <code>COMPATIBLE</code> です。この違いは一言説明しておく価値があります。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある特定の箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集も含まれません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。2 つの関数型はこの判定になります。根底にある関係は戻り値を比較しますが、引数については何も言わないからです。そこで何も言わないことは受け入れたことを意味せず、ツールもそれを受け入れとして報告しません。"
+      "en": "The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed whenever no rule covers the pairing. A function returning <code>void</code> where one returning a value is declared comes back that way, because the relation skips a <code>void</code> return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.",
+      "tr": "語は <code>SAFE</code> ではなく <code>COMPATIBLE</code> です。この違いは一言説明しておく価値があります。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある特定の箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集も含まれません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。値を返す関数が宣言されている場所に <code>void</code> を返す関数を置くとこの判定になります。関係が <code>void</code> の戻り値を飛ばすからです。そこで何も言わないことは受け入れたことを意味せず、ツールもそれを受け入れとして報告しません。それ以外では、0.1.185 から 2 つの関数型は種類、引数の数、各引数、戻り値まですべて比較されます。"
     },
     {
       "id": "h-b23684df",

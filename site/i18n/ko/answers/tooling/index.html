@@ -1,7 +1,7 @@
 ---
 title: 에디터, 디버깅, 오류 경험은 어떤가요? · Glyph
 description: 어떤 에디터에서나 쓸 수 있는 언어 서버, VS Code 확장, 고정된 코드를 가진 오류 메시지와 glyph --explain. 디버깅은 생성된 읽을 수 있는 TypeScript로 합니다.
-source_hash: 0f28a2b815f000a6
+source_hash: 70d5051a79f9a8b6
 prev: /answers/banned-imports/ | &larr; 이전 | 래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?
 next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을
       <h1 class="q-title">에디터, 디버깅, 오류 경험은 어떤가요?</h1>
 
       <p class="short-answer">
-        <code>glyph lsp</code>는 stdio로 Language Server Protocol을 주고받으므로, LSP 클라이언트가 있는 에디터라면 진단, hover 타입, 정의로 이동, 자동 완성, 저장 시 포맷을 쓸 수 있습니다. VS Code 확장은 저장소에 있지만 아직 Marketplace에는 없으므로 소스에서 빌드해야 합니다. 모든 오류에는 고정된 코드, 수정 방법, 이유가 있습니다.
+        Glyph의 언어 서버 <code>glyph lsp</code>는 stdio로 Language Server Protocol을 말하므로, LSP 클라이언트가 있는 어떤 에디터든 진단, 호버 타입, 정의로 이동, 자동 완성, 저장 시 포맷을 얻습니다. VS Code 확장은 Marketplace에 <code>chadetov.glyph-vscode</code>로 올라가 있습니다. 모든 오류에는 안정적인 코드, 수정 방법, 이유가 담겨 있습니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | 다음 &rarr; | Glyph는 왜 tsc가 잡는 것을
                 <p>구문 강조, 진단, hover, 정의로 이동, 자동 완성, 심볼, 워크스페이스 전체의 참조 찾기와 이름 바꾸기, 저장 시 포맷을 갖춘 언어 서버(stdio로 동작하는 <code>glyph lsp</code>, 어떤 에디터든 가능, VS Code 확장 포함). 0.1.124부터 모듈 경계를 넘어 답합니다. 서버는 프로젝트마다 디스크의 파일 위에 열린 버퍼를 겹친 데이터베이스 하나를 유지하므로, import한 함수나 import한 레코드의 필드에 hover하면 <code>glyph query hover</code>와 같은 답을 주고, 한 파일의 저장하지 않은 편집이 다른 파일에서 보이며, 키 입력 하나의 비용은 단일 파일일 때보다 1~9퍼센트 더 듭니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">도구 열한 개를 갖춘 <code>glyph mcp</code> Model Context Protocol 서버</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">도구 열두 개를 갖춘 <code>glyph mcp</code> Model Context Protocol 서버</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>도구 열한 개(에디터의 쿼리에 <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>를 더한 것)를 갖춘 <code>glyph mcp</code> Model Context Protocol 서버가 있고, 각 도구에는 MCP 클라이언트가 없는 에이전트를 위해 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다.</p>
+                <p>도구 열두 개(에디터의 쿼리에 <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>를 더한 것)를 갖춘 <code>glyph mcp</code> Model Context Protocol 서버가 있고, 각 도구에는 MCP 클라이언트가 없는 에이전트를 위해 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">고정된 오류 코드, <code>glyph --explain</code>, <code>.glyph</code> 소스로 매핑되는 <code>tsc</code> 백엔드 오류, 경고 단계(사용하지 않는 import/바인딩, 도달할 수 없는 코드), <code>--json</code> 구조화 진단.</span></span></li>

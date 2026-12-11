@@ -1,7 +1,7 @@
 ---
 title: Quando um parse falha, eu descubro o motivo? · Glyph
 description: Um parse que falha aponta o campo, diz qual regra o valor violou, cita o predicado where desrespeitado e marca o problema com um código que você pode usar para ramificar.
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; Anterior | Por que o Glyph detecta o que o tsc detecta, só que antes?
 next: /answers/debugging/ | Próxima &rarr; | Quando quebra em produção às 3 da manhã, o que o plantão vê?
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | Próxima &rarr; | Quando quebra em produção às 3 
       <h1 class="q-title">Quando um parse falha, eu descubro o motivo?</h1>
 
       <p class="short-answer">
-        Sim. Cada issue aponta o campo, diz <strong>qual regra o valor violou</strong> e carrega um <code>code</code> que você pode usar para ramificar. Um campo restrito por um predicado <code>where</code> informa o próprio predicado, então a rejeição leva por grep à linha que impôs a regra.
+        Sim. Quando o Glyph rejeita um valor, cada problema nomeia o campo, diz <strong>qual regra o valor quebrou</strong> e traz um <code>code</code> sobre o qual você pode decidir. Um campo restrito por um predicado <code>where</code> informa o próprio predicado, então a rejeição leva por grep de volta à linha que a impôs.
       </p>
 
       <figure class="ak-hero" id="see-it">

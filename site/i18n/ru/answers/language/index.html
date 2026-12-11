@@ -1,7 +1,7 @@
 ---
 title: Это настоящий язык или игрушка с дырами? · Glyph
 description: Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.
-source_hash: bd89686413d0755a
+source_hash: a87e5bb902e58e74
 prev: /answers/state/ | &larr; Назад | Как разделять изменяемое состояние между функциями?
 next: /answers/finance/ | Далее &rarr; | Можно ли доверить ему деньги и ввод, который я не контролирую?
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | Далее &rarr; | Можно ли доверить �
       <h1 class="q-title">Это настоящий язык или игрушка с дырами?</h1>
 
       <p class="short-answer">
-        В нём есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки ресурсов и хелперы для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит, а не делает вид, что это не так.
+        В Glyph есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки и помощники для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит, а не делает вид, что это не так.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -56,7 +56,7 @@ next: /answers/finance/ | Далее &rarr; | Можно ли доверить �
 
       <h2 class="ak-h" id="interfaces">Интерфейсы ограничивают дженерики<a class="ak-anchor" href="#interfaces" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code> структурный, как в TypeScript: это набор сигнатур членов, которые может требовать дженерик. Никакого <code>implements</code> и номинальных церемоний. Подходит любое значение с этими членами, а следит за этим <code>tsc</code>.
+        <code>interface</code> структурный, как в TypeScript: это набор сигнатур членов, которые может требовать дженерик. Никакого <code>implements</code> и номинальных церемоний. Подходит любое значение с этими членами, а следит за этим <code>tsc</code>. Обобщённый интерфейс читается через свои аргументы: при <code>interface Cmp&lt;X&gt;</code> у <code>Cmp&lt;number&gt;</code> есть <code>cmp(o: number)</code>, поэтому <code>c.cmp("a")</code> на таком значении отклоняется ещё до запуска <code>tsc</code>, а внутри <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> вызов <code>a.cmp(b)</code> принимает <code>T</code>.
       </p>
       <div class="code">
         <span class="cap">интерфейсы ограничивают дженерики</span>
@@ -344,7 +344,7 @@ decimal("9007199254740993")?.add(decimal("2")?)   <span class="cm"># exact past 
       </div>
       <h3 class="ak-h3" id="bigint">Большие целые числа<a class="ak-anchor" href="#bigint" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Для точных больших <em>целых</em> чисел, идентификаторов счетов и счётчиков, есть тип <code>bigint</code>: литералы пишутся как <code>123n</code>, он генерируется в настоящий <code>bigint</code> TypeScript, а поле записи с типом <code>bigint</code> проверяет <code>typeof === "bigint"</code> на границе, так что идентификатор, пришедший как JSON <code>number</code>, отклоняется, а не тихо округляется после 2<sup>53</sup>.
+        Для точных больших <em>целых</em> чисел, идентификаторов счетов и счётчиков, есть тип <code>bigint</code>: литералы пишутся как <code>123n</code>, он генерируется в настоящий <code>bigint</code> TypeScript, а поле записи с типом <code>bigint</code> проверяет <code>typeof === "bigint"</code> на границе, так что идентификатор, пришедший как JSON <code>number</code>, отклоняется, а не тихо округляется после 2<sup>53</sup>. Checker не смешивает <code>bigint</code> и <code>number</code>, а <code>std/bigint</code> переводит одно в другое. <code>bigint.from_number(n)</code> даёт <code>Err</code> для дроби, <code>NaN</code> или бесконечности, где <code>BigInt(1.5)</code> бросил бы исключение, а <code>bigint.to_number(b)</code> даёт <code>Err</code> за пределами 2<sup>53</sup>, где <code>Number(b)</code> молча округлил бы.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">У async-колбэка наконец есть тип<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -408,7 +408,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
           <p class="ak-st-group">Модули и типы</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Видимость <code>pub</code>, которая соблюдается при обоих способах сослаться на тип из соседнего модуля (именованный импорт и аннотация <code>lib.Secret</code>)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Структурные ограничения <code>interface</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Структурные ограничения <code>interface</code>, обобщённый читается через свои аргументы</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>async fn(A) -&gt; T</code> как записываемый тип</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Union, который называет себя в своей полезной нагрузке и сопоставляется веткой с паттерном конструктора, вложенным в поле другого</span></span></li>
           </ul>

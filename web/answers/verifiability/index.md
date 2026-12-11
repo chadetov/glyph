@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 01 · The core promise
 
 # What stops an agent from silently breaking my code?
 
-A whole class of change that **quietly compiles** in TypeScript (a missing case, an unhandled error, a renamed field) becomes a **compile error the agent has to fix before it can ship**.
+In Glyph, a whole class of change that **quietly compiles** in TypeScript (a missing case, an unhandled error, a renamed field) is a **compile error the agent has to fix before it can ship**.
 
 status.ts one new state, no other edit  tsc --strict: passes, prints undefined
 
@@ -641,4 +641,4 @@ Tooling and the standard library
 
 Why this is the first of Glyph's four pillars, and where its guarantee stops, is on the [verifiability pillar page](https://glyphlang.io/pillars/verifiability/).
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 11 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.

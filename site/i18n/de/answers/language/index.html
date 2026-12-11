@@ -1,7 +1,7 @@
 ---
 title: Ist das eine echte Sprache oder ein Spielzeug mit Lücken? · Glyph
 description: Modul-Sichtbarkeit, strukturelle Interfaces für generische Bounds, defer, strukturierte Nebenläufigkeit und match als Wert, und die JavaScript-Semantik, die es erbt.
-source_hash: bd89686413d0755a
+source_hash: a87e5bb902e58e74
 prev: /answers/state/ | &larr; Zurück | Wie teile ich veränderlichen Zustand zwischen Funktionen?
 next: /answers/finance/ | Weiter &rarr; | Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | Weiter &rarr; | Kann ich ihm Geld anvertrauen und Eing
       <h1 class="q-title">Ist das eine echte Sprache oder ein Spielzeug mit Lücken?</h1>
 
       <p class="short-answer">
-        Es hat die Dinge, zu denen du in einer echten Codebasis greifst: <strong>Modul-Sichtbarkeit</strong>, <strong>Interfaces</strong>, um Generics einzuschränken, <strong>defer</strong> zum Aufräumen und Helfer für <strong>Nebenläufigkeit</strong>. Wo es sich auf JavaScript stützt, sagt es das, statt so zu tun, als wäre es anders.
+        Glyph hat, was man in einer echten Codebasis braucht: <strong>Modul-Sichtbarkeit</strong>, <strong>Interfaces</strong>, um Generics einzuschränken, <strong>defer</strong> zum Aufräumen und Helfer für <strong>Nebenläufigkeit</strong>. Wo es sich auf JavaScript stützt, sagt es das, statt etwas anderes vorzugeben.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -56,7 +56,7 @@ next: /answers/finance/ | Weiter &rarr; | Kann ich ihm Geld anvertrauen und Eing
 
       <h2 class="ak-h" id="interfaces">Interfaces schränken Generics ein<a class="ak-anchor" href="#interfaces" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Ein <code>interface</code> ist strukturell, wie in TypeScript: eine Menge von Member-Signaturen, die ein Generic verlangen kann. Kein <code>implements</code>, keine nominale Zeremonie. Jeder Wert mit den Membern erfüllt es, und <code>tsc</code> setzt es durch.
+        Ein <code>interface</code> ist strukturell, wie in TypeScript: eine Menge von Member-Signaturen, die ein Generic verlangen kann. Kein <code>implements</code>, keine nominale Zeremonie. Jeder Wert mit den Membern erfüllt es, und <code>tsc</code> setzt es durch. Ein generisches Interface wird über seine Argumente gelesen: unter <code>interface Cmp&lt;X&gt;</code> hat ein <code>Cmp&lt;number&gt;</code> die Methode <code>cmp(o: number)</code>, also wird <code>c.cmp("a")</code> darauf abgelehnt, bevor <code>tsc</code> läuft, und innerhalb von <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> nimmt der Aufruf <code>a.cmp(b)</code> ein <code>T</code>.
       </p>
       <div class="code">
         <span class="cap">Interfaces schränken Generics ein</span>
@@ -344,7 +344,7 @@ decimal("9007199254740993")?.add(decimal("2")?)   <span class="cm"># exact past 
       </div>
       <h3 class="ak-h3" id="bigint">Große ganze Zahlen<a class="ak-anchor" href="#bigint" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Für exakte große <em>ganze</em> Zahlen, Konto-IDs und Zähler, gibt es den Typ <code>bigint</code>: Literale sind <code>123n</code>, er wird zu einem echten TypeScript-<code>bigint</code>, und ein Record-Feld vom Typ <code>bigint</code> validiert <code>typeof === "bigint"</code> an der Systemgrenze, also wird eine ID, die als JSON-<code>number</code> geschickt wird, abgelehnt statt jenseits von 2<sup>53</sup> still gerundet.
+        Für exakte große <em>ganze</em> Zahlen, Konto-IDs und Zähler, gibt es den Typ <code>bigint</code>: Literale sind <code>123n</code>, er wird zu einem echten TypeScript-<code>bigint</code>, und ein Record-Feld vom Typ <code>bigint</code> validiert <code>typeof === "bigint"</code> an der Systemgrenze, also wird eine ID, die als JSON-<code>number</code> geschickt wird, abgelehnt statt jenseits von 2<sup>53</sup> still gerundet. Der Checker hält <code>bigint</code> und <code>number</code> auseinander, und <code>std/bigint</code> wandelt zwischen ihnen um. <code>bigint.from_number(n)</code> ist ein <code>Err</code> für einen Bruch, <code>NaN</code> oder eine Unendlichkeit, wo <code>BigInt(1.5)</code> werfen würde, und <code>bigint.to_number(b)</code> ist ein <code>Err</code> jenseits von 2<sup>53</sup>, wo <code>Number(b)</code> kommentarlos runden würde.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">Ein async-Callback hat endlich einen Typ<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -408,7 +408,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
           <p class="ak-st-group">Module und Typen</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>pub</code>-Sichtbarkeit, durchgesetzt für beide Arten, den Typ eines Geschwistermoduls zu nennen (der benannte Import und die Annotation <code>lib.Secret</code>)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Strukturelle <code>interface</code>-Bounds</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Strukturelle <code>interface</code>-Bounds, ein generisches über seine Argumente gelesen</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>async fn(A) -&gt; T</code> als geschriebener Typ</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Eine Union, die sich in ihrem eigenen Payload nennt, gematcht von einem Arm, der ein Konstruktor-Pattern im Feld eines anderen verschachtelt</span></span></li>
           </ul>

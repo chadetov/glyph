@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/long-running/index.html",
   "locale": "th",
-  "source_hash": "d5bda3d05688fbf3",
+  "source_hash": "cad880b98c823710",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "เขียน server ได้ไหม หรือ process จะจบไปเลย?"
     },
     {
-      "id": "h-357d442e",
+      "id": "h-c9709020",
       "kind": "html",
-      "en": "You can write a server. <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses. Until 0.1.63 it did not: the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick.",
-      "tr": "คุณเขียน server ได้ <code>main</code> เตรียมการแล้ว return และ process <strong>ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้ จนถึง 0.1.63 ยังไม่ใช่แบบนี้: ตัวรันปิด process ทันทีที่ <code>main</code> return server จึง bind port แล้วตายใน tick เดียวกัน"
+      "en": "You can write a server. A Glyph program's <code>main</code> sets things up and returns, and the process <strong>stays alive while sockets and timers are still pending</strong>, the same rule Node uses.",
+      "tr": "เขียนเซิร์ฟเวอร์ได้ <code>main</code> ของโปรแกรม Glyph ตั้งค่าเสร็จแล้วคืนค่า และโพรเซส<strong>ยังอยู่ตราบที่ยังมี socket และ timer ค้างอยู่</strong> ซึ่งเป็นกฎเดียวกับที่ Node ใช้"
     },
     {
       "id": "h-72b727b4",
@@ -137,10 +137,10 @@
       "tr": "ที่มา <span class=\"hint\">มันล้มเหลวอย่างไรก่อน 0.1.63</span>"
     },
     {
-      "id": "h-ddc1b8fa",
+      "id": "h-071771cc",
       "kind": "html",
-      "en": "The old behaviour failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "พฤติกรรมเดิมล้มเหลวในแบบที่แย่ที่สุด คือแบบเงียบๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว"
+      "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
+      "tr": "จนถึง 0.1.63 runner ปิดโพรเซสทันทีที่ <code>main</code> คืนค่า เซิร์ฟเวอร์จึงเปิดพอร์ตแล้วตายใน tick เดียวกัน มันพังแบบที่แย่ที่สุด คือพังเงียบ ๆ <code>glyph run app.glyph --serve 4100</code> ไม่พิมพ์อะไรเลย แม้แต่บรรทัดใน callback ของ <code>listen</code> แล้ว exit 0 ไม่มีอะไรในซอร์สดูผิด และตรวจ type ผ่าน เอเจนต์ที่เจอแบบนั้นไม่มี error ให้รายงาน และไม่มีเหตุผลให้คิดว่าอะไรล้มเหลว"
     },
     {
       "id": "h-80b986b7",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/finance/index.html",
   "locale": "zh-cn",
-  "source_hash": "ea0cf18a5e027680",
+  "source_hash": "45366e05e0275432",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "涉及金额、以及我无法控制的输入时，能信任它吗？"
     },
     {
-      "id": "h-6d9773aa",
+      "id": "h-6e636418",
       "kind": "html",
-      "en": "Yes. Money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
-      "tr": "能。金额计算是<strong>精确的</strong>，像“非负”这样的不变式是<strong>由边界强制检查的类型</strong>，不可信输入未经清洗<strong>无法到达 SQL 或 shell 汇点</strong>。其中任何一项写错，都会是编译错误或解析错误，而不是一条需要有人在三个函数之外记住的约定。"
+      "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
+      "tr": "可以。在 Glyph 里，金额是<strong>精确的</strong>，像非负这样的不变量是<strong>由边界强制执行的类型</strong>，不可信的输入在未经清洗前<strong>无法到达 SQL 或 shell 接收点</strong>。写错了，每一项都是编译或解析错误，而不是某人得在三个函数之外记住的约定。"
     },
     {
       "id": "h-73ae9568",
@@ -221,10 +221,10 @@
       "tr": "注入的路径不能"
     },
     {
-      "id": "h-2f6fe04a",
+      "id": "h-66d9bb7c",
       "kind": "html",
-      "en": "Hand a sink the tainted value directly and <code>tsc</code> refuses to compile it.",
-      "tr": "直接把被污染的值交给汇点，<code>tsc</code> 会拒绝编译。"
+      "en": "Hand a sink the tainted value directly and Glyph's checker refuses it (E0211) before <code>tsc</code> runs.",
+      "tr": "把被污染的值直接交给接收点，Glyph 的检查器会在 <code>tsc</code> 运行之前拒绝它（E0211）。"
     },
     {
       "id": "h-b55f380c",
@@ -263,10 +263,10 @@
       "tr": "让不可信输入在没有显式 <code>sanitize</code> 的情况下无法到达受保护汇点的 <code>std/taint</code>"
     },
     {
-      "id": "h-3177afa4",
+      "id": "h-05aebb6f",
       "kind": "html",
-      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value fails <code>tsc</code>.",
-      "tr": "每一项都会被检查：错误的金额或 id 会在 <code>parse</code> 时失败，违反不变式会在 <code>parse</code> 时失败，未经清洗的值会在 <code>tsc</code> 时失败。"
+      "en": "Each is checked: a bad amount or id fails <code>parse</code>, a bad invariant fails <code>parse</code>, and an unsanitized value is refused by Glyph's checker.",
+      "tr": "每一项都会检查：错误的金额或 id 在 <code>parse</code> 时失败，错误的不变量在 <code>parse</code> 时失败，未清洗的值会被 Glyph 的检查器拒绝。"
     },
     {
       "id": "h-c647197d",

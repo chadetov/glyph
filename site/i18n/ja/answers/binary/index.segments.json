@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/binary/index.html",
   "locale": "ja",
-  "source_hash": "73f5a80f255c385a",
+  "source_hash": "9c826f87f489e8d4",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "バイナリデータは扱えるのか、それとも何でも文字列なのか"
     },
     {
-      "id": "h-50ebd61b",
+      "id": "h-2a918e9f",
       "kind": "html",
-      "en": "<code>std/bytes</code> gives you an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both speak it. Until 0.1.78 they did not: every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key.",
-      "tr": "<code>std/bytes</code> は不変のオクテット列を提供し、<code>std/fs</code> と <code>std/crypto</code> はどちらもそれを扱えます。0.1.78 より前はそうではありませんでした。標準ライブラリの境界はすべて文字列を受け取って文字列を返す形だったので、PNG を読むことも、HMAC に本物の鍵を渡すこともできませんでした。"
+      "en": "Yes. Glyph's <code>std/bytes</code> is an immutable sequence of octets, and <code>std/fs</code> and <code>std/crypto</code> both take it, so a program can read a PNG and give an HMAC a raw key.",
+      "tr": "はい。Glyph の <code>std/bytes</code> は不変のオクテット列で、<code>std/fs</code> と <code>std/crypto</code> はどちらもそれを受け取ります。だからプログラムは PNG を読めますし、HMAC に生の鍵を渡せます。"
     },
     {
       "id": "h-e573d962",
@@ -125,10 +125,10 @@
       "tr": "このセクションへのリンク"
     },
     {
-      "id": "h-2923da28",
+      "id": "h-8cd4edfd",
       "kind": "html",
-      "en": "Two applications written independently, one a PNG reader and one an authenticator, stopped on this same sentence in the same week. Neither could be worked around inside the language.",
-      "tr": "別々に書かれた 2 つのアプリケーション、PNG リーダーと認証アプリが、同じ週にこの同じ問題で止まりました。どちらも言語の中で回避することはできませんでした。"
+      "en": "Until 0.1.78 every boundary in the standard library was string-in, string-out, so a PNG could not be read and an HMAC could not be given a real key. Two applications written independently, one a PNG reader and one an authenticator, stopped on that in the same week. Neither could be worked around inside the language.",
+      "tr": "0.1.78 までは、標準ライブラリの境界はすべて文字列を受け取って文字列を返していたので、PNG は読めず、HMAC に本当の鍵を渡すこともできませんでした。別々に書かれた 2 つのアプリケーション、PNG リーダーと認証システムが、同じ週にそこで止まりました。どちらも言語の中では回避できませんでした。"
     },
     {
       "id": "h-f1a8dd29",

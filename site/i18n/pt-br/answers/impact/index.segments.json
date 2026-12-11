@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "pt-br",
-  "source_hash": "3b111b906a6daad9",
+  "source_hash": "b77426a8e3ddebfd",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "O compilador consegue me dizer o que uma mudança vai quebrar antes de eu fazê-la?"
     },
     {
-      "id": "h-c7f64b5d",
+      "id": "h-f3d9b79c",
       "kind": "html",
-      "en": "For seven kinds of edit, yes. <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
-      "tr": "Para sete tipos de edição, sim. <code>glyph_impact</code> recebe a declaração que você está prestes a mudar e a própria mudança (renomear, remover uma variante, mudar o tipo de um parâmetro, mudar a aridade, remover a declaração, mudar o que ela faz) e responde com <strong>um veredito por ponto de uso</strong>, tirado de uma lista fechada, cada um com o motivo daquele veredito e de nenhum outro."
+      "en": "For seven kinds of edit, yes. Glyph's <code>glyph_impact</code> takes the declaration you're about to change and the change itself (rename it, drop a variant, change a parameter's type, change its arity, remove it, change what it does), and answers with <strong>one verdict per site</strong> from a closed list, each with the reason that verdict and no other.",
+      "tr": "Para sete tipos de edição, sim. O <code>glyph_impact</code> do Glyph recebe a declaração que você vai mudar e a própria mudança (renomear, tirar uma variante, mudar o tipo de um parâmetro, mudar a aridade, remover, mudar o que ela faz) e responde com <strong>um veredito por ponto</strong> de uma lista fechada, cada um com o motivo daquele veredito e de nenhum outro."
     },
     {
       "id": "h-86ba488a",

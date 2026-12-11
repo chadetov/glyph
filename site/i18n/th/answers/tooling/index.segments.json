@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "th",
-  "source_hash": "0f28a2b815f000a6",
+  "source_hash": "70d5051a79f9a8b6",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร?"
     },
     {
-      "id": "h-cfd8c6fd",
+      "id": "h-ddcb3dc0",
       "kind": "html",
-      "en": "<code>glyph lsp</code> speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. A VS Code extension is in the repository; it is not on the Marketplace yet, so you build it from source. Every error carries a stable code, the fix, and the reason.",
-      "tr": "<code>glyph lsp</code> สื่อสาร Language Server Protocol ผ่าน stdio ทุก editor ที่มี LSP client จึงได้ diagnostic, type ตอน hover, go-to-definition, completion และ format-on-save มี extension ของ VS Code อยู่ใน repository ยังไม่ได้ขึ้น Marketplace คุณจึงต้อง build จากซอร์ส ทุก error มีรหัสคงที่ วิธีแก้ และเหตุผล"
+      "en": "<code>glyph lsp</code>, Glyph's language server, speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as <code>chadetov.glyph-vscode</code>. Every error carries a stable code, the fix, and the reason.",
+      "tr": "<code>glyph lsp</code> เซิร์ฟเวอร์ภาษาของ Glyph พูด Language Server Protocol ผ่าน stdio เอดิเตอร์ใดที่มี LSP client จึงได้ diagnostic, ชนิดเมื่อ hover, ไปยังนิยาม, การเติมคำ และจัดรูปแบบเมื่อบันทึก ส่วนขยาย VS Code อยู่บน Marketplace ในชื่อ <code>chadetov.glyph-vscode</code> ทุก error มีรหัสคงที่ วิธีแก้ และเหตุผล"
     },
     {
       "id": "h-b37fe312",
@@ -401,16 +401,16 @@
       "tr": "language server (<code>glyph lsp</code> ผ่าน stdio ใช้ได้กับทุก editor มี extension ของ VS Code มาด้วย) ที่มี highlighting, diagnostic, hover, go-to-def, completion, symbol, find-references และ rename ทั้ง workspace และ format-on-save ตอบข้ามขอบเขต module ได้ตั้งแต่ 0.1.124: server ถือ database หนึ่งชุดต่อโปรเจกต์ โดยมี buffer ที่เปิดอยู่ซ้อนบนไฟล์ในดิสก์ การ hover ฟังก์ชันที่ import มาหรือ field ของ record ที่ import มาจึงได้คำตอบเดียวกับ <code>glyph query hover</code> การแก้ที่ยังไม่บันทึกในไฟล์หนึ่งมองเห็นได้จากอีกไฟล์ และการกดแป้นแต่ละครั้งใช้เวลามากขึ้นหนึ่งถึงเก้าเปอร์เซ็นต์จากตอนที่ทำงานไฟล์เดียว;"
     },
     {
-      "id": "h-5d2d8166",
+      "id": "h-307caea8",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with eleven tools",
-      "tr": "เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบเอ็ดเครื่องมือ"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
+      "tr": "เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบสองเครื่องมือ"
     },
     {
-      "id": "h-04977e83",
+      "id": "h-99fdb046",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with eleven tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบเอ็ดเครื่องมือ คือคิวรีของ editor บวก <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code> ที่พิมพ์ JSON เดียวกันให้เอเจนต์ที่ไม่มี MCP client;"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "tr": "เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบสองเครื่องมือ คือคิวรีของ editor บวก <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code> ที่พิมพ์ JSON เดียวกันให้เอเจนต์ที่ไม่มี MCP client;"
     },
     {
       "id": "h-88c1a36e",

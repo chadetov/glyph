@@ -1,7 +1,7 @@
 ---
 title: Kann ich ihm Geld und nicht vertrauenswürdige Eingaben anvertrauen? · Glyph
 description: Geld ist exakt (Dezimalzahlen und Ganzzahlen jenseits von 2^53), Invarianten sind Typen, die an der Systemgrenze durchgesetzt werden, und nicht vertrauenswürdige Eingaben können ein SQL- oder Shell-Ziel nicht unbereinigt erreichen.
-source_hash: ea0cf18a5e027680
+source_hash: 45366e05e0275432
 prev: /answers/language/ | &larr; Zurück | Ist das eine echte Sprache oder ein Spielzeug mit Lücken?
 next: /answers/web-serving/ | Weiter &rarr; | Kann ich eine Webseite ausliefern oder nur eine JSON-API?
 ---
@@ -9,7 +9,7 @@ next: /answers/web-serving/ | Weiter &rarr; | Kann ich eine Webseite ausliefern 
       <h1 class="q-title">Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?</h1>
 
       <p class="short-answer">
-        Ja. Geld ist <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Systemgrenze durchsetzt</strong>, und nicht vertrauenswürdige Eingaben <strong>können ein SQL- oder Shell-Ziel nicht erreichen</strong>, ohne bereinigt zu werden. Jedes davon ist ein Compile- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss.
+        Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss.
       </p>
 
       <figure class="ak-hero">
@@ -118,7 +118,7 @@ pub fn handle(body: string) -&gt; string {
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Gib einem Ziel den unbereinigten Wert direkt, und <code>tsc</code> weigert sich, es zu kompilieren.
+        Gib einer Senke den belasteten Wert direkt, und Glyphs Checker lehnt ihn ab (E0211), bevor <code>tsc</code> läuft.
       </p></div>
 
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -130,7 +130,7 @@ pub fn handle(body: string) -&gt; string {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>bigint</code> für exakte große Ganzzahlen</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>where</code>-Verfeinerungen, damit eine Invariante an der Systemgrenze validiert wird</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/taint</code>, damit nicht vertrauenswürdige Eingaben ein geschütztes Ziel nicht ohne explizites <code>sanitize</code> erreichen</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Jedes davon wird geprüft: Ein ungültiger Betrag oder eine ungültige ID scheitert an <code>parse</code>, eine verletzte Invariante scheitert an <code>parse</code>, und ein unbereinigter Wert scheitert an <code>tsc</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Jedes wird geprüft: ein falscher Betrag oder eine falsche ID scheitert an <code>parse</code>, eine verletzte Invariante scheitert an <code>parse</code>, und einen unbereinigten Wert lehnt Glyphs Checker ab.</span></span></li>
           </ul>
         </section>
 

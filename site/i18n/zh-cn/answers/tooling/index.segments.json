@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "zh-cn",
-  "source_hash": "0f28a2b815f000a6",
+  "source_hash": "70d5051a79f9a8b6",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "编辑器、调试和报错的体验如何？"
     },
     {
-      "id": "h-cfd8c6fd",
+      "id": "h-ddcb3dc0",
       "kind": "html",
-      "en": "<code>glyph lsp</code> speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. A VS Code extension is in the repository; it is not on the Marketplace yet, so you build it from source. Every error carries a stable code, the fix, and the reason.",
-      "tr": "<code>glyph lsp</code> 通过 stdio 使用 Language Server Protocol，所以任何带 LSP 客户端的编辑器都能获得诊断、悬停类型、跳转到定义、补全和保存时格式化。仓库里有一个 VS Code 扩展；它还没有上架 Marketplace，所以需要你从源码构建。每个错误都带有稳定的错误码、修复方法和原因。"
+      "en": "<code>glyph lsp</code>, Glyph's language server, speaks the Language Server Protocol over stdio, so any editor with an LSP client gets diagnostics, hover types, go-to-definition, completion and format-on-save. The VS Code extension is on the Marketplace as <code>chadetov.glyph-vscode</code>. Every error carries a stable code, the fix, and the reason.",
+      "tr": "Glyph 的语言服务器 <code>glyph lsp</code> 通过 stdio 使用 Language Server Protocol，所以任何带 LSP 客户端的编辑器都能获得诊断、悬停类型、跳转到定义、补全和保存时格式化。VS Code 扩展已在 Marketplace 上架，名为 <code>chadetov.glyph-vscode</code>。每个错误都带有稳定的错误码、修复方法和原因。"
     },
     {
       "id": "h-b37fe312",
@@ -401,16 +401,16 @@
       "tr": "一个语言服务器（通过 stdio 运行 <code>glyph lsp</code>，适用于任何编辑器；随附 VS Code 扩展），提供高亮、诊断、悬停、跳转到定义、补全、符号、覆盖整个工作区的查找引用和重命名，以及保存时格式化；从 0.1.124 开始可以跨模块边界回答：服务器为每个项目维护一个数据库，你打开的缓冲区叠加在磁盘上的文件之上，所以悬停在导入的函数或导入记录的字段上，得到的答案与 <code>glyph query hover</code> 相同，一个文件中未保存的编辑能被另一个文件看到，每次按键的开销比单文件时多 1% 到 9%；"
     },
     {
-      "id": "h-5d2d8166",
+      "id": "h-307caea8",
       "kind": "html",
-      "en": "A <code>glyph mcp</code> Model Context Protocol server with eleven tools",
-      "tr": "提供十一个工具的 <code>glyph mcp</code> Model Context Protocol 服务器"
+      "en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
+      "tr": "提供十二个工具的 <code>glyph mcp</code> Model Context Protocol 服务器"
     },
     {
-      "id": "h-04977e83",
+      "id": "h-99fdb046",
       "kind": "html",
-      "en": "a <code>glyph mcp</code> Model Context Protocol server with eleven tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "tr": "一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十一个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用；"
+      "en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
+      "tr": "一个 <code>glyph mcp</code> Model Context Protocol 服务器，提供十二个工具，即编辑器的查询加上 <code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>，每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令，供没有 MCP 客户端的智能体使用；"
     },
     {
       "id": "h-88c1a36e",

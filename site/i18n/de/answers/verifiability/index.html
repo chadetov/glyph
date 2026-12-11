@@ -1,14 +1,14 @@
 ---
 title: Was hindert einen Agenten daran, meinen Code unbemerkt kaputtzumachen? · Glyph
 description: Änderungen, die in TypeScript kompilieren und dann kaputtgehen, wie ein fehlender Fall, ein unbehandelter Fehler oder ein umbenanntes Feld, sind in Glyph Compile-Fehler, die der Agent beheben muss.
-source_hash: c08fdfb59eb737de
+source_hash: a00c968aa56b71a5
 next: /answers/diff-stability/ | Weiter &rarr; | Bleiben Änderungen von Agenten sauber, oder formatieren sie meine ganze Datei um?
 ---
       <p class="q-eyebrow">01 &middot; Das Kernversprechen</p>
       <h1 class="q-title">Was hindert einen Agenten daran, meinen Code unbemerkt kaputtzumachen?</h1>
 
       <p class="short-answer">
-        Eine ganze Klasse von Änderungen, die in TypeScript <strong>still kompilieren</strong> (ein fehlender Fall, ein unbehandelter Fehler, ein umbenanntes Feld), wird zu einem <strong>Compile-Fehler, den der Agent beheben muss, bevor er ausliefern kann</strong>.
+        In Glyph ist eine ganze Klasse von Änderungen, die in TypeScript <strong>stillschweigend kompilieren</strong> (ein fehlender Fall, ein unbehandelter Fehler, ein umbenanntes Feld), ein <strong>Kompilierfehler, den der Agent beheben muss, bevor er ausliefern kann</strong>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -501,7 +501,7 @@ fn f() -&gt; number {
           Eine <code>const</code> auf Modulebene mit Typannotation wurde zu <code>Ty::Unknown</code> übersetzt, egal was die Annotation sagte, also war ein Tippfehler in einem Feld darauf genau dort unsichtbar, wo dasselbe annotierte <code>let</code> innerhalb einer Funktion ihn schon meldete.
         </p>
         <p>
-          Seit 0.1.166 hat eine nicht annotierte <code>const</code> den Typ ihres Initialisierers, so gelesen, wie <code>tsc</code> die TypeScript-<code>const</code> liest, die der Emitter schreibt: <code>const MODE = "read"</code> behält seinen Literaltyp, und ein Literal in einem Objekt oder Array wird erweitert, also ist <code>const ITEMS = [1, 2]</code> ein <code>Array&lt;number&gt;</code>, und <code>ITEMS.push(3)</code> außerhalb von <code>mut</code> ist E0240. Ein Initialisierer, den der Checker nicht typisieren kann, lässt die <code>const</code> untypisiert. Beide Fixes sind Breaking unter <code>glyph check --no-tsc</code>, dem Language Server und dem Playground, da jeder anfängt, ein Programm zu finden, das das vorherige Release akzeptiert hat; ein vollständiger <code>glyph build</code> war in beiden Fällen über <code>tsc</code> schon rot.
+          Seit 0.1.166 hat eine nicht annotierte <code>const</code> den Typ ihres Initialisierers, so gelesen, wie <code>tsc</code> die TypeScript-<code>const</code> liest, die der Emitter schreibt: <code>const MODE = "read"</code> behält seinen Literaltyp, und ein Literal in einem Objekt oder Array wird erweitert, also ist <code>const ITEMS = [1, 2]</code> ein <code>Array&lt;number&gt;</code>, und <code>ITEMS.push(3)</code> außerhalb von <code>mut</code> ist E0240. Ein Initialisierer, den der Checker nicht typisieren kann, lässt die <code>const</code> untypisiert. Beide Fixes sind Breaking unter <code>glyph check --no-tsc</code>, dem Language Server und dem <a href="/playground/">Playground</a>, da jeder anfängt, ein Programm zu finden, das das vorherige Release akzeptiert hat; ein vollständiger <code>glyph build</code> war in beiden Fällen über <code>tsc</code> schon rot.
         </p>
       </div></details>
 

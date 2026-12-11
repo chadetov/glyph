@@ -1,7 +1,7 @@
 ---
 title: ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร? · Glyph
 description: language server สำหรับทุก editor, extension ของ VS Code, ข้อความ error ที่มีรหัสคงที่ และ glyph --explain คุณดีบัก TypeScript ที่อ่านได้ซึ่งมัน emit ออกมา
-source_hash: 0f28a2b815f000a6
+source_hash: 70d5051a79f9a8b6
 prev: /answers/banned-imports/ | &larr; ก่อนหน้า | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?
 ---
@@ -9,7 +9,7 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
       <h1 class="q-title">ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร?</h1>
 
       <p class="short-answer">
-        <code>glyph lsp</code> สื่อสาร Language Server Protocol ผ่าน stdio ทุก editor ที่มี LSP client จึงได้ diagnostic, type ตอน hover, go-to-definition, completion และ format-on-save มี extension ของ VS Code อยู่ใน repository ยังไม่ได้ขึ้น Marketplace คุณจึงต้อง build จากซอร์ส ทุก error มีรหัสคงที่ วิธีแก้ และเหตุผล
+        <code>glyph lsp</code> เซิร์ฟเวอร์ภาษาของ Glyph พูด Language Server Protocol ผ่าน stdio เอดิเตอร์ใดที่มี LSP client จึงได้ diagnostic, ชนิดเมื่อ hover, ไปยังนิยาม, การเติมคำ และจัดรูปแบบเมื่อบันทึก ส่วนขยาย VS Code อยู่บน Marketplace ในชื่อ <code>chadetov.glyph-vscode</code> ทุก error มีรหัสคงที่ วิธีแก้ และเหตุผล
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -143,9 +143,9 @@ next: /answers/early-errors/ | ถัดไป &rarr; | ทำไม Glyph จ�
                 <p>language server (<code>glyph lsp</code> ผ่าน stdio ใช้ได้กับทุก editor มี extension ของ VS Code มาด้วย) ที่มี highlighting, diagnostic, hover, go-to-def, completion, symbol, find-references และ rename ทั้ง workspace และ format-on-save ตอบข้ามขอบเขต module ได้ตั้งแต่ 0.1.124: server ถือ database หนึ่งชุดต่อโปรเจกต์ โดยมี buffer ที่เปิดอยู่ซ้อนบนไฟล์ในดิสก์ การ hover ฟังก์ชันที่ import มาหรือ field ของ record ที่ import มาจึงได้คำตอบเดียวกับ <code>glyph query hover</code> การแก้ที่ยังไม่บันทึกในไฟล์หนึ่งมองเห็นได้จากอีกไฟล์ และการกดแป้นแต่ละครั้งใช้เวลามากขึ้นหนึ่งถึงเก้าเปอร์เซ็นต์จากตอนที่ทำงานไฟล์เดียว;</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบเอ็ดเครื่องมือ</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบสองเครื่องมือ</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบเอ็ดเครื่องมือ คือคิวรีของ editor บวก <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code> ที่พิมพ์ JSON เดียวกันให้เอเจนต์ที่ไม่มี MCP client;</p>
+                <p>เซิร์ฟเวอร์ Model Context Protocol <code>glyph mcp</code> ที่มีสิบสองเครื่องมือ คือคิวรีของ editor บวก <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> และ <code>glyph_exports</code> แต่ละตัวมีคำสั่งย่อยของ <code>glyph query</code> ที่พิมพ์ JSON เดียวกันให้เอเจนต์ที่ไม่มี MCP client;</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">รหัส error ที่คงที่, <code>glyph --explain</code>, error จาก back-end <code>tsc</code> ที่ map ไปยังซอร์ส <code>.glyph</code>, ระดับคำเตือน (import/binding ที่ไม่ได้ใช้, โค้ดที่ไปไม่ถึง) และ diagnostic แบบมีโครงสร้าง <code>--json</code></span></span></li>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли написать программу, в которую пользователь вводит текст?","item":"https://glyphlang.io/ru/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/interactive-cli/#article","headline":"Можно ли написать программу, в которую пользователь вводит текст?","description":"io.read_line возвращает строку, как только она приходит, а не ждёт закрытия stdin, поэтому REPL, игровой цикл или чат-клиент отвечают, пока вы печатаете.","url":"https://glyphlang.io/ru/answers/interactive-cli/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/interactive-cli/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли написать программу, в которую пользователь вводит текст?","item":"https://glyphlang.io/ru/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/interactive-cli/#article","headline":"Можно ли написать программу, в которую пользователь вводит текст?","description":"io.read_line возвращает строку, как только она приходит, а не ждёт закрытия stdin, поэтому REPL, игровой цикл или чат-клиент отвечают, пока вы печатаете.","url":"https://glyphlang.io/ru/answers/interactive-cli/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/interactive-cli/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
@@ -477,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        Да. <code>io.read_line</code> возвращает строку, <strong>как только она пришла целиком</strong>, и не ждёт закрытия stdin, поэтому REPL, игровой цикл или чат-клиент отвечают на каждую строку, прежде чем читать следующую. До 0.1.62 он ждал, и об этом стоит сказать прямо, потому что из-за этого никакая интерактивная программа была невозможна.
+        Да. В Glyph <code>io.read_line</code> возвращается, <strong>как только пришла целая строка</strong>, и не ждёт закрытия stdin, поэтому REPL, игровой цикл или чат-клиент отвечает на каждую строку, прежде чем читать следующую.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -528,7 +528,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Чтение строк, которое возвращает результат только в конце ввода, это чтение файла под чужим именем.
+        До 0.1.62 <code>io.read_line</code> ждал закрытия stdin, и из-за этого ни одна интерактивная программа не работала. Читатель строк, который возвращается только в конце ввода, это читатель файлов под именем читателя строк.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Если пропустить через него файл по конвейеру, всё работает идеально, и поэтому никто ничего не заметил: все приложения в репозитории, которые читали stdin, читали из pipe. Потом кто-то написал чат-клиент, и он молчал, пока человек печатал, а после Ctrl-D выдал все ответы разом.
@@ -591,7 +591,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/web-serving/">
           <span class="dir">&larr; Назад</span>

@@ -14,11 +14,11 @@ head: |
       <h1 class="q-title">Can my agent ask the compiler what a symbol is before it writes code?</h1>
 
       <p class="short-answer">
-        In one call. <code>glyph_symbol</code> takes the <code>module::name</code> a diagnostic
-        already printed, or a position in a file, and answers with a record's fields and their
-        types, a union's variants with their payloads <em>and the syntax that constructs each</em>,
-        a callable's parameters and return, an interface's members, and whether a
-        <code>match</code> over it must be exhaustive.
+        In one call. Glyph's <code>glyph_symbol</code> tool takes the <code>module::name</code> a
+        diagnostic already printed, or a position in a file, and answers with a record's fields
+        and their types, a union's variants with their payloads <em>and the syntax that
+        constructs each</em>, a callable's parameters and return, an interface's members, and
+        whether a <code>match</code> over it must be exhaustive.
       </p>
 
       <figure class="ak-hero" id="see-it">

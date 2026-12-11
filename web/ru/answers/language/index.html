@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -409,7 +409,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/language/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -478,7 +477,7 @@
       </nav>
 
       <p class="short-answer">
-        В нём есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки ресурсов и хелперы для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит, а не делает вид, что это не так.
+        В Glyph есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки и помощники для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит, а не делает вид, что это не так.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="interfaces">Интерфейсы ограничивают дженерики<a class="ak-anchor" href="#interfaces" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>interface</code> структурный, как в TypeScript: это набор сигнатур членов, которые может требовать дженерик. Никакого <code>implements</code> и номинальных церемоний. Подходит любое значение с этими членами, а следит за этим <code>tsc</code>.
+        <code>interface</code> структурный, как в TypeScript: это набор сигнатур членов, которые может требовать дженерик. Никакого <code>implements</code> и номинальных церемоний. Подходит любое значение с этими членами, а следит за этим <code>tsc</code>. Обобщённый интерфейс читается через свои аргументы: при <code>interface Cmp&lt;X&gt;</code> у <code>Cmp&lt;number&gt;</code> есть <code>cmp(o: number)</code>, поэтому <code>c.cmp("a")</code> на таком значении отклоняется ещё до запуска <code>tsc</code>, а внутри <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code> вызов <code>a.cmp(b)</code> принимает <code>T</code>.
       </p>
       <div class="code">
         <span class="cap">интерфейсы ограничивают дженерики</span>
@@ -813,7 +812,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <h3 class="ak-h3" id="bigint">Большие целые числа<a class="ak-anchor" href="#bigint" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Для точных больших <em>целых</em> чисел, идентификаторов счетов и счётчиков, есть тип <code>bigint</code>: литералы пишутся как <code>123n</code>, он генерируется в настоящий <code>bigint</code> TypeScript, а поле записи с типом <code>bigint</code> проверяет <code>typeof === "bigint"</code> на границе, так что идентификатор, пришедший как JSON <code>number</code>, отклоняется, а не тихо округляется после 2<sup>53</sup>.
+        Для точных больших <em>целых</em> чисел, идентификаторов счетов и счётчиков, есть тип <code>bigint</code>: литералы пишутся как <code>123n</code>, он генерируется в настоящий <code>bigint</code> TypeScript, а поле записи с типом <code>bigint</code> проверяет <code>typeof === "bigint"</code> на границе, так что идентификатор, пришедший как JSON <code>number</code>, отклоняется, а не тихо округляется после 2<sup>53</sup>. Checker не смешивает <code>bigint</code> и <code>number</code>, а <code>std/bigint</code> переводит одно в другое. <code>bigint.from_number(n)</code> даёт <code>Err</code> для дроби, <code>NaN</code> или бесконечности, где <code>BigInt(1.5)</code> бросил бы исключение, а <code>bigint.to_number(b)</code> даёт <code>Err</code> за пределами 2<sup>53</sup>, где <code>Number(b)</code> молча округлил бы.
       </p>
 
       <h2 class="ak-h" id="an-async-callback-finally-has-a-type">У async-колбэка наконец есть тип<a class="ak-anchor" href="#an-async-callback-finally-has-a-type" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -877,7 +876,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           <p class="ak-st-group">Модули и типы</p>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Видимость <code>pub</code>, которая соблюдается при обоих способах сослаться на тип из соседнего модуля (именованный импорт и аннотация <code>lib.Secret</code>)</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Структурные ограничения <code>interface</code></span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Структурные ограничения <code>interface</code>, обобщённый читается через свои аргументы</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>async fn(A) -&gt; T</code> как записываемый тип</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Union, который называет себя в своей полезной нагрузке и сопоставляется веткой с паттерном конструктора, вложенным в поле другого</span></span></li>
           </ul>
@@ -1000,7 +999,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.229 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/state/">
           <span class="dir">&larr; Назад</span>

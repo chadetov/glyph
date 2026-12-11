@@ -1,14 +1,14 @@
 ---
 title: Bir ajanın kodumu sessizce bozmasını ne engelliyor? · Glyph
 description: TypeScript'te derlenip sonra bozulan değişiklikler, örneğin eksik bir durum, ele alınmamış bir hata ya da adı değiştirilmiş bir alan, Glyph'te ajanın düzeltmek zorunda olduğu derleme hatalarıdır.
-source_hash: c08fdfb59eb737de
+source_hash: a00c968aa56b71a5
 next: /answers/diff-stability/ | Sonraki &rarr; | Ajan düzenlemeleri temiz mi kalacak, yoksa tüm dosyamı yeniden mi biçimlendirecek?
 ---
       <p class="q-eyebrow">01 &middot; Temel vaat</p>
       <h1 class="q-title">Bir ajanın kodumu sessizce bozmasını ne engelliyor?</h1>
 
       <p class="short-answer">
-        TypeScript'te <strong>sessizce derlenen</strong> bütün bir değişiklik sınıfı (eksik bir durum, ele alınmamış bir hata, adı değiştirilmiş bir alan), <strong>ajanın yayına almadan önce düzeltmek zorunda olduğu bir derleme hatasına</strong> dönüşür.
+        Glyph'te, TypeScript'te <strong>sessizce derlenen</strong> bütün bir değişiklik sınıfı (eksik bir durum, ele alınmamış bir hata, adı değişmiş bir alan) <strong>ajanın yayınlamadan önce düzeltmesi gereken bir derleme hatasıdır</strong>.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -501,7 +501,7 @@ fn f() -&gt; number {
           Tip annotation'ı taşıyan modül düzeyindeki bir <code>const</code>, annotation ne derse desin <code>Ty::Unknown</code>'a dönüştürülüyordu; bu yüzden üzerindeki bir alan yazım hatası, bir fonksiyon içindeki aynı annotation'lı <code>let</code>'in zaten bildirdiği yerde görünmüyordu.
         </p>
         <p>
-          0.1.166'dan beri açıklamasız bir <code>const</code>, başlatıcısının tipine sahiptir; <code>tsc</code>'nin, yayıcının yazdığı TypeScript <code>const</code>'unu okuduğu gibi okunur: <code>const MODE = "read"</code> literal tipini korur, bir nesne veya dizi içindeki literal ise genişletilir, yani <code>const ITEMS = [1, 2]</code> bir <code>Array&lt;number&gt;</code> olur ve <code>mut</code> dışındaki <code>ITEMS.push(3)</code> E0240'tır. Denetleyicinin tipleyemediği bir başlatıcı, <code>const</code>'u tipsiz bırakır. Her iki düzeltme de <code>glyph check --no-tsc</code>, dil sunucusu ve playground altında uyumluluğu bozar, çünkü her biri önceki sürümün kabul ettiği bir programı yakalamaya başlar; tam bir <code>glyph build</code> her iki durumda da <code>tsc</code> yüzünden zaten kırmızıydı.
+          0.1.166'dan beri açıklamasız bir <code>const</code>, başlatıcısının tipine sahiptir; <code>tsc</code>'nin, yayıcının yazdığı TypeScript <code>const</code>'unu okuduğu gibi okunur: <code>const MODE = "read"</code> literal tipini korur, bir nesne veya dizi içindeki literal ise genişletilir, yani <code>const ITEMS = [1, 2]</code> bir <code>Array&lt;number&gt;</code> olur ve <code>mut</code> dışındaki <code>ITEMS.push(3)</code> E0240'tır. Denetleyicinin tipleyemediği bir başlatıcı, <code>const</code>'u tipsiz bırakır. Her iki düzeltme de <code>glyph check --no-tsc</code>, dil sunucusu ve <a href="/playground/">playground</a> altında uyumluluğu bozar, çünkü her biri önceki sürümün kabul ettiği bir programı yakalamaya başlar; tam bir <code>glyph build</code> her iki durumda da <code>tsc</code> yüzünden zaten kırmızıydı.
         </p>
       </div></details>
 

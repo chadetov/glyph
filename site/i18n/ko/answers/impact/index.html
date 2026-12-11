@@ -1,7 +1,7 @@
 ---
 title: 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요? · Glyph
 description: glyph_impact는 바꾸려는 선언과 편집 내용을 받아, 파일을 건드리기 전에 모든 위치에 대해 판정과 이유를 답합니다.
-source_hash: 3b111b906a6daad9
+source_hash: b77426a8e3ddebfd
 prev: /answers/binary/ | &larr; 이전 | 바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?
 next: /answers/ask-the-compiler/ | 다음 &rarr; | 에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/ask-the-compiler/ | 다음 &rarr; | 에이전트가 코드를 쓰
       <h1 class="q-title">변경하기 전에 그 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요?</h1>
 
       <p class="short-answer">
-        일곱 가지 편집에 대해서는 그렇습니다. <code>glyph_impact</code>는 바꾸려는 선언과 변경 자체(이름 바꾸기, variant 제거, 매개변수 타입 변경, 인자 개수 변경, 삭제, 동작 변경)를 받아, 정해진 목록에서 고른 <strong>위치마다 하나의 판정</strong>을, 다른 판정이 아니라 그 판정인 이유와 함께 답합니다.
+        일곱 종류의 편집이라면 네. Glyph의 <code>glyph_impact</code>는 바꾸려는 선언과 변경 내용(이름 변경, 변형 삭제, 매개변수 타입 변경, 매개변수 개수 변경, 삭제, 하는 일 변경)을 받아, 닫힌 목록에서 <strong>위치마다 판정 하나</strong>를 답하며, 각 판정에는 다른 판정이 아니라 그 판정인 이유가 붙습니다.
       </p>
 
       <figure class="ak-hero" id="see-it">

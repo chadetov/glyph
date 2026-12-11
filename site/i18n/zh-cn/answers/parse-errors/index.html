@@ -1,7 +1,7 @@
 ---
 title: 解析失败时，我能知道原因吗？ · Glyph
 description: 解析失败时会指出字段、说明值违反了哪条规则、引用它违反的 where 谓词，并给问题加上一个可以用来分支处理的错误码。
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; 上一篇 | 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？
 next: /answers/debugging/ | 下一篇 &rarr; | 凌晨 3 点在生产环境出问题时，值班的人会看到什么？
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | 下一篇 &rarr; | 凌晨 3 点在生产环境出问
       <h1 class="q-title">解析失败时，我能知道原因吗？</h1>
 
       <p class="short-answer">
-        能。每个问题都会指出字段，说明<strong>值违反了哪条规则</strong>，并带有一个可以用来分支处理的 <code>code</code>。受 <code>where</code> 谓词约束的字段会报告谓词本身，所以通过 grep 就能从拒绝信息找回施加这条约束的那一行。
+        会。当 Glyph 拒绝一个值时，每个问题都会指出字段，说明<strong>值违反了哪条规则</strong>，并带有一个可以用来分支判断的 <code>code</code>。受 <code>where</code> 谓词约束的字段会报告谓词本身，所以通过 grep 就能从拒绝信息找回施加约束的那一行。
       </p>
 
       <figure class="ak-hero" id="see-it">

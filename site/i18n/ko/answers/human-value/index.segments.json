@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "ko",
-  "source_hash": "afc93229f6bea704",
+  "source_hash": "d28638ec12366db5",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "AI를 쓰지 않아도 Glyph가 쓸 만한가요?"
     },
     {
-      "id": "h-2474df6a",
+      "id": "h-1536b5aa",
       "kind": "html",
-      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee underneath is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can actually grep. None of it requires an LLM.",
-      "tr": "네. AI 에이전트를 앞세우는 것은 에이전트가 이런 것들을 끊임없이 깨뜨리기 때문이지만, 그 아래의 모든 보장은 <strong>사람이 직접 누리는 평범한 엔지니어링상의 이점</strong>입니다. 런타임에서 놀랄 일이 줄고, diff가 작아지고, 정말로 grep할 수 있는 코드가 됩니다. 어느 것도 LLM이 필요하지 않습니다."
+      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee Glyph makes is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can grep. None of it requires an LLM.",
+      "tr": "네. AI 에이전트 관점이 헤드라인인 것은 에이전트가 이런 것들을 끊임없이 깨뜨리기 때문이지만, Glyph가 하는 모든 보장은 <strong>사람이 직접 얻는 평범한 엔지니어링 이득</strong>입니다. 런타임의 뜻밖의 일은 줄고, diff는 작아지고, grep할 수 있는 코드가 됩니다. 어느 것도 LLM이 필요하지 않습니다."
     },
     {
       "id": "a-92dc7c75",

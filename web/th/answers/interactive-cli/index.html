@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?","item":"https://glyphlang.io/th/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/interactive-cli/#article","headline":"เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?","description":"io.read_line คืนค่าทันทีที่มีบรรทัดเข้ามา แทนที่จะรอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบกลับขณะที่คุณพิมพ์","url":"https://glyphlang.io/th/answers/interactive-cli/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/interactive-cli/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/interactive-cli/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?","item":"https://glyphlang.io/th/answers/interactive-cli/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/interactive-cli/#article","headline":"เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?","description":"io.read_line คืนค่าทันทีที่มีบรรทัดเข้ามา แทนที่จะรอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบกลับขณะที่คุณพิมพ์","url":"https://glyphlang.io/th/answers/interactive-cli/","inLanguage":"th","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/interactive-cli/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/interactive-cli/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/interactive-cli/" />
@@ -481,7 +481,7 @@
       </nav>
 
       <p class="short-answer">
-        ได้ <code>io.read_line</code> คืนค่า<strong>ทันทีที่บรรทัดเต็มเข้ามา</strong> และไม่รอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบแต่ละบรรทัดก่อนอ่านบรรทัดถัดไป จนถึง 0.1.62 มันเคยรอ และเรื่องนี้ควรพูดออกมาตรงๆ เพราะมันทำให้โปรแกรมแบบโต้ตอบทุกตัวเป็นไปไม่ได้
+        ได้ ใน Glyph <code>io.read_line</code> คืนค่า<strong>ทันทีที่มีบรรทัดครบหนึ่งบรรทัด</strong> และไม่รอให้ stdin ปิด REPL, game loop หรือ chat client จึงตอบแต่ละบรรทัดก่อนอ่านบรรทัดถัดไป
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -532,7 +532,7 @@
 
       <h2 class="ak-h" id="why-it-matters">ทำไมเรื่องนี้สำคัญ<a class="ak-anchor" href="#why-it-matters" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ตัวอ่านบรรทัดที่คืนค่าเฉพาะตอนจบ input คือตัวอ่านไฟล์ที่ใช้ชื่อตัวอ่านบรรทัด
+        จนถึง 0.1.62 <code>io.read_line</code> รอให้ stdin ปิด ซึ่งทำให้เขียนโปรแกรมโต้ตอบไม่ได้เลย ตัวอ่านบรรทัดที่คืนค่าก็ต่อเมื่ออินพุตจบ คือตัวอ่านไฟล์ที่ใช้ชื่อตัวอ่านบรรทัด
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         การ pipe ไฟล์ผ่านมันใช้ได้สมบูรณ์ ซึ่งเป็นเหตุผลที่ไม่มีอะไรจับได้: ทุกแอปใน repository ที่อ่าน stdin อ่านจาก pipe แล้ววันหนึ่งมีคนเขียน chat client และมันเงียบไปขณะที่เขาพิมพ์ แล้วพิมพ์คำตอบทั้งหมดออกมาพร้อมกันหลัง Ctrl-D
@@ -595,7 +595,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.229 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-12">12 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/web-serving/">
           <span class="dir">&larr; ก่อนหน้า</span>

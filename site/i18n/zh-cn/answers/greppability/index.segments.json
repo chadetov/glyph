@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/greppability/index.html",
   "locale": "zh-cn",
-  "source_hash": "052cf5d74e78192e",
+  "source_hash": "c0dd84348884a9a8",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "智能体（或者我）能找到任何东西的定义位置吗？"
     },
     {
-      "id": "h-0104db85",
+      "id": "h-f2eaf376",
       "kind": "html",
-      "en": "Every construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents actually navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
-      "tr": "每种结构都<strong>只有一种形式</strong>可供搜索。普通的 <code>grep</code>（智能体实际导航代码的方式）会落在唯一的定义上，<strong>而不是五十个似是而非的结果</strong>。"
+      "en": "Every Glyph construct has <strong>exactly one shape</strong> to search for. A plain <code>grep</code> (the way agents navigate) lands on the one definition, <strong>not fifty near-misses</strong>.",
+      "tr": "Glyph 的每个构造都<strong>只有一种形式</strong>可供搜索。一次普通的 <code>grep</code>（智能体就是这样导航的）会落在唯一的定义上，<strong>而不是五十个差一点的结果</strong>。"
     },
     {
       "id": "h-f3493d94",

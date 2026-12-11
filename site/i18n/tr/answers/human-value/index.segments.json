@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/human-value/index.html",
   "locale": "tr",
-  "source_hash": "afc93229f6bea704",
+  "source_hash": "d28638ec12366db5",
   "segments": [
     {
       "id": "title",
@@ -53,10 +53,10 @@
       "tr": "Yapay zekâ kullanmıyorsam Glyph'e değer mi?"
     },
     {
-      "id": "h-2474df6a",
+      "id": "h-1536b5aa",
       "kind": "html",
-      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee underneath is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can actually grep. None of it requires an LLM.",
-      "tr": "Evet. Yapay zekâ ajanları ön planda, çünkü ajanlar bu şeyleri sürekli bozuyor; ama altındaki her garanti, <strong>bir insanın doğrudan faydalandığı düz bir mühendislik kazanımıdır</strong>. Çalışma zamanında daha az sürpriz, daha küçük diff'ler, gerçekten grep'leyebileceğiniz kod. Hiçbiri bir LLM gerektirmez."
+      "en": "Yes. The AI-agent framing is the headline because agents break these things constantly, but every guarantee Glyph makes is a <strong>plain engineering win a human gets directly</strong>. Fewer runtime surprises, smaller diffs, code you can grep. None of it requires an LLM.",
+      "tr": "Evet. Başlık yapay zekâ ajanları, çünkü ajanlar bunları sürekli bozuyor; ama Glyph'in verdiği her garanti <strong>bir insanın doğrudan aldığı sade bir mühendislik kazancıdır</strong>. Çalışma zamanında daha az sürpriz, daha küçük diff'ler, grep yapılabilen kod. Hiçbiri bir LLM gerektirmez."
     },
     {
       "id": "a-92dc7c75",

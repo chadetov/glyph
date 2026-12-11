@@ -1,7 +1,7 @@
 ---
 title: サーバーは書けるのか、それともプロセスはすぐ終了するのか · Glyph
 description: Glyph のプログラムは、長時間動き続けるサーバーにできます。main は準備をして return し、ソケットやタイマーが待機中の間はプロセスが生き続けます。Node とまったく同じです。
-source_hash: d5bda3d05688fbf3
+source_hash: cad880b98c823710
 prev: /answers/interactive-cli/ | &larr; 前へ | 人が入力するプログラムは書けるか
 next: /answers/binary/ | 次へ &rarr; | バイナリデータは扱えるのか、それとも何でも文字列なのか
 ---
@@ -9,7 +9,7 @@ next: /answers/binary/ | 次へ &rarr; | バイナリデータは扱えるのか
       <h1 class="q-title">サーバーは書けるのか、それともプロセスはすぐ終了するのか</h1>
 
       <p class="short-answer">
-        サーバーは書けます。<code>main</code> が準備をして return し、<strong>ソケットやタイマーが待機中の間はプロセスが生き続けます</strong>。Node と同じルールです。0.1.63 より前はそうではありませんでした。<code>main</code> が return した瞬間にランナーがプロセスを終了させていたので、サーバーはポートをバインドしたその tick のうちに終了していました。
+        サーバーを書けます。Glyph プログラムの <code>main</code> は準備をして戻り、プロセスは<strong>ソケットやタイマーが残っているあいだ生き続けます</strong>。Node と同じ規則です。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -58,7 +58,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">0.1.63 より前の失敗の仕方</span></summary><div class="body">
         <p>
-          以前の挙動は最悪の形で失敗していました。黙って失敗するのです。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。
+          0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていたので、サーバーはポートを開いた同じティックで死んでいました。これは最悪の失敗の仕方、つまり何も言わずに失敗していました。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。
         </p>
       </div></details>
 

@@ -1,7 +1,7 @@
 ---
 title: パースが失敗したとき、その理由はわかるのか · Glyph
 description: 失敗したパースはフィールドを名指しし、値がどのルールに違反したかを示し、違反した where 述語を引用し、分岐に使えるコードを問題に付けます。
-source_hash: 6ad3bf0debfead6b
+source_hash: 1386cb6b958a72af
 prev: /answers/early-errors/ | &larr; 前へ | tsc が検出するものを、なぜ Glyph はより早く検出するのか
 next: /answers/debugging/ | 次へ &rarr; | 深夜 3 時に本番で壊れたとき、オンコール担当には何が見えるのか
 ---
@@ -9,7 +9,7 @@ next: /answers/debugging/ | 次へ &rarr; | 深夜 3 時に本番で壊れたと
       <h1 class="q-title">パースが失敗したとき、その理由はわかるのか</h1>
 
       <p class="short-answer">
-        わかります。どの問題もフィールドを名指しし、<strong>値がどのルールに違反したか</strong>を示し、分岐に使える <code>code</code> を持っています。<code>where</code> 述語で制約されたフィールドは述語そのものを報告するので、拒否の内容から grep で、その制約を課した行までたどれます。
+        はい。Glyph が値を拒否するとき、各問題はフィールドを名指しし、<strong>値がどの規則に違反したか</strong>を示し、分岐に使える <code>code</code> を持ちます。<code>where</code> 述語で制約されたフィールドは述語そのものを報告するので、拒否から grep でそれを課した行にたどり着けます。
       </p>
 
       <figure class="ak-hero" id="see-it">

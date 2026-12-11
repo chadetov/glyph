@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/catches_home.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/tr/#webpage","url":"https://glyphlang.io/tr/","name":"Glyph: tipli, TypeScript'e derlenir, yapay zekâ ajanları için","description":"Glyph, TypeScript'e derlenen statik tipli bir dil: bir yapay zekâ ajanının yazdığı kod tahmin yürütmeden okunabilsin, denetlenebilsin ve değiştirilebilsin diye.","inLanguage":"tr","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://glyphlang.io/#website","url":"https://glyphlang.io/","name":"Glyph","inLanguage":["en","pt-BR","es","ja","tr","zh-Hans","ko","de","ru","th"],"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/","logo":{"@type":"ImageObject","url":"https://glyphlang.io/apple-touch-icon.png","width":180,"height":180},"sameAs":["https://github.com/chadetov/glyph","https://www.npmjs.com/package/@glyphlang/glyph"]},{"@type":"SoftwareApplication","@id":"https://glyphlang.io/#software","name":"Glyph","url":"https://glyphlang.io/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"Node.js 18 or later","softwareVersion":"0.1.229","downloadUrl":"https://www.npmjs.com/package/@glyphlang/glyph","installUrl":"https://glyphlang.io/start/","releaseNotes":"https://glyphlang.io/versions/","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"SoftwareSourceCode","@id":"https://glyphlang.io/#source","name":"Glyph compiler","codeRepository":"https://github.com/chadetov/glyph","programmingLanguage":"Rust","license":["https://opensource.org/licenses/MIT","https://www.apache.org/licenses/LICENSE-2.0"],"targetProduct":{"@id":"https://glyphlang.io/#software"},"publisher":{"@id":"https://glyphlang.io/#project"}},{"@type":"WebPage","@id":"https://glyphlang.io/tr/#webpage","url":"https://glyphlang.io/tr/","name":"Glyph: tipli, TypeScript'e derlenir, yapay zekâ ajanları için","description":"Glyph, TypeScript'e derlenen statik tipli bir dil: bir yapay zekâ ajanının yazdığı kod tahmin yürütmeden okunabilsin, denetlenebilsin ve değiştirilebilsin diye.","inLanguage":"tr","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"dateModified":"2026-12-11"}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/" />
@@ -552,6 +552,99 @@ WILL_FAIL  value.glyph:83    value::text_of</pre>
         <p class="friction-intro h-after">
           Her <code>WILL_FAIL</code> kaydı, orada çıkacak hatayla birlikte geliyor; sadece case'i eklemek tam olarak bu sekiz <code>E0200</code> hatasını verdi. İki <code>ABSORBS</code> noktası hiçbir şey vermiyor: <code>render::literal_text</code> bir tarih literal'ını tırnaksız yazdıracaktı, <code>exec::total</code> da her tarihi sıfır sayacaktı. Yalnızca derleyici hatalarıyla çalışan bir ajan sekiz noktayı düzeltir ve yeşil bir build ile durur. Düzeltmeden sonra aynı soru tekrar sorulduğunda derleyici onunda da <code>WILL_FAIL</code> diyor, yani bir sonraki case de gözden kaçamaz.
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">Bir düzenlemeden önce sorulacak beş soru</h2>
+        <p class="friction-intro">
+          Her biri Glyph'in MCP sunucusunda bir araç ve komut satırında bir <code>glyph query</code> fiilidir. Aşağıdaki yanıtlar bunları <code>examples/apps/csvql</code> üzerinde çalıştırmaktan geliyor, gösterilen alanlara kırpıldı; satırlar JSON'daki gibi 0'dan başlar.
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/tr/answers/impact/#see-it">Bu fonksiyonu değiştirirsem ne bozulur?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> ismin yanında değişikliğin kendisini de alır. <code>looks_like_int</code>'in aldığı parametre sayısını değiştirmek altı yeri bozar ve her biri vereceği hatayla listelenir: bir çağıran ve fonksiyonun kendi beş <code>@example</code> testi. Derlenmeye devam edip yanlış çalışmaya başlayan bir yer <code>ABSORBS</code>, doğru kalan bir yer <code>SAFE</code> olarak döner.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre class="wraps">WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/tr/answers/impact/#tests">Bu davranışı hangi testler sınıyor?</a></h3>
+            <p class="fq-a">
+              <code>change_behavior</code> ile <code>glyph_impact</code> bir fonksiyonun bütün çağıranlarını dolaşır ve <code>examples</code> listesi ona ulaşan testleri sayar. <code>is_digits</code>'e <code>looks_like_int</code> ve <code>coerce_cell</code> üzerinden on üç test ulaşır; <code>build</code>'e ya da onun üstündeki hiçbir şeye ulaşan yoktur. Yalnızca Glyph'in kendi testleri sayılır: <code>@example</code> satırları ve <code>glyph @run</code> ile işaretlenmiş <code>@doc</code> blokları. Bir testin içindeki alan okuması ya da <code>match</code> kolu indekslenmez.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">examples:
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"42"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"-7"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::coerce_cell     coerce_cell(<span class="s">"int"</span>, <span class="s">"42"</span>) == <span class="t">Some</span>(<span class="t">Num</span>({ n: <span class="n">42</span> }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_table"</span>, <span class="s">"main::load_tables"</span>,
+            <span class="s">"main::answer"</span>, <span class="s">"main::main"</span>]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#is-there-already-a-function-for-this">İhtiyacım olanı yapan bir fonksiyon zaten var mı?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. <code>string</code>, <code>Array</code> ve <code>number</code> metotları aranmaz.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre class="wraps">EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Hangi çağıranlar etkileniyor?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya aranmak yerine <code>unindexed</code> altında listelenir, yani orada boş bir liste her dosyanın okunduğu anlamına gelir.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre class="wraps">CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#the-second-question-an-agent-asks">Bu değişikliği mevcut sözleşmeleri bozmadan yapabilir miyim?</a></h3>
+            <p class="fq-a">
+              Burada sözleşme, derleyicinin zorladığı şeydir: tipler, eksiksiz match'ler ve <code>@example</code> testleri. Glyph'te ön koşul ya da son koşul yoktur. <code>coerce_cell</code>'in ilk parametresini <code>ColType</code>'tan <code>string</code>'e genişletmek bütün çağıranları derlenir halde bırakır; bunu <code>glyph_assignable</code> doğrular ve <code>glyph_impact</code> dokuz çağrı yerini listeler. Fonksiyonun o parametre üzerindeki kendi <code>match</code>'i artık eksiksiz olmaz, bu yüzden language server'ın düzenleme kapısı bu düzenlemeyi reddeder.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre class="wraps"><span class="pk">"verdict"</span>: <span class="s">"COMPATIBLE"</span></pre>
+              <span class="cap">düzenleme kapısı, <code>glyph/applyEdit</code>, aynı değişiklikle</span>
+<pre><span class="pk">"ok"</span>: <span class="k">false</span>,
+<span class="pk">"rejected"</span>: <span class="s">"verification_failed"</span>,
+<span class="pk">"diagnostics"</span>: [
+  { <span class="pk">"code"</span>: <span class="s">"E0218"</span>, <span class="pk">"message"</span>: <span class="s">"non-exhaustive match on `string`:
+      no catch-all for the other values ..."</span> },
+  { <span class="pk">"code"</span>: <span class="s">"E0106"</span>, <span class="pk">"message"</span>: <span class="s">"unused import `ColType` ..."</span> } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

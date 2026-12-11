@@ -1,10 +1,10 @@
 ---
 title: สำหรับเอเจนต์และคนสร้างเครื่องมือ · Glyph
-description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบเอ็ดเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง
-source_hash: 74db8e3bf226ba57
+description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง
+source_hash: 5007cb2479a8b26b
 next_steps: |
   แต่ละส่วนแบบละเอียด
-  เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบเอ็ดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
+  เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบสองตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
   /answers/ask-the-compiler/ | lookup | เอเจนต์ของฉันถามคอมไพเลอร์ได้ไหมว่าสัญลักษณ์นี้คืออะไร? | <code>glyph_symbol</code>: case ของ union พร้อม syntax ที่ใช้สร้างแต่ละ case
   /answers/impact/ | impact | คอมไพเลอร์บอกได้ไหมว่าการเปลี่ยนแปลงจะทำอะไรพังก่อนแก้? | การเปลี่ยนแปลงหกแบบ คำตัดสินหนึ่งข้อต่อจุด และการรัน csvql ข้างบนแบบเต็ม
   /answers/repair-protocol/ | repair | build ที่ล้มเหลวบอกเอเจนต์ไหมว่าต้องแก้อย่างไร? | <code>check --agent</code>, <code>glyph fix</code> และตัวอย่างทีละขั้นพร้อม output จริง
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">อินเทอร์เฟซของคอมไพเลอร์สำหรับเอเจนต์</h1>
 
       <p class="short-answer">
-        เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบเอ็ดเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษาแบบออฟไลน์
+        เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบสองเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษาแบบออฟไลน์
       </p>
 
       <div class="detail">
@@ -107,6 +107,98 @@ next_steps: |
       </div>
 
       <div class="detail">
+        <h2 class="block-label">ห้าคำถามที่ควรถามก่อนแก้โค้ด</h2>
+        <p>
+          แต่ละข้อคือเครื่องมือหนึ่งบน MCP server ของ Glyph และเป็นคำสั่งย่อยของ <code>glyph query</code> บนบรรทัดคำสั่ง คำตอบด้านล่างได้จากการรันบน <code>examples/apps/csvql</code> ตัดให้เหลือเฉพาะฟิลด์ที่แสดง เลขบรรทัดนับจาก 0 ตามที่ JSON ให้มา
+        </p>
+      </div>
+
+      <ol class="fq">
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#see-it">ถ้าเปลี่ยนฟังก์ชันนี้ อะไรจะพัง?</a></h3>
+          <p class="fq-a">
+            <code>glyph_impact</code> รับทั้งชื่อและการเปลี่ยนแปลง การเปลี่ยนจำนวนพารามิเตอร์ของ <code>looks_like_int</code> ทำให้หกจุดพัง แต่ละจุดบอก error ที่จะเกิด ได้แก่ผู้เรียกหนึ่งจุดและเทสต์ <code>@example</code> ห้าตัวของฟังก์ชันเอง จุดที่ยังคอมไพล์ผ่านแต่ผลผิดไปจะได้ <code>ABSORBS</code> และจุดที่ยังถูกต้องจะได้ <code>SAFE</code>
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#tests">เทสต์ไหนทดสอบพฤติกรรมนี้?</a></h3>
+          <p class="fq-a">
+            เมื่อใช้ <code>change_behavior</code> <code>glyph_impact</code> จะไล่ผู้เรียกทั้งหมดของฟังก์ชัน และรายการ <code>examples</code> จะบอกเทสต์ที่ไปถึงมัน มีสิบสามเทสต์ที่ไปถึง <code>is_digits</code> ผ่าน <code>looks_like_int</code> และ <code>coerce_cell</code> และไม่มีเทสต์ไหนไปถึง <code>build</code> หรือสิ่งที่อยู่เหนือขึ้นไป นับเฉพาะเทสต์ของ Glyph เอง คือบรรทัด <code>@example</code> และบล็อก <code>@doc</code> ที่ติด <code>glyph @run</code> การอ่านฟิลด์หรือแขนของ <code>match</code> ภายในเทสต์จะไม่ถูกทำดัชนี
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">มีฟังก์ชันที่ทำสิ่งที่ต้องการอยู่แล้วไหม?</a></h3>
+          <p class="fq-a">
+            <code>glyph_signatures</code> ค้นตามชนิด ไม่ใช่ตามความหมาย การถามหา <code>fn(string) -&gt; bool</code> เจอที่ตรงเป๊ะ 13 ตัว และสองตัวในนั้นแสดงให้เห็นว่าชื่อยังสำคัญ: <code>sql::is_digit</code> ตรวจอักขระตัวเดียว ส่วน <code>table::is_digits</code> ตรวจทั้งสตริง เมธอดของ <code>string</code>, <code>Array</code> และ <code>number</code> ไม่ถูกค้น
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">ผู้เรียกไหนได้รับผลกระทบ?</a></h3>
+          <p class="fq-a">
+            <code>glyph_references</code> แยกทุกเส้นที่ชี้เข้าหาสัญลักษณ์ตามความสัมพันธ์: <code>CALLS</code>, <code>REFERENCES</code> สำหรับการใช้ที่ไม่ใช่การเรียก และ <code>FIELD_ACCESS</code> เมื่อถามถึงฟิลด์ <code>value::is_null</code> ถูกเรียกเจ็ดครั้งในสองไฟล์ ไฟล์ที่ parse ไม่ผ่านจะถูกระบุใน <code>unindexed</code> แทนที่จะถูกค้น ดังนั้นถ้ารายการนั้นว่างก็แปลว่าอ่านครบทุกไฟล์
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">เปลี่ยนแบบนี้ได้โดยไม่ละเมิดสัญญาเดิมไหม?</a></h3>
+          <p class="fq-a">
+            สัญญาในที่นี้คือสิ่งที่คอมไพเลอร์บังคับ: ชนิด, match ที่ครอบคลุมครบ และเทสต์ <code>@example</code> Glyph ไม่มี precondition หรือ postcondition การขยายพารามิเตอร์แรกของ <code>coerce_cell</code> จาก <code>ColType</code> เป็น <code>string</code> ทำให้ผู้เรียกทุกตัวยังคอมไพล์ผ่าน ซึ่ง <code>glyph_assignable</code> ยืนยัน และ <code>glyph_impact</code> ระบุจุดเรียกเก้าจุด แต่ <code>match</code> ของฟังก์ชันเองบนพารามิเตอร์นั้นไม่ครอบคลุมครบอีกต่อไป edit gate ของ language server จึงปฏิเสธการแก้นี้
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+            <span class="cap">edit gate <code>glyph/applyEdit</code> เมื่อได้รับการเปลี่ยนแปลงเดียวกัน</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+          </div>
+        </li>
+      </ol>
+
+      <div class="detail">
         <h2 class="block-label">หลัง build แดง: การแก้ต้องรักษาอะไรไว้?</h2>
         <p>
           <code>glyph check --agent</code> พิมพ์ diagnostic ของ <code>check --json</code> โดยเพิ่ม key อีกสองตัวในแต่ละข้อ <code>constraints</code> แสดงสิ่งที่การแก้ต้องไม่ทำพัง สำหรับคำผิดข้างบนจะอ่านได้ว่า "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others" <code>symbols</code> ถือคำตอบของ <code>glyph_symbol</code> สำหรับทุกสัญลักษณ์ที่ diagnostic อ้างถึง การแก้ครั้งถัดไปจึงไม่ต้องเรียกซ้ำ ในกรณีที่วิธีแก้ถูกกำหนดไว้ชัดเจน <code>glyph fix</code> จะเขียนให้
@@ -114,7 +206,7 @@ next_steps: |
 
         <h2 class="block-label">อ่านภาษาแบบออฟไลน์</h2>
         <p>
-          <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 77 ตัว ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อ และเครื่องมือสิบเอ็ดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 117 ตัวใน 0.1.149 (139 ตัวตั้งแต่รุ่นถัดไป) พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
+          <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 77 ตัว ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 117 ตัวใน 0.1.149 (139 ตัวตั้งแต่รุ่นถัดไป) พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 ---
 title: Glyph: типизирован, компилируется в TypeScript, для ИИ-агентов
 description: Glyph: статически типизированный язык, который компилируется в TypeScript, чтобы код ИИ-агента можно было читать, проверять и менять без догадок.
-source_hash: 77dd26b0cd309cc4
+source_hash: 8375a486bdc32e95
 head: |
   <meta name="keywords" content="glyph, glyph language, glyphlang, язык программирования, typescript, транспайлер, ии-агенты, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -101,6 +101,99 @@ glyph check: tsc --strict passed.</span></pre>
         <p class="friction-intro h-after">
           Каждая запись <code>WILL_FAIL</code> сообщает, какую ошибку она вызовет, и добавление одного варианта дало ровно эти восемь ошибок <code>E0200</code>. Два места <code>ABSORBS</code> не сообщают ничего: <code>render::literal_text</code> вывел бы литерал даты без кавычек, а <code>exec::total</code> считал бы каждую дату нулём. Агент, который опирается только на ошибки компилятора, исправит восемь мест и остановится на зелёной сборке. Если спросить снова после исправления, компилятор отвечает <code>WILL_FAIL</code> во всех десяти местах, так что и следующий вариант не проскочит.
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">Пять вопросов перед правкой</h2>
+        <p class="friction-intro">
+          Каждый из них это инструмент MCP-сервера Glyph и команда <code>glyph query</code> в командной строке. Ответы ниже получены запуском на <code>examples/apps/csvql</code> и сокращены до показанных полей; строки считаются с 0, как в JSON.
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#see-it">Что сломается, если я изменю эту функцию?</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> получает не только имя, но и само изменение. Если изменить число параметров <code>looks_like_int</code>, ломаются шесть мест, и у каждого указана ошибка, которую оно даст: один вызывающий код и пять тестов <code>@example</code> самой функции. Место, которое продолжит компилироваться, но начнёт работать неправильно, возвращается как <code>ABSORBS</code>, а место, которое останется верным, как <code>SAFE</code>.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#tests">Какие тесты проверяют это поведение?</a></h3>
+            <p class="fq-a">
+              С <code>change_behavior</code> <code>glyph_impact</code> обходит всех, кто вызывает функцию, а список <code>examples</code> называет тесты, которые до неё доходят. До <code>is_digits</code> доходят тринадцать, через <code>looks_like_int</code> и <code>coerce_cell</code>, и ни один не доходит до <code>build</code> и выше. Учитываются только собственные тесты Glyph: строки <code>@example</code> и блоки <code>@doc</code> с пометкой <code>glyph @run</code>. Чтение поля или ветка <code>match</code> внутри теста не индексируются.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">Есть ли уже функция, которая делает то, что мне нужно?</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> ищет по типу, а не по смыслу. Запрос <code>fn(string) -&gt; bool</code> находит 13 точных совпадений, и два из них показывают, почему имена всё равно важны: <code>sql::is_digit</code> проверяет один символ, а <code>table::is_digits</code> всю строку. Методы <code>string</code>, <code>Array</code> и <code>number</code> в поиск не входят.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Какие вызывающие места затронуты?</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> делит каждое ребро к символу по отношению: <code>CALLS</code>, <code>REFERENCES</code> для использования, которое не является вызовом, и <code>FIELD_ACCESS</code>, когда спрашиваешь о поле. У <code>value::is_null</code> семь вызовов в двух файлах. Файл, который не разбирается, попадает в <code>unindexed</code>, а не в поиск, поэтому пустой список там значит, что прочитаны все файлы.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">Можно ли сделать это изменение, не нарушив существующих контрактов?</a></h3>
+            <p class="fq-a">
+              Контракт здесь это то, что обеспечивает компилятор: типы, исчерпывающие match и тесты <code>@example</code>. Пред- и постусловий в Glyph нет. Если расширить первый параметр <code>coerce_cell</code> с <code>ColType</code> до <code>string</code>, все вызывающие места продолжат компилироваться, что подтверждает <code>glyph_assignable</code>, а <code>glyph_impact</code> перечисляет девять мест вызова. Но собственный <code>match</code> функции по этому параметру перестаёт быть исчерпывающим, поэтому шлюз правок языкового сервера отклоняет правку.
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+              <span class="cap">шлюз правок, <code>glyph/applyEdit</code>, с тем же изменением</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

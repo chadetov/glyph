@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "th",
-  "source_hash": "74db8e3bf226ba57",
+  "source_hash": "5007cb2479a8b26b",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบเอ็ดเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง"
+      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
+      "tr": "เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบสองเครื่องมือ คิวรีเดียวกันบน command line และ glyph check --agent สำหรับซ่อม build ที่แดง"
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the eleven tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "การตั้งค่า เครื่องมือสิบเอ็ดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้"
+      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "การตั้งค่า เครื่องมือสิบสองตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้"
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "อินเทอร์เฟซของคอมไพเลอร์สำหรับเอเจนต์"
     },
     {
-      "id": "h-59e0f1f6",
+      "id": "h-3137480d",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eleven tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบเอ็ดเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษาแบบออฟไลน์"
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
+      "tr": "เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบสองเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษาแบบออฟไลน์"
     },
     {
       "id": "h-a044b673",
@@ -191,6 +191,84 @@
       "tr": "คำถามเดียวกันบน command line"
     },
     {
+      "id": "h-9eadc1b2",
+      "kind": "html",
+      "en": "Five questions to ask before an edit",
+      "tr": "ห้าคำถามที่ควรถามก่อนแก้โค้ด"
+    },
+    {
+      "id": "h-d4701961",
+      "kind": "html",
+      "en": "Each is a tool on Glyph's MCP server and a <code>glyph query</code> verb on the command line. The answers below come from running them on <code>examples/apps/csvql</code>, trimmed to the fields shown; lines are 0-based, as the JSON gives them.",
+      "tr": "แต่ละข้อคือเครื่องมือหนึ่งบน MCP server ของ Glyph และเป็นคำสั่งย่อยของ <code>glyph query</code> บนบรรทัดคำสั่ง คำตอบด้านล่างได้จากการรันบน <code>examples/apps/csvql</code> ตัดให้เหลือเฉพาะฟิลด์ที่แสดง เลขบรรทัดนับจาก 0 ตามที่ JSON ให้มา"
+    },
+    {
+      "id": "h-6583061d",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#see-it\">What will break if I change this function?</a>",
+      "tr": "<a href=\"/answers/impact/#see-it\">ถ้าเปลี่ยนฟังก์ชันนี้ อะไรจะพัง?</a>"
+    },
+    {
+      "id": "h-1fe70cc5",
+      "kind": "html",
+      "en": "<code>glyph_impact</code> takes the change as well as the name. Changing how many parameters <code>looks_like_int</code> takes breaks six sites, each listed with the error it will raise: one caller and the function's five <code>@example</code> tests. A site that keeps compiling and goes wrong comes back <code>ABSORBS</code>, and one that stays correct comes back <code>SAFE</code>.",
+      "tr": "<code>glyph_impact</code> รับทั้งชื่อและการเปลี่ยนแปลง การเปลี่ยนจำนวนพารามิเตอร์ของ <code>looks_like_int</code> ทำให้หกจุดพัง แต่ละจุดบอก error ที่จะเกิด ได้แก่ผู้เรียกหนึ่งจุดและเทสต์ <code>@example</code> ห้าตัวของฟังก์ชันเอง จุดที่ยังคอมไพล์ผ่านแต่ผลผิดไปจะได้ <code>ABSORBS</code> และจุดที่ยังถูกต้องจะได้ <code>SAFE</code>"
+    },
+    {
+      "id": "h-6c8987ea",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#tests\">Which tests exercise this behaviour?</a>",
+      "tr": "<a href=\"/answers/impact/#tests\">เทสต์ไหนทดสอบพฤติกรรมนี้?</a>"
+    },
+    {
+      "id": "h-c6c35077",
+      "kind": "html",
+      "en": "Under <code>change_behavior</code>, <code>glyph_impact</code> walks every caller of a function, and its <code>examples</code> list names the tests that reach it. Thirteen reach <code>is_digits</code>, through <code>looks_like_int</code> and <code>coerce_cell</code>, and none reaches <code>build</code> or anything above it. Only Glyph's own tests count: <code>@example</code> lines and <code>@doc</code> fences tagged <code>glyph @run</code>. A field read or a <code>match</code> arm inside a test is not indexed.",
+      "tr": "เมื่อใช้ <code>change_behavior</code> <code>glyph_impact</code> จะไล่ผู้เรียกทั้งหมดของฟังก์ชัน และรายการ <code>examples</code> จะบอกเทสต์ที่ไปถึงมัน มีสิบสามเทสต์ที่ไปถึง <code>is_digits</code> ผ่าน <code>looks_like_int</code> และ <code>coerce_cell</code> และไม่มีเทสต์ไหนไปถึง <code>build</code> หรือสิ่งที่อยู่เหนือขึ้นไป นับเฉพาะเทสต์ของ Glyph เอง คือบรรทัด <code>@example</code> และบล็อก <code>@doc</code> ที่ติด <code>glyph @run</code> การอ่านฟิลด์หรือแขนของ <code>match</code> ภายในเทสต์จะไม่ถูกทำดัชนี"
+    },
+    {
+      "id": "h-cf8c3d2a",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Is there already a function that does what I need?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">มีฟังก์ชันที่ทำสิ่งที่ต้องการอยู่แล้วไหม?</a>"
+    },
+    {
+      "id": "h-a80c31f1",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
+      "tr": "<code>glyph_signatures</code> ค้นตามชนิด ไม่ใช่ตามความหมาย การถามหา <code>fn(string) -&gt; bool</code> เจอที่ตรงเป๊ะ 13 ตัว และสองตัวในนั้นแสดงให้เห็นว่าชื่อยังสำคัญ: <code>sql::is_digit</code> ตรวจอักขระตัวเดียว ส่วน <code>table::is_digits</code> ตรวจทั้งสตริง เมธอดของ <code>string</code>, <code>Array</code> และ <code>number</code> ไม่ถูกค้น"
+    },
+    {
+      "id": "h-2ce9c8f8",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Which callers are affected?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">ผู้เรียกไหนได้รับผลกระทบ?</a>"
+    },
+    {
+      "id": "h-f64005d5",
+      "kind": "html",
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "tr": "<code>glyph_references</code> แยกทุกเส้นที่ชี้เข้าหาสัญลักษณ์ตามความสัมพันธ์: <code>CALLS</code>, <code>REFERENCES</code> สำหรับการใช้ที่ไม่ใช่การเรียก และ <code>FIELD_ACCESS</code> เมื่อถามถึงฟิลด์ <code>value::is_null</code> ถูกเรียกเจ็ดครั้งในสองไฟล์ ไฟล์ที่ parse ไม่ผ่านจะถูกระบุใน <code>unindexed</code> แทนที่จะถูกค้น ดังนั้นถ้ารายการนั้นว่างก็แปลว่าอ่านครบทุกไฟล์"
+    },
+    {
+      "id": "h-2237499e",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Can I make this change without violating existing contracts?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">เปลี่ยนแบบนี้ได้โดยไม่ละเมิดสัญญาเดิมไหม?</a>"
+    },
+    {
+      "id": "h-1b1ce7bf",
+      "kind": "html",
+      "en": "Here a contract is what the compiler enforces: types, exhaustive matches and the <code>@example</code> tests. Glyph has no pre- or postconditions. Widening the first parameter of <code>coerce_cell</code> from <code>ColType</code> to <code>string</code> keeps every caller compiling, which <code>glyph_assignable</code> confirms, and <code>glyph_impact</code> lists the nine call sites. The function's own <code>match</code> over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.",
+      "tr": "สัญญาในที่นี้คือสิ่งที่คอมไพเลอร์บังคับ: ชนิด, match ที่ครอบคลุมครบ และเทสต์ <code>@example</code> Glyph ไม่มี precondition หรือ postcondition การขยายพารามิเตอร์แรกของ <code>coerce_cell</code> จาก <code>ColType</code> เป็น <code>string</code> ทำให้ผู้เรียกทุกตัวยังคอมไพล์ผ่าน ซึ่ง <code>glyph_assignable</code> ยืนยัน และ <code>glyph_impact</code> ระบุจุดเรียกเก้าจุด แต่ <code>match</code> ของฟังก์ชันเองบนพารามิเตอร์นั้นไม่ครอบคลุมครบอีกต่อไป edit gate ของ language server จึงปฏิเสธการแก้นี้"
+    },
+    {
+      "id": "h-4d2ef15b",
+      "kind": "html",
+      "en": "the edit gate, <code>glyph/applyEdit</code>, given the same change",
+      "tr": "edit gate <code>glyph/applyEdit</code> เมื่อได้รับการเปลี่ยนแปลงเดียวกัน"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -209,10 +287,10 @@
       "tr": "อ่านภาษาแบบออฟไลน์"
     },
     {
-      "id": "h-1f29991a",
+      "id": "h-ea0de117",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the eleven tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 77 ตัว ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อ และเครื่องมือสิบเอ็ดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 117 ตัวใน 0.1.149 (139 ตัวตั้งแต่รุ่นถัดไป) พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์"
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> พิมพ์เอกสารอ้างอิงภาษา และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 77 ตัว ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อ และเครื่องมือสิบสองตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 117 ตัวใน 0.1.149 (139 ตัวตั้งแต่รุ่นถัดไป) พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์"
     },
     {
       "id": "h-d7b19eb8",

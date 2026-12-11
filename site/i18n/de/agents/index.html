@@ -1,10 +1,10 @@
 ---
 title: Für Agenten und Tool-Entwickler · Glyph
-description: Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit elf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.
-source_hash: 74db8e3bf226ba57
+description: Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.
+source_hash: 5007cb2479a8b26b
 next_steps: |
   Jedes Teil im Detail
-  Hier anfangen | /mcp/ | agents | Der MCP-Server | Einrichtung, die elf Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann. | Den Server einrichten
+  Hier anfangen | /mcp/ | agents | Der MCP-Server | Einrichtung, die zwölf Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann. | Den Server einrichten
   /answers/ask-the-compiler/ | lookup | Kann mein Agent den Compiler fragen, was ein Symbol ist? | <code>glyph_symbol</code>: die Fälle einer Union mit der Syntax, die jeden erzeugt.
   /answers/impact/ | impact | Kann der Compiler sagen, was eine Änderung kaputtmacht, bevor ich sie mache? | Sechs Arten von Änderungen, ein Urteil pro Stelle und der csvql-Lauf von oben vollständig.
   /answers/repair-protocol/ | repair | Sagt ein fehlgeschlagener Build meinem Agenten, wie er ihn beheben kann? | <code>check --agent</code>, <code>glyph fix</code> und ein Durchgang mit echter Ausgabe.
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">Die Schnittstelle des Compilers für Agenten</h1>
 
       <p class="short-answer">
-        Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt elf Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt die Sprachreferenz offline aus.
+        Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt zwölf Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt die Sprachreferenz offline aus.
       </p>
 
       <div class="detail">
@@ -107,6 +107,98 @@ next_steps: |
       </div>
 
       <div class="detail">
+        <h2 class="block-label">Fünf Fragen vor einer Änderung</h2>
+        <p>
+          Jede ist ein Tool auf Glyphs MCP-Server und ein Verb von <code>glyph query</code> auf der Kommandozeile. Die Antworten unten stammen aus Läufen auf <code>examples/apps/csvql</code>, gekürzt auf die gezeigten Felder; Zeilen zählen ab 0, wie im JSON.
+        </p>
+      </div>
+
+      <ol class="fq">
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#see-it">Was geht kaputt, wenn ich diese Funktion ändere?</a></h3>
+          <p class="fq-a">
+            <code>glyph_impact</code> bekommt neben dem Namen auch die Änderung. Die Zahl der Parameter von <code>looks_like_int</code> zu ändern, bricht sechs Stellen, jede mit dem Fehler, den sie auslösen wird: ein Aufrufer und die fünf <code>@example</code>-Tests der Funktion selbst. Eine Stelle, die weiter kompiliert und dabei falsch wird, kommt als <code>ABSORBS</code> zurück, eine, die korrekt bleibt, als <code>SAFE</code>.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/impact/#tests">Welche Tests prüfen dieses Verhalten?</a></h3>
+          <p class="fq-a">
+            Mit <code>change_behavior</code> läuft <code>glyph_impact</code> durch alle Aufrufer einer Funktion, und die Liste <code>examples</code> nennt die Tests, die sie erreichen. Dreizehn erreichen <code>is_digits</code>, über <code>looks_like_int</code> und <code>coerce_cell</code>, und keiner erreicht <code>build</code> oder etwas darüber. Es zählen nur Glyphs eigene Tests: <code>@example</code>-Zeilen und <code>@doc</code>-Blöcke mit <code>glyph @run</code>. Ein Feldzugriff oder ein <code>match</code>-Arm innerhalb eines Tests wird nicht indiziert.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">Gibt es schon eine Funktion, die tut, was ich brauche?</a></h3>
+          <p class="fq-a">
+            <code>glyph_signatures</code> sucht nach dem Typ, nicht nach der Bedeutung. Die Frage nach <code>fn(string) -&gt; bool</code> findet 13 exakte Treffer, und zwei davon zeigen, warum die Namen trotzdem zählen: <code>sql::is_digit</code> prüft ein Zeichen und <code>table::is_digits</code> einen ganzen String. Methoden von <code>string</code>, <code>Array</code> und <code>number</code> werden nicht durchsucht.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Welche Aufrufer sind betroffen?</a></h3>
+          <p class="fq-a">
+            <code>glyph_references</code> teilt jede Kante zu einem Symbol nach Relation auf: <code>CALLS</code>, <code>REFERENCES</code> für eine Verwendung, die kein Aufruf ist, und <code>FIELD_ACCESS</code>, wenn du nach einem Feld fragst. <code>value::is_null</code> hat sieben Aufrufe in zwei Dateien. Eine Datei, die sich nicht parsen lässt, steht unter <code>unindexed</code>, statt durchsucht zu werden; eine leere Liste dort heißt also, dass jede Datei gelesen wurde.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">Kann ich diese Änderung machen, ohne bestehende Verträge zu brechen?</a></h3>
+          <p class="fq-a">
+            Vertrag heißt hier, was der Compiler durchsetzt: Typen, vollständige match-Ausdrücke und die <code>@example</code>-Tests. Glyph hat keine Vor- oder Nachbedingungen. Den ersten Parameter von <code>coerce_cell</code> von <code>ColType</code> auf <code>string</code> zu erweitern, lässt jeden Aufrufer kompilieren, was <code>glyph_assignable</code> bestätigt, und <code>glyph_impact</code> listet die neun Aufrufstellen. Das eigene <code>match</code> der Funktion über diesen Parameter ist dann nicht mehr vollständig, also lehnt das Edit-Gate des Language Servers die Änderung ab.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+            <span class="cap">das Edit-Gate, <code>glyph/applyEdit</code>, mit derselben Änderung</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+          </div>
+        </li>
+      </ol>
+
+      <div class="detail">
         <h2 class="block-label">Nach einem roten Build: Was muss der Fix erhalten?</h2>
         <p>
           <code>glyph check --agent</code> gibt die Diagnosen von <code>check --json</code> mit zwei zusätzlichen Schlüsseln pro Eintrag aus. <code>constraints</code> listet, was eine reparierende Änderung nicht kaputtmachen darf; für den Tippfehler oben lautet es "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others". <code>symbols</code> enthält die Antwort von <code>glyph_symbol</code> für jedes Symbol, das die Diagnose nennt, sodass die nächste Änderung keinen zweiten Aufruf braucht. Wo der Fix vollständig feststeht, schreibt ihn <code>glyph fix</code>.
@@ -114,7 +206,7 @@ next_steps: |
 
         <h2 class="block-label">Die Sprache offline lesen</h2>
         <p>
-          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 77 Diagnosecodes, 24 Prelude-Namen, 40 Stdlib-Module mit 340 Exports, 49 Sprachentscheidungen und die elf Tools. <code>glyph llms --negative</code> liefert 117 fehlerhafte Programme in 0.1.149 (139 ab dem nächsten Release) mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
+          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 77 Diagnosecodes, 24 Prelude-Namen, 40 Stdlib-Module mit 340 Exports, 49 Sprachentscheidungen und die zwölf Tools. <code>glyph llms --negative</code> liefert 117 fehlerhafte Programme in 0.1.149 (139 ab dem nächsten Release) mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
         </p>
       </div>
 

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "tr",
-  "source_hash": "74db8e3bf226ba57",
+  "source_hash": "5007cb2479a8b26b",
   "segments": [
     {
       "id": "title",
@@ -13,8 +13,8 @@
     {
       "id": "description",
       "kind": "description",
-      "en": "How an agent works with Glyph: an MCP server with eleven tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
-      "tr": "Bir ajan Glyph ile nasıl çalışır: on bir araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent."
+      "en": "How an agent works with Glyph: an MCP server with twelve tools, the same queries on the command line, and glyph check --agent for repairing a red build.",
+      "tr": "Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent."
     },
     {
       "id": "ns.heading",
@@ -37,8 +37,8 @@
     {
       "id": "ns./mcp/.desc",
       "kind": "ns.desc",
-      "en": "Setup, the eleven tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
-      "tr": "Kurulum, argümanlarıyla birlikte on bir araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları."
+      "en": "Setup, the twelve tools with their arguments, the <code>glyph query</code> verbs, and what the server doesn't do yet.",
+      "tr": "Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları."
     },
     {
       "id": "ns.cta",
@@ -119,10 +119,10 @@
       "tr": "Derleyicinin ajanlara yönelik arayüzü"
     },
     {
-      "id": "h-59e0f1f6",
+      "id": "h-3137480d",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eleven tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "tr": "Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on bir araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise dil referansını çevrimdışı yazdırır."
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
+      "tr": "Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on iki araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise dil referansını çevrimdışı yazdırır."
     },
     {
       "id": "h-a044b673",
@@ -191,6 +191,84 @@
       "tr": "aynı soru komut satırında"
     },
     {
+      "id": "h-9eadc1b2",
+      "kind": "html",
+      "en": "Five questions to ask before an edit",
+      "tr": "Bir düzenlemeden önce sorulacak beş soru"
+    },
+    {
+      "id": "h-d4701961",
+      "kind": "html",
+      "en": "Each is a tool on Glyph's MCP server and a <code>glyph query</code> verb on the command line. The answers below come from running them on <code>examples/apps/csvql</code>, trimmed to the fields shown; lines are 0-based, as the JSON gives them.",
+      "tr": "Her biri Glyph'in MCP sunucusunda bir araç ve komut satırında bir <code>glyph query</code> fiilidir. Aşağıdaki yanıtlar bunları <code>examples/apps/csvql</code> üzerinde çalıştırmaktan geliyor, gösterilen alanlara kırpıldı; satırlar JSON'daki gibi 0'dan başlar."
+    },
+    {
+      "id": "h-6583061d",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#see-it\">What will break if I change this function?</a>",
+      "tr": "<a href=\"/answers/impact/#see-it\">Bu fonksiyonu değiştirirsem ne bozulur?</a>"
+    },
+    {
+      "id": "h-1fe70cc5",
+      "kind": "html",
+      "en": "<code>glyph_impact</code> takes the change as well as the name. Changing how many parameters <code>looks_like_int</code> takes breaks six sites, each listed with the error it will raise: one caller and the function's five <code>@example</code> tests. A site that keeps compiling and goes wrong comes back <code>ABSORBS</code>, and one that stays correct comes back <code>SAFE</code>.",
+      "tr": "<code>glyph_impact</code> ismin yanında değişikliğin kendisini de alır. <code>looks_like_int</code>'in aldığı parametre sayısını değiştirmek altı yeri bozar ve her biri vereceği hatayla listelenir: bir çağıran ve fonksiyonun kendi beş <code>@example</code> testi. Derlenmeye devam edip yanlış çalışmaya başlayan bir yer <code>ABSORBS</code>, doğru kalan bir yer <code>SAFE</code> olarak döner."
+    },
+    {
+      "id": "h-6c8987ea",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#tests\">Which tests exercise this behaviour?</a>",
+      "tr": "<a href=\"/answers/impact/#tests\">Bu davranışı hangi testler sınıyor?</a>"
+    },
+    {
+      "id": "h-c6c35077",
+      "kind": "html",
+      "en": "Under <code>change_behavior</code>, <code>glyph_impact</code> walks every caller of a function, and its <code>examples</code> list names the tests that reach it. Thirteen reach <code>is_digits</code>, through <code>looks_like_int</code> and <code>coerce_cell</code>, and none reaches <code>build</code> or anything above it. Only Glyph's own tests count: <code>@example</code> lines and <code>@doc</code> fences tagged <code>glyph @run</code>. A field read or a <code>match</code> arm inside a test is not indexed.",
+      "tr": "<code>change_behavior</code> ile <code>glyph_impact</code> bir fonksiyonun bütün çağıranlarını dolaşır ve <code>examples</code> listesi ona ulaşan testleri sayar. <code>is_digits</code>'e <code>looks_like_int</code> ve <code>coerce_cell</code> üzerinden on üç test ulaşır; <code>build</code>'e ya da onun üstündeki hiçbir şeye ulaşan yoktur. Yalnızca Glyph'in kendi testleri sayılır: <code>@example</code> satırları ve <code>glyph @run</code> ile işaretlenmiş <code>@doc</code> blokları. Bir testin içindeki alan okuması ya da <code>match</code> kolu indekslenmez."
+    },
+    {
+      "id": "h-cf8c3d2a",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Is there already a function that does what I need?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">İhtiyacım olanı yapan bir fonksiyon zaten var mı?</a>"
+    },
+    {
+      "id": "h-a80c31f1",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
+      "tr": "<code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. <code>string</code>, <code>Array</code> ve <code>number</code> metotları aranmaz."
+    },
+    {
+      "id": "h-2ce9c8f8",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Which callers are affected?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Hangi çağıranlar etkileniyor?</a>"
+    },
+    {
+      "id": "h-f64005d5",
+      "kind": "html",
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "tr": "<code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya aranmak yerine <code>unindexed</code> altında listelenir, yani orada boş bir liste her dosyanın okunduğu anlamına gelir."
+    },
+    {
+      "id": "h-2237499e",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Can I make this change without violating existing contracts?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Bu değişikliği mevcut sözleşmeleri bozmadan yapabilir miyim?</a>"
+    },
+    {
+      "id": "h-1b1ce7bf",
+      "kind": "html",
+      "en": "Here a contract is what the compiler enforces: types, exhaustive matches and the <code>@example</code> tests. Glyph has no pre- or postconditions. Widening the first parameter of <code>coerce_cell</code> from <code>ColType</code> to <code>string</code> keeps every caller compiling, which <code>glyph_assignable</code> confirms, and <code>glyph_impact</code> lists the nine call sites. The function's own <code>match</code> over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.",
+      "tr": "Burada sözleşme, derleyicinin zorladığı şeydir: tipler, eksiksiz match'ler ve <code>@example</code> testleri. Glyph'te ön koşul ya da son koşul yoktur. <code>coerce_cell</code>'in ilk parametresini <code>ColType</code>'tan <code>string</code>'e genişletmek bütün çağıranları derlenir halde bırakır; bunu <code>glyph_assignable</code> doğrular ve <code>glyph_impact</code> dokuz çağrı yerini listeler. Fonksiyonun o parametre üzerindeki kendi <code>match</code>'i artık eksiksiz olmaz, bu yüzden language server'ın düzenleme kapısı bu düzenlemeyi reddeder."
+    },
+    {
+      "id": "h-4d2ef15b",
+      "kind": "html",
+      "en": "the edit gate, <code>glyph/applyEdit</code>, given the same change",
+      "tr": "düzenleme kapısı, <code>glyph/applyEdit</code>, aynı değişiklikle"
+    },
+    {
       "id": "h-e02ae173",
       "kind": "html",
       "en": "After a red build: what does the fix have to keep?",
@@ -209,10 +287,10 @@
       "tr": "Dili çevrimdışı okumak"
     },
     {
-      "id": "h-1f29991a",
+      "id": "h-ea0de117",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the eleven tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on bir araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur."
+      "en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 77 diagnostic codes, 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 117 wrong programs in 0.1.149 (139 from the next release) with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur."
     },
     {
       "id": "h-d7b19eb8",

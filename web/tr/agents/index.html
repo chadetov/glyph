@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ajanlar ve araç geliştiriciler için · Glyph</title>
-    <meta name="description" content="Bir ajan Glyph ile nasıl çalışır: on bir araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent." />
+    <meta name="description" content="Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent." />
     <link rel="canonical" href="https://glyphlang.io/tr/agents/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/tr/agents/" />
     <meta property="og:title" content="Ajanlar ve araç geliştiriciler için" />
-    <meta property="og:description" content="Bir ajan Glyph ile nasıl çalışır: on bir araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build&#x27;i onarmak için glyph check --agent." />
+    <meta property="og:description" content="Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build&#x27;i onarmak için glyph check --agent." />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on bir araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Ajanlar ve araç geliştiriciler için","item":"https://glyphlang.io/tr/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/agents/#article","headline":"Ajanlar ve araç geliştiriciler için","description":"Bir ajan Glyph ile nasıl çalışır: on iki araçlı bir MCP sunucusu, komut satırında aynı sorgular ve kırmızı bir build'i onarmak için glyph check --agent.","url":"https://glyphlang.io/tr/agents/","inLanguage":"tr","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/tr/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -401,7 +401,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/agents/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -423,7 +422,7 @@
       <h1 class="q-title">Derleyicinin ajanlara yönelik arayüzü</h1>
 
       <p class="short-answer">
-        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on bir araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise dil referansını çevrimdışı yazdırır.
+        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on iki araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise dil referansını çevrimdışı yazdırır.
       </p>
 
       <div class="detail">
@@ -515,6 +514,98 @@
       </div>
 
       <div class="detail">
+        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">Bir düzenlemeden önce sorulacak beş soru<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="Bu bölümün bağlantısı">#</a></h2>
+        <p>
+          Her biri Glyph'in MCP sunucusunda bir araç ve komut satırında bir <code>glyph query</code> fiilidir. Aşağıdaki yanıtlar bunları <code>examples/apps/csvql</code> üzerinde çalıştırmaktan geliyor, gösterilen alanlara kırpıldı; satırlar JSON'daki gibi 0'dan başlar.
+        </p>
+      </div>
+
+      <ol class="fq">
+        <li>
+          <h3 class="fq-q"><a href="/tr/answers/impact/#see-it">Bu fonksiyonu değiştirirsem ne bozulur?</a></h3>
+          <p class="fq-a">
+            <code>glyph_impact</code> ismin yanında değişikliğin kendisini de alır. <code>looks_like_int</code>'in aldığı parametre sayısını değiştirmek altı yeri bozar ve her biri vereceği hatayla listelenir: bir çağıran ve fonksiyonun kendi beş <code>@example</code> testi. Derlenmeye devam edip yanlış çalışmaya başlayan bir yer <code>ABSORBS</code>, doğru kalan bir yer <code>SAFE</code> olarak döner.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre class="wraps">WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/tr/answers/impact/#tests">Bu davranışı hangi testler sınıyor?</a></h3>
+          <p class="fq-a">
+            <code>change_behavior</code> ile <code>glyph_impact</code> bir fonksiyonun bütün çağıranlarını dolaşır ve <code>examples</code> listesi ona ulaşan testleri sayar. <code>is_digits</code>'e <code>looks_like_int</code> ve <code>coerce_cell</code> üzerinden on üç test ulaşır; <code>build</code>'e ya da onun üstündeki hiçbir şeye ulaşan yoktur. Yalnızca Glyph'in kendi testleri sayılır: <code>@example</code> satırları ve <code>glyph @run</code> ile işaretlenmiş <code>@doc</code> blokları. Bir testin içindeki alan okuması ya da <code>match</code> kolu indekslenmez.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">examples:
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"42"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"-7"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::coerce_cell     coerce_cell(<span class="s">"int"</span>, <span class="s">"42"</span>) == <span class="t">Some</span>(<span class="t">Num</span>({ n: <span class="n">42</span> }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_table"</span>, <span class="s">"main::load_tables"</span>,
+            <span class="s">"main::answer"</span>, <span class="s">"main::main"</span>]</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#is-there-already-a-function-for-this">İhtiyacım olanı yapan bir fonksiyon zaten var mı?</a></h3>
+          <p class="fq-a">
+            <code>glyph_signatures</code> anlama göre değil, tipe göre arar. <code>fn(string) -&gt; bool</code> istemek 13 tam eşleşme bulur ve ikisi isimlerin neden hâlâ önemli olduğunu gösterir: <code>sql::is_digit</code> tek bir karakteri, <code>table::is_digits</code> bütün bir string'i test eder. <code>string</code>, <code>Array</code> ve <code>number</code> metotları aranmaz.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre class="wraps">EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Hangi çağıranlar etkileniyor?</a></h3>
+          <p class="fq-a">
+            <code>glyph_references</code> bir sembole gelen her kenarı ilişkiye göre ayırır: <code>CALLS</code>, çağrı olmayan bir kullanım için <code>REFERENCES</code>, ve bir alanı sorduğunuzda <code>FIELD_ACCESS</code>. <code>value::is_null</code> iki dosyada yedi kez çağrılıyor. Parse edilemeyen bir dosya aranmak yerine <code>unindexed</code> altında listelenir, yani orada boş bir liste her dosyanın okunduğu anlamına gelir.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre class="wraps">CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/tr/answers/ask-the-compiler/#the-second-question-an-agent-asks">Bu değişikliği mevcut sözleşmeleri bozmadan yapabilir miyim?</a></h3>
+          <p class="fq-a">
+            Burada sözleşme, derleyicinin zorladığı şeydir: tipler, eksiksiz match'ler ve <code>@example</code> testleri. Glyph'te ön koşul ya da son koşul yoktur. <code>coerce_cell</code>'in ilk parametresini <code>ColType</code>'tan <code>string</code>'e genişletmek bütün çağıranları derlenir halde bırakır; bunu <code>glyph_assignable</code> doğrular ve <code>glyph_impact</code> dokuz çağrı yerini listeler. Fonksiyonun o parametre üzerindeki kendi <code>match</code>'i artık eksiksiz olmaz, bu yüzden language server'ın düzenleme kapısı bu düzenlemeyi reddeder.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre class="wraps"><span class="pk">"verdict"</span>: <span class="s">"COMPATIBLE"</span></pre>
+            <span class="cap">düzenleme kapısı, <code>glyph/applyEdit</code>, aynı değişiklikle</span>
+<pre><span class="pk">"ok"</span>: <span class="k">false</span>,
+<span class="pk">"rejected"</span>: <span class="s">"verification_failed"</span>,
+<span class="pk">"diagnostics"</span>: [
+  { <span class="pk">"code"</span>: <span class="s">"E0218"</span>, <span class="pk">"message"</span>: <span class="s">"non-exhaustive match on `string`:
+      no catch-all for the other values ..."</span> },
+  { <span class="pk">"code"</span>: <span class="s">"E0106"</span>, <span class="pk">"message"</span>: <span class="s">"unused import `ColType` ..."</span> } ]</pre>
+          </div>
+        </li>
+      </ol>
+
+      <div class="detail">
         <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">Kırmızı bir build'den sonra: düzeltme neyi korumalı?<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
           <code>glyph check --agent</code>, <code>check --json</code>'un diagnostic'lerini her birine iki anahtar daha ekleyerek yazdırır. <code>constraints</code>, onarıcı bir düzenlemenin bozmaması gerekenleri listeler; yukarıdaki yazım hatası için "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others" der. <code>symbols</code>, diagnostic'in adını verdiği her sembol için <code>glyph_symbol</code> yanıtını taşır, böylece sonraki düzenleme ikinci bir çağrıya ihtiyaç duymaz. Düzeltmenin tamamen belirli olduğu yerlerde <code>glyph fix</code> onu yazar.
@@ -522,7 +613,7 @@
 
         <h2 class="block-label" id="reading-the-language-offline">Dili çevrimdışı okumak<a class="h-anchor" href="#reading-the-language-offline" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on bir araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> dil referansını yazdırır; bu sitedeki <code>/llms.txt</code> de aynı belgedir. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 77 diagnostic kodu, 24 prelude ismi, 340 export içeren 40 stdlib modülü, 49 dil kararı ve on iki araç. <code>glyph llms --negative</code>, 0.1.149'da 117 hatalı program (sonraki sürümden itibaren 139) ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 
@@ -536,7 +627,7 @@
       <section class="next-steps">
         <h2 class="block-label" id="each-piece-in-depth">Her parça ayrıntılı olarak<a class="h-anchor" href="#each-piece-in-depth" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <a class="ns-primary" href="/tr/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">Buradan başlayın</span><span class="ns-title">MCP sunucusu</span><span class="ns-desc">Kurulum, argümanlarıyla birlikte on bir araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları.</span><span class="ns-cta">Sunucuyu kurun <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">Buradan başlayın</span><span class="ns-title">MCP sunucusu</span><span class="ns-desc">Kurulum, argümanlarıyla birlikte on iki araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları.</span><span class="ns-cta">Sunucuyu kurun <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

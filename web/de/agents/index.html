@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Für Agenten und Tool-Entwickler · Glyph</title>
-    <meta name="description" content="Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit elf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds." />
+    <meta name="description" content="Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds." />
     <link rel="canonical" href="https://glyphlang.io/de/agents/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/de/agents/" />
     <meta property="og:title" content="Für Agenten und Tool-Entwickler" />
-    <meta property="og:description" content="Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit elf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds." />
+    <meta property="og:description" content="Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds." />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Agenten und Tool-Entwickler","item":"https://glyphlang.io/de/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/agents/#article","headline":"Für Agenten und Tool-Entwickler","description":"Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit elf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.","url":"https://glyphlang.io/de/agents/","inLanguage":"de","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Für Agenten und Tool-Entwickler","item":"https://glyphlang.io/de/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/agents/#article","headline":"Für Agenten und Tool-Entwickler","description":"Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit zwölf Tools, dieselben Abfragen auf der Kommandozeile und glyph check --agent zum Reparieren eines roten Builds.","url":"https://glyphlang.io/de/agents/","inLanguage":"de","dateModified":"2026-12-11","image":"https://glyphlang.io/og.png","isPartOf":{"@id":"https://glyphlang.io/#website"},"about":{"@id":"https://glyphlang.io/#software"},"author":{"@id":"https://glyphlang.io/#project"},"publisher":{"@id":"https://glyphlang.io/#project"},"breadcrumb":{"@id":"https://glyphlang.io/de/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -401,7 +401,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/agents/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -423,7 +422,7 @@
       <h1 class="q-title">Die Schnittstelle des Compilers für Agenten</h1>
 
       <p class="short-answer">
-        Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt elf Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt die Sprachreferenz offline aus.
+        Ein Agent kann Glyphs Compiler fragen, was ein Symbol ist, was eine Änderung kaputtmachen wird und warum ein Build fehlgeschlagen ist, und bekommt JSON zurück. <code>glyph mcp</code> stellt zwölf Tools über stdio bereit, jedes davon auch ein Verb von <code>glyph query</code>, und <code>glyph llms</code> gibt die Sprachreferenz offline aus.
       </p>
 
       <div class="detail">
@@ -515,6 +514,98 @@
       </div>
 
       <div class="detail">
+        <h2 class="block-label" id="five-questions-to-ask-before-an-edit">Fünf Fragen vor einer Änderung<a class="h-anchor" href="#five-questions-to-ask-before-an-edit" aria-label="Link zu diesem Abschnitt">#</a></h2>
+        <p>
+          Jede ist ein Tool auf Glyphs MCP-Server und ein Verb von <code>glyph query</code> auf der Kommandozeile. Die Antworten unten stammen aus Läufen auf <code>examples/apps/csvql</code>, gekürzt auf die gezeigten Felder; Zeilen zählen ab 0, wie im JSON.
+        </p>
+      </div>
+
+      <ol class="fq">
+        <li>
+          <h3 class="fq-q"><a href="/de/answers/impact/#see-it">Was geht kaputt, wenn ich diese Funktion ändere?</a></h3>
+          <p class="fq-a">
+            <code>glyph_impact</code> bekommt neben dem Namen auch die Änderung. Die Zahl der Parameter von <code>looks_like_int</code> zu ändern, bricht sechs Stellen, jede mit dem Fehler, den sie auslösen wird: ein Aufrufer und die fünf <code>@example</code>-Tests der Funktion selbst. Eine Stelle, die weiter kompiliert und dabei falsch wird, kommt als <code>ABSORBS</code> zurück, eine, die korrekt bleibt, als <code>SAFE</code>.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre class="wraps">WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/de/answers/impact/#tests">Welche Tests prüfen dieses Verhalten?</a></h3>
+          <p class="fq-a">
+            Mit <code>change_behavior</code> läuft <code>glyph_impact</code> durch alle Aufrufer einer Funktion, und die Liste <code>examples</code> nennt die Tests, die sie erreichen. Dreizehn erreichen <code>is_digits</code>, über <code>looks_like_int</code> und <code>coerce_cell</code>, und keiner erreicht <code>build</code> oder etwas darüber. Es zählen nur Glyphs eigene Tests: <code>@example</code>-Zeilen und <code>@doc</code>-Blöcke mit <code>glyph @run</code>. Ein Feldzugriff oder ein <code>match</code>-Arm innerhalb eines Tests wird nicht indiziert.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre class="wraps">examples:
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"42"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::looks_like_int  looks_like_int(<span class="s">"-7"</span>) == <span class="k">true</span>
+  <span class="t">CALLED</span>  table::coerce_cell     coerce_cell(<span class="s">"int"</span>, <span class="s">"42"</span>) == <span class="t">Some</span>(<span class="t">Num</span>({ n: <span class="n">42</span> }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: [<span class="s">"table::build"</span>, <span class="s">"main::load_table"</span>, <span class="s">"main::load_tables"</span>,
+            <span class="s">"main::answer"</span>, <span class="s">"main::main"</span>]</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/de/answers/ask-the-compiler/#is-there-already-a-function-for-this">Gibt es schon eine Funktion, die tut, was ich brauche?</a></h3>
+          <p class="fq-a">
+            <code>glyph_signatures</code> sucht nach dem Typ, nicht nach der Bedeutung. Die Frage nach <code>fn(string) -&gt; bool</code> findet 13 exakte Treffer, und zwei davon zeigen, warum die Namen trotzdem zählen: <code>sql::is_digit</code> prüft ein Zeichen und <code>table::is_digits</code> einen ganzen String. Methoden von <code>string</code>, <code>Array</code> und <code>number</code> werden nicht durchsucht.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre class="wraps">EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/de/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Welche Aufrufer sind betroffen?</a></h3>
+          <p class="fq-a">
+            <code>glyph_references</code> teilt jede Kante zu einem Symbol nach Relation auf: <code>CALLS</code>, <code>REFERENCES</code> für eine Verwendung, die kein Aufruf ist, und <code>FIELD_ACCESS</code>, wenn du nach einem Feld fragst. <code>value::is_null</code> hat sieben Aufrufe in zwei Dateien. Eine Datei, die sich nicht parsen lässt, steht unter <code>unindexed</code>, statt durchsucht zu werden; eine leere Liste dort heißt also, dass jede Datei gelesen wurde.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre class="wraps">CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+          </div>
+        </li>
+        <li>
+          <h3 class="fq-q"><a href="/de/answers/ask-the-compiler/#the-second-question-an-agent-asks">Kann ich diese Änderung machen, ohne bestehende Verträge zu brechen?</a></h3>
+          <p class="fq-a">
+            Vertrag heißt hier, was der Compiler durchsetzt: Typen, vollständige match-Ausdrücke und die <code>@example</code>-Tests. Glyph hat keine Vor- oder Nachbedingungen. Den ersten Parameter von <code>coerce_cell</code> von <code>ColType</code> auf <code>string</code> zu erweitern, lässt jeden Aufrufer kompilieren, was <code>glyph_assignable</code> bestätigt, und <code>glyph_impact</code> listet die neun Aufrufstellen. Das eigene <code>match</code> der Funktion über diesen Parameter ist dann nicht mehr vollständig, also lehnt das Edit-Gate des Language Servers die Änderung ab.
+          </p>
+          <div class="code">
+            <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre class="wraps"><span class="pk">"verdict"</span>: <span class="s">"COMPATIBLE"</span></pre>
+            <span class="cap">das Edit-Gate, <code>glyph/applyEdit</code>, mit derselben Änderung</span>
+<pre><span class="pk">"ok"</span>: <span class="k">false</span>,
+<span class="pk">"rejected"</span>: <span class="s">"verification_failed"</span>,
+<span class="pk">"diagnostics"</span>: [
+  { <span class="pk">"code"</span>: <span class="s">"E0218"</span>, <span class="pk">"message"</span>: <span class="s">"non-exhaustive match on `string`:
+      no catch-all for the other values ..."</span> },
+  { <span class="pk">"code"</span>: <span class="s">"E0106"</span>, <span class="pk">"message"</span>: <span class="s">"unused import `ColType` ..."</span> } ]</pre>
+          </div>
+        </li>
+      </ol>
+
+      <div class="detail">
         <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">Nach einem roten Build: Was muss der Fix erhalten?<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
           <code>glyph check --agent</code> gibt die Diagnosen von <code>check --json</code> mit zwei zusätzlichen Schlüsseln pro Eintrag aus. <code>constraints</code> listet, was eine reparierende Änderung nicht kaputtmachen darf; für den Tippfehler oben lautet es "the record's fields are closed: <code>user::U</code> declares <code>name</code>, <code>email</code> and no others". <code>symbols</code> enthält die Antwort von <code>glyph_symbol</code> für jedes Symbol, das die Diagnose nennt, sodass die nächste Änderung keinen zweiten Aufruf braucht. Wo der Fix vollständig feststeht, schreibt ihn <code>glyph fix</code>.
@@ -522,7 +613,7 @@
 
         <h2 class="block-label" id="reading-the-language-offline">Die Sprache offline lesen<a class="h-anchor" href="#reading-the-language-offline" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 77 Diagnosecodes, 24 Prelude-Namen, 40 Stdlib-Module mit 340 Exports, 49 Sprachentscheidungen und die elf Tools. <code>glyph llms --negative</code> liefert 117 fehlerhafte Programme in 0.1.149 (139 ab dem nächsten Release) mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
+          <code>glyph llms</code> gibt die Sprachreferenz aus, und <code>/llms.txt</code> auf dieser Website ist dasselbe Dokument. <code>glyph llms --json</code> ist dieses Wissen als Daten, gelesen aus den eigenen Tabellen des Compilers: 77 Diagnosecodes, 24 Prelude-Namen, 40 Stdlib-Module mit 340 Exports, 49 Sprachentscheidungen und die zwölf Tools. <code>glyph llms --negative</code> liefert 117 fehlerhafte Programme in 0.1.149 (139 ab dem nächsten Release) mit dem Code, den jedes auslöst, kompiliert, wenn du danach fragst. <code>scripts/check_llms_sync.py</code> schlägt fehl, wenn die Tabellen der Diagnosen und reservierten Wörter in der Referenz von denen des Compilers abweichen.
         </p>
       </div>
 
@@ -536,7 +627,7 @@
       <section class="next-steps">
         <h2 class="block-label" id="each-piece-in-depth">Jedes Teil im Detail<a class="h-anchor" href="#each-piece-in-depth" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <a class="ns-primary" href="/de/mcp/">
-          <span class="ns-body"><span class="ns-eyebrow">Hier anfangen</span><span class="ns-title">Der MCP-Server</span><span class="ns-desc">Einrichtung, die elf Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann.</span><span class="ns-cta">Den Server einrichten <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          <span class="ns-body"><span class="ns-eyebrow">Hier anfangen</span><span class="ns-title">Der MCP-Server</span><span class="ns-desc">Einrichtung, die zwölf Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann.</span><span class="ns-cta">Den Server einrichten <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
           <span class="ns-art"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span>
         </a>
         <div class="ns-grid">

@@ -1,7 +1,7 @@
 ---
 title: Glyph: AI エージェントのための、TypeScript にコンパイルされる型付き言語
 description: Glyph は TypeScript にコンパイルされる静的型付き言語です。AI エージェントが書いたコードを、推測に頼らずに読み、検証し、変更できるように設計されています。
-source_hash: 77dd26b0cd309cc4
+source_hash: 8375a486bdc32e95
 head: |
   <meta name="keywords" content="glyph, glyph language, glyphlang, プログラミング言語, typescript, トランスパイラ, AI エージェント, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -101,6 +101,99 @@ glyph check: tsc --strict passed.</span></pre>
         <p class="friction-intro h-after">
           <code>WILL_FAIL</code> の各エントリには、そこで出るエラーが付いています。実際にケースだけを追加すると、ちょうどその 8 つの <code>E0200</code> エラーが出ました。 <code>ABSORBS</code> の 2 か所は何も出しません。 <code>render::literal_text</code> は日付リテラルを引用符なしで出力し、 <code>exec::total</code> はすべての日付を 0 として数えていたはずです。コンパイラのエラーだけを頼りに作業するエージェントは、8 か所を直して通ったビルドのまま止まります。修正後にもう一度聞くと、コンパイラは 10 か所すべてで <code>WILL_FAIL</code> と答えるので、次のケースもすり抜けられません。
         </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-head">編集の前に聞く 5 つの質問</h2>
+        <p class="friction-intro">
+          どれも Glyph の MCP サーバーのツールであり、コマンドラインでは <code>glyph query</code> のサブコマンドです。以下の答えは <code>examples/apps/csvql</code> で実際に実行したもので、表示しているフィールドだけに絞っています。行番号は JSON と同じく 0 始まりです。
+        </p>
+        <ol class="fq">
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#see-it">この関数を変えると何が壊れますか？</a></h3>
+            <p class="fq-a">
+              <code>glyph_impact</code> は名前だけでなく変更内容も受け取ります。<code>looks_like_int</code> の引数の数を変えると 6 か所が壊れ、それぞれに発生するエラーが付いてきます。呼び出し元が 1 つと、その関数自身の <code>@example</code> テストが 5 つです。コンパイルは通るのに結果が変わってしまう場所は <code>ABSORBS</code>、正しいままの場所は <code>SAFE</code> として返ります。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::looks_like_int --change change_arity</span>
+<pre>WILL_FAIL  table::coerce_cell     null     E0213  line 95
+WILL_FAIL  table::looks_like_int  example  E0213  line 45
+WILL_FAIL  table::looks_like_int  example  E0213  line 46
+WILL_FAIL  table::looks_like_int  example  E0213  line 47
+WILL_FAIL  table::looks_like_int  example  E0213  line 48
+WILL_FAIL  table::looks_like_int  example  E0213  line 49</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/impact/#tests">この振る舞いを確かめているテストはどれですか？</a></h3>
+            <p class="fq-a">
+              <code>change_behavior</code> を指定すると、<code>glyph_impact</code> は関数の呼び出し元をすべてたどり、<code>examples</code> リストにそこへ届くテストを挙げます。<code>is_digits</code> には <code>looks_like_int</code> と <code>coerce_cell</code> を経由して 13 個のテストが届き、<code>build</code> とそれより上には 1 つも届きません。数えるのは Glyph 自身のテストだけで、<code>@example</code> 行と、<code>glyph @run</code> を付けた <code>@doc</code> ブロックです。テストの中のフィールド読み出しや <code>match</code> のアームはインデックスされません。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>examples:
+  CALLED  table::looks_like_int  looks_like_int("42") == true
+  CALLED  table::looks_like_int  looks_like_int("-7") == true
+  CALLED  table::coerce_cell     coerce_cell("int", "42") == Some(Num({ n: 42 }))
+  <span class="cm">... 10 more, 13 in all, each one CALLED</span>
+uncovered: ["table::build", "main::load_table", "main::load_tables",
+            "main::answer", "main::main"]</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#is-there-already-a-function-for-this">必要なことをする関数はもうありますか？</a></h3>
+            <p class="fq-a">
+              <code>glyph_signatures</code> は意味ではなく型で探します。<code>fn(string) -&gt; bool</code> を指定すると完全一致が 13 個見つかり、そのうち 2 つを見ると名前がまだ大事な理由がわかります。<code>sql::is_digit</code> は 1 文字を、<code>table::is_digits</code> は文字列全体を調べます。<code>string</code>、<code>Array</code>、<code>number</code> のメソッドは検索対象外です。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query signatures --path table.glyph --type 'fn(string) -&gt; bool'</span>
+<pre>EXACT         table::looks_like_int  importable_from_scope: true
+EXACT         sql::is_digit          importable_from_scope: false
+EXACT         table::is_digits       importable_from_scope: true
+EXACT         std/fs::exists         importable_from_scope: true
+UNDETERMINED  std/nullable::is_null  importable_from_scope: true
+<span class="cm">... 10 more</span>
+totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">影響を受ける呼び出し元はどれですか？</a></h3>
+            <p class="fq-a">
+              <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、そしてフィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは検索されずに <code>unindexed</code> に挙がるので、そこが空ならすべてのファイルが読まれたということです。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query references --path value.glyph --name is_null</span>
+<pre>CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::holds      exec.glyph   line 51
+CALLS       exec::hash_join  exec.glyph   line 80
+CALLS       exec::hash_join  exec.glyph   line 94
+CALLS       exec::column_of  exec.glyph   line 117
+CALLS       value::equal     value.glyph  line 139
+CALLS       value::equal     value.glyph  line 139
+REFERENCES  value::is_null   value.glyph  line 43
+unindexed: []</pre>
+            </div>
+          </li>
+          <li>
+            <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-second-question-an-agent-asks">既存の契約を破らずにこの変更ができますか？</a></h3>
+            <p class="fq-a">
+              ここでいう契約とは、コンパイラが強制するもの、つまり型、網羅的な match、そして <code>@example</code> テストのことです。Glyph に事前条件や事後条件はありません。<code>coerce_cell</code> の第 1 引数を <code>ColType</code> から <code>string</code> に広げても呼び出し元はすべてコンパイルでき、<code>glyph_assignable</code> がそれを確認し、<code>glyph_impact</code> は 9 か所の呼び出し箇所を挙げます。ただし関数自身のその引数に対する <code>match</code> が網羅的でなくなるため、言語サーバーの編集ゲートはこの編集を拒否します。
+            </p>
+            <div class="code">
+              <span class="cap">$ glyph query assignable --path table.glyph --from catalog::ColType --to string</span>
+<pre>"verdict": "COMPATIBLE"</pre>
+              <span class="cap">編集ゲート <code>glyph/applyEdit</code> に同じ変更を渡した結果</span>
+<pre>"ok": false,
+"rejected": "verification_failed",
+"diagnostics": [
+  { "code": "E0218", "message": "non-exhaustive match on `string`:
+      no catch-all for the other values ..." },
+  { "code": "E0106", "message": "unused import `ColType` ..." } ]</pre>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

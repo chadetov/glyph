@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "es",
-  "source_hash": "77dd26b0cd309cc4",
+  "source_hash": "8375a486bdc32e95",
   "segments": [
     {
       "id": "title",
@@ -225,6 +225,84 @@
       "kind": "html",
       "en": "Each <code>WILL_FAIL</code> entry comes with the error it will raise, and adding the case alone gave exactly those eight <code>E0200</code> errors. The two <code>ABSORBS</code> sites raise nothing: <code>render::literal_text</code> would have printed a date literal without its quotes, and <code>exec::total</code> would have counted every date as zero. An agent working from compiler errors alone fixes eight sites and stops with a green build. Asked again after the fix, the compiler answers <code>WILL_FAIL</code> at all ten, so the next case cannot slip past either.",
       "tr": "Cada entrada <code>WILL_FAIL</code> trae el error que va a producir, y añadir solo el caso dio exactamente esos ocho errores <code>E0200</code>. Los dos sitios <code>ABSORBS</code> no producen nada: <code>render::literal_text</code> habría impreso un literal de fecha sin comillas, y <code>exec::total</code> habría contado cada fecha como cero. Un agente que trabaja solo con los errores del compilador corrige ocho sitios y se detiene con una build en verde. Si se le vuelve a preguntar después del arreglo, el compilador responde <code>WILL_FAIL</code> en los diez, así que el próximo caso tampoco se cuela."
+    },
+    {
+      "id": "h-9eadc1b2",
+      "kind": "html",
+      "en": "Five questions to ask before an edit",
+      "tr": "Cinco preguntas antes de una edición"
+    },
+    {
+      "id": "h-d4701961",
+      "kind": "html",
+      "en": "Each is a tool on Glyph's MCP server and a <code>glyph query</code> verb on the command line. The answers below come from running them on <code>examples/apps/csvql</code>, trimmed to the fields shown; lines are 0-based, as the JSON gives them.",
+      "tr": "Cada una es una herramienta del servidor MCP de Glyph y un verbo de <code>glyph query</code> en la línea de comandos. Las respuestas de abajo salen de ejecutarlas sobre <code>examples/apps/csvql</code>, recortadas a los campos que se muestran; las líneas empiezan en 0, como las da el JSON."
+    },
+    {
+      "id": "h-6583061d",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#see-it\">What will break if I change this function?</a>",
+      "tr": "<a href=\"/answers/impact/#see-it\">¿Qué se rompe si cambio esta función?</a>"
+    },
+    {
+      "id": "h-1fe70cc5",
+      "kind": "html",
+      "en": "<code>glyph_impact</code> takes the change as well as the name. Changing how many parameters <code>looks_like_int</code> takes breaks six sites, each listed with the error it will raise: one caller and the function's five <code>@example</code> tests. A site that keeps compiling and goes wrong comes back <code>ABSORBS</code>, and one that stays correct comes back <code>SAFE</code>.",
+      "tr": "<code>glyph_impact</code> recibe el cambio además del nombre. Cambiar cuántos parámetros recibe <code>looks_like_int</code> rompe seis sitios, cada uno con el error que va a dar: un llamador y los cinco tests <code>@example</code> de la propia función. Un sitio que sigue compilando y pasa a estar mal vuelve como <code>ABSORBS</code>, y uno que sigue siendo correcto vuelve como <code>SAFE</code>."
+    },
+    {
+      "id": "h-6c8987ea",
+      "kind": "html",
+      "en": "<a href=\"/answers/impact/#tests\">Which tests exercise this behaviour?</a>",
+      "tr": "<a href=\"/answers/impact/#tests\">¿Qué tests ejercitan este comportamiento?</a>"
+    },
+    {
+      "id": "h-c6c35077",
+      "kind": "html",
+      "en": "Under <code>change_behavior</code>, <code>glyph_impact</code> walks every caller of a function, and its <code>examples</code> list names the tests that reach it. Thirteen reach <code>is_digits</code>, through <code>looks_like_int</code> and <code>coerce_cell</code>, and none reaches <code>build</code> or anything above it. Only Glyph's own tests count: <code>@example</code> lines and <code>@doc</code> fences tagged <code>glyph @run</code>. A field read or a <code>match</code> arm inside a test is not indexed.",
+      "tr": "Con <code>change_behavior</code>, <code>glyph_impact</code> recorre todos los llamadores de una función, y su lista <code>examples</code> nombra los tests que llegan a ella. Trece llegan a <code>is_digits</code>, a través de <code>looks_like_int</code> y <code>coerce_cell</code>, y ninguno llega a <code>build</code> ni a nada por encima. Solo cuentan los tests propios de Glyph: líneas <code>@example</code> y bloques <code>@doc</code> marcados <code>glyph @run</code>. La lectura de un campo o un brazo de <code>match</code> dentro de un test no se indexa."
+    },
+    {
+      "id": "h-cf8c3d2a",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">Is there already a function that does what I need?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#is-there-already-a-function-for-this\">¿Ya existe una función que haga lo que necesito?</a>"
+    },
+    {
+      "id": "h-a80c31f1",
+      "kind": "html",
+      "en": "<code>glyph_signatures</code> searches by type, not by meaning. Asking for <code>fn(string) -&gt; bool</code> finds 13 exact matches, and two of them show why the names still matter: <code>sql::is_digit</code> tests one character and <code>table::is_digits</code> a whole string. Methods of <code>string</code>, <code>Array</code> and <code>number</code> are not searched.",
+      "tr": "<code>glyph_signatures</code> busca por tipo, no por significado. Pedir <code>fn(string) -&gt; bool</code> encuentra 13 coincidencias exactas, y dos de ellas muestran por qué los nombres siguen importando: <code>sql::is_digit</code> comprueba un carácter y <code>table::is_digits</code> una cadena entera. Los métodos de <code>string</code>, <code>Array</code> y <code>number</code> no se buscan."
+    },
+    {
+      "id": "h-2ce9c8f8",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">Which callers are affected?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does\">¿Qué llamadores se ven afectados?</a>"
+    },
+    {
+      "id": "h-f64005d5",
+      "kind": "html",
+      "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
+      "tr": "<code>glyph_references</code> separa cada arista que llega a un símbolo por relación: <code>CALLS</code>, <code>REFERENCES</code> para un uso que no es una llamada, y <code>FIELD_ACCESS</code> cuando preguntas por un campo. <code>value::is_null</code> tiene siete llamadas en dos archivos. Un archivo que no se puede parsear aparece en <code>unindexed</code> en lugar de buscarse, así que una lista vacía ahí significa que se leyeron todos los archivos."
+    },
+    {
+      "id": "h-2237499e",
+      "kind": "html",
+      "en": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">Can I make this change without violating existing contracts?</a>",
+      "tr": "<a href=\"/answers/ask-the-compiler/#the-second-question-an-agent-asks\">¿Puedo hacer este cambio sin romper contratos existentes?</a>"
+    },
+    {
+      "id": "h-1b1ce7bf",
+      "kind": "html",
+      "en": "Here a contract is what the compiler enforces: types, exhaustive matches and the <code>@example</code> tests. Glyph has no pre- or postconditions. Widening the first parameter of <code>coerce_cell</code> from <code>ColType</code> to <code>string</code> keeps every caller compiling, which <code>glyph_assignable</code> confirms, and <code>glyph_impact</code> lists the nine call sites. The function's own <code>match</code> over that parameter stops being exhaustive, so the language server's edit gate refuses the edit.",
+      "tr": "Aquí un contrato es lo que el compilador hace cumplir: tipos, matches exhaustivos y los tests <code>@example</code>. Glyph no tiene precondiciones ni postcondiciones. Ampliar el primer parámetro de <code>coerce_cell</code> de <code>ColType</code> a <code>string</code> deja compilando a todos los llamadores, como confirma <code>glyph_assignable</code>, y <code>glyph_impact</code> lista los nueve sitios de llamada. El propio <code>match</code> de la función sobre ese parámetro deja de ser exhaustivo, así que la puerta de edición del language server rechaza la edición."
+    },
+    {
+      "id": "h-4d2ef15b",
+      "kind": "html",
+      "en": "the edit gate, <code>glyph/applyEdit</code>, given the same change",
+      "tr": "la puerta de edición, <code>glyph/applyEdit</code>, con el mismo cambio"
     },
     {
       "id": "h-6e76aed0",

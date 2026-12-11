@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "index.html",
   "locale": "zh-cn",
-  "source_hash": "8375a486bdc32e95",
+  "source_hash": "8067686638e78b9c",
   "segments": [
     {
       "id": "title",
@@ -19,8 +19,8 @@
     {
       "id": "keywords",
       "kind": "keywords",
-      "en": "glyph, glyph language, glyph lang, glyphlang, programming language, typescript, transpiler, ai agents, llm",
-      "tr": "glyph, glyph language, glyphlang, 编程语言, typescript, 转译器, AI 智能体, llm"
+      "en": "glyph, glyph language, programming language, typescript, transpiler, ai agents, llm",
+      "tr": "glyph, glyph language, 编程语言, typescript, 转译器, AI 智能体, llm"
     },
     {
       "id": "a-0295b602",
@@ -41,10 +41,10 @@
       "tr": "AI 智能体来写， <span class=\"accent\">编译器来查。</span>"
     },
     {
-      "id": "h-312ac4ca",
+      "id": "h-3f5f8534",
       "kind": "html",
-      "en": "Glyph reads like TypeScript, with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. It compiles to readable TypeScript, so you keep node, npm and the code you already have.",
-      "tr": "Glyph 读起来像 TypeScript，只是去掉了逃生口：没有 <code>any</code>，没有类型断言，没有未经校验的数据，每种情况都要处理。它编译为可读的 TypeScript，node、npm 和你现有的代码都照常使用。"
+      "en": "Glyph is a statically typed programming language that compiles to readable TypeScript. It reads like TypeScript with the escape hatches removed: no <code>any</code>, no casts, no unchecked data, every case handled. You keep node, npm and the code you already have.",
+      "tr": "Glyph 是一门静态类型的编程语言，编译为可读的 TypeScript。它读起来像 TypeScript，只是去掉了逃生通道：没有 <code>any</code>，没有类型断言，没有未经校验的数据，每种情况都要处理。node、npm 和你已有的代码都可以继续使用。"
     },
     {
       "id": "a-0963fe9f",

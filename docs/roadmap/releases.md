@@ -131,7 +131,7 @@ go up and name the releases they cover. Each line below is one post; a topic
 leaves this list when its post is published.
 
 Published 2026-12-06: "Why TypeScript accepts `v["1e+21"]` and rejects
-`v["1e21"]`" (0.1.184, 0.1.199, 0.1.200; G439, G511, G576, D79).
+`v["1e21"]`" (0.1.184, 0.1.199, 0.1.200, 0.1.202; G439, G511, G576, G425, D79).
 
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

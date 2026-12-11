@@ -4,7 +4,7 @@ description: An array takes a string key in TypeScript only when String(Number(s
 layout: article
 nav: diary
 date: 2026-12-06
-covers: 0.1.184, 0.1.199, 0.1.200
+covers: 0.1.184, 0.1.199, 0.1.200, 0.1.202
 next_steps: |
   Where to go next
   Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
@@ -19,7 +19,8 @@ next_steps: |
         JavaScript prints the number it stands for. Glyph compiles to TypeScript and used to
         leave index keys for <code>tsc</code> to judge. Since 0.1.199 it checks every index key
         itself, on reads and writes, by the same rule. This post is about how that rule was
-        settled, an option we turned down, and the piece that ships next in 0.1.200.
+        settled, an option we turned down, and the fix to the emitted code that followed in
+        0.1.200.
       </p>
 
       <div class="detail">
@@ -433,7 +434,7 @@ declare function __glyph_index&lt;C, K extends keyof C&gt;(container: C, index: 
 
       <div class="code">
         <span class="cap">rows.glyph</span>
-<pre data-check="expect-error TS2345">module rows
+<pre>module rows
 
 pub fn put(v: Array&lt;string&gt;) -&gt; void {
   mut v["0"] = "x"
@@ -504,8 +505,8 @@ console.log(a, b);</pre>
           the same kind of defect.
         </p>
         <p>
-          The second way, which is what 0.1.200 will do, is to fix the helper. It is done when
-          four things hold:
+          The second way, which shipped in 0.1.200, was to fix the helper. Before writing it we
+          set four conditions it had to meet:
         </p>
         <ul>
           <li>The emitted read accepts exactly the keys <code>c[k]</code> accepts under
@@ -520,11 +521,43 @@ console.log(a, b);</pre>
             is in the table and has to stay refused.</li>
         </ul>
         <p>
-          There are two candidate implementations: overloads on the helper, or passing the key
-          through a separate check function. Overloads are the risk. One that falls back to an
-          index signature would quietly accept <code>"exec"</code> on a
-          <code>Record&lt;Mode, V&gt;</code>, which is the last thing a key check should do. The
-          table decides between them.
+          There were two candidate implementations: overloads on the helper, or passing the key
+          through a separate check function. Overloads were tried first, and the table rejected
+          them: they accepted <code>"exec"</code> on a <code>Record&lt;Mode, V&gt;</code> and
+          <code>v["01"]</code> on an array, both of which a direct read refuses. So 0.1.200 emits
+          a read as the direct read, and only the key goes through the check, which hands it
+          back with its own type. <code>tsc</code> then judges the read exactly as it judges
+          <code>c[k]</code>, and the same file passes:
+        </p>
+      </div>
+
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">the TypeScript 0.1.200 emits for rows.glyph</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return v[__glyph_key(v, "0")];
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The table grew to 7 containers by 31 keys, a tuple and a <code>ReadonlyArray</code>
+          among them, and it runs in the test suite, so a later change to the helper that gives
+          any cell a different verdict fails the build.
         </p>
 
         <h2 class="block-label">What it cost</h2>
@@ -540,18 +573,57 @@ console.log(a, b);</pre>
         </p>
         <p>
           0.1.184, which typed index reads, was breaking the same way, under
-          <code>--no-tsc</code> only. 0.1.200 widens what a read accepts, which on its own
-          breaks nothing; it will be marked Breaking only if running both versions says so.
+          <code>--no-tsc</code> only. 0.1.200 widened what a read accepts, and running both
+          versions found one program it refuses that 0.1.199 accepted. The old helper let a
+          literal index past the end of a tuple through, and a direct read does not:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error TS2493">module pair
+
+type Pair = extern_ts("[number, string]")
+
+pub fn third(t: Pair) -&gt; unknown {
+  return t[2]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (exit 1)</span>
+<pre>[TS2493] Error: tsc: Tuple type 'Pair' of length '2' has no element at index '2'.
+   ╭─[ pair:6:12 ]
+   │
+ 6 │   return t[2]
+   │            ┬  
+   │            ╰── Tuple type 'Pair' of length '2' has no element at index '2'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          So 0.1.200 is marked Breaking too, for that case only; <code>check --no-tsc</code> gives
+          the same answer under both versions.
+        </p>
+        <p>
+          It also had a side effect we did not catch before it shipped. With the read emitted
+          directly, <code>xs["push"](4)</code> ran as the method, so it changed <code>xs</code>
+          with no <code>mut</code>. Under 0.1.199 the helper handed back the bare method, and
+          calling it threw a <code>TypeError</code>. Neither checker said anything in either version. 0.1.202
+          refuses calling a method through a string index (E0234), so a method has one spelling.
         </p>
 
         <h2 class="block-label">What is still open</h2>
-        <p>
-          The helper fix above is the next release and has not shipped as of this post. Until
-          it does, three kinds of read pass <code>--no-tsc</code> and fail the full check with
-          TS2345: a numeric string such as <code>"0"</code> read from an array, the same from a
-          <code>Record&lt;number, V&gt;</code>, and a number read from a
-          <code>Record&lt;string, V&gt;</code>. The same writes are fine.
-        </p>
         <p>
           Some keys are not judged at all. A map keyed by a refined type or a type parameter, a
           key type the checker cannot read, and a key whose type the checker does not know are
@@ -621,10 +693,11 @@ glyph run: build failed; 1 diagnostic(s)</pre>
         <p>
           <code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed;
           <a href="/start/">Start here</a> has the install steps. The release notes for
-          <a href="/versions/2026-11/#0.1.184">0.1.184</a> and
-          <a href="/versions/2026-12/#0.1.199">0.1.199</a> say what each release changed. The rule itself is D79 in the
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
-          and 0.1.200's plan is in the
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">release roadmap</a>.
+          <a href="/versions/2026-11/#0.1.184">0.1.184</a>,
+          <a href="/versions/2026-12/#0.1.199">0.1.199</a>,
+          <a href="/versions/2026-12/#0.1.200">0.1.200</a> and
+          <a href="/versions/2026-12/#0.1.202">0.1.202</a> say what each release changed. The
+          rule itself is D79 in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
         </p>
       </div>

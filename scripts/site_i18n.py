@@ -323,9 +323,16 @@ def head_extra(ctx: Ctx) -> str:
             out.append(f'    <link rel="alternate" hreflang="{LOCALES[loc][0]}" href="{ORIGIN}{url_for(loc, ctx.url)}" />')
         out.append(f'    <link rel="alternate" hreflang="x-default" href="{ORIGIN}{ctx.url}" />')
     if ctx.loc in FONTS:
+        # The script's font is not needed to read the page (the system font
+        # stands in until it arrives, and display=swap says so), so its
+        # stylesheet loads without blocking the first render: as a print
+        # stylesheet switched to all once it has loaded, with a plain link
+        # for a reader without JavaScript.
+        href = f"https://fonts.googleapis.com/css2?family={FONTS[ctx.loc][1]}&display=swap"
+        out.append('    <link rel="preconnect" href="https://fonts.googleapis.com" />')
         out.append('    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />')
-        out.append('    <link href="https://fonts.googleapis.com/css2?family='
-                   f'{FONTS[ctx.loc][1]}&display=swap" rel="stylesheet" />')
+        out.append(f'    <link href="{href}" rel="stylesheet" media="print" onload="this.media=\'all\'" />')
+        out.append(f'    <noscript><link href="{href}" rel="stylesheet" /></noscript>')
     if ctx.loc == "en" and len(ctx.available) > 1 and ctx.url != "/404.html":
         out.append(autoselect_script(ctx))
     return "\n".join(out) + ("\n" if out else "")

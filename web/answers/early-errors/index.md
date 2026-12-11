@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-12-09. -->
+<!-- Markdown copy of https://glyphlang.io/answers/early-errors/, generated from the same source as the page. Last changed 2026-12-11. -->
 
 28 · Caught earlier
 
@@ -235,7 +235,7 @@ Five containers are covered in both directions now: `Option`, `Result`, `Array`,
 
 The `Nullable` case belongs on this page more than the others, because it is one `tsc` cannot make: the emitted `const v: number | null = 3` narrows back to `number` before the call is checked, so a boundary type that exists to make `null` visible was passing silently where an `int` was declared, and the Glyph checker was the only place it could have been caught.
 
-The same containers against a declared record or union came next. Since 0.1.130 `let user: User = json.parse(body)` is `E0204`, expected `User`, found `Result<unknown, Array<Issue>>`. Before, only `tsc` said so, which meant `glyph check --no-tsc`, the editor and the playground showed a clean file on the one line a boundary exists to get right.
+The same containers against a declared record or union came next. Since 0.1.130 `let user: User = json.parse(body)` is `E0204`, expected `User`, found `Result<unknown, Array<Issue>>`. Before, only `tsc` said so, which meant `glyph check --no-tsc`, the editor and the [playground](https://glyphlang.io/playground/) showed a clean file on the one line a boundary exists to get right.
 
 ### A misspelled member on an array or a string
 
@@ -529,4 +529,4 @@ Every code
 
   Separately, the read-site pin that keeps a `bool` or string-literal-union binding matchable follows a type alias only inside the module being emitted, so `pub type Ready = bool` in one module and `let r: catalog.Ready = false` in another still reaches `tsc` as `TS2678`. String-literal unions are covered across modules in all three import spellings, and since 0.1.123 the diagnostic names the declaration (expected `Mode`) under every spelling instead of printing its literal set under one of them.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 9 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 11 Dec 2026.

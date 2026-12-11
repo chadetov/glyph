@@ -257,6 +257,67 @@ complete: true</pre>
         says <code>complete: false</code>.
       </p>
 
+      <h2 class="ak-h" id="tests">Which tests does it find?<a class="ak-anchor" href="#tests" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph's own tests: an <code>@example</code> line above a declaration, and a
+        <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written
+        in TypeScript, or for a runner the build does not drive, is not in the index. Under
+        <code>change_behavior</code>, each entry in <code>examples</code> names the test's
+        <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a
+        <code>reach</code>. Asked about <code>is_digits</code> in
+        <code>examples/apps/csvql</code>, it finds 13 tests:
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">the rest of the answer, abridged</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>reach</code> is <code>CALLED</code> when every link in the chain is a call the
+        compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place
+        where the function is handed over as a value, as <code>indirect</code> does in the walk
+        above. <code>uncovered</code> is the list to read before you change what a function
+        returns: here it is <code>build</code> and every caller above it, which no test reaches.
+      </p>
+      <p class="ak-lede">
+        Some uses are not indexed, and the answer names them rather than leaving them out
+        silently. A field read or a <code>match</code> inside a test is one (G547): the field
+        index is written by the checker over the program, and the checker does not type the
+        tests. A renamed field still fails the test when the build runs it. A call through a
+        function stored in a record field, passed as a parameter or reached through an interface
+        method is another, and so is a callback from npm code. A test that reaches the change only
+        that way is not listed.
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
+
       <h2 class="ak-h" id="on-a-real-application">On a real application<a class="ak-anchor" href="#on-a-real-application" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/csvql</code>, an eleven-file CSV query engine in this repository,

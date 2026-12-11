@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ko",
-  "source_hash": "fab0d5495e4ecc0c",
+  "source_hash": "3b111b906a6daad9",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,10 @@
       "tr": "자세히 <span class=\"hint\">이것이 반영하는 컴파일러 테스트</span>"
     },
     {
-      "id": "h-b0f93c00",
+      "id": "h-213126ab",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would, and that the compiler stays silent at the other two.",
-      "tr": "이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, 나머지 두 곳에서는 컴파일러가 조용한지 확인합니다."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
+      "tr": "이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. <code>NOT_INDEXED</code>로 표시된 값 읽기는 0.1.185부터 체커에게서 E0204를 받습니다. 체커는 함수 값을 그것이 저장되는 타입과 비교하지만, impact는 아직 값을 거기까지 따라가지 않습니다."
     },
     {
       "id": "a-92dc7c75",
@@ -255,6 +255,36 @@
       "kind": "html",
       "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
       "tr": "<code>examples</code> 목록은 호출이 변경에 닿는 모든 <code>@example</code>과 그 사슬이고, <code>uncovered</code>는 어떤 예제도 닿지 않는 호출자입니다. 함수가 반환하는 값을 바꾸기 전에 읽어야 할 목록이 이것입니다. <code>main</code>은 두 번 닿지만 아무것도 그것을 실행해 보지 않습니다. <code>CALLED</code>는 예제가 컴파일러가 해석한 호출로 <code>normalize</code>에 닿는다는 뜻이지, 바꾼 줄을 실행한다는 뜻은 아닙니다. <code>--depth N</code>을 주면 일찍 멈추고 답에 <code>complete: false</code>가 나옵니다."
+    },
+    {
+      "id": "h-72aefee0",
+      "kind": "html",
+      "en": "Which tests does it find?",
+      "tr": "어떤 테스트를 찾나요?"
+    },
+    {
+      "id": "h-fa747665",
+      "kind": "html",
+      "en": "Glyph's own tests: an <code>@example</code> line above a declaration, and a <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under <code>change_behavior</code>, each entry in <code>examples</code> names the test's <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a <code>reach</code>. Asked about <code>is_digits</code> in <code>examples/apps/csvql</code>, it finds 13 tests:",
+      "tr": "Glyph 자체 테스트입니다. 선언 위의 <code>@example</code> 줄과 <code>glyph @run</code> 표시가 붙은 <code>@doc</code> 블록이며, 빌드는 둘 다 실행합니다. TypeScript로 작성한 테스트나 빌드가 돌리지 않는 러너용 테스트는 인덱스에 없습니다. <code>change_behavior</code>에서 <code>examples</code>의 각 항목은 테스트의 <code>owner</code>, 테스트에서 변경 지점까지의 호출 <code>chain</code>, 그리고 <code>reach</code>를 알려 줍니다. <code>examples/apps/csvql</code>의 <code>is_digits</code>에 대해 물으면 테스트 13개를 찾습니다."
+    },
+    {
+      "id": "h-42b9cced",
+      "kind": "html",
+      "en": "the rest of the answer, abridged",
+      "tr": "나머지 답변(요약)"
+    },
+    {
+      "id": "h-2cdf752c",
+      "kind": "html",
+      "en": "<code>reach</code> is <code>CALLED</code> when every link in the chain is a call the compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place where the function is handed over as a value, as <code>indirect</code> does in the walk above. <code>uncovered</code> is the list to read before you change what a function returns: here it is <code>build</code> and every caller above it, which no test reaches.",
+      "tr": "체인의 모든 고리가 컴파일러가 해석한 호출이면 <code>reach</code>는 <code>CALLED</code>이고, 함수를 값으로 넘기는 곳을 체인이 지나가면 <code>UNDETERMINED</code>입니다. 위 예의 <code>indirect</code>가 그런 경우입니다. <code>uncovered</code>는 함수의 반환값을 바꾸기 전에 읽어야 할 목록으로, 여기서는 <code>build</code>와 그 위의 모든 호출자이며 어떤 테스트도 닿지 않습니다."
+    },
+    {
+      "id": "h-8a2b87ed",
+      "kind": "html",
+      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "인덱싱되지 않는 사용도 있으며, 답은 이를 조용히 빼지 않고 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다."
     },
     {
       "id": "h-ed0c982f",

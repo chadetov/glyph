@@ -1,7 +1,7 @@
 ---
 title: Derleyici bir değişikliğin neyi bozacağını söyleyebilir mi? · Glyph
 description: glyph_impact, değiştirmek üzere olduğunuz tanımı ve düzenlemeyi alır; dosyaya dokunmadan önce her yer için bir hüküm ve bir gerekçeyle yanıt verir.
-source_hash: fab0d5495e4ecc0c
+source_hash: 3b111b906a6daad9
 prev: /answers/binary/ | &larr; Önceki | Binary veriyle çalışabilir miyim, yoksa her şey string mi?
 next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce derleyiciye bir sembolün ne olduğunu sorabilir mi?
 ---
@@ -79,7 +79,7 @@ next: /answers/ask-the-compiler/ | Sonraki &rarr; | Ajanım kod yazmadan önce d
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Aynı düzenleme, üç yer, üç hüküm ve her birindeki <code>because</code>, bir kategori etiketi değil, derleyicinin ürettiği cümlenin ta kendisidir.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">bunun yansıttığı derleyici testi</span></summary><div class="body">
           <p>
-            Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin diğer ikisinde sessiz kaldığını kontrol eder.
+            Bu, derleyicinin bu değişiklik için kendi testini yansıtır (<code>glyph-cli/tests/agent_loop.rs</code> içindeki <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>): test düzenlemeyi sonradan yapar ve E0211'in tam olarak <code>WILL_FAIL</code>'in söylediği yerde ortaya çıktığını ve derleyicinin <code>UNDETERMINED</code> olan yerde sessiz kaldığını kontrol eder. <code>NOT_INDEXED</code> olan değer okuması 0.1.185'ten beri checker'dan E0204 alır; checker bir fonksiyon değerini saklandığı tiple karşılaştırır, impact ise değeri henüz oraya kadar izlemez.
           </p>
         </div></details>
       </figure>
@@ -204,6 +204,51 @@ complete: true</pre>
       <p class="ak-lede">
         <code>examples</code> listesi, çağrıları değişikliğe ulaşan her <code>@example</code>'ı oraya giden zincirle birlikte verir; <code>uncovered</code> ise hiçbirinin ulaşmadığı çağıranlardır. Bir fonksiyonun döndürdüğünü değiştirmeden önce okunacak liste budur: <code>main</code> iki kez ulaşılıyor ve hiçbir şey onu denemiyor. <code>CALLED</code>, örneğin <code>normalize</code>'a derleyicinin çözümlediği çağrılarla ulaştığı anlamına gelir, değiştirdiğiniz satırı çalıştırdığı anlamına gelmez. <code>--depth N</code> yürüyüşü erken durdurur ve yanıt <code>complete: false</code> der.
       </p>
+
+      <h2 class="ak-h" id="tests">Hangi testleri buluyor?<a class="ak-anchor" href="#tests" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph'in kendi testlerini: bir bildirimin üstündeki <code>@example</code> satırını ve <code>glyph @run</code> ile işaretlenmiş bir <code>@doc</code> bloğunu. Build ikisini de çalıştırır. TypeScript ile yazılmış bir test ya da build'in sürmediği bir runner için yazılmış bir test indekste yoktur. <code>change_behavior</code> altında <code>examples</code>'taki her girdi testin <code>owner</code>'ını, testten değişikliğe giden çağrı <code>chain</code>'ini ve bir <code>reach</code> değerini verir. <code>examples/apps/csvql</code> içindeki <code>is_digits</code> sorulduğunda 13 test bulur:
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">yanıtın geri kalanı, kısaltılmış</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        Zincirdeki her halka derleyicinin çözdüğü bir çağrıysa <code>reach</code> <code>CALLED</code> olur; zincir, fonksiyonun bir değer olarak verildiği bir yerden geçiyorsa <code>UNDETERMINED</code> olur, yukarıdaki yürüyüşte <code>indirect</code>'in yaptığı gibi. <code>uncovered</code>, bir fonksiyonun döndürdüğü şeyi değiştirmeden önce okunacak listedir: burada <code>build</code> ve onun üstündeki bütün çağıranlardır, hiçbir test onlara ulaşmaz.
+      </p>
+      <p class="ak-lede">
+        Bazı kullanımlar indekslenmez ve yanıt bunları sessizce dışarıda bırakmak yerine adlarıyla verir. Bir testin içindeki alan okuması ya da <code>match</code> bunlardan biridir (G547): alan indeksi checker tarafından program üzerinden yazılır ve checker testlerin tiplerini çıkarmaz. Adı değiştirilen bir alan, build testi çalıştırdığında testi yine düşürür. Bir record alanında saklanan, parametre olarak geçirilen ya da bir interface metodu üzerinden ulaşılan bir fonksiyonla yapılan çağrı da bunlardan biridir, npm kodundan gelen bir callback de öyle. Değişikliğe yalnızca bu yoldan ulaşan bir test listelenmez.
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">Gerçek bir uygulamada<a class="ak-anchor" href="#on-a-real-application" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

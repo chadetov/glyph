@@ -1,7 +1,7 @@
 ---
 title: O compilador consegue dizer o que uma mudança vai quebrar? · Glyph
 description: glyph_impact recebe a declaração que você está prestes a mudar e a edição, e responde com um veredito e um motivo para cada ponto de uso, antes de você mexer no arquivo.
-source_hash: fab0d5495e4ecc0c
+source_hash: 3b111b906a6daad9
 prev: /answers/binary/ | &larr; Anterior | Consigo lidar com dados binários, ou tudo é string?
 next: /answers/ask-the-compiler/ | Próxima &rarr; | Meu agente pode perguntar ao compilador o que é um símbolo antes de escrever código?
 ---
@@ -79,7 +79,7 @@ next: /answers/ask-the-compiler/ | Próxima &rarr; | Meu agente pode perguntar a
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>A mesma edição, três pontos, três vereditos, e o <code>because</code> de cada um é a frase que o compilador de fato produz, não um rótulo de categoria.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o teste do compilador que isso espelha</span></summary><div class="body">
           <p>
-            Isso espelha o teste do próprio compilador para essa mudança (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> em <code>glyph-cli/tests/agent_loop.rs</code>): o teste faz a edição depois e confere que o E0211 aparece exatamente onde <code>WILL_FAIL</code> disse que apareceria, e que o compilador fica em silêncio nos outros dois.
+            Isso espelha o teste do próprio compilador para essa mudança (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> em <code>glyph-cli/tests/agent_loop.rs</code>): o teste faz a edição depois e confere que o E0211 aparece exatamente onde <code>WILL_FAIL</code> disse que apareceria e que o compilador fica em silêncio no ponto <code>UNDETERMINED</code>. A leitura do valor marcada <code>NOT_INDEXED</code> recebe E0204 do checker desde a 0.1.185, que compara um valor de função com o tipo em que ele é guardado; o impact ainda não segue o valor até lá.
           </p>
         </div></details>
       </figure>
@@ -204,6 +204,51 @@ complete: true</pre>
       <p class="ak-lede">
         A lista <code>examples</code> traz cada <code>@example</code> cujas chamadas alcançam a mudança, com a cadeia até ela, e <code>uncovered</code> são os chamadores que nenhum deles alcança. É a lista para ler antes de mudar o que uma função retorna: <code>main</code> é alcançado duas vezes e nada o exercita. <code>CALLED</code> quer dizer que o exemplo alcança <code>normalize</code> por chamadas que o compilador resolveu, não que ele executa a linha que você mudou. <code>--depth N</code> interrompe o percurso antes e a resposta diz <code>complete: false</code>.
       </p>
+
+      <h2 class="ak-h" id="tests">Quais testes ele encontra?<a class="ak-anchor" href="#tests" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Os testes do próprio Glyph: uma linha <code>@example</code> acima de uma declaração e um bloco <code>@doc</code> marcado com <code>glyph @run</code>. O build roda os dois. Um teste escrito em TypeScript, ou para um runner que o build não controla, não está no índice. Com <code>change_behavior</code>, cada entrada de <code>examples</code> nomeia o <code>owner</code> do teste, a <code>chain</code> de chamadas do teste até a mudança, e um <code>reach</code>. Perguntado sobre <code>is_digits</code> em <code>examples/apps/csvql</code>, ele encontra 13 testes:
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">o resto da resposta, resumido</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>reach</code> é <code>CALLED</code> quando cada elo da cadeia é uma chamada que o compilador resolveu, e <code>UNDETERMINED</code> quando a cadeia passa por um ponto onde a função é entregue como valor, como <code>indirect</code> faz no percurso acima. <code>uncovered</code> é a lista a ler antes de mudar o que uma função retorna: aqui ela é <code>build</code> e todos os chamadores acima dela, que nenhum teste alcança.
+      </p>
+      <p class="ak-lede">
+        Alguns usos não são indexados, e a resposta os nomeia em vez de deixá-los de fora em silêncio. A leitura de um campo ou um <code>match</code> dentro de um teste é um deles (G547): o índice de campos é escrito pelo checker sobre o programa, e o checker não tipa os testes. Um campo renomeado ainda faz o teste falhar quando o build o roda. Uma chamada por meio de uma função guardada num campo de record, passada como parâmetro ou alcançada por um método de interface é outro, e um callback vindo de código npm também. Um teste que só chega à mudança por esse caminho não aparece na lista.
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">Numa aplicação real<a class="ak-anchor" href="#on-a-real-application" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

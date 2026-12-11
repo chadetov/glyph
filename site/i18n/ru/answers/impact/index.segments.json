@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/impact/index.html",
   "locale": "ru",
-  "source_hash": "fab0d5495e4ecc0c",
+  "source_hash": "3b111b906a6daad9",
   "segments": [
     {
       "id": "title",
@@ -89,10 +89,10 @@
       "tr": "Подробнее <span class=\"hint\">тест компилятора, который это повторяет</span>"
     },
     {
-      "id": "h-b0f93c00",
+      "id": "h-213126ab",
       "kind": "html",
-      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would, and that the compiler stays silent at the other two.",
-      "tr": "Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в двух других местах компилятор молчит."
+      "en": "This mirrors the compiler's own test for the change (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> in <code>glyph-cli/tests/agent_loop.rs</code>): the test makes the edit afterward and checks that E0211 lands exactly where <code>WILL_FAIL</code> said it would and that the compiler stays silent at the <code>UNDETERMINED</code> one. The <code>NOT_INDEXED</code> value read gets E0204 from the checker since 0.1.185, which compares a function value with the type it is stored as; impact does not follow the value there yet.",
+      "tr": "Это повторяет собственный тест компилятора для этого изменения (<code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code> в <code>glyph-cli/tests/agent_loop.rs</code>): тест затем делает правку и проверяет, что E0211 появляется ровно там, где предсказал <code>WILL_FAIL</code>, а в месте <code>UNDETERMINED</code> компилятор молчит. Чтение значения с пометкой <code>NOT_INDEXED</code> с 0.1.185 получает от checker E0204: checker сравнивает значение-функцию с типом, в котором оно хранится, а impact пока не следит за значением до этого места."
     },
     {
       "id": "a-92dc7c75",
@@ -255,6 +255,36 @@
       "kind": "html",
       "en": "The <code>examples</code> list is every <code>@example</code> whose calls reach the change, with the chain that gets there, and <code>uncovered</code> is the callers none of them reaches. That is the list to read before you change what a function returns: <code>main</code> is reached twice and exercised by nothing. <code>CALLED</code> means the example reaches <code>normalize</code> through calls the compiler resolved, not that it runs the line you changed. <code>--depth N</code> stops the walk early and the answer says <code>complete: false</code>.",
       "tr": "Список <code>examples</code> содержит каждый <code>@example</code>, чьи вызовы доходят до изменения, с цепочкой до него, а <code>uncovered</code> это вызывающие, до которых не доходит ни один. Этот список стоит прочитать перед тем, как менять то, что функция возвращает: до <code>main</code> доходят дважды, и ничто его не проверяет. <code>CALLED</code> значит, что пример доходит до <code>normalize</code> через вызовы, которые разрешил компилятор, а не что он выполняет изменённую строку. <code>--depth N</code> останавливает обход раньше, и ответ говорит <code>complete: false</code>."
+    },
+    {
+      "id": "h-72aefee0",
+      "kind": "html",
+      "en": "Which tests does it find?",
+      "tr": "Какие тесты он находит?"
+    },
+    {
+      "id": "h-fa747665",
+      "kind": "html",
+      "en": "Glyph's own tests: an <code>@example</code> line above a declaration, and a <code>@doc</code> fence tagged <code>glyph @run</code>. The build runs both. A test written in TypeScript, or for a runner the build does not drive, is not in the index. Under <code>change_behavior</code>, each entry in <code>examples</code> names the test's <code>owner</code>, the <code>chain</code> of calls from the test to the change, and a <code>reach</code>. Asked about <code>is_digits</code> in <code>examples/apps/csvql</code>, it finds 13 tests:",
+      "tr": "Собственные тесты Glyph: строку <code>@example</code> над объявлением и блок <code>@doc</code> с пометкой <code>glyph @run</code>. Сборка запускает и те, и другие. Тест на TypeScript или для раннера, которым сборка не управляет, в индекс не попадает. С <code>change_behavior</code> каждая запись в <code>examples</code> называет <code>owner</code> теста, <code>chain</code> вызовов от теста до изменения и <code>reach</code>. На вопрос об <code>is_digits</code> в <code>examples/apps/csvql</code> он находит 13 тестов:"
+    },
+    {
+      "id": "h-42b9cced",
+      "kind": "html",
+      "en": "the rest of the answer, abridged",
+      "tr": "остальная часть ответа, в сокращении"
+    },
+    {
+      "id": "h-2cdf752c",
+      "kind": "html",
+      "en": "<code>reach</code> is <code>CALLED</code> when every link in the chain is a call the compiler resolved, and <code>UNDETERMINED</code> when the chain passes through a place where the function is handed over as a value, as <code>indirect</code> does in the walk above. <code>uncovered</code> is the list to read before you change what a function returns: here it is <code>build</code> and every caller above it, which no test reaches.",
+      "tr": "<code>reach</code> равен <code>CALLED</code>, когда каждое звено цепочки это вызов, который разрешил компилятор, и <code>UNDETERMINED</code>, когда цепочка проходит через место, где функция передаётся как значение, как делает <code>indirect</code> в обходе выше. <code>uncovered</code> это список, который стоит прочитать, прежде чем менять то, что возвращает функция: здесь это <code>build</code> и все вызывающие выше, до которых не доходит ни один тест."
+    },
+    {
+      "id": "h-8a2b87ed",
+      "kind": "html",
+      "en": "Some uses are not indexed, and the answer names them rather than leaving them out silently. A field read or a <code>match</code> inside a test is one (G547): the field index is written by the checker over the program, and the checker does not type the tests. A renamed field still fails the test when the build runs it. A call through a function stored in a record field, passed as a parameter or reached through an interface method is another, and so is a callback from npm code. A test that reaches the change only that way is not listed.",
+      "tr": "Некоторые использования не индексируются, и ответ называет их, а не молча опускает. Чтение поля или <code>match</code> внутри теста одно из них (G547): индекс полей записывает checker по программе, а checker не типизирует тесты. Переименованное поле всё равно уронит тест, когда сборка его запустит. Вызов через функцию, хранящуюся в поле record, переданную как параметр или доступную через метод интерфейса, тоже не индексируется, как и callback из кода npm. Тест, который доходит до изменения только таким путём, в список не попадает."
     },
     {
       "id": "h-ed0c982f",

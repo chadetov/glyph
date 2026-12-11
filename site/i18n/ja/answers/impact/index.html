@@ -1,7 +1,7 @@
 ---
 title: 変更が何を壊すかをコンパイラは教えてくれるか？ · Glyph
 description: glyph_impact は、これから変更する宣言とその編集を受け取り、ファイルに触れる前に、すべての箇所について判定と理由を返します。
-source_hash: fab0d5495e4ecc0c
+source_hash: 3b111b906a6daad9
 prev: /answers/binary/ | &larr; 前へ | バイナリデータは扱えるのか、それとも何でも文字列なのか
 next: /answers/ask-the-compiler/ | 次へ &rarr; | エージェントは、コードを書く前にシンボルが何なのかをコンパイラに聞けますか？
 ---
@@ -79,7 +79,7 @@ next: /answers/ask-the-compiler/ | 次へ &rarr; | エージェントは、コ�
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同じ編集、3 つの箇所、3 つの判定。それぞれの <code>because</code> はカテゴリのラベルではなく、コンパイラが実際に出す文です。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">これと同じ内容のコンパイラのテスト</span></summary><div class="body">
           <p>
-            これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所にだけ出て、残りの 2 か所ではコンパイラが何も言わないことを確認しています。
+            これはこの変更に対するコンパイラ自身のテスト（<code>glyph-cli/tests/agent_loop.rs</code> の <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）と同じ内容です。テストはそのあと実際に編集を行い、E0211 が <code>WILL_FAIL</code> の予告どおりの場所に出て、<code>UNDETERMINED</code> の場所ではコンパイラが何も言わないことを確認しています。<code>NOT_INDEXED</code> の値の読み出しには、0.1.185 からチェッカーが E0204 を出します。チェッカーは関数の値を格納先の型と比べますが、impact はまだそこまで値を追いません。
           </p>
         </div></details>
       </figure>
@@ -204,6 +204,51 @@ complete: true</pre>
       <p class="ak-lede">
         <code>examples</code> は、呼び出しが変更に届くすべての <code>@example</code> と、そこまでの連鎖の一覧です。<code>uncovered</code> は、どの例も届かない呼び出し元です。関数の返す値を変える前に読むべきなのはこの一覧で、<code>main</code> は 2 回届くのに、何もそれを試していません。<code>CALLED</code> は、例がコンパイラの解決した呼び出しを通って <code>normalize</code> に届くという意味で、変更した行を実行するという意味ではありません。<code>--depth N</code> を付けると途中で止まり、答えには <code>complete: false</code> と出ます。
       </p>
+
+      <h2 class="ak-h" id="tests">どのテストを見つけますか？<a class="ak-anchor" href="#tests" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph 自身のテストです。宣言の上の <code>@example</code> 行と、<code>glyph @run</code> を付けた <code>@doc</code> ブロックで、ビルドはどちらも実行します。TypeScript で書いたテストや、ビルドが動かさないランナー向けのテストはインデックスにありません。<code>change_behavior</code> では、<code>examples</code> の各エントリがテストの <code>owner</code>、テストから変更までの呼び出しの <code>chain</code>、そして <code>reach</code> を示します。<code>examples/apps/csvql</code> の <code>is_digits</code> について聞くと、13 個のテストが見つかります。
+      </p>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">$ glyph query impact --entity table::is_digits --change change_behavior</span>
+<pre>{
+  "chain": [
+    "table::coerce_cell",
+    "table::looks_like_int",
+    "table::is_digits"
+  ],
+  "context": "example",
+  "line": 79,
+  "owner": "table::coerce_cell",
+  "path": "table.glyph",
+  "reach": "CALLED",
+  "text": "coerce_cell(\"int\", \"42\") == Some(Num({ n: 42 }))"
+}</pre>
+        </div>
+        <div class="code term">
+          <span class="cap">答えの残り（要約）</span>
+<pre>examples:
+  5 tests owned by table::looks_like_int  CALLED
+  8 tests owned by table::coerce_cell     CALLED
+uncovered: ["table::build", "main::load_table",
+  "main::load_tables", "main::answer", "main::main"]
+complete: true</pre>
+        </div>
+      </div>
+      <p class="ak-lede">
+        <code>reach</code> は、チェーンのどのつながりもコンパイラが解決した呼び出しであれば <code>CALLED</code>、関数が値として渡される場所をチェーンが通る場合は <code>UNDETERMINED</code> です。上の例の <code>indirect</code> がそれにあたります。<code>uncovered</code> は関数の戻り値を変える前に読むべきリストで、ここでは <code>build</code> とその上のすべての呼び出し元であり、どのテストも届いていません。
+      </p>
+      <p class="ak-lede">
+        インデックスされない使い方もあり、答えはそれを黙って省かずに名前を挙げます。テストの中のフィールド読み出しや <code>match</code> がその 1 つです（G547）。フィールドのインデックスはチェッカーがプログラムに対して書き出すもので、チェッカーはテストを型付けしません。それでも名前を変えたフィールドは、ビルドがテストを実行したときに失敗させます。レコードのフィールドに入れた関数、引数として渡した関数、インターフェースのメソッド経由の呼び出しも同様で、npm のコードからのコールバックもそうです。その経路でしか変更に届かないテストはリストに出ません。
+      </p>
+      <div class="code">
+        <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
+<pre>"a field access inside an `@example` or a `@doc` `glyph @run` fence. The example
+gate compiles those, and the field-use relation is written by the checker pass over
+the program, which does not type them, so a renamed field breaks the test and the
+gate is what reports it (G547)."</pre>
+      </div>
 
       <h2 class="ak-h" id="on-a-real-application">実際のアプリケーションで<a class="ak-anchor" href="#on-a-real-application" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">

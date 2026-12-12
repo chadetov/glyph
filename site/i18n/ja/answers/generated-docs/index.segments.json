@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "587abb57cb44eb80",
+  "source_hash": "8d2bd6fa2a007b46",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "診断のエントリには、カタログの説明文、1 行の修正方法、詳しい説明、そしてコンパイラが実際に出した診断から取った help と note が入っています。"
     },
     {
-      "id": "h-61717901",
+      "id": "h-f830d95b",
       "kind": "html",
-      "en": "51 of the 77 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 26 say the corpus has no case for it.",
-      "tr": "77 個のコードのうち 51 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 26 個には、コーパスにケースがないと書かれています。"
+      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "tr": "97 個のコードのうち 57 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 40 個には、コーパスにケースがないと書かれています。"
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "詳細 <span class=\"hint\">3 つのコピーを 1 つにまとめた</span>"
     },
     {
-      "id": "h-3b207613",
+      "id": "h-0f1f58df",
       "kind": "html",
-      "en": "77 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "77 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。"
+      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "97 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。"
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "prelude、stdlib、設計判断"
     },
     {
-      "id": "h-94089cbd",
+      "id": "h-08bf84a4",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 40 modules and 340 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude は、名前解決で参照される 24 個の名前と、それぞれが何であるかです。stdlib は 40 モジュール、340 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。"
+      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude は、名前解決で参照される 24 個の名前と、それぞれが何であるかです。stdlib は 42 モジュール、367 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。"
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "詳細 <span class=\"hint\">エクスポートの分かれ方</span>"
     },
     {
-      "id": "h-126fc4da",
+      "id": "h-75da957e",
       "kind": "html",
-      "en": "The exports split three ways and never two: 129 signatures are modeled in every position, 46 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 165 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "エクスポートは必ず 3 つに分かれ、2 つになることはありません。129 個はすべての位置がモデル化されたシグネチャ、46 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられて残りの位置の数を示す行が付きます。165 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
+      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "エクスポートは必ず 3 つに分かれ、2 つになることはありません。155 個はすべての位置がモデル化されたシグネチャ、58 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられて残りの位置の数を示す行が付きます。154 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +239,10 @@
       "tr": "経緯 <span class=\"hint\"><code>duplicate_numbers</code> がある理由</span>"
     },
     {
-      "id": "h-d02a769f",
+      "id": "h-b6f58abf",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 49 decisions today, D1 to D49.",
-      "tr": "<code>duplicate_numbers</code> があるのは、生成器が仕様書自身の一覧を読むからです。初めて動かしたとき、どちらも D43 と番号が付いた 2 つの異なる設計判断を見つけ、<code>\"duplicate_numbers\": [43]</code> と出力しました。重複を勝手にまとめるのではなく衝突として報告したので、誰かが気づけたのです。コンパイラには D 番号をキーにしている箇所がないので、影響を受けたプログラムはありませんでした。影響を受けたのは、引用をたどる読者です。これは修正済みです。D43 は <code>mut</code>-across-<code>await</code> の規則で、<code>never</code> は D47 なので、一覧は空で返ります。現在の設計判断は D1 から D49 までの 49 個です。"
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "<code>duplicate_numbers</code> があるのは、生成器が仕様書自身の一覧を読むからです。初めて動かしたとき、どちらも D43 と番号が付いた 2 つの異なる設計判断を見つけ、<code>\"duplicate_numbers\": [43]</code> と出力しました。重複を勝手にまとめるのではなく衝突として報告したので、誰かが気づけたのです。コンパイラには D 番号をキーにしている箇所がないので、影響を受けたプログラムはありませんでした。影響を受けたのは、引用をたどる読者です。これは修正済みです。D43 は <code>mut</code>-across-<code>await</code> の規則で、<code>never</code> は D47 なので、一覧は空で返ります。現在の設計判断は D1 から D100 までの 80 個です。"
     },
     {
       "id": "h-8539cac7",
@@ -275,10 +275,10 @@
       "tr": "詳細 <span class=\"hint\">カバー範囲と、<code>catches/</code> のコーパス</span>"
     },
     {
-      "id": "h-0eeb8564",
+      "id": "h-b6a24747",
       "kind": "html",
-      "en": "With no code it lists 117 cases over 53 of the 77 codes in 0.1.149, and names the 24 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "コードを指定しないと、0.1.149 では 77 個のコードのうち 53 個にわたる 117 件のケースが一覧され、ケースのない 24 個のコードも名前が示されます。返ってきたものからカバー範囲を推測させることはしません。もう 1 つのコーパス <code>catches/</code> は、<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を対にしたもので、該当するものがあれば同じ回答に含まれます。どちらもディレクトリそのものから埋め込まれるので、どちらかにケースを追加すれば、別の箇所を忘れずに編集しなくても回答に反映されます。"
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "コードを指定しないと、0.1.229 では 97 個のコードのうち 65 個にわたる 172 件のケースが一覧され、ケースのない 32 個のコードも名前が示されます。返ってきたものからカバー範囲を推測させることはしません。もう 1 つのコーパス <code>catches/</code> は、<code>tsc --strict</code> が受け入れるプログラムと、それを拒否する Glyph を対にしたもので、該当するものがあれば同じ回答に含まれます。どちらもディレクトリそのものから埋め込まれるので、どちらかにケースを追加すれば、別の箇所を忘れずに編集しなくても回答に反映されます。"
     },
     {
       "id": "h-94746f75",
@@ -401,10 +401,10 @@
       "tr": "詳細"
     },
     {
-      "id": "h-c8eadb90",
+      "id": "h-1946f2e0",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 77 diagnostic codes, 51 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions parsed from the spec, and the eleven tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。77 個の診断コード（うち 51 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、340 個のエクスポートを持つ 40 個の stdlib モジュール、仕様書からパースした 49 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 11 個のツールです。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。97 個の診断コード（うち 57 個はコンパイル済みの反例付き）、32 個の予約語、24 個の prelude の名前、367 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 80 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 12 個のツールです。"
     },
     {
       "id": "h-4b53aa9d",
@@ -455,28 +455,28 @@
       "tr": "この文書には誤ったプログラムの件数が 2 つ出てくるが、数えているものが違う"
     },
     {
-      "id": "h-be03024b",
+      "id": "h-e9754221",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 51 of the 77 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 117 cases over 53 codes in 0.1.149 because it reads the refusals in <code>catches/</code> as well; the next release adds the 22 refusals added to <code>catches/</code> since, for 139 cases over 55 codes.",
-      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。77 個のコードのうち 51 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.149 では 53 個のコードにわたる 117 件のケースを一覧します。次のリリースでは、その後 <code>catches/</code> に追加された 22 件の拒否が加わり、55 個のコードにわたる 139 件になります。"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。97 個のコードのうち 57 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。"
     },
     {
-      "id": "h-691ffd15",
+      "id": "h-fe97a2fc",
       "kind": "html",
-      "en": "In 0.1.149, 24 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "0.1.149 では 24 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答は例をでっち上げずにそのコードの名前を示します。"
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "tr": "0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答は例をでっち上げずにそのコードの名前を示します。"
     },
     {
-      "id": "h-b98b950b",
+      "id": "h-51020527",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature",
-      "tr": "stdlib の 340 個のエクスポートのうち 165 個はシグネチャなしで返る"
+      "en": "154 of the 367 stdlib exports come back with no signature",
+      "tr": "stdlib の 367 個のエクスポートのうち 154 個はシグネチャなしで返る"
     },
     {
-      "id": "h-7158d2ba",
+      "id": "h-6b32cc1a",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/io::println</code> reports <code>kind: null</code> with that reason.",
-      "tr": "stdlib の 340 個のエクスポートのうち 165 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/result::all</code> や <code>std/io::println</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。"
+      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "stdlib の 367 個のエクスポートのうち 154 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/result::all</code> や <code>std/bytes::concat</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。"
     },
     {
       "id": "h-f773b8d6",

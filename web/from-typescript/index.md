@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-11-22. -->
+<!-- Markdown copy of https://glyphlang.io/from-typescript/, generated from the same source as the page. Last changed 2026-12-12. -->
 
 Coming from TypeScript
 
@@ -154,7 +154,7 @@ If you build with AI agents on a TypeScript codebase, these are the daily costs.
 
 ## The off-switches TypeScript gives you, and what Glyph has instead
 
-Each TypeScript construct below tells the checker to stop checking. None of them is Glyph syntax. The middle column is what `glyph check --no-tsc` printed for each one on 0.1.149.
+Each TypeScript construct below tells the checker to stop checking. None of them is Glyph syntax. The middle column is what `glyph check --no-tsc` printed for each one on 0.1.229.
 
 | TypeScript | In Glyph | What you write instead |
 

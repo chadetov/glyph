@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "es",
-  "source_hash": "587abb57cb44eb80",
+  "source_hash": "8d2bd6fa2a007b46",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Una entrada de diagnóstico lleva la frase del catálogo, el arreglo en una línea, la explicación larga, y la ayuda y la nota tomadas de un diagnóstico que el compilador generó."
     },
     {
-      "id": "h-61717901",
+      "id": "h-f830d95b",
       "kind": "html",
-      "en": "51 of the 77 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 26 say the corpus has no case for it.",
-      "tr": "51 de los 77 códigos llevan además un programa incorrecto que genera el código, compilado en el momento en que lo pides; los otros 26 dicen que el corpus no tiene ningún caso para ellos."
+      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "tr": "57 de los 97 códigos llevan además un programa incorrecto que genera el código, compilado en el momento en que lo pides; los otros 40 dicen que el corpus no tiene ningún caso para ellos."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Detalles <span class=\"hint\">tres copias fusionadas en una</span>"
     },
     {
-      "id": "h-3b207613",
+      "id": "h-0f1f58df",
       "kind": "html",
-      "en": "77 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "77 códigos salen de una sola tabla del compilador, y <code>docs/error-codes.md</code> y la tabla del catálogo del documento de arranque del agente se escriben a partir de ella con un script que falla si se desfasan. Unir las tres copias que existían sacó a la luz un código con explicación y sin sitio en la lista, y una fila cuya barra vertical escapada había roto sin avisar la tabla en la que estaba."
+      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "97 códigos salen de una sola tabla del compilador, y <code>docs/error-codes.md</code> y la tabla del catálogo del documento de arranque del agente se escriben a partir de ella con un script que falla si se desfasan. Unir las tres copias que existían sacó a la luz un código con explicación y sin sitio en la lista, y una fila cuya barra vertical escapada había roto sin avisar la tabla en la que estaba."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "El preludio, la librería estándar y las decisiones"
     },
     {
-      "id": "h-94089cbd",
+      "id": "h-08bf84a4",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 40 modules and 340 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "El preludio son los 24 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 40 módulos y 340 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir."
+      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "El preludio son los 24 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 42 módulos y 367 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Detalles <span class=\"hint\">cómo se dividen los exports</span>"
     },
     {
-      "id": "h-126fc4da",
+      "id": "h-75da957e",
       "kind": "html",
-      "en": "The exports split three ways and never two: 129 signatures are modeled in every position, 46 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 165 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Los exports se dividen en tres grupos y nunca en dos: 129 firmas están modeladas en todas las posiciones, 46 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 165 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa."
+      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Los exports se dividen en tres grupos y nunca en dos: 155 firmas están modeladas en todas las posiciones, 58 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 154 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +239,10 @@
       "tr": "Historia <span class=\"hint\">por qué existe <code>duplicate_numbers</code></span>"
     },
     {
-      "id": "h-d02a769f",
+      "id": "h-b6f58abf",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 49 decisions today, D1 to D49.",
-      "tr": "<code>duplicate_numbers</code> está ahí porque el generador lee la propia lista de la especificación, y la primera vez que se ejecutó encontró dos decisiones distintas numeradas como D43 e imprimió <code>\"duplicate_numbers\": [43]</code>. Informa de una colisión en lugar de eliminar el duplicado, y así es como alguien se enteró. Nada en el compilador depende de un número D, así que ningún programa se vio afectado; quien seguía una cita, sí. Ese ya está corregido: D43 es la regla de <code>mut</code> a través de <code>await</code> y <code>never</code> es D47, así que la lista vuelve vacía. Hoy hay 49 decisiones, de D1 a D49."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "<code>duplicate_numbers</code> está ahí porque el generador lee la propia lista de la especificación, y la primera vez que se ejecutó encontró dos decisiones distintas numeradas como D43 e imprimió <code>\"duplicate_numbers\": [43]</code>. Informa de una colisión en lugar de eliminar el duplicado, y así es como alguien se enteró. Nada en el compilador depende de un número D, así que ningún programa se vio afectado; quien seguía una cita, sí. Ese ya está corregido: D43 es la regla de <code>mut</code> a través de <code>await</code> y <code>never</code> es D47, así que la lista vuelve vacía. Hoy hay 80 decisiones, de D1 a D100."
     },
     {
       "id": "h-8539cac7",
@@ -275,10 +275,10 @@
       "tr": "Detalles <span class=\"hint\">cobertura, y el corpus de <code>catches/</code></span>"
     },
     {
-      "id": "h-0eeb8564",
+      "id": "h-b6a24747",
       "kind": "html",
-      "en": "With no code it lists 117 cases over 53 of the 77 codes in 0.1.149, and names the 24 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "Sin código, lista 117 casos sobre 53 de los 77 códigos en la 0.1.149, y nombra los 24 que no tienen ninguno en lugar de dejar que deduzcas la cobertura a partir de lo que vuelve. Un segundo corpus, <code>catches/</code>, empareja un programa que <code>tsc --strict</code> acepta con el Glyph que lo rechaza, y esos vuelven en la misma respuesta cuando existen. Los dos se incrustan directamente desde los directorios, así que un caso añadido a cualquiera de ellos aparece en la respuesta sin una segunda edición que recordar."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "Sin código, lista 172 casos sobre 65 de los 97 códigos en la 0.1.229, y nombra los 32 que no tienen ninguno en lugar de dejar que deduzcas la cobertura a partir de lo que vuelve. Un segundo corpus, <code>catches/</code>, empareja un programa que <code>tsc --strict</code> acepta con el Glyph que lo rechaza, y esos vuelven en la misma respuesta cuando existen. Los dos se incrustan directamente desde los directorios, así que un caso añadido a cualquiera de ellos aparece en la respuesta sin una segunda edición que recordar."
     },
     {
       "id": "h-94746f75",
@@ -401,10 +401,10 @@
       "tr": "Detalles"
     },
     {
-      "id": "h-c8eadb90",
+      "id": "h-1946f2e0",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 77 diagnostic codes, 51 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions parsed from the spec, and the eleven tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> emite siete secciones a partir del compilador: 77 códigos de diagnóstico, 51 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 24 nombres del preludio, 40 módulos de la librería estándar con 340 exports, 49 decisiones del lenguaje extraídas de la especificación y las once herramientas con sus verbos de <code>glyph query</code> y sus manuales completos."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> emite siete secciones a partir del compilador: 97 códigos de diagnóstico, 57 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 24 nombres del preludio, 42 módulos de la librería estándar con 367 exports, 80 decisiones del lenguaje extraídas de la especificación y las doce herramientas con sus verbos de <code>glyph query</code> y sus manuales completos."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,28 +455,28 @@
       "tr": "En este documento aparecen dos recuentos de programas incorrectos y cuentan cosas distintas"
     },
     {
-      "id": "h-be03024b",
+      "id": "h-e9754221",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 51 of the 77 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 117 cases over 53 codes in 0.1.149 because it reads the refusals in <code>catches/</code> as well; the next release adds the 22 refusals added to <code>catches/</code> since, for 139 cases over 55 codes.",
-      "tr": "En este documento aparecen dos recuentos de programas incorrectos y cuentan cosas distintas: 51 de los 77 códigos llevan un contraejemplo de <code>tests/negative/</code>, y <code>glyph llms --negative</code> lista 117 casos sobre 53 códigos en la 0.1.149 porque también lee los rechazos de <code>catches/</code>; la próxima versión añade los 22 rechazos añadidos a <code>catches/</code> desde entonces, para un total de 139 casos sobre 55 códigos."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "En este documento aparecen dos recuentos de programas incorrectos y cuentan cosas distintas: 57 de los 97 códigos llevan un contraejemplo de <code>tests/negative/</code>, y <code>glyph llms --negative</code> lista 172 casos sobre 65 códigos en la 0.1.229 porque también lee los rechazos de <code>catches/</code>."
     },
     {
-      "id": "h-691ffd15",
+      "id": "h-fe97a2fc",
       "kind": "html",
-      "en": "In 0.1.149, 24 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "En la 0.1.149, 24 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra en lugar de inventarse uno."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "tr": "En la 0.1.229, 32 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra en lugar de inventarse uno."
     },
     {
-      "id": "h-b98b950b",
+      "id": "h-51020527",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature",
-      "tr": "165 de los 340 exports de la librería estándar vuelven sin firma"
+      "en": "154 of the 367 stdlib exports come back with no signature",
+      "tr": "154 de los 367 exports de la librería estándar vuelven sin firma"
     },
     {
-      "id": "h-7158d2ba",
+      "id": "h-6b32cc1a",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/io::println</code> reports <code>kind: null</code> with that reason.",
-      "tr": "165 de los 340 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/result::all</code> o <code>std/io::println</code> informa <code>kind: null</code> con ese motivo."
+      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "154 de los 367 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/result::all</code> o <code>std/bytes::concat</code> informa <code>kind: null</code> con ese motivo."
     },
     {
       "id": "h-f773b8d6",

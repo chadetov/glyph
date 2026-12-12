@@ -1,7 +1,7 @@
 ---
 title: 에이전트가 읽는 문서는 생성된 것인가요? · Glyph
 description: glyph llms --json은 진단, prelude, stdlib 시그니처, 언어 결정을 컴파일러 자체 테이블에서 출력하므로 어긋날 수 없습니다.
-source_hash: 587abb57cb44eb80
+source_hash: 8d2bd6fa2a007b46
 prev: /answers/repair-protocol/ | &larr; 이전 | 빌드가 실패하면 컴파일러가 에이전트에게 고치는 방법을 알려 주나요?
 next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이전트가 원래 라이브러리를 직접 가져오지 못하게 막을 수 있나요?
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
       <p class="ak-lede">
         진단 항목에는 목록의 설명 문장, 한 줄짜리 수정 방법, 자세한 설명, 그리고 컴파일러가 실제로 낸 진단에서 가져온 도움말과 참고 사항이 담깁니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 77개 중 51개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 26개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 97개 중 57개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 40개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">사본 세 개를 하나로 합친 과정</span></summary><div class="body">
         <p>
-          코드 77개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
+          코드 97개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude, stdlib, 그리고 결정들<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude는 resolver가 해석에 쓰는 이름 24개와 각각이 무엇인지입니다. stdlib는 모듈 40개와 export 340개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
+        prelude는 resolver가 해석에 쓰는 이름 24개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 367개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
       </p>
       <div class="two-up">
         <div class="code">
@@ -93,10 +93,10 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
       "fn(Array&lt;T&gt;, fn(T) -&gt; bool) -&gt; Option&lt;T&gt;" },
   { "name": "fold",
     "signature":
-      "fn(Array&lt;T&gt;, U, fn(U, T) -&gt; U) -&gt; U" } ] }
+      "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 129, "partially_modeled": 46,
-"unmodeled": 165</pre>
+"modeled": 155, "partially_modeled": 58,
+"unmodeled": 154</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude"와 "decisions"</span>
@@ -105,7 +105,7 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
   { "name": "Ok",  "role": "value" },
   { "name": "par", "role": "namespace" }, ... ] }
 
-"decisions": { "count": 49,
+"decisions": { "count": 80,
   "duplicate_numbers": [],
   "decisions": [
     { "id": "D9",
@@ -117,12 +117,12 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">export가 나뉘는 방식</span></summary><div class="body">
         <p>
-          export는 세 가지로 나뉘고 절대 두 가지로 뭉치지 않습니다. 129개는 모든 위치가 모델링된 시그니처이고, 46개는 매개변수 타입 자리에 <code>?</code>가 있어 몇 자리가 남았는지 알려 주는 줄과 함께 <code>partially_modeled</code>로 세며, 165개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되는 일은 없습니다.
+          export는 세 가지로 나뉘고 절대 두 가지로 뭉치지 않습니다. 155개는 모든 위치가 모델링된 시그니처이고, 58개는 매개변수 타입 자리에 <code>?</code>가 있어 몇 자리가 남았는지 알려 주는 줄과 함께 <code>partially_modeled</code>로 세며, 154개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되는 일은 없습니다.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint"><code>duplicate_numbers</code>가 있는 이유</span></summary><div class="body">
         <p>
-          <code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문인데, 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>"duplicate_numbers": [43]</code>을 출력했습니다. 중복을 지우지 않고 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 D1부터 D49까지 49개입니다.
+          <code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문인데, 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>"duplicate_numbers": [43]</code>을 출력했습니다. 중복을 지우지 않고 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 D1부터 D100까지 80개입니다.
         </p>
       </div></details>
 
@@ -155,7 +155,7 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">커버리지, 그리고 <code>catches/</code> 코퍼스</span></summary><div class="body">
         <p>
-          코드를 지정하지 않으면 0.1.149에서 코드 77개 중 53개에 걸친 사례 117개를 나열하고, 돌아온 결과에서 커버리지를 추론하게 두는 대신 사례가 없는 24개를 짚어 줍니다. 두 번째 코퍼스인 <code>catches/</code>는 <code>tsc --strict</code>가 받아들이는 프로그램과 이를 거부하는 Glyph를 짝짓고, 있으면 같은 답에 함께 돌아옵니다. 둘 다 디렉터리 자체에서 포함되므로, 어느 쪽에 사례를 추가하든 따로 기억해서 고칠 것 없이 답에 들어갑니다.
+          코드를 지정하지 않으면 0.1.229에서 코드 97개 중 65개에 걸친 사례 172개를 나열하고, 돌아온 결과에서 커버리지를 추론하게 두는 대신 사례가 없는 32개를 짚어 줍니다. 두 번째 코퍼스인 <code>catches/</code>는 <code>tsc --strict</code>가 받아들이는 프로그램과 이를 거부하는 Glyph를 짝짓고, 있으면 같은 답에 함께 돌아옵니다. 둘 다 디렉터리 자체에서 포함되므로, 어느 쪽에 사례를 추가하든 따로 기억해서 고칠 것 없이 답에 들어갑니다.
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 77개(그중 51개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 명세에서 파싱한 언어 결정 49개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열한 개입니다.</p>
+                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열두 개입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code>와 안내 문서의 진단 테이블은 컴파일러 자체 코드 테이블에서 씁니다</span></span>
@@ -224,13 +224,13 @@ next: /answers/banned-imports/ | 다음 &rarr; | 래퍼가 있는데도 에이�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 77개 중 51개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.149에서 코드 53개에 걸친 사례 117개를 나열합니다. 다음 릴리스에는 그 뒤 <code>catches/</code>에 추가된 거부 사례 22개가 더해져 코드 55개에 걸친 사례 139개가 됩니다.</p>
+                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 97개 중 57개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.149에서 코드 24개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 하나를 지어내는 대신 그 코드들을 짚어 줍니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 340개 중 165개는 시그니처 없이 돌아옵니다</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 하나를 지어내는 대신 그 코드들을 짚어 줍니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>stdlib export 340개 중 165개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/io::println</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
+                <p>stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 175개 중 46개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>

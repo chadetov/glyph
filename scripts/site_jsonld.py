@@ -48,6 +48,9 @@ NPM = "https://www.npmjs.com/package/@glyphlang/glyph"
 # (chadetov, glyph-vscode); the Marketplace serves a listing at this address
 # for every id.
 MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=chadetov.glyph-vscode"
+# The language's Wikidata item, which names this site, the repository and the npm
+# package, and is what tells it apart from other projects called Glyph.
+WIKIDATA = "https://www.wikidata.org/wiki/Q142504129"
 DEFINITION = "Glyph is a statically typed programming language that compiles to readable TypeScript."
 DISAMBIGUATION = ("A statically typed language that compiles to TypeScript; npm package @glyphlang/glyph; "
                   "source github.com/chadetov/glyph. Not related to GlyphLang (glyphlang.dev).")
@@ -92,7 +95,7 @@ def site_nodes(version: str, languages: list[str]) -> list[dict]:
          "sameAs": [REPO, NPM, MARKETPLACE]},
         {"@type": "ComputerLanguage", "@id": LANGUAGE, "name": "Glyph", "url": f"{ORIGIN}/",
          "description": DEFINITION, "disambiguatingDescription": DISAMBIGUATION,
-         "sameAs": [REPO, NPM, MARKETPLACE]},
+         "sameAs": [REPO, NPM, MARKETPLACE, WIKIDATA]},
         {"@type": "SoftwareApplication", "@id": SOFTWARE, "name": "Glyph", "url": f"{ORIGIN}/",
          "applicationCategory": "DeveloperApplication", "operatingSystem": OPERATING_SYSTEMS,
          "softwareRequirements": "Node.js 18 or later", "softwareVersion": version,

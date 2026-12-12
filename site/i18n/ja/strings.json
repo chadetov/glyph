@@ -99,6 +99,8 @@
     "catches.reproduce": "再現する",
     "catches.disagree": "この評価に異論がありますか？",
     "catches.playground": "Playground で開く",
+    "catches.answer": "詳しく",
+    "catches.checked": "このページの出力は {date} に Glyph {version} で確認しました。",
     "catches.page_title": "TypeScript の{title}",
     "catches.all": "TypeScript のケース一覧",
     "catches.case_of": "ケース {n} / {count}",

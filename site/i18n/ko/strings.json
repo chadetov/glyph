@@ -99,6 +99,8 @@
     "catches.reproduce": "재현하기",
     "catches.disagree": "점수에 동의하지 않나요?",
     "catches.playground": "플레이그라운드에서 열기",
+    "catches.answer": "더 알아보기",
+    "catches.checked": "이 페이지의 출력은 {date}에 Glyph {version} 기준으로 확인했습니다.",
     "catches.page_title": "TypeScript의 {title}",
     "catches.all": "모든 TypeScript 사례",
     "catches.case_of": "사례 {n} / {count}",

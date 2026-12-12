@@ -99,6 +99,8 @@
     "catches.reproduce": "Yeniden üret",
     "catches.disagree": "Puanlamaya katılmıyor musunuz?",
     "catches.playground": "Playground'da aç",
+    "catches.answer": "Bu konuda daha fazlası",
+    "catches.checked": "Bu sayfadaki çıktı {date} tarihinde Glyph {version} ile denetlendi.",
     "catches.page_title": "TypeScript'te {title}",
     "catches.all": "Tüm TypeScript vakaları",
     "catches.case_of": "Vaka {n} / {count}",

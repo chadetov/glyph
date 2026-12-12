@@ -99,6 +99,8 @@
     "catches.reproduce": "Reproducir",
     "catches.disagree": "¿No estás de acuerdo con la puntuación?",
     "catches.playground": "Abrir en el playground",
+    "catches.answer": "Más sobre esto",
+    "catches.checked": "La salida de esta página se comprobó con Glyph {version} el {date}.",
     "catches.page_title": "{title} en TypeScript",
     "catches.all": "Todos los casos de TypeScript",
     "catches.case_of": "Caso {n} de {count}",

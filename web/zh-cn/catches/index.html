@@ -472,7 +472,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>as User</code> 什么都不检查，只是让编译器相信你。Glyph 没有 <code>as</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="non-exhaustive-match" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -511,7 +511,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">只有当函数在每个分支都返回值，或者使用 <code>assertNever</code> 惯用法时，TypeScript 才会检查 <code>switch</code> 是否覆盖了每种情况。不返回任何值的处理函数两者都得不到。在 Glyph 中每个 <code>match</code> 都必须覆盖所有情况，所以新增一个变体就会列出每个需要修改的地方。</p>
-        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">复制链接</a><a class="c-play" href="/playground/#example=non-exhaustive-match">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">复制链接</a><a class="c-play" href="/playground/#example=non-exhaustive-match">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="trusting-find-with-bang" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -535,7 +535,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">没有 <code>!</code> 时，<code>tsc --strict</code> 会拒绝这一行。正是 <code>!</code> 关掉了这项检查，而它在运行时什么也不做。Glyph 没有 <code>!</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">复制链接</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">复制链接</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#absent-methods">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="error-the-signature-hides" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -593,7 +593,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">这是警告，不是错误。要有意丢弃，就明确写出来：<code>let _ = save(user)</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">复制链接</a><a class="c-answer" href="/zh-cn/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">复制链接</a><a class="c-answer" href="/zh-cn/answers/verifiability/#errors">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="filter-that-keeps-everyone" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -646,7 +646,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript 完全信任 <code>x is User</code> 函数，不管它的函数体到底检查了什么。</p>
-        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="as-unknown-as" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -670,7 +670,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note">智能体修不好类型错误时，就用 <code>as unknown as T</code> 让它闭嘴。</p>
-        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">复制链接</a><a class="c-play" href="/playground/#example=as-unknown-as">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">复制链接</a><a class="c-play" href="/playground/#example=as-unknown-as">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/vs-tooled-ts/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="unvalidated-boundary-read" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -694,7 +694,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note">写 <code>const user: User</code> 看起来像检查，其实不是。在 Glyph 中，<code>json.parse&lt;User&gt;(body)</code> 会检查请求体，并返回一个可以 match 的 <code>Result</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">复制链接</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">复制链接</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#unchecked-parse">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="lost-update-across-await" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -779,7 +779,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
           </div>
         </div>
         <p class="c-note">在 TypeScript 中，<code>"active" | "banned"</code> 这样的联合类型只在编译时存在。运行时没有任何东西能阻止第三个值。Glyph 在数据进来时检查它。</p>
-        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="config-with-a-setting-missing" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -806,7 +806,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
           </div>
         </div>
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> 承诺每个套餐都有值，而 <code>as</code> 从来不检查。Glyph 要求类型里的每个键都存在，并拒绝多余的键。</p>
-        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="number-accepted-as-enum" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -889,7 +889,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>any</code> 会关掉它碰到的一切的类型检查，而且会扩散：<code>data.usr</code> 也是 <code>any</code>。Glyph 没有 <code>any</code>。Glyph 自己的检查器会拒绝这次读取（E0265），所以编辑器和智能体工具也能看到，帮助信息指向 <code>json.parse&lt;User&gt;</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">复制链接</a><a class="c-play" href="/playground/#example=typo-nobody-sees">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">复制链接</a><a class="c-play" href="/playground/#example=typo-nobody-sees">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#unchecked-parse">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -917,7 +917,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note">TypeScript 的 <code>Record&lt;string, string&gt;</code> 声称每个可能的键都有一个字符串。Glyph 把它当作 map，查找可能什么都找不到，所以连拼写正确的 <code>row.name</code> 也会被拒绝。</p>
-        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">复制链接</a><a class="c-play" href="/playground/#example=absent-map-key">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#map-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">复制链接</a><a class="c-play" href="/playground/#example=absent-map-key">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#map-keys">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="typo-in-an-options-object" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -971,7 +971,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">JavaScript 的 <code>Date</code> 会把 2 月 30 日一声不吭地变成 3 月 2 日。Glyph 没有 <code>Date</code>；<code>time.parse_iso</code> 返回 <code>None</code>。</p>
-        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="computed-value-never-used" data-ts="flag" data-glyph="warned">
         <div class="c-head">
@@ -997,7 +997,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code> 不属于 <code>--strict</code>，所以 TypeScript 默认什么也不说。</p>
-        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">复制链接</a><a class="c-answer" href="/zh-cn/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">复制链接</a><a class="c-answer" href="/zh-cn/answers/tooling/#warnings">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="template-prints-undefined" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1080,7 +1080,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">这是 JavaScript 的设计本意：对象上的 <code>===</code> 比较的是引用，比较数据需要 lodash 的 <code>isEqual</code> 之类的辅助函数。错误在于本想比较数据，却用了 <code>===</code>。在 Glyph 中，记录上的 <code>==</code> 比较的是数据，所以最直观的写法就是正确的写法。</p>
-        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">复制链接</a><a class="c-answer" href="/zh-cn/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">复制链接</a><a class="c-answer" href="/zh-cn/answers/verifiability/#equality">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="change-hidden-in-a-helper" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1107,7 +1107,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Glyph 并不禁止这种修改，而是让它可见：搜索 <code>mut</code> 就能列出函数写入的每个字段。</p>
-        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">复制链接</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">复制链接</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/greppability/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="negative-age" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1140,7 +1140,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">在 TypeScript 中，“不能为负”这样的规则只能写在注释或单独的校验器里。在 Glyph 中它是类型的一部分，所以每次对该类型的检查都会执行它。</p>
-        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">复制链接</a><a class="c-answer" href="/zh-cn/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">复制链接</a><a class="c-answer" href="/zh-cn/answers/finance/#an-invariant-is-a-type-not-a-comment">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="one-function-many-names" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1166,7 +1166,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">正是这一点让智能体能安全地修改函数：用普通文本搜索就能找到每个用到它的地方。</p>
-        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">复制链接</a><a class="c-answer" href="/zh-cn/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">复制链接</a><a class="c-answer" href="/zh-cn/answers/greppability/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="switch-fallthrough" data-ts="flag" data-glyph="design">
         <div class="c-head">
@@ -1269,7 +1269,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
           </div>
         </div>
         <p class="c-note">默认情况下，TypeScript 只在编辑器里把不可达代码显示成淡色提示。</p>
-        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">复制链接</a><a class="c-answer" href="/zh-cn/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">复制链接</a><a class="c-answer" href="/zh-cn/answers/tooling/#warnings">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="arrow-function-returns-nothing" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1379,7 +1379,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
           </div>
         </div>
         <p class="c-note">把传输类型和领域类型分开：先解析能检查的字段，再围绕 socket 构造记录。</p>
-        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">复制链接</a><a class="c-play" href="/playground/#example=unverifiable-parse">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">复制链接</a><a class="c-play" href="/playground/#example=unverifiable-parse">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/verifiability/#unchecked-parse">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="method-forgets-its-object" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1403,7 +1403,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
           </div>
         </div>
         <p class="c-note">TypeScript 的方法依赖于调用它的对象（<code>this</code>）。从 <code>name.toUpperCase()</code> 中取出来当值用时，它就不知道该用哪个字符串了。</p>
-        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">复制链接</a><a class="c-play" href="/playground/#example=method-forgets-its-object">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">复制链接</a><a class="c-play" href="/playground/#example=method-forgets-its-object">在 Playground 中打开</a><a class="c-answer" href="/zh-cn/answers/early-errors/#detached-method">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="quantity-of-one-and-a-half" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1434,7 +1434,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript 的整数和小数共用一个 <code>number</code> 类型。Glyph 有 <code>int</code>，并在数据到达时检查它。</p>
-        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">不同意这个评分？</a></p>
+        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">复制链接</a><a class="c-answer" href="/zh-cn/answers/typed-apis/">了解更多</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">复现</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">不同意这个评分？</a></p>
       </article>
       <article class="catch" id="duplicate-case" data-ts="lint" data-glyph="build">
         <div class="c-head">

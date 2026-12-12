@@ -99,6 +99,8 @@
     "catches.reproduce": "Воспроизвести",
     "catches.disagree": "Не согласны с оценкой?",
     "catches.playground": "Открыть в песочнице",
+    "catches.answer": "Подробнее",
+    "catches.checked": "Вывод на этой странице проверен на Glyph {version}, дата проверки: {date}.",
     "catches.page_title": "{title} в TypeScript",
     "catches.all": "Все случаи в TypeScript",
     "catches.case_of": "Случай {n} из {count}",

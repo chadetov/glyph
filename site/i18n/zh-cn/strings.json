@@ -99,6 +99,8 @@
     "catches.reproduce": "复现",
     "catches.disagree": "不同意这个评分？",
     "catches.playground": "在 Playground 中打开",
+    "catches.answer": "了解更多",
+    "catches.checked": "本页的输出已于 {date} 用 Glyph {version} 核对。",
     "catches.page_title": "TypeScript 中的{title}",
     "catches.all": "全部 TypeScript 案例",
     "catches.case_of": "第 {n} 个，共 {count} 个",

@@ -472,7 +472,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note"><code>as User</code> ไม่ได้ตรวจอะไรเลย มันแค่บอกคอมไพเลอร์ให้เชื่อคุณ Glyph ไม่มี <code>as</code></p>
-        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#data-from-outside-the-program" data-slug="data-from-outside-the-program">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/data-from-outside-the-program">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=data-from-outside-the-program&amp;title=Score%3A+Data+from+outside+the+program">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="non-exhaustive-match" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -511,7 +511,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript ตรวจว่า <code>switch</code> ครอบคลุมทุก case ก็ต่อเมื่อฟังก์ชันคืนค่าจากทุก branch หรือใช้ idiom <code>assertNever</code> เท่านั้น handler ที่ไม่คืนค่าอะไรไม่ได้ทั้งสองอย่าง ใน Glyph ทุก <code>match</code> ต้องครอบคลุมทุก case การเพิ่ม variant จึงแสดงรายการทุกจุดที่ต้องแก้</p>
-        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=non-exhaustive-match">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#non-exhaustive-match" data-slug="non-exhaustive-match">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=non-exhaustive-match">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/non-exhaustive-match">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=non-exhaustive-match&amp;title=Score%3A+A+case+nobody+handled">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="trusting-find-with-bang" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -535,7 +535,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">ถ้าไม่มี <code>!</code> แล้ว <code>tsc --strict</code> จะปฏิเสธบรรทัดนี้ <code>!</code> คือสิ่งที่ปิดการตรวจนั้น และมันไม่ทำอะไรเลยตอนรัน Glyph ไม่มี <code>!</code></p>
-        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#absent-methods">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#trusting-find-with-bang" data-slug="trusting-find-with-bang">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=trusting-find-with-bang">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#absent-methods">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/trusting-find-with-bang">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=trusting-find-with-bang&amp;title=Score%3A+Trusting+find+with+%21">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="error-the-signature-hides" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -593,7 +593,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">เป็นคำเตือน ไม่ใช่ error ถ้าตั้งใจจะทิ้งก็ให้เขียนบอกไว้: <code>let _ = save(user)</code></p>
-        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/verifiability/#errors">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#error-nobody-looked-at" data-slug="error-nobody-looked-at">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/verifiability/#errors">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/error-nobody-looked-at">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=error-nobody-looked-at&amp;title=Score%3A+An+error+nobody+looked+at">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="filter-that-keeps-everyone" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -646,7 +646,7 @@ console.log(sendInvoice(user.plan));</pre><span class="cap">$ tsx ts.ts</span><p
           </div>
         </div>
         <p class="c-note">TypeScript เชื่อฟังก์ชัน <code>x is User</code> ทั้งหมด ไม่ว่า body ของมันจะตรวจอะไรจริงๆ</p>
-        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#type-guard-that-checks-less" data-slug="type-guard-that-checks-less">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/type-guard-that-checks-less">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=type-guard-that-checks-less&amp;title=Score%3A+A+type+guard+that+checks+less+than+it+claims">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="as-unknown-as" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -670,7 +670,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note"><code>as unknown as T</code> คือวิธีที่เอเจนต์ใช้ปิดปาก type error ที่แก้ไม่ได้</p>
-        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=as-unknown-as">เปิดใน Playground</a><a class="c-answer" href="/th/answers/vs-tooled-ts/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#as-unknown-as" data-slug="as-unknown-as">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=as-unknown-as">เปิดใน Playground</a><a class="c-answer" href="/th/answers/vs-tooled-ts/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/as-unknown-as">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=as-unknown-as&amp;title=Score%3A+as+unknown+as+T">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="unvalidated-boundary-read" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -694,7 +694,7 @@ console.log(cfg.hosts.length);</pre><span class="cap">$ tsx ts.ts</span><pre cla
           </div>
         </div>
         <p class="c-note">การเขียน <code>const user: User</code> ดูเหมือนการตรวจ แต่ไม่ใช่ ใน Glyph <code>json.parse&lt;User&gt;(body)</code> ตรวจ body และคืนค่าเป็น <code>Result</code> ให้ match ต่อ</p>
-        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unvalidated-boundary-read" data-slug="unvalidated-boundary-read">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=unvalidated-boundary-read">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#unchecked-parse">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unvalidated-boundary-read">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unvalidated-boundary-read&amp;title=Score%3A+A+parsed+body+given+a+type+without+a+check">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="lost-update-across-await" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -779,7 +779,7 @@ a.balance = before - f;</pre><span class="cap">$ tsx ts.ts</span><pre class="c-o
           </div>
         </div>
         <p class="c-note">ใน TypeScript union อย่าง <code>"active" | "banned"</code> มีอยู่แค่ตอนคอมไพล์ ตอนรันไม่มีอะไรห้ามค่าที่สาม Glyph ตรวจมันเมื่อข้อมูลเข้ามา</p>
-        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#value-outside-the-list" data-slug="value-outside-the-list">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/value-outside-the-list">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=value-outside-the-list&amp;title=Score%3A+A+value+outside+the+list">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="config-with-a-setting-missing" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -806,7 +806,7 @@ console.log(limits.team * <span class="n">2</span>);</pre><span class="cap">$ ts
           </div>
         </div>
         <p class="c-note"><code>Record&lt;Plan, number&gt;</code> สัญญาว่ามีค่าสำหรับทุกแพ็กเกจ และ <code>as</code> ไม่เคยตรวจ Glyph กำหนดให้ต้องมีทุก key ใน type และปฏิเสธ key ที่เกินมา</p>
-        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#config-with-a-setting-missing" data-slug="config-with-a-setting-missing">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/#does-a-map-keyed-by-an-enum-check-its-keys">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/config-with-a-setting-missing">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=config-with-a-setting-missing&amp;title=Score%3A+A+config+with+a+setting+missing">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="number-accepted-as-enum" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -889,7 +889,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>any</code> ปิดการตรวจ type ของทุกอย่างที่มันแตะ และมันลามต่อ: <code>data.usr</code> ก็เป็น <code>any</code> ด้วย Glyph ไม่มี <code>any</code> ตัวตรวจของ Glyph เองปฏิเสธการอ่านนี้ (E0265) เอดิเตอร์และเครื่องมือของเอเจนต์จึงเห็นด้วย และคำแนะนำชี้ไปที่ <code>json.parse&lt;User&gt;</code></p>
-        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=typo-nobody-sees">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#typo-nobody-sees" data-slug="typo-nobody-sees">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=typo-nobody-sees">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#unchecked-parse">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/typo-nobody-sees">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=typo-nobody-sees&amp;title=Score%3A+A+typo+nobody+sees">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="absent-map-key" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -917,7 +917,7 @@ closeConn(c);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><span 
           </div>
         </div>
         <p class="c-note"><code>Record&lt;string, string&gt;</code> ของ TypeScript อ้างว่าทุก key ที่เป็นไปได้มี string อยู่ Glyph มองว่ามันเป็น map ซึ่งการค้นหาอาจไม่เจออะไร จึงปฏิเสธ <code>row.name</code> ที่สะกดถูกด้วย</p>
-        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=absent-map-key">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#map-keys">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#absent-map-key" data-slug="absent-map-key">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=absent-map-key">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#map-keys">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/absent-map-key">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=absent-map-key&amp;title=Score%3A+A+key+that+may+not+be+there">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="typo-in-an-options-object" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -971,7 +971,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>Date</code> ของ JavaScript เปลี่ยน 30 กุมภาพันธ์เป็น 2 มีนาคมโดยไม่บ่นสักคำ Glyph ไม่มี <code>Date</code> และ <code>time.parse_iso</code> คืนค่า <code>None</code></p>
-        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#invalid-date" data-slug="invalid-date">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/#if-i-parse-a-date-do-i-get-a-real-date">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/invalid-date">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=invalid-date&amp;title=Score%3A+An+invalid+date">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="computed-value-never-used" data-ts="flag" data-glyph="warned">
         <div class="c-head">
@@ -997,7 +997,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note"><code>noUnusedLocals</code> ไม่ได้อยู่ใน <code>--strict</code> โดยค่าเริ่มต้น TypeScript จึงไม่บอกอะไรเลย</p>
-        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#computed-value-never-used" data-slug="computed-value-never-used">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/tooling/#warnings">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/computed-value-never-used">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=computed-value-never-used&amp;title=Score%3A+A+computed+value+that+is+never+used">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="template-prints-undefined" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1080,7 +1080,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">นี่คือ JavaScript ที่ทำงานตามที่ออกแบบไว้: <code>===</code> กับ object เปรียบเทียบตัวตน และการเปรียบเทียบข้อมูลต้องใช้ helper อย่าง <code>isEqual</code> ของ lodash ความผิดพลาดคือการหยิบ <code>===</code> มาใช้ทั้งที่ตั้งใจเทียบข้อมูล ใน Glyph <code>==</code> กับ record เปรียบเทียบข้อมูล วิธีเขียนที่ตรงไปตรงมาจึงเป็นวิธีที่ถูก</p>
-        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/verifiability/#equality">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#comparing-records-with-triple-equals" data-slug="comparing-records-with-triple-equals">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/verifiability/#equality">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/comparing-records-with-triple-equals">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=comparing-records-with-triple-equals&amp;title=Score%3A+Comparing+two+records+with+%3D%3D%3D">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="change-hidden-in-a-helper" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1107,7 +1107,7 @@ print(<span class="s">"timeout </span><span class="ip">${</span>connect(opts)<sp
           </div>
         </div>
         <p class="c-note">Glyph ไม่ได้ห้ามการแก้ไข แต่ทำให้มองเห็นได้: ค้นหา <code>mut</code> แล้วจะได้รายการทุก field ที่ฟังก์ชันเขียนทับ</p>
-        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">เปิดใน Playground</a><a class="c-answer" href="/th/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#change-hidden-in-a-helper" data-slug="change-hidden-in-a-helper">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=change-hidden-in-a-helper">เปิดใน Playground</a><a class="c-answer" href="/th/answers/greppability/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/change-hidden-in-a-helper">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=change-hidden-in-a-helper&amp;title=Score%3A+A+change+hidden+in+a+helper">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="negative-age" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1140,7 +1140,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">ใน TypeScript กฎอย่าง "ห้ามติดลบ" อยู่ใน comment หรือใน validator แยกต่างหาก ใน Glyph มันเป็นส่วนหนึ่งของ type การตรวจ type ทุกครั้งจึงบังคับใช้กฎนี้ด้วย</p>
-        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/finance/#an-invariant-is-a-type-not-a-comment">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#negative-age" data-slug="negative-age">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/finance/#an-invariant-is-a-type-not-a-comment">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/negative-age">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=negative-age&amp;title=Score%3A+A+negative+age">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="one-function-many-names" data-ts="none" data-glyph="build">
         <div class="c-head">
@@ -1166,7 +1166,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">นี่คือสิ่งที่ทำให้เอเจนต์แก้ฟังก์ชันได้อย่างปลอดภัย: มันหาทุกจุดที่ใช้ฟังก์ชันนั้นได้ด้วยการค้นหาข้อความธรรมดา</p>
-        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/greppability/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#one-function-many-names" data-slug="one-function-many-names">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/greppability/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/one-function-many-names">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=one-function-many-names&amp;title=Score%3A+One+function%2C+many+names">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="switch-fallthrough" data-ts="flag" data-glyph="design">
         <div class="c-head">
@@ -1269,7 +1269,7 @@ sum = sum * (<span class="n">1</span> + taxRate);</pre><span class="cap">$ tsx t
           </div>
         </div>
         <p class="c-note">โดยค่าเริ่มต้น TypeScript แสดงโค้ดที่ไปไม่ถึงเป็นแค่ตัวอักษรจางๆ ใน editor</p>
-        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/tooling/#warnings">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#code-after-return" data-slug="code-after-return">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/tooling/#warnings">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/code-after-return">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=code-after-return&amp;title=Score%3A+Code+after+return">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="arrow-function-returns-nothing" data-ts="flag" data-glyph="build">
         <div class="c-head">
@@ -1379,7 +1379,7 @@ sendInvoice(signup);</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"
           </div>
         </div>
         <p class="c-note">แยก type สำหรับข้อมูลที่รับส่งออกจาก type ของโดเมน: parse field ที่ตรวจได้ แล้วจึงสร้าง record ครอบ socket</p>
-        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=unverifiable-parse">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#unchecked-parse">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#unverifiable-parse" data-slug="unverifiable-parse">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=unverifiable-parse">เปิดใน Playground</a><a class="c-answer" href="/th/answers/verifiability/#unchecked-parse">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/unverifiable-parse">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=unverifiable-parse&amp;title=Score%3A+A+validator+that+cannot+check+what+it+claims">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="method-forgets-its-object" data-ts="lint" data-glyph="build">
         <div class="c-head">
@@ -1403,7 +1403,7 @@ console.log(up());</pre><span class="cap">$ tsx ts.ts</span><pre class="c-out"><
           </div>
         </div>
         <p class="c-note">method ใน TypeScript ขึ้นกับ object ที่มันถูกเรียกด้วย (<code>this</code>) เมื่อถูกดึงออกจาก <code>name.toUpperCase()</code> มาเป็นค่า มันก็ไม่รู้แล้วว่าต้องใช้ string ตัวไหน</p>
-        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=method-forgets-its-object">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#detached-method">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#method-forgets-its-object" data-slug="method-forgets-its-object">คัดลอกลิงก์</a><a class="c-play" href="/playground/#example=method-forgets-its-object">เปิดใน Playground</a><a class="c-answer" href="/th/answers/early-errors/#detached-method">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/method-forgets-its-object">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=method-forgets-its-object&amp;title=Score%3A+A+method+that+forgets+its+object">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="quantity-of-one-and-a-half" data-ts="none" data-glyph="data">
         <div class="c-head">
@@ -1434,7 +1434,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
           </div>
         </div>
         <p class="c-note">TypeScript มี type <code>number</code> แบบเดียวทั้งสำหรับจำนวนเต็มและเศษส่วน Glyph มี <code>int</code> และตรวจมันเมื่อข้อมูลเข้ามา</p>
-        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">More on this</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">ไม่เห็นด้วยกับคะแนน?</a></p>
+        <p class="c-links"><a class="c-copy" href="#quantity-of-one-and-a-half" data-slug="quantity-of-one-and-a-half">คัดลอกลิงก์</a><a class="c-answer" href="/th/answers/typed-apis/">อ่านเพิ่มเติม</a><a href="https://github.com/chadetov/glyph/tree/main/catches/quantity-of-one-and-a-half">ทำซ้ำ</a><a class="c-disagree" href="https://github.com/chadetov/glyph/issues/new?template=score.yml&amp;case=quantity-of-one-and-a-half&amp;title=Score%3A+A+quantity+of+1.5">ไม่เห็นด้วยกับคะแนน?</a></p>
       </article>
       <article class="catch" id="duplicate-case" data-ts="lint" data-glyph="build">
         <div class="c-head">

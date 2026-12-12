@@ -99,6 +99,8 @@
     "catches.reproduce": "ทำซ้ำ",
     "catches.disagree": "ไม่เห็นด้วยกับคะแนน?",
     "catches.playground": "เปิดใน Playground",
+    "catches.answer": "อ่านเพิ่มเติม",
+    "catches.checked": "ผลลัพธ์ในหน้านี้ตรวจกับ Glyph {version} เมื่อ {date}",
     "catches.page_title": "{title} ใน TypeScript",
     "catches.all": "กรณีของ TypeScript ทั้งหมด",
     "catches.case_of": "กรณีที่ {n} จาก {count}",

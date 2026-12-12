@@ -6,6 +6,8 @@
 - VS Code extension: `chadetov.glyph-vscode`
 - Markdown copies of the site's pages: https://glyphlang.io/llms-pages.txt
 
+Not related to GlyphLang (glyphlang.dev), a different project.
+
 This file takes you from zero to writing correct, runnable Glyph in one read.
 No source-diving required. If you only fetch one file about Glyph, fetch this one.
 

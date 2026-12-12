@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "tr",
-  "source_hash": "587abb57cb44eb80",
+  "source_hash": "8d2bd6fa2a007b46",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır."
     },
     {
-      "id": "h-61717901",
+      "id": "h-f830d95b",
       "kind": "html",
-      "en": "51 of the 77 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 26 say the corpus has no case for it.",
-      "tr": "77 kodun 51'i ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 26'sı derlemde onun için bir durum olmadığını söyler."
+      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "tr": "97 kodun 57'i ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 40'sı derlemde onun için bir durum olmadığını söyler."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">üç kopya tek bir kopyada birleşti</span>"
     },
     {
-      "id": "h-3b207613",
+      "id": "h-0f1f58df",
       "kind": "html",
-      "en": "77 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "77 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı."
+      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "97 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "Prelude, stdlib ve kararlar"
     },
     {
-      "id": "h-94089cbd",
+      "id": "h-08bf84a4",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 40 modules and 340 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "Prelude, resolver'ın çözümleme yaptığı 24 isimden ve her birinin ne olduğundan oluşur. Stdlib 40 modül ve 340 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir."
+      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "Prelude, resolver'ın çözümleme yaptığı 24 isimden ve her birinin ne olduğundan oluşur. Stdlib 42 modül ve 367 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">export'ların nasıl ayrıldığı</span>"
     },
     {
-      "id": "h-126fc4da",
+      "id": "h-75da957e",
       "kind": "html",
-      "en": "The exports split three ways and never two: 129 signatures are modeled in every position, 46 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 165 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Export'lar üçe ayrılır, asla ikiye değil: 129 imza her konumda modellenmiştir, 46'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 165'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
+      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Export'lar üçe ayrılır, asla ikiye değil: 155 imza her konumda modellenmiştir, 58'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 154'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +239,10 @@
       "tr": "Geçmiş <span class=\"hint\"><code>duplicate_numbers</code> neden var</span>"
     },
     {
-      "id": "h-d02a769f",
+      "id": "h-b6f58abf",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 49 decisions today, D1 to D49.",
-      "tr": "<code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>\"duplicate_numbers\": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D49'a kadar 49 karar var."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "<code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>\"duplicate_numbers\": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D100'a kadar 80 karar var."
     },
     {
       "id": "h-8539cac7",
@@ -275,10 +275,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">kapsam ve <code>catches/</code> derlemi</span>"
     },
     {
-      "id": "h-0eeb8564",
+      "id": "h-b6a24747",
       "kind": "html",
-      "en": "With no code it lists 117 cases over 53 of the 77 codes in 0.1.149, and names the 24 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "Kod verilmezse 0.1.149'da 77 kodun 53'ü üzerinde 117 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 24 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "Kod verilmezse 0.1.229'da 97 kodun 65'ü üzerinde 172 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 32 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır."
     },
     {
       "id": "h-94746f75",
@@ -401,10 +401,10 @@
       "tr": "Ayrıntılar"
     },
     {
-      "id": "h-c8eadb90",
+      "id": "h-1946f2e0",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 77 diagnostic codes, 51 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions parsed from the spec, and the eleven tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 51'i derlenmiş bir karşı örnekle gelen 77 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 340 export'lu 40 stdlib modülü, spesifikasyondan parse edilen 49 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on bir araç."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'i derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on iki araç."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,28 +455,28 @@
       "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar"
     },
     {
-      "id": "h-be03024b",
+      "id": "h-e9754221",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 51 of the 77 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 117 cases over 53 codes in 0.1.149 because it reads the refusals in <code>catches/</code> as well; the next release adds the 22 refusals added to <code>catches/</code> since, for 139 cases over 55 codes.",
-      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 77 kodun 51'i <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.149'da 53 kod üzerinde 117 durum listeler. Sonraki sürüm, o zamandan beri <code>catches/</code>'a eklenen 22 reddi de ekleyerek 55 kod üzerinde 139 duruma çıkarır."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 97 kodun 57'i <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler."
     },
     {
-      "id": "h-691ffd15",
+      "id": "h-fe97a2fc",
       "kind": "html",
-      "en": "In 0.1.149, 24 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "0.1.149'da 24 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "tr": "0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler."
     },
     {
-      "id": "h-b98b950b",
+      "id": "h-51020527",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature",
-      "tr": "340 stdlib export'unun 165'i imzasız gelir"
+      "en": "154 of the 367 stdlib exports come back with no signature",
+      "tr": "367 stdlib export'unun 154'i imzasız gelir"
     },
     {
-      "id": "h-7158d2ba",
+      "id": "h-6b32cc1a",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/io::println</code> reports <code>kind: null</code> with that reason.",
-      "tr": "340 stdlib export'unun 165'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/result::all</code> ya da <code>std/io::println</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir."
+      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "367 stdlib export'unun 154'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/result::all</code> ya da <code>std/bytes::concat</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir."
     },
     {
       "id": "h-f773b8d6",

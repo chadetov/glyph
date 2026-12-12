@@ -1,7 +1,7 @@
 ---
 title: 智能体读的文档是生成的吗？ · Glyph
 description: glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。
-source_hash: 587abb57cb44eb80
+source_hash: 8d2bd6fa2a007b46
 prev: /answers/repair-protocol/ | &larr; 上一篇 | 构建失败时，编译器会告诉智能体怎么修吗？
 next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       <p class="ak-lede">
         一个诊断条目包含目录中的说明句、一行修复提示、详细解释，以及从编译器实际给出的诊断中取得的 help 和 note。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>77 个错误码中有 51 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 26 个会说明语料库中没有它的案例。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>97 个错误码中有 57 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 40 个会说明语料库中没有它的案例。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">三份副本合并成一份</span></summary><div class="body">
         <p>
-          77 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。
+          97 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude、标准库和语言决策<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude 是解析器用来解析名字的 24 个名字，并说明每个是什么。标准库有 40 个模块、340 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。
+        prelude 是解析器用来解析名字的 24 个名字，并说明每个是什么。标准库有 42 个模块、367 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。
       </p>
       <div class="two-up">
         <div class="code">
@@ -93,10 +93,10 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       "fn(Array&lt;T&gt;, fn(T) -&gt; bool) -&gt; Option&lt;T&gt;" },
   { "name": "fold",
     "signature":
-      "fn(Array&lt;T&gt;, U, fn(U, T) -&gt; U) -&gt; U" } ] }
+      "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 129, "partially_modeled": 46,
-"unmodeled": 165</pre>
+"modeled": 155, "partially_modeled": 58,
+"unmodeled": 154</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" 和 "decisions"</span>
@@ -105,7 +105,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
   { "name": "Ok",  "role": "value" },
   { "name": "par", "role": "namespace" }, ... ] }
 
-"decisions": { "count": 49,
+"decisions": { "count": 80,
   "duplicate_numbers": [],
   "decisions": [
     { "id": "D9",
@@ -117,12 +117,12 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">导出是如何分类的</span></summary><div class="body">
         <p>
-          这些导出分为三类，而不是两类：129 个签名在每个位置都有建模；46 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；165 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
+          这些导出分为三类，而不是两类：155 个签名在每个位置都有建模；58 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；154 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint"><code>duplicate_numbers</code> 为什么存在</span></summary><div class="body">
         <p>
-          之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>"duplicate_numbers": [43]</code>。它报告冲突而不是自动去重，大家也正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 49 项决策，从 D1 到 D49。
+          之所以有 <code>duplicate_numbers</code>，是因为生成器读取的是规范自己的列表，它第一次运行时就发现两个不同的决策都编号为 D43，并打印出 <code>"duplicate_numbers": [43]</code>。它报告冲突而不是自动去重，大家也正是这样才发现了问题。编译器中没有任何东西以 D 编号为键，所以没有程序受到影响，受影响的是顺着引用查找的读者。这个问题已经修复：D43 是跨 <code>await</code> 的 <code>mut</code> 规则，<code>never</code> 是 D47，所以这个列表现在是空的。目前共有 80 项决策，从 D1 到 D100。
         </p>
       </div></details>
 
@@ -155,7 +155,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">覆盖范围，以及 <code>catches/</code> 语料库</span></summary><div class="body">
         <p>
-          不指定错误码时，0.1.149 列出覆盖 77 个错误码中 53 个的 117 个案例，并列出没有案例的 24 个，而不是让你从返回结果中推断覆盖范围。另一个语料库 <code>catches/</code> 把一个被 <code>tsc --strict</code> 接受的程序和拒绝它的 Glyph 程序配成一对，有对应案例时也会在同一个答案中返回。两个语料库都直接从目录嵌入，所以在任一个中新增的案例都会出现在答案中，不需要记得再改第二处。
+          不指定错误码时，0.1.229 列出覆盖 97 个错误码中 65 个的 172 个案例，并列出没有案例的 32 个，而不是让你从返回结果中推断覆盖范围。另一个语料库 <code>catches/</code> 把一个被 <code>tsc --strict</code> 接受的程序和拒绝它的 Glyph 程序配成一对，有对应案例时也会在同一个答案中返回。两个语料库都直接从目录嵌入，所以在任一个中新增的案例都会出现在答案中，不需要记得再改第二处。
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> 从编译器中输出七个部分</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>glyph llms --json</code> 从编译器中输出七个部分：77 个诊断错误码，其中 51 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；40 个标准库模块及其 340 个导出；从规范中解析出的 49 项语言决策；以及十一个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
+                <p><code>glyph llms --json</code> 从编译器中输出七个部分：97 个诊断错误码，其中 57 个带有现场编译的反例；32 个保留字；24 个 prelude 名字；42 个标准库模块及其 367 个导出；从规范中解析出的 80 项语言决策；以及十二个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> 和引导文档中的诊断表由编译器自己的错误码表写出</span></span>
@@ -224,13 +224,13 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">本页中出现了两个错误程序的数量，它们统计的东西不同</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>本页中出现了两个错误程序的数量，它们统计的东西不同：77 个错误码中有 51 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.149 中 <code>glyph llms --negative</code> 列出覆盖 53 个错误码的 117 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序；下一个版本会加入此后新增到 <code>catches/</code> 的 22 个被拒绝程序，共计覆盖 55 个错误码的 139 个案例。</p>
+                <p>本页中出现了两个错误程序的数量，它们统计的东西不同：97 个错误码中有 57 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.149 中，有 24 个错误码在两个语料库中都没有错误程序，答案会列出它们，而不是编造一个。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">340 个标准库导出中有 165 个没有签名</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们，而不是编造一个。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">367 个标准库导出中有 154 个没有签名</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>340 个标准库导出中有 165 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/result::all</code> 或 <code>std/io::println</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
+                <p>367 个标准库导出中有 154 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/result::all</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 175 个中，仍有 46 个在参数类型的位置带有 <code>?</code>。</span></span></li>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "from-typescript/index.html",
   "locale": "pt-br",
-  "source_hash": "7953c266df09fb67",
+  "source_hash": "f4df1e44b966a00c",
   "segments": [
     {
       "id": "title",
@@ -239,10 +239,10 @@
       "tr": "Os botões de desligar que o TypeScript oferece, e o que o Glyph tem no lugar"
     },
     {
-      "id": "h-0fe3d59b",
+      "id": "h-8ab31316",
       "kind": "html",
-      "en": "Each TypeScript construct below tells the checker to stop checking. None of them is Glyph syntax. The middle column is what <code>glyph check --no-tsc</code> printed for each one on 0.1.149.",
-      "tr": "Cada construção de TypeScript abaixo manda o verificador parar de verificar. Nenhuma delas é sintaxe Glyph. A coluna do meio é o que o <code>glyph check --no-tsc</code> imprimiu para cada uma na 0.1.149."
+      "en": "Each TypeScript construct below tells the checker to stop checking. None of them is Glyph syntax. The middle column is what <code>glyph check --no-tsc</code> printed for each one on 0.1.229.",
+      "tr": "Cada construção de TypeScript abaixo manda o verificador parar de verificar. Nenhuma delas é sintaxe Glyph. A coluna do meio é o que o <code>glyph check --no-tsc</code> imprimiu para cada uma na 0.1.229."
     },
     {
       "id": "h-c8db21bc",

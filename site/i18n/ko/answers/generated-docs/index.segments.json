@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ko",
-  "source_hash": "587abb57cb44eb80",
+  "source_hash": "8d2bd6fa2a007b46",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "진단 항목에는 목록의 설명 문장, 한 줄짜리 수정 방법, 자세한 설명, 그리고 컴파일러가 실제로 낸 진단에서 가져온 도움말과 참고 사항이 담깁니다."
     },
     {
-      "id": "h-61717901",
+      "id": "h-f830d95b",
       "kind": "html",
-      "en": "51 of the 77 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 26 say the corpus has no case for it.",
-      "tr": "코드 77개 중 51개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 26개에는 코퍼스에 사례가 없다고 적혀 있습니다."
+      "en": "57 of the 97 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 40 say the corpus has no case for it.",
+      "tr": "코드 97개 중 57개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 40개에는 코퍼스에 사례가 없다고 적혀 있습니다."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "자세히 <span class=\"hint\">사본 세 개를 하나로 합친 과정</span>"
     },
     {
-      "id": "h-3b207613",
+      "id": "h-0f1f58df",
       "kind": "html",
-      "en": "77 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "코드 77개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다."
+      "en": "97 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "코드 97개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "prelude, stdlib, 그리고 결정들"
     },
     {
-      "id": "h-94089cbd",
+      "id": "h-08bf84a4",
       "kind": "html",
-      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 40 modules and 340 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude는 resolver가 해석에 쓰는 이름 24개와 각각이 무엇인지입니다. stdlib는 모듈 40개와 export 340개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다."
+      "en": "The prelude is the 24 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 367 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude는 resolver가 해석에 쓰는 이름 24개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 367개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "자세히 <span class=\"hint\">export가 나뉘는 방식</span>"
     },
     {
-      "id": "h-126fc4da",
+      "id": "h-75da957e",
       "kind": "html",
-      "en": "The exports split three ways and never two: 129 signatures are modeled in every position, 46 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 165 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "export는 세 가지로 나뉘고 절대 두 가지로 뭉치지 않습니다. 129개는 모든 위치가 모델링된 시그니처이고, 46개는 매개변수 타입 자리에 <code>?</code>가 있어 몇 자리가 남았는지 알려 주는 줄과 함께 <code>partially_modeled</code>로 세며, 165개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되는 일은 없습니다."
+      "en": "The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 154 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "export는 세 가지로 나뉘고 절대 두 가지로 뭉치지 않습니다. 155개는 모든 위치가 모델링된 시그니처이고, 58개는 매개변수 타입 자리에 <code>?</code>가 있어 몇 자리가 남았는지 알려 주는 줄과 함께 <code>partially_modeled</code>로 세며, 154개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되는 일은 없습니다."
     },
     {
       "id": "h-0f3031bc",
@@ -239,10 +239,10 @@
       "tr": "이력 <span class=\"hint\"><code>duplicate_numbers</code>가 있는 이유</span>"
     },
     {
-      "id": "h-d02a769f",
+      "id": "h-b6f58abf",
       "kind": "html",
-      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 49 decisions today, D1 to D49.",
-      "tr": "<code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문인데, 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>\"duplicate_numbers\": [43]</code>을 출력했습니다. 중복을 지우지 않고 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 D1부터 D49까지 49개입니다."
+      "en": "<code>duplicate_numbers</code> is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed <code>\"duplicate_numbers\": [43]</code>. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the <code>mut</code>-across-<code>await</code> rule and <code>never</code> is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.",
+      "tr": "<code>duplicate_numbers</code>가 있는 이유는 생성기가 명세 자체의 목록을 읽기 때문인데, 처음 실행했을 때 둘 다 D43번인 서로 다른 결정 두 개를 찾아 <code>\"duplicate_numbers\": [43]</code>을 출력했습니다. 중복을 지우지 않고 충돌을 보고하며, 그 덕분에 누군가 알아챘습니다. 컴파일러에서 D 번호를 키로 쓰는 곳은 없으므로 영향을 받은 프로그램은 없었고, 인용을 따라가던 독자가 영향을 받았습니다. 이 문제는 고쳐졌습니다. D43은 <code>await</code>를 넘는 <code>mut</code> 규칙이고 <code>never</code>는 D47이므로 목록은 비어서 돌아옵니다. 현재 결정은 D1부터 D100까지 80개입니다."
     },
     {
       "id": "h-8539cac7",
@@ -275,10 +275,10 @@
       "tr": "자세히 <span class=\"hint\">커버리지, 그리고 <code>catches/</code> 코퍼스</span>"
     },
     {
-      "id": "h-0eeb8564",
+      "id": "h-b6a24747",
       "kind": "html",
-      "en": "With no code it lists 117 cases over 53 of the 77 codes in 0.1.149, and names the 24 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
-      "tr": "코드를 지정하지 않으면 0.1.149에서 코드 77개 중 53개에 걸친 사례 117개를 나열하고, 돌아온 결과에서 커버리지를 추론하게 두는 대신 사례가 없는 24개를 짚어 줍니다. 두 번째 코퍼스인 <code>catches/</code>는 <code>tsc --strict</code>가 받아들이는 프로그램과 이를 거부하는 Glyph를 짝짓고, 있으면 같은 답에 함께 돌아옵니다. 둘 다 디렉터리 자체에서 포함되므로, 어느 쪽에 사례를 추가하든 따로 기억해서 고칠 것 없이 답에 들어갑니다."
+      "en": "With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, <code>catches/</code>, pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.",
+      "tr": "코드를 지정하지 않으면 0.1.229에서 코드 97개 중 65개에 걸친 사례 172개를 나열하고, 돌아온 결과에서 커버리지를 추론하게 두는 대신 사례가 없는 32개를 짚어 줍니다. 두 번째 코퍼스인 <code>catches/</code>는 <code>tsc --strict</code>가 받아들이는 프로그램과 이를 거부하는 Glyph를 짝짓고, 있으면 같은 답에 함께 돌아옵니다. 둘 다 디렉터리 자체에서 포함되므로, 어느 쪽에 사례를 추가하든 따로 기억해서 고칠 것 없이 답에 들어갑니다."
     },
     {
       "id": "h-94746f75",
@@ -401,10 +401,10 @@
       "tr": "자세히"
     },
     {
-      "id": "h-c8eadb90",
+      "id": "h-1946f2e0",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 77 diagnostic codes, 51 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 40 stdlib modules with 340 exports, 49 language decisions parsed from the spec, and the eleven tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 77개(그중 51개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 340개를 가진 stdlib 모듈 40개, 명세에서 파싱한 언어 결정 49개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열한 개입니다."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 97 diagnostic codes, 57 of them with a compiled counter-example, the 32 reserved words, the 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions parsed from the spec, and the twelve tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 97개(그중 57개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 24개, export 367개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 80개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열두 개입니다."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,28 +455,28 @@
       "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다"
     },
     {
-      "id": "h-be03024b",
+      "id": "h-e9754221",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 51 of the 77 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 117 cases over 53 codes in 0.1.149 because it reads the refusals in <code>catches/</code> as well; the next release adds the 22 refusals added to <code>catches/</code> since, for 139 cases over 55 codes.",
-      "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 77개 중 51개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.149에서 코드 53개에 걸친 사례 117개를 나열합니다. 다음 릴리스에는 그 뒤 <code>catches/</code>에 추가된 거부 사례 22개가 더해져 코드 55개에 걸친 사례 139개가 됩니다."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 97개 중 57개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다."
     },
     {
-      "id": "h-691ffd15",
+      "id": "h-fe97a2fc",
       "kind": "html",
-      "en": "In 0.1.149, 24 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
-      "tr": "0.1.149에서 코드 24개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 하나를 지어내는 대신 그 코드들을 짚어 줍니다."
+      "en": "In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.",
+      "tr": "0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 하나를 지어내는 대신 그 코드들을 짚어 줍니다."
     },
     {
-      "id": "h-b98b950b",
+      "id": "h-51020527",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature",
-      "tr": "stdlib export 340개 중 165개는 시그니처 없이 돌아옵니다"
+      "en": "154 of the 367 stdlib exports come back with no signature",
+      "tr": "stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다"
     },
     {
-      "id": "h-7158d2ba",
+      "id": "h-6b32cc1a",
       "kind": "html",
-      "en": "165 of the 340 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/io::println</code> reports <code>kind: null</code> with that reason.",
-      "tr": "stdlib export 340개 중 165개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/io::println</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다."
+      "en": "154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "stdlib export 367개 중 154개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/result::all</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다."
     },
     {
       "id": "h-f773b8d6",

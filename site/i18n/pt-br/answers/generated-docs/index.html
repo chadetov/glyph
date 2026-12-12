@@ -1,7 +1,7 @@
 ---
 title: A documentação que meu agente lê é gerada? · Glyph
 description: O glyph llms --json emite os diagnósticos, o prelude, as assinaturas da stdlib e as decisões da linguagem a partir das tabelas do próprio compilador, então não podem ficar defasados.
-source_hash: 587abb57cb44eb80
+source_hash: 8d2bd6fa2a007b46
 prev: /answers/repair-protocol/ | &larr; Anterior | Quando o build falha, o compilador diz ao meu agente como consertar?
 next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       <p class="ak-lede">
         Uma entrada de diagnóstico traz a frase do catálogo, a correção de uma linha, a explicação longa, e o help e a nota tirados de um diagnóstico que o compilador gerou.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>51 dos 77 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 26 dizem que o corpus não tem caso para eles.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>57 dos 97 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 40 dizem que o corpus não tem caso para eles.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">três cópias juntadas em uma</span></summary><div class="body">
         <p>
-          77 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava.
+          97 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">O prelude, a stdlib e as decisões<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        O prelude são os 24 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 40 módulos e 340 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você.
+        O prelude são os 24 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 42 módulos e 367 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você.
       </p>
       <div class="two-up">
         <div class="code">
@@ -93,10 +93,10 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       "fn(Array&lt;T&gt;, fn(T) -&gt; bool) -&gt; Option&lt;T&gt;" },
   { "name": "fold",
     "signature":
-      "fn(Array&lt;T&gt;, U, fn(U, T) -&gt; U) -&gt; U" } ] }
+      "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 129, "partially_modeled": 46,
-"unmodeled": 165</pre>
+"modeled": 155, "partially_modeled": 58,
+"unmodeled": 154</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" e "decisions"</span>
@@ -105,7 +105,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
   { "name": "Ok",  "role": "value" },
   { "name": "par", "role": "namespace" }, ... ] }
 
-"decisions": { "count": 49,
+"decisions": { "count": 80,
   "duplicate_numbers": [],
   "decisions": [
     { "id": "D9",
@@ -117,12 +117,12 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">como os exports se dividem</span></summary><div class="body">
         <p>
-          Os exports se dividem em três grupos, nunca dois: 129 assinaturas são modeladas em todas as posições, 46 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 165 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
+          Os exports se dividem em três grupos, nunca dois: 155 assinaturas são modeladas em todas as posições, 58 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 154 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">por que <code>duplicate_numbers</code> existe</span></summary><div class="body">
         <p>
-          <code>duplicate_numbers</code> existe porque o gerador lê a lista da própria especificação, e na primeira vez que rodou encontrou duas decisões diferentes com o número D43 e imprimiu <code>"duplicate_numbers": [43]</code>. Ele relata uma colisão em vez de eliminá-la, e foi assim que alguém descobriu. Nada no compilador depende de um número D, então nenhum programa foi afetado; um leitor seguindo uma citação foi. Esse já foi corrigido: D43 é a regra de <code>mut</code> através de <code>await</code> e <code>never</code> é a D47, então a lista volta vazia. Hoje são 49 decisões, de D1 a D49.
+          <code>duplicate_numbers</code> existe porque o gerador lê a lista da própria especificação, e na primeira vez que rodou encontrou duas decisões diferentes com o número D43 e imprimiu <code>"duplicate_numbers": [43]</code>. Ele relata uma colisão em vez de eliminá-la, e foi assim que alguém descobriu. Nada no compilador depende de um número D, então nenhum programa foi afetado; um leitor seguindo uma citação foi. Esse já foi corrigido: D43 é a regra de <code>mut</code> através de <code>await</code> e <code>never</code> é a D47, então a lista volta vazia. Hoje são 80 decisões, de D1 a D100.
         </p>
       </div></details>
 
@@ -155,7 +155,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">cobertura, e o corpus <code>catches/</code></span></summary><div class="body">
         <p>
-          Sem código, ele lista 117 casos em 53 dos 77 códigos na 0.1.149, e nomeia os 24 que não têm nenhum em vez de deixar você deduzir a cobertura do que voltou. Um segundo corpus, <code>catches/</code>, pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, e esses voltam na mesma resposta quando existem. Os dois são embutidos a partir dos próprios diretórios, então um caso adicionado a qualquer um deles aparece na resposta sem uma segunda edição para lembrar.
+          Sem código, ele lista 172 casos em 65 dos 97 códigos na 0.1.229, e nomeia os 32 que não têm nenhum em vez de deixar você deduzir a cobertura do que voltou. Um segundo corpus, <code>catches/</code>, pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, e esses voltam na mesma resposta quando existem. Os dois são embutidos a partir dos próprios diretórios, então um caso adicionado a qualquer um deles aparece na resposta sem uma segunda edição para lembrar.
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph llms --json</code> emite sete seções a partir do compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 77 códigos de diagnóstico, 51 deles com um contraexemplo compilado, as 32 palavras reservadas, os 24 nomes do prelude, 40 módulos da stdlib com 340 exports, 49 decisões da linguagem lidas da especificação, e as onze ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
+                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 97 códigos de diagnóstico, 57 deles com um contraexemplo compilado, as 32 palavras reservadas, os 24 nomes do prelude, 42 módulos da stdlib com 367 exports, 80 decisões da linguagem lidas da especificação, e as doze ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>docs/error-codes.md</code> e a tabela de diagnósticos do bootstrap são escritos a partir da tabela de códigos do próprio compilador</span></span>
@@ -224,13 +224,13 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 51 dos 77 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 117 casos em 53 códigos na 0.1.149 porque também lê as recusas em <code>catches/</code>; a próxima release acrescenta as 22 recusas adicionadas a <code>catches/</code> desde então, chegando a 139 casos em 55 códigos.</p>
+                <p>Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 57 dos 97 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 65 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Na 0.1.149, 24 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia em vez de inventar um.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">165 dos 340 exports da stdlib voltam sem assinatura</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia em vez de inventar um.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">154 dos 367 exports da stdlib voltam sem assinatura</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>165 dos 340 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/result::all</code> ou <code>std/io::println</code> responde <code>kind: null</code> com esse motivo.</p>
+                <p>154 dos 367 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/result::all</code> ou <code>std/bytes::concat</code> responde <code>kind: null</code> com esse motivo.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dos 175 que têm assinatura, 46 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro.</span></span></li>

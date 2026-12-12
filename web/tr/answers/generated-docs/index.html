@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","item":"https://glyphlang.io/tr/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/generated-docs/#article","headline":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","description":"glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.","url":"https://glyphlang.io/tr/answers/generated-docs/","inLanguage":"tr","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","item":"https://glyphlang.io/tr/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/generated-docs/#article","headline":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","description":"glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.","url":"https://glyphlang.io/tr/answers/generated-docs/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -538,16 +538,16 @@
       <p class="ak-lede">
         Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>77 kodun 51'i ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 26'sı derlemde onun için bir durum olmadığını söyler.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>97 kodun 57'i ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 40'sı derlemde onun için bir durum olmadığını söyler.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">üç kopya tek bir kopyada birleşti</span></summary><div class="body">
         <p>
-          77 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
+          97 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Prelude, stdlib ve kararlar<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Prelude, resolver'ın çözümleme yaptığı 24 isimden ve her birinin ne olduğundan oluşur. Stdlib 40 modül ve 340 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
+        Prelude, resolver'ın çözümleme yaptığı 24 isimden ve her birinin ne olduğundan oluşur. Stdlib 42 modül ve 367 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -561,10 +561,10 @@
       <span class="s">"fn(Array&lt;T&gt;, fn(T) -&gt; bool) -&gt; Option&lt;T&gt;"</span> },
   { <span class="pk">"name"</span>: <span class="s">"fold"</span>,
     <span class="pk">"signature"</span>:
-      <span class="s">"fn(Array&lt;T&gt;, U, fn(U, T) -&gt; U) -&gt; U"</span> } ] }
+      <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">129</span>, <span class="pk">"partially_modeled"</span>: <span class="n">46</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">165</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">155</span>, <span class="pk">"partially_modeled"</span>: <span class="n">58</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">154</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" ve "decisions"</span>
@@ -573,7 +573,7 @@
   { <span class="pk">"name"</span>: <span class="s">"Ok"</span>,  <span class="pk">"role"</span>: <span class="s">"value"</span> },
   { <span class="pk">"name"</span>: <span class="s">"par"</span>, <span class="pk">"role"</span>: <span class="s">"namespace"</span> }, <span class="c">...</span> ] }
 
-<span class="pk">"decisions"</span>: { <span class="pk">"count"</span>: <span class="n">49</span>,
+<span class="pk">"decisions"</span>: { <span class="pk">"count"</span>: <span class="n">80</span>,
   <span class="pk">"duplicate_numbers"</span>: [],
   <span class="pk">"decisions"</span>: [
     { <span class="pk">"id"</span>: <span class="s">"D9"</span>,
@@ -585,12 +585,12 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">export'ların nasıl ayrıldığı</span></summary><div class="body">
         <p>
-          Export'lar üçe ayrılır, asla ikiye değil: 129 imza her konumda modellenmiştir, 46'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 165'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
+          Export'lar üçe ayrılır, asla ikiye değil: 155 imza her konumda modellenmiştir, 58'sı bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır, 154'inin ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint"><code>duplicate_numbers</code> neden var</span></summary><div class="body">
         <p>
-          <code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>"duplicate_numbers": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D49'a kadar 49 karar var.
+          <code>duplicate_numbers</code> orada, çünkü üretici spesifikasyonun kendi listesini okur ve ilk çalıştığında ikisi de D43 numaralı iki farklı karar buldu ve <code>"duplicate_numbers": [43]</code> yazdırdı. Çakışmayı tekilleştirmek yerine bildirir; bunu fark etmemizin yolu da buydu. Derleyicide hiçbir şey bir D numarasına bağlı değildir, yani hiçbir program etkilenmedi; bir atfı takip eden okuyucu etkilendi. Bu düzeltildi: D43 <code>await</code> boyunca <code>mut</code> kuralı, <code>never</code> ise D47; böylece liste boş döner. Bugün D1'den D100'a kadar 80 karar var.
         </p>
       </div></details>
 
@@ -623,7 +623,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">kapsam ve <code>catches/</code> derlemi</span></summary><div class="body">
         <p>
-          Kod verilmezse 0.1.149'da 77 kodun 53'ü üzerinde 117 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 24 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır.
+          Kod verilmezse 0.1.229'da 97 kodun 65'ü üzerinde 172 durum listeler ve kapsamı dönenlere bakıp çıkarmanızı beklemek yerine hiç durumu olmayan 32 kodu adıyla söyler. İkinci bir derlem olan <code>catches/</code>, <code>tsc --strict</code>'in kabul ettiği bir programı onu reddeden Glyph ile eşleştirir; var oldukları yerde bunlar da aynı yanıtta gelir. İkisi de doğrudan dizinlerin kendisinden gömülür, yani herhangi birine eklenen bir durum, hatırlanması gereken ikinci bir düzenleme olmadan yanıtta yer alır.
         </p>
       </div></details>
 
@@ -669,7 +669,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 51'i derlenmiş bir karşı örnekle gelen 77 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 340 export'lu 40 stdlib modülü, spesifikasyondan parse edilen 49 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on bir araç.</p>
+                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 57'i derlenmiş bir karşı örnekle gelen 97 diagnostic kodu, 32 ayrılmış kelime, 24 prelude ismi, 367 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 80 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on iki araç.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> ve başlangıç dokümanının diagnostic tablosu derleyicinin kendi kod tablosundan yazılır</span></span>
@@ -692,13 +692,13 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 77 kodun 51'i <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.149'da 53 kod üzerinde 117 durum listeler. Sonraki sürüm, o zamandan beri <code>catches/</code>'a eklenen 22 reddi de ekleyerek 55 kod üzerinde 139 duruma çıkarır.</p>
+                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 97 kodun 57'i <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.149'da 24 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">340 stdlib export'unun 165'i imzasız gelir</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt bir tane uydurmak yerine onları adıyla söyler.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">367 stdlib export'unun 154'i imzasız gelir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>340 stdlib export'unun 165'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/result::all</code> ya da <code>std/io::println</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir.</p>
+                <p>367 stdlib export'unun 154'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/result::all</code> ya da <code>std/bytes::concat</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 175 export'tan 46'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
@@ -706,7 +706,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-11-25">25 Kas 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.229 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/repair-protocol/">
           <span class="dir">&larr; Önceki</span>

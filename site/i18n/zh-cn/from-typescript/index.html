@@ -1,7 +1,7 @@
 ---
 title: 从 TypeScript 迁移过来 · Glyph 里有哪些变化 · Glyph
 description: Glyph 读起来几乎和 TypeScript 一样，并编译成 TypeScript。变化在于：少量语法差异，没有 any、as 和 !，只有一个可以 grep 到的逃生口，以及 npm 的用法。
-source_hash: 7953c266df09fb67
+source_hash: f4df1e44b966a00c
 next_steps: |
   接下来去哪里
   推荐 | /catches/ | catches | 看看 TypeScript 放过了什么 | 每个案例都分别在 <code>tsc --strict</code> 和 Glyph 下运行，附报错。 | 查看案例
@@ -189,7 +189,7 @@ match verbose {
       <div class="detail">
         <h2 class="block-label">TypeScript 提供的关闭开关，以及 Glyph 的替代做法</h2>
         <p>
-          下面每个 TypeScript 结构都是在让检查器停止检查。它们都不是 Glyph 语法。中间一列是 <code>glyph check --no-tsc</code> 在 0.1.149 上对每一项打印的内容。
+          下面每个 TypeScript 结构都是在让检查器停止检查。它们都不是 Glyph 语法。中间一列是 <code>glyph check --no-tsc</code> 在 0.1.229 上对每一项打印的内容。
         </p>
       </div>
 

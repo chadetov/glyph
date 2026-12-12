@@ -1,7 +1,7 @@
 ---
 title: เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมาหรือเปล่า? · Glyph
 description: glyph llms --json emit diagnostic, prelude, signature ของ stdlib และ decision ของภาษา ออกมาจากตารางของคอมไพเลอร์เอง มันจึงเพี้ยนไม่ได้
-source_hash: 587abb57cb44eb80
+source_hash: 8d2bd6fa2a007b46
 prev: /answers/repair-protocol/ | &larr; ก่อนหน้า | เมื่อ build ล้มเหลว คอมไพเลอร์บอกเอเจนต์ไหมว่าต้องแก้อย่างไร?
 next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
       <p class="ak-lede">
         รายการ diagnostic มีประโยคจากแคตตาล็อก วิธีแก้หนึ่งบรรทัด คำอธิบายแบบยาว และ help กับ note ที่เอามาจาก diagnostic ที่คอมไพเลอร์สร้าง
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>51 จาก 77 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 26 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>57 จาก 97 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 40 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สำเนาสามชุดรวมเป็นชุดเดียว</span></summary><div class="body">
         <p>
-          รหัส 77 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ
+          รหัส 97 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude, stdlib และ decision<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude คือ 24 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 40 module กับ 340 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ
+        prelude คือ 24 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 42 module กับ 367 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ
       </p>
       <div class="two-up">
         <div class="code">
@@ -93,10 +93,10 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
       "fn(Array&lt;T&gt;, fn(T) -&gt; bool) -&gt; Option&lt;T&gt;" },
   { "name": "fold",
     "signature":
-      "fn(Array&lt;T&gt;, U, fn(U, T) -&gt; U) -&gt; U" } ] }
+      "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 129, "partially_modeled": 46,
-"unmodeled": 165</pre>
+"modeled": 155, "partially_modeled": 58,
+"unmodeled": 154</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" และ "decisions"</span>
@@ -105,7 +105,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
   { "name": "Ok",  "role": "value" },
   { "name": "par", "role": "namespace" }, ... ] }
 
-"decisions": { "count": 49,
+"decisions": { "count": 80,
   "duplicate_numbers": [],
   "decisions": [
     { "id": "D9",
@@ -117,12 +117,12 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">export แบ่งกลุ่มอย่างไร</span></summary><div class="body">
         <p>
-          export แบ่งเป็นสามกลุ่มเสมอ ไม่ใช่สอง: 129 signature ถูก model ครบทุกตำแหน่ง 46 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 165 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
+          export แบ่งเป็นสามกลุ่มเสมอ ไม่ใช่สอง: 155 signature ถูก model ครบทุกตำแหน่ง 58 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 154 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">ทำไมจึงมี <code>duplicate_numbers</code></span></summary><div class="body">
         <p>
-          <code>duplicate_numbers</code> มีอยู่เพราะ generator อ่านรายการของสเปกเอง และครั้งแรกที่รัน มันเจอ decision สองข้อที่ต่างกันแต่มีหมายเลข D43 ทั้งคู่ แล้วพิมพ์ <code>"duplicate_numbers": [43]</code> มันรายงานการชนแทนที่จะตัดตัวซ้ำทิ้ง ซึ่งเป็นวิธีที่ทำให้มีคนรู้ ไม่มีอะไรในคอมไพเลอร์ใช้หมายเลข D เป็น key จึงไม่มีโปรแกรมไหนได้รับผลกระทบ แต่คนอ่านที่ตามการอ้างอิงได้รับผลกระทบ ข้อนั้นแก้แล้ว: D43 คือกฎ <code>mut</code> ข้าม <code>await</code> และ <code>never</code> คือ D47 รายการจึงกลับมาว่าง ตอนนี้มี 49 decision ตั้งแต่ D1 ถึง D49
+          <code>duplicate_numbers</code> มีอยู่เพราะ generator อ่านรายการของสเปกเอง และครั้งแรกที่รัน มันเจอ decision สองข้อที่ต่างกันแต่มีหมายเลข D43 ทั้งคู่ แล้วพิมพ์ <code>"duplicate_numbers": [43]</code> มันรายงานการชนแทนที่จะตัดตัวซ้ำทิ้ง ซึ่งเป็นวิธีที่ทำให้มีคนรู้ ไม่มีอะไรในคอมไพเลอร์ใช้หมายเลข D เป็น key จึงไม่มีโปรแกรมไหนได้รับผลกระทบ แต่คนอ่านที่ตามการอ้างอิงได้รับผลกระทบ ข้อนั้นแก้แล้ว: D43 คือกฎ <code>mut</code> ข้าม <code>await</code> และ <code>never</code> คือ D47 รายการจึงกลับมาว่าง ตอนนี้มี 80 decision ตั้งแต่ D1 ถึง D100
         </p>
       </div></details>
 
@@ -155,7 +155,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">ความครอบคลุม และชุดตัวอย่าง <code>catches/</code></span></summary><div class="body">
         <p>
-          ถ้าไม่ระบุรหัส มันแสดง 117 กรณีบน 53 จาก 77 รหัสใน 0.1.149 และระบุชื่อ 24 รหัสที่ไม่มี แทนที่จะปล่อยให้คุณอนุมานความครอบคลุมจากสิ่งที่กลับมา ชุดที่สองคือ <code>catches/</code> จับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน และกลับมาในคำตอบเดียวกันเมื่อมี ทั้งสองชุดฝังมาจากไดเรกทอรีเอง กรณีที่เพิ่มในชุดไหนก็อยู่ในคำตอบโดยไม่ต้องจำไปแก้ที่ที่สอง
+          ถ้าไม่ระบุรหัส มันแสดง 172 กรณีบน 65 จาก 97 รหัสใน 0.1.229 และระบุชื่อ 32 รหัสที่ไม่มี แทนที่จะปล่อยให้คุณอนุมานความครอบคลุมจากสิ่งที่กลับมา ชุดที่สองคือ <code>catches/</code> จับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน และกลับมาในคำตอบเดียวกันเมื่อมี ทั้งสองชุดฝังมาจากไดเรกทอรีเอง กรณีที่เพิ่มในชุดไหนก็อยู่ในคำตอบโดยไม่ต้องจำไปแก้ที่ที่สอง
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 77 ตัว 51 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 40 module ที่มี export 340 ตัว decision ของภาษา 49 ข้อที่ parse จากสเปก และเครื่องมือสิบเอ็ดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
+                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 97 ตัว 57 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 24 ชื่อ stdlib 42 module ที่มี export 367 ตัว decision ของภาษา 80 ข้อที่ parse จากสเปก และเครื่องมือสิบสองตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> และตาราง diagnostic ของเอกสารเริ่มต้นถูกเขียนจากตารางรหัสของคอมไพเลอร์เอง</span></span>
@@ -224,13 +224,13 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 51 จาก 77 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 117 กรณีบน 53 รหัสใน 0.1.149 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย รุ่นถัดไปเพิ่มการปฏิเสธ 22 ตัวที่เพิ่มใน <code>catches/</code> ตั้งแต่นั้น รวมเป็น 139 กรณีบน 55 รหัส</p>
+                <p>จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 57 จาก 97 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 0.1.149 มี 24 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมันแทนที่จะแต่งขึ้นมา</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">165 จาก 340 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมันแทนที่จะแต่งขึ้นมา</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>165 จาก 340 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/io::println</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
+                <p>154 จาก 367 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 175 ตัวที่มี มี 46 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>

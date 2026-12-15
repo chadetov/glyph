@@ -16084,7 +16084,14 @@ fn bind_candidates(
         // candidate: `tsc` infers nothing from `any` into a function type, so
         // `cb(loose(), r, xs)` with `fn cb<T>(f: fn(T) -> void, a: T, b: T)`
         // binds `T` from `r` and refuses `xs`, as `tsc` does (record 249).
-        (Ty::Fn { .. }, undecided) if (reads.undecided)(undecided) => {}
+        // A parameter nothing else reaches is still left undecided rather
+        // than read as the callee's own `T`.
+        (slot @ Ty::Fn { .. }, undecided) if (reads.undecided)(undecided) => {
+            let mut weak = Candidates::default();
+            mark_undecided(slot, &mut weak, keys, flipped);
+            out.weak_undecided.extend(weak.co_undecided);
+            out.weak_undecided.extend(weak.contra_undecided);
+        }
         // An undecided argument in a slot that is not a parameter on its own
         // (G676, record 233): `array.concat(u, loose())` with `u:
         // Array<unknown>` and `loose()` an `extern_ts("any")`. The `?` cannot
@@ -16157,6 +16164,9 @@ struct Candidates {
     position: usize,
     co_undecided: HashSet<ParamKey>,
     contra_undecided: HashSet<ParamKey>,
+    /// Parameters an undecided whole callback reached: undecided only when
+    /// no other candidate reaches them (record 249).
+    weak_undecided: HashSet<ParamKey>,
 }
 
 impl Candidates {
@@ -16202,6 +16212,7 @@ impl Candidates {
             .chain(self.contra.keys())
             .chain(self.co_undecided.iter())
             .chain(self.contra_undecided.iter())
+            .chain(self.weak_undecided.iter())
             .collect();
         for key in keys {
             match self.resolve_one(key, reads) {
@@ -16235,6 +16246,7 @@ impl Candidates {
         if contra.is_empty() && !contra_undecided {
             return match (supertype, reduced.first()) {
                 (Some(i), _) => Choice::Bound(reduced[i].0.clone()),
+                (None, None) if self.weak_undecided.contains(key) => Choice::Undecided,
                 (None, None) => Choice::Unbound,
                 (None, Some(_)) if reduced.iter().all(|(_, lit)| *lit) => Choice::Undecided,
                 (None, Some((first, _))) => Choice::Bound(first.clone()),

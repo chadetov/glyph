@@ -16295,11 +16295,14 @@ fn reduce_literal_candidates(co: &[(Ty, bool)], reads: &BinderReads<'_>) -> Vec<
 struct BinderReads<'a> {
     lits: Box<LiteralSets<'a>>,
     undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
-    fits: Box<dyn Fn(&Ty, &Ty) -> bool + 'a>,
-    accepts: Box<dyn Fn(&Ty, &Ty) -> bool + 'a>,
+    fits: Box<TypeRelation<'a>>,
+    accepts: Box<TypeRelation<'a>>,
 }
 
 type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
+
+/// A question about a `found` type where an `expected` one is declared.
+type TypeRelation<'a> = dyn Fn(&Ty, &Ty) -> bool + 'a;
 
 /// Two string-literal candidates for one type parameter, joined the way `tsc`
 /// joins them (D92, G648): the union of the two, each member kept as it was

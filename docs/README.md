@@ -14,6 +14,7 @@ Glyph is a TypeScript-family language designed so AI agents can read, write, and
 - `roadmap/overview.md` — the 12-step build-roadmap status table (higher-level, older framing than `releases.md`).
 - `implementation-plan.md` — the original sequence with a frozen day-by-day record of how the compiler was built. History, not live status.
 - `language/spec.md` — the numbered grammar decisions (D1–D42)
+- `language/inference.md`: how the checker infers a generic call's type parameters, rule by rule, with compiled examples, `tsc`'s verdict for each, and the open gaps where `tsc` takes over
 - `language/grammar-status.md` — production Rust parser status + the role of the archived tree-sitter grammar as a reference spec
 - `open-questions.md` — historical record of brainstorm resolutions (sessions 1, 2, 3) plus the original question framings
 - `autonomous-loop.md` — the unattended build-cycle brief: how to drive the implement/review/fix/commit/push routine on a schedule (cloud Routines), with the current stop-condition milestone

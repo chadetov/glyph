@@ -505,4 +505,4 @@ Patterns
 
   Binding a field, or matching a tag with no payload in one, works in every case.
 
-Code examples on this page are checked against Glyph 0.1.229 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.230 on every build. Last changed 12 Dec 2026.

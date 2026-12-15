@@ -31867,8 +31867,8 @@ pub fn f() -> number {
          fn ap3<T>(f: fn(T) -> void, b: Array<T>) -> T {\n  return extern_ts(\"1\")\n}\n";
 
     /// G676, record 233. An undecided argument in a slot that mentions a
-    /// type parameter below its top (`Array<T>`, `Option<T>`, a function
-    /// slot's return) leaves that parameter undecided, as G675 does for a
+    /// type parameter below its top (`Array<T>`, `Option<T>`, a lambda's
+    /// return) leaves that parameter undecided, as G675 does for a
     /// whole-slot `T`. `array.concat(u, loose())` into an `Array<string>`
     /// was E0204 "found `Array<unknown>`" since 0.1.217 (`j6b`), and `tsc`
     /// accepts it when the `?` is an `any[]`. Each of these was the same
@@ -31880,10 +31880,24 @@ pub fn f() -> number {
              pub fn f(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = array.concat(u, loose())\n  return all\n}}\n\
              pub fn g(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = cat(u, loose())\n  return all\n}}\n\
              pub fn h(u: unknown) -> string {{\n  let s: string = opt(u, loose())\n  return s\n}}\n\
-             pub fn k(u: unknown) -> string {{\n  let s: string = ap2(u, loose())\n  return s\n}}\n\
              pub fn m(u: unknown) -> string {{\n  let s: string = ap2(u, fn() -> Loose {{\n    return loose()\n  }})\n  return s\n}}\n"
         );
         assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+    }
+
+    /// Record 249. An undecided value given for a whole callback slot gives
+    /// no candidate, as `tsc` infers nothing from `any` into a function type,
+    /// so `ap2(u, loose())` binds `unknown` from `u` and is E0204 against a
+    /// `string`, as `tsc` refuses it (TS2322). A lambda returning the `?` still
+    /// leaves `T` undecided (`m` above), as `tsc` infers `any` from its return.
+    #[test]
+    fn an_undecided_whole_callback_gives_no_candidate() {
+        let src = format!(
+            "{G676_DECLS}\
+             pub fn k(u: unknown) -> string {{\n  let s: string = ap2(u, loose())\n  return s\n}}\n"
+        );
+        let codes: Vec<&str> = join_diags(&src).iter().map(|(_, c, _)| *c).collect();
+        assert_eq!(codes, vec!["E0204"], "{:?}", join_diags(&src));
     }
 
     /// G676. The parameter an undecided argument reached is `?` in the

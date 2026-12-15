@@ -16080,6 +16080,11 @@ fn bind_candidates(
                 bind_candidates(p, a, out, keys, reads, flipped, literal);
             }
         }
+        // An undecided value given for a whole function-typed slot gives no
+        // candidate: `tsc` infers nothing from `any` into a function type, so
+        // `cb(loose(), r, xs)` with `fn cb<T>(f: fn(T) -> void, a: T, b: T)`
+        // binds `T` from `r` and refuses `xs`, as `tsc` does (record 249).
+        (Ty::Fn { .. }, undecided) if (reads.undecided)(undecided) => {}
         // An undecided argument in a slot that is not a parameter on its own
         // (G676, record 233): `array.concat(u, loose())` with `u:
         // Array<unknown>` and `loose()` an `extern_ts("any")`. The `?` cannot
@@ -16179,11 +16184,15 @@ impl Candidates {
     /// common supertype, the first of them stands and the others are judged
     /// against it, unless every one is an object or array literal, which
     /// `tsc` unions into a type Glyph cannot spell, so the parameter is left
-    /// undecided. With contravariant candidates, C binds only when it is a
-    /// common supertype and the relation does not refuse it for at least one
-    /// of them (an undecided one counts, G676); otherwise their common subtype binds and
-    /// the covariant arguments are judged against it (G726), and with no
-    /// common subtype, or no decided one, the parameter is left undecided.
+    /// undecided. With contravariant candidates, C binds when it is a common
+    /// supertype and the relation does not refuse it for at least one of them
+    /// (an undecided one, `tsc`'s `any`, takes it, G676). Otherwise an
+    /// undecided contravariant candidate leaves the parameter undecided, as
+    /// `tsc` binds the `any`; and decided ones bind their common subtype,
+    /// read left to right as `tsc` reads it, with the covariant arguments and
+    /// the other callbacks judged against it (G726, record 249). An argument
+    /// with no type given for a whole function-typed slot gives no candidate
+    /// at all, as `tsc` infers nothing from `any` into a function type.
     fn resolve(&self, reads: &BinderReads<'_>) -> (Subst, Vec<ParamKey>) {
         let mut out: Subst = HashMap::new();
         let mut undecided: Vec<ParamKey> = Vec::new();
@@ -16231,6 +16240,9 @@ impl Candidates {
                 (None, Some((first, _))) => Choice::Bound(first.clone()),
             };
         }
+        // An undecided contravariant candidate is `tsc`'s `any`, which takes
+        // any common supertype (G676); with none, `tsc` binds the `any`, so
+        // the parameter is left undecided.
         if let Some(i) = supertype {
             let c = &reduced[i].0;
             if contra_undecided || contra.iter().any(|t| fits(c, t)) {
@@ -16240,10 +16252,17 @@ impl Candidates {
         if contra_undecided {
             return Choice::Undecided;
         }
-        match contra.iter().find(|c| contra.iter().all(|o| std::ptr::eq(o, *c) || fits(c, o))) {
-            Some(c) => Choice::Bound(c.clone()),
-            None => Choice::Undecided,
+        // The contravariant candidates' common subtype, read as `tsc`'s
+        // `getCommonSubtype` reads it: the first one stands unless a later
+        // one is a subtype of it, and with no common subtype the others are
+        // judged against the first, as `tsc` refuses them (record 249).
+        let mut chosen = &contra[0];
+        for c in &contra[1..] {
+            if fits(c, chosen) {
+                chosen = c;
+            }
         }
+        Choice::Bound(chosen.clone())
     }
 }
 
@@ -31182,6 +31201,31 @@ pub fn f() -> number {
                 ("E0211", "argument type mismatch: expected `Array<string>`, found `Rec`".to_string()),
             ]
         );
+    }
+
+    /// Record 249. An undecided callback parameter (`tsc`'s `any`) takes a
+    /// common supertype and otherwise leaves the parameter undecided, as
+    /// `tsc` binds the `any`; an undecided value given for the whole callback
+    /// gives no candidate, so the first covariant candidate stands; and two
+    /// callbacks with no common subtype keep the first, the second judged
+    /// against it. `tsc` accepts the first call and refuses the other two
+    /// (TS2345, and TS2322 at the result).
+    #[test]
+    fn an_undecided_or_unmeeting_callback_follows_tsc() {
+        let got = mismatches_of(&format!(
+            "module m\n{PROBE_PRELUDE}\
+             type Loose = extern_ts(\"any\")\n\
+             fn loose() -> Loose {{\n  return extern_ts(\"1\")\n}}\n\
+             fn cb<T>(f: fn(T) -> void, a: T, b: T) -> T {{\n  return a\n}}\n\
+             fn two<T>(f: fn(T) -> void, g: fn(T) -> void) -> T {{\n  return extern_ts(\"undefined as any\")\n}}\n\
+             pub fn any_param(r: Rec) -> unknown {{\n  return cb(fn(x: Loose) {{ }}, r, [\"a\", \"c\"])\n}}\n\
+             pub fn any_callback(r: Rec) -> unknown {{\n  return cb(loose(), r, [\"a\", \"c\"])\n}}\n\
+             pub fn unmeeting() -> unknown {{\n  return two(fn(x: Rec) {{ }}, fn(x: bool) {{ }})\n}}\n",
+        ));
+        let codes: Vec<&str> = got.iter().map(|(c, _)| *c).collect();
+        assert_eq!(codes, vec!["E0211", "E0211"], "{got:?}");
+        assert!(got[0].1.contains("expected `Rec`, found `Array<string>`"), "{got:?}");
+        assert!(got[1].1.contains("fn(Rec) -> void"), "{got:?}");
     }
 
     /// G736, record 248's probes 12 and 13 (D55). An omitted lambda

@@ -1,0 +1,847 @@
+# How Glyph infers types
+
+This page states how Glyph's checker infers the type parameters of a generic
+call, and what it does with the result, in the order the checker applies the
+rules. Each rule cites the D-decision in [`spec.md`](spec.md) that it belongs
+to, and each open edge is named by its number in
+[`dogfooding-gaps.md`](../dogfooding-gaps.md).
+
+Every example is a whole module that `scripts/check_docs_compile.py` compiles,
+marked with the outcome it has to produce: a plain fence passes `glyph check`
+with `tsc` in the loop, `expect-error E0204` has to draw that Glyph code, and
+`expect-error TS2322` has to pass every Glyph stage and then draw that code
+from `tsc`. If a rule here stops matching the compiler, that gate fails.
+
+Under each example are two verdicts: Glyph's own (`glyph check --no-tsc`), and
+`tsc`'s. When Glyph refuses a program, full `check` stops before `tsc` runs,
+so for those programs `tsc`'s verdict comes from the same program written as
+TypeScript and checked with `tsc --strict` (6.0.3). The verdicts were measured
+on 0.1.229.
+
+## Where the binder lives
+
+All of it is in `glyph-compiler/crates/glyph-typechecker/src/assign.rs`:
+
+| part | functions |
+|---|---|
+| candidate collection and variance | `collect_type_param_bindings`, `bind_candidates`, `mark_undecided`, `merge_contravariant` |
+| the literal join | `join_literal_candidates` |
+| an array's own `concat` | `array_concat_elem`, `concat_arg_expected` |
+| a declared result reaching the arguments | `register_result_context`, `generic_slot_context`, `note_type_parameter_return` |
+| widening | `takes_written_literals`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
+| a lambda's return | `lambda_return_ty`, `lambda_returned_exprs`, `judge_disjoint_returns` |
+| comparison results | the `Expr::Binary` and `Expr::Unary` arms of `walk_expr_node`, with `is_decided_bool` |
+
+A release that changes any of these updates this page in the same pull
+request.
+
+## 1. Candidates and variance
+
+A call collects candidates for each type parameter from its arguments, in the
+order they are written. A candidate is covariant when it comes from the
+argument itself, an element of `Array<T>` or `Option<T>`, or a callback's
+return. It is contravariant when it comes from a parameter of a
+function-typed parameter. Covariant candidates bind (the first one stands, apart from the
+literal join in rule 2). A contravariant candidate binds only a parameter that
+no covariant candidate reached, and the callback is then checked against the
+binding. This is `tsc`'s order (D92, G659).
+
+```glyph
+module main
+
+import std/io
+
+type Mode = "a" | "b"
+
+fn ap<T>(a: T, f: fn(T) -> void) -> T {
+  f(a)
+  return a
+}
+
+fn ap2<T>(f: fn(T) -> void, a: T) -> T {
+  f(a)
+  return a
+}
+
+pub fn first(m: Mode) -> Mode {
+  return ap(m, fn(x: string) { io.println(x) })
+}
+
+pub fn second(m: Mode) -> Mode {
+  return ap2(fn(x: string) { io.println(x) }, m)
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. Both calls bind `T` to `Mode`, whichever side
+the callback is written on, and a `fn(string)` callback takes a `Mode`.
+
+When the covariant candidate does not fit the callback, the callback is the
+argument refused:
+
+```glyph expect-error E0211
+module main
+
+import std/io
+
+type Mode = "a" | "b"
+
+fn ap<T>(a: T, f: fn(T) -> void) -> T {
+  f(a)
+  return a
+}
+
+pub fn narrow(s: string) -> string {
+  return ap(s, fn(x: Mode) { io.println(x) })
+}
+```
+
+Glyph: E0211 at the callback, "expected `fn(string) -> void`, found
+`fn(Mode) -> void`". `tsc`: refuses too (TS2345), at `s`.
+
+A second covariant candidate that is not a string literal is compared with the
+first (rule 7 lists, as G728, the slots where it is not yet):
+
+```glyph expect-error E0211
+module main
+
+import std/array
+
+pub fn mixed() -> Array<number> {
+  return array.concat([1, 2], ["a"])
+}
+```
+
+Glyph: E0211 at `"a"`, "expected `number`, found `string`". `tsc`: TS2322.
+Where one candidate is a supertype of the others, `tsc` binds the supertype
+and Glyph still keeps the first; that is G725, listed under rule 7.
+
+## 2. The literal join
+
+A string-literal candidate joins a string-literal binding made earlier, as
+`tsc` joins them. A named union keeps its name in the join, so `pair(m, "c")`
+with `m: Mode` binds `Mode | "c"`, never the flattened `"a" | "b" | "c"`. A
+candidate the binding already covers changes nothing, and a later `string`
+replaces a literal binding (D92, G648). The join has no spelling in Glyph
+source; it exists only as an inferred type.
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn wide(m: Mode) -> string {
+  return pair(m, "c")
+}
+
+pub fn covered(m: Mode) -> Mode {
+  return pair(m, "a")
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+type Mode = "a" | "b"
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn narrow(m: Mode) -> Mode {
+  let x: Mode = pair(m, "c")
+  return x
+}
+```
+
+Glyph: E0204, "expected `Mode`, found `Mode | "c"`". `tsc`: TS2322. The join
+crosses a module edge under both import spellings; that needs two modules, so
+`an_imported_named_union_joins_under_both_import_spellings` in
+`glyph-cli/tests/literal_join.rs` pins it.
+
+## 3. Undecided arguments
+
+A candidate the checker has no type for (an `extern_ts` or `typeof` value, an
+npm value) leaves the type parameter undecided rather than letting the other
+candidates settle it. Glyph then judges nothing that depends on it, and full
+`check` leaves it to `tsc` (D92, G675).
+
+```glyph
+module main
+
+type Loose = extern_ts("any")
+
+fn pick<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn take(u: unknown, l: Loose) -> string {
+  let s: string = pick(u, l)
+  return s
+}
+```
+
+Glyph: exit 0. `tsc`: accepts, since it infers `any` from the `any`
+candidate. With every candidate decided, the binding is decided:
+
+```glyph expect-error E0204
+module main
+
+fn pick<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn take(u: unknown, w: string) -> string {
+  let s: string = pick(u, w)
+  return s
+}
+```
+
+Glyph: E0204, "expected `string`, found `unknown`". `tsc`: TS2322.
+
+The same holds one level down. An undecided argument leaves undecided every
+type parameter its slot mentions, at that position's variance: covariant for
+an element of `Array<T>` or `Option<T>`, a field and a callback's return,
+contravariant for a callback's parameter. So a decided covariant candidate is
+still not displaced by an undecided contravariant one (D92, G676).
+
+```glyph
+module main
+
+type LooseArr = extern_ts("any[]")
+
+fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {
+  return b
+}
+
+pub fn join(u: Array<unknown>, la: LooseArr) -> Array<string> {
+  let all: Array<string> = cat(u, la)
+  return all
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. The call's result is `Array<?>`, and hover
+shows nothing for an undecided value yet (G677).
+
+An array's own method is different. In `u.concat(..)` the `T` is the
+receiver's, not one the call infers, so an undecided argument has nothing to
+leave open (D92, G521):
+
+```glyph expect-error E0204
+module main
+
+type LooseArr = extern_ts("any[]")
+
+pub fn join(u: Array<unknown>, la: LooseArr) -> Array<string> {
+  let all: Array<string> = u.concat(la)
+  return all
+}
+```
+
+Glyph: E0204, "expected `Array<string>`, found `Array<unknown>`". `tsc`:
+TS2322, with `unknown[]`.
+
+## 4. A declared result type reaches the arguments
+
+When the call's position declares a type for its result, that type reaches a
+type parameter the arguments leave unbound, through the callee's return, as
+`tsc`'s return-type inference does. Where it holds a literal set, a lambda
+argument keeps the literal it returns instead of widening it (D98, G660). The
+positions that declare it are an annotated `let` or `const`, a `return` under
+a declared return, a `mut` target, a record field, an array element, an
+argument slot, and the value a lambda returns when that lambda's return is
+known.
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn ap<T>(f: fn() -> T) -> T {
+  return f()
+}
+
+pub fn chosen() -> Mode {
+  let t: Mode = ap(fn() { "a" })
+  return t
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. The literal is kept, not trusted:
+
+```glyph expect-error E0204
+module main
+
+type Mode = "a" | "b"
+
+fn ap<T>(f: fn() -> T) -> T {
+  return f()
+}
+
+pub fn chosen() -> Mode {
+  let t: Mode = ap(fn() { "c" })
+  return t
+}
+```
+
+Glyph: E0204, "expected `Mode`, found `"c"`". `tsc`: TS2322. Where nothing
+declares the result, the literal widens (rule 5):
+
+```glyph expect-error E0204
+module main
+
+type Mode = "a" | "b"
+
+fn ap<T>(f: fn() -> T) -> T {
+  return f()
+}
+
+pub fn chosen() -> Mode {
+  let t = ap(fn() { "a" })
+  return t
+}
+```
+
+Glyph: E0204 at `return t`, "expected `Mode`, found `string`". `tsc`: TS2322.
+React's `useMemo` follows the same rule; that needs React's types, so
+`a_declared_type_reaches_the_literal_a_memo_factory_returns` in
+`glyph-cli/tests/react_rules.rs` pins it.
+
+## 5. Widening
+
+An unannotated `let` widens the literals a generic call took from written
+literals, as TypeScript's `let` does: `let j = pair("a", "b")` is a `string`.
+Literals that arrived through a name are kept, so a named union keeps its
+name. A `const`, an annotated `let`, a written type argument and a bounded
+type parameter keep the binding. Only a type parameter that is the whole
+return is read this way (D66, D92, G658).
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+const K = pair("a", "b")
+
+pub fn widened() -> string {
+  let j = pair("a", "b")
+  mut j = "d"
+  return j
+}
+
+pub fn kept(m: Mode) -> Mode {
+  let g = pair(m, "a")
+  return g
+}
+
+pub fn constant() -> "a" | "b" {
+  return K
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+type Abc = "a" | "b" | "c"
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn widened() -> Abc {
+  let j = pair("a", "b")
+  return j
+}
+```
+
+Glyph: E0204, "expected `Abc`, found `string`". `tsc`: TS2322.
+
+A widened binding is then judged as any `string`, so a `match` with only
+literal arms and no `else` over it is E0218, Glyph's exhaustiveness rule (D9).
+The help says how to keep the set: write the type, match the call itself, or
+add an `else` arm.
+
+```glyph expect-error E0218
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn pick() -> number {
+  let j = pair("a", "b")
+  return match j {
+    "a" => 1,
+    "b" => 2,
+  }
+}
+```
+
+Glyph: E0218, "non-exhaustive match on `string`". `tsc`: accepts the emitted
+code, whose `switch` ends in a `default` that throws. This is a refusal only
+Glyph makes, and D9 names it.
+
+A lambda with no written return type returns the join of its last expression
+and every `return` in it outside a nested lambda. A bare `return`, or a body
+that can end without a value, adds `void`. A literal returned from a written
+one widens unless the lambda's position declares the return (D98, G406).
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+pub fn five() -> number {
+  let f = fn() { 5 }
+  let n: number = f()
+  return n
+}
+
+pub fn declared() -> Mode {
+  let g: fn() -> Mode = fn() { "a" }
+  return g()
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+type Mode = "a" | "b"
+
+pub fn returns() -> Mode {
+  let g = fn() { "a" }
+  let m: Mode = g()
+  return m
+}
+```
+
+Glyph: E0204, "expected `Mode`, found `string`". `tsc`: TS2322.
+
+Returns that do not join (`1` in one arm, `"a"` in another) leave the return
+undecided. Where the lambda's position declares a return with no unbound type
+parameter in it, each returned value is compared with it instead, so the
+refusal lands on the value that does not fit:
+
+```glyph expect-error E0204
+module main
+
+fn apply(f: fn(number) -> number) -> number {
+  return f(1)
+}
+
+pub fn run() -> number {
+  return apply(fn(x) {
+    match x > 0 {
+      true => { return 1 },
+      false => { return "a" },
+    }
+  })
+}
+```
+
+Glyph: E0204 at `"a"`, "expected `number`, found `string`". `tsc`: TS2345, on
+the whole lambda.
+
+## 6. Comparison results
+
+`==`, `!=`, `<`, `>`, `<=`, `>=` and `!` give a `bool`, whatever their
+operands are, undecided ones included. `&&` and `||` give one of their
+operands at run time, so the result is a `bool` only when both operands are.
+It stays undecided when an operand is undecided, or when E0264 refused one,
+so one mistake gets one diagnostic (D99, G678).
+
+```glyph expect-error E0210
+module main
+
+pub fn same() -> string {
+  let same = 1 == 2
+  return same.to_string()
+}
+```
+
+Glyph: E0210, "type `bool` has no field `to_string`; did you mean
+`toString`?". `tsc`: TS2339.
+
+```glyph expect-error E0204
+module main
+
+pub fn count(a: number, b: number) -> number {
+  let n: number = a == b
+  return n
+}
+```
+
+Glyph: E0204, "expected `number`, found `bool`". `tsc`: TS2322.
+
+```glyph
+module main
+
+type Loose = extern_ts("any")
+
+pub fn larger(a: number, b: number) -> string {
+  return match a > b {
+    true => "a",
+    false => "b",
+  }
+}
+
+pub fn either(l: Loose, b: bool) -> number {
+  let r = l && b
+  let n: number = r
+  return n
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. A `match` on `a > b` is a `match` on a `bool`,
+and `l && b` with an undecided `l` is undecided, as `tsc` types it `any`.
+The rest of this rule is pinned in `glyph-cli/tests/comparison_results.rs`,
+including the hover on a comparison binding.
+
+## 7. What stays undecided, and where `tsc` takes over
+
+Glyph's checker says nothing where it does not know a type, and full `check`
+leaves those programs to `tsc`. By design, that covers an undecided candidate
+(rule 3), returns that do not join where nothing declares the return
+(rule 5), and `&&` or `||` over an undecided operand (rule 6). The cases
+below are open gaps. Each example draws the verdict it has today; the release
+that closes the gap changes that verdict, and with it this page.
+
+### Glyph is silent and `tsc` refuses
+
+G723. Arithmetic and `+` results are untyped, so a lambda whose tail is
+arithmetic binds nothing either.
+
+```glyph expect-error TS2322
+module main
+
+pub fn double(x: number) -> string {
+  let n = x * 2
+  let s: string = n
+  return s
+}
+```
+
+Glyph: exit 0. `tsc`: TS2322, `number` into `string`.
+
+G662. A function returning `void` stands where one returning a value is
+declared.
+
+```glyph expect-error TS2322
+module main
+
+import std/io
+
+pub fn count() -> number {
+  let h: fn() -> number = fn() { io.println("x") }
+  return h()
+}
+```
+
+Glyph: exit 0. `tsc`: TS2322, `() => void` into `() => number`.
+
+G661. An unannotated `async` lambda's return is not compared with the
+function type its position declares.
+
+```glyph expect-error TS2322
+module main
+
+pub async fn label() -> string {
+  let h: async fn() -> string = async fn() { 5 }
+  return await h()
+}
+```
+
+Glyph: exit 0. `tsc`: TS2322, `() => Promise<number>` into
+`() => Promise<string>`.
+
+G679. An index or a call on an unbounded type parameter, or one bounded by
+`unknown`, is not judged.
+
+```glyph expect-error TS7053
+module main
+
+pub fn first<T>(x: T) -> unknown {
+  return x[0]
+}
+```
+
+Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
+
+G724. An object literal given to a record-alias slot (`Box<T>`) gives no
+candidate from its fields, so neither the bound nor the other argument is
+judged.
+
+```glyph expect-error TS2322
+module main
+
+type Mode = "a" | "b"
+type Other = { id: number, }
+type Box<T> = { v: T, }
+
+fn g<T: Mode>(p0: Box<T>, p1: Box<T>) -> T {
+  return p1.v
+}
+
+pub fn call(o: Other, m: Mode) -> Other {
+  let k: Other = g({ v: o, }, { v: m, })
+  return k
+}
+```
+
+Glyph: exit 0. `tsc`: TS2322.
+
+G728. An argument in a nested slot is not compared with a binding another
+argument made, and a bound is checked only against a whole-slot argument.
+
+```glyph expect-error TS2345
+module main
+
+fn g<T>(p0: T, p1: Option<T>) -> T {
+  return p0
+}
+
+pub fn call() -> string {
+  return g("s", Some(1))
+}
+```
+
+Glyph: exit 0. `tsc`: TS2345.
+
+- G735. The variant arms of a `match` give an undecided generic call the
+  union's type, which no argument supplied; `tsc` never infers from `case`
+  labels.
+- G721 also has a silent half: `const XS = wrap("a")` returned under
+  `-> Array<"a">` passes Glyph, and `tsc` refuses it (TS2322).
+
+### Glyph refuses and `tsc` accepts
+
+These are false refusals.
+
+G721. A type parameter nested in the return (`Array<T>`, `Nullable<T>`, an
+`async fn`'s result) keeps a written literal that `tsc` widens while it
+infers.
+
+```glyph expect-error E0204
+module main
+
+fn wrap<T>(a: T) -> Array<T> {
+  return [a]
+}
+
+pub fn grow() -> Array<string> {
+  let xs = wrap("a")
+  mut xs = wrap("b")
+  return xs
+}
+```
+
+Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
+accepts.
+
+G725. When one candidate is a supertype of the others, `tsc` binds the
+supertype, and Glyph keeps the first candidate.
+
+```glyph expect-error E0211
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn wider(s: string, u: unknown) -> unknown {
+  return pair(s, u)
+}
+```
+
+Glyph: E0211, "expected `string`, found `unknown`". `tsc`: accepts, with
+`T` as `unknown`.
+
+G726. When the covariant candidates have no common supertype and a
+contravariant one exists, `tsc` binds the contravariant one. Glyph refuses
+the second covariant candidate.
+
+```glyph expect-error E0211
+module main
+
+type Rec = { name: string, }
+
+fn g<T>(p0: fn(T) -> void, p1: T, p2: T) -> T {
+  return p2
+}
+
+pub fn call(r: Rec) -> unknown {
+  return g(fn(x: unknown) { }, r, ["a", "c"])
+}
+```
+
+Glyph: E0211, "expected `Rec`, found `Array<string>`". `tsc`: accepts, with
+`T` as `unknown`.
+
+G680. A plain value given to a `Nullable<T>` slot gives no candidate, so
+another argument decides `T` and the plain value is refused against it.
+
+```glyph expect-error E0211
+module main
+
+type Mode = "a" | "b"
+
+fn g<T>(p0: Nullable<T>, p1: T) -> T {
+  return p1
+}
+
+pub fn call(s: string, m: Mode) -> string {
+  return g(s, m)
+}
+```
+
+Glyph: E0211, "expected `Nullable<Mode>`, found `string`". `tsc`: accepts.
+
+G738. An array is refused where a `Nullable` of that array is declared. It
+is not only inference, but it shows through `Nullable<T>` slots.
+
+```glyph expect-error E0204
+module main
+
+pub fn hold(xs: Array<string>) -> Nullable<Array<string>> {
+  let x: Nullable<Array<string>> = xs
+  return x
+}
+```
+
+Glyph: E0204, "expected `Nullable<Array<string>>`, found `Array<string>`".
+`tsc`: accepts.
+
+G727. E0235 judges a `Nullable` whose inner type is undecided, which `tsc`
+reads as `any`.
+
+```glyph expect-error E0235
+module main
+
+type Loose = extern_ts("any")
+type Rec = { name: string, }
+
+fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T> {
+  return p1
+}
+
+pub fn call(l: Loose, r: Rec) -> unknown {
+  return g(l, r).name
+}
+```
+
+Glyph: E0235, "`.name` reads through a `Nullable<?>`, which may be null".
+`tsc`: accepts.
+
+G734. Exhaustiveness is judged over a call whose type is undecided.
+
+```glyph expect-error E0218
+module main
+
+const SEED = "a"
+type Seed = typeof SEED
+
+fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T> {
+  return p1
+}
+
+pub fn pick(sd: Seed, s: Nullable<string>) -> number {
+  return match g(sd, s) {
+    "a" => 1,
+    "b" => 2,
+    "c" => 3,
+  }
+}
+```
+
+Glyph: E0218, "non-exhaustive match on `string`". `tsc`: accepts.
+
+G737. The `let` widening of rule 5 is skipped when the type parameter is
+bounded by `unknown`.
+
+```glyph expect-error E0204
+module main
+
+fn g<T: unknown>(a: T) -> T {
+  return a
+}
+
+pub fn widened() -> string {
+  let j = g("a")
+  mut j = "d"
+  return j
+}
+```
+
+Glyph: E0204, "expected `"a"`, found `"d"`". `tsc`: accepts. Without the
+bound the same lines pass.
+
+- G736. An omitted lambda parameter is typed from an argument written after
+  the lambda and then refused against the final binding, against D55.
+- G733. An async lambda refused under D40 still gives `void` as a candidate,
+  so the other arguments draw a second E0211. The first refusal is right; the
+  second is a cascade.
+
+### Other edges of the binder
+
+- G395. An `int` candidate is a `number` to the binder, since the checker
+  erases `int` to `number`.
+- G677. Hover answers nothing for a value the binder left undecided.
+
+### Found by the same generator, but not binder rules
+
+G729 (a `match` arm of another kind than its scrutinee), G731 (a field read on
+a tagged union), G732 (a variant arm over an `unknown` scrutinee), G739
+(variant arms over a `Nullable` with no null case) and G740 (an object
+literal's binding printed as `record` in E0211).
+
+## How inference is tested against `tsc`
+
+`scripts/fuzz_inference.py` writes Glyph programs from a small grammar of
+generic calls: whole and nested slots, callbacks, two parameters of one `T`,
+bounds, sync and async callees, written literals, named unions, records,
+tagged unions, lambdas and undecided `extern_ts` and `typeof` values, read at
+an unannotated `let`, a `const`, an annotation, a `return`, an argument, a
+member read and a `match`. Each program runs through `glyph check --no-tsc`
+and through `tsc --strict` on the emitted TypeScript. Glyph emits nothing for
+a program it refuses, so for those the script checks a projection: the same
+program with the generic callee and the declared types moved behind
+`extern_ts`, which emits the same call. For every accepted program the
+projection is held to the real emission, and a difference fails the run.
+
+The run fails on two things:
+
+- a false refusal: Glyph refuses, and `tsc` accepts. A refusal passes only
+  when every code it draws is a Glyph-only rule listed in
+  `scripts/fixtures/fuzz-inference/allowlist.json`, each row citing its
+  decision. E0200 and E0218 count there only when Glyph's type for the call
+  equals `tsc`'s.
+- a decided disagreement: Glyph accepts with a decided type, and `tsc`
+  refuses. A miss is allowed only when hover on the call shows an undecided
+  type, which is the binder saying it does not know. A hover that shows the
+  callee's own `T`, where no candidate reached it, fails too.
+
+Known findings are rows in `scripts/fixtures/fuzz-inference/known-findings.json`.
+Each row is one program of the CI seed, keyed by the digest of its source,
+and names its gap, one of the generator's gaps listed in rule 7. A digest key
+cannot absorb a new failure of the same mechanism. The release that fixes a
+gap deletes its rows, and the run then shows the fix holds.
+
+CI runs it as the step "Check inference against tsc on generated programs" in
+`.github/workflows/ci.yml`, with a fixed seed and count and a five-minute
+timeout. `--control g659` and `--control g675` rebuild the compiler with one
+shipped binder rule reverted and require the seeded run to fail, so the gate
+is shown to see a regression. `--seed` and `--count` run longer locally, and
+`--only N` prints one program with both verdicts.

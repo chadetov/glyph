@@ -175,6 +175,23 @@ fn a_parameter_bounded_by_unknown_is_the_rule_for_parameters() {
     assert_eq!(found[0].1, "type `T` has no field `name`");
 }
 
+/// An undecided value given for a whole callback slot gives no candidate,
+/// as `tsc` infers nothing from `any` into a function type (record 249), so
+/// `ap2(u, loose())` binds `unknown` from `u` and the read off it is E0265,
+/// where `tsc` says TS18046.
+#[test]
+fn an_undecided_whole_callback_leaves_the_other_candidate_to_bind() {
+    let found = refusals(&module(
+        "fn ap2<T>(a: T, f: fn() -> T) -> T { return f() }\n\
+         pub fn go(u: unknown) -> unknown {\n\
+         \x20 let p = ap2(u, loose())\n\
+         \x20 return p.length\n\
+         }\n",
+    ));
+    let codes: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(codes, ["E0265"], "{found:?}");
+}
+
 /// None of these is the declared `unknown`, so none is judged here; a full
 /// `check` still runs `tsc` over each.
 #[test]
@@ -202,8 +219,8 @@ fn a_value_the_checker_has_no_type_for_is_not_judged() {
          \x20 return p.length\n\
          }\n",
         // A `?` in a nested slot leaves the parameters it mentions undecided
-        // (G676, record 233): `Array<T>`, `Option<T>` and a callback's
-        // return, in a user function and in `array.concat`.
+        // (G676, record 233): `Array<T>` and `Option<T>`, in a user
+        // function and in `array.concat`.
         "fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> { return b }\n\
          pub fn go(u: Array<unknown>) -> unknown {\n\
          \x20 let all = cat(u, loose())\n\
@@ -216,11 +233,6 @@ fn a_value_the_checker_has_no_type_for_is_not_judged() {
         "fn opt<T>(a: T, b: Option<T>) -> T { return a }\n\
          pub fn go(u: unknown) -> unknown {\n\
          \x20 let p = opt(u, loose())\n\
-         \x20 return p.length\n\
-         }\n",
-        "fn ap2<T>(a: T, f: fn() -> T) -> T { return f() }\n\
-         pub fn go(u: unknown) -> unknown {\n\
-         \x20 let p = ap2(u, loose())\n\
          \x20 return p.length\n\
          }\n",
         // Joins with an undecided member: an array literal, `match` arms,

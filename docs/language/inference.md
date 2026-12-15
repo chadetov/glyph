@@ -60,14 +60,21 @@ The choice goes in this order:
    with it, unless every candidate is an object or array literal: `tsc`
    unions those into a type Glyph cannot spell, so the parameter is left
    undecided.
-5. With contravariant candidates, the covariant choice binds only when it is
-   a common supertype and fits at least one of them; an undecided one,
-   `tsc`'s `any`, takes any common supertype. Otherwise an undecided
-   contravariant candidate leaves the parameter undecided, and decided ones
-   bind their common subtype, read left to right as `tsc` reads it: with
-   none, the first stands and the others are refused (G659, G726). A value
-   with no type given for a whole callback slot gives no candidate, since
-   `tsc` infers nothing from `any` into a function type.
+5. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92,
+   records 249 and 250):
+   - A callback parameter typed `any` or undecided takes the covariant
+     candidates' common supertype; with none, the parameter is undecided,
+     as `tsc` binds the `any` and accepts.
+   - A value with no type given for a whole callback slot contributes no
+     candidate, since `tsc` infers nothing from `any` into a function type.
+     So `ap2(u, loose())` with `fn ap2<T>(a: T, f: fn() -> T)` binds
+     `unknown` from `u`, which G676 left undecided before 0.1.230.
+   - Decided contravariant candidates: the covariant choice binds when it
+     is a common supertype that fits one of them. Otherwise they bind their
+     common subtype, read left to right, and the covariant arguments and
+     other callbacks are compared with it; with none, the first stands and
+     the others are refused, records included, as `tsc` refuses them
+     (G659, G726).
 
 The binding is then compared with the bound, if there is one (D72).
 

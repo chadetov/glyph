@@ -19312,15 +19312,18 @@ and is the owner's to confirm.
   binaries; the same element over `make("a")`, with `fn make(m: Mode) ->
   Context<Mode> { return createContext(m) }`, exits 0 under both checks.*
 - **G744. A fresh literal inside an object or array literal candidate is
-  not widened while the binder infers.** `tsc` widens the inferred type
+  kept while inferring.** `tsc` widens the inferred type
   (`getWidenedType` after it picks the candidate), so `g({ name: "x", n: 2,
   })` with `fn g<T>(a: T) -> T` is `{ name: string; n: number }` to `tsc`,
   and Glyph keeps `{ name: "x", n: number }`. `let r = g({ name: "x", n: 2,
   })` then `mut r = { name: "y", n: 3, }` is E0204 "expected `"x"`, found
   `"y"`", a false refusal `tsc` does not make. The inference generator's
   classifier labelled these programs G725 or G726 by their `tsc-wider`
-  probe; record 249's predicate labels them G744: eight rows of the CI seed
-  (941, 1965, 3264, 3382, 4455, 4484, 4681, 4808). Found building 0.1.230.
+  probe; records 249 and 250's predicate labels them G744: eight rows of the
+  CI seed with an object literal (941, 1965, 3264, 3382, 4455, 4484, 4681,
+  4808) and, for an array literal, 3193 and 4112 (`g(["a"])` with `fn g<T>(a:
+  Array<T>) -> T` is `"a"` to Glyph and `string` to `tsc`), with 379 and 2992
+  beside a `Box<T>` field as G744 and G724. Found building 0.1.230.
 
   *Reproduced against 0.1.230 (the release build) and the published
   0.1.229: the two lines above draw that E0204 under `check --no-tsc` with

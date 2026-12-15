@@ -2812,12 +2812,14 @@ impl Assigner<'_> {
     /// Walk the arguments of a call that need a contextual type (D55), after
     /// every other argument has been walked. Each one is walked against its
     /// parameter's type with the callee's type parameters instantiated from
-    /// what the earlier arguments bound and from written type arguments, so
+    /// what the other arguments bound and from written type arguments, so
     /// `array.map(users, fn(u) -> string { .. })` types `u` as the element of
-    /// `users`. A type parameter nothing has bound yet is `Unknown` there,
-    /// never itself: a parameter typed `T` would be judged as an arbitrary
-    /// type the program never chose. Each walked lambda's own signature then
-    /// binds what it can for the arguments after it.
+    /// `users`. The lambdas with an omitted parameter go last, as `tsc`
+    /// defers them (G736). A type parameter nothing has bound yet is
+    /// `Unknown` there, never itself: a parameter typed `T` would be judged
+    /// as an arbitrary type the program never chose. Each walked lambda's own
+    /// signature, its omitted parameters left out, then binds what it can for
+    /// the lambdas after it.
     fn walk_contextual_args(
         &mut self,
         callee: &Expr,
@@ -2860,9 +2862,10 @@ impl Assigner<'_> {
             Some(r) => self.bindings_from_result(callee_return, r, &keys),
             None => HashMap::new(),
         };
-        for ((p, a), d) in params.iter().zip(args).zip(deferred) {
+        for (i, ((p, a), d)) in params.iter().zip(args).zip(deferred).enumerate() {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
+                cands.position = i;
                 let reads = self.binder_reads();
                 collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
             }
@@ -2894,10 +2897,17 @@ impl Assigner<'_> {
                 }
             }
         }
-        for (i, (a, d)) in args.iter().zip(deferred).enumerate() {
-            if !*d {
-                continue;
-            }
+        // D55, `tsc`'s order (G736, record 248): a deferred argument that is
+        // not a lambda with an omitted parameter binds first, wherever it is
+        // written; then each lambda with an omitted parameter is typed from
+        // that binding, left to right.
+        let omits = |a: &Expr| matches!(a, Expr::Lambda { params, .. } if params.iter().any(|p| p.ty.is_none()));
+        let order: Vec<usize> = (0..args.len())
+            .filter(|i| deferred.get(*i) == Some(&true) && !omits(&args[*i]))
+            .chain((0..args.len()).filter(|i| deferred.get(*i) == Some(&true) && omits(&args[*i])))
+            .collect();
+        for i in order {
+            let a = &args[i];
             if let Some(p) = params.get(i) {
                 let mut at = cands.resolve(&self.binder_reads()).0;
                 at.extend(fixed.iter().map(|(k, t)| (k.clone(), t.clone())));
@@ -2916,8 +2926,14 @@ impl Assigner<'_> {
                 self.note_type_parameter_return(a, &p.ty, &at, &keys, &from_result);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
+                // An omitted parameter's type came from this binding, so it
+                // is no candidate of its own: counting it bound `T` to one
+                // argument's type and then refused the lambda against the
+                // whole binding (G736).
+                let (slot, found) = without_omitted_params(&p.ty, found, a);
+                cands.position = i;
                 let reads = self.binder_reads();
-                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
+                collect_type_param_bindings(&slot, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
             } else {
                 self.walk_expr(a);
             }
@@ -15615,6 +15631,31 @@ fn needs_context(e: &Expr) -> bool {
     }
 }
 
+/// A lambda argument's type and its slot with the parameters the lambda
+/// leaves unannotated taken out of both, so they give no candidate (D55,
+/// G736). Anything else is returned as it is.
+fn without_omitted_params(slot: &Ty, found: Ty, arg: &Expr) -> (Ty, Ty) {
+    let (
+        Expr::Lambda { params: written, .. },
+        Ty::Fn { params: sp, return_ty: sr, is_async: sa, type_params: st },
+        Ty::Fn { params: fp, return_ty: fr, is_async: fa, type_params: ft },
+    ) = (arg, slot, &found)
+    else {
+        return (slot.clone(), found);
+    };
+    if written.iter().all(|p| p.ty.is_some()) {
+        return (slot.clone(), found);
+    }
+    let keep = |i: usize| written.get(i).is_none_or(|p| p.ty.is_some());
+    let pick = |ps: &[FnParam]| -> Vec<FnParam> {
+        ps.iter().enumerate().filter(|(i, _)| keep(*i)).map(|(_, p)| p.clone()).collect()
+    };
+    (
+        Ty::Fn { params: pick(sp), return_ty: sr.clone(), is_async: *sa, type_params: st.clone() },
+        Ty::Fn { params: pick(fp), return_ty: fr.clone(), is_async: *fa, type_params: ft.clone() },
+    )
+}
+
 /// Whether the candidates `arg` gives through `slot` are object or array
 /// literals, which `tsc` unions with one another before it looks for a
 /// common supertype (D92, record 248): the argument itself where the slot is
@@ -15997,9 +16038,10 @@ fn bind_candidates(
             if !keys.contains(&key) {
                 return;
             }
+            let at = out.position;
             match flipped {
-                true => out.contra.entry(key).or_default().push(concrete.clone()),
-                false => out.co.entry(key).or_default().push((concrete.clone(), literal)),
+                true => out.contra.entry(key).or_default().push((concrete.clone(), at)),
+                false => out.co.entry(key).or_default().push((concrete.clone(), literal, at)),
             }
         }
         // A callback's declared return type binds a parameter the same way a
@@ -16081,13 +16123,17 @@ fn mark_undecided(slot: &Ty, out: &mut Candidates, keys: &[ParamKey], flipped: b
     }
 }
 
-/// The candidates a call's arguments give its type parameters, in the order
-/// the arguments are written. Covariant candidates carry whether they came
-/// from an object or array literal.
+/// The candidates a call's arguments give its type parameters, each with the
+/// position of the argument it came from, so they are read in the order the
+/// arguments are written whatever order they were collected in (D55 walks
+/// some lambdas last). Covariant candidates carry whether they came from an
+/// object or array literal.
 #[derive(Debug, Clone, Default)]
 struct Candidates {
-    co: HashMap<ParamKey, Vec<(Ty, bool)>>,
-    contra: HashMap<ParamKey, Vec<Ty>>,
+    co: HashMap<ParamKey, Vec<(Ty, bool, usize)>>,
+    contra: HashMap<ParamKey, Vec<(Ty, usize)>>,
+    /// The argument position the next candidates come from.
+    position: usize,
     co_undecided: HashSet<ParamKey>,
     contra_undecided: HashSet<ParamKey>,
 }
@@ -16150,12 +16196,16 @@ impl Candidates {
         }
         let fits = &*reads.fits;
         let accepts = &*reads.accepts;
-        let co = self.co.get(key).map(Vec::as_slice).unwrap_or_default();
-        let reduced = reduce_literal_candidates(co, reads);
+        let mut co: Vec<(Ty, bool, usize)> = self.co.get(key).cloned().unwrap_or_default();
+        co.sort_by_key(|c| c.2);
+        let co: Vec<(Ty, bool)> = co.into_iter().map(|(t, lit, _)| (t, lit)).collect();
+        let reduced = reduce_literal_candidates(&co, reads);
         let supertype = reduced
             .iter()
             .position(|(c, _)| reduced.iter().all(|(o, _)| std::ptr::eq(o, c) || accepts(o, c)));
-        let contra = self.contra.get(key).map(Vec::as_slice).unwrap_or_default();
+        let mut contra: Vec<(Ty, usize)> = self.contra.get(key).cloned().unwrap_or_default();
+        contra.sort_by_key(|c| c.1);
+        let contra: Vec<Ty> = contra.into_iter().map(|(t, _)| t).collect();
         let contra_undecided = self.contra_undecided.contains(key);
         if contra.is_empty() && !contra_undecided {
             return match (supertype, reduced.first()) {
@@ -31112,6 +31162,29 @@ pub fn f() -> number {
                 ("E0211", "argument type mismatch: expected `Rec`, found `Array<string>`".to_string()),
                 ("E0211", "argument type mismatch: expected `Array<string>`, found `Rec`".to_string()),
             ]
+        );
+    }
+
+    /// G736, record 248's probes 12 and 13 (D55). An omitted lambda
+    /// parameter is typed from every argument that is not such a lambda,
+    /// whatever its position, and gives no candidate of its own: `x` is
+    /// `Mode | "c" | Other`, the call is accepted as `tsc` accepts it, and
+    /// `x` is then judged as that type.
+    #[test]
+    fn an_omitted_parameter_is_typed_after_every_other_argument() {
+        let src = |body: &str| {
+            format!(
+                "module m\ntype Mode = \"a\" | \"b\"\ntype Other = \"x\" | \"y\"\n\
+                 fn mode_a() -> Mode {{\n  return \"a\"\n}}\n\
+                 fn jn<T>(a: T, b: T) -> T {{\n  return a\n}}\n\
+                 fn g<T>(p0: fn(T) -> void, p1: fn() -> T, p2: T) -> T {{\n  return p2\n}}\n\
+                 pub fn call(o: Other) -> unknown {{\n  return g(fn(x) {{ {body} }}, fn() {{ jn(mode_a(), \"c\") }}, o)\n}}\n"
+            )
+        };
+        assert_eq!(mismatches_of(&src("")), vec![]);
+        assert_eq!(
+            mismatches_of(&src("let n: number = x")),
+            vec![("E0204", "type mismatch: expected `number`, found `string`".to_string())]
         );
     }
 

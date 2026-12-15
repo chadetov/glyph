@@ -1381,16 +1381,63 @@ def _object_union(t: str | None) -> bool:
     return bool(t) and " | " in t and ("[" in t or "{" in t)
 
 
-def _binding_gap(o: "Outcome", names_nullable: bool) -> str | None:
-    """The three predicates for a binding disagreement, in record 238's
-    order."""
+def _in_list_e0211(o: "Outcome") -> list["Diag"]:
+    return [d for d in o.verdict.glyph if d.code == "E0211" and _arg_at(o.prog, d) is not None]
+
+
+def _g724_alone(o: "Outcome") -> bool:
+    """Record 249: a `field` argument exists and every E0211 inside the
+    argument list is at one. The field gives no candidate (G724), so another
+    argument decided the binding; G725's supertype rule is not the cause."""
+    p = o.prog
+    fields = [i for i, a in enumerate(p.args) if a.form == "field"]
+    return bool(fields) and all(_arg_at(p, d) in fields for d in _in_list_e0211(o))
+
+
+def _g744(o: "Outcome", hover: str | None) -> list[str] | None:
+    """Record 249: an object literal's field literal kept where `tsc` widens
+    it while it infers (G744), seen in the hover or a refusal's expected
+    type. Adds G724 where a `field` argument exists."""
+    p, v = o.prog, o.verdict
+    if not any(a.value == "rec_lit" for a in p.args):
+        return None
+    seen = [hover or ""] + [_expected(d) or "" for d in v.glyph]
+    if not any('name: "x"' in t for t in seen):
+        return None
+    return ["G744"] + (["G724"] if any(a.form == "field" for a in p.args) else [])
+
+
+def _g745(o: "Outcome") -> bool:
+    """Record 249: a false refusal under a bound, with an `any` callback
+    parameter, where every E0211 names the bound: `tsc` falls back to the
+    callback's `any` when the covariant choice fails the bound (G745)."""
+    p, v = o.prog, o.verdict
+    if o.kind != "false-refusal" or p.bound == "none":
+        return False
+    if not any(a.form == "annotated-callback" and a.value in ("any", "any_arr") for a in p.args):
+        return False
+    bound = BOUND_TY[p.bound].glyph()
+    texts = {bound} | ({"record"} if p.bound == "record" else set())
+    e0211 = [d for d in v.glyph if d.code == "E0211"]
+    return bool(e0211) and all(_expected(d) in texts for d in e0211)
+
+
+def _binding_gap(o: "Outcome", names_nullable: bool) -> list[str] | None:
+    """The predicates for a binding disagreement, in record 238's order,
+    with record 249's G744 and G724-alone ahead of G726 and G725."""
     p, v = o.prog, o.verdict
     if names_nullable and _plain_into_nullable(p):
-        return "G680"
+        return ["G680"]
+    hover = v.hover if isinstance(v.hover, str) else None
+    g744 = _g744(o, hover)
+    if g744:
+        return g744
+    if _g724_alone(o):
+        return ["G724"]
     if _has_callback(p) or _object_union(v.probe_tsc_type):
-        return "G726"
+        return ["G726"]
     if v.probe_relation == "tsc-wider":
-        return "G725"
+        return ["G725"]
     return None
 
 
@@ -1448,11 +1495,15 @@ def _g721_shape(p: Program, t: str | None) -> bool:
         if shape == "whole" and ret_tp == tp and not p.is_async:
             continue
         kinds = [a.value for a, q in zip(p.args, p.params) if q.tp == tp and q.shape != "cb"]
-        if not kinds or not all(k in LITERAL_KINDS for k in kinds):
+        # Record 249: a written array of literals counts, contributing its
+        # `"a"` and `"c"`.
+        if not kinds or not all(k in LITERAL_KINDS or k == "xs_lit" for k in kinds):
             continue
-        if not any(k.startswith("lit_") or k == "join" for k in kinds):
+        if not any(k.startswith("lit_") or k in ("join", "xs_lit") for k in kinds):
             continue
         written = {LITERAL_VALUE[k] for k in kinds if k in LITERAL_VALUE}
+        if "xs_lit" in kinds:
+            written |= {'"a"', '"c"'}
         if lits <= written:
             return True
     return False
@@ -1563,6 +1614,13 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
             return [gap] + (["G721"] if g721 else []) + field, why + (" (adds G721)" if g721 else "")
         if any(_g721_shape(p, _expected(d)) for d in in_list):
             return ["G721"] + field, "F5'a': a literal kept where tsc widens it"
+        if _g745(o):
+            return ["G745"], "F5'g745: the covariant choice fails the bound beside an `any` callback"
+        if _g724_alone(o):
+            return ["G724"], "F5'g724: every refusal in the list is at a record field"
+        g744 = _g744(o, hover)
+        if g744:
+            return g744, "F5'g744: an object literal's field literal kept"
         if _has_callback(p):
             gap, why = "G726", "F5'c: a callback beside covariant candidates"
         elif any(_found(d) == "unknown" or re.fullmatch(r"(async )?fn\(.*\) -> unknown", _found(d) or "")
@@ -1588,7 +1646,7 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
         names = any("Nullable<" in d.message for d in diags)
         g = _binding_gap(o, names)
         if g:
-            return [g], f"F8: binding disagreement ({v.probe_relation})"
+            return g, f"F8: binding disagreement ({v.probe_relation})"
     return None, f"F9: false refusal, probe {v.probe_relation or v.binding_probe}"
 
 
@@ -1661,7 +1719,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         if v.probe_relation is not None:
             g = _binding_gap(o, True)
             if g:
-                return [g], f"M4: binding disagreement ({v.probe_relation})"
+                return g, f"M4: binding disagreement ({v.probe_relation})"
         return None, f"M: missed refusal, probe {v.probe_relation or v.binding_probe}"
     return None, kind
 

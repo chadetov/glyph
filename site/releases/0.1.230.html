@@ -1,0 +1,42 @@
+---
+version: 0.1.230
+month: 2026-12
+date: 2026-12-16
+tags: breaking
+headline: Generic calls bind the type tsc binds
+---
+            <p>When a generic function's type parameter gets several candidates from its arguments, Glyph used to take the first and judge the rest against it. TypeScript does not: it looks for the type all the candidates fit. So Glyph refused calls that <code>tsc</code> accepts. This one was refused because <code>"none"</code> came first:</p>
+<pre><code>module main
+
+fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn label(input: unknown) -&gt; unknown {
+  return pick("none", input)
+}
+
+fn main() -&gt; number {
+  return 0
+}</code></pre>
+            <p>0.1.229 reported <code>E0211 expected "none", found unknown</code>. From 0.1.230 the parameter binds the candidates' common supertype, here <code>unknown</code>, and the call passes, as it does under <code>tsc</code>. String literals still join into a union of literals, and a <code>string</code> candidate absorbs them.</p>
+            <p>Three more rules now follow <code>tsc</code>. When the arguments have no common supertype, a callback's parameter type decides instead. Several callbacks bind the type all of their parameters accept, and when there is none the first one stands. A lambda whose parameter has no written type gets it from every other argument of the call, not only the ones written before it. And a <code>let</code> widens a literal bound to <code>T: unknown</code>, as an unbounded <code>T</code> already did; a bound such as <code>T: Mode</code> still keeps it. The rules are written out on the <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">inference page</a>, and D92 and D55 state them.</p>
+            <p>Where <code>tsc</code> would form a union of unrelated object or array literals, Glyph has no such type, so it leaves the parameter undecided and lets <code>tsc</code> judge the call (G746). Three calls whose callback parameter is an <code>extern_ts</code> type are also left to <code>tsc</code> now, because Glyph does not read <code>extern_ts</code> bodies. A refusal for a callback that does not fit now points at the argument, which is where <code>tsc</code> reports it.</p>
+
+            <h3>Breaking</h3>
+            <p>Yes, under <code>check --no-tsc</code> only. A binding that is now <code>tsc</code>'s can expose an error <code>tsc</code> already reported. Measured against 0.1.229, this goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both exit 1 (TS2322):</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn both&lt;T&gt;(first: fn(T) -&gt; void, second: fn(T) -&gt; void) -&gt; T {
+  return extern_ts("undefined as never")
+}
+
+fn count() -&gt; number {
+  return both(fn(x) { }, fn(x: Array&lt;string&gt;) { })
+}
+// E0204: type mismatch: expected `number`, found `Array&lt;string&gt;`
+
+fn main() -&gt; number {
+  return count()
+}</code></pre>
+            <p>No new refusal is one <code>tsc</code> does not make. Across the inference fuzzer's 50,000 generated programs, false refusals fell from 1,029 to 842, with none new. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>

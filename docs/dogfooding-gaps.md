@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-606 entries, 428 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-149 are open. G144, the D28 boundary cast that never reached the returns a
+608 entries, 432 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19311,6 +19311,38 @@ and is the owner's to confirm.
   under full `check` with TS2769 at the provider element, under both
   binaries; the same element over `make("a")`, with `fn make(m: Mode) ->
   Context<Mode> { return createContext(m) }`, exits 0 under both checks.*
+- **G744. A fresh literal inside an object or array literal candidate is
+  not widened while the binder infers.** `tsc` widens the inferred type
+  (`getWidenedType` after it picks the candidate), so `g({ name: "x", n: 2,
+  })` with `fn g<T>(a: T) -> T` is `{ name: string; n: number }` to `tsc`,
+  and Glyph keeps `{ name: "x", n: number }`. `let r = g({ name: "x", n: 2,
+  })` then `mut r = { name: "y", n: 3, }` is E0204 "expected `"x"`, found
+  `"y"`", a false refusal `tsc` does not make. The inference generator's
+  classifier labels these programs G725 or G726 by their `tsc-wider` probe:
+  eight of the CI seed's remaining G725 and G726 rows after 0.1.230 (941,
+  1965, 3264, 3382, 4455, 4484, 4681, 4808) are this. Found building 0.1.230.
+
+  *Reproduced against 0.1.230 (the release build) and the published
+  0.1.229: the two lines above draw that E0204 under `check --no-tsc` with
+  both binaries, and `tsc --strict` accepts the same program written as
+  TypeScript.*
+
+- **G745. When the binding fails its bound, `tsc` falls back to the other
+  inference.** `tsc`'s `getInferredType` keeps the contravariant (or
+  covariant) choice it did not take as a fallback, and uses it when the
+  chosen type does not satisfy the bound. With `fn g<T: Mode>(p0: fn(T) ->
+  void, p1: T, p2: T) -> Nullable<T>`, `g(fn(x: Loose) { }, r, u)` (with `r:
+  Rec`, `u: unknown`, `Loose` an `extern_ts("any")`) binds `unknown`, which
+  `Mode` refuses, so `tsc` falls back to the callback's `any` and accepts.
+  Glyph keeps D72's rule and refuses with E0211 "expected `Mode`, found
+  `Rec`". Record 248 left D72 unchanged, so this is its own decision. CI row
+  914, labelled G726, is this. Found building 0.1.230.
+
+  *Reproduced against 0.1.230 (the release build): the call above draws
+  that one E0211 under `check --no-tsc` (the published 0.1.229 draws it and
+  a second E0211 at `u`), and `tsc --strict` accepts the same program
+  written as TypeScript.*
+
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first
   item, that begins on the line where another ended is E0013 (G379). The
@@ -19865,7 +19897,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 0, 20 and 34 pass `check --no-tsc` with hover `T` on the call, and full `check` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-- **G725. The candidates' common supertype is not what binds.** When the
+- **G725. [FIXED] The candidates' common supertype is not what binds.** When the
   candidates for a type parameter include a supertype of the others, `tsc`
   binds the supertype; Glyph keeps the first candidate and refuses the rest.
   The cases: `unknown` beside a decided candidate (`g("c", U, M)` is E0211
@@ -19885,7 +19917,22 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 1165, 2267, 752, 181 and 223 are refused by Glyph and accepted by `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
-- **G726. With no common supertype among the covariant candidates, the
+  Fixed in 0.1.230 (record 248, D92 amended): the binder gathers every
+  candidate and then chooses, as `tsc`'s `getInferredType` does. String
+  literals and any `string` join first; the binding is the leftmost candidate
+  a rule of the assignability relation accepts every other one for. `g("c",
+  U, M)` binds `unknown` (hover `unknown`, exit 0 under both checks), `let x:
+  Mode = g("c", U, M)` is E0204 "found `unknown`" (TS2322), and `g({ name:
+  "x", n: 2, }, R)` binds `Rec` in either order. With no common supertype the
+  first candidate stands, except that a set of object and array literals only
+  is left undecided. The CI seed's rows whose only gap was G725 went from 35
+  to 14; the 14 left, and the 12 shared with G724, are what the classifier
+  still labels G725 for other mechanisms: a `Box<T>` field the binder does
+  not collect (G724), and a fresh literal inside an object or array literal
+  that `tsc` widens while it infers (G744). `U: T` acceptances through
+  literal widening stay G721's.
+
+- **G726. [FIXED] With no common supertype among the covariant candidates, the
   contravariant one does not bind.** `tsc` binds a type parameter from its
   covariant candidates and, when those have no common supertype and a
   contravariant candidate exists, falls back to it. Glyph refuses the second
@@ -19902,6 +19949,18 @@ and is the owner's to confirm.
   *Recounted on 0.1.222 after record 238's classifier (the probe of Glyph's type for the call against `tsc`'s decides first) and a generator prelude that keeps `tsc` from narrowing a union-typed name: 295 findings in seed 1's 50,000 programs name G726.*
 
   *Reproduced against 0.1.228 (the release build): seed 1 programs 656 and 1351 are refused by Glyph and accepted by `tsc`; each reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.230 (record 248, D92 amended): with contravariant
+  candidates, the covariant choice binds only when it is a common supertype
+  and fits one of them; otherwise their common subtype binds and the
+  covariant arguments are judged against it. `g(fn(x: unknown) { }, R, ["a",
+  "c"])` binds `unknown` and passes; `let r: Rec = ...` over it is E0204
+  (TS2322); with `fn(x: Rec)` the call stays E0211 at `["a", "c"]` (TS2345).
+  `ap(s, fn(x: Mode) { })` with `s: string` now refuses `s`, the argument
+  `tsc` refuses, where it refused the callback. The CI seed's G726-only rows
+  went from 5 to 3; of the three, 379 is a `Box<T>` field (G724), 4808 the
+  widening G744 names, and 914 is G745: under `T: Mode`, `tsc` falls back to
+  the contravariant `any` when the covariant choice fails the bound.
 
 - **G727. E0235 judges a `Nullable` whose inner type is undecided.** With
   `fn g<T>(p0: T, p1: Nullable<T>) -> Nullable<T>`, `g(loose(), R).name`
@@ -20038,7 +20097,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` with hover `Shape` at `g(`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (hover `Shape`, `tsc` TS2339/TS2551 on `LooseArr`) and 1537 (with G728, hover `Shape` where `tsc` has `Rec`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-- **G736. An omitted lambda parameter is typed from an argument written after
+- **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)
   -> void, p1: fn() -> T, p2: T) -> T`, `g(fn(x) { }, fn() { jn(M, "c") }, O)`
   is E0211 "expected `fn(Mode | "c" | Other) -> void`, found `fn(Other) ->
@@ -20059,7 +20118,14 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.229 (the release build): with `fn g<T>(p0: fn(T) -> void, p1: fn() -> T, p2: T)`, `g(fn(x) { }, fn() { jn(mode_a(), "c") }, other_x())` draws E0211 ("expected `fn(Mode | "c" | Other) -> void`, found `fn(Other) -> void`: parameter 1: the slot passes a `string`, which the function's `Other` parameter does not take") under `check --no-tsc` and full `check`; seed 236 program 4629 (`const K = g(fn(x) { }, fn() { jn(M, "c") }, O)`, hover `Mode | "c" | Other`) reproduces it with `python3 scripts/fuzz_inference.py --seed 236 --only N`, and `tsc` accepts its projection.*
 
-- **G737. D66's `let` widening is skipped when the type parameter is
+  Fixed in 0.1.230 (record 248, D55 amended): every deferred argument that
+  is not a lambda with an omitted parameter binds first, wherever it is
+  written, and those lambdas are then typed left to right; an omitted
+  parameter gives no candidate. `const K = g(fn(x) { }, fn() { jn(M, "c") },
+  O)` passes with `x` typed `Mode | "c" | Other`, and `let n: number = x` in
+  its body is E0204 (TS2322). Its CI row (4629) is gone.
+
+- **G737. [FIXED] D66's `let` widening is skipped when the type parameter is
   bounded `unknown`.** With `fn g<T: unknown>(a: T) -> T`, `let j = g("a")`
   then `mut j = "d"` is E0204 "expected `"a"`, found `"d"`"; with `fn g<T>(a:
   T) -> T` the same two lines are accepted, as D66 says (a generic call whose
@@ -20077,6 +20143,13 @@ and is the owner's to confirm.
   reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N` and `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.229 (the release build): with `fn g<T: unknown>(a: T) -> T`, `let j = g("a")` then `mut j = "d"` draws E0204 (expected `"a"`, found `"d"`) under `check --no-tsc`, and the same lines with an unbounded `fn g<T>` pass; `let k = id(jn(mode_a(), "c"))` under `id<T: unknown>` then `mut k = "d"` is refused (expected `Mode | "c"`, found `"d"`) and passes without the bound. Seed 236 program 3046 and seed 1 programs 5293, 9420 and 11707 reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N` and `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.230 (record 248, D92 amended): a parameter keeps the
+  literal at an unannotated `let` only when its bound admits a primitive (a
+  `string`, `number`, `bigint` or `bool`, a literal set, or a `Nullable`), as
+  `tsc`'s primitive constraint does. `let j = g("a")` then `mut j = "d"`
+  under `T: unknown` passes; under `T: Mode` or `T: string` it stays E0204,
+  as `tsc` refuses it (TS2322). Its CI row (3046) is gone.
 
 - **G738. An array given to a `Nullable<T>` slot is refused against
   `Nullable` of its own type.** `let x: Nullable<Array<string>> = XS` with

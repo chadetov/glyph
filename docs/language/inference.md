@@ -16,7 +16,7 @@ Under each example are two verdicts: Glyph's own (`glyph check --no-tsc`), and
 `tsc`'s. When Glyph refuses a program, full `check` stops before `tsc` runs,
 so for those programs `tsc`'s verdict comes from the same program written as
 TypeScript and checked with `tsc --strict` (6.0.3). The verdicts were measured
-on 0.1.229.
+on 0.1.230.
 
 ## Where the binder lives
 
@@ -24,11 +24,13 @@ All of it is in `glyph-compiler/crates/glyph-typechecker/src/assign.rs`:
 
 | part | functions |
 |---|---|
-| candidate collection and variance | `collect_type_param_bindings`, `bind_candidates`, `mark_undecided`, `merge_contravariant` |
+| candidate collection and variance | `collect_type_param_bindings`, `bind_candidates`, `mark_undecided`, `literal_candidate` |
+| the candidate choice | `Candidates::resolve`, `reduce_literal_candidates` |
 | the literal join | `join_literal_candidates` |
+| an omitted lambda parameter | `walk_contextual_args`, `without_omitted_params` |
 | an array's own `concat` | `array_concat_elem`, `concat_arg_expected` |
 | a declared result reaching the arguments | `register_result_context`, `generic_slot_context`, `note_type_parameter_return` |
-| widening | `takes_written_literals`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
+| widening | `takes_written_literals`, `bound_admits_primitive`, `widen_written_literal_call`, `widen_fresh_literals`, `widen_unannotated_const`, `widen_fresh`, `widen_literals` |
 | a lambda's return | `lambda_return_ty`, `lambda_returned_exprs`, `judge_disjoint_returns` |
 | comparison results | the `Expr::Binary` and `Expr::Unary` arms of `walk_expr_node`, with `is_decided_bool` |
 
@@ -37,14 +39,33 @@ request.
 
 ## 1. Candidates and variance
 
-A call collects candidates for each type parameter from its arguments, in the
-order they are written. A candidate is covariant when it comes from the
-argument itself, an element of `Array<T>` or `Option<T>`, or a callback's
-return. It is contravariant when it comes from a parameter of a
-function-typed parameter. Covariant candidates bind (the first one stands, apart from the
-literal join in rule 2). A contravariant candidate binds only a parameter that
-no covariant candidate reached, and the callback is then checked against the
-binding. This is `tsc`'s order (D92, G659).
+A call collects candidates for each type parameter from all of its arguments,
+and then chooses the binding from all of them at once, as `tsc` chooses it
+(D92). A candidate is covariant when it comes from the argument itself, an
+element of `Array<T>` or `Option<T>`, or a callback's return. It is
+contravariant when it comes from a parameter of a function-typed parameter.
+A plain value in a `Nullable<T>` slot and a field of a record-alias slot
+(`Box<T>`) give no candidate yet (G680, G724).
+
+The choice goes in this order:
+
+1. An undecided covariant candidate leaves the parameter undecided (rule 3).
+2. The string-literal candidates and any `string` join into one (rule 2),
+   standing where the first of them was written.
+3. The covariant choice is the leftmost candidate that a rule of the
+   assignability relation accepts every other candidate for: the common
+   supertype (G725).
+4. With no contravariant candidate, that choice binds. Where there is no
+   common supertype, the first candidate stands and the others are compared
+   with it, unless every candidate is an object or array literal: `tsc`
+   unions those into a type Glyph cannot spell, so the parameter is left
+   undecided.
+5. With contravariant candidates, the covariant choice binds only when it is
+   a common supertype and fits at least one of them. Otherwise their common
+   subtype binds and the covariant arguments are compared with it; with no
+   common subtype the parameter is left undecided (G659, G726).
+
+The binding is then compared with the bound, if there is one (D72).
 
 ```glyph
 module main
@@ -75,8 +96,8 @@ pub fn second(m: Mode) -> Mode {
 Glyph: exit 0. `tsc`: accepts. Both calls bind `T` to `Mode`, whichever side
 the callback is written on, and a `fn(string)` callback takes a `Mode`.
 
-When the covariant candidate does not fit the callback, the callback is the
-argument refused:
+When the covariant candidate does not fit the callback, the callback's
+parameter binds, and the other argument is the one refused:
 
 ```glyph expect-error E0211
 module main
@@ -95,11 +116,75 @@ pub fn narrow(s: string) -> string {
 }
 ```
 
-Glyph: E0211 at the callback, "expected `fn(string) -> void`, found
-`fn(Mode) -> void`". `tsc`: refuses too (TS2345), at `s`.
+Glyph: E0211 at `s`, "expected `Mode`, found `string`". `tsc`: refuses at the
+same argument (TS2345).
 
-A second covariant candidate that is not a string literal is compared with the
-first (rule 7 lists, as G728, the slots where it is not yet):
+When one candidate is a supertype of the others, it binds, wherever it is
+written. This is probe 1 of record 248:
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+
+fn g<T>(a: T, b: T, c: T) -> T {
+  return a
+}
+
+pub fn wide(u: unknown, m: Mode) -> unknown {
+  let x = g("c", u, m)
+  return x
+}
+```
+
+Glyph: exit 0, and hover on the call shows `unknown`. `tsc`: accepts, with `T`
+as `unknown`. The wider binding is then judged where the result goes:
+
+```glyph expect-error E0204
+module main
+
+type Mode = "a" | "b"
+
+fn g<T>(a: T, b: T, c: T) -> T {
+  return a
+}
+
+pub fn narrow(u: unknown, m: Mode) -> Mode {
+  let x: Mode = g("c", u, m)
+  return x
+}
+```
+
+Glyph: E0204, "expected `Mode`, found `unknown`". `tsc`: TS2322. A record and
+an object literal that fits it bind the record, in either order.
+
+When the covariant candidates have no common supertype, a contravariant
+candidate binds instead. This is probe 6:
+
+```glyph
+module main
+
+type Rec = { name: string, n: number, }
+
+fn g<T>(p0: fn(T) -> void, p1: T, p2: T) -> T {
+  return p1
+}
+
+pub fn call(r: Rec) -> unknown {
+  let k = g(fn(x: unknown) { }, r, ["a", "c"])
+  return k
+}
+```
+
+Glyph: exit 0, with `T` as `unknown`. `tsc`: accepts, with the same binding.
+`Rec` and `Array<string>` have no common supertype, so the callback's
+`unknown` binds and both arguments are compared with it. With `fn(x: Rec)` as
+the callback, `Rec` fits it and stands, and `["a", "c"]` is E0211, as `tsc`
+refuses it (TS2345).
+
+With no contravariant candidate and no common supertype, the first candidate
+stands (rule 7 lists, as G728, the slots where a later one is not compared
+yet):
 
 ```glyph expect-error E0211
 module main
@@ -112,16 +197,46 @@ pub fn mixed() -> Array<number> {
 ```
 
 Glyph: E0211 at `"a"`, "expected `number`, found `string`". `tsc`: TS2322.
-Where one candidate is a supertype of the others, `tsc` binds the supertype
-and Glyph still keeps the first; that is G725, listed under rule 7.
+When every candidate is an object or array literal, as in `pair(["a"], {
+name: "x", n: 2, })`, `tsc` binds their union and Glyph leaves `T` undecided,
+so full `check` gives `tsc`'s verdict.
+
+An omitted lambda parameter takes its type from the binding the other
+arguments make (D55). As `tsc` does, the checker first binds from every
+argument that is not a lambda with an omitted parameter, wherever it is
+written, and then types those lambdas from that binding, left to right. An
+omitted parameter gives no candidate of its own. This is probe 12:
+
+```glyph
+module main
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T>(p0: fn(T) -> void, p1: fn() -> T, p2: T) -> T {
+  return p2
+}
+
+pub fn call(m: Mode, o: Other) -> unknown {
+  return g(fn(x) { }, fn() { jn(m, "c") }, o)
+}
+```
+
+Glyph: exit 0, with `x` typed `Mode | "c" | Other`. `tsc`: accepts, with the
+same type. `x` is judged as that type, so `let n: number = x` in its body is
+E0204 (TS2322).
 
 ## 2. The literal join
 
 A string-literal candidate joins a string-literal binding made earlier, as
 `tsc` joins them. A named union keeps its name in the join, so `pair(m, "c")`
 with `m: Mode` binds `Mode | "c"`, never the flattened `"a" | "b" | "c"`. A
-candidate the binding already covers changes nothing, and a later `string`
-replaces a literal binding (D92, G648). The join has no spelling in Glyph
+candidate the binding already covers changes nothing, and a `string`
+candidate, wherever it is written, makes the join `string` (D92, G648). The join has no spelling in Glyph
 source; it exists only as an inferred type.
 
 ```glyph
@@ -317,8 +432,11 @@ React's `useMemo` follows the same rule; that needs React's types, so
 An unannotated `let` widens the literals a generic call took from written
 literals, as TypeScript's `let` does: `let j = pair("a", "b")` is a `string`.
 Literals that arrived through a name are kept, so a named union keeps its
-name. A `const`, an annotated `let`, a written type argument and a bounded
-type parameter keep the binding. Only a type parameter that is the whole
+name. A `const`, an annotated `let`, a written type argument and a type
+parameter whose bound admits a primitive (a `string`, `number`, `bigint` or
+`bool`, a literal set, or a `Nullable`) keep the binding, as `tsc` keeps a
+literal under a primitive constraint. Any other bound, such as `unknown` or a
+record, widens like no bound (G737). Only a type parameter that is the whole
 return is read this way (D66, D92, G658).
 
 ```glyph
@@ -366,6 +484,26 @@ pub fn widened() -> Abc {
 ```
 
 Glyph: E0204, "expected `Abc`, found `string`". `tsc`: TS2322.
+
+The bound decides it. This is probe 14, with probe 16's `string` bound beside
+it:
+
+```glyph
+module main
+
+fn top<T: unknown>(a: T) -> T {
+  return a
+}
+
+pub fn widened() -> string {
+  let j = top("a")
+  mut j = "d"
+  return j
+}
+```
+
+Glyph: exit 0. `tsc`: accepts. Under `T: string`, or `T: Mode`, the same lines
+keep `"a"` and `mut j = "d"` is E0204, which `tsc` refuses too (TS2322).
 
 A widened binding is then judged as any `string`, so a `match` with only
 literal arms and no `else` over it is E0218, Glyph's exhaustiveness rule (D9).
@@ -651,45 +789,6 @@ pub fn grow() -> Array<string> {
 Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
 accepts.
 
-G725. When one candidate is a supertype of the others, `tsc` binds the
-supertype, and Glyph keeps the first candidate.
-
-```glyph expect-error E0211
-module main
-
-fn pair<T>(a: T, b: T) -> T {
-  return b
-}
-
-pub fn wider(s: string, u: unknown) -> unknown {
-  return pair(s, u)
-}
-```
-
-Glyph: E0211, "expected `string`, found `unknown`". `tsc`: accepts, with
-`T` as `unknown`.
-
-G726. When the covariant candidates have no common supertype and a
-contravariant one exists, `tsc` binds the contravariant one. Glyph refuses
-the second covariant candidate.
-
-```glyph expect-error E0211
-module main
-
-type Rec = { name: string, }
-
-fn g<T>(p0: fn(T) -> void, p1: T, p2: T) -> T {
-  return p2
-}
-
-pub fn call(r: Rec) -> unknown {
-  return g(fn(x: unknown) { }, r, ["a", "c"])
-}
-```
-
-Glyph: E0211, "expected `Rec`, found `Array<string>`". `tsc`: accepts, with
-`T` as `unknown`.
-
 G680. A plain value given to a `Nullable<T>` slot gives no candidate, so
 another argument decides `T` and the plain value is refused against it.
 
@@ -768,28 +867,6 @@ pub fn pick(sd: Seed, s: Nullable<string>) -> number {
 
 Glyph: E0218, "non-exhaustive match on `string`". `tsc`: accepts.
 
-G737. The `let` widening of rule 5 is skipped when the type parameter is
-bounded by `unknown`.
-
-```glyph expect-error E0204
-module main
-
-fn g<T: unknown>(a: T) -> T {
-  return a
-}
-
-pub fn widened() -> string {
-  let j = g("a")
-  mut j = "d"
-  return j
-}
-```
-
-Glyph: E0204, "expected `"a"`, found `"d"`". `tsc`: accepts. Without the
-bound the same lines pass.
-
-- G736. An omitted lambda parameter is typed from an argument written after
-  the lambda and then refused against the final binding, against D55.
 - G733. An async lambda refused under D40 still gives `void` as a candidate,
   so the other arguments draw a second E0211. The first refusal is right; the
   second is a cascade.

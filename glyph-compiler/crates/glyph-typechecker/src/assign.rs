@@ -2738,6 +2738,19 @@ impl Assigner<'_> {
         })
     }
 
+    /// G660: the callee's return read against the type the call's position
+    /// declares, `tsc`'s return-type inference: the covariant candidates
+    /// only, so a function type declared for the result binds nothing
+    /// through its parameters. A parameter left undecided is absent.
+    fn bindings_from_result(&self, return_ty: &Ty, result: &Ty, keys: &[ParamKey]) -> Subst {
+        let mut cands = Candidates::default();
+        let reads = self.binder_reads();
+        collect_type_param_bindings(return_ty, result, &mut cands, keys, &reads, false);
+        cands.contra.clear();
+        cands.contra_undecided.clear();
+        cands.resolve(&reads).0
+    }
+
     /// G660: the type a generic call's argument slot declares for a call
     /// passed there, read as `tsc` reads it: the callee's type parameters
     /// bound by written type arguments and by the arguments before this one,
@@ -2765,7 +2778,7 @@ impl Assigner<'_> {
         let declared = self.callee_generics(callee).or_else(|| type_params.clone());
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
         let mut subst: Subst = HashMap::new();
-        let mut contra: Subst = HashMap::new();
+        let reads = self.binder_reads();
         if let Some(list) = declared.filter(|l| !type_args.is_empty() && l.len() == type_args.len()) {
             for (name, t) in list.into_iter().zip(type_args) {
                 if let Some(k) = param_key_named(&keys, &name) {
@@ -2774,22 +2787,15 @@ impl Assigner<'_> {
             }
         }
         if subst.is_empty() {
+            let mut cands = Candidates::default();
             for (p, a) in params.iter().zip(before) {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
+                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
             }
-            merge_contravariant(&mut subst, contra);
+            subst = cands.resolve(&reads).0;
         }
         if let Some(r) = result {
-            let mut from_result: Subst = HashMap::new();
-            collect_type_param_bindings(
-                return_ty,
-                r,
-                &mut from_result,
-                &mut HashMap::new(),
-                &keys,
-                &self.binder_reads(),
-            );
+            let from_result = self.bindings_from_result(return_ty, r, &keys);
             for (k, t) in from_result {
                 if subst.get(&k).is_none_or(|b| b.is_unknown()) {
                     subst.insert(k, t);
@@ -2841,51 +2847,50 @@ impl Assigner<'_> {
         // parameter its type names that the enclosing body does not own.
         let declared = self.callee_generics(callee).or_else(|| type_params.clone());
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
-        let mut subst: Subst = HashMap::new();
-        let mut contra: Subst = HashMap::new();
+        let mut cands = Candidates::default();
+        // What no argument may change: a written type argument, a stdlib
+        // row's own answer for a parameter the arguments left unbound, and a
+        // `std/record` key.
+        let mut fixed: Subst = HashMap::new();
         // G660: the callee's return read against the type its position
         // declares binds the type parameters there, `tsc`'s return-type
         // inference. It binds nothing the call returns; it is the context a
         // lambda reads for a parameter the arguments leave unbound.
-        let mut from_result: Subst = HashMap::new();
-        if let Some(r) = result {
-            collect_type_param_bindings(
-                callee_return,
-                r,
-                &mut from_result,
-                &mut HashMap::new(),
-                &keys,
-                &self.binder_reads(),
-            );
-        }
+        let from_result = match result {
+            Some(r) => self.bindings_from_result(callee_return, r, &keys),
+            None => HashMap::new(),
+        };
         for ((p, a), d) in params.iter().zip(args).zip(deferred) {
             if !*d {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
+                let reads = self.binder_reads();
+                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
             }
         }
         if let Some((key, field)) = self.stdlib_callee(callee) {
             let explicit = crate::stdlib::explicit_type_params(&key, &field);
             let written = explicit.len() == type_args.len();
+            let (bound, open) = cands.resolve(&self.binder_reads());
             for (i, (name, unwritten)) in explicit.iter().enumerate() {
                 let k = stdlib_param_key(&keys, &key, &field, name);
                 match type_args.get(i).filter(|_| written) {
                     Some(t) => {
-                        subst.insert(k, self.lowerer.lower(t));
+                        fixed.insert(k, self.lowerer.lower(t));
                     }
-                    None => {
-                        subst.entry(k).or_insert(unwritten.ty());
+                    None if !bound.contains_key(&k) && !open.contains(&k) => {
+                        fixed.insert(k, unwritten.ty());
                     }
+                    None => {}
                 }
             }
             if key == "std/record" {
-                subst.insert(stdlib_param_key(&keys, &key, &field, "K"), self.record_arg_key(args.first()));
+                fixed.insert(stdlib_param_key(&keys, &key, &field, "K"), self.record_arg_key(args.first()));
             }
         }
         if let Some(list) = declared.filter(|l| !type_args.is_empty() && l.len() == type_args.len()) {
             for (name, t) in list.into_iter().zip(type_args) {
                 if let Some(k) = param_key_named(&keys, &name) {
-                    subst.insert(k, self.lowerer.lower(t));
+                    fixed.insert(k, self.lowerer.lower(t));
                 }
             }
         }
@@ -2894,8 +2899,8 @@ impl Assigner<'_> {
                 continue;
             }
             if let Some(p) = params.get(i) {
-                let mut at = subst.clone();
-                merge_contravariant(&mut at, contra.clone());
+                let mut at = cands.resolve(&self.binder_reads()).0;
+                at.extend(fixed.iter().map(|(k, t)| (k.clone(), t.clone())));
                 for k in &keys {
                     at.entry(k.clone()).or_insert(Ty::Unknown);
                 }
@@ -2911,7 +2916,8 @@ impl Assigner<'_> {
                 self.note_type_parameter_return(a, &p.ty, &at, &keys, &from_result);
                 self.walk_expr(a);
                 let found = self.tm.get(a.span()).clone();
-                collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
+                let reads = self.binder_reads();
+                collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a));
             } else {
                 self.walk_expr(a);
             }
@@ -4376,7 +4382,6 @@ impl Assigner<'_> {
                     }
                     let declared = self.callee_generics(callee).or_else(|| type_params.clone());
                     let keys = self.call_param_keys(&callee_ty, declared.as_deref());
-                    let mut subst: Subst = HashMap::new();
                     // A row whose `T` sits inside its result (`store.create`
                     // returns a `Store<T>`) binds a fresh literal argument's
                     // widened type, which is TypeScript's inference for the
@@ -4394,23 +4399,25 @@ impl Assigner<'_> {
                     // literal candidates join (D92), and `mb("a", "c")` under
                     // `T: Mode` is refused at `"c"`, as `tsc` refuses it.
                     let mut bound_by: HashMap<ParamKey, Vec<(usize, Ty)>> = HashMap::new();
-                    let mut contra: Subst = HashMap::new();
+                    let mut cands = Candidates::default();
+                    let reads = self.binder_reads();
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
                         let found = self.tm.get(a.span()).clone();
                         let found = match widens {
                             true => self.widen_fresh_literals(a, found),
                             false => found,
                         };
-                        let mut own: Subst = HashMap::new();
-                        let mut own_contra: Subst = HashMap::new();
-                        collect_type_param_bindings(&p.ty, &found, &mut own, &mut own_contra, &keys, &self.binder_reads());
-                        merge_contravariant(&mut own, own_contra);
-                        for (k, t) in own {
+                        let literal = literal_candidate(&p.ty, a);
+                        let mut own = Candidates::default();
+                        collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal);
+                        for (k, t) in own.resolve(&reads).0 {
                             bound_by.entry(k).or_default().push((i, t));
                         }
-                        collect_type_param_bindings(&p.ty, &found, &mut subst, &mut contra, &keys, &self.binder_reads());
+                        collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal);
                     }
-                    let undecided = merge_contravariant(&mut subst, contra);
+                    let (resolved, undecided) = cands.resolve(&reads);
+                    drop(reads);
+                    let mut subst = resolved;
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
                     // (`json.parse`'s `T`, G289; `json.parse_with`'s, G298) is
@@ -9178,6 +9185,11 @@ impl Assigner<'_> {
         BinderReads {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
+            fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
+            accepts: Box::new(move |found, expected| {
+                found == expected
+                    || (!self.assign_incompatible(found, expected) && self.accepting_rule(found, expected).is_some())
+            }),
         }
     }
 
@@ -13308,12 +13320,12 @@ impl Assigner<'_> {
             return Some(found.clone());
         }
         let keys = self.call_param_keys(found, Some(own));
-        let mut subst: Subst = HashMap::new();
-        let mut contra: Subst = HashMap::new();
+        let mut cands = Candidates::default();
+        let reads = self.binder_reads();
         for (f, s) in fp.iter().zip(sp.iter()) {
-            collect_type_param_bindings(&f.ty, &s.ty, &mut subst, &mut contra, &keys, &self.binder_reads());
+            collect_type_param_bindings(&f.ty, &s.ty, &mut cands, &keys, &reads, false);
         }
-        merge_contravariant(&mut subst, contra);
+        let (subst, _) = cands.resolve(&reads);
         if keys.iter().any(|k| !subst.contains_key(k)) {
             return None;
         }
@@ -15603,6 +15615,35 @@ fn needs_context(e: &Expr) -> bool {
     }
 }
 
+/// Whether the candidates `arg` gives through `slot` are object or array
+/// literals, which `tsc` unions with one another before it looks for a
+/// common supertype (D92, record 248): the argument itself where the slot is
+/// a type parameter, every element of an array literal in an `Array<T>`
+/// slot, a `Some(..)` payload, and every value a lambda with no written
+/// return type returns.
+fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
+    let written = |e: &Expr| matches!(e, Expr::Object { .. } | Expr::Array { .. });
+    match (slot, arg) {
+        (Ty::Param { .. }, e) => written(e),
+        (Ty::App { args, .. }, Expr::Array { elements, .. }) if args.len() == 1 => {
+            !elements.is_empty()
+                && elements
+                    .iter()
+                    .all(|el| matches!(el, ArrayElem::Expr(e) if literal_candidate(&args[0], e)))
+        }
+        (Ty::App { args, .. }, Expr::Call { callee, args: call_args, .. }) if args.len() == 1 => {
+            matches!(callee.as_ref(), Expr::Ident { name, .. } if name.as_ref() == "Some")
+                && call_args.len() == 1
+                && literal_candidate(&args[0], &call_args[0])
+        }
+        (Ty::Fn { return_ty, .. }, Expr::Lambda { body, return_ty: None, .. }) => {
+            let (values, _) = lambda_returned_exprs(body);
+            !values.is_empty() && values.iter().all(|v| literal_candidate(return_ty, v))
+        }
+        _ => false,
+    }
+}
+
 /// Every type parameter `ty` names, into `out`.
 fn param_names_into(ty: &Ty, out: &mut HashSet<Ident>) {
     match ty {
@@ -15892,51 +15933,38 @@ fn join_ty(a: &Ty, b: &Ty) -> Ty {
 // ----- day-20: generic instantiation (a minimal unifier) -----
 
 /// Infer type-parameter bindings by structurally matching a declared
-/// parameter type against the concrete argument type. `fn id<T>(x: T)`
-/// called with `5: number` binds `T → number`; `xs: Array<T>` against
-/// `Array<number>` binds the same. The first binding for a name wins, and
-/// `Unknown` arguments bind nothing (leaving the parameter open rather than
-/// pinning it to `Unknown`). This is not full unification: it only walks
-/// `Param` positions and zips `App` arguments — enough for the common
-/// generic call shapes.
+/// parameter type against the concrete argument type: `fn id<T>(x: T)` called
+/// with `5: number` gives `T` the candidate `number`, and `xs: Array<T>`
+/// against `Array<number>` gives the same. This is not full unification: it
+/// walks `Param` positions and zips `App` and `Fn` arguments, which is enough
+/// for the common generic call shapes.
 ///
-/// Two exceptions to "first wins", both read through the literal set a
-/// candidate holds (`lits`), so a written literal, a named string-literal
-/// union and a join the binder formed are one kind of candidate.
+/// Collecting only gathers the candidates, in argument order, into `out`;
+/// [`Candidates::resolve`] then chooses each parameter's binding from all of
+/// them at once (D92, record 248), the way `tsc`'s `getInferredType` does.
+/// `literal` says the argument these candidates come from is an object or
+/// array literal, which `tsc` unions rather than compares.
 ///
-/// - A string-literal candidate joins one bound earlier (G307, G648): `"a"`
-///   then `"b"` bind `"a" | "b"`, and `m: Mode` then `"c"` bind `Mode | "c"`,
-///   with `Mode` kept by name ([`join_literal_candidates`]).
-/// - A `string` candidate supersedes a string-literal one bound earlier.
-///   `array.fold(xs, "", fn(out: string, ..) -> string { .. })` binds `A`
-///   from the `""` first, and TypeScript, which takes every candidate, infers
-///   `string` from the two. Keeping `""` would make the callback's `string`
-///   return a mismatch against a literal set, on a program `tsc --strict`
-///   accepts.
-///
-/// Only a parameter in `keys` is bound, by owner and name (G314): the ones
-/// the call instantiates. A parameter of the enclosing body that the
+/// Only a parameter in `keys` gets a candidate, by owner and name (G314): the
+/// ones the call instantiates. A parameter of the enclosing body that the
 /// callee's type names (`f(x)` with `f: fn(T) -> T` a parameter of `fn
 /// g<T>`) is not the call's to choose, so it is never bound, and a binding
 /// for one declaration's `T` never answers for another's.
 ///
 /// Variance (G659, record 219). A candidate in a covariant position (the
-/// argument itself, an element of `Array<T>`, a callback's return) binds and
-/// joins as above. A candidate in a contravariant position, a parameter of a
-/// function-typed parameter, goes to `contra` instead, first-wins, and binds
-/// only a parameter no covariant candidate bound ([`merge_contravariant`]),
-/// which is `tsc`'s order: `ap(m, fn(x: string) { .. })` with `fn ap<T>(a:
-/// T, f: fn(T) -> void) -> T` binds `T` to `Mode`, and the callback is then
-/// checked against `fn(Mode) -> void`, which a `fn(string)` satisfies.
+/// argument itself, an element of `Array<T>`, a callback's return) is a
+/// covariant candidate. One in a contravariant position, a parameter of a
+/// function-typed parameter, is a contravariant candidate, and what it does
+/// is [`Candidates::resolve`]'s to say.
 fn collect_type_param_bindings(
     param: &Ty,
     arg: &Ty,
-    out: &mut Subst,
-    contra: &mut Subst,
+    out: &mut Candidates,
     keys: &[ParamKey],
     reads: &BinderReads<'_>,
+    literal: bool,
 ) {
-    bind_candidates(param, arg, out, contra, keys, reads, false);
+    bind_candidates(param, arg, out, keys, reads, false, literal);
 }
 
 /// [`collect_type_param_bindings`], `flipped` when the position is
@@ -15944,13 +15972,12 @@ fn collect_type_param_bindings(
 fn bind_candidates(
     param: &Ty,
     arg: &Ty,
-    out: &mut Subst,
-    contra: &mut Subst,
+    out: &mut Candidates,
     keys: &[ParamKey],
     reads: &BinderReads<'_>,
     flipped: bool,
+    literal: bool,
 ) {
-    let lits = &*reads.lits;
     match (param, arg) {
         // A pending argument is E0238 where it is passed (D51), and it binds
         // nothing: `id(save(1))` would otherwise return a pending value and
@@ -15959,39 +15986,21 @@ fn bind_candidates(
         // An undecided candidate leaves the parameter undecided (G675, record
         // 220): `pick(u, loose())` with `u: unknown` and `loose()` an
         // `extern_ts("any")` does not settle `T` as `unknown`, a fact the
-        // checker does not have. The `Ty::Unknown` it binds sticks, since no
-        // later candidate can make the set decided, and it binds in its own
-        // polarity, so a covariant `unknown` still outranks a contravariant
-        // `?` (`ap(u, fn(x: Loose) {})` binds `unknown`). `merge_contravariant`
-        // leaves such a parameter open once every argument is read.
+        // checker does not have. The mark is in its own polarity, so a
+        // covariant `unknown` still outranks a contravariant `?` (`ap(u,
+        // fn(x: Loose) {})` binds `unknown`).
         (param @ Ty::Param { .. }, undecided) if (reads.undecided)(undecided) => {
-            mark_undecided(param, out, contra, keys, flipped);
+            mark_undecided(param, out, keys, flipped);
         }
         (Ty::Param { name, owner }, concrete) => {
             let key = (owner.clone(), name.clone());
             if !keys.contains(&key) {
                 return;
             }
-            if flipped {
-                contra.entry(key).or_insert_with(|| concrete.clone());
-                return;
+            match flipped {
+                true => out.contra.entry(key).or_default().push(concrete.clone()),
+                false => out.co.entry(key).or_default().push((concrete.clone(), literal)),
             }
-            let Some(have) = out.get(&key) else {
-                out.insert(key, concrete.clone());
-                return;
-            };
-            let Some(have_set) = lits(have) else {
-                return;
-            };
-            if matches!(concrete, Ty::Prim(Primitive::String)) {
-                out.insert(key, concrete.clone());
-                return;
-            }
-            let Some(more_set) = lits(concrete) else {
-                return;
-            };
-            let joined = join_literal_candidates(have, &have_set, concrete, &more_set, lits);
-            out.insert(key, joined);
         }
         // A callback's declared return type binds a parameter the same way a
         // container's element type does. `array.map(xs, fn(x: T) -> U { .. })`
@@ -16003,14 +16012,14 @@ fn bind_candidates(
             Ty::Fn { params: aparams, return_ty: aret, .. },
         ) => {
             for (pp, ap) in pparams.iter().zip(aparams.iter()) {
-                bind_candidates(&pp.ty, &ap.ty, out, contra, keys, reads, !flipped);
+                bind_candidates(&pp.ty, &ap.ty, out, keys, reads, !flipped, literal);
             }
-            bind_candidates(pret, aret, out, contra, keys, reads, flipped);
+            bind_candidates(pret, aret, out, keys, reads, flipped, literal);
         }
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
-            bind_candidates(pbase, abase, out, contra, keys, reads, flipped);
+            bind_candidates(pbase, abase, out, keys, reads, flipped, literal);
             for (p, a) in pargs.iter().zip(aargs.iter()) {
-                bind_candidates(p, a, out, contra, keys, reads, flipped);
+                bind_candidates(p, a, out, keys, reads, flipped, literal);
             }
         }
         // An undecided argument in a slot that is not a parameter on its own
@@ -16021,88 +16030,207 @@ fn bind_candidates(
         // Every parameter the slot mentions is marked, at its own position's
         // variance, so record 219's order holds one level down too.
         (slot, undecided) if (reads.undecided)(undecided) => {
-            mark_undecided(slot, out, contra, keys, flipped);
+            mark_undecided(slot, out, keys, flipped);
         }
         _ => {}
     }
 }
 
-/// Every type parameter `slot` mentions, marked undecided (G676): `Ty::Unknown`
-/// among the covariant candidates for one in a covariant position (an element
-/// of `Array<T>` or `Option<T>`, a record field, a variant payload, a
+/// Every type parameter `slot` mentions, marked undecided (G676): among the
+/// covariant candidates for one in a covariant position (an element of
+/// `Array<T>` or `Option<T>`, a record field, a variant payload, a
 /// function-typed slot's return), and among the contravariant candidates for
-/// one under an odd number of function parameters. The mark sticks exactly as
-/// a whole-slot `?` does (G675): a later decided candidate in the same
-/// polarity does not replace it, and a contravariant mark does not displace a
-/// decided covariant candidate, because [`merge_contravariant`] reads the
-/// covariant set first.
-fn mark_undecided(slot: &Ty, out: &mut Subst, contra: &mut Subst, keys: &[ParamKey], flipped: bool) {
+/// one under an odd number of function parameters.
+fn mark_undecided(slot: &Ty, out: &mut Candidates, keys: &[ParamKey], flipped: bool) {
     match slot {
         Ty::Param { name, owner } => {
             let key = (owner.clone(), name.clone());
             if keys.contains(&key) {
                 match flipped {
-                    true => contra.insert(key, Ty::Unknown),
-                    false => out.insert(key, Ty::Unknown),
+                    true => out.contra_undecided.insert(key),
+                    false => out.co_undecided.insert(key),
                 };
             }
         }
         Ty::App { base, args } => {
-            mark_undecided(base, out, contra, keys, flipped);
+            mark_undecided(base, out, keys, flipped);
             for a in args {
-                mark_undecided(a, out, contra, keys, flipped);
+                mark_undecided(a, out, keys, flipped);
             }
         }
         Ty::Fn { params, return_ty, .. } => {
             for p in params {
-                mark_undecided(&p.ty, out, contra, keys, !flipped);
+                mark_undecided(&p.ty, out, keys, !flipped);
             }
-            mark_undecided(return_ty, out, contra, keys, flipped);
+            mark_undecided(return_ty, out, keys, flipped);
         }
         Ty::Record { fields } => {
             for f in fields {
-                mark_undecided(&f.ty, out, contra, keys, flipped);
+                mark_undecided(&f.ty, out, keys, flipped);
             }
         }
         Ty::Union { variants } => {
             for v in variants {
                 if let Some(p) = &v.payload {
-                    mark_undecided(p, out, contra, keys, flipped);
+                    mark_undecided(p, out, keys, flipped);
                 }
             }
         }
-        Ty::Pending(inner) => mark_undecided(inner, out, contra, keys, flipped),
+        Ty::Pending(inner) => mark_undecided(inner, out, keys, flipped),
         _ => {}
     }
 }
 
-/// The contravariant candidates (G659) for the parameters no covariant
-/// candidate bound. Called once a call's arguments have all been read, so a
-/// covariant candidate later in the argument list still wins.
-///
-/// A parameter an undecided candidate reached (G675, G676) is then dropped,
-/// so it is left open exactly as a parameter no candidate reached is: the
-/// `Ty::Unknown` the binder holds for it only keeps later candidates from
-/// deciding it while the arguments are read. The dropped parameters are
-/// returned, so a call's result can read each one as `?` rather than as the
-/// callee's own `T`.
-fn merge_contravariant(out: &mut Subst, contra: Subst) -> Vec<ParamKey> {
-    for (k, t) in contra {
-        out.entry(k).or_insert(t);
+/// The candidates a call's arguments give its type parameters, in the order
+/// the arguments are written. Covariant candidates carry whether they came
+/// from an object or array literal.
+#[derive(Debug, Clone, Default)]
+struct Candidates {
+    co: HashMap<ParamKey, Vec<(Ty, bool)>>,
+    contra: HashMap<ParamKey, Vec<Ty>>,
+    co_undecided: HashSet<ParamKey>,
+    contra_undecided: HashSet<ParamKey>,
+}
+
+impl Candidates {
+    /// Each type parameter's binding, chosen from all its candidates as `tsc`
+    /// chooses it, except where Glyph has no type for what `tsc` would form
+    /// (D92, records 237 to 248). Returns the bindings and the parameters a
+    /// candidate left undecided, so a call's result can read each of those
+    /// as `?` rather than as the callee's own `T`.
+    ///
+    /// The covariant choice, C:
+    ///
+    /// - An undecided covariant candidate leaves the parameter undecided
+    ///   (G675): Glyph has no `any` to bind.
+    /// - The string-literal candidates and any `string` join first
+    ///   ([`join_literal_candidates`]), standing where the first of them was
+    ///   written; a `string` among them makes the join `string`.
+    /// - C is then the leftmost candidate a rule of the assignability
+    ///   relation accepts every other candidate for, the common supertype
+    ///   (G725): `g("c", u, m)` with `u: unknown` binds `unknown`, and `g({
+    ///   name: "x", n: 2, }, r)` with `r: Rec` binds `Rec`, in either order.
+    ///   A pairing no rule decides proves nothing either way.
+    ///
+    /// The contravariant candidates are the parameters of function-typed
+    /// slots. With none, C binds; where the covariant candidates have no
+    /// common supertype, the first of them stands and the others are judged
+    /// against it, unless every one is an object or array literal, which
+    /// `tsc` unions into a type Glyph cannot spell, so the parameter is left
+    /// undecided. With contravariant candidates, C binds only when it is a
+    /// common supertype and the relation does not refuse it for at least one
+    /// of them (an undecided one counts, G676); otherwise their common subtype binds and
+    /// the covariant arguments are judged against it (G726), and with no
+    /// common subtype, or no decided one, the parameter is left undecided.
+    fn resolve(&self, reads: &BinderReads<'_>) -> (Subst, Vec<ParamKey>) {
+        let mut out: Subst = HashMap::new();
+        let mut undecided: Vec<ParamKey> = Vec::new();
+        let keys: HashSet<&ParamKey> = self
+            .co
+            .keys()
+            .chain(self.contra.keys())
+            .chain(self.co_undecided.iter())
+            .chain(self.contra_undecided.iter())
+            .collect();
+        for key in keys {
+            match self.resolve_one(key, reads) {
+                Choice::Bound(t) => {
+                    out.insert(key.clone(), t);
+                }
+                Choice::Undecided => undecided.push(key.clone()),
+                Choice::Unbound => {}
+            }
+        }
+        (out, undecided)
     }
-    let undecided = out.iter().filter(|(_, t)| t.is_unknown()).map(|(k, _)| k.clone()).collect();
-    out.retain(|_, t| !t.is_unknown());
-    undecided
+
+    fn resolve_one(&self, key: &ParamKey, reads: &BinderReads<'_>) -> Choice {
+        if self.co_undecided.contains(key) {
+            return Choice::Undecided;
+        }
+        let fits = &*reads.fits;
+        let accepts = &*reads.accepts;
+        let co = self.co.get(key).map(Vec::as_slice).unwrap_or_default();
+        let reduced = reduce_literal_candidates(co, reads);
+        let supertype = reduced
+            .iter()
+            .position(|(c, _)| reduced.iter().all(|(o, _)| std::ptr::eq(o, c) || accepts(o, c)));
+        let contra = self.contra.get(key).map(Vec::as_slice).unwrap_or_default();
+        let contra_undecided = self.contra_undecided.contains(key);
+        if contra.is_empty() && !contra_undecided {
+            return match (supertype, reduced.first()) {
+                (Some(i), _) => Choice::Bound(reduced[i].0.clone()),
+                (None, None) => Choice::Unbound,
+                (None, Some(_)) if reduced.iter().all(|(_, lit)| *lit) => Choice::Undecided,
+                (None, Some((first, _))) => Choice::Bound(first.clone()),
+            };
+        }
+        if let Some(i) = supertype {
+            let c = &reduced[i].0;
+            if contra_undecided || contra.iter().any(|t| fits(c, t)) {
+                return Choice::Bound(c.clone());
+            }
+        }
+        if contra_undecided {
+            return Choice::Undecided;
+        }
+        match contra.iter().find(|c| contra.iter().all(|o| std::ptr::eq(o, *c) || fits(c, o))) {
+            Some(c) => Choice::Bound(c.clone()),
+            None => Choice::Undecided,
+        }
+    }
+}
+
+enum Choice {
+    Bound(Ty),
+    Undecided,
+    Unbound,
+}
+
+/// The covariant candidates with the string-literal ones and any `string`
+/// joined into one, standing where the first of them was written (D92). A
+/// `string` makes the join `string`, whatever its position, as `tsc` unions
+/// literals with their base type and `string` takes them in.
+fn reduce_literal_candidates(co: &[(Ty, bool)], reads: &BinderReads<'_>) -> Vec<(Ty, bool)> {
+    let lits = &*reads.lits;
+    let is_string = |t: &Ty| matches!(t, Ty::Prim(Primitive::String));
+    let mut out: Vec<(Ty, bool)> = Vec::new();
+    let mut joined_at: Option<usize> = None;
+    for (t, lit) in co {
+        if !is_string(t) && lits(t).is_none() {
+            out.push((t.clone(), *lit));
+            continue;
+        }
+        let Some(at) = joined_at else {
+            joined_at = Some(out.len());
+            out.push((t.clone(), *lit));
+            continue;
+        };
+        let have = &out[at].0;
+        let joined = match (lits(have), lits(t)) {
+            _ if is_string(have) || is_string(t) => Ty::Prim(Primitive::String),
+            (Some(have_set), Some(more_set)) => join_literal_candidates(have, &have_set, t, &more_set, lits),
+            _ => have.clone(),
+        };
+        out[at] = (joined, out[at].1 && *lit);
+    }
+    out
 }
 
 /// What the call binder asks the checker, as functions so the binder stays a
 /// free function over the types it is handed. `lits` is the literal set of a
 /// string-literal type, read through every name it is reached by, and `None`
 /// for any other type. `undecided` is whether a candidate is one the checker
-/// has no type for.
+/// has no type for. `fits(found, expected)` is whether the checker's
+/// assignability relation leaves a `found` where `expected` is declared
+/// unrefused, the relation every argument is then judged by; `accepts` is
+/// whether a rule of the relation accepts it (`Compatible`), so a candidate
+/// is a supertype of another only where the relation says so.
 struct BinderReads<'a> {
     lits: Box<LiteralSets<'a>>,
     undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
+    fits: Box<dyn Fn(&Ty, &Ty) -> bool + 'a>,
+    accepts: Box<dyn Fn(&Ty, &Ty) -> bool + 'a>,
 }
 
 type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
@@ -30931,12 +31059,69 @@ pub fn f() -> number {
         );
     }
 
+    /// The type declarations record 248's probes share with the inference
+    /// generator's prelude.
+    const PROBE_PRELUDE: &str = "type Mode = \"a\" | \"b\"\n\
+         type Rec = { name: string, n: number }\n\
+         fn mode_a() -> Mode {\n  return \"a\"\n}\n";
+
+    /// G725, record 248's probes 1 to 4. The covariant candidates bind their
+    /// common supertype: `unknown` beside a literal and a named set, `Rec`
+    /// beside an object literal in either order, and `string` beside a
+    /// literal through an element and a callback's return. Each is accepted,
+    /// as `tsc` accepts it, and the wider binding is then judged where the
+    /// result goes (TS2322 there under `tsc`).
+    #[test]
+    fn the_candidates_bind_their_common_supertype() {
+        let got = mismatches_of(&format!(
+            "module m\n{PROBE_PRELUDE}\
+             fn g<T>(a: T, b: T, c: T) -> T {{\n  return a\n}}\n\
+             fn two<T>(a: T, b: T) -> T {{\n  return a\n}}\n\
+             fn el<T>(a: Array<T>, b: fn() -> T) -> T {{\n  return b()\n}}\n\
+             pub fn wide(u: unknown) -> unknown {{\n  let x = g(\"c\", u, mode_a())\n  return x\n}}\n\
+             pub fn rec(r: Rec) -> Rec {{\n  let a: Rec = two({{ name: \"x\", n: 2, }}, r)\n  let b: Rec = two(r, {{ name: \"x\", n: 2, }})\n  return b\n}}\n\
+             pub fn text(s: string) -> string {{\n  let a = el([\"a\"], fn() {{ s }})\n  mut a = \"z\"\n  let b = el([s], fn() {{ \"a\" }})\n  mut b = \"z\"\n  return a\n}}\n\
+             pub fn narrow(u: unknown) -> Mode {{\n  let x: Mode = g(\"c\", u, mode_a())\n  return x\n}}\n",
+        ));
+        assert_eq!(
+            got,
+            vec![("E0204", "type mismatch: expected `Mode`, found `unknown`".to_string())]
+        );
+    }
+
+    /// G726, record 248's probes 6 to 8 and 10. With no common supertype
+    /// among the covariant candidates, the contravariant one binds; where the
+    /// covariant choice fits it, it stands; and with no contravariant
+    /// candidate the first stands and the rest are judged against it.
+    #[test]
+    fn the_contravariant_candidate_binds_when_the_covariant_ones_do_not_meet() {
+        let got = mismatches_of(&format!(
+            "module m\n{PROBE_PRELUDE}\
+             fn g<T>(p0: fn(T) -> void, p1: T, p2: T) -> T {{\n  return p1\n}}\n\
+             fn two<T>(a: T, b: T) -> T {{\n  return a\n}}\n\
+             pub fn falls_back(r: Rec) -> unknown {{\n  let k = g(fn(x: unknown) {{ }}, r, [\"a\", \"c\"])\n  return k\n}}\n\
+             pub fn wider(r: Rec) -> Rec {{\n  let k: Rec = g(fn(x: unknown) {{ }}, r, [\"a\", \"c\"])\n  return k\n}}\n\
+             pub fn fits(r: Rec) -> unknown {{\n  return g(fn(x: Rec) {{ }}, r, [\"a\", \"c\"])\n}}\n\
+             pub fn first(r: Rec, xs: Array<string>) -> unknown {{\n  return two(xs, r)\n}}\n\
+             pub fn literals() -> unknown {{\n  let k = two([\"a\"], {{ name: \"x\", n: 2, }})\n  return k\n}}\n",
+        ));
+        assert_eq!(
+            got,
+            vec![
+                ("E0204", "type mismatch: expected `Rec`, found `unknown`".to_string()),
+                ("E0211", "argument type mismatch: expected `Rec`, found `Array<string>`".to_string()),
+                ("E0211", "argument type mismatch: expected `Array<string>`, found `Rec`".to_string()),
+            ]
+        );
+    }
+
     /// G491, record 196's probe `g491c`. A generic function value is
     /// instantiated against the slot before it is compared, so `takes(id)`,
     /// `array.map(xs, id)` and the same inside a generic body (where the
     /// slot's parameter is the body's own rigid `T`, D58) are accepted, as
     /// is a generic value the slot cannot bind. A lambda taking a `string`
-    /// given to `array.map` over an `Array<number>` is refused at the lambda.
+    /// given to `array.map` over an `Array<number>` binds `string`, so the
+    /// array is the argument refused, as `tsc` refuses it.
     #[test]
     fn a_generic_function_value_is_instantiated_against_the_slot() {
         let got = mismatches_of(
@@ -30952,13 +31137,14 @@ pub fn f() -> number {
              pub fn h() -> number {\n  return mk(make)\n}\n\
              pub fn c(xs: Array<number>) -> Array<string> {\n  return array.map(xs, fn(x: string) -> string { return x })\n}\n",
         );
+        // The covariant `number` does not fit the callback's `string`, so the
+        // contravariant candidate binds and `xs` is the argument refused, at
+        // `tsc`'s site (G726, record 248; TS2345 on `xs`).
         assert_eq!(
             got,
             vec![(
                 "E0211",
-                "argument type mismatch: expected `fn(number) -> string`, found `fn(string) -> string`: \
-                 parameter 1: the slot passes a `number`, which the function's `string` parameter does not take"
-                    .to_string()
+                "argument type mismatch: expected `Array<string>`, found `Array<number>`".to_string()
             )]
         );
     }

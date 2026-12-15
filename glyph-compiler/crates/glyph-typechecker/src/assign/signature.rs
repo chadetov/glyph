@@ -11,16 +11,15 @@
 //! `assignability` reports. A pairing the relation stays silent on is
 //! `NoRule` here as it is there.
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use glyph_ast::{Ident, Module};
 use glyph_resolver::{Prelude, ResolvedModule};
 
 use super::{
-    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, merge_contravariant,
+    alias_body_applied, collect_type_param_bindings, imported_decl_chain_end, Candidates,
     split_type_app, stdlib_param_key, substitute_type_params, sql_query, Assignability, Assigner, DeclTyResolver,
-    FileFieldUses, FileMatchCoverage, Sinks, Subst, TypeError, TypeMap,
+    FileFieldUses, FileMatchCoverage, Sinks, TypeError, TypeMap,
 };
 use crate::ty::{FnParam, ParamOwner, RecordField, Ty, UnionVariant};
 
@@ -109,15 +108,16 @@ pub fn call_fit(
         sql_query::SqlFacts::default(),
     );
     let keys = assigner.call_param_keys(callee, type_params.as_deref());
-    let mut subst: Subst = HashMap::new();
-    let mut contra: Subst = HashMap::new();
+    let mut cands = Candidates::default();
+    let reads = assigner.binder_reads();
     for (p, a) in params.iter().zip(args) {
-        collect_type_param_bindings(&p.ty, a, &mut subst, &mut contra, &keys, &assigner.binder_reads());
+        collect_type_param_bindings(&p.ty, a, &mut cands, &keys, &reads, false);
     }
-    // The call's own order (G659, G675): a contravariant candidate binds only
-    // a parameter no covariant one bound, and a parameter an undecided
-    // candidate reached is left open, so it is never claimed as `unknown`.
-    merge_contravariant(&mut subst, contra);
+    // The call's own choice (D92, record 248): the candidates' common
+    // supertype, the contravariant fallback, and a parameter an undecided
+    // candidate reached left open, so it is never claimed as `unknown`.
+    let (mut subst, _) = cands.resolve(&reads);
+    drop(reads);
     if let Some((key, field)) = stdlib {
         for (name, unwritten) in crate::stdlib::explicit_type_params(key, field) {
             let k = stdlib_param_key(&keys, key, field, name);

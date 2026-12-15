@@ -1395,14 +1395,31 @@ def _g724_alone(o: "Outcome") -> bool:
 
 
 def _g744(o: "Outcome", hover: str | None) -> list[str] | None:
-    """Record 249: an object literal's field literal kept where `tsc` widens
-    it while it infers (G744), seen in the hover or a refusal's expected
-    type. Adds G724 where a `field` argument exists."""
+    """Records 249 and 250: a fresh literal inside an object or array
+    literal candidate kept where `tsc` widens it while it infers (G744),
+    seen in the hover or a refusal's expected type: an object literal's
+    `name: "x"`, or an array literal's `"a" | "c"`, or its `"a"` or `"c"`
+    inside `Array<..>` (for an element argument, its own literal). It holds
+    only where F4a's G721 shape does not, the parameter standing alone as
+    the whole return. Adds G724 where a `field` argument exists."""
     p, v = o.prog, o.verdict
-    if not any(a.value == "rec_lit" for a in p.args):
+    seen = [t for t in [hover or ""] + [_expected(d) or "" for d in v.glyph] if t]
+    obj = any(a.value == "rec_lit" for a in p.args) and any('name: "x"' in t for t in seen)
+
+    def arr_hit(t: str) -> bool:
+        if '"a" | "c"' in t:
+            return True
+        inside = re.findall(r"Array<([^<>]*)>", t)
+        if any('"a"' in x or '"c"' in x for x in inside):
+            return True
+        own = {LITERAL_VALUE[a.value] for a in p.args if a.form == "element" and a.value in LITERAL_VALUE}
+        return bool(own & set(re.findall(r'"[^"]*"', t)))
+
+    arrays = [a for a in p.args if a.value == "xs_lit" or a.form == "element"]
+    arr = bool(arrays) and any(arr_hit(t) for t in seen)
+    if not (obj or arr):
         return None
-    seen = [hover or ""] + [_expected(d) or "" for d in v.glyph]
-    if not any('name: "x"' in t for t in seen):
+    if any(_g721_shape(p, t) for t in seen):
         return None
     return ["G744"] + (["G724"] if any(a.form == "field" for a in p.args) else [])
 
@@ -1681,8 +1698,11 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         if gaps:
             return gaps, "M2: the arms typed the call"
         # F4a, missed-refusal side
+        # Record 250: a `match` arm `tsc` refuses (TS2678) counts as the
+        # result site when the call is the scrutinee.
         if _g721_shape(p, hover) and any(
-            d.code == "TS2322" and _at_result_site(p, d) for d in v.tsc
+            (d.code == "TS2322" and _at_result_site(p, d)) or (p.site == "match" and d.code == "TS2678")
+            for d in v.tsc
         ):
             return ["G721"] + (["G724"] if any(a.form == "field" for a in p.args) else []), \
                 "F4a: a literal kept inside the return"

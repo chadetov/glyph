@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-608 entries, 432 are fixed, 11 are partly fixed, 18 are decided or resolved, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+609 entries, 432 are fixed, 11 are partly fixed, 18 are decided or resolved, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19318,9 +19318,9 @@ and is the owner's to confirm.
   and Glyph keeps `{ name: "x", n: number }`. `let r = g({ name: "x", n: 2,
   })` then `mut r = { name: "y", n: 3, }` is E0204 "expected `"x"`, found
   `"y"`", a false refusal `tsc` does not make. The inference generator's
-  classifier labels these programs G725 or G726 by their `tsc-wider` probe:
-  eight of the CI seed's remaining G725 and G726 rows after 0.1.230 (941,
-  1965, 3264, 3382, 4455, 4484, 4681, 4808) are this. Found building 0.1.230.
+  classifier labelled these programs G725 or G726 by their `tsc-wider`
+  probe; record 249's predicate labels them G744: eight rows of the CI seed
+  (941, 1965, 3264, 3382, 4455, 4484, 4681, 4808). Found building 0.1.230.
 
   *Reproduced against 0.1.230 (the release build) and the published
   0.1.229: the two lines above draw that E0204 under `check --no-tsc` with
@@ -19335,13 +19335,36 @@ and is the owner's to confirm.
   Rec`, `u: unknown`, `Loose` an `extern_ts("any")`) binds `unknown`, which
   `Mode` refuses, so `tsc` falls back to the callback's `any` and accepts.
   Glyph keeps D72's rule and refuses with E0211 "expected `Mode`, found
-  `Rec`". Record 248 left D72 unchanged, so this is its own decision. CI row
-  914, labelled G726, is this. Found building 0.1.230.
+  `Rec`". CI row 914 is this. Found building 0.1.230.
+
+  Decided by record 249: when the covariant choice fails the bound and the
+  only contravariant candidate is undecided, the parameter is undecided and
+  nothing is refused, D72's "a binding the checker cannot type is not
+  judged" reached through `tsc`'s fallback to `any`. It amends G676's
+  sentence in D92. Not built in 0.1.230; it ships with G680 + G727 + G734 +
+  G738.
 
   *Reproduced against 0.1.230 (the release build): the call above draws
   that one E0211 under `check --no-tsc` (the published 0.1.229 draws it and
   a second E0211 at `u`), and `tsc --strict` accepts the same program
   written as TypeScript.*
+
+- **G746. An all-literal object/array candidate set is undecided where
+  `tsc` binds their union.** With `fn pair<T>(a: T, b: T) -> T`,
+  `pair(["a", "c"], { name: "x", n: 2, })` binds nothing in Glyph, which has
+  no inferred union beyond D92's literal join, and `tsc` binds
+  `string[] | { name: string; n: number }` and then judges the result
+  (TS2322 or TS2739 where it goes). Before 0.1.230 Glyph kept the first
+  candidate and refused the second, which agreed with `tsc`'s verdict for the
+  wrong reason; since 0.1.230 these calls are judged only by `tsc`. CI seed
+  programs 507, 2303, 2895, 3094, 3266 and 3995 are this. Filed by record
+  249.
+
+  *Reproduced against 0.1.230 (the release build): CI seed program 3094
+  (`return g(["a", "c"], { name: "x", n: 2, })` with `fn g<T>(p0: T, p1: T)
+  -> Array<T>` under `-> Array<"a">`) passes `check --no-tsc` with hover
+  `Array<?>`, and full `check` refuses it with TS2322; it reproduces with
+  `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first

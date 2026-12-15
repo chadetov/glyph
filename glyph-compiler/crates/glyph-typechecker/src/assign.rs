@@ -11419,6 +11419,22 @@ impl Assigner<'_> {
     /// The bound of the type parameter `key`, with every parameter `subst`
     /// binds put in (`T: Cmp<T>` bound to `Ord` reads `Cmp<Ord>`), when the
     /// declaration writes one the checker reads.
+    /// Whether the parameter's bound admits a primitive (D92, G737, record
+    /// 248): a `string`, `number`, `bigint` or `bool`, a string-literal set
+    /// written or named, or a `Nullable`, whose `null` is one. `tsc`'s
+    /// `hasPrimitiveConstraint`, under which an inferred literal is kept
+    /// rather than widened at a `let`. `unknown`, a record and an interface
+    /// do not.
+    fn bound_admits_primitive(&self, key: &ParamKey, subst: &Subst) -> bool {
+        let Some((_, bound)) = self.instantiated_bound(key, subst) else {
+            return false;
+        };
+        let bound = self.canonicalize_aliases(&bound);
+        matches!(bound, Ty::Prim(p) if is_concrete_scalar(p))
+            || self.string_literal_union_values(&bound).is_some()
+            || matches!(self.prelude_container(&bound), Some(("Nullable", _)))
+    }
+
     fn instantiated_bound(&self, key: &ParamKey, subst: &Subst) -> Option<(Ty, Ty)> {
         let bound = self.owner_bounds(&key.0)?.bounds.remove(&key.1)??;
         let applied = substitute_type_params(&bound, subst);
@@ -12409,10 +12425,10 @@ impl Assigner<'_> {
     /// name holds it too.
     ///
     /// Each clause is TypeScript's. Only a type parameter at the top of the
-    /// return keeps a fresh literal for `let` to widen; a bound of a
-    /// primitive or literal type keeps the literal regular (`let x = mb("a")`
-    /// under `T: Mode` stays `"a"`), and a written type argument infers
-    /// nothing. A fresh literal a regular one also supplies is the regular
+    /// return keeps a fresh literal for `let` to widen; a bound that admits a
+    /// primitive keeps the literal regular (`let x = mb("a")` under `T: Mode`
+    /// stays `"a"`), while any other bound widens like no bound (`T:
+    /// unknown`, G737); and a written type argument infers nothing. A fresh literal a regular one also supplies is the regular
     /// one: `pair(m, "a")` is a `Mode` everywhere.
     fn takes_written_literals(
         &self,
@@ -12429,7 +12445,7 @@ impl Assigner<'_> {
         let key = (owner.clone(), name.clone());
         if !keys.contains(&key)
             || !matches!(returned, Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
-            || self.instantiated_bound(&key, subst).is_some()
+            || self.bound_admits_primitive(&key, subst)
         {
             return false;
         }
@@ -31185,6 +31201,32 @@ pub fn f() -> number {
         assert_eq!(
             mismatches_of(&src("let n: number = x")),
             vec![("E0204", "type mismatch: expected `number`, found `string`".to_string())]
+        );
+    }
+
+    /// G737, record 248's probes 14 to 16 (D66, D92). A bound that admits
+    /// no primitive (`unknown`) widens a written literal at an unannotated
+    /// `let`, as no bound does, while a `string` or literal-set bound keeps
+    /// it, as `tsc`'s primitive constraint keeps it (TS2322 there).
+    #[test]
+    fn only_a_bound_that_admits_a_primitive_keeps_the_literal() {
+        let got = mismatches_of(
+            "module m\ntype Mode = \"a\" | \"b\"\n\
+             fn mode_a() -> Mode {\n  return \"a\"\n}\n\
+             fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\
+             fn top<T: unknown>(a: T) -> T {\n  return a\n}\n\
+             fn one<T: Mode>(a: T) -> T {\n  return a\n}\n\
+             fn str<T: string>(a: T) -> T {\n  return a\n}\n\
+             pub fn widened() -> string {\n  let j = top(\"a\")\n  mut j = \"d\"\n  let k = top(jn(mode_a(), \"c\"))\n  mut k = \"d\"\n  return j\n}\n\
+             pub fn kept() -> Mode {\n  let j = one(\"a\")\n  mut j = \"b\"\n  return j\n}\n\
+             pub fn kept_str() -> string {\n  let j = str(\"a\")\n  mut j = \"d\"\n  return j\n}\n",
+        );
+        assert_eq!(
+            got,
+            vec![
+                ("E0204", "type mismatch: expected `\"a\"`, found `\"b\"`".to_string()),
+                ("E0204", "type mismatch: expected `\"a\"`, found `\"d\"`".to_string()),
+            ]
         );
     }
 

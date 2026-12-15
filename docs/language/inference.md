@@ -61,9 +61,13 @@ The choice goes in this order:
    unions those into a type Glyph cannot spell, so the parameter is left
    undecided.
 5. With contravariant candidates, the covariant choice binds only when it is
-   a common supertype and fits at least one of them. Otherwise their common
-   subtype binds and the covariant arguments are compared with it; with no
-   common subtype the parameter is left undecided (G659, G726).
+   a common supertype and fits at least one of them; an undecided one,
+   `tsc`'s `any`, takes any common supertype. Otherwise an undecided
+   contravariant candidate leaves the parameter undecided, and decided ones
+   bind their common subtype, read left to right as `tsc` reads it: with
+   none, the first stands and the others are refused (G659, G726). A value
+   with no type given for a whole callback slot gives no candidate, since
+   `tsc` infers nothing from `any` into a function type.
 
 The binding is then compared with the bound, if there is one (D72).
 
@@ -199,7 +203,7 @@ pub fn mixed() -> Array<number> {
 Glyph: E0211 at `"a"`, "expected `number`, found `string`". `tsc`: TS2322.
 When every candidate is an object or array literal, as in `pair(["a"], {
 name: "x", n: 2, })`, `tsc` binds their union and Glyph leaves `T` undecided,
-so full `check` gives `tsc`'s verdict.
+so full `check` gives `tsc`'s verdict (G746, under rule 7).
 
 An omitted lambda parameter takes its type from the binding the other
 arguments make (D55). As `tsc` does, the checker first binds from every
@@ -758,6 +762,10 @@ pub fn call() -> string {
 
 Glyph: exit 0. `tsc`: TS2345.
 
+- G746. A call whose candidates are all object or array literals with no
+  common supertype is undecided, where `tsc` binds their union and then
+  judges the result. Glyph has no inferred union beyond the literal join,
+  so these calls are judged only by `tsc`.
 - G735. The variant arms of a `match` give an undecided generic call the
   union's type, which no argument supplied; `tsc` never infers from `case`
   labels.

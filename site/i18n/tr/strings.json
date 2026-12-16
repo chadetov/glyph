@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:none}} / {{catches:count}}",
     "TypeScript cases that nothing in a fully configured setup catches": "tamamen yapılandırılmış bir kurulumda hiçbir şeyin yakalamadığı TypeScript vakası",
     "See what it catches": "Neleri yakaladığını gör",
-    "Versions": "Sürümler",
+    "Releases": "Sürümler",
     "Playground": "Playground",
     "Connect your agent": "Ajanınızı bağlayın",
     "MCP server": "MCP sunucusu",

@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Releases · every Glyph version and what it changed · Glyph</title>
+    <meta name="description" content="Every release of Glyph, the language that compiles to TypeScript, newest first: the date it shipped, what it changed, and whether it is breaking." />
+    <link rel="canonical" href="https://glyphlang.io/releases/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glyph" />
+    <meta property="og:url" content="https://glyphlang.io/releases/" />
+    <meta property="og:title" content="Releases · every Glyph version and what it changed" />
+    <meta property="og:description" content="Every release of Glyph, the language that compiles to TypeScript, newest first: the date it shipped, what it changed, and whether it is breaking." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://glyphlang.io/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Glyph. Your AI agent writes it. The compiler checks it. Compiles to TypeScript." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("glyph-theme");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d1424" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/css/versions.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"}]}]}</script>
+
+    <link rel="alternate" type="application/atom+xml" title="Glyph releases" href="/versions/feed.xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Main">
+        <div class="nav-brand">
+          <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+          <a href="/versions/" class="nav-version" title="Release notes">v0.1.230</a>
+        </div>
+        <div class="nav-panel" id="nav-panel">
+          <ul class="nav-links">
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-why">Why Glyph<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-why">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Who it is for</p>
+                    <ul>
+                      <li><a href="/agents/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">For agent builders</span><span class="nav-desc">The MCP server and the queries it answers</span></span></a></li>
+                      <li><a href="/from-typescript/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="nav-text"><span class="nav-label">Coming from TypeScript</span><span class="nav-desc">What changes and what stays the same</span></span></a></li>
+                      <li><a href="/teams/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span><span class="nav-text"><span class="nav-label">For teams</span><span class="nav-desc">What it guarantees and what adopting it costs</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">The design</p>
+                    <ul>
+                      <li><a href="/design/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">The design</span><span class="nav-desc">The four pillars and what was left out on purpose</span></span></a></li>
+                      <li><a href="/pillars/verifiability/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="nav-text"><span class="nav-label">The four pillars</span><span class="nav-desc">Verifiability, greppability, abstraction, diff stability</span></span></a></li>
+                      <li><a href="/design/vs-effect/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs Effect</span><span class="nav-desc">A language and a library, compared</span></span></a></li>
+                      <li><a href="/design/vs-rescript-gleam-elm/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">TypeScript alternatives compared</span><span class="nav-desc">JSDoc, Flow, ReScript, Elm, Dart and more, side by side</span></span></a></li>
+                      <li><a href="/diary/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">Diary</span><span class="nav-desc">How each decision was made, and what it cost</span></span></a></li>
+                      <li><a href="/answers/vs-tooled-ts/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 9h2M5.5 13h2M16.5 13h2"/></svg></span><span class="nav-text"><span class="nav-label">Glyph vs tooled TypeScript</span><span class="nav-desc">What strict tsc, zod and eslint still let through</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-learn">Learn<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2" id="nav-learn">
+                  <div class="nav-col">
+                    <p class="nav-col-title">Get going</p>
+                    <ul>
+                      <li><a href="/start/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><span class="nav-text"><span class="nav-label">Start in 10 minutes</span><span class="nav-desc">Install it, write a program, run it</span></span></a></li>
+                      <li><a href="/answers/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9.5L4 20V5z"/><path d="M10 9.2a2 2 0 113 1.7c-.6.4-1 .8-1 1.6M12 14v.01"/></svg></span><span class="nav-text"><span class="nav-label">Answers <span class="nav-count">30</span></span><span class="nav-desc">Questions engineers ask, with worked examples</span></span></a></li>
+                      <li><a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 016.5 3H20v15H6.5A1.5 1.5 0 005 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H20v-3M9 7.5h7"/></svg></span><span class="nav-text"><span class="nav-label">Language reference</span><span class="nav-desc">The full spec, on GitHub</span></span></a></li>
+                      <li><a href="/contribute/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></svg></span><span class="nav-text"><span class="nav-label">Contribute</span><span class="nav-desc">How the compiler is built and how to help</span></span></a></li>
+                    </ul>
+                  </div>
+                  <div class="nav-col">
+                    <p class="nav-col-title">Connect your agent</p>
+                    <ul>
+                      <li><a href="/mcp/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><span class="nav-text"><span class="nav-label">MCP server</span><span class="nav-desc">Wire your agent into the compiler's queries</span></span></a></li>
+                      <li><a href="/answers/ask-the-compiler/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="nav-text"><span class="nav-label">Ask the compiler</span><span class="nav-desc">Look up a symbol, a type or a change before editing</span></span></a></li>
+                      <li><a href="/llms.txt"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-text"><span class="nav-label">llms.txt for agents</span><span class="nav-desc">The language in one file an agent can read</span></span></a></li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top" href="/catches/">What it catches</a></li>
+            <li class="nav-li-menu">
+              <details class="nav-menu">
+                <summary class="nav-top" aria-controls="nav-evidence">Evidence<span class="nav-chev" aria-hidden="true"></span></summary>
+                <div class="nav-drop cols-2 has-feature" id="nav-evidence">
+                  <div class="nav-col">
+                    <p class="nav-col-title">How it is checked</p>
+                    <ul>
+                      <li><a href="/evidence/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">How claims are checked</span><span class="nav-desc">The fixtures and the CI gate behind each claim</span></span></a></li>
+                      <li><a href="/hardening/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text"><span class="nav-label">Hardening</span><span class="nav-desc">Agents trying to break it, and what they found</span></span></a></li>
+                      <li><a href="/benchmarks/"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="nav-text"><span class="nav-label">Benchmarks</span><span class="nav-desc">The four pillars as numbers, with caveats</span></span></a></li>
+                      <li><a href="/catches/#not-yet"><span class="nav-ico"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.2v.01"/></svg></span><span class="nav-text"><span class="nav-label">Not caught yet</span><span class="nav-desc">Known holes, each with a reproduction</span></span></a></li>
+                    </ul>
+                  </div>
+                  <a class="nav-feature" href="/catches/"><span class="nav-feature-big">21 of 37</span><span class="nav-feature-text">TypeScript cases that nothing in a fully configured setup catches</span><span class="nav-feature-cta">See what it catches <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                </div>
+              </details>
+            </li>
+            <li class="nav-li-link"><a class="nav-top active" href="/releases/" aria-current="page">Releases</a></li>
+          </ul>
+          <div class="nav-actions">
+            <a class="nav-cta" href="/playground/">Playground</a>
+            <a class="nav-gh" href="https://github.com/chadetov/glyph"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+          </div>
+        </div>
+        <details class="lang-menu">
+          <summary class="lang-btn" aria-label="Language: English (EN)"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" decoding="async"><span class="lang-cur">English</span><span class="lang-short" aria-hidden="true">EN</span><span class="nav-chev" aria-hidden="true"></span></summary>
+          <div class="lang-drop">
+            <p class="lang-head">Language</p>
+            <ul>
+              <li><a href="/releases/" hreflang="en" lang="en" data-lang="en" aria-current="true"><img class="lang-flag" src="/flags/gb.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name">English</span><span class="lang-tick" aria-hidden="true"></span></a></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/br.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-note" lang="pt-BR">esta página só existe em inglês</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/es.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="es">Español</span><span class="lang-note" lang="es">esta página solo está en inglés</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/jp.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ja">日本語</span><span class="lang-note" lang="ja">このページは英語のみです</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/tr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="tr">Türkçe</span><span class="lang-note" lang="tr">bu sayfa yalnızca İngilizce</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/cn.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="zh-Hans">简体中文</span><span class="lang-note" lang="zh-Hans">本页只有英文版</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/kr.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ko">한국어</span><span class="lang-note" lang="ko">이 페이지는 영어로만 제공됩니다</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/de.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="de">Deutsch</span><span class="lang-note" lang="de">diese Seite gibt es nur auf Englisch</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/ru.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="ru">Русский</span><span class="lang-note" lang="ru">эта страница есть только на английском</span></span></li>
+              <li><span class="lang-off"><img class="lang-flag" src="/flags/th.svg" width="20" height="15" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="lang-name" lang="th">ไทย</span><span class="lang-note" lang="th">หน้านี้มีเฉพาะภาษาอังกฤษ</span></span></li>
+            </ul>
+          </div>
+        </details>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Colour theme: auto (follows your system). Switch to light.">
+          <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Auto</span>
+        </button>
+        <button class="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open menu">
+          <span class="burger-icon" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </header>
+    <div class="nav-scrim" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var header = document.querySelector(".site-header");
+        if (!header) return;
+        var menus = [].slice.call(header.querySelectorAll("details.nav-menu"));
+        var burger = header.querySelector(".nav-burger");
+        var phone = window.matchMedia("(max-width: 860px)");
+        var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+        function summary(d) {
+          return d.querySelector("summary");
+        }
+        function anyOpen() {
+          return menus.some(function (d) {
+            return d.open;
+          });
+        }
+        function closeMenus(except) {
+          menus.forEach(function (d) {
+            if (d !== except) d.open = false;
+          });
+        }
+        // A pointer press hides the focus ring; the next key brings it back.
+        document.addEventListener("pointerdown", function () {
+          root.classList.add("nav-pointer");
+        });
+        document.addEventListener("keydown", function () {
+          root.classList.remove("nav-pointer");
+        });
+        menus.forEach(function (d) {
+          var s = summary(d);
+          var timer = null;
+          s.setAttribute("aria-expanded", "false");
+          d.addEventListener("toggle", function () {
+            s.setAttribute("aria-expanded", d.open ? "true" : "false");
+            if (phone.matches) return;
+            if (d.open) {
+              closeMenus(d);
+              var drop = d.querySelector(".nav-drop");
+              drop.style.transform = "";
+              var r = drop.getBoundingClientRect();
+              var over = r.right - (window.innerWidth - 8);
+              var under = 8 - r.left;
+              if (over > 0) drop.style.transform = "translateX(" + -over + "px)";
+              else if (under > 0) drop.style.transform = "translateX(" + under + "px)";
+            } else {
+              delete d.dataset.hover;
+            }
+            root.classList.toggle("nav-dim", anyOpen());
+          });
+          s.addEventListener("click", function (e) {
+            // On a phone the groups are always-open sections of the panel.
+            if (phone.matches) return e.preventDefault();
+            // A click on a panel that hover just opened keeps it open.
+            if (d.open && d.dataset.hover) {
+              e.preventDefault();
+              delete d.dataset.hover;
+            }
+          });
+          // Hover intent: open after a short rest, close after a short leave.
+          var li = d.parentNode;
+          li.addEventListener("pointerenter", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (!d.open) {
+                d.dataset.hover = "1";
+                d.open = true;
+              }
+            }, anyOpen() ? 0 : 120);
+          });
+          li.addEventListener("pointerleave", function (e) {
+            if (phone.matches || !hover.matches || e.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              if (d.dataset.hover) d.open = false;
+            }, 220);
+          });
+          d.addEventListener("keydown", function (e) {
+            if (phone.matches || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            var links = [].slice.call(d.querySelectorAll(".nav-drop a"));
+            e.preventDefault();
+            d.open = true;
+            var i = links.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") i = (i + 1) % links.length;
+            else i = i <= 0 ? links.length - 1 : i - 1;
+            links[i].focus();
+          });
+        });
+        function setPanel(open) {
+          // Measure the header before locking the page: the lock must not move
+          // it, and the panel never starts above the top of the screen.
+          if (open) root.style.setProperty("--nav-h", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+          header.classList.toggle("nav-open", open);
+          root.classList.toggle("nav-locked", open);
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+          burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+          // While the panel is open the page behind it is out of reach: Tab
+          // cycles through the header and the panel only.
+          [].forEach.call(document.body.children, function (el) {
+            if (el !== header && el.tagName !== "SCRIPT") el.inert = open;
+          });
+        }
+        burger.addEventListener("click", function () {
+          setPanel(!header.classList.contains("nav-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("focusin", function (e) {
+          if (phone.matches) return;
+          menus.forEach(function (d) {
+            if (d.open && !d.contains(e.target)) d.open = false;
+          });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (phone.matches) {
+            if (header.classList.contains("nav-open")) {
+              setPanel(false);
+              burger.focus();
+            }
+            return;
+          }
+          var open = menus.filter(function (d) {
+            return d.open;
+          });
+          if (!open.length) return;
+          closeMenus();
+          summary(open[0]).focus();
+        });
+        // Leaving the page (a link inside a panel, back/forward) closes everything.
+        window.addEventListener("pagehide", function () {
+          closeMenus();
+          setPanel(false);
+        });
+        function layout() {
+          menus.forEach(function (d) {
+            d.open = phone.matches;
+            if (phone.matches) summary(d).setAttribute("tabindex", "-1");
+            else summary(d).removeAttribute("tabindex");
+          });
+          if (!phone.matches) setPanel(false);
+          root.classList.remove("nav-dim");
+        }
+        if (phone.addEventListener) phone.addEventListener("change", layout);
+        else phone.addListener(layout);
+        layout();
+      })();
+    </script>
+    <script>
+      // A code block wider than its box says so: site/style.css fades the
+      // edge it can scroll toward. A block in a closed <details> has no width
+      // until it opens, so each one is re-measured whenever its size changes.
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.ResizeObserver) return;
+        function edges(p) {
+          var scrolls = p.scrollWidth > p.clientWidth + 1;
+          p.classList.toggle("scrolls", scrolls);
+          p.classList.toggle("at-start", scrolls && p.scrollLeft < 2);
+          p.classList.toggle("at-end", scrolls && p.scrollLeft + p.clientWidth >= p.scrollWidth - 2);
+        }
+        var seen = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            edges(e.target);
+          });
+        });
+        var pres = [].slice.call(document.querySelectorAll("pre"));
+        pres.forEach(function (p) {
+          seen.observe(p);
+          p.addEventListener("scroll", function () {
+            edges(p);
+          }, { passive: true });
+        });
+        // the web font changes how wide a line is without resizing the box
+        if (document.fonts) document.fonts.ready.then(function () {
+          pres.forEach(edges);
+        });
+      });
+    </script>
+    <script>
+      // The answers list: a sidebar on wide screens needs nothing, and on
+      // narrow ones the bar's button opens the same list as a panel.
+      document.addEventListener("DOMContentLoaded", function () {
+        var root = document.documentElement;
+        var btn = document.querySelector(".ans-all");
+        var side = document.getElementById("ans-nav");
+        if (!btn || !side) return;
+        var bar = document.querySelector(".ans-bar");
+        var close = side.querySelector(".ans-close");
+        function set(open, fromKey) {
+          if (open) root.style.setProperty("--ans-top", Math.max(0, bar.getBoundingClientRect().bottom) + "px");
+          root.classList.toggle("ans-open", open);
+          root.classList.toggle("nav-dim", open);
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && fromKey) {
+            var cur = side.querySelector('[aria-current="page"]');
+            if (cur) cur.focus();
+          }
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          // a click from the keyboard (detail 0) moves focus into the list
+          set(!root.classList.contains("ans-open"), e.detail === 0);
+        });
+        close.addEventListener("click", function () {
+          set(false);
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (root.classList.contains("ans-open") && !side.contains(e.target)) set(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("ans-open")) {
+            set(false);
+            btn.focus();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (root.classList.contains("ans-open") && window.innerWidth >= 1240) set(false);
+        });
+      });
+    </script>
+    <main id="main">
+    <div class="wrap">
+      <header class="page-hero">
+        <p class="eyebrow">Releases</p>
+        <h1>Every Glyph release, <span class="accent">newest first</span>.</h1>
+        <p class="lede">
+          Glyph is a statically typed language that compiles to readable TypeScript. It is an
+          early preview and ships often. Each release below has its own page: what changed,
+          why, and what you need to do when you upgrade.
+        </p>
+        <p class="lede">
+          A release marked Breaking rejects a program the release before it accepted. The
+          marker comes from running both versions on the same program, never from how a note
+          is worded, and releases older than 0.1.99 were not tested for it. The
+          <a href="/versions/">month-by-month view</a> and its
+          <a href="/versions/feed.xml">feed</a> list the same releases.
+        </p>
+      </header>
+
+      <label class="breaking-only rel-filter" hidden><input type="checkbox" /> Breaking only</label>
+      <div class="rel-all">
+        <section class="rel-month" data-month="2026-12">
+          <h2 class="rel-month-title" id="2026-12">December 2026 <span class="rel-month-count">32 releases · 23 breaking</span></h2>
+          <ol class="rel-index">
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.230/">0.1.230</a><span class="rel-tag latest">Latest</span><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-16">16 Dec 2026</time><span class="ri-headline">Generic calls bind the type tsc binds</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.229/">0.1.229</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-10">10 Dec 2026</time><span class="ri-headline">One top-level item per line</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.228/">0.1.228</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-10">10 Dec 2026</time><span class="ri-headline">React Context is typed</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.227/">0.1.227</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-10">10 Dec 2026</time><span class="ri-headline">The rest of React's hooks are checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.226/">0.1.226</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-10">10 Dec 2026</time><span class="ri-headline">React 19's hooks are checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.225/">0.1.225</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-10">10 Dec 2026</time><span class="ri-headline">A function that can end without its return value is refused</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.224/">0.1.224</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-09">9 Dec 2026</time><span class="ri-headline">Comparisons have the type bool</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.223/">0.1.223</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-08">8 Dec 2026</time><span class="ri-headline">Reading a field off a bare type parameter or a bool is checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.222/">0.1.222</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Reading a field off an unknown value is an error</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.221/">0.1.221</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A value Glyph cannot type no longer decides a generic call</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.220/">0.1.220</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">&&, || and ! take a bool</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.219/">0.1.219</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A parser's issues and your own record types no longer pass for each other</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.218/">0.1.218</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A key written before a spread that overwrites it is an error</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.217/">0.1.217</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A declared type reaches the literal a callback returns</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.216/">0.1.216</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A lambda returns what its body returns, and that is checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.215/">0.1.215</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A let holding a generic call's literal result is a string, as in TypeScript</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.214/">0.1.214</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A union type and a string literal can meet in one generic call</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.213/">0.1.213</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">The generated OpenAPI client runs in a page</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.212/">0.1.212</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Names starting with __ belong to the compiler, and Issue is yours again</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.211/">0.1.211</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">std/fetch, an HTTP client that also runs in a page</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.210/">0.1.210</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Element refs are checked against the element</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.209/">0.1.209</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">JSX children go into the props object</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.208/">0.1.208</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Hooks must run once per render</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.207/">0.1.207</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A React effect that returns a value is refused</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.206/">0.1.206</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">React hooks are typed by Glyph</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.205/">0.1.205</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Stack traces and source maps point at your .glyph file</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.204/">0.1.204</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A build rewrites only the files that changed</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.203/">0.1.203</a><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">Find an existing function by its signature</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.202/">0.1.202</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-07">7 Dec 2026</time><span class="ri-headline">A method named by a string key is refused</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.201/">0.1.201</a><time class="rel-date" datetime="2026-12-06">6 Dec 2026</time><span class="ri-headline">glyph query impact answers "what if this function behaves differently?"</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.200/">0.1.200</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-06">6 Dec 2026</time><span class="ri-headline">An index read accepts the keys TypeScript accepts</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.199/">0.1.199</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-12-06">6 Dec 2026</time><span class="ri-headline">An index key is checked against the key type</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-11">
+          <h2 class="rel-month-title" id="2026-11">November 2026 <span class="rel-month-count">71 releases · 59 breaking</span></h2>
+          <ol class="rel-index">
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.198/">0.1.198</a><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">std/bigint converts between number and bigint</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.197/">0.1.197</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">An interface from another module is judged by its members</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.196/">0.1.196</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">A generic bound is checked where the type parameter is bound</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.195/">0.1.195</a><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">Stdlib functions with an optional parameter are published as their call forms</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.194/">0.1.194</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">array.concat takes one element type, in both spellings</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.193/">0.1.193</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">process.exit returns never</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.192/">0.1.192</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">E0225 looks inside async lambdas</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.191/">0.1.191</a><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">E0225 fires only when a stale value reaches the write</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.190/">0.1.190</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-26">26 Nov 2026</time><span class="ri-headline">An interface value is judged the same however its type is written</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.189/">0.1.189</a><time class="rel-date" datetime="2026-11-25">25 Nov 2026</time><span class="ri-headline">A type written with extern_ts or typeof is left to tsc</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.188/">0.1.188</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-25">25 Nov 2026</time><span class="ri-headline">A generic interface's members are checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.187/">0.1.187</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-25">25 Nov 2026</time><span class="ri-headline">A project can ban an import path and name its own wrapper</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.186/">0.1.186</a><time class="rel-date" datetime="2026-11-25">25 Nov 2026</time><span class="ri-headline">Calls inside an @example are call sites</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.185/">0.1.185</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A function value's parameters are compared, and function types are printed</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.184/">0.1.184</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">An index read has its element's type</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.183/">0.1.183</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">bigint is its own type</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.182/">0.1.182</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A primitive and an interface are compared</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.181/">0.1.181</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">The arguments of a mut method call are checked</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.180/">0.1.180</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A lost update across an await is caught on elements and map entries too</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.179/">0.1.179</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A value written by mut is checked against the place it goes into</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.178/">0.1.178</a><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A deprecated built-in method draws a warning with its replacement</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.177/">0.1.177</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A sort of numbers needs a comparator</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.176/">0.1.176</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">An unknown value is refused where another type is declared</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.175/">0.1.175</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">is Array and is Record arms narrow their value</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.174/">0.1.174</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A block's last expression is checked against the declared return</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.173/">0.1.173</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-24">24 Nov 2026</time><span class="ri-headline">A generic bound is resolved, and a bounded T is checked as its bound</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.172/">0.1.172</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">Inside a generic function, its own T is a type of its own</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.171/">0.1.171</a><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">Each type parameter knows the declaration it belongs to</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.170/">0.1.170</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">A second name for a type gives the same answer as the plain spelling</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.169/">0.1.169</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">An escape inside the ${} of a "..." string is a parse error</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.168/">0.1.168</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">A loop over an array literal binds the element type</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.167/">0.1.167</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-23">23 Nov 2026</time><span class="ri-headline">Writes to a Set, Store or Deque are mut statements, like array writes</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.166/">0.1.166</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">An unannotated const has the type of its value</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.165/">0.1.165</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">A literal can only name fields its type declares</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.164/">0.1.164</a><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">Positions inside ${} point at the text they name</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.163/">0.1.163</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">The stdlib Set, Store and Deque are typed, and an empty deque can't hand back undefined</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.162/">0.1.162</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">A ?? on an Option is refused, and glyph fix stops writing inside ${}</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.161/">0.1.161</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-22">22 Nov 2026</time><span class="ri-headline">A method that returns undefined when nothing is there is refused, and the Option form is named</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.160/">0.1.160</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A call that changes an array is written as a mut statement</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.159/">0.1.159</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">An async callback passed where nothing will wait for it is an error</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.158/">0.1.158</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A lambda parameter without an annotation takes its type from where the lambda is passed</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.157/">0.1.157</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A value with no text form can't be turned into text by accident</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.156/">0.1.156</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A lambda parameter has the type you wrote, and is arms narrow</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.155/">0.1.155</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A SQL query's text has to be fixed when the program is written</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.154/">0.1.154</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">An async call nothing waits for is refused, and task.detach starts work on purpose</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.153/">0.1.153</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A Record's key type has to match exactly</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.152/">0.1.152</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-21">21 Nov 2026</time><span class="ri-headline">A null in an optional field is refused, and the error names the type that accepts it</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.151/">0.1.151</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-20">20 Nov 2026</time><span class="ri-headline">A where refinement over a string-literal union is refused, with help built from your own types</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.150/">0.1.150</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-20">20 Nov 2026</time><span class="ri-headline">A check refuses a value nested more than 1000 deep instead of crashing</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.149/">0.1.149</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-19">19 Nov 2026</time><span class="ri-headline">A statement can no longer start on the line where the one before it ended.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.148/">0.1.148</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-19">19 Nov 2026</time><span class="ri-headline">A map's keys are checked at run time now.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.147/">0.1.147</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-19">19 Nov 2026</time><span class="ri-headline">A check that names a type parameter is now E0304, because a type parameter has no runtime check.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.146/">0.1.146</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-19">19 Nov 2026</time><span class="ri-headline">A <code>{</code> on the line where a statement just ended is now a parse error, E0013.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.145/">0.1.145</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline"><code>is Record&lt;K, V&gt;</code> and <code>is Array&lt;X&gt;</code> now check what the container holds.</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.144/">0.1.144</a><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline">A generic record imported from another module is now judged by the module that declares it, the way an imported record already was.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.143/">0.1.143</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline">An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.142/">0.1.142</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline">Lint warnings (unused import, unused binding, unreachable code, unreachable module) now show up on a file that has a type error, as long as it parses and its names resolve.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.141/">0.1.141</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline"><code>json.parse</code> now checks a generic record's own fields and a union's variant payloads, and refuses with E0304 when one of them has no runtime check.</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.140/">0.1.140</a><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline"><code>json.parse&lt;Rows&gt;</code> now works when <code>Rows</code> comes from another module and names a type that module imports.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.139/">0.1.139</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline">Reading a member off an <code>Option</code> or a <code>Result</code> is now checked.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.138/">0.1.138</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-18">18 Nov 2026</time><span class="ri-headline">Two ways for <code>glyph fmt</code> to change what a program means are fixed, and the fuzzer now checks for that directly.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.137/">0.1.137</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-17">17 Nov 2026</time><span class="ri-headline"><code>glyph fmt</code> no longer moves a comment.</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.136/">0.1.136</a><time class="rel-date" datetime="2026-11-17">17 Nov 2026</time><span class="ri-headline"><code>glyph fmt</code> keeps a comment written between the steps of a method chain.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.135/">0.1.135</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-17">17 Nov 2026</time><span class="ri-headline">JSX text is read as text.</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.134/">0.1.134</a><time class="rel-date" datetime="2026-11-11">11 Nov 2026</time><span class="ri-headline">This release changes how the parser reads a file and nothing about what a program means.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.133/">0.1.133</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-11">11 Nov 2026</time><span class="ri-headline">This release finishes what 0.1.132 started on <code>json.parse</code>: it never casts now, however it is spelled or reached.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.132/">0.1.132</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-10">10 Nov 2026</time><span class="ri-headline">This release removes places where a guarantee depended on how something was spelled, and closes more of the programs only <code>tsc</code> used to refuse.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.131/">0.1.131</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-06">6 Nov 2026</time><span class="ri-headline">Most of this release is programs that only <code>tsc</code> refused and Glyph's own checker now refuses too, so <code>glyph check --no-tsc</code>, the editor and the playground see them.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.130/">0.1.130</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-06">6 Nov 2026</time><span class="ri-headline">The preview announcement makes five claims of the form "TypeScript accepts this and Glyph refuses it".</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.129/">0.1.129</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-02">2 Nov 2026</time><span class="ri-headline">Before announcing a preview I had two agents start from <code>npx @glyphlang/glyph init</code> with nothing but the shipped docs, one building a small React page and one a Node CLI.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.128/">0.1.128</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-11-01">1 Nov 2026</time><span class="ri-headline">This release is about writing a React app in Glyph against real React.</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-10">
+          <h2 class="rel-month-title" id="2026-10">October 2026 <span class="rel-month-count">3 releases · 3 breaking</span></h2>
+          <ol class="rel-index">
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.127/">0.1.127</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-10-29">29 Oct 2026</time><span class="ri-headline">This release is about records.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.126/">0.1.126</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-10-17">17 Oct 2026</time><span class="ri-headline">This release finishes what 0.1.125 started on React components: the type a component returns now means something to <code>tsc</code>, go-to-definition works through a namespace import, and impact answers the same for a call however its callee was imported.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.125/">0.1.125</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-10-11">11 Oct 2026</time><span class="ri-headline">This release is about React components.</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-09">
+          <h2 class="rel-month-title" id="2026-09">September 2026 <span class="rel-month-count">25 releases · 10 breaking</span></h2>
+          <ol class="rel-index">
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.124/">0.1.124</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-22">22 Sep 2026</time><span class="ri-headline">This release closes the holes a two-agent experiment would have found first, so that the study the roadmap gates 0.2.0 on measures the language rather than a checker that still leaned on <code>tsc</code>.</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.123/">0.1.123</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-18">18 Sep 2026</time><span class="ri-headline">A string literal now has the type it spells</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.122/">0.1.122</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-15">15 Sep 2026</time><span class="ri-headline">A type that lists its legal strings now rejects the illegal ones</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.121/">0.1.121</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-11">11 Sep 2026</time><span class="ri-headline">Three programs that used to build clean now don't</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.120/">0.1.120</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-08">8 Sep 2026</time><span class="ri-headline">An imported union passed where a string is declared, without tsc</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.119/">0.1.119</a><time class="rel-date" datetime="2026-09-08">8 Sep 2026</time><span class="ri-headline">The corpus, checked against its own formatter</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.118/">0.1.118</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-06">6 Sep 2026</time><span class="ri-headline">Every HTTP request now has a deadline, and a rejected one says so</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.117/">0.1.117</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-06">6 Sep 2026</time><span class="ri-headline">Nullable&lt;T&gt;, for a field the wire sends as null</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.116/">0.1.116</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-06">6 Sep 2026</time><span class="ri-headline">The checker stops accepting five things it shouldn't</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.115/">0.1.115</a><time class="rel-date" datetime="2026-09-06">6 Sep 2026</time><span class="ri-headline">The language server stopped running a second compiler</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.114/">0.1.114</a><time class="rel-date" datetime="2026-09-05">5 Sep 2026</time><span class="ri-headline">Editing one declaration no longer invalidates the others</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.113/">0.1.113</a><time class="rel-date" datetime="2026-09-05">5 Sep 2026</time><span class="ri-headline">The playground was showing you different TypeScript</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.112/">0.1.112</a><time class="rel-date" datetime="2026-09-05">5 Sep 2026</time><span class="ri-headline">Ask what one change breaks, across every relation that carries it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.111/">0.1.111</a><time class="rel-date" datetime="2026-09-04">4 Sep 2026</time><span class="ri-headline">The loop is proven, not asserted</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.110/">0.1.110</a><time class="rel-date" datetime="2026-09-04">4 Sep 2026</time><span class="ri-headline">Ask what a change breaks, before you make it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.109/">0.1.109</a><time class="rel-date" datetime="2026-09-04">4 Sep 2026</time><span class="ri-headline">The folds you were writing by hand</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.108/">0.1.108</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-04">4 Sep 2026</time><span class="ri-headline">The JSON surface stopped saying a broken project was fine</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.107/">0.1.107</a><time class="rel-date" datetime="2026-09-04">4 Sep 2026</time><span class="ri-headline">An autofix that breaks a file now says so</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.106/">0.1.106</a><time class="rel-date" datetime="2026-09-03">3 Sep 2026</time><span class="ri-headline">Ask what an added variant would break, before you add it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.105/">0.1.105</a><time class="rel-date" datetime="2026-09-03">3 Sep 2026</time><span class="ri-headline">A match that could not compile no longer type-checks clean first</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.104/">0.1.104</a><time class="rel-date" datetime="2026-09-02">2 Sep 2026</time><span class="ri-headline">Ask about a function by name, not by a line number that moves</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.103/">0.1.103</a><time class="rel-date" datetime="2026-09-02">2 Sep 2026</time><span class="ri-headline">An agent asking where a symbol is used gets an answer in 15ms</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.102/">0.1.102</a><time class="rel-date" datetime="2026-09-02">2 Sep 2026</time><span class="ri-headline">Housekeeping, and a formatter that stops changing what code means</span></li>
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.101/">0.1.101</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-09-02">2 Sep 2026</time><span class="ri-headline">A note on an example line no longer verifies a false claim</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.100/">0.1.100</a><time class="rel-date" datetime="2026-09-01">1 Sep 2026</time><span class="ri-headline">Reading a response body as text</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-08">
+          <h2 class="rel-month-title" id="2026-08">August 2026 <span class="rel-month-count">66 releases · 1 breaking</span></h2>
+          <ol class="rel-index">
+            <li class="ri" data-breaking><a class="ri-ver" href="/releases/0.1.99/">0.1.99</a><span class="rel-tag breaking">Breaking</span><time class="rel-date" datetime="2026-08-31">31 Aug 2026</time><span class="ri-headline">Your editor tells you the type is wrong</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.98/">0.1.98</a><time class="rel-date" datetime="2026-08-31">31 Aug 2026</time><span class="ri-headline">A two-binding loop keeps the guarantee a one-binding loop has</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.97/">0.1.97</a><time class="rel-date" datetime="2026-08-30">30 Aug 2026</time><span class="ri-headline">A function keeps its type across a module boundary</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.96/">0.1.96</a><time class="rel-date" datetime="2026-08-30">30 Aug 2026</time><span class="ri-headline">An array pattern that names a variant tests it, and does not bind it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.95/">0.1.95</a><time class="rel-date" datetime="2026-08-30">30 Aug 2026</time><span class="ri-headline">An imported union is checked whether or not it is generic</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.94/">0.1.94</a><time class="rel-date" datetime="2026-08-29">29 Aug 2026</time><span class="ri-headline">A red-black tree, written in Glyph</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.93/">0.1.93</a><time class="rel-date" datetime="2026-08-27">27 Aug 2026</time><span class="ri-headline">A nested variant tests the payload instead of binding it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.92/">0.1.92</a><time class="rel-date" datetime="2026-08-27">27 Aug 2026</time><span class="ri-headline">A derived return type survives a <code>match</code></span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.91/">0.1.91</a><time class="rel-date" datetime="2026-08-27">27 Aug 2026</time><span class="ri-headline">A type parameter no longer switches the checks off</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.90/">0.1.90</a><time class="rel-date" datetime="2026-08-26">26 Aug 2026</time><span class="ri-headline">A pattern can reach more than one level into a record</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.89/">0.1.89</a><time class="rel-date" datetime="2026-08-26">26 Aug 2026</time><span class="ri-headline">A bool binding you can match on</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.88/">0.1.88</a><time class="rel-date" datetime="2026-08-26">26 Aug 2026</time><span class="ri-headline">A variant's shape comes from where it is declared</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.87/">0.1.87</a><time class="rel-date" datetime="2026-08-25">25 Aug 2026</time><span class="ri-headline">The exit code your program recorded is the one it leaves with</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.86/">0.1.86</a><time class="rel-date" datetime="2026-08-25">25 Aug 2026</time><span class="ri-headline">A variant name in a pattern matches, or the compiler says so</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.85/">0.1.85</a><time class="rel-date" datetime="2026-08-25">25 Aug 2026</time><span class="ri-headline">A TLS dial you can bound</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.84/">0.1.84</a><time class="rel-date" datetime="2026-08-24">24 Aug 2026</time><span class="ri-headline">A subprocess you can watch while it runs</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.83/">0.1.83</a><time class="rel-date" datetime="2026-08-24">24 Aug 2026</time><span class="ri-headline">Install <code>@types/node</code> and your build still works</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.82/">0.1.82</a><time class="rel-date" datetime="2026-08-24">24 Aug 2026</time><span class="ri-headline">The download runs, and the package carries its license</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.81/">0.1.81</a><time class="rel-date" datetime="2026-08-23">23 Aug 2026</time><span class="ri-headline">Generated output drops into your app as-is</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.80/">0.1.80</a><time class="rel-date" datetime="2026-08-15">15 Aug 2026</time><span class="ri-headline">A server is a resource now</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.79/">0.1.79</a><time class="rel-date" datetime="2026-08-15">15 Aug 2026</time><span class="ri-headline">The host boundary</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.78/">0.1.78</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">Bytes</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.77/">0.1.77</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">A lost update is now a compile error</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.76/">0.1.76</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">Tell the agent what the answer is</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.75/">0.1.75</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">The emitted imports survive having their types stripped</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.74/">0.1.74</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">Three ways the compiler reported green and was wrong</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.73/">0.1.73</a><time class="rel-date" datetime="2026-08-14">14 Aug 2026</time><span class="ri-headline">A project changes compiler on purpose</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.72/">0.1.72</a><time class="rel-date" datetime="2026-08-10">10 Aug 2026</time><span class="ri-headline">A typo answers in Glyph&rsquo;s own voice</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.71/">0.1.71</a><time class="rel-date" datetime="2026-08-10">10 Aug 2026</time><span class="ri-headline">The last place a type went missing</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.70/">0.1.70</a><time class="rel-date" datetime="2026-08-09">9 Aug 2026</time><span class="ri-headline">An index that is wrong, and a type that can be called Error</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.69/">0.1.69</a><time class="rel-date" datetime="2026-08-09">9 Aug 2026</time><span class="ri-headline">Every open gap, and a client that can be bounded</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.68/">0.1.68</a><time class="rel-date" datetime="2026-08-09">9 Aug 2026</time><span class="ri-headline">Null is absence, and a loop keeps its type</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.67/">0.1.67</a><time class="rel-date" datetime="2026-08-09">9 Aug 2026</time><span class="ri-headline">Three entries that had outrun their evidence</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.66/">0.1.66</a><time class="rel-date" datetime="2026-08-09">9 Aug 2026</time><span class="ri-headline">Reading a key that may not be there</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.65/">0.1.65</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">An app does not need TypeScript</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.64/">0.1.64</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">A match that was exhaustive could throw</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.63/">0.1.63</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">A Glyph program can be a server</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.62/">0.1.62</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">A program can answer while you are still typing</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.61/">0.1.61</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">A directory can say it is a project</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.60/">0.1.60</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">The compiler stops blaming the wrong line</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.59/">0.1.59</a><time class="rel-date" datetime="2026-08-08">8 Aug 2026</time><span class="ri-headline">The boundary knew which rule you broke and would not say</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.58/">0.1.58</a><time class="rel-date" datetime="2026-08-07">7 Aug 2026</time><span class="ri-headline">An imported record arrived without its fields, and the loop over it counted in strings</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.57/">0.1.57</a><time class="rel-date" datetime="2026-08-07">7 Aug 2026</time><span class="ri-headline">The compiler asked you to delete an exhaustive match</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.56/">0.1.56</a><time class="rel-date" datetime="2026-08-07">7 Aug 2026</time><span class="ri-headline">How you imported the union decided whether it was checked</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.55/">0.1.55</a><time class="rel-date" datetime="2026-08-07">7 Aug 2026</time><span class="ri-headline">A loop index that was a string</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.54/">0.1.54</a><time class="rel-date" datetime="2026-08-07">7 Aug 2026</time><span class="ri-headline">A declaration can't quietly take a name the module needs</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.53/">0.1.53</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">The checker knows what the standard library returns</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.52/">0.1.52</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">A parsed value is a real <code>Result</code></span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.51/">0.1.51</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">Ask whether it compiles without running it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.50/">0.1.50</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline"><code>glyph fmt</code> stops being the thing that breaks your build</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.49/">0.1.49</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">Four things <code>tsc</code> caught and Glyph did not</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.48/">0.1.48</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">The link checker stops working around the standard library</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.47/">0.1.47</a><time class="rel-date" datetime="2026-08-06">6 Aug 2026</time><span class="ri-headline">The eleven standard-library functions every app kept hand-rolling</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.46/">0.1.46</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline"><code>std/http</code> can serve a web page, not just JSON</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.45/">0.1.45</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">A value that came out of a <code>match</code> keeps its type</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.44/">0.1.44</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">Editing a hand-written shim rebuilds instead of running the old one</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.43/">0.1.43</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">Your <code>@example</code>s run on every build</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.42/">0.1.42</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">A <code>match</code> you assign is a switch, not a closure</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.41/">0.1.41</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">Every descriptor the compiler emits, the compiler can find</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.40/">0.1.40</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline"><code>glyph run</code> reports what <code>glyph build</code> reports</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.39/">0.1.39</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline"><code>time.parse_iso</code> parses ISO-8601, and nothing else</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.38/">0.1.38</a><time class="rel-date" datetime="2026-08-05">5 Aug 2026</time><span class="ri-headline">The formatter keeps a comment where you wrote it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.37/">0.1.37</a><time class="rel-date" datetime="2026-08-04">4 Aug 2026</time><span class="ri-headline">A misspelled match arm is a compile error, not a silent catch-all</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.36/">0.1.36</a><time class="rel-date" datetime="2026-08-04">4 Aug 2026</time><span class="ri-headline">Generic validators check the same across module boundaries</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.35/">0.1.35</a><time class="rel-date" datetime="2026-08-04">4 Aug 2026</time><span class="ri-headline">Drop to TypeScript when you need to, and bound your concurrency</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.34/">0.1.34</a><time class="rel-date" datetime="2026-08-04">4 Aug 2026</time><span class="ri-headline">A whole app in Glyph: I/O boundaries and code that reads like Glyph</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-07">
+          <h2 class="rel-month-title" id="2026-07">July 2026 <span class="rel-month-count">31 releases</span></h2>
+          <ol class="rel-index">
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.32/">0.1.32</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Fluent await and discriminated unions from a .d.ts</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.31/">0.1.31</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Taint tracking</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.30/">0.1.30</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Refinement types</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.29/">0.1.29</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Exact large integers</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.28/">0.1.28</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Exact money math</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.27/">0.1.27</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Real database interop, and two bugs it surfaced</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.26/">0.1.26</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">new for class-based npm clients</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.25/">0.1.25</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">A persisted database, and a real app on it</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.24/">0.1.24</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Imported-union resolution and shift operators</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.23/">0.1.23</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Imported-union match fixes</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.22/">0.1.22</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Interfaces as ordinary types</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.21/">0.1.21</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Cross-module payload-binding fix</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.20/">0.1.20</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Bitwise operators</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.19/">0.1.19</a><time class="rel-date" datetime="2026-07-26">26 Jul 2026</time><span class="ri-headline">Dogfooding the stdlib in Glyph</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.18/">0.1.18</a><time class="rel-date" datetime="2026-07-25">25 Jul 2026</time><span class="ri-headline">Governance, distribution, and editor tooling</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.17/">0.1.17</a><time class="rel-date" datetime="2026-07-25">25 Jul 2026</time><span class="ri-headline">Stdlib breadth, tooling, and docs</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.16/">0.1.16</a><time class="rel-date" datetime="2026-07-25">25 Jul 2026</time><span class="ri-headline">Language-design completeness</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.15/">0.1.15</a><time class="rel-date" datetime="2026-07-25">25 Jul 2026</time><span class="ri-headline">Materialize the types real SDKs actually ship</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.14/">0.1.14</a><time class="rel-date" datetime="2026-07-24">24 Jul 2026</time><span class="ri-headline">Use your npm dependencies without an adapter</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.13/">0.1.13</a><time class="rel-date" datetime="2026-07-24">24 Jul 2026</time><span class="ri-headline">Close the boundary</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.12/">0.1.12</a><time class="rel-date" datetime="2026-07-23">23 Jul 2026</time><span class="ri-headline">Docs: the README finds its agents</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.11/">0.1.11</a><time class="rel-date" datetime="2026-07-23">23 Jul 2026</time><span class="ri-headline">Wired into your agent</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.10/">0.1.10</a><time class="rel-date" datetime="2026-07-21">21 Jul 2026</time><span class="ri-headline">Types that keep their word</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.9/">0.1.9</a><time class="rel-date" datetime="2026-07-21">21 Jul 2026</time><span class="ri-headline">The trust release</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.8/">0.1.8</a><time class="rel-date" datetime="2026-07-20">20 Jul 2026</time><span class="ri-headline">Install fix</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.7/">0.1.7</a><time class="rel-date" datetime="2026-07-20">20 Jul 2026</time><span class="ri-headline">Works with React, speaks to agents</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.6/">0.1.6</a><time class="rel-date" datetime="2026-07-19">19 Jul 2026</time><span class="ri-headline">Sharper errors and diagnostics</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.5/">0.1.5</a><time class="rel-date" datetime="2026-07-19">19 Jul 2026</time><span class="ri-headline">Typed clients and servers from your API spec</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.4/">0.1.4</a><time class="rel-date" datetime="2026-07-19">19 Jul 2026</time><span class="ri-headline">TypeScript 7 compatibility for <code>glyph gen dts</code></span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.3/">0.1.3</a><time class="rel-date" datetime="2026-07-19">19 Jul 2026</time><span class="ri-headline">Generated types, not hand-written DTOs</span></li>
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.2/">0.1.2</a><time class="rel-date" datetime="2026-07-18">18 Jul 2026</time><span class="ri-headline">Correctness, JSX, and the guided site</span></li>
+          </ol>
+        </section>
+        <section class="rel-month" data-month="2026-06">
+          <h2 class="rel-month-title" id="2026-06">June 2026 <span class="rel-month-count">1 release</span></h2>
+          <ol class="rel-index">
+            <li class="ri"><a class="ri-ver" href="/releases/0.1.0/">0.1.0</a><time class="rel-date" datetime="2026-06-15">15 Jun 2026</time><span class="ri-headline">First public preview</span></li>
+          </ol>
+        </section>
+        <p class="rel-empty" hidden>No release is marked Breaking.</p>
+      </div>
+
+      <p class="friction-intro">
+        Try the newest with <code>npx -y @glyphlang/glyph --version</code>, or start a project
+        with the <a href="/start/">ten-minute walkthrough</a>. The full commit history is on
+        <a href="https://github.com/chadetov/glyph/commits/main">GitHub</a>.
+      </p>
+    <script>
+      (function () {
+        var toggle = document.querySelector(".rel-filter");
+        if (!toggle) return;
+        var box = toggle.querySelector("input");
+        var empty = document.querySelector(".rel-empty");
+        var months = Array.prototype.slice.call(document.querySelectorAll(".rel-month"));
+        function set(on) {
+          box.checked = on;
+          var total = 0;
+          months.forEach(function (sec) {
+            var shown = 0;
+            sec.querySelectorAll(".ri").forEach(function (li) {
+              li.hidden = on && !li.hasAttribute("data-breaking");
+              if (!li.hidden) shown++;
+            });
+            sec.hidden = shown === 0;
+            total += shown;
+          });
+          empty.hidden = total > 0;
+          var q = new URLSearchParams(location.search);
+          if (on) q.set("breaking", "1"); else q.delete("breaking");
+          var s = q.toString() ? "?" + q.toString() : "";
+          history.replaceState(null, "", location.pathname + s + location.hash);
+        }
+        toggle.hidden = false;
+        set(new URLSearchParams(location.search).get("breaking") === "1");
+        box.addEventListener("change", function () { set(box.checked); });
+      })();
+    </script>
+
+    </div>
+    </main>
+    <footer class="site-footer">
+      <div class="foot-inner">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span>Glyph</a>
+            <p>A typed language that transpiles to TypeScript, built so agents can change code without breaking it.</p>
+          </div>
+          <div class="foot-col">
+            <h2>Start</h2>
+            <a href="/start/">Your first program</a>
+            <a href="/from-typescript/">Coming from TypeScript</a>
+            <a href="/teams/">For teams</a>
+            <a href="/playground/">Playground</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/tour.md">The five-minute tour</a>
+          </div>
+          <div class="foot-col">
+            <h2>Learn</h2>
+            <a href="/answers/">Answers</a>
+            <a href="/answers/verifiability/">Read the answers in order</a>
+            <a href="/answers/tooling/">Editor &amp; agent tooling</a>
+            <a href="/agents/">For agents</a>
+            <a href="/mcp/">MCP server</a>
+            <a href="/llms-pages.txt">Pages as Markdown</a>
+            <a href="/design/">Design</a>
+            <a href="/pillars/verifiability/">The four pillars</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Language spec</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifesto</a>
+          </div>
+          <div class="foot-col">
+            <h2>Evidence</h2>
+            <a href="/catches/">Catches</a>
+            <a href="/evidence/">How claims are checked</a>
+            <a href="/hardening/">Hardening</a>
+            <a href="/benchmarks/">Benchmarks</a>
+            <a href="/versions/">Versions</a>
+          </div>
+          <div class="foot-col">
+            <h2>Source</h2>
+            <a href="https://github.com/chadetov/glyph">GitHub</a>
+            <a href="https://github.com/chadetov/glyph/issues">Issues</a>
+            <a href="/contribute/">Contribute</a>
+            <a href="/maintainers/">Who maintains it</a>
+            <a href="https://github.com/chadetov/glyph/releases">Releases on GitHub</a>
+            <a href="https://www.npmjs.com/package/@glyphlang/glyph">npm</a>
+            <a href="https://github.com/chadetov/glyph/blob/main/site/pages/releases/index.html">Edit this page</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>Glyph: TypeScript your agents can't quietly break.</span>
+          <span>&copy; 2026 Glyph &middot; MIT or Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var names = { auto: "Auto", light: "Light", dark: "Dark" };
+        var labels = { auto: "Colour theme: auto (follows your system). Switch to light.", light: "Colour theme: light. Switch to dark.", dark: "Colour theme: dark. Switch to auto." };
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-theme-toggle]");
+        if (!btn) return;
+        function current() {
+          var t = root.getAttribute("data-theme");
+          return t === "light" || t === "dark" ? t : "auto";
+        }
+        function show(mode) {
+          btn.querySelector(".theme-label").textContent = names[mode];
+          btn.setAttribute("data-mode", mode);
+          btn.setAttribute("aria-label", labels[mode]);
+        }
+        btn.addEventListener("click", function () {
+          var mode = order[(order.indexOf(current()) + 1) % order.length];
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          try {
+            if (mode === "auto") localStorage.removeItem("glyph-theme");
+            else localStorage.setItem("glyph-theme", mode);
+          } catch (e) {}
+          show(mode);
+        });
+        show(current());
+      })();
+    </script>
+    <script>
+      // Translated nav labels vary in length and the bar does not grow, so
+      // when its contents overflow it first shortens the language button to
+      // its short label, then tightens the spacing.
+      (function () {
+        var root = document.documentElement;
+        var panel = document.querySelector(".nav-panel");
+        if (!panel) return;
+        var phone = window.matchMedia("(max-width: 860px)");
+        function over() {
+          return panel.scrollWidth > panel.clientWidth + 1;
+        }
+        function fit() {
+          root.classList.remove("nav-fit-1", "nav-fit-2");
+          if (phone.matches) return;
+          if (over()) root.classList.add("nav-fit-1");
+          if (over()) root.classList.add("nav-fit-2");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      })();
+      // The language menu closes on a click or tap outside it, and on Escape,
+      // which returns focus to its button.
+      (function () {
+        var menu = document.querySelector("details.lang-menu");
+        if (!menu) return;
+        document.addEventListener("pointerdown", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            var s = menu.querySelector("summary");
+            if (s) s.focus();
+          }
+        });
+      })();
+      // A language picked from the menu or a "Read in English" link is the
+      // reader's choice from then on; the first-visit redirect never overrides it.
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[data-lang]");
+        if (!a) return;
+        try {
+          localStorage.setItem("glyph-lang", a.getAttribute("data-lang"));
+          sessionStorage.removeItem("glyph-lang-auto");
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>

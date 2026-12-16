@@ -73,14 +73,20 @@ the sitemap and site/lastmod.json like any other page. Its "Edit this page"
 link goes to the case's case.toml, or on a translation to the language's
 catches.json.
 
-The release notes are the one source page that renders as several.
-site/pages/versions/index.html carries {{versions:...}} placeholders, and
-scripts/site_versions.py fills them from site/releases/<version>.html, one
-file per release: /versions/YYYY-MM/ holds each month's notes, /versions/
-is a hub listing the newest releases and linking into the month pages, and
-web/versions/feed.xml is the Atom feed. Every month page is its own
-canonical, so it is in the sitemap from the day it exists. Writing a release's notes
-is adding its file under site/releases/ and running this script.
+The release notes are the two source pages that render as several, both
+filled by scripts/site_versions.py from site/releases/<version>.html, one
+file per release (its docstring is the file format).
+site/pages/releases/index.html carries {{relpages:...}} placeholders and
+renders as /releases/, every release newest first, and /releases/<version>/,
+one page per release with its full notes, an English-only article dated by
+its content hash like any other page. site/pages/versions/index.html carries
+{{versions:...}} placeholders: /versions/YYYY-MM/ lists each month's
+releases, each entry a headline and a summary linking to the release's page
+under the anchor its notes used to have, /versions/ is a hub listing the
+newest releases, and web/versions/feed.xml is the Atom feed. Every one of
+these pages is its own canonical, so it is in the sitemap from the day it
+exists. Writing a release's notes is adding its file under site/releases/
+and running this script.
 
 The diary is ordinary pages under site/pages/diary/, one per post, each with
 `date` and `covers` in its front matter. scripts/site_diary.py fills
@@ -98,8 +104,10 @@ number, so a nav edit or a version bump does not re-date every page. When a
 page's hash differs from the stored one, its date becomes the build date:
 the change being dated is the one in the working tree, which is committed
 the same day in practice, and the build needs no git history (CI checks out
-one commit). SITE_BUILD_DATE=YYYY-MM-DD overrides the build date. Release
-pages are not in the file: each is dated by its newest release. The
+one commit). SITE_BUILD_DATE=YYYY-MM-DD overrides the build date. The
+/versions/ month pages are not in the file: each is dated by its newest
+release. Each release's own page under /releases/ is in it like any other
+page. The
 playground, which is deployed from the repo-root playground/ directory
 rather than rendered here, is in it under /playground/, hashed from the
 committed source files site.json's `extra_sitemap` names. The file
@@ -821,6 +829,7 @@ def render(path: pathlib.Path, site: dict, version: str, fm: dict, body: str, ur
         "jsonld": "" if fm.get("noindex") else site_jsonld.graph(
             url=url, here=ctx.here, lang=ctx.lang, title=short_title(fm["title"]),
             description=fm["description"], date=date, version=version, titles=titles,
+            published=fm.get("published"), release=fm.get("release"),
             languages=[site_i18n.LOCALES[loc][0] for loc in site_i18n.LOCALES],
             answers=[href for _, href, _ in subnav_entries("answers", where)],
             localize=lambda href: (site_i18n.url_for(ctx.loc, href)
@@ -936,14 +945,17 @@ def tree_digest(root: pathlib.Path, patterns: list[str]) -> str:
 
 def expand_pages(path: pathlib.Path) -> list[tuple[str, dict, str]]:
     """[(url, front matter, body)] for one source page. Almost every page is
-    one page; the versions template becomes one page per month of releases."""
+    one page; the versions template becomes one page per month of releases,
+    and the releases template the /releases/ index and one page per release."""
     fm, body = parse_page(path)
-    if "{{versions:" not in body:
-        return [(page_url(path), fm, body)]
     try:
-        return site_versions.pages(fm, body, str(path.relative_to(ROOT)))
+        if "{{relpages:" in body:
+            return site_versions.release_pages(fm, body, str(path.relative_to(ROOT)), parse_front)
+        if "{{versions:" in body:
+            return site_versions.pages(fm, body, str(path.relative_to(ROOT)))
     except site_versions.VersionsError as e:
         raise SiteError(str(e)) from None
+    return [(page_url(path), fm, body)]
 
 
 NOT_FOUND = PAGES / "404.html"
@@ -1026,7 +1038,8 @@ def build(locales: list[str] | None = None) -> dict[str, str | bytes]:
                     rel = here.strip("/") + "/index.html" if here != "/" else "index.html"
                     date, markdown, files[rel] = render(src, site, version, vfm, vbody, url, ctx, lastmod,
                                                         loc_titles.get(loc, titles),
-                                                        ids if loc != "en" else None)
+                                                        ids if loc != "en" else None,
+                                                        edit=vfm.get("edit_url"))
                     if markdown is not None:
                         files[rel.removesuffix("index.html") + "index.md"] = markdown
                         md_pages.append((url, short_title(vfm["title"]), vfm["description"]))

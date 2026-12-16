@@ -106,7 +106,7 @@ TRANSLATION_KEYS = {"title", "description", "head", "next_steps", "prev", "next"
 
 # Pages that are never translated: the release notes are dated records, so
 # they stay as written. Their language menu says so in each language.
-UNTRANSLATED = ("versions/",)
+UNTRANSLATED = ("versions/", "releases/")
 
 STORE = "glyph-lang"        # localStorage: the reader's chosen locale
 AUTO_FLAG = "glyph-lang-auto"  # sessionStorage: this page was chosen for them

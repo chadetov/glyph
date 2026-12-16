@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:none}} จาก {{catches:count}}",
     "TypeScript cases that nothing in a fully configured setup catches": "กรณีของ TypeScript ที่ไม่มีอะไรในโปรเจกต์ที่ตั้งค่าเต็มที่จับได้",
     "See what it catches": "ดูว่าจับอะไรได้บ้าง",
-    "Versions": "เวอร์ชัน",
+    "Releases": "เวอร์ชัน",
     "Playground": "Playground",
     "Connect your agent": "เชื่อมต่อเอเจนต์",
     "MCP server": "เซิร์ฟเวอร์ MCP",

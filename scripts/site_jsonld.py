@@ -15,10 +15,12 @@ the VS Code Marketplace listing. The compiler (SoftwareApplication) is
 `about` the language, and so is every article.
 
 Every other page carries a BreadcrumbList built from its URL path and the
-titles of the pages along it. Articles (the answers, the pages for TypeScript
+titles of the pages along it (a release's page is named by its version:
+Glyph > Releases > 0.1.230). Articles (the answers, the pages for TypeScript
 developers, teams and agent builders, the design and pillar pages,
-/start/, each TypeScript case's page under /catches/, and each diary post) add a TechArticle whose dateModified is the page's date from
-site/lastmod.json, and /answers/ adds a CollectionPage listing every answer
+/start/, each TypeScript case's page under /catches/, each diary post, and
+each release's page under /releases/) add a TechArticle whose dateModified is the page's date from
+site/lastmod.json (a release's page adds datePublished, the day it shipped), and /answers/ adds a CollectionPage listing every answer
 in sub-nav order. Search engines read structured data one page at a time,
 so a page that names the site, the project or the language carries a
 minimal node for it (@type, @id, name, url) rather than a bare @id that only
@@ -113,7 +115,12 @@ def plain(text: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
 
 
+RELEASE_PAGE = re.compile(r"/releases/(\d+\.\d+\.\d+)/")
+
+
 def is_article(url: str) -> bool:
+    if RELEASE_PAGE.fullmatch(url):
+        return True
     return url not in ("/answers/", "/catches/", "/diary/") and url.startswith(ARTICLES)
 
 
@@ -130,7 +137,7 @@ def site_nodes(version: str, languages: list[str]) -> list[dict]:
         {"@type": "SoftwareApplication", "@id": SOFTWARE, "name": "Glyph", "url": f"{ORIGIN}/",
          "applicationCategory": "DeveloperApplication", "operatingSystem": OPERATING_SYSTEMS,
          "softwareRequirements": "Node.js 18 or later", "softwareVersion": version,
-         "downloadUrl": NPM, "installUrl": f"{ORIGIN}/start/", "releaseNotes": f"{ORIGIN}/versions/",
+         "downloadUrl": NPM, "installUrl": f"{ORIGIN}/start/", "releaseNotes": f"{ORIGIN}/releases/",
          "license": LICENSES, "isAccessibleForFree": True,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "about": {"@id": LANGUAGE}, "publisher": {"@id": PROJECT}},
@@ -147,7 +154,11 @@ def breadcrumbs(url: str, titles: dict[str, str], page: str, localize=lambda hre
     items, path = [("Glyph", "/")], "/"
     for part in url.strip("/").split("/"):
         path += part + "/"
-        if path in titles:
+        release = RELEASE_PAGE.fullmatch(path)
+        if release:
+            # A release's page is its version in a trail: Home > Releases > 0.1.230.
+            items.append((release.group(1), path))
+        elif path in titles:
             # The part of a title before " · " is its short name: "Answers
             # · straight replies to ..." is "Answers" in a trail.
             items.append((titles[path].split(" · ")[0], path))
@@ -159,10 +170,14 @@ def breadcrumbs(url: str, titles: dict[str, str], page: str, localize=lambda hre
 
 def graph(*, url: str, here: str, lang: str, title: str, description: str, date: str, version: str,
           titles: dict[str, str], languages: list[str], answers: list[str],
-          localize=lambda href: href) -> str:
+          localize=lambda href: href, published: str | None = None, release: str | None = None) -> str:
     """The <script type="application/ld+json"> block for one page. `url` is
     the English URL, `here` this rendering's, `titles` the short title of every
-    English page by URL, `answers` the answer URLs in sub-nav order."""
+    English page by URL, `answers` the answer URLs in sub-nav order. A
+    release's page passes `published`, the day it shipped, and `release`,
+    its version: its TechArticle's headline is the title without the
+    " · Glyph <version>" the <title> ends with, and it carries
+    datePublished and the version."""
     page = f"{ORIGIN}{here}"
     nodes: list[dict] = []
     if url == "/":
@@ -181,6 +196,12 @@ def graph(*, url: str, here: str, lang: str, title: str, description: str, date:
                       "breadcrumb": {"@id": f"{page}#breadcrumb"}})
         if url in MENTIONS:
             nodes[-1]["mentions"] = MENTIONS[url]
+        if release:
+            stem = plain(title).removesuffix(f" · Glyph {release}")
+            nodes[-1]["headline"] = stem[:110]
+            nodes[-1]["version"] = release
+        if published:
+            nodes[-1]["datePublished"] = published
     if url == "/answers/":
         nodes.append({"@type": "CollectionPage", "@id": f"{page}#webpage", "url": page, "name": plain(title),
                       "description": plain(description), "inLanguage": lang, "dateModified": date,

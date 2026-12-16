@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:none}} из {{catches:count}}",
     "TypeScript cases that nothing in a fully configured setup catches": "случаев в TypeScript, которые не ловит ничто даже в максимально настроенном проекте",
     "See what it catches": "Посмотреть, что он ловит",
-    "Versions": "Версии",
+    "Releases": "Версии",
     "Playground": "Песочница",
     "Connect your agent": "Подключите агента",
     "MCP server": "MCP-сервер",

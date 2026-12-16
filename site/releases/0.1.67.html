@@ -3,11 +3,30 @@ version: 0.1.67
 month: 2026-08
 date: 2026-08-09
 tags: shipped
+headline: Three entries that had outrun their evidence
+title: Untagged unions decided, optional fields and the empty map
+description: Glyph 0.1.67, a small release with no language change, settles three open questions: the empty map, untagged primitive unions and optional field reads.
+related: /answers/language/, /answers/verifiability/, /releases/0.1.68/
 ---
-            <h3>Three entries that had outrun their evidence</h3>
-            <p>Three backlog items scheduled together, and all three closed by establishing what the compiler already does rather than by changing it. Two had been overtaken by fixes made for other reasons; the third asked for a feature that would cost the guarantee it wanted an exemption from. No language change ships here.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-family language that is deliberately stricter than TypeScript, and this small release changes no part of it. Three backlog items were scheduled together, and all three closed by establishing what the compiler already does rather than by changing it. Two had been overtaken by fixes made for other reasons; the third asked for a feature that would cost the guarantee it wanted an exemption from. The only code changes are a longer explanation for E0111 and one formatter regression test.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> The empty map is spelled <code>({})</code>, it compiles, and <code>glyph fmt</code> keeps the parentheses. A formatter test now pins that: un-spelling a workaround puts the file back into the error it was formatted out of.</li>
+              <li><span class="tag fixed">Fixed</span> The empty map is spelled <code>({})</code>, it compiles, and <code>glyph fmt</code> keeps the parentheses. A formatter test now pins that.</li>
               <li><span class="tag">Decided</span> Glyph will not get untagged primitive unions. Tagged unions are sealed so a <code>match</code> over one is verifiable. Name the cases when you own the type; take the value as <code>unknown</code> and narrow with <code>is</code> when it arrives from somewhere you do not. <code>--explain E0111</code> now shows both.</li>
               <li><span class="tag">Resolved</span> Optional fields are readable. What is not allowed is reading one into a non-optional <code>T</code>, and <code>tsc</code> draws that line correctly. They belong on a wire type consumed by its own <code>parse</code>, decoded into a domain type carrying <code>Option&lt;T&gt;</code>.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>A backlog is a snapshot. Entries written against one version of the compiler stay open after the compiler moves, and an entry that claims a defect which no longer exists sends the next person to fix something that works. Each of these was checked against the current compiler before anything was changed.</p>
+            <p>The empty-map complaint was that the workaround "does not survive the toolchain". That stopped being true when the formatter learned to keep the parentheses in <a href="/releases/0.1.50/">0.1.50</a>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G48 closed on both halves: the silent half went with E0223 in 0.1.49, and the spelling half had already been fixed. The test exists because un-spelling the workaround would put a file back into the error it was formatted out of.</p>
+            <p>G64 was decided, not fixed. D8's tagged unions are sealed so a <code>match</code> over one can be checked for exhaustiveness, and an untagged union puts a hole in exactly that. E0111's explanation now says why <code>extern_ts</code> is the last resort rather than the answer.</p>
+            <p>G66 was resolved by an idiom that the entry predates. A Glyph-level error for reading an optional field was written and then reverted: it fired on eight sites across the examples, and every one was the safe idiom. Duplicating a correct <code>tsc</code> check in the front end only to make it wrong is not an improvement.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you need a union of a string and a number, model it as named variants when you own the data, or accept <code>unknown</code> and narrow with <code>is</code> when you do not. For optional JSON fields, declare them on a wire type, parse it, and convert to a domain type that uses <code>Option&lt;T&gt;</code>. The workflow example app does this.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker beyond the <code>shipped</code> tag this entry carries. Nothing in the compiler's behaviour changed apart from the text of <code>glyph --explain E0111</code>. No source change is needed.</p>

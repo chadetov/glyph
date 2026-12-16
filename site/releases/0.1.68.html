@@ -2,11 +2,29 @@
 version: 0.1.68
 month: 2026-08
 date: 2026-08-09
+headline: Null is absence, and a loop keeps its type
+title: Optional JSON fields that rejected an explicit null
+description: Glyph 0.1.68 treats a JSON null in an optional field as absent, as most APIs send it, and keeps a for loop's element type so match stays exhaustive.
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.67/
 ---
-            <h3>Null is absence, and a loop keeps its type</h3>
-            <p>A wire type could not read the payload it was written for. <code>field?: T</code> accepted an omitted key and a present value, and rejected an explicit <code>null</code>, which is what every real API sends. A Discord gateway frame carries <code>"s": null</code> in every HELLO.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language that compiles to TypeScript and validates data at runtime with generated <code>parse</code> functions. In 0.1.67 a wire type could not read the payload it was written for: <code>field?: T</code> accepted an omitted key and a present value, and rejected an explicit <code>null</code>, which is what most APIs send. A Discord gateway frame carries <code>"s": null</code> in every HELLO. This small release fixes that and one loop-typing gap.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> An optional field treats a JSON <code>null</code> as absent. The declared type is <code>T</code>, and <code>null</code> is not a value of <code>T</code>, so a key holding null is a key holding no value. <code>glyph gen openapi</code> had documented exactly this mapping while the runtime did not implement it, so a generated type rejected the payload it was generated from. <code>Option&lt;T&gt;</code>'s tagged encoding is untouched.</li>
               <li><span class="tag fixed">Fixed</span> A <code>for</code> binding carries the iterand's element type, so exhaustiveness survives a loop. A <code>match</code> over a string-literal union inside a <code>for</code> went from "a string match can never be exhaustive, add an <code>else</code>" to "missing variants <code>pro</code>": from advice to switch the check off, to advice to satisfy it.</li>
-              <li><span class="tag known">Known</span> The two-binding <code>for i, x in xs</code> still loses its types, because the AST carries no per-binding spans. And an <code>is</code> arm that re-reads its scrutinee still reports a TypeScript message rather than a Glyph one.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The null case is the gap between a type system and somebody else's API. Glyph's own wire format never sends <code>null</code> for an optional field, but the services a program talks to do, and a generated client that rejects its own server's responses is unusable. The loop case mattered because E0218's old advice was to add an <code>else</code>, which removes the very check that would catch a new variant being added later.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The null fix is half of G91, and it did not need the design decision the entry had been holding. G91 had framed the problem as <code>Option&lt;T&gt;</code> against ordinary JSON, with a choice between loosening <code>Option.parse</code> and inventing a boundary nullable type. Measuring first showed the gap was one JSON spelling on <code>field?: T</code>, not the type. Treating null as absence is the only coherent reading of a field declared as <code>T</code>.</p>
+            <p>The loop fix is half of G67 and serves D30, the exhaustiveness rule for string-literal unions. It covers the single-binding form only. The two-binding <code>for i, x in xs</code> needs per-binding spans in the syntax tree, which is what G37 is about, so the two halves were left to close together.</p>
+            <p>G98, an <code>is</code> arm that re-reads its scrutinee and gets a TypeScript message instead of a Glyph one, was assessed and left open. The condition a check would test has a legitimate counterexample, so the check would fire on correct code, which is worse than the message it would replace.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An optional field on a Glyph type now accepts the payloads other services send, including types generated from an OpenAPI spec. A <code>match</code> on a string enum inside a loop gets the same exhaustiveness check it gets outside one.</p>
+            <p>Two edges remain. The two-binding loop form still loses its types, and an <code>is</code> arm that re-reads its scrutinee still reports a TypeScript message.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. At runtime, a <code>parse</code> that rejected a <code>null</code> optional field now accepts it as absent. At compile time, a single-binding <code>for</code> over a string-literal union now reports E0200 for a <code>match</code> that misses a value. Such a match without an <code>else</code> was already refused, as E0218, so only the message changes; one with an <code>else</code> still compiles.</p>

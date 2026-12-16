@@ -3,12 +3,27 @@ version: 0.1.143
 month: 2026-11
 date: 2026-11-18
 tags: breaking
+headline: An is pattern is checked the way T.is(v) is
+title: Type guard pattern matching that checks every field
+description: Glyph 0.1.143 checks match v { is Doc =&gt; ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304).
+related: /answers/verifiability/, /answers/typed-apis/, /releases/0.1.145/
 ---
-            <p>An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is. Before, <code>match v { is Doc =&gt; … }</code> compiled even when <code>Doc</code> had a field nothing could check at run time, such as an <code>extern_ts</code> type, and the arm then matched any value with that key present. <code>Doc.is(v)</code> refused the same type. Now both are E0304 with the same message, naming the field. This covers records, unions, nested records, generics like <code>is Page&lt;User&gt;</code>, and <code>&lt;case is T&gt;</code> in JSX.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph compiles to TypeScript, and where TypeScript leaves you to write a type guard by hand, Glyph generates one for every record you declare: <code>Doc.is(v)</code> checks an <code>unknown</code> value at run time, and <code>match v { is Doc =&gt; … }</code> narrows on the same check.</p>
+<p>An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is. Before, <code>match v { is Doc =&gt; … }</code> compiled even when <code>Doc</code> had a field nothing could check at run time, such as an <code>extern_ts</code> type, and the arm then matched any value with that key present. <code>Doc.is(v)</code> refused the same type. Now both are E0304 with the same message, naming the field. This covers records, unions, nested records, generics like <code>is Page&lt;User&gt;</code>, and <code>&lt;case is T&gt;</code> in JSX. A bare <code>is Box</code> or a namespaced pattern whose walk refuses now reports E0304, naming the field, where it used to report E0300.</p>
+<p>One spelling ran the wrong check entirely: in a module that declares its own <code>Box</code>, a pattern <code>is w.Box&lt;int&gt;</code> naming the imported one was compiled as a check against the local <code>Box</code>. It is now refused (E0300), as a namespaced pattern without a type argument already was.</p>
+<p>The emitted TypeScript of every program that still compiles is unchanged.</p>
 
-            <p>One spelling ran the wrong check entirely: in a module that declares its own <code>Box</code>, a pattern <code>is w.Box&lt;int&gt;</code> naming the imported one was compiled as a check against the local <code>Box</code>. It is now refused (E0300), as a namespaced pattern without a type argument already was.</p>
+<h2 id="why">Why</h2>
+<p>One check gave two answers depending on how you spelled it. With <code>type H = extern_ts("{ k: string }")</code> and <code>type Doc = { h: H }</code>, the arm <code>is Doc</code> took the document <code>{"h": 5}</code>, while <code>Doc.is(v)</code> and <code>json.parse&lt;Doc&gt;</code> refused the type (G349). Code inside the arm then used <code>h</code> as a handle. The namespaced case was worse: <code>{ v: 1 }</code> took the arm for <code>w.Box</code> after being checked against a different type, and both <code>glyph check</code> and <code>tsc</code> passed.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.142 and this build on each refused shape: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them. On every <code>.glyph</code> file in the repository and all 32 example apps, <code>glyph check</code> gives the same result apart from the reworded E0304 note on one file that already failed, and the emitted TypeScript is identical.</p>
+<h2 id="decisions">Decisions</h2>
+<p>Each <code>is T</code> pattern is judged before it is lowered. A record or tagged union, by whatever name the module gives it, is judged by its recorded walk; a generic record, applied or bare, by the same function <code>G.parse&lt;X&gt;(v)</code> uses, now shared between the two; and <code>Array&lt;T&gt;</code> by <code>T</code>'s walk. This closes G349 and extends the rule 0.1.141 set for <code>json.parse</code> (G347, G348).</p>
+<p>For the namespaced generic, only a bare generic name is lowered now. Lowering a namespaced pattern through its own module was split out as G356 rather than guessed at. An imported generic whose field is typed by a record its module keeps private is still refused, as in 0.1.141, until G350 in 0.1.144.</p>
 
-            <p>Still open: <code>is Record&lt;string, int&gt;</code> and <code>is Array&lt;X&gt;</code> check only that the value is an object or an array, not what it holds; that is 0.1.145. A namespaced pattern like <code>is w.P</code> has no lowering yet, so import the type by name to match on it.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>When an <code>is</code> arm compiles, the value that reaches it has been checked field by field, the same as a <code>.is</code> call or a <code>json.parse</code>. If one of your patterns is now refused, the message names the field with no runtime check. To match on a type from another module, import it by name; <code>is w.P</code> has no lowering yet.</p>
+<p>Two edges remain: <code>is Record&lt;string, int&gt;</code> and <code>is Array&lt;X&gt;</code> check only that the value is an object or an array, not what it holds (G357, fixed in 0.1.145).</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. The published 0.1.142 and this build were run on each refused shape: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them, the namespaced <code>is w.Box&lt;X&gt;</code> with a local <code>Box</code> included. On the 466 tracked <code>.glyph</code> files and all 32 example apps, <code>glyph check</code> gives the same result apart from the reworded E0304 note on one file that already failed, and the emitted TypeScript is identical. If you are refused, give the named field a checkable type or import the type by name.</p>

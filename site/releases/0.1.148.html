@@ -3,12 +3,26 @@ version: 0.1.148
 month: 2026-11
 date: 2026-11-19
 tags: breaking
+headline: A Record's keys are checked at run time
+title: Runtime validation of Record keys and string-literal unions
+description: Glyph 0.1.148 checks a Record's keys when it parses JSON: Record&lt;Tier, int&gt; needs exactly Tier's members, and int keys need a plain whole number.
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.153/
 ---
-            <p>A map's keys are checked at run time now. With <code>type Tier = "free" | "pro"</code>, <code>json.parse&lt;Record&lt;Tier, int&gt;&gt;</code> returns <code>Ok</code> only for an object whose keys are exactly <code>free</code> and <code>pro</code>. A stray key or a missing one is an <code>Err</code>; before, both came back <code>Ok</code>, and the program went on believing every member was there.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a programming language with TypeScript's syntax and stricter rules, compiled to TypeScript, and it generates a runtime check for each type you parse external data into. Until this release a map's check tested its values and ignored its keys.</p>
+<p>A map's keys are checked at run time now. With <code>type Tier = "free" | "pro"</code>, <code>json.parse&lt;Record&lt;Tier, int&gt;&gt;</code> returns <code>Ok</code> only for an object whose keys are exactly <code>free</code> and <code>pro</code>. A stray key or a missing one is an <code>Err</code>; before, both came back <code>Ok</code>, and the program went on believing every member was there.</p>
+<p>A <code>where</code>-refined key type runs its predicate on each key, and an <code>int</code> key must be the plain spelling of a whole number, so <code>"01"</code> and <code>"1.5"</code> are refused. The same check runs in <code>T.parse</code>, <code>T.is</code>, <code>is</code> patterns, record fields and everywhere else a value is validated. <code>Record&lt;string, V&gt;</code> behaves exactly as before, and its emitted code is unchanged; that covers all 177 uses in the repository.</p>
 
-            <p>A <code>where</code>-refined key type runs its predicate on each key, and an <code>int</code> key must be the plain spelling of a whole number, so <code>"01"</code> and <code>"1.5"</code> are refused. The same check runs in <code>T.parse</code>, <code>T.is</code>, <code>is</code> patterns, record fields and everywhere else a value is validated. <code>Record&lt;string, V&gt;</code> behaves exactly as before, and its emitted code is unchanged.</p>
+<h2 id="why">Why</h2>
+<p>TypeScript's <code>Record&lt;"a" | "b", V&gt;</code> promises every member is present, and Glyph's checker reads the type the same way. A runtime check that accepted <code>{"zzz": 1}</code> as a <code>Record&lt;Tier, int&gt;</code> broke that promise at the boundary where it matters most, and code that looked up <code>m["pro"]</code> afterwards got <code>undefined</code> (G367).</p>
 
-            <h3>Breaking</h3>
-            <p>Programs that compiled still compile, but a map that does not match its key type is now refused where it used to be accepted. Two shapes stop compiling with E0304: a <code>Record</code> whose key type has no runtime check, and a generic record whose <code>Record</code> field is keyed by its own type parameter, unless that parameter is <code>string</code>. On every <code>.glyph</code> file in the repository and all 32 example apps, <code>glyph check</code> and the emitted TypeScript are unchanged.</p>
+<h2 id="decisions">Decisions</h2>
+<p>Before the fix, a choice had to be made between membership (every key is in <code>K</code>) and totality (every member of <code>K</code> is present). The decision was both for a finite set of literal keys, a per-key predicate for a refined string, and the canonical number spelling for <code>int</code> and <code>number</code>. D30 now carries the key rule, cross-referenced from D31 and D39.</p>
+<p>One key check serves both places that build a <code>Record</code> check, so every path agrees; a test drives bad, missing, extra and good keys through 15 paths and 15 spellings of <code>K</code> to one verdict each. Two shapes are refused with E0304: a <code>Record</code> whose key type has no runtime check, and a generic record whose <code>Record</code> field is keyed by its own type parameter, applied to anything but <code>string</code>, because the check for the parameter cannot see that every member is present (G374 tracks lifting that). This closes G367.</p>
 
-            <p>Still open: a <code>Record&lt;string, V&gt;</code> can still be passed where <code>Record&lt;Tier, V&gt;</code> is declared, which 0.1.151 addresses, and Glyph's own checker leaves a map's keys to <code>tsc</code>, which is on the list after that.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A parsed <code>Record&lt;Tier, V&gt;</code> now has every tier and nothing else, so you can index it by any <code>Tier</code> without a fallback. If your data can legitimately miss keys, declare the map as <code>Record&lt;string, V&gt;</code> and handle absence yourself.</p>
+<p>Some edges remain. A <code>Record&lt;string, V&gt;</code> can still be passed where <code>Record&lt;Tier, V&gt;</code> is declared (G373, fixed in 0.1.153). Glyph's own checker leaves a map's keys to <code>tsc</code> (G372). The runtime error names the whole map rather than the key (G375). And <code>glyph gen dts</code> writes <code>Record&lt;string, V&gt;</code> for a TypeScript <code>Record&lt;K, V&gt;</code>, so generated code gets no key check.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. Programs that compiled still compile, but <code>json.parse</code>, <code>T.parse</code>, <code>T.is</code> and <code>is</code> return <code>Err</code> or fall through for a stray key, a missing member or a non-canonical number key, where they returned <code>Ok</code>. The two new E0304 shapes go from exit 0 to exit 1. Measured against the published 0.1.147, <code>check</code> and <code>fmt</code> are identical on all 467 tracked files and the 32 apps; the only build difference is a header comment in the copied runtime <code>json.ts</code>.</p>

@@ -3,10 +3,24 @@ version: 0.1.147
 month: 2026-11
 date: 2026-11-19
 tags: breaking
+headline: A runtime check on a type parameter is E0304
+title: Validating a generic type parameter at run time is refused
+description: Glyph 0.1.147 refuses is T, json.parse&lt;T&gt; and T.parse(v) on a type parameter, which used to run the check of a module type with the same name.
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.143/
 ---
-            <p>A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers <code>is T</code>, <code>is Array&lt;T&gt;</code>, <code>json.parse&lt;T&gt;</code>, <code>Box.parse&lt;T&gt;(v)</code>, and <code>T.parse(v)</code> or <code>T.is(v)</code> where <code>T</code> is the parameter.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a typed language for writing TypeScript programs with fewer holes: you write <code>.glyph</code> files, and the compiler checks them before emitting TypeScript. Records get a generated runtime check, so <code>json.parse&lt;T&gt;</code>, <code>T.parse(v)</code> and <code>is T</code> can validate data from outside. A type parameter has no such check, since it is erased at run time.</p>
+<p>A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers <code>is T</code>, <code>is Array&lt;T&gt;</code> and the other part forms, <code>json.parse&lt;T&gt;</code>, <code>Box.parse&lt;T&gt;(v)</code>, and <code>T.parse(v)</code>, <code>T.is(v)</code> or <code>T.schema</code> where <code>T</code> is the parameter, in a <code>match</code> arm, a nested lambda or a <code>&lt;case is …&gt;</code> inside a generic component. The message reads <code>cannot validate `Doc`: `Doc` is a type parameter of `h`, which has no runtime check</code>.</p>
+<p>Before, inside <code>fn h&lt;Doc&gt;</code> in a module that also declares a <code>type Doc</code>, these quietly ran the record's check while the code treated the result as the type parameter. Some passed <code>glyph check</code> and <code>tsc</code> outright and checked values against the wrong type; others crashed at run time. The parameter is now found by scope, so a module-level type with the same name never stands in for it.</p>
 
-            <p>Before, inside <code>fn h&lt;Doc&gt;</code> in a module that also declares a <code>type Doc</code>, these quietly ran the record's check while the code treated the result as the type parameter. Some passed <code>glyph check</code> and <code>tsc</code> outright and checked values against the wrong type; others crashed at run time. The parameter is now found by scope, so a module-level type with the same name never stands in for it.</p>
+<h2 id="why">Why</h2>
+<p>A program that checks data against one type and then uses it as another is the bug a runtime check exists to prevent (G362). The bare case, <code>is Doc =&gt; v</code> returned as the parameter, was caught by full <code>check</code> through <code>tsc</code> (TS2719), but crashed under <code>run --no-tsc</code> with <code>s.toUpperCase is not a function</code>. In part position, <code>is Array&lt;T&gt;</code> beside a module-level <code>type T</code> passed full <code>check</code> and checked every element against the record, so the default build did not catch every case.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran 0.1.146 and this build on each shape: those that exited 0 before now exit 1, with and without <code>tsc</code>. On every <code>.glyph</code> file in the repository and all 32 example apps, nothing changes. To validate a value whose type is a parameter, take a <code>Schema&lt;T&gt;</code> argument and use <code>json.parse_with</code>.</p>
+<h2 id="decisions">Decisions</h2>
+<p>Every check that trusts a descriptor and names a type parameter of the enclosing <code>fn</code> or <code>component</code>, bare or as a part at any depth, follows the rule <code>json.parse&lt;T&gt;</code> already had. Both the type name and the value name <code>T</code> are resolved by scope before any lookup. A bare <code>is T</code> with no type of that name moves from E0300 to E0304 so it reads like the shadowed form. A type parameter inside a function type (<code>is Array&lt;fn(T) -&gt; int&gt;</code>) is not refused, because no check looks inside a function. This closes G362.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>To validate a value whose type is a parameter, take a <code>Schema&lt;T&gt;</code> argument and use <code>json.parse_with</code>. The caller, which knows the concrete type, passes its schema, and the generic function never pretends to check a type it cannot see.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. 0.1.146 and this build were run on each shape: those that exited 0 before now exit 1, under <code>check --no-tsc</code> and full <code>check</code>, and <code>tsc</code> accepts all of them. Each ran the module type's check instead of anything the parameter could mean. Measured against 0.1.146, <code>check</code> and <code>fmt</code> are identical on all 467 tracked files, 324 builds and 2832 emitted files are identical, and all 32 apps check the same. If you are refused, switch the call to <code>json.parse_with</code> with a schema argument.</p>

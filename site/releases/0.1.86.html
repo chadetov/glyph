@@ -2,22 +2,24 @@
 version: 0.1.86
 month: 2026-08
 date: 2026-08-25
+headline: A variant name in a pattern matches, or the compiler says so
+title: Variant pattern inside a record field matched everything
+description: Glyph 0.1.86 rejects a variant name in an object pattern's field with E0009, because it silently bound the field and made the match take the wrong arm.
+related: /answers/verifiability/, /catches/, /releases/0.1.90/
 ---
-            <h3>A variant name in a pattern matches, or the compiler says so</h3>
-            <p>A pattern that names a variant inside a record field looked like it tested that variant and did not. It bound the field to a new name that shadowed the constructor, so the arm fired for every value, the arms below it became unreachable, and both <code>glyph check</code> and <code>tsc --strict</code> reported nothing.</p>
-            <div class="code">
-              <span class="cap">What the arm used to mean</span>
-<pre>module boxes
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-family language whose <code>match</code> is checked for exhaustiveness and unreachable arms. A pattern that named a variant inside a record field looked like it tested that variant and did not. It bound the field to a new name that shadowed the constructor, so the arm fired for every value, the arms below it became unreachable, and both <code>glyph check</code> and <code>tsc --strict</code> reported nothing. This small release turns that into an error.</p>
+<pre><code>module boxes
 
 import std/io
 
 type Color = | Red | Black
 type Box = | Full({ color: Color, label: string }) | Empty
 
-<span class="cm">// the form that works. the one that used to compile and</span>
-<span class="cm">// silently take the wrong arm was:</span>
-<span class="cm">//   Full({ color: Black, label: l }) =&gt; "black box"</span>
-<span class="cm">// it bound `Black` to the field, so a Red box printed "black box"</span>
+// the form that works. the one that used to compile and
+// silently take the wrong arm was:
+//   Full({ color: Black, label: l }) =&gt; "black box"
+// it bound `Black` to the field, so a Red box printed "black box"
 pub fn describe(b: Box) -&gt; string {
   match b {
     Full(f) =&gt; match f.color {
@@ -26,11 +28,22 @@ pub fn describe(b: Box) -&gt; string {
     },
     Empty =&gt; "empty",
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A variant name in an object pattern's field is rejected, not silently rebound.</strong> <code>E0009</code> names the field and points at the form that works. The AST has no slot for a sub-pattern inside a record field, so lowering it was never possible; what was possible was saying so instead of guessing.</li>
-              <li><span class="tag changed">Changed</span> <strong>This rejects code that previously compiled.</strong> A pattern like <code>Full({ color: Black })</code> used to build and silently take the wrong arm. It is an error now. Rewrite it as <code>Full(f) =&gt; match f.color { ... }</code>, which is what it was always doing wrong.</li>
-              <li><span class="tag known">Known</span> <strong>The same shape one level up still miscompiles.</strong> <code>Full(Black)</code>, where the payload is a user-defined union rather than a record, still emits two <code>case "Full":</code> blocks whose first binds the payload. That is G130, and it is scheduled for 0.1.90.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>The newest release notes are compiled now.</strong> The 0.1.85 entry published a call that does not exist, because the doc gate skipped this page entirely. It skips the history still, since a 0.1.3 note documents 0.1.3, but the entry describing the current compiler is checked. The home page's version pill is checked too; it had advertised v0.1.72 for thirteen releases.</li>
+              <li><span class="tag fixed">Fixed</span> A variant name in an object pattern's field is rejected, not silently rebound. <code>E0009</code> names the field and points at the form that works. A PascalCase key such as <code>{ Color }</code> is unaffected, since it names a record field rather than a pattern.</li>
+              <li><span class="tag fixed">Fixed</span> The newest release notes are compiled by the docs check now. The 0.1.85 entry had published a call that did not exist, because the check skipped release notes entirely. The home page's version pill is checked too; it had advertised v0.1.72 for thirteen releases.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>An arm that matches values it does not mean to is the worst kind of <code>match</code> bug: the program runs, takes the wrong branch, and every check is green. The emitted code was <code>const Black = m.color</code>, a binding, not a test.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G129. D9 already reads a PascalCase name in pattern position as a variant reference, and in this version an object pattern had no way to test a field value against one: the field held an identifier, not a sub-pattern, so the name never had a lowering that meant what it looked like. Saying so was possible; guessing was not.</p>
+            <p>Matching a payload field against a variant needs exhaustiveness that reasons about record fields instead of tags, so it was parked rather than added inside a bug fix. The diagnostic is forward-compatible with it: code rejected today would start compiling later, and nothing that compiles today changes meaning. That feature shipped in <a href="/releases/0.1.90/">0.1.90</a> as D44.</p>
+            <p>Reproducing this found the same wrong answer through a constructor-argument pattern, <code>Full(Black)</code> where the payload is a user-defined union, which still emitted two <code>case "Full":</code> blocks. That was filed as G130 and fixed in <a href="/releases/0.1.93/">0.1.93</a>. An earlier version of this release's roadmap entry described G130 as shipped here; that was corrected in 0.1.87.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you wrote a pattern like <code>Full({ color: Black })</code>, it was always taking the wrong arm for any <code>Full</code>. Rewrite it as <code>Full(f) =&gt; match f.color { ... }</code>, which the error message suggests. In this version, the constructor-argument form <code>Full(Black)</code> with a user-defined union payload still miscompiled; avoid it until 0.1.93.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but the release notes said it plainly: this rejects code that previously compiled. A pattern like <code>Full({ color: Black })</code> used to build and silently take the wrong arm, and is now E0009. Rewrite it with a lowercase binding and a nested <code>match</code>.</p>

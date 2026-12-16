@@ -2,22 +2,37 @@
 version: 0.1.88
 month: 2026-08
 date: 2026-08-26
+headline: A variant's shape comes from where it is declared
+title: Matching an imported variant read the wrong payload field
+description: Glyph 0.1.88 reads a variant's payload shape from the module that declared it, fixing a match that read a field that did not exist, and reports typos.
+related: /answers/imports/, /answers/parse-errors/, /releases/0.1.87/
 ---
-            <h3>A variant's shape comes from where it is declared</h3>
-            <p>Matching a variant through its namespace, <code>outcome.Failed(f)</code>, read the payload's shape from your module instead of from the one that declared it. When the two disagreed the emitter reached for a field that does not exist at runtime, and the build failed somewhere unrelated or the value came back wrong.</p>
-            <div class="code">
-              <span class="cap">What the arm emitted, before and after</span>
-<pre><span class="cm">// before: the shape was looked up by name in the consuming module,</span>
-<span class="cm">// so a flat payload was read as if it were wrapped</span>
-const f = __m0.value;   <span class="cm">// .value never exists on a record payload</span>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, where tagged-union variants can carry a record payload and be matched from other modules. Matching a variant through its namespace, <code>outcome.Failed(f)</code>, read the payload's shape from your module instead of from the one that declared it. When the two disagreed, the emitter reached for a field that does not exist at run time, and the build failed somewhere unrelated or the value came back wrong.</p>
+<pre>// before: the shape was looked up by name in the consuming module,
+// so a flat payload was read as if it were wrapped
+const f = __m0.value;   // .value never exists on a record payload
 
-<span class="cm">// after: the shape comes from the module that declared the variant</span>
+// after: the shape comes from the module that declared the variant
 const f = __m0;</pre>
-            </div>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>The variant's shape is read from the scrutinee's own module.</strong> This is the rule G75 settled, applied one layer deeper: a type's identity comes from where it is declared, never from how you happened to spell the import. The precise lookup runs ahead of the older by-name heuristic, because behind it the heuristic still won whenever two modules declare the same variant name with different payloads.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A typo in a variant payload reports the typo.</strong> <code>Node(int, 5, int)</code> used to be reported as an arity error about a variant carrying one field, with the span shrunk to the first field and the <code>5</code> never mentioned. The payload tail now propagates the real parse error, so the arity diagnostic is reached only when every field actually read as a type.</li>
-              <li><span class="tag changed">Changed</span> <strong>That arity diagnostic now quotes your own fields.</strong> Its help was a fixed string naming a different program's variant, so the message and the help could disagree about how many fields you wrote. It is built from your source now, with field names left as holes because a wrong name is worse than an obvious blank.</li>
-              <li><span class="tag added">Added</span> <strong>A dev-loop tool in the examples.</strong> <code>watchrun</code> polls for changes, filters them through globs from a real npm dependency, debounces a burst into one run, spawns a subprocess, and streams its output to a log while enforcing a timeout. It blocked twice on missing language features and this is the round where it built with no workaround.</li>
-              <li><span class="tag known">Known</span> <strong><code>Full(Black)</code> still miscompiles.</strong> The same shape where the payload is a union rather than a record is G130, scheduled for 0.1.90.</li>
+              <li><span class="tag fixed">Fixed</span> The variant's shape is read from the scrutinee's own module. The precise lookup runs ahead of the older by-name heuristic, because behind it the heuristic still won whenever two modules declare the same variant name with different payloads.</li>
+              <li><span class="tag fixed">Fixed</span> A typo in a variant payload reports the typo. <code>Node(int, 5, int)</code> used to be reported as an arity error about a variant carrying one field, with the span shrunk to the first field and the <code>5</code> never mentioned. The payload now propagates the real parse error, so the arity diagnostic is reached only when every field read as a type.</li>
+              <li><span class="tag changed">Changed</span> That arity diagnostic, E0010, quotes your own fields. Its help was a fixed string naming a different program's variant, so the message and the help could disagree about how many fields you wrote. It is built from your source now, with field names left as holes because a wrong name is worse than an obvious blank.</li>
+              <li><span class="tag added">Added</span> A dev-loop tool in the examples. <code>watchrun</code> polls for changes, filters them through globs from a real npm dependency, debounces a burst into one run, spawns a subprocess, and streams its output to a log while enforcing a timeout.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>A type's identity has to come from where it is declared. When it comes from how the consumer spelled the import, the same match means different things in different files, which several earlier releases were spent removing. <code>watchrun</code> had blocked twice before, on the <code>@types/node</code> conflict and the missing <code>spawn</code> fixed in 0.1.83 and 0.1.84, and this is the round where it built with no workaround.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G132 is the payload shape. It applies the rule G75 settled one layer deeper: identity from the declaring module, never from import spelling. G133 records what this does not reach: the imported-type representation is only one of the two shapes a cross-module union arrives in.</p>
+            <p>G134 is the payload diagnostic. D8 restricts a variant payload to a single record type, but the parser had enforced that by accident: it parsed one type after the parenthesis and then expected a closing one, so a positional payload died on its first comma with a token-level error instead of the rule being stated. The parser now reads the whole payload before rejecting it, so it can report the count and a span over the full list.</p>
+            <p>E0010 enforces a decision the project already had rather than making a new one. The manifesto says "named records over positional tuples" under the abstraction pillar, and the parser already behaved that way. A six-position <code>Node(Black, l, x, b, h, r)</code> invites argument-swap bugs, and position 3 tells a reader nothing.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Matching an imported variant through its namespace binds the payload correctly, whatever the other modules in your project declare. A typo inside a variant declaration points at the typo. A multi-field payload is refused with a help line built from your own types, suggesting a record.</p>
+            <p>One related bug remained in this version: <code>Full(Black)</code>, where the payload is a union rather than a record, still miscompiled. That was G130, fixed in <a href="/releases/0.1.93/">0.1.93</a>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The shape fix changes emitted TypeScript only for namespace-qualified arms whose payload shape was being read wrongly. The payload change replaces one error with a more accurate one for declarations that were already refused. No source change is needed for code that built.</p>

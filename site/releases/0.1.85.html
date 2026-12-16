@@ -2,18 +2,20 @@
 version: 0.1.85
 month: 2026-08
 date: 2026-08-25
+headline: A TLS dial you can bound
+title: TLS connect timeout so a silent host cannot hang a program
+description: Glyph 0.1.85 gives tls.connect a required deadline, so a host that accepts and then goes silent cannot hold a program open, and refuses clamped deadlines.
+related: /answers/long-running/, /answers/web-serving/, /releases/0.1.84/
 ---
-            <h3>A TLS dial you can bound</h3>
-            <p>An uptime monitor is the first program that cares what happens when a host accepts your connection and then says nothing. <code>tls.connect</code> had no deadline, so one unresponsive endpoint held the whole run open with no handle to close. It now takes one as a plain argument rather than an options field, so nothing can default it away, and refuses a deadline it cannot actually hold.</p>
-            <div class="code">
-              <span class="cap">A dial that cannot outlive its budget</span>
-<pre>module probe
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript, with TLS, TCP and DNS in its standard library since 0.1.79. An uptime monitor was the first program that cared what happens when a host accepts your connection and then says nothing. <code>tls.connect</code> had no deadline, so one unresponsive endpoint held the whole run open with no handle to close. It now takes one as a plain argument rather than an options field, so nothing can default it away, and refuses a deadline it cannot hold. This is a small release with one change.</p>
+<pre><code>module probe
 
 import std/tls
 import std/io
 
-<span class="cm">// the deadline is an argument, not an options field:</span>
-<span class="cm">// nothing downstream can default it away</span>
+// the deadline is an argument, not an options field:
+// nothing downstream can default it away
 pub async fn reachable(host: string) -&gt; bool {
   match await tls.connect(host, 443, 3000) {
     Ok(conn) =&gt; true,
@@ -24,13 +26,24 @@ pub async fn reachable(host: string) -&gt; bool {
   }
 }
 
-<span class="cm">// and a deadline node would silently clamp is refused, rather</span>
-<span class="cm">// than failing in 1ms and blaming the 35 days you asked for:</span>
-<span class="cm">// "a TLS dial deadline must be at most 2147483647ms, got 3000000000"</span></pre>
-            </div>
+// and a deadline node would silently clamp is refused, rather
+// than failing in 1ms and blaming the 35 days you asked for:
+// "a TLS dial deadline must be at most 2147483647ms, got 3000000000"</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>tls.connect</code> takes a required deadline.</strong> A dial that has not completed its handshake in time fails as an error you can match on, and the socket is destroyed rather than left holding the process open.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A deadline node cannot hold is refused, not silently clamped.</strong> Node truncates a <code>setTimeout</code> past 2147483647ms to 1ms, so asking for 35 days used to fail after a millisecond and report it as if the 35 days had elapsed. That now names the limit instead.</li>
-              <li><span class="tag known">Known</span> <strong>The deadline covers the socket, not name resolution.</strong> A dial still resolving a hostname has nothing for <code>destroy</code> to reach, so it can answer on time and still hold the process open. Documented rather than claimed shut, because we could not wedge a resolver to test it without changing machine config.</li>
-              <li><span class="tag known">Known</span> <strong><code>std/http</code> still bounds nothing by default.</strong> <code>get</code> and <code>post</code> take no deadline. A request against a listener that accepts and stays silent was still pending at 45 seconds. Same shape as this fix, and it needs its own release because the choice between a required deadline and a changed default is a change to a guarantee.</li>
+              <li><span class="tag added">Added</span> <code>tls.connect</code> takes a required deadline, measured from the call. A dial that has not completed its handshake in time fails as an error you can match on, and the socket is destroyed rather than left holding the process open. A deadline of 0 is an error, not a way to ask for no bound.</li>
+              <li><span class="tag fixed">Fixed</span> A deadline Node cannot hold is refused, not silently clamped. Node truncates a <code>setTimeout</code> past 2147483647ms to 1ms, so asking for 35 days used to fail after a millisecond and report it as if the 35 days had elapsed. That now names the limit instead.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The monitor, <code>pulse</code>, checks each endpoint under a deadline so one bad host cannot stall the run, and the deadline did not work against the case it exists for. A peer that accepts TCP and then sends nothing never finishes the handshake, so the promise never settled: next to <code>Ok</code> and <code>Err</code> there was a third outcome, never. The abandoned attempt held a handle, so a program whose last act was such a dial printed its final line and then had to be killed.</p>
+            <p>Racing a <code>timers.sleep</code> against the dial does not bound it. <code>task.race</code> leaves the loser running, which is survivable when the loser holds a socket you can close, and here it never produced one. The bound has to live on the dial, because only the dial can reach the socket.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G127. A scalar argument was chosen over an options record. <code>std/http</code> solved the same problem with a <code>Fetch</code> record, because an optional trailing parameter was the one shape the signature table could not model (G52). TLS will grow options, and each will break this signature again. The scalar won anyway, because a record field can be defaulted by whatever constructs the record, and the point is that nobody gets a dial without a bound. The decision is to revisit when the second option arrives.</p>
+            <p>Both ends of the range are refused, which the first cut got wrong; a clamped deadline passes every test that only checks the happy bound. Neither refusal carries the <code>host: </code> prefix that real network failures carry, so a caller logging the string cannot mistake a programming error for an endpoint being down. The test starts a listener that accepts and stays silent and requires the whole <code>glyph run</code> process to exit on its own. The sibling finding, that <code>std/http</code> ships the permissive default this release argues against, was filed as G128.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A TLS dial in Glyph always finishes within the time you gave it, as a value you match on. Two edges. The deadline covers the socket phase, not name resolution: a dial still resolving a hostname has nothing for <code>destroy</code> to reach, so it can answer on time and still hold the process open. And <code>std/http</code>'s <code>get</code> and <code>post</code> took no deadline in this version; a request against a listener that accepts and stays silent was still pending at 45 seconds.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but this is a breaking change to a stdlib signature: a two-argument <code>tls.connect(host, port)</code> no longer compiles. The error is <code>[E0213] wrong number of arguments: expected 3, found 2</code>, which does not mention a deadline, because the signature table stored only arity and a return type. Add a third argument, the deadline in milliseconds.</p>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>std/fetch, an HTTP client that also runs in a page · Glyph 0.1.211</title>
-    <meta name="description" content="Glyph 0.1.211: std/fetch, an HTTP client that also runs in a page. Glyph&#x27;s HTTP client lived in std/http, next to the server, and the server loads…" />
+    <title>Typed HTTP client for the browser and Node: std/fetch · Glyph 0.1.211</title>
+    <meta name="description" content="Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.211/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.211/" />
-    <meta property="og:title" content="std/fetch, an HTTP client that also runs in a page · Glyph 0.1.211" />
-    <meta property="og:description" content="Glyph 0.1.211: std/fetch, an HTTP client that also runs in a page. Glyph&#x27;s HTTP client lived in std/http, next to the server, and the server loads…" />
+    <meta property="og:title" content="Typed HTTP client for the browser and Node: std/fetch · Glyph 0.1.211" />
+    <meta property="og:description" content="Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host&#x27;s fetch. A page bundles it with Vite and glyph run runs the same code on Node." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.211/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.211","item":"https://glyphlang.io/releases/0.1.211/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.211/#article","headline":"std/fetch, an HTTP client that also runs in a page","description":"Glyph 0.1.211: std/fetch, an HTTP client that also runs in a page. Glyph's HTTP client lived in std/http, next to the server, and the server loads…","url":"https://glyphlang.io/releases/0.1.211/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.211/#breadcrumb"},"version":"0.1.211","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.211/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.211","item":"https://glyphlang.io/releases/0.1.211/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.211/#article","headline":"Typed HTTP client for the browser and Node: std/fetch","description":"Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node.","url":"https://glyphlang.io/releases/0.1.211/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.211/#breadcrumb"},"version":"0.1.211","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.211</p>
-      <h1 class="q-title">std/fetch, an HTTP client that also runs in a page</h1>
+      <h1 class="q-title">Typed HTTP client for the browser and Node: std/fetch</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.211</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph's HTTP client lived in <code>std/http</code>, next to the server, and the server loads <code>node:http</code>. A page that imported the client passed <code>glyph check</code> and then failed to bundle. 0.1.211 adds <code>std/fetch</code>: the same client, with the same names, signatures and defaults, built on the host's <code>fetch</code> and importing nothing from Node. Vite bundles it for the browser, and <code>glyph run</code> runs it unchanged.</p>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. Its HTTP client lived in <code>std/http</code>, next to the server, and the server loads <code>node:http</code>. A page that imported the client passed <code>glyph check</code> and then failed to bundle. 0.1.211 adds <code>std/fetch</code>: the same client, with the same names, signatures and defaults, built on the host's <code>fetch</code> and importing nothing from Node. Vite bundles it for the browser, and <code>glyph run</code> runs it unchanged.</p>
 <pre><code><span class="k">module</span> issues
 
 <span class="k">import</span> std/fetch
@@ -402,15 +403,27 @@
     <span class="t">Err</span>(e) <span class="op">=&gt;</span> <span class="t">Err</span>(e.message),
   }
 }</code></pre>
-            <p><code>std/http</code> keeps working. Its five client types are now second names for the <code>std/fetch</code> ones, so an <code>http.Response</code> is a <code>fetch.Response</code> and a value passes between the two modules without conversion. Moving a client module over means changing the import and the prefix. Any module a browser loads should use <code>std/fetch</code>.</p>
-
+            <p>The module has <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code>, <code>del</code>, <code>head</code> and <code>send</code>, each async and returning a <code>Result</code>, plus <code>fetch_of</code> and <code>to_text</code>. <code>std/http</code> keeps working. Its five client types are now second names for the <code>std/fetch</code> ones, so an <code>http.Response</code> is a <code>fetch.Response</code> and a value passes between the two modules without conversion.</p>
             <h3>In a browser</h3>
             <p>Most behaviour matches Node. One difference: a browser hides where a <code>manual</code> redirect points, so the result is an <code>Err</code> with <code>kind: "status"</code> and the message <code>a browser hides a redirect's target; use "follow" or "error"</code>. It used to be an <code>Err</code> with an empty message. A CORS refusal or an offline host is <code>kind: "network"</code>, as before.</p>
-            <p>The stdlib reference lists which modules run on any host. A new test bundles each of them with esbuild for the browser, so the list can't claim a module that pulls in Node.</p>
             <p>A bare <code>fetch</code> call is still E0103, and its help now suggests <code>import std/fetch</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>No. The corpus script's 395 programs give the same exit codes under 0.1.210 and 0.1.211, and the emitted TypeScript is byte-identical. Some messages that name a client type now print it as <code>fetch.Response</code> rather than <code>http.Response</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A page that could not fetch was a gap in the most ordinary thing a front end does (G642). The client half of <code>std/http</code> only used <code>fetch</code>, <code>AbortController</code>, <code>setTimeout</code> and <code>JSON</code>, which every host has, but the server half came along with it, and Vite stopped on <code>node:http</code>. Worse, <code>glyph check</code> and <code>tsc</code> both passed the page, so the failure showed up only in the bundler.</p>
+            <p>The browser's own <code>fetch</code> was not the answer either. It is untyped, returns no <code>Result</code> and has no deadline, and those are the defects a typed client exists to remove.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D96 makes <code>std/fetch</code> the HTTP client on every host. It keeps <code>std/http</code>'s defaults: a 30,000 ms deadline enforced by aborting the request, and errors whose <code>kind</code> is one of <code>timeout</code>, <code>network</code>, <code>status</code> and <code>argument</code>. <code>std/http</code> keeps its whole surface; its client types are second names (D46) and its client functions call <code>std/fetch</code>'s. Its verbs were not retired, so no existing program has to move.</p>
+            <p>A typed body is read with the type's own validator, <code>Ticket.parse(r.body)</code> above. There is no <code>get_json&lt;T&gt;</code>, so a response crosses into your types one way only. In a browser, a <code>manual</code> redirect is always an <code>Err</code>, never an <code>Ok</code> whose status is 0. The global <code>fetch</code> stays unresolved.</p>
+            <p>The stdlib reference lists which modules run on any host, and that list is now checked: a test bundles each of them with esbuild for the browser, so the list cannot claim a module that pulls in Node.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Browser code written in Glyph can make HTTP requests, typed end to end, and the same module runs under <code>glyph run</code> on Node. Any module a browser loads should use <code>std/fetch</code>. Moving a client module over means changing the import and the prefix; types and values carry across unchanged.</p>
+            <p>A few edges were filed with this release. <code>glyph gen openapi --client</code> still wrote <code>std/http</code>, so a generated client did not bundle for a page (G646, fixed in 0.1.213). Reading a header by key, <code>r.headers[k]</code>, is typed <code>string</code> although an absent header reads as <code>undefined</code> (G718). And a spread <code>Fetch</code> literal with a <code>redirect</code> field is refused only by <code>tsc</code>, not by Glyph's own checks (G719).</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. The corpus script's 395 programs give the same exit codes under 0.1.210 and 0.1.211, and the emitted TypeScript is byte-identical. A program using every <code>std/http</code> client type, under the namespace, named and aliased import spellings, exits 0 under both versions with and without <code>tsc</code>.</p>
+            <p>Some messages that name a client type now print it as <code>fetch.Response</code> rather than <code>http.Response</code>, and <code>fetch.HttpError</code> rather than <code>http.HttpError</code>. If a test of yours matches diagnostic text, update the expected name. Nothing else needs to change.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -423,6 +436,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
           <li><a href="/versions/2026-12/#0.1.211">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

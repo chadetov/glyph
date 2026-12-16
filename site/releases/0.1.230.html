@@ -4,7 +4,12 @@ month: 2026-12
 date: 2026-12-16
 tags: breaking
 headline: Generic calls bind the type tsc binds
+title: Generic type parameter inference that matches tsc
+description: Glyph 0.1.230 infers a generic call's type parameters the way tsc does, from every argument at once, so fewer calls that tsc accepts are refused.
+related: /from-typescript/, /answers/verifiability/, /answers/upgrades/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, and it checks your program with its own rules before <code>tsc</code> runs. This release changes how those rules infer the type parameters of a generic call, so that they bind what <code>tsc</code> binds.</p>
             <p>When a generic function's type parameter gets several candidates from its arguments, Glyph used to take the first and judge the rest against it. TypeScript does not: it looks for the type all the candidates fit. So Glyph refused calls that <code>tsc</code> accepts. This one was refused because <code>"none"</code> came first:</p>
 <pre><code>module main
 
@@ -20,11 +25,25 @@ fn main() -&gt; number {
   return 0
 }</code></pre>
             <p>0.1.229 reported <code>E0211 expected "none", found unknown</code>. From 0.1.230 the parameter binds the candidates' common supertype, here <code>unknown</code>, and the call passes, as it does under <code>tsc</code>. String literals still join into a union of literals, and a <code>string</code> candidate absorbs them.</p>
-            <p>Three more rules now follow <code>tsc</code>. When the arguments have no common supertype, a callback's parameter type decides instead. Several callbacks bind the type all of their parameters accept, and when there is none the first one stands. A lambda whose parameter has no written type gets it from every other argument of the call, not only the ones written before it. And a <code>let</code> widens a literal bound to <code>T: unknown</code>, as an unbounded <code>T</code> already did; a bound such as <code>T: Mode</code> still keeps it. The rules are written out on the <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">inference page</a>, and D92 and D55 state them.</p>
-            <p>Where <code>tsc</code> would form a union of unrelated object or array literals, Glyph has no such type, so it leaves the parameter undecided and lets <code>tsc</code> judge the call (G746). Three calls whose callback parameter is an <code>extern_ts</code> type are also left to <code>tsc</code> now, because Glyph does not read <code>extern_ts</code> bodies. A refusal for a callback that does not fit now points at the argument, which is where <code>tsc</code> reports it.</p>
+            <p>Three more rules now follow <code>tsc</code>. When the arguments have no common supertype, a callback's parameter type decides instead. Several callbacks bind the type all of their parameters accept, and when there is none the first one stands. A lambda whose parameter has no written type gets it from every other argument of the call, not only the ones written before it. And a <code>let</code> widens a literal bound to <code>T: unknown</code>, as an unbounded <code>T</code> already did; a bound such as <code>T: Mode</code> still keeps it.</p>
+            <p>When a callback does not fit, the error now points at the argument <code>tsc</code> would point at. With <code>s: string</code>, <code>ap(s, fn(x: Mode) { })</code> binds <code>Mode</code> from the callback and refuses <code>s</code>, where it used to refuse the callback.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. A binding that is now <code>tsc</code>'s can expose an error <code>tsc</code> already reported. Measured against 0.1.229, this goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both exit 1 (TS2322):</p>
+<h2 id="why">Why</h2>
+            <p>Glyph's own checks run in the editor and under <code>glyph check --no-tsc</code>, before <code>tsc</code> is involved. If they bind a different type than <code>tsc</code> does, two things go wrong. A call that is fine gets refused, and a refusal the compiler cannot back up teaches people to stop trusting it. And every check after the call judges a type the program does not have.</p>
+            <p>The refusals were found by a generator that writes random generic calls and compares Glyph's verdict with <code>tsc</code>'s. In one run of 50,000 programs, the four gaps this release closes were behind most of them: G725 (the common supertype did not bind) went from 349 findings to 69, G726 (a callback did not decide) from 120 to 39, G736 (the order lambdas were typed in) from 3 to 0, and G737 (the <code>let</code> widening) from 4 to 0. The findings still labelled G725 come from other mechanisms, among them G724 and G744, which are tracked on their own.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D92 now says how a type parameter binds: from all of its candidates at once, as <code>tsc</code>'s inference does. String literals and any <code>string</code> join first. The binding is then the leftmost candidate that the assignability rules accept every other candidate for. With callback parameters among the candidates, three rules follow <code>tsc</code> 6.0.3, and when several callbacks have no common subtype the first stands and the rest are refused, never an intersection.</p>
+            <p>Where <code>tsc</code> would form a union of unrelated object or array literals, Glyph has no such type, so it leaves the parameter undecided and lets <code>tsc</code> judge the call (G746). Inventing a type Glyph cannot spell was the alternative, and it was turned down. Three calls whose callback parameter is an <code>extern_ts</code> type are also left to <code>tsc</code> now, because Glyph does not read <code>extern_ts</code> bodies.</p>
+            <p>D55 now types every argument that is not a lambda with an omitted parameter first, wherever it is written, and then the lambdas left to right. An omitted parameter gives no candidate of its own, since its type came from the binding.</p>
+            <p>The rules are written out on the <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">inference page</a>, each with a compiled example and <code>tsc</code>'s verdict beside it. Where that page and D92 differ, D92 wins. Three related gaps were filed with this release: G744, G745 and G746.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write generic functions the way you would in TypeScript, more of your calls pass Glyph's checks without a written type argument. For the calls this release covers, hover shows the type <code>tsc</code> binds: <code>unknown</code> for the <code>pick</code> call above.</p>
+            <p>When Glyph cannot express what <code>tsc</code> infers, it now steps aside and lets <code>tsc</code> decide, rather than refusing. And when it refuses, the message names the argument that does not fit and the type the callback bound, which is where <code>tsc</code> reports the same mistake.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, under <code>check --no-tsc</code> only. A binding that is now <code>tsc</code>'s can expose an error <code>tsc</code> already reported. Measured against 0.1.229, this goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both exit 1 (TS2322):</p>
 <pre data-check="expect-error E0204"><code>module main
 
 fn both&lt;T&gt;(first: fn(T) -&gt; void, second: fn(T) -&gt; void) -&gt; T {
@@ -40,3 +59,4 @@ fn main() -&gt; number {
   return count()
 }</code></pre>
             <p>No new refusal is one <code>tsc</code> does not make. Across the inference fuzzer's 50,000 generated programs, false refusals fell from 1,029 to 842, with none new. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
+            <p>So if your build runs full <code>glyph check</code>, every program measured that this release refuses was already failing there. If you run <code>--no-tsc</code> in an editor hook or a fast CI step, a new error is one <code>tsc</code> reports too, and the fix is the same: correct the type the message names. To move a project, change the pinned version and reinstall.</p>

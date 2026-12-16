@@ -3,8 +3,12 @@ version: 0.1.211
 month: 2026-12
 date: 2026-12-07
 headline: std/fetch, an HTTP client that also runs in a page
+title: Typed HTTP client for the browser and Node: std/fetch
+description: Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node.
+related: /answers/web-serving/, /answers/typed-apis/, /answers/react/
 ---
-            <p>Glyph's HTTP client lived in <code>std/http</code>, next to the server, and the server loads <code>node:http</code>. A page that imported the client passed <code>glyph check</code> and then failed to bundle. 0.1.211 adds <code>std/fetch</code>: the same client, with the same names, signatures and defaults, built on the host's <code>fetch</code> and importing nothing from Node. Vite bundles it for the browser, and <code>glyph run</code> runs it unchanged.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. Its HTTP client lived in <code>std/http</code>, next to the server, and the server loads <code>node:http</code>. A page that imported the client passed <code>glyph check</code> and then failed to bundle. 0.1.211 adds <code>std/fetch</code>: the same client, with the same names, signatures and defaults, built on the host's <code>fetch</code> and importing nothing from Node. Vite bundles it for the browser, and <code>glyph run</code> runs it unchanged.</p>
 <pre><code>module issues
 
 import std/fetch
@@ -21,12 +25,24 @@ pub async fn load(url: string) -&gt; Result&lt;Ticket, string&gt; {
     Err(e) =&gt; Err(e.message),
   }
 }</code></pre>
-            <p><code>std/http</code> keeps working. Its five client types are now second names for the <code>std/fetch</code> ones, so an <code>http.Response</code> is a <code>fetch.Response</code> and a value passes between the two modules without conversion. Moving a client module over means changing the import and the prefix. Any module a browser loads should use <code>std/fetch</code>.</p>
-
+            <p>The module has <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code>, <code>del</code>, <code>head</code> and <code>send</code>, each async and returning a <code>Result</code>, plus <code>fetch_of</code> and <code>to_text</code>. <code>std/http</code> keeps working. Its five client types are now second names for the <code>std/fetch</code> ones, so an <code>http.Response</code> is a <code>fetch.Response</code> and a value passes between the two modules without conversion.</p>
             <h3>In a browser</h3>
             <p>Most behaviour matches Node. One difference: a browser hides where a <code>manual</code> redirect points, so the result is an <code>Err</code> with <code>kind: "status"</code> and the message <code>a browser hides a redirect's target; use "follow" or "error"</code>. It used to be an <code>Err</code> with an empty message. A CORS refusal or an offline host is <code>kind: "network"</code>, as before.</p>
-            <p>The stdlib reference lists which modules run on any host. A new test bundles each of them with esbuild for the browser, so the list can't claim a module that pulls in Node.</p>
             <p>A bare <code>fetch</code> call is still E0103, and its help now suggests <code>import std/fetch</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>No. The corpus script's 395 programs give the same exit codes under 0.1.210 and 0.1.211, and the emitted TypeScript is byte-identical. Some messages that name a client type now print it as <code>fetch.Response</code> rather than <code>http.Response</code>.</p>
+<h2 id="why">Why</h2>
+            <p>A page that could not fetch was a gap in the most ordinary thing a front end does (G642). The client half of <code>std/http</code> only used <code>fetch</code>, <code>AbortController</code>, <code>setTimeout</code> and <code>JSON</code>, which every host has, but the server half came along with it, and Vite stopped on <code>node:http</code>. Worse, <code>glyph check</code> and <code>tsc</code> both passed the page, so the failure showed up only in the bundler.</p>
+            <p>The browser's own <code>fetch</code> was not the answer either. It is untyped, returns no <code>Result</code> and has no deadline, and those are the defects a typed client exists to remove.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D96 makes <code>std/fetch</code> the HTTP client on every host. It keeps <code>std/http</code>'s defaults: a 30,000 ms deadline enforced by aborting the request, and errors whose <code>kind</code> is one of <code>timeout</code>, <code>network</code>, <code>status</code> and <code>argument</code>. <code>std/http</code> keeps its whole surface; its client types are second names (D46) and its client functions call <code>std/fetch</code>'s. Its verbs were not retired, so no existing program has to move.</p>
+            <p>A typed body is read with the type's own validator, <code>Ticket.parse(r.body)</code> above. There is no <code>get_json&lt;T&gt;</code>, so a response crosses into your types one way only. In a browser, a <code>manual</code> redirect is always an <code>Err</code>, never an <code>Ok</code> whose status is 0. The global <code>fetch</code> stays unresolved.</p>
+            <p>The stdlib reference lists which modules run on any host, and that list is now checked: a test bundles each of them with esbuild for the browser, so the list cannot claim a module that pulls in Node.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Browser code written in Glyph can make HTTP requests, typed end to end, and the same module runs under <code>glyph run</code> on Node. Any module a browser loads should use <code>std/fetch</code>. Moving a client module over means changing the import and the prefix; types and values carry across unchanged.</p>
+            <p>A few edges were filed with this release. <code>glyph gen openapi --client</code> still wrote <code>std/http</code>, so a generated client did not bundle for a page (G646, fixed in 0.1.213). Reading a header by key, <code>r.headers[k]</code>, is typed <code>string</code> although an absent header reads as <code>undefined</code> (G718). And a spread <code>Fetch</code> literal with a <code>redirect</code> field is refused only by <code>tsc</code>, not by Glyph's own checks (G719).</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. The corpus script's 395 programs give the same exit codes under 0.1.210 and 0.1.211, and the emitted TypeScript is byte-identical. A program using every <code>std/http</code> client type, under the namespace, named and aliased import spellings, exits 0 under both versions with and without <code>tsc</code>.</p>
+            <p>Some messages that name a client type now print it as <code>fetch.Response</code> rather than <code>http.Response</code>, and <code>fetch.HttpError</code> rather than <code>http.HttpError</code>. If a test of yours matches diagnostic text, update the expected name. Nothing else needs to change.</p>

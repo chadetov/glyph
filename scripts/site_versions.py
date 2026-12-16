@@ -200,8 +200,8 @@ MIN_WORDS = 250               # prose words in the body, outside <pre>
 # file and adding its version to CONVERTED; check_releases.py says so when a
 # file is in the format and not listed. When LEGACY is empty, delete
 # FORMAT_FROM, CONVERTED and in_format() and hold every release to the format.
-FORMAT_FROM = "0.1.231"
-CONVERTED: set[str] = set()
+FORMAT_FROM = "0.1.230"
+CONVERTED = {"0.1.23", "0.1.211"}
 
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December"]

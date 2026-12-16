@@ -1,0 +1,33 @@
+---
+title: Releases · every Glyph version and what it changed · Glyph
+description: Every release of Glyph, the language that compiles to TypeScript, newest first: the date it shipped, what it changed, and whether it is breaking.
+layout: wide
+nav: releases
+head: |
+  <link rel="stylesheet" href="/versions.css" />
+  <link rel="alternate" type="application/atom+xml" title="Glyph releases" href="/versions/feed.xml" />
+---
+      <header class="page-hero">
+        <p class="eyebrow">Releases</p>
+        <h1>Every Glyph release, <span class="accent">newest first</span>.</h1>
+        <p class="lede">
+          Glyph is a statically typed language that compiles to readable TypeScript. It is an
+          early preview and ships often. Each release below has its own page: what changed,
+          why, and what you need to do when you upgrade.
+        </p>
+        <p class="lede">
+          A release marked Breaking rejects a program the release before it accepted. The
+          marker comes from running both versions on the same program, never from how a note
+          is worded, and releases older than 0.1.99 were not tested for it. The
+          <a href="/versions/">month-by-month view</a> and its
+          <a href="/versions/feed.xml">feed</a> list the same releases.
+        </p>
+      </header>
+
+{{relpages:index}}
+      <p class="friction-intro">
+        Try the newest with <code>npx -y @glyphlang/glyph --version</code>, or start a project
+        with the <a href="/start/">ten-minute walkthrough</a>. The full commit history is on
+        <a href="https://github.com/chadetov/glyph/commits/main">GitHub</a>.
+      </p>
+{{relpages:script}}

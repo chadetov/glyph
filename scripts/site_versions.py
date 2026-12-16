@@ -1,39 +1,136 @@
-"""The site's release notes: /versions/, one page per month, and the feed.
+"""The site's release notes: one page per release, the /releases/ index,
+the /versions/ month listings, and the feed.
 
-Each release's notes live in their own file, site/releases/<version>.html:
+Each release's notes live in their own file, site/releases/<version>.html.
+This docstring is the format; docs/roadmap/website.md ("Writing a release
+page") points here.
 
     ---
-    version: 0.1.150
-    month: 2026-11
-    date: 2026-11-20
+    version: 0.1.230
+    month: 2026-12
+    date: 2026-12-16
     tags: breaking
-    headline: One sentence that says what the release is for.
+    headline: Generic calls bind the type tsc binds
+    title: Generic type parameter inference that matches tsc
+    description: Glyph 0.1.230 infers a generic call's type parameters the way
+    related: /from-typescript/, /answers/verifiability/, /answers/upgrades/
     ---
-            <p>The notes, as HTML: paragraphs, h3 subheads, changelists, code.</p>
+    <h2 id="what">What changed</h2>
+    <p>...</p>
+    <h2 id="why">Why</h2>
+    <p>...</p>
+    <h2 id="decisions">Decisions</h2>
+    <p>...</p>
+    <h2 id="for-you">What it means for you</h2>
+    <p>...</p>
+    <h2 id="upgrading">Upgrading</h2>
+    <p>...</p>
 
-`version` must match the file name and `month` is YYYY-MM. `date` is the day
-it shipped, YYYY-MM-DD in that month: the day its tag was pushed, which is
-what publishes it (`git for-each-ref --format='%(creatordate:short)'
-refs/tags/v0.1.N`). The page shows it in a <time> element and the feed dates
-the entry with it; a release without one shows its month and dates the entry
-the first of the month. `tags` is a comma
-list of `breaking` (the release rejects a program the previous one accepted,
-established by running both) and `shipped`. `headline` is optional; without it
-the entry shows its leading <h3>, or failing that the first sentence of its
-first paragraph. Nobody sets `Latest`: it goes on the highest version.
+(`description` is one line in the file; it is cut short above to fit.)
 
-Writing the notes for a release is: add site/releases/0.1.N.html, then run
-`python3 scripts/build_site.py`. scripts/check_releases.py fails when a version
-up to the one in glyph-compiler/Cargo.toml has no file, so a release cannot go
-out without notes.
+Front matter, one `key: value` per line:
 
-scripts/build_site.py hands this module the page that carries a
-`{{versions:...}}` placeholder (site/pages/versions/index.html) and gets back
-several pages rendered from it: /versions/, the hub, and /versions/YYYY-MM/
-for every month with a release. It also gets
-/versions/feed.xml, an Atom feed of the newest releases.
+  version      required. X.Y.Z, and the file name is <version>.html.
+  month        required. YYYY-MM, the month it shipped.
+  date         the day it shipped, YYYY-MM-DD inside `month`: the day its tag
+               was pushed, which is what publishes it (`git for-each-ref
+               --format='%(creatordate:short)' refs/tags/v0.1.N`). The pages
+               show it in a <time> element, the feed dates the entry with it,
+               and it is the page's datePublished. Without it, the first of
+               the month stands in.
+  tags         a comma list of `breaking` (the release rejects a program the
+               previous one accepted, established by running both) and
+               `shipped`.
+  headline     one sentence saying what the release is for. It is the line
+               the /releases/ index, the month listings, the /versions/ hub
+               and the feed show. Without it, the notes' leading <h3> or the
+               first sentence of their first paragraph stands in.
+  title        the stem of the release page's <title> and its <h1>, written
+               for search: lead with what a developer would type into a
+               search box (the feature or the error, not the version), 45 to
+               60 characters as plain text. The build appends
+               " · Glyph <version>", so the full <title> reads
+               "Generic type parameter inference that matches tsc · Glyph
+               0.1.230"; do not write the version at the end yourself.
+               Plain text: no tags, and &quot; for a double quote.
+  description  the meta description, and the summary under the headline on
+               the month listing: 120 to 155 characters as plain text, one or
+               two sentences that would make someone click. Plain text, as
+               for `title`.
+  related      optional. A comma list of site paths ("/answers/upgrades/",
+               "/diary/<slug>/", "/releases/0.1.229/"), each a page the site
+               renders. Each becomes a link, with that page's title, in the
+               page's Related block. Docs on GitHub are linked inline in the
+               body instead.
 
-Placeholders, in that page's body:
+The body is HTML in exactly five sections, each opened by an <h2> written
+exactly as below, in this order, with nothing before the first one:
+
+  <h2 id="what">What changed</h2>
+  <h2 id="why">Why</h2>
+  <h2 id="decisions">Decisions</h2>
+  <h2 id="for-you">What it means for you</h2>
+  <h2 id="upgrading">Upgrading</h2>
+
+Inside a section: paragraphs, <h3> subheads, lists, <pre> code. No other
+<h2>. Every section holds text. "What changed" says, in its first
+paragraph, what Glyph is in one sentence, for a TypeScript developer who
+arrived from a search and has never heard of it. "Decisions" cites the
+D-decisions in docs/language/spec.md and the gap numbers in
+docs/dogfooding-gaps.md that the release made or closed, and says what was
+turned down where the sources say. "Upgrading" says whether the release is
+Breaking and how that was established, and what to change in your code if
+anything. The prose outside <pre> blocks is at least MIN_WORDS words; a
+small release says plainly that it is small rather than padding. A code
+example is either carried over verbatim from notes that were checked when
+written, or run on that exact version (npx -y @glyphlang/glyph@<version>)
+with the real output pasted.
+
+The page adds, after the five sections and not in the file, a "Try it"
+block (`npx -y @glyphlang/glyph@<version> --version` and `npm install -D
+--save-exact @glyphlang/glyph@<version>`) and a Related block (the
+`related` pages, the release's month on /versions/, the /releases/ index),
+then links to the previous and next release.
+
+scripts/check_releases.py holds a release to this format when it is
+FORMAT_FROM or later, is listed in CONVERTED, or sets `title` or
+`description` (Release.in_format). The others, written before the format,
+are legacy and render with fallbacks: their headline as the title, a
+description built from the headline and the opening of the notes, and the
+notes under a single "What changed" heading. Writing the notes for a release
+is: add site/releases/0.1.N.html in this format, then run
+`python3 scripts/build_site.py`. check_releases.py also fails when a version
+up to the one in glyph-compiler/Cargo.toml has no file, so a release cannot
+go out without notes. Nobody sets `Latest`: it goes on the highest version.
+
+What scripts/build_site.py gets from this module:
+
+  /releases/<version>/   one page per release (release_pages()), from
+                         site/pages/releases/index.html's front matter for
+                         nothing but the index; each release page is English
+                         only (no hreflang alternates), self-canonical, in
+                         sitemap-en.xml, and dated by the site's content hash
+                         like any other page. Its JSON-LD is a TechArticle
+                         (datePublished from `date`, dateModified from the
+                         hash) and a BreadcrumbList Home > Releases > version.
+  /releases/             every release, newest first, grouped by month, with
+                         a breaking-only filter. Its placeholders:
+                           {{relpages:index}}   the list
+                           {{relpages:script}}  the filter
+  /versions/YYYY-MM/     each month's releases (pages()), one entry each: the
+                         version, the tags, the date, the headline and the
+                         description, linking to the release's page. Each
+                         entry keeps the anchor id="<version>", so an old link
+                         such as /versions/2026-11/#0.1.149 still lands on it,
+                         and the notes live only on the release's own page.
+  /versions/             the hub: the month index and the newest HUB_SIZE
+                         releases, linking to their pages.
+  /versions/feed.xml     an Atom feed of the newest releases. Each entry links
+                         to the release's page; its <id> stays the month
+                         anchor it was first published under, so a feed
+                         reader does not show old entries as new.
+
+The month page's placeholders, in site/pages/versions/index.html:
 
   {{versions:months}}    the month selector and the breaking-only toggle; on
                          /versions/, the month index and the list's heading
@@ -41,7 +138,7 @@ Placeholders, in that page's body:
                          the newest HUB_SIZE as one line each
   {{versions:pager}}     links to the next newer and older month (empty on
                          /versions/)
-  {{versions:script}}    the toggle, copy-link and old-anchor script
+  {{versions:script}}    the toggle and old-anchor script
 
 Any other page may quote the notes with `{{releases:...}}`, which
 build_site.py expands through expand_quotes():
@@ -58,18 +155,10 @@ build_site.py expands through expand_quotes():
                               sentence its own note gives about the example
                               apps, quoted as written
 
-Every release has the anchor id="<version>", for example #0.1.149, and its
-permanent link is /versions/YYYY-MM/#0.1.149. The id is the version exactly as
-people write it; ids may contain dots and start with a digit in HTML, and
-nothing here selects a release by id in CSS (the script uses getElementById
-and the CSS uses :target), so there is nothing to escape.
-
-The notes themselves live only on the month pages. /versions/ is a hub: the
-month index and the newest releases, each with its version, date, Breaking
-tag and headline, linking to its permanent link on the month page. So no two
-pages carry the same notes, every month page is its own canonical and in the
-sitemap from the day it exists, and the feed's links, which are permanent
-links, never point at a page whose canonical is somewhere else.
+The anchor id is the version exactly as people write it; ids may contain
+dots and start with a digit in HTML, and nothing selects a release by id in
+CSS (the script uses getElementById and the CSS uses :target), so there is
+nothing to escape.
 
 Python standard library only.
 """
@@ -91,11 +180,28 @@ ORIGIN = "https://glyphlang.io"
 # and 0.1.33 was skipped. scripts/check_releases.py allows these two only.
 KNOWN_GAPS = {"0.1.1", "0.1.33"}
 
-KEYS = {"version", "month", "date", "tags", "headline"}
+KEYS = {"version", "month", "date", "tags", "headline", "title", "description", "related"}
 TAGS = {"breaking", "shipped"}
-OPEN_NEWEST = 3   # how many of the newest releases show their notes expanded
 FEED_SIZE = 30
 HUB_SIZE = 20     # how many of the newest releases /versions/ lists
+
+# The release page's format (see the module docstring), as
+# scripts/check_releases.py enforces it.
+SECTIONS = [("what", "What changed"), ("why", "Why"), ("decisions", "Decisions"),
+            ("for-you", "What it means for you"), ("upgrading", "Upgrading")]
+TITLE_LEN = (45, 60)          # plain-text characters of `title`
+DESCRIPTION_LEN = (120, 155)  # plain-text characters of `description`
+MIN_WORDS = 250               # prose words in the body, outside <pre>
+
+# The cutover. Every release from FORMAT_FROM on is held to the format, and so
+# is every release in CONVERTED and every file that sets `title` or
+# `description`. The others are LEGACY: written before the format, rendered
+# with fallbacks, and rewritten one by one. Converting one means rewriting its
+# file and adding its version to CONVERTED; check_releases.py says so when a
+# file is in the format and not listed. When LEGACY is empty, delete
+# FORMAT_FROM, CONVERTED and in_format() and hold every release to the format.
+FORMAT_FROM = "0.1.231"
+CONVERTED: set[str] = set()
 
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December"]
@@ -115,6 +221,9 @@ class Release:
     headline_from: str  # "front matter" | "h3" | "sentence"
     body: str           # the notes' inner HTML, byte for byte as written
     path: pathlib.Path
+    title: str | None = None        # the page title's stem, HTML
+    description: str | None = None  # the meta description, HTML
+    related: tuple[str, ...] = ()   # site paths
 
     @property
     def key(self) -> tuple[int, ...]:
@@ -126,7 +235,34 @@ class Release:
 
     @property
     def permalink(self) -> str:
+        """The release's own page."""
+        return f"/releases/{self.version}/"
+
+    @property
+    def month_anchor(self) -> str:
+        """Where the release lived before it had a page, and where its entry
+        on the month listing still is."""
         return f"/versions/{self.month}/#{self.version}"
+
+    @property
+    def in_format(self) -> bool:
+        return (self.key >= vkey(FORMAT_FROM) or self.version in CONVERTED
+                or self.title is not None or self.description is not None)
+
+    @property
+    def stem(self) -> str:
+        """The page's <h1> and the start of its <title>, HTML."""
+        return self.title if self.title else self.headline
+
+    @property
+    def page_title(self) -> str:
+        return f"{self.stem} · Glyph {self.version}"
+
+    @property
+    def summary(self) -> str:
+        """The meta description: `description`, or for a legacy release one
+        built from the headline and the opening of the notes."""
+        return self.description if self.description else fallback_description(self)
 
     @property
     def day(self) -> str:
@@ -195,7 +331,83 @@ def parse(path: pathlib.Path) -> Release:
         headline, source = fm["headline"], "front matter"
     else:
         headline, source = derive_headline(body, where)
-    return Release(version, month, date, tags, headline, source, body, path)
+    related = tuple(x.strip() for x in fm.get("related", "").split(",") if x.strip())
+    for href in related:
+        if not re.fullmatch(r"/(?:[a-z0-9.-]+/)*", href):
+            raise VersionsError(f"{where}: related entry {href!r} is not a site path like /answers/upgrades/")
+    return Release(version, month, date, tags, headline, source, body, path,
+                   fm.get("title"), fm.get("description"), related)
+
+
+def plain(text: str) -> str:
+    """HTML (front matter or notes) as plain text, whitespace collapsed."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", text)).split())
+
+
+def prose_words(body: str) -> int:
+    """The words of the notes outside <pre> blocks."""
+    return len(plain(re.sub(r"<pre\b.*?</pre>", " ", body, flags=re.S)).split())
+
+
+def format_problems(r: Release) -> list[str]:
+    """What keeps a release file from the format in the module docstring,
+    one line per problem; empty when it is in the format."""
+    out = []
+    for key, (lo, hi) in (("title", TITLE_LEN), ("description", DESCRIPTION_LEN)):
+        value = getattr(r, key)
+        if value is None:
+            out.append(f"no {key!r} in the front matter ({lo} to {hi} characters)")
+        elif not lo <= len(plain(value)) <= hi:
+            out.append(f"{key!r} is {len(plain(value))} characters; it must be {lo} to {hi}")
+    for key in ("title", "description"):
+        value = getattr(r, key)
+        if value is not None and re.search(r'[<>"]', value):
+            out.append(f"{key!r} holds a tag or a raw quote; it is plain text (write &quot; for a quote)")
+    if r.title is not None and re.search(r"(?i)glyph\s*\d|\d+\.\d+\.\d+\s*$", plain(r.title)):
+        out.append("'title' names the Glyph version; the build appends ' · Glyph <version>' itself")
+    if r.headline_from != "front matter":
+        out.append("no 'headline' in the front matter")
+    heads = list(re.finditer(r"<h2\b[^>]*>.*?</h2>", r.body, re.S))
+    want = [f'<h2 id="{i}">{t}</h2>' for i, t in SECTIONS]
+    got = [m.group(0) for m in heads]
+    if got != want:
+        missing = [w for w in want if w not in got]
+        extra = [g for g in got if g not in want]
+        if missing:
+            out.append("missing section heading(s): " + ", ".join(missing))
+        if extra:
+            out.append("heading(s) that are not one of the five sections: " + ", ".join(extra))
+        if not missing and not extra:
+            out.append("the five section headings are out of order; they go " +
+                       ", ".join(f"#{i}" for i, _ in SECTIONS))
+        return out
+    if r.body[:heads[0].start()].strip():
+        out.append('text before <h2 id="what">: the body starts with the first section')
+    for n, (m, (sid, _)) in enumerate(zip(heads, SECTIONS)):
+        end = heads[n + 1].start() if n + 1 < len(heads) else len(r.body)
+        if not plain(r.body[m.end():end]):
+            out.append(f"section #{sid} is empty")
+    words = prose_words(r.body)
+    if words < MIN_WORDS:
+        out.append(f"the notes are {words} words outside <pre> blocks; the minimum is {MIN_WORDS}")
+    return out
+
+
+def fallback_description(r: Release) -> str:
+    """A legacy release's meta description, from its headline and the
+    opening of its notes, cut at a word to at most DESCRIPTION_LEN[1]."""
+    head = plain(r.headline).rstrip(".")
+    text = f"Glyph {r.version}: {head}."
+    rest = plain(re.sub(r'<pre\b.*?</pre>|<h3\b.*?</h3>|<span class="tag\b[^"]*">.*?</span>', " ",
+                        r.body, flags=re.S))
+    if rest.startswith(head):
+        rest = rest[len(head):].lstrip(" .")
+    if rest:
+        text += " " + rest
+    limit = DESCRIPTION_LEN[1]
+    if len(text) > limit:
+        text = text[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return esc(text)
 
 
 def derive_headline(body: str, where: str) -> tuple[str, str]:
@@ -306,7 +518,7 @@ def hub_months_html(releases: list[Release]) -> str:
     out += [
         '      <div class="month-head">',
         '        <h2 class="month-title">Recent releases</h2>',
-        f'        <p class="month-sum">the newest {n} of {len(releases)}; each links to its notes on its month&rsquo;s page</p>',
+        f'        <p class="month-sum">the newest {n} of {len(releases)}; each links to its own page; <a href="/releases/">every release</a> is on one list</p>',
         "      </div>",
     ]
     return "\n".join(out) + "\n"
@@ -317,48 +529,40 @@ def hub_html(releases: list[Release]) -> str:
     latest = releases[0].version
     rows = []
     for r in releases[:HUB_SIZE]:
-        tags = ""
-        if r.version == latest:
-            tags += '<span class="rel-tag latest">Latest</span>'
-        if r.breaking:
-            tags += '<span class="rel-tag breaking">Breaking</span>'
+        tags = tags_html(r, latest)
         rows.append(f'        <li class="ri"><a class="ri-ver" href="{r.permalink}">{esc(r.version)}</a>{tags}'
                     f'{date_html(r)}<span class="ri-headline">{r.headline}</span></li>\n')
     return '      <ol class="rel-index">\n' + "".join(rows) + "      </ol>\n"
 
 
-def release_html(r: Release, latest: str, open_set: set[str]) -> str:
-    tags = []
+def tags_html(r: Release, latest: str | None) -> str:
+    out = ""
     if r.version == latest:
-        tags.append('<span class="rel-tag latest">Latest</span>')
+        out += '<span class="rel-tag latest">Latest</span>'
     if r.breaking:
-        tags.append('<span class="rel-tag breaking">Breaking</span>')
-    if "shipped" in r.tags:
-        tags.append('<span class="rel-tag">Shipped</span>')
-    head = "\n".join(f"            {t}" for t in tags)
-    attrs = f' id="{esc(r.version)}" data-hl="{"fm" if r.headline_from == "front matter" else r.headline_from}"'
+        out += '<span class="rel-tag breaking">Breaking</span>'
+    return out
+
+
+def release_html(r: Release, latest: str) -> str:
+    """A release's entry on its month's listing: the version, its tags and
+    date, the headline and the description, linking to the release's page.
+    The notes are on that page only."""
+    attrs = f' id="{esc(r.version)}"'
     if r.breaking:
         attrs += " data-breaking"
-    opened = " open" if r.version in open_set else ""
-    # The month is the page's h2 and each release its h3, so the notes'
-    # own subheads, written as <h3> in site/releases/, render one level down.
-    notes = re.sub(r"<(/?)h3\b", r"<\1h4", r.body)
+    tags = tags_html(r, latest)
+    summary = f'          <p class="rel-sum">{r.description}</p>\n' if r.description else ""
     return (
         f'        <article class="release"{attrs}>\n'
         '          <div class="rel-head">\n'
-        f'            <h3 class="rel-ver">{esc(r.version)}</h3>\n'
-        + (head + "\n" if head else "")
+        f'            <h3 class="rel-ver"><a href="{r.permalink}">{esc(r.version)}</a></h3>\n'
+        + (f"            {tags}\n" if tags else "")
         + f'            {date_html(r)}\n'
-        f'            <a class="rel-link" href="{r.permalink}" data-url="{ORIGIN}{r.permalink}"'
-        f' aria-label="Link to {esc(r.version)}">Link</a>\n'
         "          </div>\n"
-        f'          <details class="rel-details"{opened}>\n'
-        f'            <summary><span class="rel-headline">{r.headline}</span>'
-        '<span class="rel-toggle" aria-hidden="true"></span></summary>\n'
-        '          <div class="rel-body">\n'
-        f"{notes}\n"
-        "          </div>\n"
-        "          </details>\n"
+        f'          <p class="rel-headline"><a href="{r.permalink}">{r.headline}</a></p>\n'
+        + summary
+        + f'          <p class="rel-more"><a href="{r.permalink}">What changed in {esc(r.version)} &rarr;</a></p>\n'
         "        </article>\n"
     )
 
@@ -377,8 +581,7 @@ def month_h1(month: str) -> str:
 
 def releases_html(releases: list[Release], shown: list[Release], month: str) -> str:
     latest = releases[0].version
-    open_set = {r.version for r in releases[:OPEN_NEWEST]}
-    body = "".join(release_html(r, latest, open_set) for r in shown)
+    body = "".join(release_html(r, latest) for r in shown)
     return ('      <div class="releases">\n' + body +
             f'        <p class="rel-empty" hidden>No release in {month_name(month)} is marked Breaking.</p>\n'
             "      </div>\n")
@@ -416,10 +619,7 @@ SCRIPT = """    <script>
         }
         function reveal() {
           var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          if (!t || !t.classList.contains("release")) return;
-          var d = t.querySelector("details");
-          if (d) d.open = true;
-          if (t.hidden) set(false);
+          if (t && t.classList.contains("release") && t.hidden) set(false);
         }
         var list = document.querySelector(".releases");
         var toggle = document.querySelector(".breaking-only");
@@ -448,17 +648,6 @@ SCRIPT = """    <script>
         }
         reveal();
         window.addEventListener("hashchange", reveal);
-        document.querySelectorAll(".rel-link").forEach(function (a) {
-          a.addEventListener("click", function (e) {
-            if (!navigator.clipboard) return;
-            e.preventDefault();
-            history.replaceState(null, "", a.getAttribute("href"));
-            navigator.clipboard.writeText(a.dataset.url).then(function () {
-              a.textContent = "Copied";
-              setTimeout(function () { a.textContent = "Link"; }, 1400);
-            });
-          });
-        });
       })();
     </script>
 """
@@ -508,7 +697,7 @@ def pages(fm: dict, body: str, where: str) -> list[tuple[str, dict, str]]:
             page_fm["title"] = f"{month_name(month)} releases · Glyph"
             page_fm["description"] = (f"What changed in each Glyph release of {month_name(month)}: "
                                       f"{span}, {count_label(len(shown), b).replace(' · ', ', ')}. "
-                                      "Each one with its ship date and its notes.")
+                                      "Each with its ship date and a link to its notes.")
         # A page of releases last changed when its newest release shipped.
         page_fm["lastmod"] = max(r.day for r in shown)
         out.append((url, page_fm, page_body))
@@ -529,7 +718,7 @@ def feed() -> str:
         '<feed xmlns="http://www.w3.org/2005/Atom">',
         "  <title>Glyph releases</title>",
         "  <subtitle>What changed in each release of Glyph, newest first.</subtitle>",
-        f'  <link rel="alternate" type="text/html" href="{ORIGIN}/versions/" />',
+        f'  <link rel="alternate" type="text/html" href="{ORIGIN}/releases/" />',
         f'  <link rel="self" type="application/atom+xml" href="{ORIGIN}/versions/feed.xml" />',
         f"  <id>{ORIGIN}/versions/</id>",
         f"  <updated>{stamp(max(r.day for r in newest))}</updated>",
@@ -537,18 +726,203 @@ def feed() -> str:
     ]
     for r in newest:
         title = f"Glyph {r.version}" + (" (breaking)" if r.breaking else "")
-        summary = html.unescape(re.sub(r"<[^>]+>", "", r.headline))
+        summary = plain(r.description or r.headline)
+        # The link is the release's page; the id stays the month anchor the
+        # entry was first published under, so a reader keeps its read state.
         lines += [
             "  <entry>",
             f"    <title>{html.escape(title, quote=False)}</title>",
             f'    <link rel="alternate" type="text/html" href="{ORIGIN}{r.permalink}" />',
-            f"    <id>{ORIGIN}{r.permalink}</id>",
+            f"    <id>{ORIGIN}{r.month_anchor}</id>",
             f"    <updated>{stamp(r.day)}</updated>",
             f"    <summary>{html.escape(summary, quote=False)}</summary>",
             "  </entry>",
         ]
     lines.append("</feed>")
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- release pages
+
+PAGES_DIR = ROOT / "site" / "pages"
+RELEASE_HEAD = '<link rel="stylesheet" href="/versions.css" />'
+SOURCE_BLOB = "https://github.com/chadetov/glyph/blob/main/"
+# The first release whose binary installs with its execute bit (0.1.8's notes).
+EXECUTABLE_FROM = "0.1.8"
+
+
+def notes_html(r: Release) -> str:
+    """The notes as the release page shows them. A release in the format has
+    its five <h2> sections, which become the site's section headings (each
+    with an id and a "#" link). A legacy release's notes go under one "What
+    changed" heading, without a leading <h3> that is already the page's
+    title."""
+    if r.in_format:
+        return re.sub(r'<h2 id="([a-z-]+)">', r'<h2 class="block-label" id="\1">', r.body)
+    body = r.body
+    if r.headline_from == "h3":
+        body = re.sub(r"^\s*<h3>.*?</h3>\s*", "", body, count=1, flags=re.S)
+    return '<h2 class="block-label" id="what">What changed</h2>\n' + body
+
+
+def try_html(r: Release) -> str:
+    v = esc(r.version)
+    old = ""
+    if r.key < vkey(EXECUTABLE_FROM):
+        old = ('        <p>This version is older than 0.1.8, whose binaries were published without the '
+               'Unix execute bit, so on macOS and Linux <code>npx</code> may fail with '
+               '<code>EACCES</code>. <a href="/releases/0.1.8/">0.1.8</a> fixed that.</p>\n')
+    # {{version}} is filled in after the page is dated, so a new release
+    # does not re-date every older release's page.
+    return (
+        '      <section class="rel-try">\n'
+        '        <h2 class="block-label" id="try">Try it</h2>\n'
+        f'        <p>Glyph is on npm as <code>@glyphlang/glyph</code>. Run {v} once, without installing anything:</p>\n'
+        f"<pre>npx -y @glyphlang/glyph@{v} --version</pre>\n"
+        "        <p>Or pin it in a project. A Glyph project pins its compiler to an exact version, so an upgrade "
+        "only happens when you make one:</p>\n"
+        f"<pre>npm install -D --save-exact @glyphlang/glyph@{v}</pre>\n"
+        + old
+        + '        <p>The newest release is <a href="/releases/{{version}}/">{{version}}</a>. '
+        '<a href="/start/">Start in 10 minutes</a> walks through a first project.</p>\n'
+        "      </section>\n"
+    )
+
+
+def related_html(r: Release, where: str, parse_front, versions: set[str]) -> str:
+    items = []
+    for href in r.related:
+        m = re.fullmatch(r"/releases/(\d+\.\d+\.\d+)/", href)
+        if m:
+            if m.group(1) not in versions:
+                raise VersionsError(f"{where}: related {href} is not a release")
+            title, desc = f"Glyph {m.group(1)}", ""
+        else:
+            src = PAGES_DIR / href.strip("/") / "index.html"
+            if not src.is_file():
+                raise VersionsError(f"{where}: related {href} is not a page under site/pages/")
+            pfm, _ = parse_front(src)
+            title = re.sub(r"\s*·\s*Glyph$", "", pfm["title"])
+            desc = pfm.get("description", "")
+        items.append(f'          <li><a href="{href}">{title}</a>'
+                     + (f'<span class="rel-rel-desc">{desc}</span>' if desc else "") + "</li>\n")
+    items.append(f'          <li><a href="{r.month_anchor}">Every release of {month_name(r.month)}</a></li>\n')
+    items.append('          <li><a href="/releases/">All releases, newest first</a></li>\n')
+    return ('      <section class="rel-related">\n'
+            '        <h2 class="block-label" id="related">Related</h2>\n'
+            '        <ul class="rel-related-list">\n' + "".join(items) + "        </ul>\n"
+            "      </section>\n")
+
+
+def release_page(r: Release, newer: Release | None, older: Release | None, where: str,
+                 parse_front, versions: set[str]) -> tuple[str, dict, str]:
+    tags = tags_html(r, None)
+    lede = f'      <p class="short-answer">{r.description}</p>\n' if r.description else ""
+    body = (
+        f'      <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph {esc(r.version)}</p>\n'
+        f'      <h1 class="q-title">{r.stem}</h1>\n'
+        '      <div class="rel-meta">\n'
+        f'        <span class="rel-meta-ver">Glyph {esc(r.version)}</span>\n'
+        + (f"        {tags}\n" if tags else "")
+        + f'        {date_html(r)}\n'
+        "      </div>\n"
+        + lede
+        + '      <div class="detail rel-notes">\n'
+        f"{notes_html(r)}\n"
+        "      </div>\n"
+        + try_html(r)
+        + related_html(r, where, parse_front, versions)
+    )
+    fm = {
+        "title": r.page_title,
+        "description": r.summary,
+        "layout": "article",
+        "article_class": "release-page",
+        "nav": "releases",
+        "head": RELEASE_HEAD,
+        "published": r.day,
+        "release": r.version,
+        "edit_url": SOURCE_BLOB + r.path.relative_to(ROOT).as_posix(),
+    }
+    if older:
+        fm["prev"] = f"{older.permalink} | &larr; Older | Glyph {older.version}"
+    if newer:
+        fm["next"] = f"{newer.permalink} | Newer &rarr; | Glyph {newer.version}"
+    return r.permalink, fm, body
+
+
+def index_html(releases: list[Release]) -> str:
+    """Every release, newest first, under its month."""
+    latest = releases[0].version
+    out = ['      <label class="breaking-only rel-filter" hidden><input type="checkbox" /> Breaking only</label>',
+           '      <div class="rel-all">']
+    for m in months(releases):
+        rs = [r for r in releases if r.month == m]
+        b = sum(r.breaking for r in rs)
+        out.append(f'        <section class="rel-month" data-month="{m}">')
+        out.append(f'          <h2 class="rel-month-title" id="{m}">{month_name(m)} '
+                   f'<span class="rel-month-count">{count_label(len(rs), b)}</span></h2>')
+        out.append('          <ol class="rel-index">')
+        for r in rs:
+            attr = " data-breaking" if r.breaking else ""
+            out.append(f'            <li class="ri"{attr}><a class="ri-ver" href="{r.permalink}">{esc(r.version)}</a>'
+                       f'{tags_html(r, latest)}{date_html(r)}<span class="ri-headline">{r.headline}</span></li>')
+        out += ["          </ol>", "        </section>"]
+    out.append('        <p class="rel-empty" hidden>No release is marked Breaking.</p>')
+    out.append("      </div>")
+    return "\n".join(out) + "\n"
+
+
+INDEX_SCRIPT = """    <script>
+      (function () {
+        var toggle = document.querySelector(".rel-filter");
+        if (!toggle) return;
+        var box = toggle.querySelector("input");
+        var empty = document.querySelector(".rel-empty");
+        var months = Array.prototype.slice.call(document.querySelectorAll(".rel-month"));
+        function set(on) {
+          box.checked = on;
+          var total = 0;
+          months.forEach(function (sec) {
+            var shown = 0;
+            sec.querySelectorAll(".ri").forEach(function (li) {
+              li.hidden = on && !li.hasAttribute("data-breaking");
+              if (!li.hidden) shown++;
+            });
+            sec.hidden = shown === 0;
+            total += shown;
+          });
+          empty.hidden = total > 0;
+          var q = new URLSearchParams(location.search);
+          if (on) q.set("breaking", "1"); else q.delete("breaking");
+          var s = q.toString() ? "?" + q.toString() : "";
+          history.replaceState(null, "", location.pathname + s + location.hash);
+        }
+        toggle.hidden = false;
+        set(new URLSearchParams(location.search).get("breaking") === "1");
+        box.addEventListener("change", function () { set(box.checked); });
+      })();
+    </script>
+"""
+
+
+def release_pages(fm: dict, body: str, where: str, parse_front) -> list[tuple[str, dict, str]]:
+    """The /releases/ index, rendered from its template, and one page per
+    release: [(url, front matter, body)]."""
+    releases = load()
+    blocks = {"index": index_html(releases), "script": INDEX_SCRIPT}
+
+    def sub(m: re.Match) -> str:
+        if m.group(1) not in blocks:
+            raise VersionsError(f"{where}: unknown placeholder {{{{relpages:{m.group(1)}}}}}")
+        return blocks[m.group(1)]
+    out = [("/releases/", dict(fm), re.sub(r"\{\{relpages:([a-z]+)\}\}", sub, body))]
+    versions = {r.version for r in releases}
+    for i, r in enumerate(releases):
+        newer = releases[i - 1] if i > 0 else None
+        older = releases[i + 1] if i + 1 < len(releases) else None
+        out.append(release_page(r, newer, older, r.path.relative_to(ROOT).as_posix(), parse_front, versions))
+    return out
 
 
 # ---------------------------------------------------------------- quotes

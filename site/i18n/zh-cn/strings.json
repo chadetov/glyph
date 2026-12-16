@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:count}} 个中有 {{catches:none}} 个",
     "TypeScript cases that nothing in a fully configured setup catches": "TypeScript 案例，即使项目配置拉满，也没有任何工具能发现",
     "See what it catches": "看看它能发现什么",
-    "Versions": "版本",
+    "Releases": "版本",
     "Playground": "Playground",
     "Connect your agent": "连接你的智能体",
     "MCP server": "MCP 服务器",

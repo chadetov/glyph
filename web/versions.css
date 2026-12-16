@@ -1,6 +1,7 @@
 /* /versions/ and /versions/YYYY-MM/: the month selector, the breaking-only
-   toggle, and one release per <article>. The release's own markup (rel-head,
-   rel-tag, changelist, tag chips) is styled in style.css. */
+   toggle, and one entry per release. /releases/: every release by month.
+   /releases/<version>/: one release's page. The shared release markup
+   (rel-head, rel-tag, changelist, tag chips) is styled in style.css. */
 
 /* ============ month selector ============ */
 .month-nav {
@@ -99,9 +100,7 @@
   color: var(--ink-2);
 }
 
-/* ============ one release ============ */
-.releases {
-}
+/* ============ one release on a month's listing ============ */
 .releases > .release {
   border-top: none;
   border-bottom: 1px solid var(--line);
@@ -109,7 +108,9 @@
   scroll-margin-top: var(--s4);
 }
 .releases > .release[hidden],
-.rel-empty[hidden] {
+.rel-empty[hidden],
+.rel-month[hidden],
+.rel-index .ri[hidden] {
   display: none;
 }
 .release:target {
@@ -124,75 +125,33 @@ h3.rel-ver {
   line-height: 1.2;
   letter-spacing: 0;
 }
-.rel-link {
-  font-size: var(--fs-xs);
-  color: var(--muted);
+h3.rel-ver a {
+  color: inherit;
   text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 1px 8px;
-}
-.rel-link:hover,
-.rel-link:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-/* The headline is the summary: always visible, and the control that opens the
-   full notes. */
-.rel-details > summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: baseline;
-  gap: var(--s3);
-  justify-content: space-between;
-}
-.rel-details > summary::-webkit-details-marker {
-  display: none;
 }
 .rel-headline {
+  margin: 0 0 var(--s2);
   font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.45;
+}
+.rel-headline a {
   color: var(--ink);
+  text-decoration: none;
 }
-.rel-toggle {
-  flex: none;
-  font-size: var(--fs-xs);
+.rel-headline a:hover,
+h3.rel-ver a:hover {
   color: var(--accent);
-  white-space: nowrap;
 }
-.rel-toggle::after {
-  content: "Show notes \25BE";
+.rel-sum {
+  margin: 0 0 var(--s2);
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
 }
-.rel-details[open] > summary .rel-toggle::after {
-  content: "Hide notes \25B4";
-}
-.rel-details > summary:hover .rel-toggle {
-  text-decoration: underline;
-}
-.rel-details[open] > summary {
-  margin-bottom: var(--s4);
-}
-.rel-details > .rel-body {
-  padding-top: 0;
-}
-/* A headline taken from the notes' leading <h3> is that heading, already
-   shown in the summary; showing it again right below would only repeat it.
-   The notes render one level down, so it is the body's first <h4>. */
-.release[data-hl="h3"] .rel-body > h4:first-child {
-  display: none;
-}
-/* A headline taken from the first sentence repeats the opening of the notes,
-   so once they are open the summary is only the control. */
-.release[data-hl="sentence"] .rel-details[open] > summary .rel-headline {
-  visibility: hidden;
-  height: 0;
-}
-.release[data-hl="sentence"] .rel-details[open] > summary {
-  justify-content: flex-end;
-  margin-bottom: var(--s2);
+.rel-more {
+  margin: 0;
+  font-size: var(--fs-sm);
 }
 
 .rel-empty {
@@ -200,6 +159,69 @@ h3.rel-ver {
   font-size: var(--fs-sm);
   padding: var(--s5) 0;
   margin: 0;
+}
+
+/* ============ /releases/: every release, by month ============ */
+.rel-filter {
+  margin: var(--s5) 0 0;
+}
+.rel-month-title {
+  font-size: var(--h3);
+  font-weight: 600;
+  margin: var(--s7) 0 var(--s2);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: var(--s4);
+}
+.rel-month-count {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: var(--s2);
+}
+
+/* ============ one release's page ============ */
+.release-page > :not(.q-eyebrow):not(.q-title) {
+  max-width: 760px;
+}
+.release-page > .q-eyebrow a {
+  color: inherit;
+}
+.release-page .rel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--s5);
+}
+.release-page .rel-meta-ver {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+.release-page .rel-meta .rel-date {
+  margin-left: 0;
+}
+.release-page .rel-notes > .block-label:first-child {
+  margin-top: var(--s5);
+}
+.release-page .rel-notes h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin: var(--s5) 0 var(--s3);
+}
+.rel-related-list {
+  margin: 0 0 var(--s6);
+  padding-left: 22px;
+}
+.rel-related-list li {
+  margin: 0 0 var(--s2);
+  line-height: 1.6;
+}
+.rel-rel-desc {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 /* ============ older / newer month ============ */
@@ -216,41 +238,9 @@ h3.rel-ver {
 }
 
 @media (max-width: 720px) {
-  /* On a phone the link and the notes toggle share one line, at the right
-     of the version's row, instead of taking a line each. The date stays in
-     the row and wraps under the version when the row is full. */
-  .releases > .release {
-    position: relative;
-  }
-  .releases .rel-head {
-    padding-right: 140px;
-  }
-  .releases .rel-date {
-    width: auto;
-  }
-  .releases .rel-link,
-  .releases .rel-toggle {
-    position: absolute;
-    top: var(--s4);
-    line-height: 20px;
-  }
-  .releases .rel-link {
-    right: 96px;
-  }
-  .releases .rel-toggle {
-    right: 0;
-    top: calc(var(--s4) + 2px);
-  }
   .breaking-only {
     margin-left: 0;
     flex-basis: 100%;
-  }
-  .rel-details > summary {
-    flex-direction: column;
-    gap: var(--s1);
-  }
-  .release[data-hl="sentence"] .rel-details[open] > summary {
-    align-items: flex-end;
   }
   .rel-headline {
     font-size: var(--fs-base);
@@ -271,27 +261,5 @@ h3.rel-ver {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-}
-/* at this width the link is absolutely placed (above), so it anchors its own
-   hit area */
-@media (max-width: 720px) {
-  .releases .rel-link::after,
-  .releases .rel-toggle::before {
-    content: "";
-    position: absolute;
-    inset: -12px -3px;
-  }
-  /* the headline row is the control too: taller to a thumb, not to the eye */
-  .rel-details > summary {
-    padding: 10px 0;
-    margin: -10px 0;
-  }
-  .rel-details[open] > summary {
-    margin-bottom: calc(var(--s4) - 10px);
-  }
-  .release[data-hl="sentence"] .rel-details[open] > summary {
-    padding: 12px 0;
-    margin: -12px 0 calc(var(--s2) - 12px);
   }
 }

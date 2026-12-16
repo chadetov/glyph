@@ -341,7 +341,12 @@ def sources() -> list[pathlib.Path]:
     # timeout_ms: 3000 })` when the signature takes a scalar, which is also the
     # shape that release had explicitly argued against. It went out because this
     # exclusion swallowed the one entry that describes the current compiler.
-    out += [p for p in (ROOT / "web").rglob("*.html") if "versions" not in p.parts]
+    #
+    # The rendered notes are under web/versions/ (the month listings) and
+    # web/releases/ (one page per release), and both are skipped here; the
+    # newest release is checked from its source file below.
+    out += [p for p in (ROOT / "web").rglob("*.html")
+            if "versions" not in p.parts and "releases" not in p.parts]
     out.append(latest_release_entry())
     out += [ROOT / "web" / "llms.txt"]
     return [p for p in out if p.exists()]

@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:count}}개 중 {{catches:none}}개",
     "TypeScript cases that nothing in a fully configured setup catches": "최대한 엄격하게 설정한 환경의 어떤 도구도 잡지 못하는 TypeScript 사례",
     "See what it catches": "무엇을 잡아내는지 보기",
-    "Versions": "버전",
+    "Releases": "버전",
     "Playground": "플레이그라운드",
     "Connect your agent": "에이전트 연결",
     "MCP server": "MCP 서버",

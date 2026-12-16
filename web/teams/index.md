@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-15. -->
+<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2026-12-16. -->
 
 For teams
 
@@ -60,12 +60,12 @@ The [versions page](https://glyphlang.io/versions/) has an entry for every relea
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
-- [0.1.230](https://glyphlang.io/versions/2026-12/#0.1.230): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
-- [0.1.229](https://glyphlang.io/versions/2026-12/#0.1.229): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.”
-- [0.1.228](https://glyphlang.io/versions/2026-12/#0.1.228): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
-- [0.1.227](https://glyphlang.io/versions/2026-12/#0.1.227): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.”
-- [0.1.226](https://glyphlang.io/versions/2026-12/#0.1.226): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
-- [0.1.225](https://glyphlang.io/versions/2026-12/#0.1.225): “The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected.”
+- [0.1.230](https://glyphlang.io/releases/0.1.230/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
+- [0.1.229](https://glyphlang.io/releases/0.1.229/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected.”
+- [0.1.228](https://glyphlang.io/releases/0.1.228/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
+- [0.1.227](https://glyphlang.io/releases/0.1.227/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.”
+- [0.1.226](https://glyphlang.io/releases/0.1.226/): “The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.”
+- [0.1.225](https://glyphlang.io/releases/0.1.225/): “The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected.”
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

@@ -197,9 +197,10 @@
       }
     },
     {
-      "label": "Versions",
-      "href": "/versions/",
+      "label": "Releases",
+      "href": "/releases/",
       "match": [
+        "releases",
         "versions"
       ]
     }

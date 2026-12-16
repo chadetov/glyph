@@ -160,7 +160,7 @@
     "{{catches:none}} of {{catches:count}}": "{{catches:count}} 件中 {{catches:none}} 件",
     "TypeScript cases that nothing in a fully configured setup catches": "最も厳しく設定した環境でも何も検出できない TypeScript のケース",
     "See what it catches": "検出できるものを見る",
-    "Versions": "バージョン",
+    "Releases": "バージョン",
     "Playground": "Playground",
     "Connect your agent": "エージェントをつなぐ",
     "MCP server": "MCP サーバー",

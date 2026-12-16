@@ -2,217 +2,217 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Glyph releases</title>
   <subtitle>What changed in each release of Glyph, newest first.</subtitle>
-  <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/" />
+  <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
   <updated>2026-12-16T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
     <title>Glyph 0.1.230 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.230" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.230/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.230</id>
     <updated>2026-12-16T00:00:00Z</updated>
     <summary>Generic calls bind the type tsc binds</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.229 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.229" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.229/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.229</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>One top-level item per line</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.228 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.228" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.228/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.228</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>React Context is typed</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.227 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.227" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.227/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.227</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>The rest of React's hooks are checked</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.226 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.226" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.226/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.226</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>React 19's hooks are checked</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.225 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.225" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.225/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.225</id>
     <updated>2026-12-10T00:00:00Z</updated>
     <summary>A function that can end without its return value is refused</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.224 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.224" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.224/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.224</id>
     <updated>2026-12-09T00:00:00Z</updated>
     <summary>Comparisons have the type bool</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.223 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.223" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.223/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.223</id>
     <updated>2026-12-08T00:00:00Z</updated>
     <summary>Reading a field off a bare type parameter or a bool is checked</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.222 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.222" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.222/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.222</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Reading a field off an unknown value is an error</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.221</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.221" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.221/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.221</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A value Glyph cannot type no longer decides a generic call</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.220 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.220" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.220/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.220</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>&amp;&amp;, || and ! take a bool</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.219 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.219" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.219/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.219</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A parser's issues and your own record types no longer pass for each other</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.218 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.218" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.218/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.218</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A key written before a spread that overwrites it is an error</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.217</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.217" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.217/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.217</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A declared type reaches the literal a callback returns</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.216 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.216" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.216/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.216</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A lambda returns what its body returns, and that is checked</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.215 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.215" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.215/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.215</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A let holding a generic call's literal result is a string, as in TypeScript</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.214</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.214" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.214/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.214</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A union type and a string literal can meet in one generic call</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.213</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.213" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.213/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.213</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>The generated OpenAPI client runs in a page</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.212 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.212" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.212/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.212</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Names starting with __ belong to the compiler, and Issue is yours again</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.211</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.211" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.211/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.211</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>std/fetch, an HTTP client that also runs in a page</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.210 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.210" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.210/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.210</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Element refs are checked against the element</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.209 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.209" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.209/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.209</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>JSX children go into the props object</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.208 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.208" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.208/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.208</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Hooks must run once per render</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.207 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.207" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.207/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.207</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A React effect that returns a value is refused</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.206 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.206" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.206/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.206</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>React hooks are typed by Glyph</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.205</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.205" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.205/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.205</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Stack traces and source maps point at your .glyph file</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.204</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.204" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.204/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.204</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A build rewrites only the files that changed</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.203</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.203" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.203/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.203</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Find an existing function by its signature</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.202 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.202" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.202/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.202</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>A method named by a string key is refused</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.201</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/versions/2026-12/#0.1.201" />
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.201/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.201</id>
     <updated>2026-12-06T00:00:00Z</updated>
     <summary>glyph query impact answers "what if this function behaves differently?"</summary>

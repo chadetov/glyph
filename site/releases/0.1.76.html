@@ -2,11 +2,30 @@
 version: 0.1.76
 month: 2026-08
 date: 2026-08-14
+headline: An unknown import names the exports it was checked against
+title: Did-you-mean hints for unknown imports, faster range loops
+description: Glyph 0.1.76 lists a module's exports or the nearest name when an import is unknown, and makes for i in array.range(n) a counting loop, 168 ms to 61.
+related: /answers/early-errors/, /answers/repair-protocol/, /releases/0.1.75/
 ---
-            <h3>Tell the agent what the answer is</h3>
-            <p>From reading a session log an outside author shared: 14 agents and 3,377 lines of Glyph, in which the compiler produced eleven diagnostics total. Eight of the eleven were one agent guessing.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and reports mistakes in its own words before <code>tsc</code> runs. This small release came from reading a session log an outside author shared, written while building a 3,377-line Glyph program. The compiler produced eleven diagnostics in total, and eight of the eleven were the same search for one function, one guess per build.</p>
             <ul class="changelist">
-              <li><span class="tag improved">Improved</span> <strong>An unknown import now names the answer.</strong> Hunting one function in <code>std/random</code> cost eight builds: <code>int</code>, <code>next</code>, <code>float</code>, <code>number</code>, <code>range</code>, <code>int_range</code>, <code>between</code>, <code>shuffle</code>. The module exports exactly <code>seeded</code>, and the compiler knew that every time, because checking against the list is what produced each error. It says so now: <code>`int` is not exported by `std/random` (exports: Rng, seeded)</code>. A near miss gets the intended name instead &mdash; <code>string.repeeat</code> is <code>(did you mean `repeat`?)</code>.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>for i in array.range(n)</code> no longer builds an array to count with.</strong> It was the slowest of the three ways to scan a collection, by a factor of nearly three, and it is the one that reads like a counting loop. It lowers to a real counting <code>for</code> now, with both bounds evaluated once.</li>
+              <li><span class="tag improved">Improved</span> An unknown import now names the answer. Hunting one function in <code>std/random</code> cost eight builds: <code>int</code>, <code>next</code>, <code>float</code>, <code>number</code>, <code>range</code>, <code>int_range</code>, <code>between</code>, <code>shuffle</code>. The module exports exactly <code>seeded</code>, and the compiler knew that every time, because checking against the list is what produced each error. It says so now: <code>`int` is not exported by `std/random` (exports: Rng, seeded)</code>. A near miss gets the intended name instead: <code>string.repeeat</code> is <code>(did you mean `repeat`?)</code>.</li>
+              <li><span class="tag fixed">Fixed</span> <code>for i in array.range(n)</code> no longer builds an array to count with. It was the slowest of the three ways to scan a collection, by a factor of nearly three, and it is the one that reads like a counting loop. It lowers to a counting <code>for</code> now, with both bounds evaluated once.</li>
             </ul>
-            <p>Counting a match over 81 elements, 200,000 rounds: <code>for c in cells</code> 33 ms, <code>array.filter</code> with a closure 62 ms, <code>for i in array.range(...)</code> 61 ms &mdash; down from 168. Iterate the collection directly when you do not need the index; indexing costs a bounds check per element, which is what turns an off-the-end read into an error rather than an <code>undefined</code> three frames later. The closure is not the thing to avoid. The performance guide now carries this table, which it did not before, and an outside team wrote a benchmark harness to find it out.</p>
+            <p>Counting a match over 81 elements, 200,000 rounds: <code>for c in cells</code> 33 ms, <code>array.filter</code> with a closure 62 ms, <code>for i in array.range(...)</code> 61 ms, down from 168.</p>
+
+<h2 id="why">Why</h2>
+            <p>Every one of those eight messages was correct and none was actionable. "Check the spelling" cannot be acted on without the list, and the resolver had the list, because producing the error is what proves the name is missing. Naming the exports turns eight build cycles into one. For someone with the docs open this is an annoyance; for a tool that edits code by compiling and reading the result, each guess costs a whole build.</p>
+            <p>The loop finding came from the same session, whose own benchmark had recommended the index loop for the hot path. Measurement here says that was the wrong advice, and the reason was the compiler, not the idiom: <code>array.range(n)</code> allocated an n-element array per call, and indexing goes through a bounds-checking helper, so the index loop paid both.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G116 is the E0105 message. The suggestion goes in the message rather than the help text, because the help is the same sentence for every instance and the useful part is not. The edit-distance budget scales with name length, so a three-letter guess cannot match an unrelated three-letter export.</p>
+            <p>G117 is the loop. Only a direct call to <code>array.range</code> or <code>array.range_from</code> in the <code>for</code> head qualifies. A range bound to a <code>let</code> stays an array, because something else may hold it.</p>
+            <p>The bounds check on indexing was kept. It is what turns an off-the-end read into an error rather than an <code>undefined</code> three frames later, the behaviour <a href="/releases/0.1.70/">0.1.70</a> introduced. That is why direct iteration stays fastest.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>When you guess a stdlib name wrong, the error lists what the module exports or suggests the closest one. Counting loops over <code>array.range</code> are now cheap. Iterate the collection directly when you do not need the index; the closure in <code>array.filter</code> is not the thing to avoid. The performance guide now carries this table, which it did not before.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. E0105 messages gain an exports list or a suggestion, so a test that matches diagnostic text exactly may need updating. Loops written directly over <code>array.range</code> emit a counting <code>for</code> instead of iterating an array; their results are the same.</p>

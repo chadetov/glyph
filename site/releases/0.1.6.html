@@ -2,11 +2,32 @@
 version: 0.1.6
 month: 2026-07
 date: 2026-07-19
+headline: tsc errors point at your Glyph source, and a dropped Result warns
+title: tsc errors mapped to source and a warning for unused Results
+description: Glyph 0.1.6 maps tsc errors back onto your .glyph source, adds warnings with E0217 for a discarded Result, and fixes literal \${ and non-ASCII strings.
+related: /answers/verifiability/, /answers/tooling/, /answers/debugging/
 ---
-            <h3>Sharper errors and diagnostics</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language that compiles to TypeScript, with TypeScript's look and a stricter checker in front of <code>tsc</code>. 0.1.6 is about diagnostics: where they point, and a new tier for problems that should be reported without failing the build.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> TypeScript back-end errors are mapped back onto your <code>.glyph</code> source (same caret and stable code) instead of pointing at the generated <code>.ts</code>.</li>
               <li><span class="tag added">Added</span> A warning tier: diagnostics can be warnings that are surfaced without failing the build. The first is <code>E0217</code>, which warns when a <code>Result</code> is discarded and its error silently ignored.</li>
               <li><span class="tag fixed">Fixed</span> A literal <code>\${</code> in a string stays literal instead of silently interpolating, and non-ASCII text in a template string (<code>"café ${x}"</code>) is no longer mangled.</li>
               <li><span class="tag fixed">Fixed</span> Binding a whole record payload in a nested <code>match</code> (<code>Err(BadQty(b))</code>) no longer emits code <code>tsc</code> rejects.</li>
             </ul>
+            <p>The <code>tsc</code> mapping works through a coarse source map the emitter now records: a checkpoint as each declaration and top-level statement begins. The CLI reads each <code>tsc</code> error, finds the checkpoint at or before its position, and prints the message against your Glyph source with the TypeScript code kept. Errors it cannot place, such as one in a standard-library file or the closing summary line, are printed as <code>tsc</code> wrote them, so nothing is dropped.</p>
+
+<h2 id="why">Why</h2>
+            <p><code>glyph build</code> runs <code>tsc</code> over the TypeScript it writes, and until this release a <code>tsc</code> error pointed at a line in a generated file you never wrote. The warning tier exists because some problems are worth saying out loud but not worth breaking a build over. A <code>Result</code> used as a plain statement throws away its value, and with it a possible error; E0217 makes that visible. The <code>\${</code> bug was the reverse of what you would expect: writing the escape produced a live interpolation, a known trap in D22's template syntax, and the same code path garbled non-ASCII text.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The source map is statement-level for top-level code. An error inside a lambda body maps to the enclosing statement, which still names the right function and lines. E0217 fires only on a statement that is not the last in its block, so the value at the end of a match arm, which is used, is never mistaken for a discard, and <code>foo()?</code> never triggers it because its type is the unwrapped value. Only errors fail a build or block a module's emission; <code>glyph build</code> reports the warning count.</p>
+            <p>For strings, the lexer now replaces <code>\$</code> with an internal marker that cannot be forged from a <code>\u{...}</code> escape and is resolved back to <code>$</code> before parsing ends. A full template-literal mode in the lexer, which would allow a string literal nested inside <code>${...}</code>, was left for later; that case still needs a <code>let</code>.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>When the TypeScript checker objects, you see the objection on your own line. When you drop a <code>Result</code> on the floor, you get a warning instead of silence. This is an old release; the checks have grown a lot since, and the newest version is the one to try.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. E0217 is a warning, so it does not fail a build that passed under 0.1.5. A string that relied on <code>\${</code> interpolating, which was the bug, now prints a literal <code>${</code>; drop the backslash if you meant to interpolate.</p>

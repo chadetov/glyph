@@ -2,13 +2,33 @@
 version: 0.1.9
 month: 2026-07
 date: 2026-07-21
+headline: Signed releases, strict record validation, and a ten-minute start
+title: Reject extra keys in runtime validation; signed npm releases
+description: Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor.
+related: /start/, /answers/vs-tooled-ts/, /answers/debugging/, /answers/human-value/
 ---
-            <h3>The trust release</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and every record type declared in it comes with a runtime validator. 0.1.9 is about trust: releases you can verify, validators that mean exactly the declared shape, and documentation that says what ships and no more.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> A signed supply chain: npm packages published with provenance, GitHub Release archives carry SLSA build attestations, and every archive has a published SHA-256, all verifiable (<code>npm audit signatures</code>, <code>gh attestation verify</code>, <code>sha256sum -c</code>).</li>
-              <li><span class="tag added">Added</span> A <a href="/start/">10-minute Start Here</a> tutorial, a "why not just tooled TypeScript?" answer, a debugging/ops answer, and an "is it worth it without AI?" answer. The answers section is now a guided 14-page set with a real index.</li>
+              <li><span class="tag added">Added</span> A <a href="/start/">10-minute Start Here</a> tutorial, a "why not just tooled TypeScript?" answer, a debugging and operations answer, and an answer on what Glyph gives a developer who writes every line by hand. The answers section is now a guided 14-page set with an index.</li>
               <li><span class="tag added">Added</span> Record descriptors are strict by default now: they reject undeclared keys (an <code>@open</code> type opts out).</li>
               <li><span class="tag added">Added</span> <code>glyph doctor</code> checks your node/tsx/tsc toolchain; <code>glyph init</code> pins <code>typescript</code>/<code>tsx</code>; <code>llms.txt</code> now inlines the full diagnostic catalogue and teaches <code>T.parse</code>.</li>
               <li><span class="tag fixed">Fixed</span> Running a library with no <code>main</code> gives a friendly <code>E0310</code> instead of a raw Node stack trace, and concurrent <code>glyph run</code>s no longer race on the temp directory.</li>
               <li><span class="tag added">Added</span> A <code>CONTRIBUTING.md</code> with issue and PR templates, a stated pre-1.0 stability policy, and a site link-check in CI.</li>
             </ul>
+            <p>The npm package also gained a README; until this release its page on npmjs.com showed only the one-line description.</p>
+
+<h2 id="why">Why</h2>
+            <p>A record's <code>is</code> and <code>parse</code> used to accept any value that had at least the declared fields. At an API boundary that is a hole: a request body can carry an <code>isAdmin</code> key the type never mentions, and it passes straight through into your object. A validator should mean "exactly this shape", so it now does.</p>
+            <p><code>glyph doctor</code> exists because <code>glyph run</code> and <code>glyph build</code> call out to <code>node</code>, <code>tsx</code> and <code>tsc</code>, and a missing or old tool failed late with an unclear message. A module with no <code>fn main</code>, run directly, imported an undefined <code>main</code> and died with a Node <code>TypeError</code>; E0310 now says what is wrong and lists up to five of the module's exported functions. Two runs of the same program at once shared one cache directory and sometimes failed with <code>DirectoryNotEmpty</code>; each run now builds into its own staging directory and moves it into place.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Strict keys are the default and <code>@open</code> is the opt-out, recorded with the annotations under D27, for a type that legitimately carries keys it does not name. The whole test suite and every example stayed green with strict validation switched on. The same pass rewrote D24 so <code>@redact</code> reads as what it is: a <code>T.redact(value)</code> helper you call before serializing, with field names checked at compile time, not automatic masking at every boundary. The docs also stopped claiming that every type has a runtime descriptor; at this point only non-generic records did. Filling in <code>Issue.path</code> and a soundness warning were planned for this release and deferred.</p>
+            <p><code>glyph doctor</code> checks for node 18 or newer, <code>tsc</code> 5 or newer and any <code>tsx</code>, prints a fix for each missing tool, and exits non-zero when one is missing.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can check that a Glyph binary came from the project's release workflow, and a validated record is exactly the record you declared. If you are new, the Start Here page walks from <code>glyph init</code> to your first exhaustiveness error in about ten minutes. This is an old release; start with the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show one behaviour change that can turn a passing program into a failing one at run time: a value with extra keys now fails <code>T.is</code> and <code>T.parse</code> where 0.1.8 accepted it. If one of your types is meant to carry unknown keys, mark it <code>@open</code>. E0310 replaces a crash, so it refuses nothing that used to work.</p>

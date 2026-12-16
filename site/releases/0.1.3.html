@@ -2,11 +2,31 @@
 version: 0.1.3
 month: 2026-07
 date: 2026-07-19
+headline: Generated types from OpenAPI and .d.ts instead of hand-written DTOs
+title: Generate validated types from OpenAPI or a .d.ts file
+description: Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in.
+related: /answers/typed-apis/, /answers/codegen/, /answers/web-serving/
 ---
-            <h3>Generated types, not hand-written DTOs</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, and every record type you declare in it carries a runtime validator. 0.1.3 adds two generators that produce those types for you, so a request or response body does not need a hand-written DTO and a separate <code>zod</code> schema.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>glyph gen openapi &lt;spec&gt; --out &lt;dir&gt;</code> turns an OpenAPI 3, Swagger 2, or JSON Schema document into committed Glyph types: one real record per schema, each with a runtime descriptor, so bodies validate for free.</li>
+              <li><span class="tag added">Added</span> <code>glyph gen openapi &lt;spec&gt; --out &lt;dir&gt;</code> turns an OpenAPI 3, Swagger 2, or JSON Schema document into committed Glyph types: one record per schema, each with a runtime descriptor, so bodies validate for free.</li>
               <li><span class="tag added">Added</span> <code>glyph gen dts &lt;file.d.ts&gt; --out &lt;dir&gt;</code> materializes a TypeScript declaration file into first-class Glyph types you own and can validate, instead of an ambient, unvalidated phantom.</li>
               <li><span class="tag added">Added</span> A guide, <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/typed-apis.md">Typed APIs</a>, and a runnable <a href="https://github.com/chadetov/glyph/blob/main/examples/05_rest_api.glyph">REST API example</a>: declare a <code>type</code>, get a validated request boundary with no separate <code>zod</code> schema.</li>
-              <li><span class="tag note">Note</span> Generation is wire-faithful: constructs Glyph cannot represent exactly (a string enum, an undiscriminated <code>oneOf</code>) narrow with a printed note rather than emit a validator that would reject real payloads.</li>
+              <li><span class="tag note">Note</span> Generation is wire-faithful: constructs Glyph cannot represent exactly (a string enum, an undiscriminated <code>oneOf</code>) narrow with a printed note rather than emit a validator that would reject valid payloads.</li>
             </ul>
+            <p>The OpenAPI generator maps objects with required and optional fields, strings, numbers and booleans, arrays, <code>$ref</code>, <code>additionalProperties</code> as <code>Record&lt;string, T&gt;</code>, and an object <code>allOf</code> merged into one record. YAML specs are read as well as JSON. <code>glyph gen dts</code> reads the declarations with the TypeScript compiler, turns them into JSON Schema, and sends that through the same mapper, so both commands produce the same kind of output. Every generated file goes through the formatter, so regenerating is idempotent and the files are clean under <code>glyph fmt</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>Writing DTOs by hand was the most common complaint about backend work in Glyph, and the root of the weakest part of its interop at the time. The validator already existed: a declared type's descriptor has <code>is</code>, <code>parse</code> and <code>schema</code>. What was missing was a way to get the types without typing them out from a spec. The example and guide also teach one distinction that tripped people up: a request body arrives already decoded, so it is validated with <code>NewTask.parse(req.body)</code>, while <code>json.parse&lt;NewTask&gt;</code> takes a JSON string.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The generators write declarations into your project; they do not infer a type at compile time from an external file. Generated code can be read, searched and reviewed like code you wrote. Where Glyph had no faithful representation, the generator narrows and prints a note rather than emitting a validator that would refuse valid payloads: a string enum became <code>string</code> (string-literal unions came later, as D30), an undiscriminated <code>oneOf</code> became <code>unknown</code>, and <code>nullable</code> became an optional field of the base type, because Glyph's <code>Option</code> has a tagged runtime shape that would reject the bare wire value. This release advanced Q40 (type-driven generation) and eased Q41 (wrapping external declarations).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you have an OpenAPI spec or a <code>.d.ts</code>, you can generate types once, commit them, and validate input with <code>T.parse</code>. These commands have grown a great deal since this release (the generated types now cover far more of TypeScript and OpenAPI), so use the newest version to try them.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only new commands and docs, with no new errors, so nothing suggests a program that built under 0.1.2 stops building. <code>glyph gen dts</code> needs Node and the <code>typescript</code> package installed.</p>

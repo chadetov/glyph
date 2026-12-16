@@ -27,6 +27,52 @@ version string moves.
   the English changes, the translation is reported stale and the page says so
   until the changed segments are redone. Release notes stay English.
 
+## Writing a release page
+
+Every release has its own page at `/releases/0.1.N/`, written in
+`site/releases/0.1.N.html` and rendered by `scripts/build_site.py`. The format
+is specified in the docstring of `scripts/site_versions.py`, and
+`scripts/check_releases.py` enforces it. In short:
+
+- **Front matter.** `version`, `month`, `date` and `tags` as before, plus
+  `headline` (the one line the lists and the feed show), `title` (the page's
+  `<title>` stem and `<h1>`, 45 to 60 characters, leading with what a
+  developer would search for; the build appends ` · Glyph 0.1.N`),
+  `description` (the meta description and the month listing's summary, 120 to
+  155 characters) and an optional `related` list of site paths.
+- **Body.** Exactly five `<h2>` sections, in this order and spelled exactly:
+  `<h2 id="what">What changed</h2>`, `<h2 id="why">Why</h2>`,
+  `<h2 id="decisions">Decisions</h2>`,
+  `<h2 id="for-you">What it means for you</h2>` and
+  `<h2 id="upgrading">Upgrading</h2>`. Nothing before the first; no section
+  empty; at least 250 words of prose outside `<pre>` blocks.
+- **Reader.** A TypeScript developer who arrived from a search and has never
+  heard of Glyph: the first paragraph says what Glyph is in one sentence.
+  Decisions cite D-decisions from `docs/language/spec.md` and gap numbers from
+  `docs/dogfooding-gaps.md`. Upgrading says whether the release is Breaking
+  and how that was measured, and what to change. A small release says it is
+  small instead of padding.
+- **Facts.** Only from the release's sources: its `releases.md` entry, its
+  commits, the gap entries it closed and the spec. A code example is either
+  carried over from checked notes or run on that exact version with `npx -y
+  @glyphlang/glyph@0.1.N`, its output pasted as printed. The newest release's
+  code blocks are compiled by `check_docs_compile.py`.
+
+The page itself adds a "Try it" block with the `npx` and pinned `npm install`
+commands for that version, a Related block, the previous and next release, a
+TechArticle and a breadcrumb in its structured data, and a sitemap entry.
+`/releases/` lists every release; the `/versions/` month pages list each
+release's headline and summary under the anchor its notes used to have, and
+link to its page.
+
+Releases written before the format render with fallbacks until they are
+rewritten. `check_releases.py` holds a release to the format when it is
+`FORMAT_FROM` (0.1.230) or later, is listed in `CONVERTED`, or sets `title`
+or `description`; it prints how many legacy files are left. Converting one is
+rewriting its file and adding its version to `CONVERTED`. When none is left,
+the gate says so, and the cutover (`FORMAT_FROM`, `CONVERTED` and
+`Release.in_format`) is removed so every release is held to the format.
+
 ## Shipped
 
 **2026-11-19 · The redesign** (PR #177). The site moved to a generator with one
@@ -116,6 +162,14 @@ usually means (the compiler refusing a program that was already wrong, with
 release reaches a project only when its pin moves, and that the emitted
 TypeScript stays usable. Both in the nine languages.
 
+**2026-12-16 · A page for every release.** Each release renders at
+`/releases/0.1.N/` with its own title, description, structured data and
+sitemap entry, `/releases/` lists them all with a breaking-only filter, and
+the nav's Versions link became Releases. The `/versions/` month pages now
+carry a headline and summary per release, linking to its page, so the notes
+appear on one page only. The release-file format is gated, with 0.1.230,
+0.1.211 and 0.1.23 rewritten into it.
+
 ## Next
 
 1. **Launch readiness.** An FAQ that answers why the compiler is written in
@@ -132,3 +186,6 @@ TypeScript stays usable. Both in the nine languages.
 4. **Launch.** Show HN, then r/typescript and the other channels in the launch
    plan, posted by the author. Target: the week of 8 December 2026, or mid
    January.
+5. **The remaining release pages.** Rewrite the 226 release files written
+   before the release-page format into it, from each release's own sources,
+   and then remove the cutover in `scripts/site_versions.py`.

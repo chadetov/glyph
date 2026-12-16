@@ -22,7 +22,7 @@ related: /answers/verifiability/, /answers/upgrades/, /releases/0.1.14/
 
 <h2 id="decisions">Decisions</h2>
             <p>The annotation rule is D27, now enforced as written. On the checked path, which is the default, a missing <code>tsc</code> is an exit with a message pointing at <code>--no-check</code>; <code>publish</code> refuses outright, because shipping an unchecked package quietly is the one thing it must not do. Skipping the check is still possible, but only when you ask for it by name.</p>
-            <p>The release was planned with six items and shipped four. Typing Node builtins without an install, and deciding what happens when an imported <code>.d.ts</code> type sits in a <code>.parse</code> position, both needed design work and moved to a later release. The roadmap entry for this release lists the Node builtins work as done; the commit that shipped 0.1.13 says it moved, and this page follows the commit.</p>
+            <p>The release was planned with six items and shipped four. Typing Node builtins without an install, and deciding what happens when an imported <code>.d.ts</code> type sits in a <code>.parse</code> position, both needed design work and moved to a later release. Node builtins typecheck without an install from <a href="/releases/0.1.15/">0.1.15</a>.</p>
 
 <h2 id="for-you">What it means for you</h2>
             <p>If the compiler reports a clean build, the <code>tsc</code> pass ran. If an annotation compiles, the compiler knows what it means. Install TypeScript in any project that builds with Glyph. This is an old release; use the newest version to try Glyph today.</p>

@@ -4,12 +4,16 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: A parser's issues and your own record types no longer pass for each other
+title: Parser validation errors vs your own error record type
+description: Glyph 0.1.219 decides a parser's built-in Issue type against your own record by direction, so a local and an imported record get the same verdict.
+related: /answers/typed-apis/, /answers/imports/, /releases/0.1.212/
 ---
-            <p>Every parser in Glyph reports failure as <code>Array&lt;Issue&gt;</code>, where <code>Issue</code> is the built-in type with a <code>path</code> and a <code>message</code>. Until now the checker compared it with your own record types differently depending on where the record was declared. A record declared in the same module was refused against <code>Issue</code> by name, even when the shapes would have fit. A record imported from another module was not compared at all, so a real mismatch only showed up later in <code>tsc</code>.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and generates a runtime validator for every record type you declare. Every parser in Glyph reports failure as <code>Array&lt;Issue&gt;</code>, where <code>Issue</code> is the built-in type with a <code>path</code> and a <code>message</code>. Until now the checker compared it with your own record types differently depending on where the record was declared. A record declared in the same module was refused against <code>Issue</code> by name, even when the shapes would have fit. A record imported from another module was not compared at all, so a mismatch only showed up later in <code>tsc</code>.</p>
             <p>0.1.219 decides it by direction instead, the same way it already treats interfaces:</p>
             <ul>
-              <li><strong>An <code>Issue</code> where your record type is declared is refused, whatever the fields.</strong> Your record has its own validator, and that validator would reject an <code>Issue</code> at run time, so letting one through would give the type two answers.</li>
-              <li><strong>Your record where <code>Issue</code> is declared is compared field by field.</strong> Nothing validates an <code>Issue</code> at run time, so any record with a string <code>message</code> and a <code>path</code> array of strings or numbers fits, and extra fields are allowed. It is refused only where TypeScript refuses it.</li>
+              <li>An <code>Issue</code> where your record type is declared is refused, whatever the fields. Your record has its own validator, and that validator would reject an <code>Issue</code> at run time, so letting one through would give the type two answers.</li>
+              <li>Your record where <code>Issue</code> is declared is compared field by field. Nothing validates an <code>Issue</code> at run time, so any record with a string <code>message</code> and a <code>path</code> array of strings or numbers fits, and extra fields are allowed. It is refused only where TypeScript refuses it.</li>
             </ul>
 <pre data-check="expect-error E0204"><code>module main
 
@@ -23,10 +27,18 @@ pub fn load(text: string) -&gt; Result&lt;Array&lt;string&gt;, Array&lt;Problem&
 }
 // E0204: `Issue` is the issue every parser reports, and it is another
 // declaration than `Problem` whatever their fields (D49)</code></pre>
-            <p>The same program with <code>Problem</code> imported from another module now gets the same answer. Before 0.1.219 the imported spelling was not checked at all.</p>
+            <p>The same program with <code>Problem</code> imported from another module now gets the same answer. Before 0.1.219 the imported spelling was not checked at all. The messages on the other side name the field: "<code>A1</code> has no field <code>path</code>, which <code>Issue</code> requires".</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. Measured against 0.1.218, the program above with <code>Problem</code> imported from a sibling module passed both <code>check --no-tsc</code> and full <code>check</code> and is now refused. TypeScript accepts it, so this is a Glyph-only refusal, named by decision D49. Other programs that return a parser's issues as an imported record of a different shape were already refused by <code>tsc</code> under full <code>check</code>, and now Glyph reports them too.</p>
-            <p>To fix one, declare the error side as <code>Array&lt;Issue&gt;</code> (or <code>Array&lt;schema.Issue&gt;</code> in a module that declares its own <code>Issue</code>), or map each issue into your record with an object literal, such as <code>{ message: i.message }</code>. Both pass on 0.1.218 as well.</p>
-            <p>Some programs that were refused now pass: a record declared in the same module, with a <code>path</code> and a <code>message</code>, used where <code>Issue</code> is declared.</p>
-            <p>The example apps were checked against 0.1.219, and none of them is affected.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G647, filed with 0.1.212, when a module became able to declare its own <code>Issue</code>. One record got two verdicts depending on which file declared it, which is the inconsistency Glyph's import work has been removing everywhere. The common case is a function that parses JSON and returns a <code>Result</code> whose error side is the program's own error record: whether it compiled depended on where that record lived.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D49 and D95 were amended. The prelude <code>Issue</code> is judged the way D49 already judges an interface, by which side it is on. As the value, where a record or tagged union of the program is declared, it is another declaration and is refused whatever the record's shape. As the declared type, a record value is compared field by field, as <code>tsc</code> compares it with the prelude's declaration: <code>path</code> an array of <code>string</code>, <code>number</code>, <code>int</code> or a literal set, <code>message</code> a string, and <code>code</code>, when the record declares one, within the prelude's five literals. A field whose type the checker cannot read leaves the pairing to <code>tsc</code>. A drift test holds the <code>code</code> literal set to the prelude's declaration file.</p>
+            <p>The value-side refusal is Glyph's own for one shape: <code>tsc</code> accepts an imported <code>{ message: string }</code> there. It was kept because the record's validator would reject an issue at run time. G647 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you return a parser's issues, declare the error side as <code>Array&lt;Issue&gt;</code>, or convert each issue into your own record explicitly. Whichever module declares your record, Glyph now gives one answer. A record shaped like an issue, declared locally, can now stand where <code>Issue</code> is expected.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. Measured against 0.1.218 by running both versions, the program above with <code>Problem</code> imported from a sibling module passed both <code>check --no-tsc</code> and full <code>check</code> and is now refused. TypeScript accepts it, so this is a Glyph-only refusal, named by decision D49. Other programs that return a parser's issues as an imported record of a different shape were already refused by <code>tsc</code> under full <code>check</code>, and now Glyph reports them too.</p>
+            <p>To fix one, declare the error side as <code>Array&lt;Issue&gt;</code> (or <code>Array&lt;schema.Issue&gt;</code> in a module that declares its own <code>Issue</code>), or map each issue into your record with an object literal, such as <code>{ message: i.message }</code>. Both pass on 0.1.218 as well. Some programs that were refused now pass: a record declared in the same module, with a <code>path</code> and a <code>message</code>, used where <code>Issue</code> is declared. The 32 example apps pass under both versions, and the corpus script's 403 programs are unchanged.</p>

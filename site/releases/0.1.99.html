@@ -3,9 +3,13 @@ version: 0.1.99
 month: 2026-08
 date: 2026-08-31
 tags: breaking
+headline: Your editor tells you the type is wrong
+title: Type mismatch on let in the editor, before tsc runs
+description: Glyph 0.1.99 checks a let annotation against its value, so let x: string = 42 is E0204 while you type, not a TS2322 about generated code at build time.
+related: /answers/early-errors/, /answers/tooling/, /answers/upgrades/
 ---
-            <h3>Your editor tells you the type is wrong</h3>
-            <p>A <code>let</code> whose annotation disagreed with its value drew nothing from Glyph. TypeScript caught it at the end of the build and reported it against generated code, and the language server never runs TypeScript, so nothing said anything while you typed.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has its own checker and language server. Before this release, a <code>let</code> whose annotation disagreed with its value drew nothing from that checker. <code>tsc</code> caught it at the end of the build and reported it against generated code, and the language server never runs <code>tsc</code>, so nothing said anything while you typed.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>let x: string = 42
@@ -14,9 +18,24 @@ tags: breaking
 //         [TS2322] at build time, about the generated .ts</span>
 <span class="add">// 0.1.99: [E0204] type mismatch: expected `string`, found `number`</span></pre>
             </div>
-            <p>The error is Glyph's now, at the span you wrote, and the editor shows it as you type. Checked against every application in the repository: all 31 still build with no new diagnostics.</p>
-            <ul class="rel-list">
-              <li><span class="tag fixed">Fixed</span> <strong><code>glyph fix</code> removes a dead name from an import list.</strong> It used to answer <code>removed 0 unused import(s)</code> on a three-name import with two dead names, reporting success while changing nothing, so the warnings looked unfixable.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>E0001</code> names the escapes that work.</strong> It said "an invalid escape" and left you guessing; it lists <code>\n \t \r \" \\ \u{HEX}</code> now, and so does the agent reference, which never mentioned <code>\u{HEX}</code> at all. Someone wrote eleven lines of workaround for an escape that always worked.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>std/random</code> has its signatures in the agent reference</strong>, and <code>Rng.bool</code>'s probability is optional, which is what its own comment had promised.</li>
+            <p>The error is Glyph's now, at the span you wrote, and the editor shows it as you type. The language server needed no change, since it already forwards every type error. All 31 applications in the repository still build with no new diagnostics.</p>
+            <p>Three smaller fixes came from an outside field test:</p>
+            <ul>
+              <li><code>glyph fix</code> removes a dead name from an import list. It used to answer <code>removed 0 unused import(s)</code> on a three-name import with two dead names, reporting success while changing nothing, so the warnings looked unfixable.</li>
+              <li><code>E0001</code> names the escapes that work. It said "an invalid escape" and left you guessing; it now lists <code>\n \t \r \" \\ \u{HEX}</code>, and so does the bootstrap reference, which never mentioned <code>\u{HEX}</code> at all. A tester wrote eleven lines of workaround for an escape that had always worked.</li>
+              <li><code>std/random</code> has its signatures in the bootstrap reference, and <code>Rng.bool</code>'s probability is optional, which its own comment had promised.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>An error reported only by <code>tsc</code> shows up late, points at generated TypeScript, and never appears in the editor. For a type annotation, the most basic thing a typed language checks, that was the wrong compiler answering at the wrong time. G149 was found while testing the VS Code extension.</p>
+            <p>The other three items are documentation-shaped on purpose. Between 0.1.93 and 0.1.95 the reference that ships with the compiler changed by one line while the compiler got much more correct, so a reader starting fresh hit the same walls in the same order.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G149 (the annotated <code>let</code>), G152 (<code>glyph fix</code> inside a named import list), G153 (the escape table and <code>E0001</code>'s help), G154 (<code>std/random</code> in the reference) and G155 (<code>Rng.bool</code>'s default, implemented rather than deleted from the comment).</p>
+            <p>Review caught a defect in the <code>fix</code> rewrite before the release that would have destroyed source: removing an unused import also removed the line below it, and two adjacent dead imports panicked. Two regression tests now pin it. Two existing tests encoded the old behaviour, one locking in what G152 changed and one using a fixture G149 now catches; both were corrected rather than worked around.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A type mismatch on a <code>let</code> is underlined as you type it, with Glyph's own message. <code>glyph fix</code> now cleans up partly used imports, and a bad string escape tells you which escapes exist.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This is the first release carrying the Breaking marker, and it is Breaking. It was established by running the smallest affected program under both versions: with a <code>let</code> annotation that disagrees with its value, <code>glyph check --no-tsc</code> exits 0 on 0.1.98 and 1 on 0.1.99. Under a full build the program was already refused by <code>tsc</code> with TS2322, so a project that runs full <code>glyph build</code> sees a different error code on a program that was failing anyway. If you run <code>--no-tsc</code> in a fast step, correct the annotation or the value the message names.</p>

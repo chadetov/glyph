@@ -3,9 +3,13 @@ version: 0.1.101
 month: 2026-09
 date: 2026-09-02
 tags: breaking
+headline: A note on an example line no longer verifies a false claim
+title: Doc-comment example tests that passed when they should fail
+description: Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass.
+related: /answers/verifiability/, /answers/generated-docs/, /answers/tooling/
 ---
-            <h3>A note on an example line no longer verifies a false claim</h3>
-            <p>Writing a <code>//</code> note on the first line of a wrapped <code>@example</code> deleted the assertion. The example still ran, and still reported success, having checked something else.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that transpiles to TypeScript, and it lets you write executable examples above a function with <code>@example</code>; the build runs them and fails when one is false. Writing a <code>//</code> note on the first line of a wrapped <code>@example</code> deleted the assertion. The example still ran, and still reported success, having checked something else.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>@example has_bug(3)
@@ -20,6 +24,20 @@ pub fn has_bug(n: number) -&gt; bool {
 <span class="del">// before: 1 of 2 example(s) failed  &lt;- the noted one passed</span>
 <span class="add">// now:    2 of 2 example(s) failed</span></pre>
             </div>
-            <p>Two identical false claims, and only one was caught. The comment merged into the annotation's argument text, the assertion's right-hand side went with it, and an example with no comparison left is treated as asserting the expression is true. It fired in both directions: a module of nine examples had five false claims pass, and the same defect failed five true ones.</p>
-            <p>The parser now keeps a comment out of the argument text it captures, so the assertion survives. Formatting also reaches its final shape in one pass, and a comment written above one annotation stays with that annotation instead of moving to the one above it.</p>
-            <p class="rel-note">Also here: <code>glyph build --watch</code> rebuilds nested projects and catches edits that land mid-build, a tsc error is reported against the project that caused it, only the standard-library modules a program reaches are written out, and deleting a hand-written <code>extern/</code> shim no longer leaves a stale copy that fails every later build.</p>
+            <p>Two identical false claims, and only one was caught. The comment merged into the annotation's argument text, the assertion's right-hand side went with it, and an example with no comparison left is treated as asserting the expression is true. It fired in both directions: a module of nine examples had five false claims pass, and the same defect failed five true ones. The parser now keeps a comment out of the argument text it captures.</p>
+            <p>Formatting also reaches its final shape in one pass, so <code>glyph fmt --check</code> no longer fails on output <code>fmt</code> just produced, and a comment written above one annotation stays with it instead of moving to the one above.</p>
+            <p>The rest of the release is the multi-project dev loop. <code>glyph build --watch</code> exists and rebuilds nested projects, including an edit that lands mid-build. A <code>tsc</code> error in a multi-project build is quoted against the project that caused it. Only the standard-library modules a program reaches are written out; a one-import program used to get 37. And deleting a hand-written <code>extern/</code> shim no longer leaves a stale copy that fails every later build.</p>
+
+<h2 id="why">Why</h2>
+            <p>An example that reports a false claim as verified is worse than no example, because it is evidence you trust. The bug was found by review of two rejected attempts at the formatter fix, G151; the entry that had called that formatter bug harmless was what let both attempts be judged against the wrong premise. G161 came out of the same read: the comment that moved to the wrong annotation was a fixed point, so <code>--check</code> passed on the damage forever.</p>
+            <p>The watch mode came from a hybrid Vite app, where the Glyph half was compiled by hand next to Vite's own reload.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G160 (the lost assertion), G161 (the misplaced comment), G151 (the two-pass format, one defect with G160), G123 (<code>--watch</code>), G115 (materializing only reached modules) and G107 (errors remapped to the right project). G60 was already fixed and closed with no code written.</p>
+            <p>Two planned items moved out on purpose. Reformatting the repository's own Glyph files to match <code>fmt</code> (G158) and making the benchmark fixtures compile (G159) went to a later release, because this one already carried a verifiability fix and three regressions found and fixed in review, and a 92-file reformat on top would have made the diff unreviewable. Those regressions were: <code>fmt</code> rewriting the inside of string literals, comments moved out of bracketed argument lists with trailing whitespace left behind, and module pruning that broke <code>extern/*.ts</code> shims. A fourth finding, G162, a bare literal statement that <code>fmt</code> prints so it reparses as a call, was filed for later.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you use <code>@example</code>, put notes where you like; the assertion stays. Run <code>glyph build --watch</code> next to your bundler instead of rebuilding by hand.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. From 0.1.99 on, the marker comes from running the smallest affected program under both versions. Here the affected programs are ones with a <code>//</code> note on an <code>@example</code> line: an example that was passing because its comparison had been swallowed now runs the comparison, and if the claim is false the build fails. A true example that the same defect was failing now passes. Fix the function or the example, whichever is wrong.</p>

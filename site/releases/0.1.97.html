@@ -2,9 +2,13 @@
 version: 0.1.97
 month: 2026-08
 date: 2026-08-30
+headline: A function keeps its type across a module boundary
+title: Cross-module function return types, checked by the compiler
+description: Glyph 0.1.97 types a call into another module, so a field typo on its result is E0210 at your line instead of a TypeScript error about generated code.
+related: /answers/imports/, /answers/early-errors/, /releases/0.1.96/
 ---
-            <h3>A function keeps its type across a module boundary</h3>
-            <p>Calling a <code>pub fn</code> in another module gave back a value Glyph knew nothing about, so the answer came from TypeScript instead, about code you did not write.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs its own checks before <code>tsc</code> sees the output. Until this release those checks lost track of a value the moment it came back from a function in another module. Calling a <code>pub fn</code> from a sibling module returned something Glyph knew nothing about, so the answer to a mistake came from TypeScript instead, about code you did not write.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>import lib { make }
@@ -19,8 +23,23 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 //         "This is a TypeScript back-end error mapped to your Glyph source."</span>
 <span class="add">// 0.1.97: [E0210] type `User` has no field `naem`</span></pre>
             </div>
-            <p>The compiler could already reach across a module for a type, a union and a string-literal union. A function had no equivalent, so every cross-module call answered "unknown" and every inference downstream of it stopped. TypeScript caught this particular typo at the end of the build and reported it against generated output; what changes is that Glyph answers it, at the span you wrote, naming the type.</p>
-            <ul class="rel-list">
-              <li><span class="tag fixed">Fixed</span> <strong>A namespace import and a named import give the same answer.</strong> A nested pattern like <code>tree.Node({ left: tree.Node({ ... }) })</code> compiled under <code>import tree { Node }</code> and was <code>E0300</code> under <code>import tree</code>. Which spelling you chose decided whether your program built.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A match on a union whose payload comes from another module is checked.</strong> Leaving out one of the payload's variants built clean, passed <code>tsc --strict</code>, and threw at run time. It is <code>E0200</code> now, naming the variant you left out. Found by review of the fix above, which had closed only the other direction across the same boundary.</li>
+            <p>The compiler could already reach across a module for a type, a union and a string-literal union. A function had no equivalent, so every cross-module call answered "unknown" and every inference after it stopped. It now has one: the compiler's database gained a query for an exported function's signature, next to the one for exported types.</p>
+            <p>Two more fixes on the same boundary:</p>
+            <ul>
+              <li>A namespace import and a named import give the same answer. A nested pattern like <code>tree.Node({ left: tree.Node({ ... }) })</code> compiled under <code>import tree { Node }</code> and was <code>E0300</code> under <code>import tree</code>, so the spelling you chose decided whether your program built.</li>
+              <li>A <code>match</code> on a local union whose payload is a union from another module is checked. Leaving out one of the payload's variants built clean, passed <code>tsc --strict</code>, and threw at run time. It is <code>E0200</code> now, naming the variant you left out.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>TypeScript did catch the field typo above, at the end of the build, but it reported it against generated output with a note that the error came from the back end. The point of Glyph's own checker is to answer at the span you wrote and name the type you wrote. Losing every type at a module boundary meant that, in any program with more than one file, most of that promise lapsed at the first call.</p>
+            <p>The third fix was found by review of the namespace fix. That one closed one direction across the boundary; the reverse, a local union carrying an imported payload, had no variant list to require, so its inner match went unchecked.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This closes G133, the missing cross-module function signature, and G132, a match arm that fell back to reading <code>.value</code> because its scrutinee had no type; with the signature known, that guess is no longer reached. It also closes the namespace half of G140. Two spellings of one import giving two answers is what G75 had already settled Glyph does not do, so the fix went into the checker's view of the imported union, with the same generic substitution a local union gets, rather than into a further lookup in the emitter.</p>
+            <p>An earlier version of these notes said 0.1.96 gave no diagnostic at all for the typo. That was wrong: 0.1.96 reported the TS2339 shown above. The improvement is who answers and where, not that the mistake used to go unnoticed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Split a program into modules and the checker keeps working across them: hover, field errors and match coverage on a value returned from another file behave the way they do on a local one. You no longer need an annotation on a <code>let</code> just to get a Glyph diagnostic for a cross-module call's result.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>The Breaking marker starts at 0.1.99, so this release was not measured against 0.1.96. Going by the notes, more of your program now has a type, and that can surface Glyph errors where there were none, such as the <code>E0200</code> on an imported payload, a match that used to throw at run time. A program <code>tsc</code> already rejected may now be rejected by Glyph first with a different code. The namespace fix only accepts programs that were refused. Fix what the new message names; no other change is needed.</p>

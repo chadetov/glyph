@@ -2,9 +2,13 @@
 version: 0.1.98
 month: 2026-08
 date: 2026-08-31
+headline: A two-binding loop keeps the guarantee a one-binding loop has
+title: for i, x in xs: exhaustive match on the loop element
+description: Glyph 0.1.98 types the element of a two-binding for loop, so a match on a string-literal union in it is checked, and adds E0112 for unreachable modules.
+related: /answers/verifiability/, /releases/0.1.97/
 ---
-            <h3>A two-binding loop keeps the guarantee a one-binding loop has</h3>
-            <p>Adding an index to a <code>for</code> used to cost you a compiler check, and the compiler suggested the thing that threw the check away.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-like language whose compiler emits TypeScript and checks things <code>tsc</code> does not, among them that a <code>match</code> on a string-literal union names every member. In 0.1.97, adding an index to a <code>for</code> loop cost you that check, and the compiler suggested the fix that threw the check away.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>type Cmd = { op: "set" | "clear" }
@@ -22,8 +26,19 @@ fn run(xs: Array&lt;Cmd&gt;) -&gt; number {
 //         Help: Add an `else` arm.  ...which forfeits the guarantee.</span>
 <span class="add">// 0.1.98: [E0200] non-exhaustive match on `Cmd.op`: missing `"clear"`</span></pre>
             </div>
-            <p>The loop element had no type in the two-binding form, so a string-literal union read through it decayed to plain <code>string</code>. Writing <code>for c in xs</code> instead was checked correctly; adding the index was not. Each loop name carries its own span now, and <code>examples/apps/sheet</code> dropped the annotation it had been carrying for this.</p>
-            <ul class="rel-list">
-              <li><span class="tag added">Added</span> <strong><code>E0112</code>, a module nothing can reach.</strong> No <code>pub</code>, no <code>main</code>, and no import anywhere naming it. That used to build clean and surface later as a TypeScript error about a module with no exports.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>An import your <code>@example</code> uses is not unused.</strong> The build runs those examples, so a name they reference counts, including one used only in a match arm's pattern or as a type argument.</li>
-            </ul>
+            <p>The loop element had no type in the two-binding form, so a string-literal union read through it decayed to plain <code>string</code>. <code>for c in xs</code> was checked correctly; <code>for i, c in xs</code> was not. Each loop name now carries its own source span, which is what the typechecker needed to give it a type.</p>
+            <p>Two smaller additions. <code>E0112</code> reports a module nothing can reach: no <code>pub</code>, no <code>main</code>, and no import anywhere naming it. That used to build clean and surface later as a TypeScript error about a module with no exports. And an import that only an <code>@example</code> uses no longer draws <code>E0106</code>, the unused-import warning, since the build runs those examples. That includes a name used only in a match arm's pattern or as a type argument.</p>
+
+<h2 id="why">Why</h2>
+            <p>The <code>E0218</code> was a downgrade, not a wrong answer, but its help text pointed at an <code>else</code> arm, and an <code>else</code> arm is exactly what stops the compiler from telling you when a new member is added to the union later. The example app <code>examples/apps/sheet</code> had been carrying a type annotation whose comment said it was there for this gap; it was deleted in this release and the app still builds with its examples and <code>tsc --strict</code> passing.</p>
+            <p>This release was first scheduled around a different bug, a two-binding loop over <code>array.slice</code> binding a string index. When the plan was re-run before work started, that bug no longer reproduced; it had been fixed releases earlier. The narrower diagnostic gap above is what remained, and that is what shipped.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The fix keeps D30, the rule that a string-literal union is matched exhaustively, alive inside a loop. It closes G37 and G67 (the loop element type and the lost exhaustiveness), G124 (the unreachable module, now <code>E0112</code>) and G106 (<code>@example</code> references in the unused-import lint).</p>
+            <p>Review caught three defects in the first cut. <code>E0112</code> fired on a module whose only entry point was an <code>@example</code> the same build ran, printing "nothing here is reachable" beside "1 example(s) passed". The <code>E0106</code> fix walked an arm's body but not its pattern, and missed a call's type arguments. All three were fixed before the release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Write the loop with or without an index; the element is typed the same way and the match inside it is checked the same way. If <code>E0112</code> appears, a file in your project is dead code or is missing a <code>pub</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not measured: the Breaking marker begins with 0.1.99. The notes show two ways a program that built under 0.1.97 can now fail. A match inside a two-binding loop that skipped a union member was <code>E0218</code> before and is <code>E0200</code> now, still an error in both. A module with no <code>pub</code>, no <code>main</code> and no importer now reports <code>E0112</code>. Add the missing arm, or export or remove the module.</p>

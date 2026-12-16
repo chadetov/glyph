@@ -2,9 +2,13 @@
 version: 0.1.105
 month: 2026-09
 date: 2026-09-03
+headline: A match that could not compile no longer type-checks clean first
+title: Non-exhaustive match on bool reported at check, not emit
+description: Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first.
+related: /answers/verifiability/, /answers/early-errors/, /releases/0.1.106/
 ---
-            <h3>A match that could not compile no longer type-checks clean first</h3>
-            <p>Seven places in the checker each decided whether a match had a catch-all arm, and they did not agree. Four of them treated a capitalised bare name as one, on the reasoning that a boolean has no constructors so the name must be a variable.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and refuses a <code>match</code> that does not cover every case. To do that it has to know when an arm is a catch-all that absorbs everything left. Seven places in the checker each decided that, and they did not agree. Four of them treated a capitalised bare name as a catch-all, on the reasoning that a boolean has no constructors, so the name must be a variable.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>match ready {
@@ -18,6 +22,18 @@ date: 2026-09-03
 <span class="add">// now:    E0209 non-exhaustive match on bool:</span>
 <span class="add">//         `false` not covered</span></pre>
             </div>
-            <p>The reasoning was wrong, and the rest of the compiler had already settled it: a capitalised name in a pattern resolves as a reference, not a binding, and every emitted form turns it into a tag test. A pattern that binds nothing and tests a tag absorbs nothing, so calling it a catch-all certified a match the emitter could not build. The compiler was saying your program was fine and that it could not compile it.</p>
-            <p>All seven now ask one question, and it takes the strict answer wherever two readings were defensible.</p>
-            <p class="rel-note">Nothing that compiled before is rejected now. Across 31 applications, the corpus, the negative tests and the paired demos, every diagnostic is unchanged and all 1,149 emitted TypeScript files are byte-identical. The cases that changed are ones the old checker passed and then failed later.</p>
+            <p>The reasoning was wrong, and the rest of the compiler had already settled it: a capitalised name in a pattern resolves as a reference to something, not a new binding, and every emitted form turns it into a tag test. A pattern that binds nothing and tests a tag absorbs nothing, so calling it a catch-all certified a match the emitter could not build. The compiler was saying the program was fine and that it could not compile it.</p>
+            <p>All of those sites now call one function, and it takes the strict answer wherever two readings were defensible. This is a small release on purpose: that one change is all it carries.</p>
+
+<h2 id="why">Why</h2>
+            <p>One question with several answers inside a compiler is how a check ends up passing a program that fails later. This one mattered beyond the bug, because the next release, 0.1.106, records which match arms cover which variants, and a disagreement here would have been recorded too. Fixing it alone first meant any change in diagnostics could be traced to this and nothing else.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The rule is the one D9 states: a PascalCase name at the head of a pattern is a reference to a variant, never a binding. The new function takes the kind of scrutinee as an argument, because two things do depend on it: a lowercase name is a binding unless the union declares it as a variant, and an object pattern made only of bindings absorbs a record and nothing else. Where two readings were defensible, the strict one was taken. An object pattern counts only over a record, so <code>match b { { } =&gt; 1 }</code> still reports E0209. An array pattern is never a catch-all, because arrays have their own exact length check.</p>
+            <p>The one-line version, treating any pattern that cannot fail as a catch-all, was turned down because it would have silenced that E0209. The release closes G168. A related asymmetry, G169, was deliberately left for later because it belongs to a different rule and folding it in would have spoiled the empty diagnostic diff this release was judged by.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write a <code>match</code> that mixes literals and names, the error now comes from the checker, says which case is missing, and shows up in the editor, instead of an "not implemented yet" from the emitter at build time.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. Across 31 applications, 62 corpus files, 36 negative tests, 7 checked cases and an outside app, every diagnostic is unchanged and all 1,149 emitted TypeScript files are byte-identical. The programs whose result changed are ones the old checker passed and the emitter then refused, so nothing that built before is rejected now. No change is needed.</p>

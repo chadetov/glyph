@@ -2,9 +2,13 @@
 version: 0.1.100
 month: 2026-09
 date: 2026-09-01
+headline: Reading a response body as text
+title: Read an HTTP response body as text with http.to_text
+description: Glyph 0.1.100 adds http.to_text, so a client reads the exact bytes a server sent instead of a JSON body printing as [object Object] with no error.
+related: /answers/web-serving/, /answers/typed-apis/
 ---
-            <h3>Reading a response body as text</h3>
-            <p>A client had no way to ask for a response as text. The body arrives best-effort JSON-parsed, so printing it went through <code>string.from</code> and a JSON body rendered as <code>[object Object]</code>, silently.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript and ships its own standard library, including an HTTP client in <code>std/http</code>. That client had no way to ask for a response as text. The body arrives best-effort JSON-parsed, so printing it went through <code>string.from</code>, and a JSON body rendered as <code>[object Object]</code>, silently. 0.1.100 is a small release that adds the missing accessor.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>match http.to_text(response) {
@@ -15,5 +19,18 @@ date: 2026-09-01
 <span class="del">// before: string.from(response.body) -&gt; [object Object]</span>
 <span class="add">// now:    the exact bytes the server sent</span></pre>
             </div>
-            <p><code>Response</code> now carries the unparsed body alongside the parsed one, mirroring what <code>Request</code> has always done for signature verification. The parsed value is lossy: a <code>text/plain</code> body of <code>42</code> parses to a number, so it cannot tell you what arrived. <code>to_text</code> reads the bytes instead.</p>
-            <p class="rel-note">Two items planned for this release are still open because both are API decisions rather than fixes: whether <code>http.get</code> should require a timeout the way <code>tls.connect</code> does, and how an <code>Option</code> field should read an explicit <code>null</code> from ordinary JSON.</p>
+            <p><code>Response</code> now carries the unparsed body, <code>raw</code>, alongside the parsed one, mirroring the <code>raw</code> that <code>Request</code> already carried so a handler could verify a signature over the exact bytes. <code>to_text</code> reads it.</p>
+
+<h2 id="why">Why</h2>
+            <p>The parsed value is lossy and cannot tell you what arrived. A <code>text/plain</code> body of <code>42</code> parses to the number 42, a body of <code>"hi"</code> to the string <code>hi</code>, and an empty body to <code>null</code>. And converting an object to a string is legal and silent in JavaScript, so the <code>[object Object]</code> output came with no diagnostic anywhere in the pipeline.</p>
+            <p>The accessor is also in the typechecker's table of standard library signatures. Without that, its return type would be unknown, the exhaustiveness check would never fire, and a <code>match</code> with only an <code>Ok</code> arm would compile, pass <code>tsc --strict</code>, and throw at run time.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This closes G118. <code>to_text</code> returns a <code>Result</code> even though, today, every response carries its bytes and the answer is always <code>Ok</code>. Whether a non-text <code>content-type</code> should be an <code>Err</code> was left open rather than guessed.</p>
+            <p>Two items planned for this release did not ship, because both are decisions about the public API rather than fixes: whether <code>http.get</code> should require a deadline the way <code>tls.connect</code> does (G128), and how an <code>Option</code> field should read an explicit <code>null</code> from ordinary JSON (G91). Both moved to the next release with the choice written down. The release also filed two findings for 0.1.101: 121 of 284 tracked <code>.glyph</code> files disagreed with <code>glyph fmt</code> (G158), and two of the three token-count benchmark fixtures did not compile (G159).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you print or log a response, use <code>http.to_text(response)</code> and handle the <code>Err</code> arm the compiler asks for. Keep reading <code>body</code> when you want the parsed JSON, or better, validate it with your type's own <code>parse</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking by what changed: the release adds a function and a field and refuses nothing. The release notes carry no Breaking marker and the tag is absent from the front matter, though the notes do not record a run against 0.1.99. No change to existing code is needed.</p>

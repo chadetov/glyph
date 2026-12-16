@@ -2,9 +2,28 @@
 version: 0.1.16
 month: 2026-07
 date: 2026-07-25
+headline: Private by default, structural interfaces, defer and std/task
+title: Private-by-default modules, interfaces, defer, Promise.all
+description: Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency.
+related: /answers/language/, /from-typescript/, /answers/greppability/
 ---
-            <h3>Language-design completeness</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language with TypeScript's look that compiles to TypeScript, with fewer ways to write the same thing. 0.1.16 fills gaps a general-purpose language is expected to cover, each in a form that stays close to TypeScript.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> Structural <code>interface</code>s and generic bounds (<code>fn f&lt;T: Named&gt;(x: T)</code>); module visibility (private by default, <code>pub</code> to export, so the public API is <code>grep '^pub'</code>); digit separators in numeric literals; and <code>defer</code> for deterministic cleanup on every exit path.</li>
               <li><span class="tag added">Added</span> <code>std/task</code>: <code>all</code> (concurrent join, fail-fast), <code>race</code>, and <code>all_settled</code> over the promise model.</li>
             </ul>
+            <p>Some detail on each. An <code>interface</code> lists method signatures and fields, emits a TypeScript <code>interface</code>, and works as an ordinary type or as a bound, which <code>tsc</code> enforces through an <code>extends</code> clause. A declaration without <code>pub</code> is no longer exported, and importing it from another module is E0105 at the import. <code>defer &lt;expr&gt;</code> runs its expression when the enclosing block exits by any path, including a thrown error; several defers run last in, first out. Digit separators such as <code>1_000_000</code> already worked, but malformed ones like <code>1_</code> or <code>1__0</code> leaked a raw <code>tsc</code> error and are now E0001 from the lexer. <code>std/task</code> also exports a <code>Settled&lt;T&gt;</code> type for <code>all_settled</code>'s results.</p>
+
+<h2 id="why">Why</h2>
+            <p>A pass over the language against what a statically typed language is expected to carry turned up these five. Without visibility, every declaration was part of a module's public surface, and the only way to find the public API was to read everything. Without <code>defer</code>, cleanup on every exit path meant a hand-written <code>try</code>/<code>finally</code>. The same pass wrote into the spec the semantics Glyph inherits from JavaScript (evaluation order, value versus reference, <code>==</code> meaning <code>===</code>, the single-threaded garbage-collected model), so they are stated guarantees rather than accidents.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D33 is module visibility, and the choice was private by default with <code>pub</code> to export, over public by default with a <code>priv</code> marker. It is safe by default, the public API is one search away, and it had to be decided before 1.0 froze the default. <code>fn main</code> is always exported because the runner imports it, so single-file programs are unaffected, and a private record's descriptor and a union's constructors follow the type's visibility.</p>
+            <p>D34 chose structural interfaces over a nominal <code>trait</code> with <code>impl</code> blocks, because Glyph's records are already structural and a second identity model would fight them. An interface has no runtime descriptor, like an imported <code>.d.ts</code> type. D35 chose <code>defer</code> over TypeScript's <code>using</code> binding: it works with any cleanup expression and the existing standard library with no <code>Symbol.dispose</code> retrofit, and it is easy to search for. <code>std/task</code> cannot force-cancel a running task, since JavaScript has no way to; a failure in <code>all</code> abandons the other results rather than stopping their work, and the module documents passing an <code>AbortSignal</code> for cooperative cancellation.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>The exported surface of a module is whatever carries <code>pub</code>, and cleanup code can sit next to the resource it releases. The E0105 message here said "not exported" for both a private name and a missing one; telling them apart was filed as follow-up work. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show that this release refuses programs 0.1.15 accepted. Any multi-module program that imports a declaration not marked <code>pub</code> now fails with E0105: add <code>pub</code> to every <code>fn</code>, <code>type</code>, <code>const</code>, <code>component</code> or <code>interface</code> another module imports. A numeric literal with a misplaced <code>_</code> is now E0001 rather than a <code>tsc</code> error; it failed before as well, just later.</p>

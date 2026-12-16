@@ -2,11 +2,30 @@
 version: 0.1.13
 month: 2026-07
 date: 2026-07-24
+headline: The type check is no longer silently optional
+title: Missing tsc fails the build; unknown annotations are errors
+description: Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221.
+related: /answers/verifiability/, /answers/upgrades/, /releases/0.1.14/
 ---
-            <h3>Close the boundary</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language that reads like TypeScript and compiles to it, with its own checker in front of <code>tsc</code>. 0.1.13 closes two places where a check the compiler advertised could be skipped without anyone noticing.</p>
             <ul class="changelist">
-              <li><span class="tag changed">Changed</span> The type check is no longer silently optional. <code>glyph run</code>, <code>build</code>, and <code>publish</code> now stop with a non-zero exit when <code>tsc</code> is missing instead of quietly running unchecked. Pass <code>--no-check</code> if you really want to skip it.</li>
+              <li><span class="tag changed">Changed</span> The type check is no longer silently optional. <code>glyph run</code>, <code>build</code>, and <code>publish</code> now stop with a non-zero exit when <code>tsc</code> is missing instead of quietly running unchecked. Pass <code>--no-check</code> if you want to skip it.</li>
               <li><span class="tag added">Added</span> An unknown annotation is now a hard error (<code>E0221</code>). A typo like <code>@puer</code> no longer compiles as if it meant something; the recognized set is <code>@example</code>, <code>@doc</code>, <code>@redact</code>, <code>@open</code>, <code>@pure</code>, <code>@public</code>.</li>
               <li><span class="tag changed">Changed</span> The manifesto states the productivity claim as a hypothesis to measure, not a number we have earned. No figure until the study runs.</li>
               <li><span class="tag added">Added</span> A CI gate that keeps every package version in sync and flags when the published npm release falls behind the repo.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The <code>tsc</code> pass over emitted TypeScript is part of the guarantee Glyph makes. Before this release, on a machine without TypeScript, <code>run</code>, <code>build</code> and <code>publish</code> printed a warning and carried on, so the check vanished and the build still looked green. An annotation typo had the same shape of problem: the spec said an unknown annotation is an error, the typechecker's own comment said it already was, and <code>@puer</code> compiled anyway, looking like it meant <code>@pure</code>.</p>
+            <p>The version gate exists because a half-bumped release, with the Rust crate and the npm packages on different numbers, is easy to ship by accident, and a reviewer had once evaluated a package that was two versions behind the repository.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The annotation rule is D27, now enforced as written. On the checked path, which is the default, a missing <code>tsc</code> is an exit with a message pointing at <code>--no-check</code>; <code>publish</code> refuses outright, because shipping an unchecked package quietly is the one thing it must not do. Skipping the check is still possible, but only when you ask for it by name.</p>
+            <p>The release was planned with six items and shipped four. Typing Node builtins without an install, and deciding what happens when an imported <code>.d.ts</code> type sits in a <code>.parse</code> position, both needed design work and moved to a later release. The roadmap entry for this release lists the Node builtins work as done; the commit that shipped 0.1.13 says it moved, and this page follows the commit.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If the compiler reports a clean build, the <code>tsc</code> pass ran. If an annotation compiles, the compiler knows what it means. Install TypeScript in any project that builds with Glyph. This is an old release; use the newest version to try Glyph today.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show two ways a setup that worked under 0.1.12 now stops: a build on a machine without <code>tsc</code> exits non-zero (install <code>typescript</code>, or pass <code>--no-check</code> deliberately), and a file with an annotation outside the recognized set is E0221 (fix the spelling or remove it).</p>

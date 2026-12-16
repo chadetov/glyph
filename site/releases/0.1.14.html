@@ -2,11 +2,30 @@
 version: 0.1.14
 month: 2026-07
 date: 2026-07-24
+headline: Use installed npm packages without writing an adapter
+title: Use npm packages and zod from a typed language, no adapter
+description: Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch.
+related: /answers/imports/, /answers/react/, /answers/typed-apis/, /releases/0.1.13/
 ---
-            <h3>Use your npm dependencies without an adapter</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs on Node and in the browser like any TypeScript project. 0.1.14 is the first release of its interop work: npm packages you have installed can be imported and used with no hand-written declaration file in between.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> An installed package that ships its own types (or has an <code>@types/...</code>) now type-checks and runs with no hand-written <code>.types/</code> stub. The build points <code>tsc</code> at your project's <code>node_modules</code>. Real zod works inline: <code>z.object</code>, <code>z.string</code>, <code>.parse</code>, all checked against zod's own types.</li>
-              <li><span class="tag added">Added</span> <code>glyph gen dts &lt;package&gt;</code> and <code>glyph gen zod &lt;package&gt;</code> resolve an installed package by name and materialize its types into committed Glyph types with runtime validators, so a value crossing the boundary gets a real <code>T.parse</code> instead of a presence check.</li>
+              <li><span class="tag added">Added</span> An installed package that ships its own types (or has an <code>@types/...</code>) now type-checks and runs with no hand-written <code>.types/</code> stub. The build points <code>tsc</code> at your project's <code>node_modules</code>. zod itself works inline: <code>z.object</code>, <code>z.string</code>, <code>.parse</code>, all checked against zod's own types.</li>
+              <li><span class="tag added">Added</span> <code>glyph gen dts &lt;package&gt;</code> and <code>glyph gen zod &lt;package&gt;</code> resolve an installed package by name and materialize its types into committed Glyph types with runtime validators, so a value crossing the boundary gets a full <code>T.parse</code> instead of a presence check.</li>
               <li><span class="tag added">Added</span> JSX prop spread: <code>&lt;input {...register("email")} /&gt;</code>, the react-hook-form idiom, now lowers to an object spread in the props with no adapter.</li>
               <li><span class="tag added">Added</span> <code>extern_ts("...")</code>, a scoped escape hatch for the TypeScript idioms Glyph's grammar does not spell (a value-derived <code>z.infer&lt;typeof s&gt;</code>, a raw runtime call). It emits raw TypeScript that <code>tsc</code> still checks, in both type and expression position, and every use is greppable.</li>
             </ul>
+            <p>The mechanism behind the first item is small: the generated <code>tsconfig</code> now maps <code>"*"</code> to the project's <code>node_modules</code>, found by walking up to the nearest directory with a <code>.git</code> or <code>package.json</code>. Project imports are emitted as relative paths, so the wildcard only catches external packages. A call that zod does not define is an error mapped back to your Glyph line, and the result of a parse is fully typed.</p>
+
+<h2 id="why">Why</h2>
+            <p>Every dependency used to need a bespoke adapter file, and that was the main reason a React developer who built an app in Glyph said they would not use it. Libraries like react-hook-form and zod are not optional in a TypeScript codebase. The question of how to fix this without giving up runtime validation at the boundary (Q43) had been open since 0.1.2, and this release is where it was decided and the first part built.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Q43 was resolved as a phased hybrid. Phase 1 loads the types an installed package already ships. Phase 2 materializes data types into committed Glyph code where you choose, through <code>gen dts</code> or <code>gen zod</code> with a package name, so those values get runtime validators. Phase 3 is the escape hatch and the React grammar it needs. The option of trusting every <code>.d.ts</code> as if validated was rejected, because it gives up verifiability at the boundary, and materialization is opt-in per module rather than automatic on import, to keep build cost predictable and the generated code visible.</p>
+            <p>D29 adds <code>extern_ts</code>. In type position it emits its string as a TypeScript type and Glyph treats the result as opaque; in expression position it is typed <code>unknown</code>, so you must narrow or validate it. <code>tsc</code> still checks the raw text and every use of it. A native value-derived type was not built at this point because the escape hatch covered it; that came later as D32 (<code>typeof</code>). D6 gained the prop spread form. <code>gen openapi</code> stays file-based, because <code>package.json</code> has no field that points at an OpenAPI document.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An installed package's own types are enough to use it from Glyph. A package you have not materialized is type-checked but its outputs are not validated at run time, which is the same trust you give it in TypeScript. Leaf values in materialized types were still shallow here: an integer field checked as a number. This is an old release; interop has gone much further since, so try the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only additions; a project with no dependencies emits the same <code>tsconfig</code> as before. If you kept hand-written stubs under <code>.types/</code> for packages that ship their own types, you can delete them.</p>

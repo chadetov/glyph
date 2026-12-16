@@ -2,9 +2,29 @@
 version: 0.1.18
 month: 2026-07
 date: 2026-07-25
+headline: Governance docs, glyph bench, and inlay hints in the language server
+title: Inlay type hints, quick-fixes and a benchmark runner
+description: Glyph 0.1.18 adds inlay type hints, lint warnings and an unused-import quick-fix to the language server, glyph bench, and the project's governance docs.
+related: /answers/tooling/, /maintainers/, /contribute/
 ---
-            <h3>Governance, distribution, and editor tooling</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and ships its own language server for any LSP editor. 0.1.18 works on the parts of a project around the compiler: the editor, a benchmark runner, and the documents an open-source project is expected to have.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> The standard OSS surface: a Code of Conduct, a security policy, governance and maintainers docs, an RFC process, and a deprecation policy; plus distribution and deployment guides.</li>
+              <li><span class="tag added">Added</span> The standard open-source surface: a Code of Conduct, a security policy, governance and maintainers docs, an RFC process, and a deprecation policy; plus distribution and deployment guides.</li>
               <li><span class="tag added">Added</span> <code>glyph bench</code> (ns/op per <code>bench_*</code>), and LSP warning-tier lints, a remove-unused-import quick-fix, and inlay type hints on untyped <code>let</code>.</li>
             </ul>
+            <p>In the editor, an untyped <code>let x = 1</code> now shows its inferred type after the name as an inlay hint. An annotated binding shows nothing, and a type the checker could not infer, or <code>unknown</code>, is skipped rather than shown as noise. The warnings <code>glyph build</code> already printed (E0106 unused import, E0107 unused <code>let</code>, E0108 unreachable code) now appear in the editor and through the MCP server too, and a code action deletes a fully unused import line, the same edit <code>glyph fix</code> makes from the command line.</p>
+            <p><code>glyph bench</code> finds every <code>pub fn bench_*()</code> with no parameters, builds it, warms it up and runs it in a time-boxed loop, and reports nanoseconds per operation and operations per second. It needs <code>tsx</code> on the path.</p>
+
+<h2 id="why">Why</h2>
+            <p>The lints existed but were computed only at build time, so you saw them in the terminal and not where you were typing. Inlay hints answer the question "what type did that get" without a hover. On the project side, the repository had no Code of Conduct, no private path to report a security issue, and no written account of who decides what; the maintainers document states plainly that the project has one maintainer.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>No language decision was made in this release, and it closes no gap entry. <code>glyph bench</code> times code on the JavaScript runtime the program runs on, so the numbers describe the emitted TypeScript rather than a separate interpreter. The quick-fix removes only an import whose every name is unused, matching <code>glyph fix</code>, so the edit cannot change behaviour. The governance document describes a single lead maintainer with other maintainers, a decision process, conflict resolution and a succession plan, and the stability document gained a release cadence and a deprecation policy. Language changes go through an RFC with a template.</p>
+            <p>The distribution guide covers the npm registry, scopes, provenance and private mirrors; the deployment guide covers running on Node, in containers, on serverless and at the edge, since Glyph needs no runtime of its own.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>The editor tells you more as you type, and you have a supported way to time a hot function. If you are weighing whether to depend on Glyph, the governance and maintainers pages say who runs it and what happens if that changes. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only editor features, a new command and documents, with no change to what the compiler accepts. No source change is needed.</p>

@@ -3,14 +3,24 @@ version: 0.1.178
 month: 2026-11
 date: 2026-11-24
 headline: A deprecated built-in method draws a warning with its replacement
+title: Deprecated substr and trimLeft warnings with a replacement
+description: Glyph 0.1.178 warns on built-in methods TypeScript marks @deprecated, such as substr and trimLeft (E0244), and suggests the call that replaces them.
+related: /answers/early-errors/, /from-typescript/, /answers/tooling/
 ---
-            <p>TypeScript's own library marks some built-in methods <code>@deprecated</code>: <code>substr</code>, <code>trimLeft</code>, <code>anchor</code> and the other HTML string methods. They still run and <code>tsc --strict</code> accepts them, so nothing told an agent that wrote one. Agents write <code>substr</code> often, because it is all over older code.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a typed language that compiles to readable TypeScript, and its checker runs before <code>tsc</code>. This is a small release that adds one warning and changes no exit code.</p>
+<p>TypeScript's own library marks some built-in methods <code>@deprecated</code>: <code>substr</code>, <code>trimLeft</code>, <code>trimRight</code>, <code>anchor</code> and the other HTML string methods. They still run and <code>tsc --strict</code> accepts them, so nothing told you when you wrote one. <code>substr</code> in particular is all over older code, so it gets copied into new code.</p>
+<p>Calling or reading one of these on a <code>string</code>, an <code>Array</code> or a <code>number</code> is now warning E0244, through <code>?.</code> and index reads too. The message quotes TypeScript's tag (<code>`s.substr` is deprecated: A legacy feature for browser compatibility</code>), and the help is worked out from the call: <code>s.substr(1, 2)</code> suggests <code>s.slice(1, 3)</code>, <code>s.substr(-2)</code> suggests <code>s.slice(-2)</code>, and <code>s.trimLeft()</code> suggests <code>s.trimStart()</code>. An HTML method gets the template string that builds the same markup, such as <code>"&lt;b&gt;${s}&lt;/b&gt;"</code> for <code>s.bold()</code>. Where the rewrite is only equal for whole, non-negative arguments, the help says so, because <code>substr(0.5, 0.6)</code> and <code>slice(0.5, 1.1)</code> give different answers.</p>
 
-            <p>Calling or reading one of these on a <code>string</code>, an <code>Array</code> or a <code>number</code> is now warning E0244. The message quotes TypeScript's tag, and the help is worked out from the call: <code>s.substr(1, 2)</code> suggests <code>s.slice(1, 3)</code>, <code>s.substr(-2)</code> suggests <code>s.slice(-2)</code>, and <code>s.trimLeft()</code> suggests <code>s.trimStart()</code>. Where the rewrite is only equal for whole, non-negative arguments, the help says so, because <code>substr(0.5, 0.6)</code> and <code>slice(0.5, 1.1)</code> give different answers.</p>
+<h2 id="why">Why</h2>
+<p>A deprecated method that type checks is easy to keep writing (G389). TypeScript's editor support strikes it through, but that signal never reaches a build log or a code review, and Glyph's checker is what runs behind its editor integration and MCP tools.</p>
 
-            <p>The list is read from the pinned TypeScript 6.0.3 declarations, 16 string methods today. The replacements are kept in a table that CI checks against TypeScript's tags and against node: a replacement must exist, must not be deprecated itself, and must behave the same.</p>
+<h2 id="decisions">Decisions</h2>
+<p>It is a warning, not an error, because each of these methods runs in every engine and is not a bug by itself. The list is read from the pinned TypeScript 6.0.3 declarations, 16 string methods today and none on arrays or numbers. Only the <code>trimLeft</code> and <code>trimRight</code> tags name a replacement, so the replacements are kept in a hand table that CI checks against TypeScript's tags and against node: a replacement must exist, must not be deprecated itself, and must behave the same. Node also checks that <code>substr</code> and <code>slice</code> differ for fractional and negative arguments, so the condition in the help is pinned from both sides.</p>
+<p>A review found that the first help claimed the two calls agreed "when 0.5 and 0.6 are zero or more", which is wrong; the shipped help states the whole-number condition and never states a condition about a literal. Deprecated members of npm packages and node builtins are not covered, because Glyph's checker does not type those values. <code>glyph fix</code> does not rewrite these calls: <code>slice(a, a + n)</code> evaluates <code>a</code> twice. This closes G389.</p>
 
-            <p>Deprecated members of npm packages and node builtins are not covered, because Glyph's checker does not type those values. <code>glyph fix</code> does not rewrite these calls yet.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>If old code has <code>substr</code> or <code>trimLeft</code> in it, the warning names the replacement, and the build stays green while you change it.</p>
 
-            <h3>Breaking</h3>
-            <p>No. E0244 is a warning and changes no exit code: <code>s.substr(1, 2)</code> exits 0 under 0.1.177 and under 0.1.178, which prints the warning. Across 286 tracked programs the output is identical to 0.1.177; none of them uses a deprecated member.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>Not breaking. E0244 is a warning and changes no exit code: <code>s.substr(1, 2)</code> exits 0 under the published 0.1.176, under 0.1.177 and under 0.1.178, which prints the warning. Across 286 tracked programs the output is identical to 0.1.177; none of them uses a deprecated member.</p>

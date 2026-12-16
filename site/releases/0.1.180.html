@@ -4,12 +4,24 @@ month: 2026-11
 date: 2026-11-24
 tags: breaking
 headline: A lost update across an await is caught on elements and map entries too
+title: Lost update race across await: array and map writes caught
+description: Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[&quot;k&quot;].
+related: /answers/verifiability/, /answers/long-running/, /catches/
 ---
-            <p>E0225 catches a read of a parameter's field before an <code>await</code> and a write to it after: whatever another task wrote in between is lost. Until now it only looked at fields, so <code>a.balance</code> was caught and <code>c[0]</code> was not.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and one of the checks it adds is for a race that TypeScript has no rule for: reading shared state, awaiting, then writing it back.</p>
+<p>E0225 catches a read of a parameter's field before an <code>await</code> and a write to it after: whatever another task wrote in between is lost. Until now it only looked at fields, so <code>a.balance</code> was caught and <code>c[0]</code> was not.</p>
+<p>It now covers elements and map entries: <code>c[0]</code>, <code>m["k"]</code>, <code>a[0].balance</code> and <code>c[i]</code>. An index counts when its key cannot change between the read and the write, which means a literal, or a name no <code>mut</code> reassigns anywhere in the function. A read written <code>array.get(c, 0)</code> or <code>record.get(m, "k")</code> counts as a read of that element, and the message says so: <code>(read through `array.get(c, 0)`)</code>. That matters for maps, where Glyph refuses the bare <code>m[k]</code> read.</p>
 
-            <p>It now covers elements and map entries: <code>c[0]</code>, <code>m["k"]</code>, <code>a[0].balance</code> and <code>c[i]</code>. An index counts when its key cannot change between the read and the write, which means a literal, or a name no <code>mut</code> reassigns anywhere in the function. A read written <code>array.get(c, 0)</code> or <code>record.get(m, "k")</code> counts as a read of that element, and the message says so: <code>(read through `array.get(c, 0)`)</code>. That matters for maps, where Glyph refuses the bare <code>m[k]</code> read.</p>
+<h2 id="why">Why</h2>
+<p>A counter in an array or a balance in a map loses updates exactly like a field does (G390). The repository's catalogue of TypeScript cases carried the element form as an open case, an update across an <code>await</code> that drops a concurrent write; it is now a refused case. <code>tsc</code> says nothing about any of these, so this check is Glyph's own.</p>
 
-            <p>A key that can change (<code>c[i + 1]</code>, or a name some <code>mut</code> reassigns), a local array, a <code>push</code>, and a re-read after the <code>await</code> are all left alone. Async lambdas are still not checked (G517). The rule also fires when the value written was read again after the <code>await</code>, which cannot lose an update; that was already true for fields and is G516, scheduled next in the rolling lane.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D43 now states the extended place: a parameter followed by fields and indexes. Two places are the same when every step is equal as written and each name resolves to the same binding. The stable-key test reuses the predicate that decides <code>is</code>-arm narrowing, so a name counts as fixed under the same rule in both places. Reading <code>a[0].balance</code> is not a read of <code>a[0]</code>, the same way <code>c.n</code> is not a read of <code>c</code>.</p>
+<p>A key that can change (<code>c[i + 1]</code>, or a name some <code>mut</code> reassigns), a local array, a <code>push</code>, and a re-read after the <code>await</code> are all left alone. Async lambdas are still not checked (G517). The rule also fires when the value written was read again after the <code>await</code>, which cannot lose an update; that was already true for fields and is G516, a false refusal filed for its own release. This closes G390.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. Reading <code>c[0]</code>, awaiting, then writing <code>mut c[0] = ...</code> exits 0 under 0.1.179 and 1 under 0.1.180. <code>tsc</code> says nothing about any of these; this check is Glyph's own. Across the 375 programs the corpus script measures, the only change is the catch case written to show this bug, which is now a refused case.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>If an async function reads an element of a parameter, awaits, and writes it back, the compiler stops you. Read it again after the <code>await</code>, or write it before, so the value you store is current.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. Reading <code>c[0]</code>, awaiting, then writing <code>mut c[0] = ...</code> exits 0 under the published 0.1.178 and under 0.1.179, and 1 under 0.1.180, with <code>check --no-tsc</code> and with full <code>check</code>. Across the 375 programs the corpus script measures, the only change is the catch case written to show this bug; no other async function in the corpus reads and writes a parameter's element across an <code>await</code>.</p>

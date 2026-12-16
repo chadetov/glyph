@@ -2,12 +2,15 @@
 version: 0.1.90
 month: 2026-08
 date: 2026-08-26
+headline: An object pattern's field takes a pattern
+title: Nested pattern matching through record fields
+description: Glyph 0.1.90 lets a record field in a pattern hold any pattern, so a red-black tree rotation is one match arm, and closes two ways a match could throw.
+related: /answers/verifiability/, /answers/language/, /releases/0.1.94/
 ---
-            <h3>A pattern can reach more than one level into a record</h3>
-            <p>A variant with several fields carries a record, so an arm that wants to recognise a shape has to look through the record's fields. That position took a name and nothing else: you could rename a field, and that was all. A variant tag there was <code>E0009</code>, and a nested constructor fell off the parser. The Okasaki red-black rebalance is four rotation cases each named by a two-level shape, and it had no spelling in Glyph at all. A field holds a pattern now.</p>
-            <div class="code">
-              <span class="cap">One rotation case, as one arm</span>
-<pre>module tree
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-family language with tagged unions and exhaustive <code>match</code>, compiled to TypeScript. A variant with several fields carries a record, so an arm that wants to recognise a shape has to look through the record's fields. That position took a name and nothing else: you could rename a field, and that was all. A variant tag there was <code>E0009</code>, and a nested constructor fell off the parser. The Okasaki red-black rebalance is four rotation cases each named by a two-level shape, and it had no spelling in Glyph at all. A field holds a pattern now.</p>
+            <p>One rotation case, as one arm:</p>
+<pre><code>module tree
 
 type Color =
   | Red
@@ -19,20 +22,20 @@ type Tree =
 
 pub fn rotate(t: Tree) -&gt; Tree {
   return match t {
-    Node({ <span class="add">color: Black</span>, <span class="add">left: Node({ color: Red, left: a, value: x, right: b })</span>, value: y, right: c }) =&gt;
+    Node({ color: Black, left: Node({ color: Red, left: a, value: x, right: b }), value: y, right: c }) =&gt;
       Node({ color: Red, left: Node({ color: Black, left: a, value: x, right: b, }), value: y, right: c, }),
     other =&gt; other,
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong>Any pattern after the colon.</strong> A variant tag, a nested constructor, a nested destructure, a literal, an array pattern. Reaching through a payload needs one more fact, because a variant's record payload is spread flat into the tag object while every other payload sits under <code>value</code>: the compiler reads that off the matched type rather than off the arm's syntax, so a union declared in a sibling module matches the way a local one does, and <code>Wrapped({ inner: Some(n) })</code> knows to read <code>.value</code>.</li>
-              <li><span class="tag changed">Changed</span> <strong>An arm that tests a field no longer covers its variant.</strong> A field pattern can fail, so <code>match t { Leaf =&gt; .., Node({ color: Red, ... }) =&gt; .. }</code> is a non-exhaustive match on <code>Tree</code> until a sibling arm or an <code>else</code> takes the rest. Coverage is proved over a set of tags, not over a product of fields, so a <code>Red</code> arm and a <code>Black</code> arm are not read as exhausting <code>Node</code> between them. That is the reading which cannot let a match fall off its end at run time.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A match on a plain record can no longer throw.</strong> A record scrutinee has no tags to count, so it was declined by every exhaustiveness check there is. Once a field could test a value, <code>match p { { x: 0, y: y, } =&gt; .. }</code> compiled with no diagnostics, passed <code>tsc --strict</code>, and threw on the first call. It is <code>E0226</code> now: every arm can fail and no arm is a catch-all. No published release had this hole, because until this one that pattern was a parse error.</li>
-              <li><span class="tag changed">Changed</span> <strong><code>{ on: true }</code> tests the field.</strong> A <code>true</code>, <code>false</code> or <code>void</code> after the colon used to read as a binding named after the keyword, which matched every value. Harmless while a field could only bind, wrong the moment it could test.</li>
-              <li><span class="tag changed">Changed</span> <strong><code>[Black]</code> at the top of a match is rejected, and used to compile.</strong> The array exhaustiveness check counted a bare name as matching anything whatever its case, so <code>[Black]</code> covered length 1 and a match that got the other lengths from a rest arm certified as exhaustive. It also emitted a length test and no tag test, so <code>[Red]</code> took that arm and got the wrong answer. A PascalCase element is a variant reference here the way it is everywhere else, and the match is now <code>E0208</code> on arrays of length 1. Bind the element and match it:
-                <div class="code">
-<pre>module colors
+              <li><span class="tag added">Added</span> Any pattern after the colon: a variant tag, a nested constructor, a nested destructure, a literal, an array pattern. A variant's record payload is spread flat into the tag object while every other payload sits under <code>value</code>; the compiler reads which from the matched type rather than from the arm's syntax, so a union declared in a sibling module matches the way a local one does, and <code>Wrapped({ inner: Some(n) })</code> knows to read <code>.value</code>.</li>
+              <li><span class="tag changed">Changed</span> An arm that tests a field no longer covers its variant. A field pattern can fail, so <code>match t { Leaf =&gt; .., Node({ color: Red, ... }) =&gt; .. }</code> is non-exhaustive until a sibling arm or an <code>else</code> takes the rest.</li>
+              <li><span class="tag fixed">Fixed</span> A match on a plain record can no longer throw. Once a field could test a value, <code>match p { { x: 0, y: y, } =&gt; .. }</code> compiled with no diagnostics and threw on the first call. It is <code>E0226</code> now: every arm can fail and no arm is a catch-all. No published release had this hole, because until this one that pattern was a parse error.</li>
+              <li><span class="tag changed">Changed</span> <code>{ on: true }</code> tests the field. A <code>true</code>, <code>false</code> or <code>void</code> after the colon used to read as a binding named after the keyword, which matched every value.</li>
+              <li><span class="tag changed">Changed</span> <code>[Black]</code> at the top of a match is rejected, and used to compile. The array exhaustiveness check counted a bare name as matching anything, so <code>[Black]</code> covered length 1, and the arm emitted a length test and no tag test, so <code>[Red]</code> took it. The match is now <code>E0208</code> on arrays of length 1. Bind the element and match it, as below.</li>
+              <li><span class="tag changed">Changed</span> <code>E0009</code> is retired, since it named the construct that is now the feature. <code>glyph --explain E0009</code> keeps the entry and says so.</li>
+            </ul>
+<pre><code>module colors
 
 type Color =
   | Red
@@ -47,10 +50,18 @@ pub fn describe(xs: Array&lt;Color&gt;) -&gt; string {
     },
     [a, b, ...rest] =&gt; "many",
   }
-}</pre>
-                </div>
-              </li>
-              <li><span class="tag changed">Changed</span> <strong><code>E0009</code> is retired.</strong> It named a variant in a field position, which is the feature. <code>glyph --explain E0009</code> keeps the entry and says so, so an agent holding an old transcript gets an answer rather than an unknown code.</li>
-              <li><span class="tag known">Known</span> <strong>The array arm still lowers to a binding.</strong> Only the exhaustiveness half of <code>[Black]</code> is closed. The lowering is G138 and the correct version of it already exists a few hundred lines away, in the chain the field patterns above go through. It travels with G130, the same disagreement one level up, in 0.1.91.</li>
-              <li><span class="tag known">Known</span> <strong>Two spellings still refuse a nested constructor.</strong> A field holding a constructor that carries a payload needs the compiler to know how that payload is stored, and it cannot work that out in two cases, both <code>E0300</code>. One is a union generic over its own parameter: <code>type Tree&lt;K&gt; = Leaf | Node({ left: Tree&lt;K&gt;, key: K, right: Tree&lt;K&gt; })</code> matched with <code>Node({ left: Node({ key: k }) })</code>, where dropping the type parameter compiles. The other is a namespace import: the same union in a sibling module matches under <code>import tree { Node }</code> and refuses under <code>import tree</code> with <code>tree.Node</code>, generic or not. A field that binds, and a field holding a tag with no payload, work in every case.</li>
-            </ul>
+}</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>D8 forces any multi-field payload into a record, so a field that could only bind made every arm that looks two levels deep unwritable. Rebalancing trees, interpreting nested syntax and routing on a field's variant all need it, and the workaround was a chain of nested matches. The two run-time holes came with the feature: once a pattern can fail on a field, the exhaustiveness rules have to know it, or a match falls off its end.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G137 is the feature, recorded as D44: an object pattern's field holds a pattern, and a field that tests a value makes the arm refutable. One refutable arm routes the whole match through an exclusive <code>if</code>/<code>else if</code> chain, because a <code>switch</code> cannot express two arms that share an outer tag where the second runs when the first's field test fails.</p>
+            <p>Coverage is proved over a set of tags, not over a product of fields, so a <code>Red</code> arm and a <code>Black</code> arm are not read as exhausting <code>Node</code> between them. That reading cannot let a match fall off its end. Usefulness over a product of fields is a decision-tree question and was deliberately left out; when it lands it accepts strictly more programs and rejects none that compile after this release.</p>
+            <p>For <code>[Black]</code>, only the exhaustiveness half is closed. The lowering underneath stayed open as G138. G139 rode with the feature: a match over a generic union imported from a sibling module was refused whole, because the payload lookup read the instantiation instead of the union. No released compiler failed that, since the reproducing spelling became writable in the same commit; this release adds the test coverage.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Shape-based matching through records works the way it does in ML-family languages, with each arm checked. Two spellings still refuse a nested constructor with E0300: a union generic over its own parameter (<code>type Tree&lt;K&gt;</code> matched with <code>Node({ left: Node({ key: k }) })</code>), and a namespace import (<code>tree.Node</code>), while <code>import tree { Node }</code> works. A field that binds, and a field holding a tag with no payload, work in every case.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. One rejection lands on code that used to build: an array match certified exhaustive through an arm like <code>[Black]</code> is now E0208. That arm was also taking values it should not, so bind the element and match it. Arms that bound a field named <code>true</code>, <code>false</code> or <code>void</code> now test it. Code that used E0009's suggested rewrite keeps compiling.</p>

@@ -2,12 +2,15 @@
 version: 0.1.89
 month: 2026-08
 date: 2026-08-26
+headline: A bool binding you can match on
+title: TS2678 on a match over a bool let binding: fixed
+description: Glyph 0.1.89 fixes a match or == on a bool or string-literal binding failing tsc with TS2678 or TS2367, because TypeScript had narrowed the binding.
+related: /answers/early-errors/, /answers/verifiability/, /releases/0.1.88/
 ---
-            <h3>A bool binding you can match on</h3>
-            <p>A binding in Glyph has one type for the whole of its life. TypeScript narrows a binding to whatever it last saw assigned, and its <code>boolean</code> is the union <code>true | false</code>, so <code>let done = false</code> arrived at <code>tsc</code> typed <code>false</code>. Matching on it built clean in Glyph and then failed with <code>Type 'true' is not comparable to type 'false'</code>: an error about a <code>switch</code> you never wrote, on a program the Glyph checker found nothing wrong with. A string-literal union type failed the same way, and so did <code>==</code>.</p>
-            <div class="code">
-              <span class="cap">This builds now, and used to fail the tsc pass</span>
-<pre>module status
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language that compiles to TypeScript and then runs <code>tsc --strict</code> over what it wrote. A binding in Glyph has one type for the whole of its life. TypeScript narrows a binding to whatever it last saw assigned, and its <code>boolean</code> is the union <code>true | false</code>, so <code>let done = false</code> arrived at <code>tsc</code> typed <code>false</code>. Matching on it built clean in Glyph and then failed with <code>Type 'true' is not comparable to type 'false'</code>: an error about a <code>switch</code> you never wrote, on a program the Glyph checker found nothing wrong with. A string-literal union type failed the same way, and so did <code>==</code>.</p>
+            <p>This builds now, and used to fail the <code>tsc</code> pass:</p>
+<pre><code>module status
 
 fn classify() -&gt; int {
   let done = false
@@ -15,13 +18,24 @@ fn classify() -&gt; int {
     true =&gt; { return 1 },
     false =&gt; { return 0 },
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>Matching a <code>bool</code> or a string-literal union binding works.</strong> The <code>match</code> scrutinee is pinned to the type the checker gave it before the emitted <code>switch</code> sees it, so the arms have something to match. It covers a <code>let</code>, a <code>mut</code>, and a type alias of either declared in the same module.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>==</code> and <code>!=</code> over those bindings work too.</strong> They failed as <code>TS2367</code>, "this comparison appears unintentional", which is a different message for the same cause. Each operand is pinned from its own type and ignores what sits next to it, so <code>done == failed</code> between two <code>bool</code> bindings is covered the same way <code>done == true</code> is.</li>
-              <li><span class="tag changed">Changed</span> <strong>A literal outside the union still fails, and now names the type.</strong> <code>m == "nope"</code> where <code>m</code> is a <code>Mode</code> is still rejected; the message says <code>Mode</code> rather than the one member <code>m</code> happened to hold. Fixing this at the assignment instead would have been less code and would have swallowed that check, because <code>"nope" as Mode</code> type-checks where <code>let m: Mode = "nope"</code> does not.</li>
-              <li><span class="tag added">Added</span> <strong>An uptime monitor in the examples.</strong> <code>pulse</code> resolves each target with <code>std/dns</code>, dials a certificate-verified <code>std/tls</code> connection, writes an HTTP/1.1 request by hand and reads the status line back off the socket's callbacks. Every check lands as one JSON line in a history file. It is the app that found the bug above, while turning a timer callback into a value an <code>async fn</code> can await.</li>
-              <li><span class="tag known">Known</span> <strong>A <code>bool</code> alias read through another module is not covered.</strong> <code>pub type Ready = bool</code> in one module, then <code>let r: catalog.Ready = false</code> and a <code>match</code>, still fails: the emitter follows an alias only inside the module it is emitting. String-literal unions are covered across modules in all three import spellings, because the checker hands those over as a set of literals.</li>
-              <li><span class="tag known">Known</span> <strong><code>Full(Black)</code> still miscompiles.</strong> A variant whose payload is a union rather than a record emits two <code>case "Full":</code> blocks, the first of which binds the payload instead of testing it. That is G130, and it moves to 0.1.90.</li>
+              <li><span class="tag fixed">Fixed</span> Matching a <code>bool</code> or a string-literal union binding works. The <code>match</code> scrutinee is pinned to the type the checker gave it before the emitted <code>switch</code> sees it. It covers a <code>let</code>, a <code>mut</code>, and a type alias of either declared in the same module.</li>
+              <li><span class="tag fixed">Fixed</span> <code>==</code> and <code>!=</code> over those bindings work too. They failed as <code>TS2367</code>, "this comparison appears unintentional". Each operand is pinned from its own type, so <code>done == failed</code> between two <code>bool</code> bindings is covered the same way <code>done == true</code> is.</li>
+              <li><span class="tag changed">Changed</span> A literal outside the union still fails, and now names the type. <code>m == "nope"</code> where <code>m</code> is a <code>Mode</code> is still rejected; the message says <code>Mode</code> rather than the one member <code>m</code> happened to hold.</li>
+              <li><span class="tag added">Added</span> An uptime monitor in the examples. <code>pulse</code> resolves each target with <code>std/dns</code>, dials a certificate-verified <code>std/tls</code> connection, writes an HTTP/1.1 request by hand and reads the status line back off the socket's callbacks. Every check lands as one JSON line in a history file.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>An error about generated code you did not write, on a program your compiler accepted, is the translation between two type systems losing information. <code>pulse</code> found it while turning a timer callback into a value an <code>async fn</code> could await; the callback turned out to be incidental, and four lines with no callback reproduce it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G136. The fix re-asserts the value's own type at the two places that discriminate over it: the <code>match</code> scrutinee and each side of an equality. Because <code>as</code> permits a downcast, the assertion is not a no-op; a drifted model would surface as TS2352 rather than TS2678.</p>
+            <p>Fixing it at the assignment instead would have been less code and was rejected on purpose. <code>"nope" as Mode</code> type-checks where <code>let m: Mode = "nope"</code> does not, and D30 leaves that membership check to <code>tsc</code> by design, so asserting at the write would have swallowed it.</p>
+            <p><code>pulse</code> still carries the shape that provoked the bug: a shared <code>Option</code> set by whichever socket callback fires first and polled with a short sleep, because Glyph had no <code>Promise</code> a program can construct by hand and <code>std/task</code> had no callback-to-promise bridge.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can initialise a <code>bool</code> or a string-literal binding, change it with <code>mut</code>, and match or compare on it without a <code>tsc</code> error. One spelling is not covered: a <code>bool</code> alias read through another module (<code>pub type Ready = bool</code>, then <code>let r: catalog.Ready = false</code> and a <code>match</code>) still fails, because the emitter follows an alias only inside the module it is emitting. String-literal unions are covered across modules in all three import spellings. <code>Full(Black)</code> with a union payload still miscompiled here; it was fixed in <a href="/releases/0.1.93/">0.1.93</a>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The change accepts programs that used to fail at <code>tsc</code>. A comparison against a literal outside a union is still refused, with a different message naming the union. Emitted TypeScript gains <code>as</code> assertions at match scrutinees and equality operands over these bindings.</p>

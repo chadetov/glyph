@@ -2,19 +2,42 @@
 version: 0.1.2
 month: 2026-07
 date: 2026-07-18
+headline: Match soundness fixes, npm package names in imports, and an HTTP server
+title: Exhaustive match fixes, JSX attributes and an HTTP server
+description: Glyph 0.1.2 closes match holes that ran the wrong arm, parses hyphenated and scoped npm imports, checks call arity and adds a server to std/http.
+related: /answers/verifiability/, /answers/web-serving/, /answers/react/, /releases/0.1.0/
 ---
-            <h3>Correctness, JSX, and the guided site</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language with TypeScript's syntax and fewer ways to go wrong, compiled to plain TypeScript by a Rust compiler. 0.1.2 is the first release after the preview to reach npm, so it also carries the work tagged as 0.1.1, which was never published.</p>
+            <h3>Fixes to match</h3>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a <code>Result</code> whose error union has a no-payload variant no longer silently dispatches to the wrong arm.</li>
-              <li><span class="tag fixed">Fixed</span> A misspelled constructor in a match arm is rejected, not silently treated as a catch-all that masks a missing case.</li>
-              <li><span class="tag fixed">Fixed</span> An incomplete <code>bool</code> match (missing <code>false</code>) and a JSX <code>&lt;match&gt;</code> missing a case are now compile errors, not runtime throws.</li>
-              <li><span class="tag fixed">Fixed</span> A multi-parameter component is a clear compile error instead of silently mis-binding props; record payloads bind correctly.</li>
-              <li><span class="tag added">Added</span> The typechecker checks call arity (<code>E0213</code>); unreachable match arms are flagged; the <code>?</code> error-type rule extends across the stdlib boundary.</li>
-              <li><span class="tag added">Added</span> Hyphenated and scoped npm imports (<code>react-hook-form</code>, <code>@hookform/resolvers/zod</code>), <code>aria-*</code>/<code>data-*</code> JSX attributes, and significant JSX whitespace.</li>
-              <li><span class="tag added">Added</span> Targeted diagnostics: <code>if</code>/<code>else</code> point at <code>match</code> (<code>E0006</code>), range patterns say so directly (<code>E0007</code>); <code>json.parse</code> deep-validates <code>Record</code> fields.</li>
-              <li><span class="tag added">Added</span> <code>std/http</code> gains a server: <code>serve</code>, <code>Handler</code>, <code>Request</code>, <code>Response</code>, <code>query</code>, and <code>path</code>, a thin, errors-as-values wrapper over <code>node:http</code>.</li>
-              <li><span class="tag added">Added</span> <code>glyph init</code> scaffolds a runnable starter project, and <code>glyph llms</code> prints the agent bootstrap offline.</li>
-              <li><span class="tag added">Added</span> A one-document agent reference (<code>AGENTS.md</code> / <a href="/llms.txt">llms.txt</a>), a standard-library reference, and an editor-setup guide.</li>
-              <li><span class="tag added">Added</span> Quoted string keys in object literals, and clearer hints that suggest the Glyph spelling for common TypeScript type names.</li>
-              <li><span class="tag site">Site</span> A guided <a href="/answers/">Answers</a> section, a <a href="/hardening/">Hardening</a> page, a dedicated <a href="/benchmarks/">Benchmarks</a> page, and the landing page + playground on glyphlang.io.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a <code>Result</code> whose error union has a no-payload variant beside a payload variant (<code>Err(Empty)</code> and <code>Err(BadQty({ sku }))</code>) emitted two <code>case "Err":</code> labels, and the first swallowed every error. It now dispatches to the right arm.</li>
+              <li><span class="tag fixed">Fixed</span> A misspelled constructor in a match arm, such as <code>Loded</code>, was bound as a catch-all and hid a missing case. A capitalized arm head is now a variant reference, and an unknown one is E0103 at the typo.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>bool</code> match missing <code>false</code>, and a JSX <code>&lt;match&gt;</code> missing a <code>&lt;case&gt;</code>, are compile errors (E0200) instead of a runtime throw.</li>
+              <li><span class="tag fixed">Fixed</span> A component with more than one parameter is refused (E0214) instead of binding the props object to the first and leaving the rest undefined; record payloads bind correctly.</li>
             </ul>
+            <h3>New</h3>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> Call arity is checked (E0213), so a call with too few arguments no longer runs to <code>NaN</code>. An arm after a catch-all is flagged as unreachable, and the <code>?</code> error-type rule (E0203) reaches errors from the standard library.</li>
+              <li><span class="tag added">Added</span> Hyphenated and scoped npm imports (<code>react-hook-form</code>, <code>@hookform/resolvers/zod</code>), <code>aria-*</code> and <code>data-*</code> JSX attributes, and significant whitespace in JSX text, so <code>&lt;p&gt;Hello {name}&lt;/p&gt;</code> keeps its space.</li>
+              <li><span class="tag added">Added</span> Targeted diagnostics: <code>if</code> and <code>else</code> point at <code>match</code> (E0006), and a range pattern says ranges are not supported (E0007). <code>json.parse</code> validates <code>Record</code> fields in depth.</li>
+              <li><span class="tag added">Added</span> <code>std/http</code> gains a server: <code>serve</code>, <code>Handler</code>, <code>Request</code>, <code>Response</code>, <code>query</code> and <code>path</code>, a thin wrapper over <code>node:http</code> that returns errors as values.</li>
+              <li><span class="tag added">Added</span> <code>glyph init</code> scaffolds a runnable starter project, and <code>glyph llms</code> prints the one-document language reference offline (<code>AGENTS.md</code>, also served as <a href="/llms.txt">llms.txt</a>). A standard-library reference and an editor setup guide came with it.</li>
+              <li><span class="tag added">Added</span> Quoted string keys in object literals, and hints that suggest the Glyph spelling for common TypeScript type names.</li>
+              <li><span class="tag site">Site</span> A guided <a href="/answers/">Answers</a> section, a <a href="/hardening/">Hardening</a> page, a <a href="/benchmarks/">Benchmarks</a> page, and the landing page and playground on glyphlang.io.</li>
+            </ul>
+
+<h2 id="why">Why</h2>
+            <p>Most of the match fixes came from building small applications in Glyph and finding places where the compiler accepted a program that then did the wrong thing. The worst were silent: a nested error variant that ran the wrong arm, and a typo in a constructor that turned an arm into a catch-all, so a missing case went unreported. Those are exactly the mistakes exhaustive <code>match</code> is supposed to rule out.</p>
+            <p>The import and JSX work came from a React developer who built an app in Glyph and could not import <code>react-hook-form</code> or write <code>aria-label</code>, because the lexer split names on <code>-</code>. Nothing was gained by forbidding either. The same session reopened the question of how Glyph should use npm packages without hand-written adapters (Q43), which became the main line of work in the releases after this one.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The rule that a capitalized arm head names a variant and never binds a fresh name is the one D9 states, and the checker now follows it the way JSX <code>&lt;case&gt;</code> already did. A hyphen joins a name only in name and path positions and only when there is no space around it, so subtraction everywhere else is unchanged; D6 and D15 record these as wider spellings of existing forms, not new ones. A scope prefix such as <code>@hookform</code> is accepted in imports only. <code>if</code>, <code>else</code> and range patterns stay out of the language (D3); the change is that the compiler now says so plainly.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>This is an old release. If you are evaluating Glyph, use the newest version. If you landed here because a match ran the wrong arm, a component's props came through undefined, or an npm package with a hyphen would not import, these are the releases where those were fixed.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way: it was not tested, rather than found safe. The notes show new errors (E0213 for a wrong argument count, E0214 for a multi-parameter component, E0200 for a missing <code>false</code> or <code>&lt;case&gt;</code>, E0103 for a misspelled constructor), so a program that compiled under 0.1.0 can be refused here. Each of those programs was already wrong at run time; fix the call or the match the error points at.</p>

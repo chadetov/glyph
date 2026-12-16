@@ -2,8 +2,13 @@
 version: 0.1.5
 month: 2026-07
 date: 2026-07-19
+headline: A typed client and server stubs generated from your OpenAPI spec
+title: Generate a typed HTTP client and server from an OpenAPI spec
+description: Glyph 0.1.5 generates a typed std/http client and a routed server from OpenAPI, turns zod schemas into Glyph types, and types request headers as Option.
+related: /answers/codegen/, /answers/typed-apis/, /answers/web-serving/, /releases/0.1.3/
 ---
-            <h3>Typed clients and servers from your API spec</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with exhaustive <code>match</code> and validators generated from your types. 0.1.5 extends the generators from 0.1.3: an OpenAPI spec now gives you a client and a server skeleton as well as the types.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>glyph gen openapi --client</code> generates a typed <code>std/http</code> client: one <code>async fn</code> per operation, with typed path parameters and request bodies.</li>
               <li><span class="tag added">Added</span> <code>glyph gen openapi --handlers</code> generates server handler stubs plus a <code>route</code> dispatcher that matches the method and path (array patterns capture <code>/tasks/{id}</code> for you).</li>
@@ -12,3 +17,19 @@ date: 2026-07-19
               <li><span class="tag fixed">Fixed</span> <code>glyph gen dts</code> resolves TypeScript from the target file's own project first, so a pinned <code>typescript@6</code> works even when the global install is 7.x.</li>
               <li><span class="tag site">Site</span> A new <a href="/answers/codegen/">Client &amp; server</a> answer walking through the generated client, router, and zod materialization.</li>
             </ul>
+            <p>Each generated client function takes the server's base URL, its typed path parameters and, for <code>post</code>, <code>put</code> and <code>patch</code>, a typed body, and returns <code>Result&lt;Response, HttpError&gt;</code>. Names come from <code>operationId</code>, or are made from the method and path. The generated router splits the path with a new <code>http.segments(req)</code> helper and matches it with array patterns, so <code>/tasks/{id}</code> becomes <code>["tasks", id]</code>. Stubs answer 501 until you fill them in; an unknown path is 404 and an unknown method 405.</p>
+
+<h2 id="why">Why</h2>
+            <p>Types alone still left the calling code and the routing to write by hand. With the client and handlers generated from the same spec, the request and response shapes come from one place. Typing headers and query parameters as <code>Option</code> means the compiler makes you handle a missing value: a <code>match</code> that leaves out <code>None</code> is E0200, instead of reading <code>undefined</code> as if the header were there.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The generated client returns the response body as <code>unknown</code> on purpose. You validate it with the matching type's <code>.parse</code>, so the response boundary is checked the same way a request body is. The delete verb is <code>del</code> because <code>delete</code> is a reserved word and cannot be an import name. <code>gen zod</code> runs the zod module, converts each exported schema to JSON Schema and sends it through the same mapper as the other generators, so a <code>.nullable()</code> field becomes an optional field of the base type, as in the other generators.</p>
+            <p>Two things were turned down for this release. Full support for the TypeScript 7 native compiler was deferred, because its API is built around projects and handles and has no <code>createSourceFile</code>. Discriminated unions in generation were deferred as well: a Glyph tagged union tags by constructor name in a <code>tag</code> field, while an OpenAPI discriminator selects by an arbitrary property, so a generated union's validator would have rejected the wire object.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>From an OpenAPI spec you can get types, a client and a server skeleton that all agree with each other, and the compiler keeps a missing header from being read as present. This is an old release; the generators have grown since, so try them on the newest version.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show new commands and new functions; <code>header</code> and <code>query_param</code> are new rather than changed, so nothing in them suggests a program that built under 0.1.4 is refused now. No source change is needed.</p>

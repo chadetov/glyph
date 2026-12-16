@@ -2,13 +2,32 @@
 version: 0.1.7
 month: 2026-07
 date: 2026-07-20
+headline: JSX fragments and Context providers, JSON diagnostics, source maps, bounded generics
+title: JSX fragments, React Context, source maps and JSON errors
+description: Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks.
+related: /answers/react/, /answers/tooling/, /answers/state/, /answers/codegen/
 ---
-            <h3>Works with React, speaks to agents</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript and React, with a checker that is stricter than <code>tsc</code>. 0.1.7 is a large release of fifteen items: enough JSX for everyday React code, output that tools can read, and several new checks.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> JSX fragments (<code>&lt;&gt;...&lt;/&gt;</code>) and member-expression tags (<code>&lt;Ctx.Provider&gt;</code>), so React Context and multi-child returns work.</li>
               <li><span class="tag added">Added</span> Machine-readable diagnostics (<code>glyph build --json</code>) and standard v3 source maps (<code>.ts.map</code>) on every emitted file.</li>
               <li><span class="tag added">Added</span> Bounded generics (<code>&lt;T: Bound&gt;</code>), a shared-state <code>std/store</code>, and <code>glyph regen</code> to refresh generated code from its spec.</li>
-              <li><span class="tag added">Added</span> A warning tier (unused import, unused binding, unreachable code) plus exhaustiveness for <code>number</code>/<code>string</code> matches (<code>E0218</code>) and real <code>@redact</code> PII masking (<code>E0219</code>).</li>
+              <li><span class="tag added">Added</span> A warning tier (unused import, unused binding, unreachable code) plus exhaustiveness for <code>number</code>/<code>string</code> matches (<code>E0218</code>) and working <code>@redact</code> PII masking (<code>E0219</code>).</li>
               <li><span class="tag added">Added</span> Discriminated-union generation from an OpenAPI <code>discriminator</code>, and <code>gen dts</code> on the TypeScript 7 native compiler.</li>
               <li><span class="tag fixed">Fixed</span> Template interpolations get distinct spans (go-to-definition works inside <code>"${x}"</code>), and a payload-carrying first union variant (<code>Wrap({...}) | Empty</code>) parses.</li>
             </ul>
+            <p>A few details. <code>--json</code> prints one object with each diagnostic's stable code, severity, message, file, line and column range, the compiler stage, and its help; <code>tsc</code> errors appear in it pointing at the Glyph source. The new warnings are E0106 (unused import), E0107 (unused <code>let</code>, with <code>_</code>-led names exempt) and E0108 (code after a <code>return</code>, <code>break</code> or <code>continue</code>). <code>glyph regen</code> reads the command each generated file records in its header and re-runs it. The type-name hint now also suggests <code>number</code> for <code>int</code> or <code>float</code>, <code>unknown</code> for <code>any</code>, and explains that an <code>async fn</code> returns its value rather than a <code>Promise</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>Without fragments and dotted tags, a component could not return siblings or provide a React Context, which kept ordinary React code out of reach. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can never cover every value, and the emitter's <code>switch</code> default would throw at run time, so E0218 asks for an <code>else</code>. <code>@redact</code> (D24) had been accepted and ignored: naming a field it did not mask protected nothing, silently. The lints exposed a bug of their own: adjacent <code>${a} ${b}</code> interpolations got colliding spans, which dropped a name resolution and broke go-to-definition inside strings.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Bounded generics lower to a TypeScript <code>extends</code> clause and leave the structural check to <code>tsc</code>, whose error is mapped back to the Glyph call site; one bound per parameter, no <code>+</code>. <code>std/store</code> relaxes no rule: the module-level <code>const</code> never moves (D20), no <code>mut</code> reassignment is involved (D5), and every write is a <code>.set</code> or <code>.update</code> call you can search for. <code>@redact</code> masks through an explicit <code>T.redact(value)</code> method on the type's descriptor; masking every serialization automatically would need a runtime type tag and was left for later. An unknown field in <code>@redact</code> is a hard error, E0219, because a mask on a missing field is a silent no-op.</p>
+            <p>Discriminated unions were generated as code rather than added to the language: a Glyph tagged union plus a <code>parse_&lt;Name&gt;</code> dispatcher that reads the discriminator through a new <code>json.discriminant</code>. <code>glyph regen</code> is the deterministic half of Q40; regenerating a function body from a prompt is not deterministic and stayed out of a tested command.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>React code with fragments and providers compiles, editors and scripts can read diagnostics as JSON, and a debugger can follow a source map back to <code>.glyph</code>. One caveat for this exact version: every release up to and including 0.1.7 was published with its binary missing the Unix execute bit, so running it through <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed that; use a later release.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show new errors: E0218 refuses a <code>number</code> or <code>string</code> match without a catch-all, and E0219 refuses an unknown field in <code>@redact</code>. A program that compiled under 0.1.6 with either of those is refused here; add an <code>else</code> arm, or fix the field name. The three new lints are warnings and do not fail a build.</p>

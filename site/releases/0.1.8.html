@@ -2,8 +2,29 @@
 version: 0.1.8
 month: 2026-07
 date: 2026-07-20
+headline: npx @glyphlang/glyph runs instead of failing with EACCES
+title: Fix npx EACCES: the Glyph binary is executable on install
+description: Glyph 0.1.8 is a one-fix hotfix: the published binary had lost its execute bit, so npx failed with EACCES. The launcher now restores the bit itself.
+related: /start/, /answers/binary/, /releases/0.1.7/
 ---
-            <h3>Install fix</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that looks like TypeScript and compiles to it; its compiler is a native binary distributed through npm as <code>@glyphlang/glyph</code>. 0.1.8 is a hotfix with one change, and it is the first release you can run straight from <code>npx</code>.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> The published compiler binary is now executable on install: a packaging step dropped the Unix execute bit, so <code>npx @glyphlang/glyph</code> failed with <code>EACCES</code>. The launcher now also restores it defensively.</li>
             </ul>
+            <p>The package is a small launcher plus one platform package per operating system and architecture, each holding a prebuilt binary. The release workflow built those binaries in one job and published them in another, passing them through GitHub's artifact upload and download in between. That round trip does not keep the Unix execute bit, so the binaries went to npm as plain files, and the launcher's attempt to start one failed with <code>EACCES</code>. This had been true of every release through 0.1.7.</p>
+            <p>Run on 0.1.8 from a clean npm cache:</p>
+<pre>npx -y @glyphlang/glyph@0.1.8 --version
+glyph 0.1.8</pre>
+
+<h2 id="why">Why</h2>
+            <p>An install that fails on the first command is the worst possible first impression, and it hid every other change in the releases before it from anyone trying them through npm. The bug stayed latent because the release checks ran against the built binaries in CI, never against the package as npm serves it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>There are two fixes, on purpose. The release workflow restores the execute bit on the staged binaries before publishing, so the tarballs are correct. The launcher also sets the binary's mode to <code>0755</code> before starting it, on every platform except Windows and on a best-effort basis, so an install that loses the bit some other way still runs. The release was checked against the published package from a clean <code>npx</code> cache, and that check became a standing step: every release since is smoke-tested from npm, not only from CI. No D-decision or gap entry is attached.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>npx @glyphlang/glyph</code> gave you <code>EACCES</code> on an earlier version, that was this bug, and any version from 0.1.8 on works. The language and compiler in this release are the same as 0.1.7: JSX fragments, <code>--json</code> diagnostics and source maps all arrived there. This is an old release; to try Glyph, take the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Nothing in the compiler changed, only the packaging and the launcher, so a program behaves as it did under 0.1.7. No source change is needed.</p>

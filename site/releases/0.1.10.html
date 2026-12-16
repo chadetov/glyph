@@ -2,12 +2,32 @@
 version: 0.1.10
 month: 2026-07
 date: 2026-07-21
+headline: Schema types derived from the shape, and generic types validated at runtime
+title: Validate generic types at runtime and derive schema types
+description: Glyph 0.1.10 derives a schema combinator's output type from its shape, validates generic records like Paginated&lt;User&gt; deeply, and catches more mismatches.
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.9/
 ---
-            <h3>Types that keep their word</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language that looks like TypeScript, compiles to it, and generates a runtime validator for each type you declare. 0.1.10 closes the places where those validators, and the types around them, promised more than they checked.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>infer_shape&lt;Shape&gt;</code>: a validator combinator's output type is now <em>derived</em> from the shape you pass it, and the compiler checks your annotation against it: a schema and its type can no longer drift apart (drop a field from the shape and it won't compile).</li>
               <li><span class="tag added">Added</span> Generic types validate at runtime. <code>Paginated.parse&lt;User&gt;(body)</code> checks every element <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way.</li>
               <li><span class="tag added">Added</span> The typechecker catches more shape mismatches itself (a scalar where a function or record is expected, a function with the wrong return type) instead of leaving them to <code>tsc</code>. Function-typed fields are now validated by <code>typeof</code>, not presence.</li>
-              <li><span class="tag fixed">Fixed</span> <code>glyph fmt</code> no longer drops a generic bound (<code>&lt;T: Bound&gt;</code>), and the one invisible compiler-inserted cast is narrowed so every honest generic function emits cast-free.</li>
+              <li><span class="tag fixed">Fixed</span> <code>glyph fmt</code> no longer drops a generic bound (<code>&lt;T: Bound&gt;</code>), and the one invisible compiler-inserted cast is narrowed so every other generic function emits cast-free.</li>
               <li><span class="tag changed">Changed</span> The site now states exactly what the compiler guarantees and where the guarantee stops. Every claim is backed by working code.</li>
             </ul>
+            <p>Before this release a generic record such as <code>Paginated&lt;T&gt;</code> had no descriptor at all, so <code>Paginated.parse&lt;User&gt;</code> did not compile. Its <code>is</code> and <code>parse</code> now take one runtime checker per type parameter, and the emitter builds that checker from the type argument at the call site. A field typed as a function used to pass validation when it was merely present, so <code>{ run: 5 }</code> was accepted; it is now checked with <code>typeof</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>A code review of the compiler found the site claiming more than the code delivered: "no casts, no erasure" while the emitter inserted a cast on generic returns, generic types had no validator, and generic or imported fields were validated by presence only. This release fixed the code where it could and the wording where it could not. The most serious item was the schema combinator: its output type was a second type parameter the caller kept in sync by hand, so a schema could omit a field of the type it claimed to produce and nothing objected.</p>
+            <p>Passing <code>5</code> where a <code>fn(number) -&gt; number</code> is expected, or a function returning a string where one returning a number is expected, is now E0211 from Glyph itself rather than a later <code>tsc</code> error.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D28 adds the type-level operator. It is deliberately narrow, one named operator rather than TypeScript's mapped and conditional types: the emitter lowers it to a single mapped type per module, and <code>tsc</code> enforces it at each call site. The operator shipped here as <code>infer_shape</code>, tied to the name <code>Schema</code>; the next release renamed it <code>infer_output</code> and made it work with any parser type.</p>
+            <p>The generic-return cast now appears only when a return type mentions the operator, the one case where a combinator builds a shape-derived value from <code>unknown</code>; every other generic function emits with no cast. The new mismatch rules only fire on pairs they can prove incompatible, so they never produce a false error, and <code>void</code> returns are left out because a value-returning callback may stand where a void one is expected. A generic descriptor has no <code>.schema</code> member yet, and imported <code>.d.ts</code> types still need <code>glyph gen dts</code> before they validate.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A schema built with a combinator cannot drift from the type it claims, and a paginated response validates every item, not just the envelope. This is an old release; the type-level operator is called <code>infer_output</code> in current Glyph, so use the newest version and its spelling.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show stricter checks: E0211 now fires on scalar and function-return mismatches that only <code>tsc</code> reported before, a schema whose shape omits a field of its annotated type no longer compiles, and a function-typed field holding a non-function now fails validation at run time. Programs hitting any of these were already wrong; fix the value or the annotation the error names.</p>

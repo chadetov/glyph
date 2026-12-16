@@ -2,9 +2,28 @@
 version: 0.1.0
 month: 2026-06
 date: 2026-06-15
+headline: The first public preview of Glyph and its compiler
+title: A typed language that compiles to TypeScript: first preview
+description: Glyph 0.1.0 is the first public preview: a Rust compiler that turns Glyph into TypeScript, with exhaustive match, Result and a standard library.
+related: /start/, /from-typescript/, /answers/language/
 ---
-            <h3>First public preview</h3>
-            <ul class="changelist">
-              <li><span class="tag added">Added</span> The language and its Rust compiler (lex &rarr; parse &rarr; resolve &rarr; typecheck &rarr; emit), driven by <code>glyph build</code>, <code>glyph run</code>, and <code>glyph fmt</code>.</li>
-              <li><span class="tag added">Added</span> The core standard library, exhaustive <code>match</code>, <code>Result</code> and the <code>?</code> operator, runtime type descriptors, and JSX / <code>component</code>.</li>
-            </ul>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that looks almost like TypeScript and compiles to it, built so that code is easy to check, search and review. 0.1.0 is its first public release: everything it contains is new.</p>
+            <p>The compiler is written in Rust and runs as one pipeline: lex, parse, resolve names, type-check, then emit TypeScript. Three commands drive it. <code>glyph build</code> compiles a project and, by default, runs <code>tsc</code> over what it wrote. <code>glyph run</code> builds and runs a program, and caches the build so a repeat run skips the rebuild and the <code>tsc</code> pass. <code>glyph fmt</code> formats source, keeping the blank lines you wrote.</p>
+            <p>The language shipped with exhaustive <code>match</code> as its one conditional, <code>Result</code> with the <code>?</code> operator for errors as values, runtime type descriptors (so a typed <code>json.parse</code> validates its input against the type, nested fields included), and JSX through a <code>component</code> declaration. The core standard library came with it, including <code>std/record</code> and array helpers such as <code>array.any</code>, <code>array.contains</code> and <code>array.sort</code>.</p>
+            <p>Around the compiler, the release carried a language server (diagnostics, formatting, hover, go-to-definition across modules, completion and a workspace symbol index), a VS Code extension that starts it, a playground that compiles Glyph in the browser through WebAssembly, and a user guide. The CLI is distributed on npm under the <code>@glyphlang</code> scope, with prebuilt binaries attached to a GitHub Release for each tag.</p>
+
+<h2 id="why">Why</h2>
+            <p>TypeScript leaves a lot to the reader: several ways to write a conditional, <code>any</code> that slips in quietly, a <code>switch</code> that compiles with a case missing. Glyph keeps TypeScript's look and its ecosystem and removes those choices, so a reviewer can trust what the compiler checked. The shape of this first release followed from that: the checks (exhaustive <code>match</code>, typed errors, validated parsing) arrived together with the tools needed to use them day to day.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The language rules in this release are the early D-decisions in the spec. The ones a TypeScript developer meets first: <code>match</code> is the only conditional and there is no <code>if</code>/<code>else</code> (D3); <code>mut</code> marks every assignment (D5); there is no object-literal shorthand, so every field assignment can be found by a search for its name (D10); and <code>const</code> lives at module level while <code>let</code> lives inside functions (D20). Output is plain TypeScript, checked with <code>tsc --strict</code>, so a Glyph module can be read and used from a TypeScript project.</p>
+            <p>The bugs found by building the first sample application were recorded as numbered gaps; G1, G2 and G11 were fixed before this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>This was a preview, and much has changed since. If you want to try Glyph, start with the newest release rather than this one: the language has since gained interop with npm packages, many more checks and a larger standard library. This page is the record of where it started.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>There is nothing to upgrade from: this is the first release. The Breaking marker that later releases carry did not exist yet. The next version on npm is 0.1.2, because 0.1.1 was tagged but never published.</p>

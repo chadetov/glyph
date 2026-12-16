@@ -4,21 +4,28 @@ month: 2026-11
 date: 2026-11-22
 tags: breaking
 headline: A method that returns undefined when nothing is there is refused, and the Option form is named
+title: Array find and at return undefined: use an Option instead
+description: Glyph 0.1.161 refuses xs.find, xs.at and the other built-in methods that answer with undefined (E0242) and names the std function that returns an Option.
+related: /answers/early-errors/, /from-typescript/, /releases/0.1.162/
 ---
-            <p><code>users.find(fn(u: User) -&gt; bool { u.id == id }).name</code> passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the MCP tools and the <code>applyEdit</code> gate, which run without <code>tsc</code>, saw nothing wrong. The stdlib spelling, <code>array.find(users, ...)</code>, has always returned an <code>Option&lt;User&gt;</code> and was caught.</p>
-
-            <p>Now a call to a built-in method whose TypeScript return can be <code>undefined</code> is E0242, and the help names the <code>std</code> function that returns an <code>Option</code>:</p>
-
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and a value that may be missing is an <code>Option</code> rather than a <code>T | undefined</code>. A handful of built-in JavaScript methods break that rule by answering <code>undefined</code>, and this release refuses them.</p>
+<p><code>users.find(fn(u: User) -&gt; bool { u.id == id }).name</code> passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the MCP tools and the <code>applyEdit</code> gate, which run without <code>tsc</code>, saw nothing wrong. The stdlib spelling, <code>array.find(users, ...)</code>, has always returned an <code>Option&lt;User&gt;</code> and was caught.</p>
+<p>Now a call to a built-in method whose TypeScript return can be <code>undefined</code> is E0242, and the help names the <code>std</code> function that returns an <code>Option</code>:</p>
 <pre><code>[E0242] `xs.at(-1)` returns `number | undefined`; Glyph writes a value that may be missing as an `Option`
 Help: write `match array.get(xs, array.len(xs) - 1) { Some(v) =&gt; v, None =&gt; 0, }` (with `import std/array`)</code></pre>
+<p>The methods are <code>find</code>, <code>findLast</code> and <code>at</code> on arrays, and <code>at</code>, <code>codePointAt</code> and <code>match</code> on strings. <code>pop</code> and <code>shift</code> were already covered by 0.1.160's rule.</p>
+<p>Three stdlib functions are new, so every refusal has somewhere to go: <code>array.find_last</code>, <code>string.char_at</code> and <code>string.code_point_at</code>. The string ones still count in UTF-16 units, but they return the whole character that starts at the index, or <code>None</code> when the index is past the end or lands on the second half of an emoji. On <code>"a😀"</code>, <code>char_at</code> at 1 is <code>Some("😀")</code> and at 2 is <code>None</code>.</p>
 
-            <p>The methods are <code>find</code>, <code>findLast</code> and <code>at</code> on arrays, and <code>at</code>, <code>codePointAt</code> and <code>match</code> on strings. The list is read from the return types in TypeScript's own library, and a check fails if a new TypeScript adds such a method before someone names its <code>Option</code> form. <code>pop</code> and <code>shift</code> were already covered by 0.1.160's rule.</p>
+<h2 id="why">Why</h2>
+<p>Glyph's own checks are what run in the editor and behind the MCP tools, so a mistake only <code>tsc</code> catches is invisible in those places (G392). And <code>xs.at(-1) ?? 0</code> passed <code>tsc --strict</code> outright, so a method answering <code>undefined</code> was a way to bring TypeScript's absence back into a language that writes it as <code>Option</code>.</p>
 
-            <p>Three stdlib functions are new, so every refusal has somewhere to go: <code>array.find_last</code>, <code>string.char_at</code> and <code>string.code_point_at</code>. The string ones still count in UTF-16 units, but they return the whole character that starts at the index, or <code>None</code> when the index is past the end or lands on the second half of an emoji. They never hand back half of a character. The spec had ruled out a character accessor for exactly that reason, and this is the form it allows.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D56 is the rule. The list of methods is read from the return types in TypeScript's own library (6.0.3), and a check fails if a new TypeScript adds such a method before someone names its <code>Option</code> form. The two string accessors amend an earlier ruling (spec line 11 and G50) that there would be no character accessor at all, because one could hand back half a surrogate pair. The index space stays UTF-16 code units, and no accessor returns half a pair.</p>
+<p><code>glyph fix</code> rewrites <code>xs.find(f)</code> to <code>array.find(xs, f)</code>, adding the import, but only where the <code>Option</code> is used up on the spot: a <code>match</code>, a <code>??</code> default (rewritten as a <code>match</code>), a statement, or a place declared <code>Option</code>. A review found that rewriting everywhere turned <code>let u = xs.find(f)</code> then <code>u ?? 0</code> from printing <code>v=0</code> into printing <code>v=[object Object]</code> with every check green, so elsewhere it declines and says why. It never rewrites the string methods, since the new functions answer <code>None</code> where the old ones counted from the end or answered half a character.</p>
 
-            <p><code>glyph fix</code> rewrites <code>xs.find(f)</code> to <code>array.find(xs, f)</code>, adding the import, but only where the <code>Option</code> is used up on the spot: a <code>match</code>, a <code>??</code> default (rewritten as a <code>match</code>), a statement, or a place declared <code>Option</code>. Elsewhere, an untyped <code>let</code> for example, it declines and says why, because a later <code>u ?? 0</code> on an <code>Option</code> would quietly hand back the object. It never rewrites the string methods, since the new functions answer <code>None</code> where the old ones answered half a character.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A lookup that can come back empty is an <code>Option</code> you have to <code>match</code>, whichever spelling you reach for. Run <code>glyph fix</code> for the array cases it can rewrite safely, and follow the help for the rest. <code>??</code> on an <code>Option</code> still passed both checkers in this release; that is G429, fixed in <a href="/releases/0.1.162/">0.1.162</a>. <code>s[i]</code>, <code>s.charAt(i)</code> and <code>string.slice(s, i, i + 1)</code> can still hand back half a pair (G428).</p>
 
-            <p>That last case, <code>??</code> on an <code>Option</code>, passes both checkers today and is G429, scheduled next.</p>
-
-            <h3>Breaking</h3>
-            <p>A program that calls one of these methods now fails to compile, under full <code>check</code> as well as <code>--no-tsc</code>. <code>let n = xs.at(-1) ?? 0</code> passes <code>tsc --strict</code> on 0.1.160 (exit 0) and is refused on 0.1.161 (exit 1). Across the 97 example apps and standalone files, nothing changes except the catch case for this mistake.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking, under full <code>check</code> as well as <code>--no-tsc</code>. <code>let n = xs.at(-1) ?? 0</code> passes <code>tsc --strict</code> on 0.1.160 (exit 0) and is refused on 0.1.161 (exit 1). Across the 97 example apps and standalone files, built one at a time under both binaries, nothing changes except the catch case for this mistake; the docs already used the stdlib forms.</p>

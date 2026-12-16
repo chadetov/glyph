@@ -4,10 +4,24 @@ month: 2026-11
 date: 2026-11-23
 tags: breaking
 headline: A loop over an array literal binds the element type
+title: For loop over an array literal gets the right element type
+description: Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1).
+related: /answers/early-errors/, /from-typescript/, /releases/0.1.167/
 ---
-            <p><code>for s in [seen]</code>, with <code>seen</code> a <code>set.Set&lt;number&gt;</code>, gave <code>s</code> the type <code>set.Set&lt;set.Set&lt;number&gt;&gt;</code>, so <code>s.has(1)</code> was refused with "expected <code>set.Set&lt;number&gt;</code>, found <code>number</code>". The same happened to <code>for w in [[1]]</code>, which typed <code>w</code> as <code>Array&lt;Array&lt;number&gt;&gt;</code>. The loop widened the element against the array literal itself and rebuilt the element's type around it.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a programming language that compiles to readable TypeScript and checks it with rules of its own first. This is a small release that fixes one wrong type in those rules, a bug that refused correct programs.</p>
+<p><code>for s in [seen]</code>, with <code>seen</code> a <code>set.Set&lt;number&gt;</code>, gave <code>s</code> the type <code>set.Set&lt;set.Set&lt;number&gt;&gt;</code>, so <code>s.has(1)</code> was refused with "expected <code>set.Set&lt;number&gt;</code>, found <code>number</code>". The same happened to <code>for w in [[1]]</code>, which typed <code>w</code> as <code>Array&lt;Array&lt;number&gt;&gt;</code>. The loop widened the element against the array literal itself and rebuilt the element's type around it.</p>
+<p>Now a loop over an array literal binds exactly what a loop over the same array held in a <code>let</code> binds. That includes the index form <code>for i, s in [...]</code>, nested arrays, records, <code>Option</code>s and stdlib types. A loop with a wrong argument inside it is still refused, now naming the types that disagree.</p>
 
-            <p>Now a loop over an array literal binds exactly what a loop over the same array held in a <code>let</code> binds. That includes the index form <code>for i, s in [...]</code>, nested arrays, records, <code>Option</code>s and stdlib types.</p>
+<h2 id="why">Why</h2>
+<p>A false refusal teaches people to distrust the compiler, so it went first in the batch (G447). The bug was older than 0.1.167, but 0.1.163 and 0.1.167 made stdlib collections common inside loops, which made it easier to hit. When a loop widens fresh literals in its iterand (G237), it paired the element type with the array literal expression, which is not that type, and the widening then wrapped the element in one more layer.</p>
 
-            <h3>Breaking</h3>
-            <p>Under <code>check --no-tsc</code> only. The wrong element type also let through lines that misuse the real one, such as <code>s.has(seen)</code> inside <code>for s in [seen]</code>. Those exit 0 under 0.1.167's <code>--no-tsc</code> and 1 under 0.1.168. <code>tsc</code> already refused them, so a full <code>check</code> was red before this release too. Across 285 tracked programs nothing changed.</p>
+<h2 id="decisions">Decisions</h2>
+<p>The fix widens the iterand's own type and reads the element off the result, the same path <code>let xs = [..]</code> followed by <code>for x in xs</code> takes. It is one site in the checker; nothing else read the element this way. The new tests state each loop twice, over the literal and over a <code>let</code>-bound array, and require the two to read the same.</p>
+<p>One related case was found and left out: <code>let xs = [["read"], ["write"]]</code> is typed with an open inner type at the <code>let</code> itself, because the inner literal types do not join before they are widened, so <code>let a: Array&lt;Array&lt;number&gt;&gt; = xs</code> is not refused there. Fixing it refuses programs accepted today, so it was filed as G450 to take its own release and its own two-binary run. This closes G447.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>If you loop over a written list of sets, stores, arrays or records, the loop variable has the type you would expect, and calls on it check against that type.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking under <code>check --no-tsc</code> only. The wrong element type also let through lines that misuse the element type, such as <code>s.has(seen)</code> inside <code>for s in [seen]</code>. Those exit 0 under 0.1.167's <code>--no-tsc</code> and 1 under 0.1.168. <code>tsc</code> already refused them (TS2345, TS2322), so a full <code>check</code> was red before this release too. Across 285 tracked programs, built one at a time under both binaries, nothing changed. No source change is needed for correct code.</p>

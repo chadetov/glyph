@@ -4,17 +4,27 @@ month: 2026-11
 date: 2026-11-24
 tags: breaking
 headline: bigint is its own type
+title: bigint and number are separate types, and mixing them fails
+description: Glyph 0.1.183 types bigint as its own type, refuses it where a number is declared, and makes mixing bigint and number in one operator an error, E0258.
+related: /from-typescript/, /answers/verifiability/, /releases/0.1.182/
 ---
-            <p>Glyph's checker treated a <code>bigint</code> as a <code>number</code>. <code>fn f() -&gt; number { return 5n }</code> passed <code>check --no-tsc</code>, a <code>bigint</code> passed where a <code>number</code> was declared and the other way round, and <code>glyph query assignable</code> answered COMPATIBLE for <code>bigint</code> against <code>number</code>. TypeScript refuses all of these, and at run time mixing the two throws.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript and checks programs with its own rules first. Those rules treated <code>bigint</code> as a <code>number</code>; this release gives it a type of its own, as TypeScript does.</p>
+<p>Glyph's checker treated a <code>bigint</code> as a <code>number</code>. <code>fn f() -&gt; number { return 5n }</code> passed <code>check --no-tsc</code>, a <code>bigint</code> passed where a <code>number</code> was declared and the other way round, and <code>glyph query assignable</code> answered COMPATIBLE for <code>bigint</code> against <code>number</code>. TypeScript refuses all of these, and at run time mixing the two throws.</p>
+<p>Now <code>1n</code> and anything declared <code>bigint</code> are a <code>bigint</code>. A <code>bigint</code> and a <code>number</code> (or an <code>int</code>) are not assignable to each other in either direction: E0204 at a return or <code>let</code>, E0211 at an argument. Arithmetic, bitwise and shift operators on two bigints give a <code>bigint</code>. Mixing a <code>bigint</code> and a <code>number</code> in one operator, or using <code>&gt;&gt;&gt;</code> on a <code>bigint</code>, is the new E0258, because JavaScript throws a TypeError there; the help writes <code>1n</code> for a number literal and <code>&gt;&gt;</code> for <code>&gt;&gt;&gt;</code>. Comparisons like <code>a &lt; n</code> stay allowed, as JavaScript allows them.</p>
+<p>A <code>bigint</code>'s members come from TypeScript's own declarations, so <code>x.toFixed(2)</code> is E0210, and a <code>bigint</code> where an interface is declared is checked against those members: it does not satisfy <code>interface Fx { fn toFixed(d: number) -&gt; string }</code>. E0243's help for sorting a <code>bigint</code> array now writes a comparator that compares instead of <code>a - b</code>, which would not type.</p>
+<h3>Also in this release</h3>
+<p><code>glyph init</code> now writes <code>.vscode/extensions.json</code>, so opening a new project in VS Code, Cursor, Windsurf or VSCodium offers to install the Glyph extension. Without it, a new project's <code>main.glyph</code> showed as plain text until you found the extension yourself.</p>
 
-            <p>Now <code>1n</code> and anything declared <code>bigint</code> are a <code>bigint</code>. A <code>bigint</code> and a <code>number</code> (or an <code>int</code>) are not assignable to each other in either direction: E0204 at a return or <code>let</code>, E0211 at an argument. Arithmetic, bitwise and shift operators on two bigints give a <code>bigint</code>. Mixing a <code>bigint</code> and a <code>number</code> in one operator, or using <code>&gt;&gt;&gt;</code> on a <code>bigint</code>, is the new E0258, because JavaScript throws a TypeError there. Comparisons like <code>a &lt; n</code> stay allowed, as JavaScript allows them.</p>
+<h2 id="why">Why</h2>
+<p>A checker that says a <code>bigint</code> fits where a <code>number</code> is declared gives the wrong answer on a mistake that throws at run time (G500). It also had to land before the next release compares interface members in full, or a <code>bigint</code> could come back compatible with an interface only a <code>number</code> satisfies.</p>
 
-            <p>A <code>bigint</code>'s members come from TypeScript's own declarations, so <code>x.toFixed(2)</code> is E0210, and a <code>bigint</code> where an interface is declared is checked against those members: it does not satisfy <code>interface Fx { fn toFixed(d: number) -&gt; string }</code>. E0243's help for sorting a <code>bigint</code> array now writes a comparator that compares instead of <code>a - b</code>, which would not type.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D38 is the rule and E0258 is new. Only the checker changed: the emitter, the formatter and the runtime validators already handled <code>bigint</code>, which still emits verbatim and is checked at run time with <code>typeof x === "bigint"</code>. Text conversion accepts a <code>bigint</code> as before. <code>glyph_assignable</code> answers WILL_FAIL for <code>bigint</code> against <code>number</code> in both directions.</p>
+<p>Glyph has no conversion between <code>number</code> and <code>bigint</code> yet: <code>BigInt(n)</code> and <code>Number(b)</code> are E0103, so E0258's help can only say to give both operands one type. That is G571, decided as <code>std/bigint</code> with two functions that return a <code>Result</code> rather than throwing or silently losing precision, and no bare pass-through. This closes G500.</p>
 
-            <p>Glyph has no conversion between <code>number</code> and <code>bigint</code> yet. That is G571, scheduled as <code>std/bigint</code> with functions that return a <code>Result</code> rather than throwing or silently losing precision.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>If you use <code>bigint</code> for IDs, money in minor units or large counters, mixing it with a <code>number</code> is caught where you write it instead of throwing in production.</p>
 
-            <h3>Also in this release</h3>
-            <p><code>glyph init</code> now writes <code>.vscode/extensions.json</code>, so opening a new project in VS Code, Cursor, Windsurf or VSCodium offers to install the Glyph extension.</p>
-
-            <h3>Breaking</h3>
-            <p>Yes. <code>fn f() -&gt; number { return 5n }</code> exits 0 under 0.1.182's <code>check --no-tsc</code> and 1 under 0.1.183. Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, the output is identical to 0.1.182.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking under <code>--no-tsc</code>. <code>fn f() -&gt; number { return 5n }</code> exits 0 under the published 0.1.181's and 0.1.182's <code>check --no-tsc</code> and 1 under 0.1.183; full <code>check</code> exits 1 under all of them. Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, the output is identical to 0.1.182; the corpus has no <code>bigint</code> outside test fixtures.</p>

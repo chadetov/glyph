@@ -4,14 +4,25 @@ month: 2026-11
 date: 2026-11-24
 tags: breaking
 headline: The arguments of a mut method call are checked
+title: Array push, splice and fill arguments checked by type
+description: Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array's element type, as the same calls already were in value position.
+related: /answers/greppability/, /answers/early-errors/, /releases/0.1.179/
 ---
-            <p><code>v.indexOf(5)</code> on an <code>Array&lt;string&gt;</code> was already refused, but <code>mut v.push(5)</code> on the same array passed <code>check --no-tsc</code>, and so did <code>mut v.fill("x", "a")</code>, <code>mut v.splice("a", 1)</code> and <code>mut v.unshift(5)</code>. The <code>mut</code> path was not skipping anything. The rows Glyph generates from TypeScript's library left these methods untyped, because they take a rest parameter, are overloaded, or return <code>this</code>.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and it writes every change to a value as a <code>mut</code> statement. 0.1.179 checked the value of <code>mut x = e</code>. This release checks the arguments of <code>mut x.method(...)</code>.</p>
+<p><code>v.indexOf(5)</code> on an <code>Array&lt;string&gt;</code> was already refused, but <code>mut v.push(5)</code> on the same array passed <code>check --no-tsc</code>, and so did <code>mut v.fill("x", "a")</code>, <code>mut v.splice("a", 1)</code> and <code>mut v.unshift(5)</code>. The <code>mut</code> path was not skipping anything. The rows Glyph generates from TypeScript's library left these methods untyped, because they take a rest parameter, are overloaded, or return <code>this</code>.</p>
+<p>The generated rows now carry rest parameters, merge an overload set when one of its overloads has a rest parameter and the merged signature accepts exactly what the overloads accept, and read <code>this</code> as the array type. So a <code>mut</code> method call is checked the way the same call in value position is: the argument count as E0213, and each argument against its parameter as E0211. <code>string.concat</code> checks each argument too, and <code>array.concat</code> now returns <code>Array&lt;T&gt;</code>.</p>
+<p>A comparator passed to <code>sort</code> or <code>toSorted</code> is refused when it takes more than two parameters or returns something that is not a number, with both signatures in the message. E0213's help now gives the range a built-in method accepts ("Pass from 2 to 3 arguments") instead of saying Glyph has no optional parameters, which was wrong for these.</p>
 
-            <p>The generated rows now carry rest parameters, merge an overload set when one of its overloads has a rest parameter and the merged signature accepts exactly what the overloads accept, and read <code>this</code> as the array type. So a <code>mut</code> method call is checked the way the same call in value position is: the argument count as E0213, and each argument against its parameter as E0211. <code>string.concat</code> checks each argument too (G492), and <code>array.concat</code> now returns <code>Array&lt;T&gt;</code>.</p>
+<h2 id="why">Why</h2>
+<p>A write into a container should be checked as strictly as a read from it (G505). With 0.1.179 checking <code>mut v[0] = 5</code>, the method spelling <code>mut v.push(5)</code> was the remaining way to put a number into an <code>Array&lt;string&gt;</code> with no word from Glyph's checker. This closes the method half of G471, whose index half shipped in 0.1.179.</p>
 
-            <p>A comparator passed to <code>sort</code> or <code>toSorted</code> is refused when it takes more than two parameters or returns something that is not a number, with both signatures in the message. Its parameter types are compared from 0.1.185. E0213's help now gives the range a built-in method accepts ("Pass from 2 to 3 arguments") instead of saying Glyph has no optional parameters, which was wrong for these.</p>
+<h2 id="decisions">Decisions</h2>
+<p>The fix is in how the method table is generated from TypeScript's declarations, not in a special case for <code>mut</code>. An overload set is merged only when the merge accepts exactly the calls the overloads accept between them; other overload sets, such as <code>split</code> and <code>replace</code>, stay untyped rather than approximated. <code>Array.concat</code>'s items stay unchecked because <code>ConcatArray&lt;T&gt;</code> is not a shape a row can spell, so <code>xs.concat(["a"])</code> on an <code>Array&lt;number&gt;</code> still passes (G521).</p>
+<p>A comparator's parameter types are not compared yet; that needs function parameters compared in general, which 0.1.185 does (G491). A receiver the checker cannot type, including an element read by index such as <code>mut rows[0].push(5)</code>, is still not judged. A help that tells you to change a built-in method's parameter was filed as G522. This closes G505 and G492.</p>
 
-            <p>A receiver the checker cannot type is still not judged, and <code>xs.concat(["a"])</code> on an <code>Array&lt;number&gt;</code> still passes (G521).</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A wrong value pushed, spliced or filled into a typed array is caught in the editor, with the parameter it disagrees with. When you pass the wrong number of arguments to a built-in method, the help gives the range it accepts.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>mut v.push(5)</code> on an <code>Array&lt;string&gt;</code> exits 0 under 0.1.180's <code>check --no-tsc</code> and 1 under 0.1.181. Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, the output is identical to 0.1.180.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. <code>mut v.push(5)</code> on an <code>Array&lt;string&gt;</code> exits 0 under the published 0.1.179's and 0.1.180's <code>check --no-tsc</code> and 1 under 0.1.181; full <code>check</code> exits 1 under all of them (TS2345 before, E0211 now). Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, no exit code or diagnostic changed.</p>

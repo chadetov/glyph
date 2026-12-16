@@ -4,26 +4,34 @@ month: 2026-11
 date: 2026-11-20
 tags: breaking
 headline: A where refinement over a string-literal union is refused, with help built from your own types
+title: Refinement types over string-literal unions are refused
+description: Glyph 0.1.151 refuses type Paid = Plan where value != &quot;free&quot; over a string union, which tsc and the runtime check read differently, and says how to fix it.
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.148/
 ---
-            <p>A <code>where</code> refinement now has to sit on a primitive base. <code>type Paid = Plan where value != "free"</code>, with <code>Plan</code> a string-literal union, used to compile, and it was broken three ways. <code>tsc</code> read <code>Paid</code> as all of <code>Plan</code> while the run-time check refused <code>"free"</code>, so <code>json.parse&lt;Record&lt;Paid, int&gt;&gt;</code> had no document both would accept. <code>let x: Paid = "free"</code> compiled. And a <code>match</code> on a <code>Paid</code> lost exhaustiveness checking. The spec (D39) always said refinements are for primitives; the compiler had only enforced it for records and tagged unions.</p>
-
-            <p>It is E0300 at the declaration, however the base is spelled: inline, through an alias or a chain of them, imported, namespaced, or declared in another module. The message is about your program, not a template:</p>
-
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript. One thing it adds is refinement types: <code>type Port = int where value &gt; 0 &amp;&amp; value &lt; 65536</code> declares a type whose generated runtime check also runs the predicate.</p>
+<p>A <code>where</code> refinement now has to sit on a primitive base. <code>type Paid = Plan where value != "free"</code>, with <code>Plan</code> a string-literal union, used to compile, and it was broken three ways. <code>tsc</code> read <code>Paid</code> as all of <code>Plan</code> while the run-time check refused <code>"free"</code>, so <code>json.parse&lt;Record&lt;Paid, int&gt;&gt;</code> had no document both would accept. <code>let x: Paid = "free"</code> compiled. And a <code>match</code> on a <code>Paid</code> lost exhaustiveness checking. The spec (D39) always said refinements are for primitives; the compiler had only enforced it for records and tagged unions.</p>
+<p>It is E0300 at the declaration, however the base is spelled: inline, through an alias or a chain of them, imported, namespaced, or declared in another module. The message is about your program, not a template:</p>
 <pre><code>[E0300] `Paid` refines `Plan`, a string-literal union, and a `where` refines only `string`, `int`, `number`, `bool` and `bigint` (D39)
 Help: Declare `Paid` as the members of `Plan` it keeps, written as a union of their own. `Plan` is `"free" | "pro" | "team"`, and `Paid` is meant to hold the ones that pass `value != "free"`. A union of some of `Plan`'s members stands wherever `Plan` is declared (D30 compares literal sets).</code></pre>
+<p>The help lists every member the base resolves to, wherever they are declared, and quotes your predicate as you wrote it. It does not guess which members you meant to keep. The fix is to write them out, <code>type Paid = "pro" | "team"</code>, which stands wherever <code>Plan</code> is declared and keeps exhaustiveness and <code>tsc</code> in agreement.</p>
+<p>The refusals for record and tagged-union bases now say the same kind of thing, instead of "not implemented yet", and they reach a record or tagged union that a sibling module names under a second name of its own, which 0.1.149 stopped one hop short of. Refined <code>string</code>, <code>int</code>, <code>number</code>, <code>bool</code> and <code>bigint</code> types are unchanged.</p>
 
-            <p>The help lists every member the base resolves to, wherever they are declared, and quotes your predicate as you wrote it. It does not guess which members you meant to keep. The fix is to write them out, <code>type Paid = "pro" | "team"</code>, which stands wherever <code>Plan</code> is declared and keeps exhaustiveness and <code>tsc</code> in agreement.</p>
+<h2 id="why">Why</h2>
+<p>The compiler does not evaluate a predicate at compile time, so a refined type means all of its base to <code>tsc</code>. For a primitive base that is fine: <code>tsc</code> sees an <code>int</code>, and the runtime check adds the predicate. For a finite union it is not: the type's members, the runtime check and exhaustiveness all disagree (G377). The release was moved ahead of the <code>Record</code> key work in 0.1.153, because taking refined finite keys out of the language first meant that work did not have to define what equality of such keys means.</p>
 
-            <p>The refusals for record and tagged-union bases now say the same kind of thing, instead of "not implemented yet". Refined <code>string</code>, <code>int</code>, <code>number</code>, <code>bool</code> and <code>bigint</code> types are unchanged.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D39 now names the string-literal union, a single literal included, among the bases a <code>where</code> cannot refine, by every spelling, and says why. The refusal is its own error inside E0300, carrying the declaration, its base as written, what the base resolved to, the base's members and the predicate printed by the formatter. The help computes no subset and offers nothing to paste, so the choice of members stays yours. <code>glyph --explain E0300</code> now opens on the two meanings the code has: a construct the emitter does not handle yet, and this refusal.</p>
+<p>D30 and D31 also now record which numeric strings a <code>Record&lt;number, V&gt;</code> or <code>Record&lt;int, V&gt;</code> accepts as keys, pinned by a test with no behaviour change: a key is accepted when a Glyph program could have created it, so <code>NaN</code> and <code>Infinity</code> work for <code>number</code> keys and <code>1e+21</code> for both, while <code>1e21</code>, <code>-0</code> and <code>01</code> work for neither. This closes G377.</p>
 
-            <h3>Breaking</h3>
-            <p>Each of these compiles under 0.1.149 (<code>check --no-tsc</code> and full <code>check</code> both exit 0) and is refused here (both exit 1):</p>
-            <ul>
-              <li>a <code>where</code> over a string-literal union or a single literal, by any spelling;</li>
-              <li>a <code>where</code> over a record reached through another module's second name for it (<code>pub type Rec2 = Rec</code> in a sibling);</li>
-              <li>the same over a tagged union.</li>
-            </ul>
-            <p>No tracked <code>.glyph</code> file and none of the 32 example apps changed exit code.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>If you refined a union of string literals, write the subset as its own union. It is assignable wherever the full union is declared (D30 compares literal sets), and a <code>match</code> on it is checked for exhaustiveness again.</p>
 
-            <h3>Also recorded</h3>
-            <p>Which numeric strings a <code>Record&lt;number, V&gt;</code> or <code>Record&lt;int, V&gt;</code> accepts as keys is now written down in D30 and D31 and pinned by a test, with no behaviour change: a key is accepted when a Glyph program could have created it, so <code>NaN</code> and <code>Infinity</code> work for <code>number</code> keys and <code>1e+21</code> for both.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. Each of these compiles under 0.1.149 (<code>check --no-tsc</code> and full <code>check</code> both exit 0) and is refused here (both exit 1):</p>
+<ul>
+<li>a <code>where</code> over a string-literal union or a single literal, by any spelling;</li>
+<li>a <code>where</code> over a record reached through another module's second name for it (<code>pub type Rec2 = Rec</code> in a sibling);</li>
+<li>the same over a tagged union.</li>
+</ul>
+<p>No tracked <code>.glyph</code> file and none of the 32 example apps changed exit code.</p>

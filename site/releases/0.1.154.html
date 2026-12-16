@@ -4,21 +4,29 @@ month: 2026-11
 date: 2026-11-21
 tags: breaking
 headline: An async call nothing waits for is refused, and task.detach starts work on purpose
+title: Floating promises: a missing await is a compile error
+description: Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose.
+related: /answers/verifiability/, /answers/long-running/, /releases/0.1.159/
 ---
-            <p>Calling an <code>async fn</code> without <code>await</code> starts the work and moves on. If it fails, nothing sees the error, and anything that runs after it may run before it. Glyph's checker used to type such a call as the value it would eventually produce, so <code>let n: number = load()</code> passed without <code>tsc</code>, and a bare <code>save(1)</code> on its own line passed everywhere.</p>
-
-            <p>Now an un-awaited call to an async function is a pending value, and using it anywhere other than <code>await</code> or <code>return</code> from an async function is E0238:</p>
-
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript and catches some mistakes <code>tsc</code> lets through. This release catches the floating promise.</p>
+<p>Calling an <code>async fn</code> without <code>await</code> starts the work and moves on. If it fails, nothing sees the error, and anything that runs after it may run before it. Glyph's checker used to type such a call as the value it would eventually produce, so <code>let n: number = load()</code> passed without <code>tsc</code>, and a bare <code>save(1)</code> on its own line passed everywhere.</p>
+<p>Now an un-awaited call to an async function is a pending value, and using it anywhere other than <code>await</code> or <code>return</code> from an async function is E0238:</p>
 <pre><code>[E0238] `save(1)` is never awaited: `save` is async, so this starts it and moves on without waiting, and if it fails nothing sees the error
 Help: Write `await save(1)`.</code></pre>
+<p>That covers a call on its own line, the last line of a block, <code>let _ = save(1)</code>, a <code>let</code> that is never read, a typed <code>let</code>, a <code>match</code> on the call, an argument, an operand, and a sync function returning the call. A sync lambda whose last expression is an un-awaited call is refused too, with help that depends on where the lambda goes: <code>task.detach</code> gets <code>async fn() -&gt; void { … }</code>, a timer callback gets a <code>task.detach</code> inside the callback, and <code>array.map</code> gets a loop. Every suggested snippet compiles. Hover shows the type as a pending <code>number</code>.</p>
+<h3>task.detach</h3>
+<p>Sometimes a sync context does want to start work and not wait, like a timer callback. <code>task.detach(async fn() -&gt; void { await save(1) })</code> in <code>std/task</code> says so in the code, and a failure is reported on stderr (<code>std/task: a detached task failed: ...</code>) instead of disappearing.</p>
 
-            <p>That covers a call on its own line, the last line of a block, <code>let _ = save(1)</code>, a <code>let</code> that is never read, a typed <code>let</code>, a <code>match</code> on the call, an argument, an operand, and a sync function returning the call. A sync lambda whose last expression is an un-awaited call is refused too, with help that depends on where the lambda goes: <code>task.detach</code> gets <code>async fn() -&gt; void { … }</code>, a timer callback gets a <code>task.detach</code> inside the callback, and <code>array.map</code> gets a loop. Every suggested snippet compiles. Hover shows the type as a pending <code>number</code>.</p>
+<h2 id="why">Why</h2>
+<p>A dropped promise is a bug that type checks: the code reads as if it saved, and the error goes nowhere (G384). The repository had two. The chat server's <code>main</code> started <code>daemon.serve(port)</code> and returned before the server bound, and the job queue's timer dropped each <code>drain</code>. Typing the call as its result also gave wrong answers elsewhere: <code>match try_save(2)</code> was checked against a <code>Result</code> the program never held.</p>
 
-            <h3>task.detach</h3>
-            <p>Sometimes a sync context really does want to start work and not wait, like a timer callback. <code>task.detach(async fn() -&gt; void { await save(1) })</code> in <code>std/task</code> says so in the code, and a failure is reported on stderr instead of disappearing.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D51 introduces the pending type and E0238. A pending value may stand in four places: the operand of <code>await</code>, the <code>return</code> or tail of an async callable, a named, unannotated <code>let</code> that is read later, and an argument to a callee with no Glyph signature. Everywhere else is refused. A pending <code>Result</code> is E0238 rather than the unused-result warning E0217. The call <code>await</code> applies to is read off the emitter's own rule, so <code>await load(p).map_err(f)</code> is unchanged.</p>
+<p>At first the lambda without a return type was exempt, which gave one lambda three answers by spelling; the release refuses a pending tail in any sync lambda. The help was first the same rewrite everywhere, which was wrong in three places (it built an array of promises in <code>array.map</code>), so it is now read off the parameter the lambda fills. The <code>forEach</code> half, an async callback into a sync slot, was split out to its own release, <a href="/releases/0.1.159/">0.1.159</a>.</p>
 
-            <h3>Breaking</h3>
-            <p>Programs that drop an async call no longer compile. In the repository, two example apps did, and both were real bugs: the chat server's <code>main</code> started <code>daemon.serve(port)</code> and returned before the server bound, and the job queue's timer dropped each <code>drain</code>. Both are fixed. No other tracked <code>.glyph</code> file changed.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A missing <code>await</code> on a Glyph async function is a compile error with the fix in the help. When you mean to fire and forget, <code>task.detach</code> makes that visible to a reader and keeps failures on stderr. E0238 knows a call is async only when Glyph's checker has its signature, so a promise from an npm package or a node builtin can still be dropped silently (G404).</p>
 
-            <h3>Not yet</h3>
-            <p>E0238 knows a call is async only when Glyph's checker has its signature, so a promise from an npm package or a node builtin can still be dropped silently. An <code>async</code> callback given to <code>forEach</code> or a timer is not refused yet; that is planned.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. Exit 0 becomes exit 1 for any program that calls an async function without awaiting it in a refused position, including <code>let _ = f()</code> and <code>let n: T = f()</code>. A test program with seven dropped calls exits 0 with two warnings on the published 0.1.152 and on 0.1.153, and exits 1 with seven E0238 on this build. Across every tracked <code>.glyph</code> file and the 32 apps, the only newly refused lines were the two app bugs above, both now fixed. Add <code>await</code>, or wrap the work in <code>task.detach</code>.</p>

@@ -2,9 +2,13 @@
 version: 0.1.49
 month: 2026-08
 date: 2026-08-06
+headline: Four things tsc caught and Glyph did not
+title: await outside async, empty match arms and bare assignment
+description: Glyph 0.1.49 adds three errors for mistakes that used to build clean and fail later at tsc or at run time, and lets ? work in a match arm.
+related: /answers/early-errors/, /answers/verifiability/, /releases/0.1.50/
 ---
-            <h3>Four things <code>tsc</code> caught and Glyph did not</h3>
-            <p>Four apps in this repo each filed a version of the same complaint: <code>glyph build</code> said ok, and the mistake showed up later, either as a TypeScript error on generated code or as <code>undefined</code> at run time. This release adds four diagnostics, all reported against your own source with your own line numbers.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a small, strict language that compiles to TypeScript, checked before <code>tsc</code> ever sees the output. Four example apps in the repository each filed a version of the same complaint: <code>glyph build</code> said ok, and the mistake showed up later, either as a TypeScript error on generated code or as <code>undefined</code> at run time. This release adds diagnostics for those cases, all reported against your own source with your own line numbers.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>E0222</code>: <code>await</code> in a plain <code>fn</code> used to build clean and fail at <code>tsc</code> with TS1308. The innermost enclosing callable decides, the same rule TypeScript uses, so a synchronous lambda inside an <code>async fn</code> is flagged and <code>async fn(x) { ... }</code> is not. An <code>await</code> in a module-level <code>const</code> initializer has no enclosing callable and the emitted module accepts it, so that one case is still allowed.</li>
               <li><span class="tag added">Added</span> <code>E0223</code>: <code>X =&gt; {}</code> in a <code>match</code> you assign emitted <code>case X: { break; }</code>, so the binding was <code>undefined</code> while its type said otherwise. It now reports wherever the position is decidable: a <code>let</code>, a <code>mut</code>, a <code>return</code>, or the tail of a function with a declared return type. An arm that means nothing where the <code>match</code> is a statement is untouched.</li>
@@ -12,5 +16,20 @@ date: 2026-08-06
               <li><span class="tag fixed">Fixed</span> <code>?</code> works in an expression-form <code>match</code> arm. <code>None =&gt; lookup(b, name)?</code> was refused as "not implemented yet" while the identical code in a block arm compiled, so one app carried the block form and a comment explaining why. The arm body now hoists its unwrap the way any other statement value does; the app lost eight lines and emits byte-identical TypeScript.</li>
               <li><span class="tag fixed">Fixed</span> The two positions where <code>?</code> still cannot go say why. <code>E0302</code> is an arm of a <code>match</code> nested inside a larger expression, which compiles to a closure the <code>return</code> would escape. <code>E0303</code> is a position with no statement to hoist into, such as a <code>match</code> scrutinee. Both suggest binding first.</li>
               <li><span class="tag fixed">Fixed</span> <code>A =&gt; { "Content-Type": "application/json", }</code> parses as an object literal instead of a block, since a block cannot start with a string literal followed by a colon.</li>
-              <li><span class="tag known">Known</span> There is still no way to write an empty record as an arm body. <code>{}</code> is an empty block and stays one, <code>=&gt; ({})</code> builds but <code>glyph fmt</code> reprints it as <code>=&gt; {}</code>, and until that is settled an arm that means "the empty map" needs a named constructor. <code>E0223</code> also needs a decidable position, so a <code>match</code> in the tail of an unannotated lambda is still silent.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>Each of these was a rule Glyph relies on that Glyph itself did not check. The worst was the empty arm: a function fell out of its own <code>match</code> and returned <code>undefined</code> with nothing reported, and <code>tsc</code> caught it as TS2366 only when the function had a declared return type. The <code>await</code> case was louder but in the wrong place, an error on generated TypeScript instead of on the line you wrote.</p>
+            <p>The <code>?</code> refusal was a false claim. The diagnostic said the operator was unimplemented while the same file used it in a block arm. Fixing it turned up more than the gap entry described: there were five call sites, not one, and the other four are why <code>match load(p)? { ... }</code> gave the same false error.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The gaps closed are G44 (<code>await</code> outside <code>async</code>, now E0222), G48 (the value-position empty arm, now E0223), G35 (bare assignment, now E0008 with the D5 help line) and G24 (<code>?</code> in an expression arm). D5 is the rule that assignment needs <code>mut</code>; E0008 exists so a newcomer who breaks it is told so.</p>
+            <p>A <code>match</code> nested inside a larger expression lowers to an arrow function, so hoisting an unwrap into it would return from the arrow instead of the function. That would trade a false diagnostic for a silent miscompile, so the case is guarded, not fixed: E0302 and E0303 name the rule and say to bind the operand first.</p>
+            <p>Two halves stay open because they need a decision rather than a patch. What <code>{}</code> means as an arm body is undecided, so <code>X =&gt; {}</code> is still an empty block everywhere and there is no spelling for an empty record literal. And closing E0223 exposed G60: <code>glyph fmt</code> reprinted <code>=&gt; ({})</code> as <code>=&gt; {}</code>, turning a building program into one that fails E0223. That one was fixed in <a href="/releases/0.1.50/">0.1.50</a>.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Mistakes that used to slip through to <code>tsc</code> or to run time now stop at <code>glyph build</code> with a pointer to your line. If you write an expression-form arm with <code>?</code>, it works where it reads naturally.</p>
+            <p>Two edges remain. An arm that means "the empty map" needs a named constructor until the <code>{}</code> question is settled, because <code>=&gt; ({})</code> builds but this version's formatter reprints it as <code>=&gt; {}</code>. E0223 also needs a decidable position, so a <code>match</code> in the tail of an unannotated lambda is still silent.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker: it was not measured. By what changed, E0222 and E0223 refuse programs that 0.1.48 built. In both cases the program was already wrong, failing at <code>tsc</code> or returning <code>undefined</code>, but a build that went green before can go red now. The fix is the one the message gives: mark the function <code>async</code>, or give the arm a value. E0008 replaces a parse error with a better one and changes nothing that compiled.</p>

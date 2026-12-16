@@ -2,12 +2,31 @@
 version: 0.1.15
 month: 2026-07
 date: 2026-07-25
+headline: gen dts materializes the types SDKs ship, and leaf values are validated
+title: Turn an npm SDK's .d.ts into validated types, enums and ints
+description: Glyph 0.1.15 materializes namespaces, barrels and generics from a .d.ts, adds string-literal unions and int, and type-checks Node builtins with no install.
+related: /answers/typed-apis/, /answers/imports/, /answers/codegen/, /releases/0.1.14/
 ---
-            <h3>Materialize the types real SDKs actually ship</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and checks values at runtime against the types you declare. 0.1.15 continues the interop work from 0.1.14: <code>glyph gen dts</code> now handles the way published SDKs lay out their declarations, and the validators it produces check leaf values, not only structure.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>glyph gen dts</code> now materializes the shapes real packages ship: a <code>declare namespace</code> tree, types split across files and re-exported from an <code>index</code> barrel, and generics kept first-class (<code>interface Page&lt;T&gt;</code> becomes <code>type Page&lt;T&gt;</code> with a descriptor that validates each item as its type argument).</li>
+              <li><span class="tag added">Added</span> <code>glyph gen dts</code> now materializes the shapes published packages ship: a <code>declare namespace</code> tree, types split across files and re-exported from an <code>index</code> barrel, and generics kept first-class (<code>interface Page&lt;T&gt;</code> becomes <code>type Page&lt;T&gt;</code> with a descriptor that validates each item as its type argument).</li>
               <li><span class="tag added">Added</span> Leaf-value validation. A string enum materializes as a string-literal union (<code>"free" | "pro"</code>), so <code>parse</code> checks membership and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass.</li>
               <li><span class="tag added">Added</span> Generated wire types carry <code>@open</code>, so a forward-compatible API that adds a field does not break <code>parse</code>, while every declared field is still validated. Records stay strict by default in the language.</li>
               <li><span class="tag added">Added</span> Node builtins (<code>fs</code>, <code>path</code>, <code>http</code>, and the rest) type-check out of the box, with <code>@types/node</code> loaded automatically when installed.</li>
               <li><span class="tag changed">Changed</span> <code>gen dts</code> flags a reference it can't resolve or a type name that collides across files with a note, instead of emitting a wrong-typed validator silently.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>After 0.1.14, <code>gen dts</code> worked on a single flat declaration file. Most SDKs are not shaped like that: they nest types in namespaces, split them across files behind an <code>index.d.ts</code>, and use generics such as a <code>Page&lt;T&gt;</code> wrapper, which the reader used to erase to <code>unknown</code>. Validation was also shallow at the leaves. An enum field accepted any string, so <code>"enterprise"</code> passed a field that only allows <code>"free"</code> or <code>"pro"</code>, and an integer field accepted <code>3.5</code>.</p>
+            <p>A review of the materializer found it could produce a wrong validator with a clean exit: an aliased re-export left a reference it could not follow, and a type name declared in two files was kept first-wins, which could bind a reference to the wrong shape. The new notes make both visible at generation time.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D30 makes a union of string literals a type of its own, separate from a tagged union (D8). A <code>match</code> over it that covers every literal needs no <code>else</code>, and a missing literal is E0200 naming the gaps. D31 adds <code>int</code>: it emits as <code>number</code>, is a <code>number</code> to the checker, and is enforced with a runtime <code>Number.isInteger</code> check in a descriptor.</p>
+            <p>Generated records get <code>@open</code> unless the schema says <code>additionalProperties: false</code>, because a <code>.d.ts</code> and JSON Schema allow extra properties by default. Flipping the language default to open, with an <code>exact</code> marker for strict types, was turned down: it would have weakened every existing record and the standard library after the fact. For Node builtins, a bundled declaration file covers the common modules with nothing installed, and a project's own <code>@types/node</code> replaces it when present; requiring <code>@types/node</code> for everything, or rewriting bare imports to <code>node:</code>, were the alternatives turned down. Re-exports that point at another package (<code>"react"</code>) are not followed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An SDK's declarations can become committed Glyph types that reject an out-of-range enum or a fractional count at the boundary, and <code>import fs</code> type-checks in a fresh project. String formats such as uuid, email and date-time were still unchecked here. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Regenerating types with <code>glyph regen</code> can change them: enums that were <code>string</code> become literal unions and integers become <code>int</code>, so values your code passed before may now fail <code>parse</code>, and code that assigned an arbitrary string to such a field may need a literal. Records you wrote by hand stay strict.</p>

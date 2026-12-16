@@ -2,9 +2,28 @@
 version: 0.1.19
 month: 2026-07
 date: 2026-07-26
+headline: TypeScript reserved words as names are refused, and negative match patterns parse
+title: Reserved words like class and new as identifiers: E0109
+description: Glyph 0.1.19 refuses TypeScript reserved words such as class or eval as names with E0109, parses -1 as a match pattern, and adds five stdlib modules.
+related: /answers/language/, /answers/early-errors/, /releases/0.1.17/
 ---
-            <h3>Dogfooding the stdlib in Glyph</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and is checked before <code>tsc</code> ever sees the output. 0.1.19 came from writing standard-library logic in Glyph itself, and fixing the two compiler gaps that turned up.</p>
             <ul class="changelist">
               <li><span class="tag changed">Changed</span> A TypeScript reserved word (<code>class</code>, <code>switch</code>, <code>new</code>, <code>typeof</code>) used as an identifier is now <code>E0109</code>, caught in the resolver instead of emitting broken TypeScript.</li>
               <li><span class="tag added">Added</span> Negative-number literals as match patterns (<code>-1 =&gt; ...</code>).</li>
+              <li><span class="tag added">Added</span> Five standard-library modules: <code>std/math</code> over JavaScript's <code>Math</code>, <code>std/random</code> (a seeded, reproducible generator, not for cryptography), <code>std/encoding</code> (base64, base64url and hex), <code>std/log</code> (JSON-line structured logging) and <code>std/collections</code> (a double-ended queue whose ends return <code>Option</code>).</li>
             </ul>
+            <p>The release also added eight example modules written entirely in Glyph: set algebra, POSIX paths, list and string algorithms, an immutable deque, <code>Option</code> and <code>Result</code> combinators, number formatting and a base64 codec, plus a calendar module. They build under <code>tsc --strict</code> as part of the examples tree and are stable under <code>glyph fmt</code>, so the build and formatter tests cover them.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph has fewer keywords than TypeScript, so words like <code>class</code>, <code>new</code>, <code>default</code>, <code>static</code>, <code>eval</code> and <code>arguments</code> lexed as ordinary names. A function or parameter named with one produced TypeScript that <code>tsc</code> refused, and the result was a cascade of back-end errors that did not say what was wrong. It surfaced while writing an expression evaluator with a function named <code>eval</code>. The negative pattern came from a calendar module: matching on <code>math.sign</code> needed a <code>-1</code> arm, and the parser rejected it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The reserved words are refused at the source rather than renamed when emitting. Renaming would have broken import names across modules, since the importing module would have to guess the mangled name. Only binding positions are checked: declarations, union variants, import names, parameters, generics, <code>let</code>, <code>for</code>, match and lambda bindings. Object keys, record fields and member access may still use these words. The negative pattern folds a leading <code>-</code> into the number when a numeric literal follows, lowers to <code>case -1:</code>, and counts as one value for exhaustiveness. A bare <code>-</code> or a <code>-(...)</code> form is still not a pattern. Neither change adds a D-decision.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you name something <code>new</code> or <code>class</code>, you get one clear E0109 at the name instead of a pile of <code>tsc</code> errors, and <code>glyph --explain E0109</code> says why. This is a small release beyond the new modules; it is also an old one, so use the newest version to try Glyph.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. E0109 is a new error, but a program it refuses already failed under 0.1.18 at the <code>tsc</code> step, because the TypeScript it produced was invalid. Rename the binding the error points at. The negative pattern only accepts programs that used to fail to parse.</p>

@@ -2,9 +2,28 @@
 version: 0.1.17
 month: 2026-07
 date: 2026-07-25
+headline: Regex, set, path and crypto in the standard library, plus glyph fix
+title: Regex, sets, paths and crypto in a typed TypeScript stdlib
+description: Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide.
+related: /answers/language/, /start/, /answers/tooling/
 ---
-            <h3>Stdlib breadth, tooling, and docs</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with its own standard library of small, typed wrappers over what Node already provides. 0.1.17 is a breadth release: no new syntax, just more of the things a program needs early.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> Four stdlib modules: <code>std/regex</code>, <code>std/set</code>, <code>std/path</code>, and <code>std/crypto</code> (sha256/512, HMAC, UUID); <code>std/time</code> gained <code>format_iso</code>/<code>parse_iso</code> and UTC calendar accessors.</li>
               <li><span class="tag added">Added</span> <code>glyph fix</code> (safe autofixes), <code>glyph init --template &lt;cli|web|lib&gt;</code>, diagnostics that link to the error-codes reference, and a large guide expansion.</li>
             </ul>
+            <p>The details. <code>std/regex</code> is stateless: each call builds a fresh <code>RegExp</code>, so there is no <code>lastIndex</code> carried between calls. <code>std/set</code> is a hash set with value semantics; maps stay <code>Record&lt;K, V&gt;</code>. <code>std/path</code> and <code>std/crypto</code> wrap Node's <code>path</code> and <code>crypto</code>, and <code>std/crypto</code> also produces random hex. In <code>std/time</code>, <code>parse_iso</code> returns an <code>Option</code> that is <code>None</code> for an invalid date, and <code>add_days</code>, <code>add_hours</code>, <code>year</code>, <code>month</code> and <code>day</code> work in UTC, with months numbered 1 to 12 rather than JavaScript's 0 to 11. <code>std/io</code> gained <code>inspect</code>, which prints any value as indented JSON to stderr, and <code>render</code>, which returns the same string.</p>
+            <p>The guide gained seven task-oriented pages: a mental model, a cookbook, troubleshooting, anti-patterns, performance, idioms, and migrating a TypeScript project, with a learning path through them.</p>
+
+<h2 id="why">Why</h2>
+            <p>These are the gaps a program runs into in its first few lines: matching a pattern, hashing a value, joining a path, formatting a timestamp. Without them, a Glyph program had to import Node modules directly or fall back to <code>extern_ts</code>. Each diagnostic's new link to its section of the error-codes reference, and to <code>glyph --explain</code>, puts the explanation of a code one step away from the error.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>None of this needed new language surface, and no D-decision was added. The modules are thin wrappers over the platform, chosen so they carry little risk of their own. The UTC choice in <code>std/time</code> means a result does not change with the machine's time zone. <code>glyph fix</code> applies one rule at this point: it removes an import whose every name is unused (the E0106 warning). An import where only some names are unused is left alone, so the fix never changes what a program does. Each <code>glyph init</code> template (a command-line program, an HTTP server over <code>std/http</code>, and a library of <code>pub</code> functions with an <code>@example</code> and no <code>main</code>) is compiled by a test.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Common work such as validating input with a regular expression, computing an HMAC or parsing an ISO date stays inside typed Glyph code, and <code>glyph init --template web</code> gives you a server skeleton to start from. This is an old release; the standard library is much larger now, so use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only new modules, functions and commands, and no new error, so nothing in them suggests a program that built under 0.1.16 is refused. No source change is needed.</p>

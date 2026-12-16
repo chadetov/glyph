@@ -2,9 +2,13 @@
 version: 0.1.102
 month: 2026-09
 date: 2026-09-02
+headline: Housekeeping, and a formatter that stops changing what code means
+title: Formatter bug that turned a match into a call, fixed
+description: Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc.
+related: /answers/diff-stability/, /answers/binary/, /releases/0.1.101/
 ---
-            <h3>Housekeeping, and a formatter that stops changing what code means</h3>
-            <p>No new language features. The query layer moves to salsa 0.28, and four things that kept turning up during release checks are fixed.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with a compiler written in Rust and its own formatter. This release has no new language features. The compiler's incremental query layer moves to salsa 0.28, and four things that kept turning up during release checks are fixed.</p>
             <div class="code">
               <span class="cap">before, and after</span>
 <pre><span class="del">// glyph fmt turned this</span>
@@ -16,6 +20,21 @@ match i &gt;= n { true =&gt; { break }, false =&gt; {}, }?
 
 <span class="add">// a match delimits itself; the parentheses are gone</span></pre>
             </div>
-            <p>A <code>match</code> used as the target of <code>?</code> or <code>.</code> was printed wrapped in parentheses it never needed. Formatting again read the leading bracket as a call on whatever preceded it, so the output meant something the input did not. This was present in every release up to now.</p>
-            <p>Installing on Alpine used to hand you a glibc binary and let the loader fail with a bare "not found". The launcher now recognises musl and says what is wrong. If it cannot tell, it proceeds as before, because a wrong diagnosis on a working machine is worse than the error it replaces.</p>
-            <p class="rel-note">The Intel Mac binary is now executed in CI rather than only built. Glyph's own stages are about 7% slower under the new query engine on a large project, which is invisible next to TypeScript's own type-checking in a normal build.</p>
+            <p>A <code>match</code> used as the target of <code>?</code> or <code>.</code> was printed wrapped in parentheses it never needed. Formatting again read the leading bracket as a call on whatever preceded it, so the output meant something the input did not. This was present in every release up to this one.</p>
+            <p>Installing on Alpine used to hand you a glibc binary and let the loader fail with a bare "not found". The npm launcher now recognises musl and says what is wrong. If it cannot tell, it proceeds as before.</p>
+            <p>The Intel Mac binary is now executed in CI rather than only built; every other platform binary was already run somewhere. And the release checks run as one command that reports every result instead of stopping at the first.</p>
+
+<h2 id="why">Why</h2>
+            <p>A formatter that changes the meaning of code breaks the promise that running it is always safe. This bug, G162, had been in the code for a long time and stayed hidden because the nightly fuzz job was failing every night on an earlier formatter bug; once that was fixed in 0.1.101, the fuzzer found this one within minutes.</p>
+            <p>The salsa move had been waiting since August. The plan expected one breaking change in the dependency, and reading the crate found two: a trait was removed, and tracked functions now return a reference by default instead of an owned value. Applying only the first would have left the tree failing to compile everywhere.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The compiler keeps owned-value semantics by pinning each tracked function to return a clone. Every wrapped value is reference-counted, so a clone is a counter bump, and returning references would tie a query result to a borrow in a compiler whose core loop mutates the database. Adopting the new default stays open as a separate change if a measured reason appears. The bar was that memoization still works, not that the code compiles: breaking it on purpose fails exactly the two backdating tests, and no test was rewritten.</p>
+            <p>The cost was measured. Glyph's own stages are about 7% slower, scaling with project size up to 5.9 ms on the largest app in the repository, which is per-query overhead rather than lost caching. In a normal check, where <code>tsc</code> takes about 1.75 s of 1.8 s, the difference is inside the noise. The binary is 197 KB smaller.</p>
+            <p>The musl check treats any failure to read the signal as glibc, because a wrong diagnosis on a working machine is worse than the error it replaces. Two more gaps came out of checking premises: G163, a helper that fell back to a <code>glyph</code> on <code>PATH</code> so a release check could have tested an installed release instead of this tree, and G164, two crates declaring salsa without using it, which pulled it into the WebAssembly build. Both are fixed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Run <code>glyph fmt</code> on code that uses <code>match</code> with <code>?</code> and the output still means what you wrote. On Alpine you get a clear message instead of "not found". Otherwise nothing you write or run changes.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>The release carries no Breaking marker. By what changed, it refuses nothing: the formatter fix changes output that was wrong, and the rest is internal. No change to your code is needed.</p>

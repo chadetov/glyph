@@ -2,9 +2,13 @@
 version: 0.1.96
 month: 2026-08
 date: 2026-08-30
+headline: An array pattern that names a variant tests it, and does not bind it
+title: Array pattern match returned the wrong arm: fixed
+description: Glyph 0.1.96 fixes a match where an array pattern naming a variant bound it instead of testing it, and checks inside an imported union's payloads.
+related: /answers/verifiability/, /answers/imports/, /releases/0.1.95/
 ---
-            <h3>An array pattern that names a variant tests it, and does not bind it</h3>
-            <p>A <code>match</code> over an array whose arm named a variant returned the wrong arm&rsquo;s value. It built clean and passed <code>tsc --strict</code>, which is the class of bug this language exists to remove.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a small language that looks like TypeScript, compiles to it, and checks that every <code>match</code> covers every case. 0.1.96 fixes a miscompile in that <code>match</code>: an arm whose array pattern named a variant returned the wrong arm's value. It built clean and passed <code>tsc --strict</code>.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>type Colour =
@@ -23,10 +27,24 @@ fn f(xs: Array&lt;Colour&gt;) -&gt; string {
 //         const Black = __m0[0], an unconditional binding.</span>
 <span class="add">// 0.1.96: f([White]) returns "other".</span></pre>
             </div>
-            <p>A top-level array pattern reached the emitter&rsquo;s array path before the check that decides whether an element tests or binds, and that path treats every identifier element as a binding whatever its case. The pattern now routes through the same machinery an object field&rsquo;s <code>{ color: Black }</code> already used.</p>
-            <ul class="rel-list">
-              <li><span class="tag fixed">Fixed</span> <strong>A match on an imported union now checks inside a variant&rsquo;s payload.</strong> Omitting an inner variant of an imported nested payload union built clean, passed <code>tsc --strict</code>, and threw at run time. It is <code>E0200</code> now, naming the inner union and the variant you left out.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A constructor-shaped pattern over a payload that is not a union is a Glyph error.</strong> <code>Ok(Point)</code> over a record used to emit a test on a <code>.tag</code> nobody wrote, so <code>tsc</code> reported it against generated TypeScript. It is <code>E0220</code> naming the type and the pattern.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A lowercase variant of an imported union works in a nested arm.</strong> <code>Err(empty)</code> over an imported <code>| empty | NotANumber(..)</code> lowered both arms to one <code>case</code> label and stopped the build at <code>E0305</code>, so the spelling of a variant decided whether a cross-module match compiled. Fixed for a <code>Result</code> or <code>Option</code> scrutinee, which is the common shape. An imported <em>outer</em> union still hits it; that needs a second registry and is tracked.</li>
+            <p>A top-level array pattern reached the emitter's array path before the check that decides whether an element tests or binds, and that path treated every identifier element as a binding whatever its case. The pattern now goes through the same code an object field's <code>{ color: Black }</code> already used.</p>
+            <p>Three more fixes ride along, all on unions that cross a module boundary:</p>
+            <ul>
+              <li>A <code>match</code> on an imported union now checks inside a variant's payload. Omitting an inner variant of an imported nested payload union built clean, passed <code>tsc --strict</code>, and threw at run time. It is <code>E0200</code> now, naming the inner union and the variant you left out.</li>
+              <li>A constructor-shaped pattern over a payload that is not a union is a Glyph error. <code>Ok(Point)</code> over a record used to emit a test on a <code>.tag</code> nobody wrote, so <code>tsc</code> reported it against generated TypeScript. It is <code>E0220</code>, naming the type and the pattern.</li>
+              <li>A lowercase variant of an imported union works in a nested arm. <code>Err(empty)</code> over an imported <code>| empty | NotANumber(..)</code> lowered both arms to one <code>case</code> label and stopped the build at <code>E0305</code>, so the spelling of a variant decided whether a cross-module match compiled. This is fixed for a <code>Result</code> or <code>Option</code> scrutinee, the common shape.</li>
             </ul>
-            <p class="rel-note">Known edge: a payload that is a type <em>alias</em> to a union is not checked by the new <code>E0220</code>. The check accuses only a type that cannot alias a union at all, because an accusation needs certainty and a missed diagnostic costs less than rejecting a program that works.</p>
+
+<h2 id="why">Why</h2>
+            <p>The array bug is the worst kind a typed language can have: a program that type-checks and does the wrong thing. <code>f([White])</code> printed <code>one-black</code>. Half of it had already been closed earlier, so a match leaning on the miscompile was at least reported non-exhaustive; the lowering itself was what remained, and the correct version of it already existed a few hundred lines away.</p>
+            <p>The imported-union fixes share one cause. For a union declared in a sibling module, the emitter had no list of variant names, so it fell back to the name's shape: <code>Blank</code> reads as a variant and <code>blank</code> as a binding. Handing the emitter an imported union's variant names fixed the lowercase arm and the shallow coverage check together.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G138 (the array pattern), G143 (coverage inside an imported payload), G146 (the <code>E0220</code> on a non-union payload) and half of G147 (the lowercase nested arm). The other half of G147, an imported outer union, needs a second registry and stayed open.</p>
+            <p>The first form of G146's check called anything that was not syntactically a union variant-free, and so drew two <code>E0220</code>s on <code>Ok(Some(n))</code> over <code>type MaybeAge = Option&lt;int&gt;</code>, a program 0.1.95 compiled correctly. It was narrowed before the release: the check accuses only a type that cannot alias a union at all. A missed diagnostic costs less than rejecting a working program, and an accusation needs certainty.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you match arrays against variant names, the arm you wrote is the arm that runs. If your unions live in one module and your matches in another, more of what was checked only inside one file is now checked across the boundary. One edge is left: a payload that is a type alias to a union is not covered by the new <code>E0220</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release predates the Breaking marker, which starts at 0.1.99, so it was not run against 0.1.95. The notes show that it can refuse code that compiled before: a <code>match</code> missing an inner variant of an imported payload union is now <code>E0200</code>, and a constructor pattern over a record payload is now <code>E0220</code>. Both programs were already wrong, one throwing at run time and one failing in <code>tsc</code>. The array fix changes what a program does at run time, from the wrong arm to the right one. Add the missing arm, or replace the constructor pattern with a binding.</p>

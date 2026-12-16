@@ -2,9 +2,13 @@
 version: 0.1.106
 month: 2026-09
 date: 2026-09-03
+headline: Ask what an added variant would break, before you add it
+title: What breaks if I add a union variant? glyph_variants
+description: Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case.
+related: /answers/impact/, /mcp/, /releases/0.1.105/
 ---
-            <h3>Ask what an added variant would break, before you add it</h3>
-            <p>The compiler worked out which match arms name which variants on every build and then threw the answer away. It keeps it now, and <code>glyph_variants</code> hands it to an agent.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to readable TypeScript and checks that every <code>match</code> over a union handles every variant. To do that, the compiler works out which match arms name which variants on every build, and until this release it then threw the answer away. It keeps it now, and a new MCP tool, <code>glyph_variants</code>, returns it.</p>
             <div class="code">
               <span class="cap">glyph_variants { name: "Status" }</span>
 <pre>main::strict  line 16  <span class="add">exhaustive</span>       Open, Closed, Archived
@@ -14,6 +18,19 @@ main::label   line  8  <span class="del">has_catch_all</span>    Open, Closed, e
 main::strict  <span class="add">E0200: missing variants `Suspended`</span>
 main::label   <span class="del">compiles, and routes Suspended into else</span></pre>
             </div>
-            <p>The second one is why the distinction is worth having. A match that fails to compile tells you where to go. A match with a catch-all takes the new variant silently and does whatever the catch-all does, and there is nothing to see.</p>
-            <p>An answer names the declaration, the scrutinee as you wrote it, and the line. Sites the relation cannot key are listed rather than counted, because leaving one out would claim there is no relation when the truth is that the compiler could not tell.</p>
-            <p class="rel-note">The relation is called <code>mentions</code> rather than <code>covers</code>, and the difference is real: for most arms the compiler knows the arm names a variant without concluding it handles every value that variant can hold. No diagnostic changed in this release. Across 31 applications, the corpus, the negative tests and the paired demos, the compiler says exactly what it said before.</p>
+            <p>The second line is why the distinction is worth having. A match that fails to compile tells you where to go. A match with a catch-all takes the new variant silently and does whatever the catch-all does, and there is nothing to see. Asked before the edit, the tool shows both.</p>
+            <p>An answer names the declaration a match sits in, the scrutinee as you wrote it, and the line. Each site is in one of four states: exhaustive, has a catch-all, declined (the checker chose not to decide coverage), or scrutinee unresolved. Sites the relation cannot key are listed by name rather than counted.</p>
+
+<h2 id="why">Why</h2>
+            <p>Adding a variant to a union is the edit this compiler had got wrong most often: five separate gaps, G139, G141, G142, G143 and G148, were each a place where a check stopped applying, and each was found one at a time by someone noticing. Keeping the relation turns "what breaks if I add a variant" from a search through the code into a lookup.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The relation is called <code>mentions</code>, not <code>covers</code>, in the code, the schema and the tool's description. For most arms, 71.6% of top-level edges in the measured corpus, the compiler knows the arm names a variant without concluding it handles every value that variant can hold. Calling that <code>covers</code> would overclaim. For the same reason, a site the compiler could not index is named in the answer: leaving it out would say there is no relation, when the truth is the compiler could not tell. 128 corpus sites have a scrutinee that resolves to no type, which is why that fourth state exists.</p>
+            <p>Only scrutinees with a declaration someone could add a case to are indexed: unions and string-literal unions (D30), not booleans, numbers or arrays. The data lives in its own query rather than riding on the type map, because the type map is keyed by source spans and any keystroke would invalidate it. A match site carries no durable identity; the answer gives a descriptor to find it again, since a position pretending to be an identity is what 0.1.104 removed. An unreachable-arm edge was not kept: it occurred 0 times across 6,516 arms, since an unreachable arm is already an error.</p>
+            <p>G172 was filed: a file's <code>module</code> header and the path the project keys it by can disagree, and nothing compares them.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Before adding a variant to a shared union, ask <code>glyph_variants</code> for the type. The exhaustive sites will fail to compile and point you to them; the ones marked <code>has_catch_all</code> are the ones to read by hand.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. No diagnostic changed: across all 31 apps the compiler's output is byte-identical to 0.1.105, checked by hand. The release adds a side channel and changes nothing the compiler says. No change is needed.</p>

@@ -2,9 +2,13 @@
 version: 0.1.103
 month: 2026-09
 date: 2026-09-02
+headline: Finding where a symbol is used over MCP takes 15ms, not 183ms
+title: Fast find-references over MCP from a cached compiler
+description: Glyph 0.1.103 answers glyph_references from the compiler's own memo, so finding a symbol's uses drops from 183ms to 15ms and always reflects the disk.
+related: /mcp/, /answers/ask-the-compiler/, /answers/tooling/
 ---
-            <h3>An agent asking where a symbol is used gets an answer in 15ms</h3>
-            <p>The MCP server used to analyse every file in the project on every call. Asking where one function was referenced meant 175 full analyses to return three locations, and it cost the same on the tenth call as the first.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its compiler includes an MCP server, <code>glyph mcp</code>, that answers questions about a codebase: where a symbol is used, what type sits at a position, what the diagnostics are. That server used to analyse every file in the project on every call. Asking where one function was referenced meant 175 full analyses to return three locations, and it cost the same on the tenth call as on the first.</p>
             <div class="code">
               <span class="cap">glyph_references, same question, warm</span>
 <pre><span class="del">before:  183 ms   (175 files analysed, every time)</span>
@@ -13,6 +17,19 @@ date: 2026-09-02
 <span class="del">before:  192 ms   first call</span>
 <span class="add">after:   128 ms   first call, before any cache can help</span></pre>
             </div>
-            <p>The first call got faster on its own: finding occurrences never needed the type map it was computing, which was 47ms spent building 68,425 type entries and discarding them.</p>
-            <p>Answers still come from what is on disk right now. Every file is re-read and compared on each call, because measuring said that costs 9ms against a 169ms baseline, and the cheaper options trade correctness for milliseconds. A file changed by an editor, a checkout, or another agent is picked up on the next question.</p>
-            <p class="rel-note">A path is now resolved before it is used, so a symlinked or relative spelling of a file no longer answers differently from its real one, and a file that is not Glyph source is refused rather than treated as a module. The language server is unchanged: its source of truth is your unsaved buffer, not the file on disk, and those are different questions.</p>
+            <p><code>glyph_references</code> now runs on an incremental query database, one per project root. Warm calls are 15 ms on the examples tree and 82 ms on the whole repository. The first call got faster on its own: finding occurrences never needed the type map it was computing, which was 47 ms spent building 68,425 type entries and discarding them.</p>
+            <p>A path is also resolved before it is used, so a symlinked or relative spelling of a file no longer answers differently from its real one, and a file that is not Glyph source is refused rather than treated as a module.</p>
+
+<h2 id="why">Why</h2>
+            <p>A tool that answers "where is this used" gets asked that question many times in a session, and paying a full project analysis each time made the most useful query the slowest. The measurements before the work showed where the cost was: the two whole-project tools, <code>glyph_references</code> at 169 ms and <code>glyph_symbols</code> at 142 ms, while single-file tools such as diagnostics and hover were already under a millisecond and were left alone.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Answers still come from what is on disk right now. Every file is re-read and compared on each call, because that costs about 9 ms against the 169 ms baseline. A file watcher would add a thread and platform-specific missed events to save 5 ms; a modification-time check would give wrong answers on same-second rewrites and on a checkout of an older tree. A file changed by an editor, a checkout or another process is picked up on the next question.</p>
+            <p>The compiler's query engine does not skip work when a file is rewritten with identical bytes, so the server only updates a file whose content changed. Without that guard the cache would never hit and the result would be slower than before while looking like a cache. Two tests hold it: one proving a file rewritten behind the server is seen, one proving an unchanged repeat runs no queries.</p>
+            <p>There is one database per project root, capped at four and evicted least recently used. A single database over everything would merge separate projects' module names, which D41 exists to prevent, and a database holds about 35 times the source it analysed. The language server does not move onto this: its truth is your unsaved buffer, the MCP server's is the disk, and those are different questions. <code>glyph_symbols</code> keeps its uncached walk because it spans projects on purpose. Six defects were found and fixed inside the release before it shipped, two in the cache and four from one omission in path handling.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If a tool of yours queries a Glyph project through <code>glyph mcp</code>, reference lookups are fast after the first call and never stale. The language server behaves as before.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>The release carries no Breaking marker. Nothing about the language changed and no program is refused that was accepted before. The one visible difference in answers is the path fix: a copy of a Glyph file under a non-<code>.glyph</code> name, or a second spelling of the same path, no longer appears as a separate module. No change is needed.</p>

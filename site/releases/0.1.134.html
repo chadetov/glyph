@@ -2,15 +2,25 @@
 version: 0.1.134
 month: 2026-11
 date: 2026-11-11
+headline: A cursor that lexes on demand
+title: Parser now reports the first error it reaches in a file
+description: Glyph 0.1.134 lexes on demand as the parser reads, so the first error in a file is the one reported. Output for programs that compile is unchanged.
+related: /answers/parse-errors/, /releases/0.1.135/
 ---
-            <p>This release changes how the parser reads a file and nothing about what a program means. It is the groundwork for reading JSX text as text in 0.1.135, which today goes through the ordinary token lexer: that is why <code>&lt;p&gt;don't stop&lt;/p&gt;</code> does not compile and <code>//</code> inside JSX text is read as a comment.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with its own lexer and parser written in Rust. This is a small release that changes how the parser reads a file and nothing about what a program means. The whole file used to be split into tokens before parsing started. The parser now asks the lexer for each token as it needs one, and the lexer can resume from any point in the file. A lex error waits until the parser reaches it, so a lookahead that strays into one backs off without failing.</p>
+            <p>For every program that compiles, nothing changes. That was checked by running 0.1.133 and 0.1.134 on every <code>.glyph</code> file in the repository and on all 32 example apps, built as projects: the emitted TypeScript (2,795 files for the single files, 616 for the apps) and the <code>glyph fmt</code> output are byte for byte the same, and no exit code changes.</p>
+            <p>What did change is which of two errors you see first. A file with two errors reports the first one the parser reaches. Before, a lex error such as an unterminated string or a stray character was always reported first, even when a parse error came earlier in the file. So <code>x = 1 # 2</code> in a function body used to report the <code>#</code> (<code>E0001</code>) and now reports the missing <code>mut</code> (<code>E0008</code>), which is the earlier mistake. The program fails either way; the message is what changed.</p>
 
-            <h3>The lexer runs on demand</h3>
-            <p>The whole file used to be split into tokens before parsing started. The parser now asks the lexer for each token as it needs one, and the lexer can resume from any point in the file. A lex error waits until the parser reaches it, so a lookahead that strays into one backs off without failing.</p>
-            <p>For every program that compiles, nothing changes. We checked that by running 0.1.133 and 0.1.134 on every <code>.glyph</code> file in the repository and on all 32 example apps, built as projects: the emitted TypeScript (2795 files for the single files, 616 for the apps) and the <code>glyph fmt</code> output are byte for byte the same, and no exit code changes.</p>
+<h2 id="why">Why</h2>
+            <p>This is groundwork for reading JSX text as text, which shipped in 0.1.135. JSX text went through the ordinary token lexer, which is why <code>&lt;p&gt;don't stop&lt;/p&gt;</code> did not compile and <code>//</code> inside JSX text was read as a comment. Reading text differently inside a tag needs a lexer that can be asked for a token from a given point in a given mode, rather than one that has already tokenized the whole file.</p>
 
-            <h3>Changed: which error you see first</h3>
-            <p>A file with two errors reports the first one the parser reaches. Before, a lex error (an unterminated string, a stray character) was always reported first, even when a parse error came earlier in the file. So <code>x = 1 # 2</code> in a function body used to report the <code>#</code> (E0001) and now reports the missing <code>mut</code> (E0008), which is the earlier mistake. The program fails either way; the message is what changed. One file in our test corpus changed this way, and it turned out to hold a second error the old order hid.</p>
-            <p>One case reads worse than before. When the parser looks ahead to decide what it is reading and runs into a lex error, it backs off and tries the other reading, and that reading can fail on code that is fine. In <code>let x = f&lt;a, "\q"&gt;(x)</code> the invalid escape <code>\q</code> used to be reported; now the parser reports an unexpected <code>,</code>, because it read <code>f &lt; a</code> as a comparison. If an error points at code that looks correct, look for a bad string or character further along the line. It is filed as G329.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>The rule is that the parser reports the first error it reaches. One file in the test corpus changed under it, the <code>unterminated_string</code> fixture, and it turned out to hold a second error that the old order hid: a body-level <code>const</code>, which <code>E0008</code> describes as a missing <code>mut</code>. That was filed as G328 and the fixture was corrected to <code>let</code>. A parser test pins the new rule, and the parse fuzz target asserts that the reported error never starts after the one the old whole-file lexer would have reported.</p>
+            <p>One case reads worse than before. When the parser looks ahead to decide what it is reading and runs into a lex error, it backs off and tries the other reading, and that reading can fail on code that is fine. In <code>let x = f&lt;a, "\q"&gt;(x)</code> the invalid escape <code>\q</code> used to be reported; now the parser reports an unexpected <code>,</code>, because it read <code>f &lt; a</code> as a comparison. A parser test pins this, and it is filed as G329.</p>
 
-            <p>This release is not breaking: no program that compiled stops compiling, and no exit code changes.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>Nothing about your programs changes. If a file has two mistakes, the one reported is now the one earlier in the file. If an error points at code that looks correct, look for a bad string or character further along the line.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking: no program that compiled stops compiling, and no exit code changes, established by running both versions over every tracked file and all 32 apps. Only the text of the first error in a file with several errors can differ. No change is needed.</p>

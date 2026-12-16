@@ -4,18 +4,33 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: A React effect that returns a value is refused
+title: useEffect cleanup bug: an effect that returns a value
+description: Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports.
+related: /answers/react/, /answers/react-not-yet/, /releases/0.1.206/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript and React-ready JSX, and it checks React's hooks itself when <code>@types/react</code> 18 is installed. This release adds one React-specific check, for effects.</p>
             <p>React treats whatever an effect function returns as its cleanup and calls it later. In Glyph, the last expression of a lambda is its return value, so an effect that ends in a call returns that call's result:</p>
 <pre><code>useEffect(fn() { storage.set("k", "v") }, [])</code></pre>
             <p>Here React would later try to call the <code>Result</code> that <code>storage.set</code> returned. <code>tsc</code> refuses this with an error about <code>EffectCallback</code> on a full build; <code>check --no-tsc</code> and the editor said nothing.</p>
 
             <p>Glyph now refuses it with E0261, at the same line, and says what happened:</p>
 <pre><code>error[E0261]: `storage.set("k", "v")` is the effect's last expression, so the lambda returns it, and React calls what an effect returns as its cleanup</code></pre>
-            <p>The fix is to declare the lambda <code>fn() -&gt; void { ... }</code>, or to end it with a statement. Returning a real cleanup, <code>fn() -&gt; void</code>, is accepted, and a cleanup that itself returns a value is refused the same way. Passing a named function that returns something, <code>useEffect(tick)</code>, is refused too.</p>
+            <p>The fix is to declare the lambda <code>fn() -&gt; void { ... }</code>, or to end it with a statement. Returning a real cleanup, <code>fn() -&gt; void</code>, is accepted, and a cleanup that itself returns a value is refused the same way, as is a cleanup that takes a parameter or is <code>async</code>. Passing a named function that returns something, <code>useEffect(tick)</code>, is refused too.</p>
 
-            <p>This applies to <code>useEffect</code> and <code>useLayoutEffect</code> with <code>@types/react</code> 18. Under React 19's types nothing is judged yet.</p>
+            <p>This applies to <code>useEffect</code>, <code>useLayoutEffect</code> and <code>useInsertionEffect</code> with <code>@types/react</code> 18, under either import spelling. Under React 19's types nothing is judged yet.</p>
 
-            <p>The gap list gains a way to close an entry that was filed twice: <code>[DUPLICATE of GNNN]</code>. The effect-cleanup entry from the "React: not yet" page is folded into its twin, and that page no longer lists it.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G594, also filed for the "React: not yet" page as G633. Glyph's checker lowered an unannotated lambda's return type to <code>void</code> (G406), so it never saw that the effect returned anything, while the emitter wrote the tail as a <code>return</code>. In TypeScript, an arrow with a block body returns nothing unless you write <code>return</code>, so this trap is specific to an expression-oriented language compiling to React. That makes it Glyph's job to catch it in its own words, not only <code>tsc</code>'s.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. The four refused effects in the review's probe exit 0 under 0.1.206's <code>check --no-tsc</code> and 1 under 0.1.207. Full <code>check</code> already exited 1 on them through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D83 is the rule. The checker reads the values the emitted effect returns: its tail, through the same tail rule the emitter uses, every <code>return</code>, and each arm of a returned <code>match</code>. A value that is neither <code>void</code> nor a cleanup <code>fn() -&gt; void</code> is E0261 at the value. A cleanup written as a lambda is read the same way one level down. A cleanup through <code>type Cleanup = fn() -&gt; void</code> passes. Every refusal matches a TS2345 that <code>tsc</code> reports on the same line.</p>
+            <p>As with the typed hooks from 0.1.206, nothing is judged unless <code>@types/react</code> 18 is installed. G594 closed with this release. G595 was filed: a lambda bound by <code>let</code> and passed to <code>useEffect</code> by name is still judged only by <code>tsc</code>, because the binding carries the <code>void</code> signature. An effect whose tail is a hook pair read by index stays with G591.</p>
+            <p>The gap list gains a way to close an entry that was filed twice: <code>[DUPLICATE of GNNN]</code>, checked by the gate that reads the list. G633 is folded into G594, and the "React: not yet" page no longer lists it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write React effects in Glyph, an effect that accidentally returns a value is now an error in the editor, with a message that explains the cleanup rule, rather than a <code>tsc</code> complaint about <code>EffectCallback</code> at build time or a crash when React calls a non-function.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. This was measured by running both versions: the four refused effects in the review's probe exit 0 under 0.1.206's <code>check --no-tsc</code> and 1 under 0.1.207. Full <code>check</code> already exited 1 on them through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+            <p>To fix a new E0261, annotate the effect lambda <code>-&gt; void</code> or end it with a statement.</p>

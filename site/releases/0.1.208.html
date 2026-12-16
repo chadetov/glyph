@@ -4,19 +4,35 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: Hooks must run once per render
+title: Rules of hooks enforced by the compiler, not a lint rule
+description: Glyph 0.1.208 refuses a React hook call that may not run once per render, inside a match arm, a loop, a lambda or after an early return, with E0262.
+related: /answers/react/, /answers/react-not-yet/, /releases/0.1.207/
 ---
-            <p>React matches each hook call to its state by the order the calls happen in during a render. A hook called inside a branch, a loop or a nested function can run a different number of times from one render to the next, and React then hands state to the wrong hook. React's lint rule catches this; <code>tsc</code> does not, and neither did Glyph.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with JSX and React components built in. This release makes React's rules of hooks a compile error.</p>
+            <p>React matches each hook call to its state by the order the calls happen in during a render. A hook called inside a branch, a loop or a nested function can run a different number of times from one render to the next, and React then throws or hands state to the wrong hook. React's lint rule catches this; <code>tsc</code> does not, and neither did Glyph.</p>
 
-            <p>A hook call that may not run exactly once per render is now refused with E0262. That covers a call:</p>
+            <p>A hook call that may not run exactly once per render is now refused with E0262, at the call, naming the place. That covers a call:</p>
             <ul>
-              <li>inside a <code>match</code> arm or an <code>&lt;if&gt;</code> element's children;</li>
-              <li>inside a <code>for</code> loop;</li>
-              <li>inside a lambda;</li>
-              <li>after an early <code>return</code>.</li>
+              <li>inside a <code>match</code> arm, or the children of an <code>&lt;if&gt;</code>, <code>&lt;else&gt;</code>, <code>&lt;case&gt;</code> or <code>&lt;for&gt;</code> element;</li>
+              <li>inside a <code>for</code> or a <code>loop</code>;</li>
+              <li>inside a lambda or a <code>defer</code>;</li>
+              <li>after a statement that can return early, such as a <code>return</code> in a <code>match</code> arm or a <code>?</code>.</li>
             </ul>
-            <p>Custom hooks named <code>use_*</code> count as hooks, so <code>use_counter()</code> inside an arm is refused too. A hook used through an index, such as <code>useState(0)[0]</code> in a <code>match</code> arm, is still a hook call and is judged the same way. Hooks from npm libraries (<code>useQuery</code>, <code>useNavigate</code>) are not recognised yet.</p>
+            <p>Your own functions count as hooks when their body calls a hook, so <code>use_counter()</code> inside an arm is refused too, and the message names the hook it calls. This is worked out across modules and gives the same answer under either import spelling. A hook used through an index, such as <code>useState(0)[0]</code> in a <code>match</code> arm, is still a hook call and is judged the same way. Hooks from npm libraries (<code>useQuery</code>, <code>useNavigate</code>) are not recognised yet.</p>
 
             <p>The rule does not depend on React's type version, so it applies with <code>@types/react</code> 18 and 19.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>useState(1)[0]</code> as a <code>match</code> arm's value exits 0 under 0.1.206's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.208. <code>tsc</code> accepts it, so this is a Glyph rule (D84). The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+<h2 id="why">Why</h2>
+            <p>A hook in a branch is one of the most common React mistakes, and its effect shows up at run time as state appearing in the wrong place or a thrown error about a changed hook order. The gap was G596, filed a second time for the "React: not yet" page as G632. A lint rule is the usual defence in TypeScript, but it can be switched off or missing from a project's config. A compiler rule cannot.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D84 is the rule. A hook is one of React's, from the table D82 introduced, or a Glyph <code>fn</code> whose body calls a hook, found by repeating over the calls each function makes until nothing changes. There is no naming convention: a function is a hook because of what it calls, not because its name starts with <code>use</code>. The rule applies in a component's body and in a hook's own body. It is a Glyph-only rule; <code>tsc</code> accepts every program it refuses.</p>
+            <p>A third case was proposed and dropped as too fuzzy: a hook called from a function no component reaches. Under the repeated reading that function is itself a hook, and nothing tells it apart from a library hook its users will call; it was filed as G598. G597 was filed for places the rule does not judge yet: a hook call in the right operand of <code>&amp;&amp;</code>, <code>||</code> or <code>??</code>, or in an optional chain. G596 closed with this release and G632 was folded into it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>In a Glyph React component, putting a hook inside a condition or a loop is an error at the call, with the place named. You do not need a lint plugin configured for this rule, and it covers your own hooks as well as React's.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, and Glyph-only. This was measured by running both versions: <code>useState(1)[0]</code> as a <code>match</code> arm's value exits 0 under 0.1.206's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.208. <code>tsc</code> accepts it. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+            <p>To fix a new E0262, move the hook call to the top of the component, before any branch or early return, and use its value inside the branch.</p>

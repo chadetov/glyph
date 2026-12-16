@@ -3,15 +3,31 @@ version: 0.1.205
 month: 2026-12
 date: 2026-12-07
 headline: Stack traces and source maps point at your .glyph file
+title: Source maps and stack traces that point at your source file
+description: Glyph 0.1.205 prints glyph run stack traces at the .glyph file and line, and writes source maps whose sources path resolves in Node, Vite and debuggers.
+related: /answers/debugging/, /answers/tooling/, /answers/codegen/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript, and every module it emits comes with a source map back to the Glyph file. This small release fixes where those maps and the stack traces built on them point.</p>
             <p>When a program run with <code>glyph run</code> threw, the stack trace pointed into the compiled TypeScript in a cache folder, something like <code>.../glyph-run-cache/850e777ac3f3c495/main.ts:6:44</code>. You then had to work out which Glyph line that was.</p>
 
             <p>Frames now name the Glyph source file and line:</p>
 <pre><code>at boom (/Users/you/app/src/main.glyph:6:10)
 at main (/Users/you/app/src/main.glyph:11:11)</code></pre>
-            <p>The path is the real file, so it opens in an editor. On macOS, where the temp folder sits behind a symlink, it no longer comes out as a path that does not exist.</p>
+            <p>The path is the real file, so it opens in an editor. On macOS, where the temp folder sits behind a symlink, it no longer comes out as a path that does not exist. Frames from Glyph's runtime and the entry shim print as they are; no stack text is rewritten.</p>
 
-            <p>The same fix applies to the source maps <code>glyph build</code> writes. Each map's <code>sources</code> entry used to be just the file name (<code>main.glyph</code>), which no tool could find. It is now a path relative to the map, such as <code>../src/main.glyph</code>, counted between real directories. A build into an output folder reached through a symlink therefore resolves the way Node and Vite resolve it.</p>
+            <p>The same fix applies to the source maps <code>glyph build</code> writes. Each map's <code>sources</code> entry used to be just the file name (<code>main.glyph</code>), which no tool could find. It is now a path relative to the map, such as <code>../src/main.glyph</code>, counted between real directories. A build into an output folder reached through a symlink therefore resolves the way Node and Vite resolve it. <code>sourcesContent</code> is still included.</p>
 
-            <h3>Breaking</h3>
-            <p>No. The emitted TypeScript is byte-identical to 0.1.204's; only the <code>.map</code> files and <code>glyph run</code>'s error output change. The corpus script's 381 programs give the same exit codes.</p>
+<h2 id="why">Why</h2>
+            <p>A stack trace is only useful if it names a line you can open. G613 was the <code>glyph run</code> half: the cached TypeScript carried a separate map file, and <code>tsx</code>, which runs it, only chains a map that is inline, so Node never saw the Glyph lines. G614 was the build half: a consumer resolves <code>sources</code> against the map's own location, so <code>dist/main.ts.map</code> sent debuggers and error trackers to a <code>dist/main.glyph</code> that does not exist. Only the embedded source text kept editors' displays working.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D89 records two rules. The <code>sources</code> path is relative to the map file. And <code>glyph run</code> relies on Node's own source-map support, started with <code>--enable-source-maps</code>, rather than editing stack text after the fact.</p>
+            <p>The path is counted from the map's real directory to the Glyph file's real path, with symlinks followed, because Node and Vite resolve a module's real path before reading its map. The first version counted it from the path as given, which on a Mac printed <code>/private/Users/...</code> for a project under <code>/Users</code>, and through a symlinked <code>--out</code> pointed at a missing file. The as-given form is kept only as a fallback for a path that cannot be resolved.</p>
+            <p>The run cache now inlines each module's map into its cached <code>.ts</code>, and its key includes the source root, so two copies of one program no longer share a cache and print each other's paths. <code>glyph build</code> output keeps its separate map files. G613 and G614 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>When a Glyph program crashes under <code>glyph run</code>, the trace points at your <code>.glyph</code> file and line. When you ship built output, a debugger or an error tracker that reads source maps can find the original file.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. The emitted TypeScript is byte-identical to 0.1.204's; only the <code>.map</code> files and <code>glyph run</code>'s error output change. The corpus script's 381 programs give the same exit codes. If a test of yours matches the text of a <code>glyph run</code> stack trace, update the expected paths.</p>

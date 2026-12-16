@@ -4,27 +4,41 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: JSX children go into the props object
+title: JSX children prop type-checked, compiled like react-jsx
+description: Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop.
+related: /answers/react/, /answers/react-not-yet/, /answers/codegen/
 ---
-            <p>Glyph used to compile an element with <code>React.createElement(type, props, ...children)</code>, which passes written children as extra arguments, outside the props object. The checker followed that model, so a component that declared a required <code>children</code> field could not be given children between its tags, and a declared <code>children</code> type was never compared with what was written there.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and writes React elements with JSX. Glyph used to compile an element with <code>React.createElement(type, props, ...children)</code>, which passes written children as extra arguments, outside the props object. The checker followed that model, so a component that declared a required <code>children</code> field could not be given children between its tags, and a declared <code>children</code> type was never compared with what was written there.</p>
 
             <p>Elements now compile through React's JSX runtime, the same way TypeScript's <code>react-jsx</code> mode does: written children go into the props object. In practice:</p>
             <ul>
               <li><code>&lt;Card title="x"&gt;hello&lt;/Card&gt;</code> works when <code>Card</code> declares <code>children: ReactNode</code>;</li>
               <li>a lone text or <code>{expression}</code> child is checked against the declared type, so <code>{5}</code> where <code>children?: string</code> is declared is refused;</li>
+              <li>two or more children are an array, so they are refused against a <code>children: string</code> and each is checked against <code>E</code> under <code>children: Array&lt;E&gt;</code>;</li>
               <li>children given to a component that has no <code>children</code> field are refused (E0210).</li>
             </ul>
             <p>A child that is an element or an <code>&lt;if&gt;</code>, <code>&lt;for&gt;</code> or <code>&lt;match&gt;</code> is not judged by Glyph yet (G265); <code>tsc</code> still checks it on a full build.</p>
 
             <h3>A name written twice</h3>
-            <p>Writing the same name twice in one list is now E0263: an attribute (including <code>class</code> beside <code>className</code>, which are the same prop), an object key, a record field, a parameter or a type parameter. Previously <code>tsc</code> reported it on the emitted TypeScript, at a line nobody wrote.</p>
+            <p>Writing the same name twice in one list is now E0263: an attribute (including <code>class</code> beside <code>className</code>, which are the same prop), an object key, a record field, a parameter or a type parameter. Previously <code>tsc</code> reported it on the emitted TypeScript, at a line nobody wrote. What <code>tsc</code> accepts stays legal: a key after a spread, or overloaded interface methods.</p>
 
             <h3>Keys</h3>
             <p>A spread whose type carries a <code>key</code> field is refused, on components and on DOM elements: React warns when a key arrives in spread props, and which key it then uses depends on attribute order. A keyed <code>&lt;for&gt;</code> whose body is not a single element is now wrapped in a keyed fragment. Before, a body of several elements dropped the key silently, and a body that was an <code>&lt;if&gt;</code> or <code>&lt;match&gt;</code> crashed the compiler.</p>
 
             <h3>React and type versions</h3>
-            <p>The JSX runtime needs React 16.14 or later. On an older React, <code>check</code>, <code>build</code> and <code>run</code> stop with a message saying so. The emitted helper compiles against every <code>@types/react</code> from 18.2.8 through 19, and CI now checks that matrix.</p>
+            <p>The JSX runtime needs React 16.14 or later. On an older React, <code>check</code>, <code>build</code> and <code>run</code> stop with a message saying so. The emitted helper compiles against every <code>@types/react</code> from 18.2.8 through 19, and CI now checks that matrix. The rendered HTML is the same as 0.1.208's in development and production builds, and so are React's warnings.</p>
 
-            <p>The rendered HTML is the same as 0.1.208's in development and production builds, and so are React's warnings.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G603 (also filed as G631 for the "React: not yet" page): the most ordinary wrapper component, one that takes required children, could not be written with children between its tags. The old emission also meant Glyph's checker and React's runtime disagreed about where children live, so no check on <code>children</code> could be right. Moving to the JSX runtime puts Glyph's model, React's and TypeScript's in agreement.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, in both directions, measured against 0.1.208. Now accepted: required children written between the tags. Now refused: children given to a component with no <code>children</code> field, a key-carrying spread, a name written twice (several of these were already refused by <code>tsc</code> on a full build), and React older than 16.14. Across the corpus script's 395 programs, the only exit codes that change are this release's own new tests and one example that now compiles.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D86 is the emission and the children rule; D94 is E0263. Elements lower through two typed helpers in an internal runtime module: one for a single child and one for two or more, which calls <code>jsxs</code> so React treats the children as static. The helper's props type is <code>P &amp; { key?: never }</code> rather than a plain <code>P</code>, because the plain form lost three refusals <code>tsc</code> made, and a test of 14 cases pins each refusal to the code <code>tsc</code> gives with React's own types.</p>
+            <p>The key-in-spread refusal on a DOM element is a Glyph-only rule; <code>tsc</code> accepts it. A development-mode render check now renders the todo app under React's development build and fails on any console warning (G604). Supporting React 16.14 rather than 17 (G713) and the older <code>@types/react</code> 18.2 releases (G714) came from review before shipping. G603, G604, G605, G606, G641 and G709 to G714 were recorded with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can write layout and wrapper components the way you do in TypeScript, with children between the tags, and have the <code>children</code> type checked. A duplicated attribute or field is caught at the line you wrote. If you pass props with a spread, make sure the spread type has no <code>key</code> field, and write the key on the element.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, in both directions, measured by running both versions. Now accepted: required children written between the tags. Now refused: children given to a component with no <code>children</code> field, a key-carrying spread, a name written twice (several of these were already refused by <code>tsc</code> on a full build), and React older than 16.14. Across the corpus script's 395 programs, the only exit codes that change are this release's own new tests and one example that now compiles.</p>
+            <p>To upgrade, add <code>children</code> to the props of any component you give children to, remove duplicate names, and move a spread <code>key</code> onto the element. The emitted TypeScript changes in every element call.</p>

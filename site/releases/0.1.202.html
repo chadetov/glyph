@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: A method named by a string key is refused
+title: Mutation by string key: a method called as xs[key] refused
+description: Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all.
+related: /answers/state/, /pillars/greppability/, /releases/0.1.200/
 ---
-            <p>Since 0.1.200, a method called through a string key, such as <code>xs["push"](4)</code>, ran as the method. On a <code>let</code> array that changed the array with no <code>mut</code>, and neither Glyph nor <code>tsc</code> reported it, while <code>xs.push(4)</code> written with a dot is refused until it is a <code>mut</code> statement. Before 0.1.200 the same call threw at run time. The 0.1.200 notes list this as a known issue.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and it makes mutation explicit: a call that changes its receiver, like <code>xs.push(4)</code>, must be written as a <code>mut</code> statement. Since 0.1.200, a method called through a string key, such as <code>xs["push"](4)</code>, ran as the method. On a <code>let</code> array that changed the array with no <code>mut</code>, and neither Glyph nor <code>tsc</code> reported it. Before 0.1.200 the same call threw at run time. The 0.1.200 notes list this as a known issue.</p>
 
             <p>A string key that names a built-in method is now refused with E0234, whether the method is read or called. This covers arrays, strings, numbers, bigints, bools and the stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code>, and a key typed as a union of literals counts when any member names a method. The help writes the dot form:</p>
 <pre><code>error[E0234]: method `push` of `Array&lt;number&gt;` is called by index
@@ -14,7 +18,17 @@ headline: A method named by a string key is refused
 
             <p>These still pass: data properties such as <code>xs["length"]</code>, numeric keys, keys of a <code>Record</code> or a record type (including a field that holds a function and happens to be called <code>push</code>). A key whose type comes from <code>extern_ts</code> or <code>typeof</code> is not judged, and neither are <code>decimal.Decimal</code> and <code>sqlite.Db</code> receivers.</p>
 
-            <p>A new catch case runs the original program through <code>glyph run</code> and fails the build if an index-spelled write ever compiles again, so the next emitter change that opens a hole like this one turns CI red.</p>
+<h2 id="why">Why</h2>
+            <p>The gap, G425, was first filed as a crash both checkers accepted. 0.1.200 changed how index reads are emitted, to <code>xs[__glyph_key(xs, "push")](4)</code>, so the call kept its receiver, and the crash became a silent write. That is worse: Glyph's rule that every mutation is visible as a <code>mut</code> statement had a spelling that bypassed it, and nothing in the build said so. The emitter change that opened the hole passed every gate, which was filed as G579.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>xs["push"](4)</code> exits 0 under 0.1.201's <code>check --no-tsc</code> and full <code>check</code> (and <code>glyph run</code> prints the changed array) and exits 1 under 0.1.202. Across the corpus script's 381 programs, only the new catch case changes.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>The refusal is E0234's existing rule in a second spelling: a method has one spelling, the dot. That is also what a text search for a method's calls finds, so it serves greppability as well as the mutation rule. No new error code was added, and E0240, the mutation check, did not learn the index spelling; refusing the spelling outright covers both reads and calls. D5's list of what the mutation audit does not cover and E0234's entry in the error-code reference were amended. <code>tsc</code> accepts every refused form, so this is a Glyph-only refusal.</p>
+            <p>The help never writes a rewrite that E0240 would refuse. A mutating method is written back as a <code>mut</code> statement only when the receiver is a place; any other receiver gets E0240's bind-first help, which now lives in one function both rules call. A test applies every help this rule produces and requires neither error to remain.</p>
+            <p>For G579, a new catch case runs the original program through <code>glyph run</code> and fails the build if an index-spelled write ever compiles again, so the next emitter change that opens a hole like this one turns CI red. A <code>bool</code>'s index spelling is refused, while its dot reads stay unjudged (G507). G425 and G579 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Every change to an array, string or stdlib collection in your Glyph code is again visible as a <code>mut</code> statement with a dot call. If you wrote a method call through a string key, the error tells you the exact line to write instead.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. This was measured by running both versions: <code>xs["push"](4)</code> exits 0 under 0.1.201's <code>check --no-tsc</code> and full <code>check</code> (and <code>glyph run</code> prints the changed array) and exits 1 under 0.1.202. Across the corpus script's 381 programs, only the new catch case changes.</p>
+            <p>To upgrade, replace any method call through a string key with the dot form the help gives.</p>

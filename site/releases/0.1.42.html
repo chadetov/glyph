@@ -2,9 +2,13 @@
 version: 0.1.42
 month: 2026-08
 date: 2026-08-05
+headline: A match you assign is a switch, not a closure
+title: Fix TS1308 and TS7024 from await in an assigned match
+description: Glyph 0.1.42 compiles a match assigned to a let or mut as a flat switch, fixing await in an arm (TS1308), self-referencing accumulators and block arms.
+related: /answers/language/, /answers/early-errors/, /releases/0.1.34/
 ---
-            <h3>A <code>match</code> you assign is a switch, not a closure</h3>
-            <p>Glyph has no <code>if</code>, so <code>match</code> is the conditional, and in real code it is usually the right-hand side of a binding. The emitter had two ways to lower it, a flat <code>switch</code> and a closure for a <code>match</code> used inside a bigger expression, and it picked between them by asking whether any arm had a block body instead of whether the <code>match</code> was the whole value being assigned. Three unrelated-looking failures came out of that one condition, and all three passed <code>glyph build</code> and then failed at <code>tsc</code>. A Markdown link checker found them.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language with TypeScript's syntax and no <code>if</code>, so <code>match</code> is the conditional, and in everyday code it is usually the right-hand side of a binding. The emitter had two ways to lower it, a flat <code>switch</code> and a closure for a <code>match</code> used inside a bigger expression, and it picked between them by asking whether any arm had a block body instead of whether the <code>match</code> was the whole value being assigned. Three unrelated-looking failures came out of that one condition, and all three passed <code>glyph build</code> and then failed at <code>tsc</code>. A Markdown link checker found them.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> An <code>await</code> in a match arm no longer lands inside a synchronous arrow. <code>let cache = match args.offline { true =&gt; no_cache(), false =&gt; await fetch_all(urls), }</code> emits the <code>await</code> directly in the enclosing async function. It used to emit TS1308.</li>
               <li><span class="tag fixed">Fixed</span> An accumulator that reads the binding it assigns works. <code>mut in_fence = match fence { true =&gt; !in_fence, false =&gt; in_fence, }</code> inside a loop went through an untyped closure and TypeScript refused to infer a variable from itself (TS7024).</li>
@@ -14,3 +18,16 @@ date: 2026-08-05
               <li><span class="tag known">Known</span> Glyph does not check async context itself. <code>await</code> in a plain <code>fn</code> compiles here and is caught by <code>tsc</code> on the emitted TypeScript, one stage later than it should be.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/linkcheck/main.glyph</code>, the app that found it. It walks a directory of Markdown, pulls out inline links, reference definitions, autolinks, and image sources, skips anything inside a fenced block or a code span, resolves relative links on disk, checks <code>file.md#anchor</code> against the target's headings with GitHub's slug rules, and fetches external URLs once per unique URL through a bounded pool.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The question that decides correctness is "is this <code>match</code> the whole initializer?", and the emitter was asking a different one. Each symptom looked like its own bug. The link checker's one place where offline mode skips the network had exactly the <code>await</code> shape; its fenced-code tracking was the self-referencing accumulator. The <code>mut</code> case was G25, filed long before as a structural limit. Every one of them built clean and then failed at <code>tsc</code>, so on this path the compiler was not the source of truth it is meant to be.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The fix removes a special case rather than adding one. A <code>match</code> that is the whole value of a <code>let</code> or a <code>mut</code> assignment always lowers to the flat <code>switch</code>, which declares or reuses the binding and assigns it in each arm. The existing <code>default: throw</code> keeps TypeScript's definite-assignment analysis satisfied. The closure is used only where it is needed, a <code>match</code> nested inside a larger expression, and there an <code>await</code> in an arm makes it an awaited async arrow. Block arms stay refused on that nested path, because a <code>return</code> inside an arrow cannot mean what it says.</p>
+            <p>The link checker ships with all three workarounds deleted, and its offline output is byte-identical to what the workaround version produced.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can write <code>let x = match ...</code> or <code>mut x = match ...</code> with any kind of arm, including <code>await</code>, <code>break</code> and blocks, and get TypeScript that compiles. Keep a <code>match</code> with block arms at the top of a binding rather than inside a larger expression. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fixes make programs compile that failed at <code>tsc</code> or in the emitter under 0.1.41, so nothing that worked is refused. A <code>break</code> in an assigned arm now leaves the loop rather than only the <code>switch</code>; if a program depended on the old behaviour, it was depending on a bug.</p>

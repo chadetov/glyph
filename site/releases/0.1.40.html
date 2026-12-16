@@ -2,12 +2,29 @@
 version: 0.1.40
 month: 2026-08
 date: 2026-08-05
+headline: glyph run reports what glyph build reports
+title: glyph run hid compiler warnings and errors that build showed
+description: Glyph 0.1.40 fixes glyph run printing a program's output and exiting 0 while dropping the warnings and errors glyph build reported on the same files.
+related: /answers/tooling/, /answers/verifiability/, /answers/interactive-cli/
 ---
-            <h3><code>glyph run</code> reports what <code>glyph build</code> reports</h3>
-            <p><code>glyph run app.glyph</code> printed the program's output and exited 0. <code>glyph build</code> on the same directory, seconds later, printed a warning on <em>that same file</em> and an error on a sibling. Same compiler, same sources. The run path built everything, read the list of emitted files out of the report, and dropped the diagnostics on the floor.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, run with <code>glyph run</code> or built with <code>glyph build</code>. 0.1.40 is a small release with one fix: <code>glyph run</code> used to drop every diagnostic the build computed. <code>glyph run app.glyph</code> printed the program's output and exited 0, while <code>glyph build</code> on the same directory, seconds later, printed a warning on that same file and an error on a sibling. Same compiler, same sources. The run path built everything, read the list of emitted files out of the report, and ignored the rest.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>glyph run</code> prints every diagnostic the build computed, warnings included, on the file you named and on its siblings, and follows the program's output with <code>glyph run: N error(s), M warning(s) in the source tree</code>. Nothing had decided to suppress them; <code>run_file</code> returned only an outcome, so there was nowhere for them to go. It now returns the outcome plus the diagnostics, and the CLI does the printing.</li>
               <li><span class="tag fixed">Fixed</span> The warm run cache carries the diagnostics with it. A repeat run of unchanged sources skips the build, so a naive fix would have printed the warning once and then gone quiet, which reads as a warning that went away. A build now writes its diagnostics into the staging directory, so they move into the fingerprint-keyed cache with the rest of the output, and a cache entry whose diagnostics are missing or unreadable counts as a miss and rebuilds instead of reporting a tree it never checked.</li>
               <li><span class="tag known">Known</span> A sibling module that fails to compile still does not change the exit code. It is unavailable to import and the program runs; you now see its error, but <code>glyph run</code> exits with whatever <code>main</code> returned. Whether telling is enough or the exit code should follow is a deliberate open question: changing it fails trees that run fine today.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/adventure/main.glyph</code>, the app that found it. A ten-room text adventure: a keyed world where every exit names a room id, a parser over free-form stdin, world rules that depend on state (the cellar is dark until the lantern is lit), and a save file that has to validate back into a <code>World</code>. Piping a script plays it deterministically.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The compiler is only useful as a source of truth if the command people type reaches it. Most people iterate with <code>glyph run</code>, so a warning it hid was a warning nobody saw. The case that exposed it was not a sibling module, which run time has always treated as best-effort, but a warning on the very file the user named. The gap list names this kind of bug, "silent green", as the one to close before 1.0. G9 and G10 had been fixed earlier, but those fixes were verified through <code>glyph build</code>, and the same problem survived one layer up in <code>glyph run</code>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Rendering stays in the CLI: <code>run_file</code> still prints nothing itself and hands back a result with the outcome and the diagnostics. The cache stores them in a file next to the build output, in the same format as <code>--json</code>, so a cache hit can report them. A cache entry whose diagnostics file is missing, unreadable, or was rendered for a different color setting is treated as a miss and rebuilt. An intermittent warning, printed on the first run and not the second, would be worse than one that always shows.</p>
+            <p>Exit codes did not change. When the program runs, <code>glyph run</code> exits with the program's own code, even if a sibling failed to compile. Making the exit code follow was left open on purpose, because it would fail directory trees that run fine today.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>What <code>glyph run</code> prints now matches <code>glyph build</code>, on every run, cached or not. Do not rely on <code>glyph run</code>'s exit code to catch a broken sibling module; use <code>glyph build</code> in CI. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Nothing that ran under 0.1.39 is refused, and exit codes are the same. You will see more output from <code>glyph run</code>: the diagnostics and a summary line. If a script compares <code>glyph run</code>'s full output, it needs updating.</p>

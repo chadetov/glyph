@@ -2,10 +2,28 @@
 version: 0.1.36
 month: 2026-08
 date: 2026-08-04
+headline: Generic validators check the same across module boundaries
+title: Validate imported generic types like Page&lt;User&gt; at runtime
+description: Glyph 0.1.36 is a small fix: parse and is on a generic type imported from another module now validate every element, the same as a local generic type.
+related: /answers/typed-apis/, /answers/imports/, /releases/0.1.10/
 ---
-            <h3>Generic validators check the same across module boundaries</h3>
-            <p>A generic type's <code>.parse&lt;T&gt;</code> and <code>is</code> checks now thread their per-element runtime check even when the generic type is defined in another file and imported. Which module the type lives in no longer changes what gets validated.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and generates a runtime validator for each type you declare, generic types included. 0.1.36 is a small release with one fix: a generic type's validator now works the same whether the type is declared in the file that uses it or imported from another.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>Imported.parse&lt;User&gt;(v)</code> on a generic type imported from another module now validates each element as a <code>User</code>, the same as a module-local <code>Paginated.parse&lt;User&gt;</code>. Before, the checker argument was dropped across the import and the call failed <code>tsc</code>. The build now carries a project-wide map of each generic type's arity and resolves an imported receiver through its import symbol.</li>
               <li><span class="tag fixed">Fixed</span> The same fix backs the <code>is</code> side: <code>match v { is Imported&lt;User&gt; =&gt; ... }</code> narrows across modules instead of erroring. A qualified receiver through a namespace or aliased import (<code>bm.Box.parse&lt;User&gt;(v)</code>), a multi-parameter type (<code>Pair.parse&lt;X, Y&gt;</code>), and a nested type argument (<code>Box.parse&lt;Box&lt;User&gt;&gt;</code>, validated deeply) are all covered.</li>
             </ul>
+            <p>Some background. Since 0.1.10 a generic record's validator takes one runtime check per type parameter, and the emitter writes that check at the call site from the type argument, so <code>Paginated.parse&lt;User&gt;(v)</code> becomes a call that also passes "is this a <code>User</code>". To do that, the emitter has to know how many type parameters the type has. For an imported type it did not know, treated it as having none, and left the check out; <code>tsc</code> then refused the call for a missing argument. The <code>is</code> form failed earlier, inside the compiler.</p>
+
+<h2 id="why">Why</h2>
+            <p>Which file a type lives in should not change what gets validated. Moving a shared <code>Page&lt;T&gt;</code> type into its own module is ordinary housekeeping, and before this fix it broke every <code>parse</code> and <code>is</code> on it elsewhere in the project. The bug was found in 0.1.15, when materialized SDK types started producing generic types imported across modules, and filed for later.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The build now records, for every generic type in the project, its module path, name and number of type parameters. The emitter follows an imported name back to its declaring module before looking it up. No D-decision was added; this makes the existing rule hold across modules.</p>
+            <p>One case still misses: a type reached through a module that only re-exports it does not find its entry, and the check is dropped. D15's rejection of modules that exist only to re-export narrows how often that can happen, but does not rule it out.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Shared generic types can live in their own module, and <code>parse</code> on them checks every element. If you saw TS2554 on an imported <code>.parse&lt;T&gt;</code>, or an internal compiler error on <code>is Imported&lt;T&gt;</code>, this is the fix. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fix makes code compile that failed under 0.1.35, so it refuses nothing that worked. No source change is needed.</p>

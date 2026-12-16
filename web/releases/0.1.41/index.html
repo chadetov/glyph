@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Every descriptor the compiler emits, the compiler can find · Glyph 0.1.41</title>
-    <meta name="description" content="Glyph 0.1.41: Every descriptor the compiler emits, the compiler can find. A type carries a runtime descriptor so data crossing a boundary is checked…" />
+    <title>Runtime validation of nested, imported and refined fields · Glyph 0.1.41</title>
+    <meta name="description" content="Glyph 0.1.41 fixes parse accepting bad data in a field typed by an imported record or a where refinement, which had been checked for presence only." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.41/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.41/" />
-    <meta property="og:title" content="Every descriptor the compiler emits, the compiler can find · Glyph 0.1.41" />
-    <meta property="og:description" content="Glyph 0.1.41: Every descriptor the compiler emits, the compiler can find. A type carries a runtime descriptor so data crossing a boundary is checked…" />
+    <meta property="og:title" content="Runtime validation of nested, imported and refined fields · Glyph 0.1.41" />
+    <meta property="og:description" content="Glyph 0.1.41 fixes parse accepting bad data in a field typed by an imported record or a where refinement, which had been checked for presence only." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.41/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.41","item":"https://glyphlang.io/releases/0.1.41/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.41/#article","headline":"Every descriptor the compiler emits, the compiler can find","description":"Glyph 0.1.41: Every descriptor the compiler emits, the compiler can find. A type carries a runtime descriptor so data crossing a boundary is checked…","url":"https://glyphlang.io/releases/0.1.41/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.41/#breadcrumb"},"version":"0.1.41","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.41/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.41","item":"https://glyphlang.io/releases/0.1.41/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.41/#article","headline":"Runtime validation of nested, imported and refined fields","description":"Glyph 0.1.41 fixes parse accepting bad data in a field typed by an imported record or a where refinement, which had been checked for presence only.","url":"https://glyphlang.io/releases/0.1.41/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.41/#breadcrumb"},"version":"0.1.41","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.41</p>
-      <h1 class="q-title">Every descriptor the compiler emits, the compiler can find</h1>
+      <h1 class="q-title">Runtime validation of nested, imported and refined fields</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.41</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.41 fixes parse accepting bad data in a field typed by an imported record or a where refinement, which had been checked for presence only.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A type carries a runtime descriptor so data crossing a boundary is checked against what the type declares. The descriptors were emitted. The code that decided whether to <em>call</em> one recognized a record and a tagged union defined in the same file, and nothing else. Everything else got a check that the key was present, which validates nothing about the value under it. A scheduling app found it: <code>type Instant = string where is_instant(value)</code> rejected <code>Instant.parse("no")</code> and accepted <code>Block.parse({ start: "no" })</code>.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and a type in Glyph carries a runtime descriptor so data crossing a boundary is checked against what the type declares. The descriptors were emitted. The code that decided whether to <em>call</em> one recognized a record and a tagged union defined in the same file, and nothing else. Everything else got a check that the key was present, which validates nothing about the value under it. A scheduling app found it: <code>type Instant = string where is_instant(value)</code> rejected <code>Instant.parse("no")</code> and accepted <code>Block.parse({ start: "no" })</code>.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> A <code>where</code> refinement runs its predicate wherever the type appears, not only at a direct <code>Name.parse</code>. A record field typed <code>Name</code>, an <code>Array&lt;Name&gt;</code> element, an <code>Option&lt;Name&gt;</code> payload, a union variant's payload, <code>json.parse&lt;Name&gt;</code>, and <code>is Name</code> narrowing in a <code>match</code> all call the descriptor now.</li>
-              <li><span class="tag fixed">Fixed</span> A field typed by a record or union <strong>imported from another module</strong> is validated against that type's descriptor. This is every non-generic cross-module composition in every multi-file Glyph program: <code>Outer.parse({ i: 42 })</code> returned Ok where <code>i</code> was typed by an imported record whose descriptor was emitted, exported, and already imported as a value in the same file. The namespaced form (<code>import types</code>, then a field typed <code>types.Inner</code>) works too; it was previously not handled at all.</li>
+              <li><span class="tag fixed">Fixed</span> A field typed by a record or union imported from another module is validated against that type's descriptor. This is every non-generic cross-module composition in every multi-file Glyph program: <code>Outer.parse({ i: 42 })</code> returned Ok where <code>i</code> was typed by an imported record whose descriptor was emitted, exported, and already imported as a value in the same file. The namespaced form (<code>import types</code>, then a field typed <code>types.Inner</code>) works too; it was previously not handled at all.</li>
               <li><span class="tag changed">Changed</span> A boundary that used to return Ok on unvalidated data now returns Err. Nothing in the syntax changed and nothing was relaxed, but a program that leaned on the old presence check will start failing at the boundary, which is where you want to find out.</li>
-              <li><span class="tag known">Known</span> A type imported from a plain <code>.d.ts</code> still gets the presence check, because there is no descriptor to call. <code>glyph gen dts</code> materializes those with real descriptors. The registry is deliberately the authority here, so no bogus <code>X.is</code> is emitted for a type that has none.</li>
+              <li><span class="tag known">Known</span> A type imported from a plain <code>.d.ts</code> still gets the presence check, because there is no descriptor to call. <code>glyph gen dts</code> materializes those with descriptors. The registry is deliberately the authority here, so no bogus <code>X.is</code> is emitted for a type that has none.</li>
               <li><span class="tag known">Known</span> The namespaced form is wired for field positions. <code>match v { is types.Inner =&gt; … }</code> and <code>json.parse&lt;types.Inner&gt;(s)</code> still take the unresolved path. Same lookup, not done yet.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/schedule/main.glyph</code>, the app that found it. A free-slot finder across several people's calendars: a JSON boundary, ISO-8601 instants, interval merging, and a text grid of the day. It now types its timestamps as <code>type Instant = string where is_instant(value)</code> and deleted the hand-rolled validation pass that existed only because the refinement stopped at the field.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Both holes built clean and passed <code>tsc --strict</code>, and both returned Ok on data the declared type rules out. The imported-record case is the more serious: it covers every program that splits its types into a module of their own, which is most programs with more than one file. A validator that quietly checks less than it appears to is the failure the descriptors exist to prevent.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The fix is in the one function that answers "does this type have a descriptor", not at each symptom. It now accepts a D39 refined alias, and it follows an imported name back to its module through a project-wide descriptor registry, the same approach the emitter already used for imported generic types. Four call sites read that function, so one change closes the drops in record fields, array elements, <code>Option</code> payloads and union payloads, the checker passed to a generic descriptor, <code>is T</code> narrowing, and <code>json.parse&lt;T&gt;</code>.</p>
+            <p>One risk is pinned by a test. The emitted import of a type is a value import (<code>import { Inner } from "./types"</code>) even when the type is only used as a type, because <code>Inner.is</code> needs the value. An optimization that emitted <code>import type</code> for type-only uses would erase that binding with <code>tsc</code> still passing, so a regression test asserts the value import.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A refinement on a type holds wherever the type is used, and a record composed from imported types is validated all the way down. If you wrote a manual validation pass because a refinement stopped at a field, you can delete it. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The compiler accepts the same programs, but at run time a <code>parse</code> or <code>is</code> that returned Ok under 0.1.40 can now return Err, when a refined or imported field holds a value its type rules out. That data was invalid all along; handle the <code>Err</code> or fix what sends it.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +420,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.30/">Glyph 0.1.30</a></li>
+          <li><a href="/releases/0.1.36/">Glyph 0.1.36</a></li>
           <li><a href="/versions/2026-08/#0.1.41">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

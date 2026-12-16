@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>E0225 fires only when a stale value reaches the write · Glyph 0.1.191</title>
-    <meta name="description" content="Glyph 0.1.191: E0225 fires only when a stale value reaches the write. E0225 catches a lost update in async code: a value is read from a place, the…" />
+    <title>Lost update after await: fewer false alarms from E0225 · Glyph 0.1.191</title>
+    <meta name="description" content="Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.191/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.191/" />
-    <meta property="og:title" content="E0225 fires only when a stale value reaches the write · Glyph 0.1.191" />
-    <meta property="og:description" content="Glyph 0.1.191: E0225 fires only when a stale value reaches the write. E0225 catches a lost update in async code: a value is read from a place, the…" />
+    <meta property="og:title" content="Lost update after await: fewer false alarms from E0225 · Glyph 0.1.191" />
+    <meta property="og:description" content="Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.191/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.191","item":"https://glyphlang.io/releases/0.1.191/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.191/#article","headline":"E0225 fires only when a stale value reaches the write","description":"Glyph 0.1.191: E0225 fires only when a stale value reaches the write. E0225 catches a lost update in async code: a value is read from a place, the…","url":"https://glyphlang.io/releases/0.1.191/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.191/#breadcrumb"},"version":"0.1.191","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.191/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.191","item":"https://glyphlang.io/releases/0.1.191/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.191/#article","headline":"Lost update after await: fewer false alarms from E0225","description":"Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused.","url":"https://glyphlang.io/releases/0.1.191/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.191/#breadcrumb"},"version":"0.1.191","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.191</p>
-      <h1 class="q-title">E0225 fires only when a stale value reaches the write</h1>
+      <h1 class="q-title">Lost update after await: fewer false alarms from E0225</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.191</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>E0225 catches a lost update in async code: a value is read from a place, the function waits on an <code>await</code>, and then the place is written with something computed from the old value. Anything that changed the place during the wait is overwritten. The rule fired whenever a place was read before an <code>await</code> and written after it, even when the written value did not come from that earlier read. <code>let now = c[0]</code> after the <code>await</code>, then <code>mut c[0] = now + f</code>, was refused, and so was <code>mut a.balance = a.balance + f</code> written entirely after the wait. Both read the place again after the <code>await</code>, so no update can be lost.</p>
+            <p>Glyph is a typed language you write like TypeScript and compile to TypeScript, and among the checks it adds is E0225, which catches a lost update in async code. This small release makes that check stop refusing correct programs.</p>
+            <p>The bug E0225 looks for: a value is read from a place, the function waits on an <code>await</code>, and then the place is written with something computed from the old value. Anything that changed the place during the wait is overwritten. The rule fired whenever a place was read before an <code>await</code> and written after it, even when the written value did not come from that earlier read. <code>let now = c[0]</code> after the <code>await</code>, then <code>mut c[0] = now + f</code>, was refused, and so was <code>mut a.balance = a.balance + f</code> written entirely after the wait. Both read the place again after the <code>await</code>, so no update can be lost.</p>
 
-            <p>Now E0225 fires only when the written value mentions something read from the place before the <code>await</code>, directly or through <code>let</code> bindings computed from it. <code>let first = c[0]</code>, <code>let x = first * 2</code>, <code>await</code>, <code>mut c[0] = x</code> is still refused through <code>x</code>, with the original read underlined. Every write the rule caught for a real reason before still fires.</p>
+            <p>Now E0225 fires only when the written value mentions something read from the place before the <code>await</code>, directly or through <code>let</code> bindings computed from it. <code>let first = c[0]</code>, <code>let x = first * 2</code>, <code>await</code>, <code>mut c[0] = x</code> is still refused through <code>x</code>, with the original read underlined. Every write the rule caught before for a sound reason still fires, including the reads through <code>array.get</code> and <code>record.get</code>, and the one-statement form <code>mut c.n = await f(c.n)</code> is unchanged.</p>
 
-            <p>One miss is deliberate. A binding that some <code>mut</code> later reassigns carries no taint, so a stale value passed through one is not reported. The checker prefers missing that case to refusing correct code.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The fix E0225's own help suggests is to read the value again after the <code>await</code>. Before this release, doing exactly that still drew the error whenever the same place had also been read earlier in the function. A check that refuses its own suggested fix trains people to work around it, which defeats the point of having it.</p>
+            <p>The gap was G516. The field form of the rule had behaved this way since it shipped, and 0.1.180 carried the same behaviour to index writes like <code>c[0]</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>No. This release only removes refusals. The probe program exits 1 under 0.1.190's <code>check --no-tsc</code> and full <code>check</code>, and 0 under 0.1.191. Across the 376 programs the corpus script measures, the output is identical to the previous release.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D90 is the new rule, added under D43, the decision that introduced the lost-update check. The check now follows values, not places: a read of a place taints the <code>let</code> it initializes, and any <code>let</code> initialized from a tainted one. The write fires only when its value mentions a tainted binding whose read came before an <code>await</code>.</p>
+            <p>One miss is deliberate. A binding that some <code>mut</code> later reassigns carries no taint, so a stale value passed through one is not reported. The decision preferred missing that case to refusing correct code. A write still clears the place, so a value written twice is reported once.</p>
+            <p>This release removes refusals from a shipped rule, so it shipped on its own rather than alongside a change that adds refusals. G516 closed with it. The async-lambda case, where E0225 did not look inside a lambda at all, was left for G517 in the next release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write async code that reads shared state, waits, and writes it back, E0225 still stops you writing a stale value. When you fix the code by reading the value fresh after the <code>await</code>, the error now goes away, as it should. If you had worked around a false E0225 by restructuring a function, that workaround is no longer needed.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. This release only removes refusals. The probe program exits 1 under 0.1.189's <code>check --no-tsc</code> and full <code>check</code>, and 0 under 0.1.191; <code>tsc</code> reports nothing on it. No probe and no corpus program is refused here and accepted by the previous release. Across the 376 programs the corpus script measures, the output is identical.</p>
+            <p>No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.192/">Glyph 0.1.192</a></li>
           <li><a href="/versions/2026-11/#0.1.191">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

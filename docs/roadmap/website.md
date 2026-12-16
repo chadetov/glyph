@@ -65,13 +65,8 @@ TechArticle and a breadcrumb in its structured data, and a sitemap entry.
 release's headline and summary under the anchor its notes used to have, and
 link to its page.
 
-Releases written before the format render with fallbacks until they are
-rewritten. `check_releases.py` holds a release to the format when it is
-`FORMAT_FROM` (0.1.230) or later, is listed in `CONVERTED`, or sets `title`
-or `description`; it prints how many legacy files are left. Converting one is
-rewriting its file and adding its version to `CONVERTED`. When none is left,
-the gate says so, and the cutover (`FORMAT_FROM`, `CONVERTED` and
-`Release.in_format`) is removed so every release is held to the format.
+`check_releases.py` holds every release to the format, so a release cannot
+ship without a full page.
 
 ## Shipped
 
@@ -167,8 +162,9 @@ TypeScript stays usable. Both in the nine languages.
 sitemap entry, `/releases/` lists them all with a breaking-only filter, and
 the nav's Versions link became Releases. The `/versions/` month pages now
 carry a headline and summary per release, linking to its page, so the notes
-appear on one page only. The release-file format is gated, with 0.1.230,
-0.1.211 and 0.1.23 rewritten into it.
+appear on one page only. All 229 release files are rewritten into the
+release-page format from each release's own sources, and `check_releases.py`
+holds every one of them to it.
 
 ## Next
 
@@ -186,6 +182,3 @@ appear on one page only. The release-file format is gated, with 0.1.230,
 4. **Launch.** Show HN, then r/typescript and the other channels in the launch
    plan, posted by the author. Target: the week of 8 December 2026, or mid
    January.
-5. **The remaining release pages.** Rewrite the 226 release files written
-   before the release-page format into it, from each release's own sources,
-   and then remove the cutover in `scripts/site_versions.py`.

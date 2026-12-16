@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A generic interface's members are checked · Glyph 0.1.188</title>
-    <meta name="description" content="Glyph 0.1.188: A generic interface&#x27;s members are checked. Glyph checked a value of a plain interface against the interface&#x27;s members, but not a value of…" />
+    <title>Generic interface members checked before tsc runs · Glyph 0.1.188</title>
+    <meta name="description" content="Glyph 0.1.188 checks member reads, method calls and assignments on generic interfaces, so an F-bound such as T: Cmp of T finally constrains callers." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.188/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.188/" />
-    <meta property="og:title" content="A generic interface&#x27;s members are checked · Glyph 0.1.188" />
-    <meta property="og:description" content="Glyph 0.1.188: A generic interface&#x27;s members are checked. Glyph checked a value of a plain interface against the interface&#x27;s members, but not a value of…" />
+    <meta property="og:title" content="Generic interface members checked before tsc runs · Glyph 0.1.188" />
+    <meta property="og:description" content="Glyph 0.1.188 checks member reads, method calls and assignments on generic interfaces, so an F-bound such as T: Cmp of T finally constrains callers." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.188/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.188","item":"https://glyphlang.io/releases/0.1.188/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.188/#article","headline":"A generic interface's members are checked","description":"Glyph 0.1.188: A generic interface's members are checked. Glyph checked a value of a plain interface against the interface's members, but not a value of…","url":"https://glyphlang.io/releases/0.1.188/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.188/#breadcrumb"},"version":"0.1.188","datePublished":"2026-11-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.188/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.188","item":"https://glyphlang.io/releases/0.1.188/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.188/#article","headline":"Generic interface members checked before tsc runs","description":"Glyph 0.1.188 checks member reads, method calls and assignments on generic interfaces, so an F-bound such as T: Cmp of T finally constrains callers.","url":"https://glyphlang.io/releases/0.1.188/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.188/#breadcrumb"},"version":"0.1.188","datePublished":"2026-11-25"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,39 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.188</p>
-      <h1 class="q-title">A generic interface's members are checked</h1>
+      <h1 class="q-title">Generic interface members checked before tsc runs</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.188</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.188 checks member reads, method calls and assignments on generic interfaces, so an F-bound such as T: Cmp of T finally constrains callers.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph checked a value of a plain interface against the interface's members, but not a value of a generic one. Under <code>interface Cmp&lt;X&gt; { fn cmp(o: X) -&gt; number  v: X }</code>, a <code>c: Cmp&lt;string&gt;</code> let <code>c.cmp("a")</code> through where a <code>string</code> was declared, <code>c.v</code> where a <code>number</code> was, <code>c.nope</code>, and <code>c.cmp(5)</code>. <code>check --no-tsc</code> said nothing and only <code>tsc</code> caught them. An F-bound such as <code>T: Cmp&lt;T&gt;</code>, accepted since 0.1.173, therefore guaranteed nothing about what <code>a.cmp(b)</code> takes or returns.</p>
+            <p>Glyph is a language with TypeScript's look that compiles to TypeScript, and it runs its own type checks before handing the output to <code>tsc</code>. Those checks read a value of a plain interface against the interface's members, but not a value of a generic one. 0.1.188 closes that hole.</p>
+            <p>Under <code>interface Cmp&lt;X&gt; { fn cmp(o: X) -&gt; number  v: X }</code>, a <code>c: Cmp&lt;string&gt;</code> let <code>c.cmp("a")</code> through where a <code>string</code> was declared, <code>c.v</code> where a <code>number</code> was, <code>c.nope</code>, and <code>c.cmp(5)</code>. <code>check --no-tsc</code> said nothing and only <code>tsc</code> caught them. An F-bound such as <code>T: Cmp&lt;T&gt;</code>, accepted since 0.1.173, therefore guaranteed nothing about what <code>a.cmp(b)</code> takes or returns.</p>
 
             <p>Now an application like <code>Cmp&lt;number&gt;</code> has the interface's members with <code>X</code> replaced, computed in one place. A member read, a method call, and a value passed where the application is declared are all checked against that member set, the same way a non-generic interface is. The four reads above are E0204, E0210 (it suggests <code>cmp</code> for <code>cpm</code>) and E0211, each one a refusal <code>tsc</code> also makes. Inside <code>fn f&lt;T: Cmp&lt;T&gt;&gt;</code>, <code>a.cmp(b)</code> takes a <code>T</code> and returns a <code>number</code>.</p>
 
-            <p>Variance comes from the substitution, so <code>Box&lt;Mode&gt;</code> passes where <code>Box&lt;string&gt;</code> is declared. One case is Glyph's own rule: <code>Sink&lt;Mode&gt;</code> where <code>Sink&lt;string&gt;</code> is declared, under <code>interface Sink&lt;X&gt; { fn put(x: X) -&gt; void }</code>, is E0204, because Glyph compares method parameters the safe way round (D40) where <code>tsc</code> lets method parameters vary both ways. That message names the two interface types but not the two <code>put</code> signatures yet (G539).</p>
+            <p>Variance comes from the substitution, so <code>Box&lt;Mode&gt;</code> passes where <code>Box&lt;string&gt;</code> is declared. The old reading compared type arguments one against the other and refused <code>Sink&lt;string&gt;</code> where <code>Sink&lt;Mode&gt;</code> is declared, which <code>tsc</code> accepts; that refusal is gone. One case is Glyph's own rule: <code>Sink&lt;Mode&gt;</code> where <code>Sink&lt;string&gt;</code> is declared, under <code>interface Sink&lt;X&gt; { fn put(x: X) -&gt; void }</code>, is E0204, because Glyph compares method parameters the safe way round where <code>tsc</code> lets method parameters vary both ways.</p>
 
             <p><code>glyph query assignable</code> answers WILL_FAIL for a record that lacks an application's members, where it answered UNDETERMINED, and <code>glyph_impact</code>'s <code>change_signature_type</code> runs the same check for an application of a local interface.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. The probe program for this change exits 0 under 0.1.186's <code>check --no-tsc</code> and 1 under 0.1.188. Every refusal it adds is one <code>tsc</code> makes, apart from the <code>Sink</code> case above. Across the 376 programs the corpus script measures, one diagnostic was added, in the test fixture written for this change.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G461: a generic interface's members were never checked on any value. A non-generic interface was checked, so <code>b.put(5)</code> against a <code>string</code> parameter was E0211, but put the same interface behind a type parameter and every misuse waited for <code>tsc</code>. That matters because Glyph's own checks are the ones that run in the editor and under <code>--no-tsc</code>, and because a bounded type parameter reads its members off its bound. With the hole open, a bound like <code>T: Cmp&lt;T&gt;</code> read as a promise and checked nothing.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D34 now says an application of a generic interface reads its members through its arguments, and D58 covers the bounded case: <code>T: Cmp&lt;T&gt;</code> is read through its bound with <code>X</code> replaced by <code>T</code>. An application that names a larger application of itself is compared to a fixed depth and then refuses nothing, rather than looping.</p>
+            <p>The method-parameter rule is D40. TypeScript lets method parameters vary in both directions, which is unsound; Glyph kept the safe direction when it decided D40, and this release applies it to generic interfaces too. That is the only refusal here that <code>tsc</code> does not also make.</p>
+            <p>G461 closed with this release. Four follow-ups were filed. G536: an interface's value was still judged by how its type was spelled where a record or a <code>Record</code> map was declared (fixed in 0.1.190). G537 and G538: the reason given when the depth cap stops a comparison, and deciding a recursive pairing instead of stopping. G539: a refusal between two interfaces names the two interface types but not the member or the two <code>put</code> signatures.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write generic interfaces the way you would in TypeScript, for comparators, containers or callbacks, misuse of their members is reported in the editor as you type, by Glyph's own checker, instead of only when <code>tsc</code> runs. A misspelled member gets a did-you-mean. A function that takes <code>T: Cmp&lt;T&gt;</code> can rely on what <code>cmp</code> accepts and returns.</p>
+            <p>If you pass a <code>Sink&lt;Mode&gt;</code> where a <code>Sink&lt;string&gt;</code> is expected, Glyph now refuses it although <code>tsc</code> would not. The fix is to declare the narrower type where it is used, since a <code>Sink&lt;Mode&gt;</code> would crash or misbehave on a string outside <code>Mode</code>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. The probe program for this change exits 0 under 0.1.186's <code>check --no-tsc</code> and 1 under 0.1.188. Every refusal it adds is one <code>tsc</code> makes, apart from the <code>Sink</code> case above, so a build that runs full <code>glyph check</code> was already failing on those programs. Across the 376 programs the corpus script measures, one diagnostic was added, in the test fixture written for this change.</p>
+            <p>If a new error appears, it names the member and the type it expected. Correct the call or the declared type; no other change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +423,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.190/">Glyph 0.1.190</a></li>
           <li><a href="/versions/2026-11/#0.1.188">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

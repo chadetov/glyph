@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A null in an optional field is refused, and the error names the type that accepts it · Glyph 0.1.152</title>
-    <meta name="description" content="Glyph 0.1.152: A null in an optional field is refused, and the error names the type that accepts it. An optional field f?: T now means an absent key or a…" />
+    <title>Optional fields and null: JSON validation that refuses null · Glyph 0.1.152</title>
+    <meta name="description" content="Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable&lt;T&gt; accepts it." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.152/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.152/" />
-    <meta property="og:title" content="A null in an optional field is refused, and the error names the type that accepts it · Glyph 0.1.152" />
-    <meta property="og:description" content="Glyph 0.1.152: A null in an optional field is refused, and the error names the type that accepts it. An optional field f?: T now means an absent key or a…" />
+    <meta property="og:title" content="Optional fields and null: JSON validation that refuses null · Glyph 0.1.152" />
+    <meta property="og:description" content="Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable&lt;T&gt; accepts it." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.152/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.152","item":"https://glyphlang.io/releases/0.1.152/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.152/#article","headline":"A null in an optional field is refused, and the error names the type that accepts it","description":"Glyph 0.1.152: A null in an optional field is refused, and the error names the type that accepts it. An optional field f?: T now means an absent key or a…","url":"https://glyphlang.io/releases/0.1.152/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.152/#breadcrumb"},"version":"0.1.152","datePublished":"2026-11-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.152/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.152","item":"https://glyphlang.io/releases/0.1.152/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.152/#article","headline":"Optional fields and null: JSON validation that refuses null","description":"Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable<T> accepts it.","url":"https://glyphlang.io/releases/0.1.152/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.152/#breadcrumb"},"version":"0.1.152","datePublished":"2026-11-21"}]}</script>
 
   </head>
   <body>
@@ -378,28 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.152</p>
-      <h1 class="q-title">A null in an optional field is refused, and the error names the type that accepts it</h1>
+      <h1 class="q-title">Optional fields and null: JSON validation that refuses null</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.152</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable&lt;T&gt; accepts it.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>An optional field <code>f?: T</code> now means an absent key or a <code>T</code>. A key holding <code>null</code> is refused unless <code>T</code> is <code>Nullable</code>, and so is a key holding <code>undefined</code> from host code.</p>
-
-            <p>Before this release a <code>null</code> there passed the check and stayed in the value, while the type said <code>number</code>. With <code>type Opts = { timeout_ms?: number }</code>, decoding <code>{"timeout_ms": null}</code> succeeded, <code>{ timeout_ms: 5000, ...opts }</code> overwrote the default with <code>null</code>, and <code>cfg.timeout_ms * 2</code> came out as <code>0</code>. An <code>Option</code> field holding <code>null</code> decoded and then crashed in the first <code>match</code>. Now the decode fails at the field:</p>
+<p>Glyph is a TypeScript-shaped language that compiles to TypeScript and generates a validator for every type you declare, so <code>json.parse&lt;Opts&gt;(text)</code> returns <code>Ok</code> only for a document that fits <code>Opts</code>.</p>
+<p>An optional field <code>f?: T</code> now means an absent key or a <code>T</code>. A key holding <code>null</code> is refused unless <code>T</code> is <code>Nullable</code>, and so is a key holding <code>undefined</code> from host code (<code>field `timeout_ms` is undefined; omit the key</code>).</p>
+<p>Before this release a <code>null</code> there passed the check and stayed in the value, while the type said <code>number</code>. With <code>type Opts = { timeout_ms?: number }</code>, decoding <code>{"timeout_ms": null}</code> succeeded, <code>{ timeout_ms: 5000, ...opts }</code> overwrote the default with <code>null</code>, and <code>cfg.timeout_ms * 2</code> came out as <code>0</code>. An <code>Option</code> field holding <code>null</code> decoded and then crashed in the first <code>match</code>. Now the decode fails at the field:</p>
 
 <pre><code>[{<span class="pk">"path"</span>:[<span class="s">"timeout_ms"</span>],<span class="pk">"message"</span>:<span class="s">"field `timeout_ms` is null; declare it `timeout_ms?: Nullable&lt;number&gt;` to accept null"</span>,<span class="pk">"code"</span>:<span class="s">"type"</span>}]</code></pre>
 
-            <p>The suggested type always compiles. It follows aliases, so a field typed <code>MaybeInt</code> with <code>type MaybeInt = Option&lt;int&gt;</code> is told <code>Nullable&lt;int&gt;</code>, not the <code>Nullable&lt;MaybeInt&gt;</code> that Glyph would refuse. Where no spelling would work, the message says so instead of guessing. A test compiles every suggestion the suite produces.</p>
+<p>The suggested type always compiles. It follows aliases, so a field typed <code>MaybeInt</code> with <code>type MaybeInt = Option&lt;int&gt;</code> is told <code>Nullable&lt;int&gt;</code>, not the <code>Nullable&lt;MaybeInt&gt;</code> that Glyph would refuse. Where no spelling would work, the message says so instead of guessing. A test compiles every suggestion the suite produces.</p>
+<p>Every way of checking a value gives the same answer: <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>T.is</code>, an <code>is T</code> pattern, <code>T.schema</code> and <code>json.parse_with</code>, at any depth, in arrays, maps, generics and union payloads. To accept null, declare the field <code>f?: Nullable&lt;T&gt;</code>.</p>
 
-            <p>Every way of checking a value gives the same answer: <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>T.is</code>, an <code>is T</code> pattern, <code>T.schema</code> and <code>json.parse_with</code>, at any depth, in arrays, maps, generics and union payloads. To accept null, declare the field <code>f?: Nullable&lt;T&gt;</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A check that returns its input unchanged cannot treat <code>null</code> as absence: the <code>null</code> stays in a value whose type says <code>number</code> (G391). This reverses the 0.1.68 rule that read a <code>null</code> in an optional field as absence. Both reasons for that rule are gone: no generator writes a <code>?</code> field expecting null any more, and <code>Nullable</code> is the spelling for "absent, null or a value".</p>
 
-            <p>This reverses the 0.1.68 rule that read a <code>null</code> in an optional field as absence. Both reasons for it are gone: no generator writes a <code>?</code> field expecting null any more, and <code>Nullable</code> is the spelling for "absent, null or a value".</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D45 now says that <code>f?: T</code> is an absent own key or a <code>T</code>, that a JSON null there is refused, and that <code>f?: Nullable&lt;T&gt;</code> takes it; D49 points at that rule. One presence helper writes "present" as an own-property test, and every optional-field site uses it, so the routes cannot drift apart. Nothing is copied or mutated, and <code>Nullable</code>, the encoding of <code>Option</code>, required fields, <code>json.stringify</code> and the <code>gen</code> mappings are unchanged.</p>
+<p>The hint names <code>Nullable&lt;X&gt;</code> for a field that ends at <code>Option&lt;X&gt;</code>, because <code>Nullable</code> of an <code>Option</code> under any name is E0227. When the alias chain names a sibling module's own type, which this module may not be able to spell, the suggestion is left out. This closes G391.</p>
 
-            <h3>Breaking</h3>
-            <p>At run time only. <code>json.parse&lt;Opts&gt;("{\"timeout_ms\": null}")</code> is <code>Ok</code> in 0.1.151 and an <code>Err</code> at <code>["timeout_ms"]</code> here, and <code>is</code> answers <code>false</code> on the same input. <code>glyph check</code> gives the same exit code on every program. No file in the repository, none of the 32 example apps and neither outside app we test against decodes a null into an optional field.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A decoded optional field is either missing or holds a value of its type, so spreading parsed options over defaults is safe again. If an API you consume sends <code>null</code> for missing values, declare those fields <code>Nullable</code>, and the error message tells you the exact spelling. Glyph's own checker still reads an optional field as its type without <code>tsc</code> (G393); this release changes only what the runtime check accepts.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking at run time only. <code>json.parse&lt;Opts&gt;("{\"timeout_ms\": null}")</code> is <code>Ok</code> in 0.1.151 and an <code>Err</code> at <code>["timeout_ms"]</code> here, and <code>is</code> answers <code>false</code> on the same input. <code>glyph check</code> gives the same exit code on every program. Across 15 routes, a <code>null</code>, a host <code>undefined</code>, an absent key and <code>5</code> give <code>Err Err Ok Ok</code>, where the older rule gave <code>Ok Ok Ok Ok</code>. No file in the repository, none of the 32 example apps and neither outside app tested against decodes a null into an optional field.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
           <li><a href="/versions/2026-11/#0.1.152">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

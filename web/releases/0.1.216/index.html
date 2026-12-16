@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A lambda returns what its body returns, and that is checked · Glyph 0.1.216</title>
-    <meta name="description" content="Glyph 0.1.216: A lambda returns what its body returns, and that is checked. A lambda with no written return type was typed as returning void, whatever…" />
+    <title>Inferred lambda return types checked against the callback · Glyph 0.1.216</title>
+    <meta name="description" content="Glyph 0.1.216 infers an unannotated lambda's return from its body and checks it against the callback type it is passed to, where it used to assume void." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.216/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.216/" />
-    <meta property="og:title" content="A lambda returns what its body returns, and that is checked · Glyph 0.1.216" />
-    <meta property="og:description" content="Glyph 0.1.216: A lambda returns what its body returns, and that is checked. A lambda with no written return type was typed as returning void, whatever…" />
+    <meta property="og:title" content="Inferred lambda return types checked against the callback · Glyph 0.1.216" />
+    <meta property="og:description" content="Glyph 0.1.216 infers an unannotated lambda&#x27;s return from its body and checks it against the callback type it is passed to, where it used to assume void." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.216/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.216","item":"https://glyphlang.io/releases/0.1.216/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.216/#article","headline":"A lambda returns what its body returns, and that is checked","description":"Glyph 0.1.216: A lambda returns what its body returns, and that is checked. A lambda with no written return type was typed as returning void, whatever…","url":"https://glyphlang.io/releases/0.1.216/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.216/#breadcrumb"},"version":"0.1.216","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.216/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.216","item":"https://glyphlang.io/releases/0.1.216/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.216/#article","headline":"Inferred lambda return types checked against the callback","description":"Glyph 0.1.216 infers an unannotated lambda's return from its body and checks it against the callback type it is passed to, where it used to assume void.","url":"https://glyphlang.io/releases/0.1.216/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.216/#breadcrumb"},"version":"0.1.216","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.216</p>
-      <h1 class="q-title">A lambda returns what its body returns, and that is checked</h1>
+      <h1 class="q-title">Inferred lambda return types checked against the callback</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.216</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.216 infers an unannotated lambda's return from its body and checks it against the callback type it is passed to, where it used to assume void.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A lambda with no written return type was typed as returning <code>void</code>, whatever its body produced. So <code>let f = fn() { 5 }</code> followed by <code>let n: number = f()</code> was refused with "found <code>void</code>", and the reverse case passed: a lambda returning a <code>number</code> where a function returning <code>string</code> was declared went unnoticed until <code>tsc</code>.</p>
+            <p>Glyph is a statically typed, expression-oriented language that compiles to TypeScript: the last expression of a block is its value, as in Rust. A lambda with no written return type was typed as returning <code>void</code>, whatever its body produced. So <code>let f = fn() { 5 }</code> followed by <code>let n: number = f()</code> was refused with "found <code>void</code>", and the reverse case passed: a lambda returning a <code>number</code> where a function returning <code>string</code> was declared went unnoticed until <code>tsc</code>.</p>
             <p>From 0.1.216, an unannotated lambda returns the type of its last expression and of every <code>return</code> in it, and that type is compared with the slot it is passed to:</p>
 <pre><code><span class="k">let</span> f = <span class="k">fn</span>() { <span class="n">5</span> }
 <span class="k">let</span> n: <span class="t">number</span> = f()                              <span class="c">// accepted now</span>
@@ -401,20 +402,31 @@
     <span class="k">false</span> <span class="op">=&gt;</span> <span class="k">return</span> <span class="s">"a"</span>,      <span class="c">// E0204: expected `number`, found `string`</span>
   }
 }</code></pre>
-            <p>A literal a lambda returns widens to <code>string</code> where nothing declares the return, as TypeScript widens it, so <code>useState(fn() { "light" })</code> gives a <code>string</code> state and <code>set_theme("dark")</code> passes.</p>
+            <p>A literal a lambda returns widens to <code>string</code> where nothing declares the return, as TypeScript widens it, so <code>useState(fn() { "light" })</code> gives a <code>string</code> state and <code>set_theme("dark")</code> passes. <code>array.map(xs, fn(x) { x })</code> now binds its result element to <code>number</code>, where it bound <code>void</code>.</p>
 
             <h3>React effects passed by name</h3>
             <p>An effect written inline already had to return nothing or a cleanup function (E0261). Now the same rule applies when the effect is bound to a <code>let</code> first and passed to <code>useEffect</code> by name.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Each newly refused program was already refused by <code>tsc</code> under full <code>check</code> on 0.1.215, so nothing that passed full <code>check</code> fails now. Measured against 0.1.215, these go from passing <code>--no-tsc</code> to E0204, E0211 or E0261:</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Two gaps with one cause. G406: the checker lowered an omitted lambda return to <code>void</code>, which is right for a <code>fn</code> declaration and wrong for a lambda, whose tail is its value; the emitter already returned the tail. G503: because of that, the function-type relation never saw what a lambda returned, so a callback of the wrong return type passed Glyph's checks. Callbacks are everywhere in TypeScript-style code, so this was a large blind spot, and G595 (an effect passed by name) was a special case of it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D98 is the rule. The signature returns what the lambda's tail and every <code>return</code> outside a nested lambda join to, the way a value-position <code>match</code> joins its arms. A bare <code>return</code>, or a body that can end without a tail, adds <code>void</code>. Values that do not join leave the return undecided, since Glyph cannot spell the union <code>tsc</code> would infer. Where the slot declares a return, each returned value is then held to it, and the error lands on the value, which is the refusal <code>tsc</code> makes for the union.</p>
+            <p>Widening follows what <code>tsc</code> does for an inferred return, each case checked against <code>tsc</code> 6.0.3: one literal becomes <code>string</code> with no declared return, a set of two or more literals is kept, and a declared return or a bounded type parameter keeps the literal. A lambda without a written return type is now walked after the call's other arguments, as one with an unannotated parameter already was (D55).</p>
+            <p>G406, G503 and G595 closed with this release. Filed: G660 (a call's declared type does not reach the lambda's literal before it widens, fixed in 0.1.217), G661 (an <code>async</code> lambda's return still lowers to <code>void</code>), G662 (a <code>void</code> return on the value's side is skipped) and G723 (arithmetic is not typed, so <code>fn(x) { x * 2 }</code> binds nothing).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Callbacks you write without a return annotation are now typed from their bodies, as in TypeScript, and a callback that returns the wrong type is an error in the editor at the value that is wrong.</p>
+            <p>One form is not checked yet. A lambda whose last expression is a single <code>match</code> with arms of different types, such as <code>fn(x) { match x &gt; 0 { true =&gt; 1, false =&gt; "a", } }</code>, still passes <code>--no-tsc</code>. Writing the arms as <code>return</code> statements gets the check above.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Each newly refused program was already refused by <code>tsc</code> under full <code>check</code> on 0.1.215, so nothing that passed full <code>check</code> fails now. Measured against 0.1.215 by running both versions, these go from passing <code>--no-tsc</code> to E0204, E0211 or E0261:</p>
             <ul>
               <li>a lambda whose return type differs from the one its slot declares, as in <code>c(fn(x) { return x })</code> where <code>c</code> takes <code>fn(number) -&gt; string</code>;</li>
               <li>a lambda whose <code>return</code> statements disagree, where one does not fit the declared return;</li>
               <li>an effect bound to a <code>let</code> that returns a value, passed to <code>useEffect</code>. Make it return nothing (<code>fn() -&gt; void { ... }</code>) or return a cleanup function.</li>
             </ul>
             <p>Some programs that were refused now pass: the <code>fn() { 5 }</code> case above, and code that used a lambda's result and got "found <code>void</code>".</p>
-            <p>One form is not checked yet. A lambda whose last expression is a single <code>match</code> with arms of different types, such as <code>fn(x) { match x &gt; 0 { true =&gt; 1, false =&gt; "a", } }</code>, still passes <code>--no-tsc</code>. Writing the arms as <code>return</code> statements gets the check above.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -427,6 +439,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/releases/0.1.217/">Glyph 0.1.217</a></li>
           <li><a href="/versions/2026-12/#0.1.216">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

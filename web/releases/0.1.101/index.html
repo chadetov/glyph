@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A note on an example line no longer verifies a false claim · Glyph 0.1.101</title>
-    <meta name="description" content="Glyph 0.1.101: A note on an example line no longer verifies a false claim. Writing a // note on the first line of a wrapped @example deleted the…" />
+    <title>Doc-comment example tests that passed when they should fail · Glyph 0.1.101</title>
+    <meta name="description" content="Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.101/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.101/" />
-    <meta property="og:title" content="A note on an example line no longer verifies a false claim · Glyph 0.1.101" />
-    <meta property="og:description" content="Glyph 0.1.101: A note on an example line no longer verifies a false claim. Writing a // note on the first line of a wrapped @example deleted the…" />
+    <meta property="og:title" content="Doc-comment example tests that passed when they should fail · Glyph 0.1.101" />
+    <meta property="og:description" content="Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.101/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.101","item":"https://glyphlang.io/releases/0.1.101/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.101/#article","headline":"A note on an example line no longer verifies a false claim","description":"Glyph 0.1.101: A note on an example line no longer verifies a false claim. Writing a // note on the first line of a wrapped @example deleted the…","url":"https://glyphlang.io/releases/0.1.101/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.101/#breadcrumb"},"version":"0.1.101","datePublished":"2026-09-02"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.101/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.101","item":"https://glyphlang.io/releases/0.1.101/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.101/#article","headline":"Doc-comment example tests that passed when they should fail","description":"Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass.","url":"https://glyphlang.io/releases/0.1.101/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.101/#breadcrumb"},"version":"0.1.101","datePublished":"2026-09-02"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.101</p>
-      <h1 class="q-title">A note on an example line no longer verifies a false claim</h1>
+      <h1 class="q-title">Doc-comment example tests that passed when they should fail</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.101</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Writing a <code>//</code> note on the first line of a wrapped <code>@example</code> deleted the assertion. The example still ran, and still reported success, having checked something else.</p>
+            <p>Glyph is a statically typed language that transpiles to TypeScript, and it lets you write executable examples above a function with <code>@example</code>; the build runs them and fails when one is false. Writing a <code>//</code> note on the first line of a wrapped <code>@example</code> deleted the assertion. The example still ran, and still reported success, having checked something else.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre><span class="k">@example</span> has_bug(<span class="n">3</span>)
@@ -401,9 +402,23 @@
 <span class="del"><span class="c">// before: 1 of 2 example(s) failed  &lt;- the noted one passed</span></span>
 <span class="add"><span class="c">// now:    2 of 2 example(s) failed</span></span></pre>
             </div>
-            <p>Two identical false claims, and only one was caught. The comment merged into the annotation's argument text, the assertion's right-hand side went with it, and an example with no comparison left is treated as asserting the expression is true. It fired in both directions: a module of nine examples had five false claims pass, and the same defect failed five true ones.</p>
-            <p>The parser now keeps a comment out of the argument text it captures, so the assertion survives. Formatting also reaches its final shape in one pass, and a comment written above one annotation stays with that annotation instead of moving to the one above it.</p>
-            <p class="rel-note">Also here: <code>glyph build --watch</code> rebuilds nested projects and catches edits that land mid-build, a tsc error is reported against the project that caused it, only the standard-library modules a program reaches are written out, and deleting a hand-written <code>extern/</code> shim no longer leaves a stale copy that fails every later build.</p>
+            <p>Two identical false claims, and only one was caught. The comment merged into the annotation's argument text, the assertion's right-hand side went with it, and an example with no comparison left is treated as asserting the expression is true. It fired in both directions: a module of nine examples had five false claims pass, and the same defect failed five true ones. The parser now keeps a comment out of the argument text it captures.</p>
+            <p>Formatting also reaches its final shape in one pass, so <code>glyph fmt --check</code> no longer fails on output <code>fmt</code> just produced, and a comment written above one annotation stays with it instead of moving to the one above.</p>
+            <p>The rest of the release is the multi-project dev loop. <code>glyph build --watch</code> exists and rebuilds nested projects, including an edit that lands mid-build. A <code>tsc</code> error in a multi-project build is quoted against the project that caused it. Only the standard-library modules a program reaches are written out; a one-import program used to get 37. And deleting a hand-written <code>extern/</code> shim no longer leaves a stale copy that fails every later build.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An example that reports a false claim as verified is worse than no example, because it is evidence you trust. The bug was found by review of two rejected attempts at the formatter fix, G151; the entry that had called that formatter bug harmless was what let both attempts be judged against the wrong premise. G161 came out of the same read: the comment that moved to the wrong annotation was a fixed point, so <code>--check</code> passed on the damage forever.</p>
+            <p>The watch mode came from a hybrid Vite app, where the Glyph half was compiled by hand next to Vite's own reload.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The release closes G160 (the lost assertion), G161 (the misplaced comment), G151 (the two-pass format, one defect with G160), G123 (<code>--watch</code>), G115 (materializing only reached modules) and G107 (errors remapped to the right project). G60 was already fixed and closed with no code written.</p>
+            <p>Two planned items moved out on purpose. Reformatting the repository's own Glyph files to match <code>fmt</code> (G158) and making the benchmark fixtures compile (G159) went to a later release, because this one already carried a verifiability fix and three regressions found and fixed in review, and a 92-file reformat on top would have made the diff unreviewable. Those regressions were: <code>fmt</code> rewriting the inside of string literals, comments moved out of bracketed argument lists with trailing whitespace left behind, and module pruning that broke <code>extern/*.ts</code> shims. A fourth finding, G162, a bare literal statement that <code>fmt</code> prints so it reparses as a call, was filed for later.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you use <code>@example</code>, put notes where you like; the assertion stays. Run <code>glyph build --watch</code> next to your bundler instead of rebuilding by hand.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. From 0.1.99 on, the marker comes from running the smallest affected program under both versions. Here the affected programs are ones with a <code>//</code> note on an <code>@example</code> line: an example that was passing because its comparison had been swallowed now runs the comparison, and if the claim is false the build fails. A true example that the same defect was failing now passes. Fix the function or the example, whichever is wrong.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -416,6 +431,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/generated-docs/">Is the documentation my agent reads generated?</a><span class="rel-rel-desc">glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
           <li><a href="/versions/2026-09/#0.1.101">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

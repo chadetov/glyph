@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The compiler asked you to delete an exhaustive match · Glyph 0.1.57</title>
-    <meta name="description" content="Glyph 0.1.57: The compiler asked you to delete an exhaustive match. A string enum is one of the few places TypeScript already does well, and Glyph adds…" />
+    <title>String enum exhaustiveness lost across a module import · Glyph 0.1.57</title>
+    <meta name="description" content="Glyph 0.1.57 keeps an imported string-literal union exhaustive, so a match covering every value needs no else arm and a missing value is still an error." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.57/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.57/" />
-    <meta property="og:title" content="The compiler asked you to delete an exhaustive match · Glyph 0.1.57" />
-    <meta property="og:description" content="Glyph 0.1.57: The compiler asked you to delete an exhaustive match. A string enum is one of the few places TypeScript already does well, and Glyph adds…" />
+    <meta property="og:title" content="String enum exhaustiveness lost across a module import · Glyph 0.1.57" />
+    <meta property="og:description" content="Glyph 0.1.57 keeps an imported string-literal union exhaustive, so a match covering every value needs no else arm and a missing value is still an error." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.57/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.57","item":"https://glyphlang.io/releases/0.1.57/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.57/#article","headline":"The compiler asked you to delete an exhaustive match","description":"Glyph 0.1.57: The compiler asked you to delete an exhaustive match. A string enum is one of the few places TypeScript already does well, and Glyph adds…","url":"https://glyphlang.io/releases/0.1.57/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.57/#breadcrumb"},"version":"0.1.57","datePublished":"2026-08-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.57/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.57","item":"https://glyphlang.io/releases/0.1.57/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.57/#article","headline":"String enum exhaustiveness lost across a module import","description":"Glyph 0.1.57 keeps an imported string-literal union exhaustive, so a match covering every value needs no else arm and a missing value is still an error.","url":"https://glyphlang.io/releases/0.1.57/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.57/#breadcrumb"},"version":"0.1.57","datePublished":"2026-08-07"}]}</script>
 
   </head>
   <body>
@@ -378,18 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.57</p>
-      <h1 class="q-title">The compiler asked you to delete an exhaustive match</h1>
+      <h1 class="q-title">String enum exhaustiveness lost across a module import</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.57</span>
         <time class="rel-date" datetime="2026-08-07">7 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.57 keeps an imported string-literal union exhaustive, so a match covering every value needs no else arm and a missing value is still an error.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A string enum is one of the few places TypeScript already does well, and Glyph adds the part it is missing: <code>match</code> every value and you need no <code>else</code>, drop one and the build fails. That stopped at the file boundary. <code>type ColType = "text" | "int" | "real" | "bool"</code> declared in one module and imported into another lost its four values on the way across, so a <code>match</code> covering all four came back <code>E0218</code>, with help text reading "Add an <code>else</code> arm. A <code>number</code>/<code>string</code> match with only literal arms can never be exhaustive." That was false about the code in front of it, and doing what it said turns a compile error into a silent runtime fallthrough. This came out of writing a query engine over CSV, where the author did what it said: a dead <code>else =&gt; None</code> shipped in the app, with a comment recording what it cost.</p>
+            <p>Glyph is a typed language that compiles to TypeScript, and a string enum is one of the places it adds what TypeScript leaves out: <code>match</code> every value and you need no <code>else</code>, drop one and the build fails. That stopped at the file boundary. <code>type ColType = "text" | "int" | "real" | "bool"</code> declared in one module and imported into another lost its four values on the way across, so a <code>match</code> covering all four came back <code>E0218</code>, with help text reading "Add an <code>else</code> arm. A <code>number</code>/<code>string</code> match with only literal arms can never be exhaustive."</p>
+            <p>This release fixes that. It is a small release with one change.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> An imported string-literal union keeps its literals. A <code>match</code> covering every one of them compiles with no <code>else</code>, and omitting one is <code>E0200</code> naming what you left out, the same as if you had declared the type in the file you are matching in. All three spellings work: <code>import catalog { ColType }</code>, <code>import catalog</code> with a <code>catalog.ColType</code> annotation, and <code>import catalog as c</code> with <code>c.ColType</code>.</li>
-              <li><span class="tag known">Known</span> Record types do not cross yet. A record imported from a sibling module arrives without its field set, so a typo'd field on it reaches <code>tsc</code> instead of stopping at Glyph, and <code>for i, x</code> over one of its array fields binds <code>i</code> as a string. Hoisting the field into an annotated <code>let</code> is the workaround. It is the same hole this release closed for unions, but the fix has to live on the declaring module's side, so it is separate work.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The old help text was false about the code in front of it, and doing what it said turns a compile error into a silent runtime fallthrough. A guarantee that depends on which file a type is declared in is not a guarantee, and this one failed in the worst direction: the compiler asked the author to delete it, and the author complied. The app that found it ships with a dead <code>else =&gt; None</code> and a comment recording what it cost.</p>
+            <p>That app is a relational query engine over CSV, <code>examples/apps/csvql</code>, eleven modules. It reads a JSON catalog through a descriptor declared in a different module, parses a small SQL surface, builds a plan tree, and executes scans, hash joins, filters, group-by aggregates, sort and limit. It was written to probe the module boundary right after <a href="/releases/0.1.56/">0.1.56</a> fixed the same shape for tagged unions, with the same match written in all three import spellings, and that is how this sibling hole surfaced.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G76, and the guarantee at stake is D30's: a string-literal union is exhaustively matchable. The resolver gained a query that reads a sibling module's literal set, next to the one that already carried D8's half of the same guarantee for tagged unions. An imported annotation now lowers to the ordinary string-literal-union type, so the existing exhaustiveness check works unchanged.</p>
+            <p>Five integration tests pin the three spellings plus a <code>let</code> annotation, each asserting both halves: the covering match builds clean, and dropping a literal is E0200 rather than E0218. The E0218 help text was left as it is, because it is correct about an unbounded <code>string</code>, and no path reaches it with an imported literal union now.</p>
+            <p>Nine findings from the trip stayed open, including two more faces of the same boundary problem. Those were taken as one piece of work in the next release rather than patched one spelling at a time.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can declare a string enum in a shared module and match on it anywhere with the same checks you get locally. If you added an <code>else</code> arm because E0218 told you to, remove it: the compiler will now tell you when a value is missing, which the <code>else</code> was hiding.</p>
+            <p>Record types did not cross yet in this version. A record imported from a sibling module arrived without its field set, so a typo'd field on it reached <code>tsc</code>, and <code>for i, x</code> over one of its array fields bound <code>i</code> as a string. Hoisting the field into an annotated <code>let</code> was the workaround until <a href="/releases/0.1.58/">0.1.58</a>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. This change accepts programs 0.1.56 refused, the covering matches that drew E0218. A match on an imported string enum that both misses a value and has no <code>else</code> was already an error and now reports E0200 instead. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -402,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.56/">Glyph 0.1.56</a></li>
           <li><a href="/versions/2026-08/#0.1.57">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

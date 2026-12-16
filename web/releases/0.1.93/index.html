@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A nested variant tests the payload instead of binding it · Glyph 0.1.93</title>
-    <meta name="description" content="Glyph 0.1.93: A nested variant tests the payload instead of binding it. Err(Blank) beside Err(e) reads as “skip a blank line, report every other parse…" />
+    <title>Duplicate case labels made Err(Blank) match every error · Glyph 0.1.93</title>
+    <meta name="description" content="Glyph 0.1.93 makes a variant in payload position, like Err(Blank), test the inner tag instead of binding it, and adds E0305 for two arms on one case label." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.93/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.93/" />
-    <meta property="og:title" content="A nested variant tests the payload instead of binding it · Glyph 0.1.93" />
-    <meta property="og:description" content="Glyph 0.1.93: A nested variant tests the payload instead of binding it. Err(Blank) beside Err(e) reads as “skip a blank line, report every other parse…" />
+    <meta property="og:title" content="Duplicate case labels made Err(Blank) match every error · Glyph 0.1.93" />
+    <meta property="og:description" content="Glyph 0.1.93 makes a variant in payload position, like Err(Blank), test the inner tag instead of binding it, and adds E0305 for two arms on one case label." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.93/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.93","item":"https://glyphlang.io/releases/0.1.93/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.93/#article","headline":"A nested variant tests the payload instead of binding it","description":"Glyph 0.1.93: A nested variant tests the payload instead of binding it. Err(Blank) beside Err(e) reads as “skip a blank line, report every other parse…","url":"https://glyphlang.io/releases/0.1.93/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.93/#breadcrumb"},"version":"0.1.93","datePublished":"2026-08-27"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.93/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.93","item":"https://glyphlang.io/releases/0.1.93/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.93/#article","headline":"Duplicate case labels made Err(Blank) match every error","description":"Glyph 0.1.93 makes a variant in payload position, like Err(Blank), test the inner tag instead of binding it, and adds E0305 for two arms on one case label.","url":"https://glyphlang.io/releases/0.1.93/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.93/#breadcrumb"},"version":"0.1.93","datePublished":"2026-08-27"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.93</p>
-      <h1 class="q-title">A nested variant tests the payload instead of binding it</h1>
+      <h1 class="q-title">Duplicate case labels made Err(Blank) match every error</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.93</span>
         <time class="rel-date" datetime="2026-08-27">27 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.93 makes a variant in payload position, like Err(Blank), test the inner tag instead of binding it, and adds E0305 for two arms on one case label.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p><code>Err(Blank)</code> beside <code>Err(e)</code> reads as &ldquo;skip a blank line, report every other parse error&rdquo;. It compiled to two <code>case "Err":</code> labels on the outer tag, and the first one bound the whole payload under the name <code>Blank</code>. Every error took the first arm and the second was dead code the compiler still wrote out. Nothing said so: Glyph reported no diagnostics and <code>tsc --strict</code> has nothing to say about a duplicate case label, so the build was green and the wrong arm answered. The typechecker had the right reading the whole time. Delete the second arm and it reports a non-exhaustive match on the payload union, which means the checker read <code>Blank</code> as a variant while the emitter read it as a new binding. The arm dispatches on the payload&rsquo;s own tag now, under any outer variant.</p>
-            <div class="code">
-              <span class="cap">repl.glyph</span>
-<pre><span class="k">module</span> repl
+            <p>Glyph is a typed language for Node and the browser that compiles to TypeScript, turning each <code>match</code> into a <code>switch</code> over a union's tag. <code>Err(Blank)</code> beside <code>Err(e)</code> reads as "skip a blank line, report every other parse error". It compiled to two <code>case "Err":</code> labels on the outer tag, and the first one bound the whole payload under the name <code>Blank</code>. Every error took the first arm and the second was dead code the compiler still wrote out. Glyph reported no diagnostics and <code>tsc --strict</code> has nothing to say about a duplicate case label, so the build was green and the wrong arm answered.</p>
+<pre><code><span class="k">module</span> repl
 
 <span class="k">import</span> std/result { <span class="t">Result</span>, <span class="t">Ok</span>, <span class="t">Err</span> }
 
@@ -406,19 +405,31 @@
 
 <span class="k">pub</span> <span class="k">fn</span> step(line: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
   <span class="k">return</span> <span class="k">match</span> parse_command(line) {
-    <span class="add"><span class="t">Err</span>(<span class="t">Blank</span>) <span class="op">=&gt;</span> <span class="s">""</span>,                 <span class="c">// a blank line: nothing to report</span>
-    <span class="t">Err</span>(e) <span class="op">=&gt;</span> <span class="s">"unknown command"</span>,      <span class="c">// every other parse error</span></span>
+    <span class="t">Err</span>(<span class="t">Blank</span>) <span class="op">=&gt;</span> <span class="s">""</span>,                 <span class="c">// a blank line: nothing to report</span>
+    <span class="t">Err</span>(e) <span class="op">=&gt;</span> <span class="s">"unknown command"</span>,      <span class="c">// every other parse error</span>
     <span class="t">Ok</span>(cmd) <span class="op">=&gt;</span> cmd,
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A variant in payload position dispatches on the inner tag.</strong> <code>Err(Blank)</code>, <code>Full(Black)</code>, <code>Ok(None)</code>: one <code>case</code> on the outer tag with an inner switch on the payload, rather than one <code>case</code> per arm with the first swallowing the rest. The rule the compiler applies to a bare name is the one the typechecker already used for exhaustiveness: the payload union&rsquo;s own variant list decides, and the name&rsquo;s shape decides only when that list is out of reach. <strong>This changes what an existing program does.</strong> A match written this way still compiles, and the arm that could never run before runs now, which is the arm you wrote.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>Capitalization stops deciding it.</strong> Glyph accepts a lowercase variant name, and until now only a capitalized one dispatched, so <code>Err(blank)</code> miscompiled one character away from a spelling that worked. For a union declared in the same file the case of the name no longer changes what the arm means.</li>
-              <li><span class="tag added">Added</span> <strong><code>E0305</code>, for two arms that reach the same <code>case</code> label.</strong> That shape is how every bug in this class shipped green, so the switch is guarded independently of whatever rule decides a name is a variant. The next lowering that reaches for one tag twice fails the build instead of picking an arm at run time. <code>glyph --explain E0305</code> has the rewrite.</li>
-              <li><span class="tag changed">Changed</span> <strong>This rejects code that previously compiled.</strong> <code>match r { Err(e) =&gt; log(e), Err(other) =&gt; report(other), Ok(v) =&gt; v, }</code> built, and ran <code>log</code> for every error. It is <code>E0305</code> now. Delete the arm that could never run, or give the two arms patterns that test different values, which is what the second one looked like it was doing.</li>
-              <li><span class="tag known">Known</span> <strong>An imported payload union still goes by the name&rsquo;s shape.</strong> The variant list of a union from another module is not something the emitter can read yet, so a capitalized variant dispatches and a lowercase one stops the build at <code>E0305</code>. A loud failure on a valid program, and the fix is still ahead. Separately, a constructor pattern over a payload that is a record rather than a union (<code>Ok(Point)</code>) now fails through <code>tsc</code> naming a <code>.tag</code> you never wrote, where it should be a Glyph diagnostic.</li>
+              <li><span class="tag fixed">Fixed</span> A variant in payload position dispatches on the inner tag. <code>Err(Blank)</code>, <code>Full(Black)</code>, <code>Ok(None)</code>: one <code>case</code> on the outer tag with an inner switch on the payload, rather than one <code>case</code> per arm with the first swallowing the rest.</li>
+              <li><span class="tag fixed">Fixed</span> Capitalization stops deciding it. Glyph accepts a lowercase variant name, and until now only a capitalized one dispatched, so <code>Err(blank)</code> miscompiled one character away from a spelling that worked. For a union declared in the same file, the case of the name no longer changes what the arm means.</li>
+              <li><span class="tag added">Added</span> <code>E0305</code>, for two arms that reach the same <code>case</code> label. <code>glyph --explain E0305</code> has the rewrite.</li>
             </ul>
+            <p>A program matching <code>Err(Blank)</code> beside <code>Err(e)</code> prints <code>blank</code>, <code>other</code>, <code>ok</code> under 0.1.93; the same program under 0.1.92 prints <code>blank</code>, <code>blank</code>, <code>ok</code>. Both pass <code>tsc --strict</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The typechecker had the right reading the whole time. Delete the second arm and it reports a non-exhaustive match on the payload union, which means the checker read <code>Blank</code> as a variant while the emitter read it as a new binding. Two parts of one compiler disagreeing about what a name means, with the wrong one producing the code, is the kind of bug that ships green. An app writing a CLI parser found it when its blank-line arm swallowed every parse error.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G145 and G130 are one fix. G130, the <code>Full(Black)</code> form, was found while reviewing the G129 fix in <a href="/releases/0.1.86/">0.1.86</a>. The emitter already had a rewrite that dispatches a nested payload with an inner <code>match</code>; the gate that switches it on accepted a bare name only when it named a prelude variant. It now decides the way the typechecker decides coverage, following D9: the payload union's own variant list answers first, and the name's shape answers only when that list is out of reach. Neither half works alone. Shape alone leaves lowercase variants miscompiling; the list alone cannot answer for a union imported from a sibling module.</p>
+            <p>E0305 guards the switch independently of whatever rule decides a name is a variant, because a duplicate label is how every bug in this class shipped: JavaScript runs the first one. It also refuses two arms on one tag whose payloads are both plain bindings, which compiled before and could only ever run the first.</p>
+            <p>Two edges were filed. G147: a lowercase variant of an imported payload union has no variant list to read, so the arm pair stops at E0305 instead of dispatching, a loud failure on a valid program. G146: a constructor pattern over a payload that is a record, not a union (<code>Ok(Point)</code>), now fails through <code>tsc</code> naming a <code>.tag</code> you never wrote, where it should be a Glyph diagnostic.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Patterns like <code>Err(Blank)</code>, <code>Ok(None)</code> or a user variant inside another variant now test the inner tag, so you can special-case one inner value and handle the rest with a binding below it. If you had such a match, the arm that could never run before runs now, which is the arm you wrote.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured as a rule, so there is no Breaking marker, but the notes state it: this rejects code that previously compiled, and it changes what an existing program does. <code>match r { Err(e) =&gt; log(e), Err(other) =&gt; report(other), Ok(v) =&gt; v, }</code> built and ran <code>log</code> for every error; it is E0305 now. Delete the arm that could never run, or give the two arms patterns that test different values. A match written with a nested variant still compiles, and now takes the arm it describes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -431,6 +442,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/releases/0.1.86/">Glyph 0.1.86</a></li>
           <li><a href="/versions/2026-08/#0.1.93">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

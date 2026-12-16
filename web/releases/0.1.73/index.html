@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A project changes compiler on purpose · Glyph 0.1.73</title>
-    <meta name="description" content="Glyph 0.1.73: A project changes compiler on purpose. A new release could reach your build through an npm install you ran for something else. Now it…" />
+    <title>Pin the compiler version and upgrade it on purpose · Glyph 0.1.73</title>
+    <meta name="description" content="Glyph 0.1.73 pins the compiler exactly in new projects, adds glyph upgrade to move the pin, and makes glyph doctor report when a newer release exists." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.73/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.73/" />
-    <meta property="og:title" content="A project changes compiler on purpose · Glyph 0.1.73" />
-    <meta property="og:description" content="Glyph 0.1.73: A project changes compiler on purpose. A new release could reach your build through an npm install you ran for something else. Now it…" />
+    <meta property="og:title" content="Pin the compiler version and upgrade it on purpose · Glyph 0.1.73" />
+    <meta property="og:description" content="Glyph 0.1.73 pins the compiler exactly in new projects, adds glyph upgrade to move the pin, and makes glyph doctor report when a newer release exists." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.73/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.73","item":"https://glyphlang.io/releases/0.1.73/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.73/#article","headline":"A project changes compiler on purpose","description":"Glyph 0.1.73: A project changes compiler on purpose. A new release could reach your build through an npm install you ran for something else. Now it…","url":"https://glyphlang.io/releases/0.1.73/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.73/#breadcrumb"},"version":"0.1.73","datePublished":"2026-08-14"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.73/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.73","item":"https://glyphlang.io/releases/0.1.73/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.73/#article","headline":"Pin the compiler version and upgrade it on purpose","description":"Glyph 0.1.73 pins the compiler exactly in new projects, adds glyph upgrade to move the pin, and makes glyph doctor report when a newer release exists.","url":"https://glyphlang.io/releases/0.1.73/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.73/#breadcrumb"},"version":"0.1.73","datePublished":"2026-08-14"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.73</p>
-      <h1 class="q-title">A project changes compiler on purpose</h1>
+      <h1 class="q-title">Pin the compiler version and upgrade it on purpose</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.73</span>
         <time class="rel-date" datetime="2026-08-14">14 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.73 pins the compiler exactly in new projects, adds glyph upgrade to move the pin, and makes glyph doctor report when a newer release exists.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A new release could reach your build through an <code>npm install</code> you ran for something else. Now it cannot, and you can still find out one exists.</p>
+            <p>Glyph is a programming language that compiles to TypeScript and is installed from npm as <code>@glyphlang/glyph</code>. Until this release, a new compiler could reach your build through an <code>npm install</code> you ran for something else. Now it cannot, and you can still find out that a new one exists.</p>
             <ul class="changelist">
-              <li><span class="tag changed">Changed</span> <code>glyph init</code> pins the compiler exactly, with no <code>^</code>. On a <code>0.x</code> version a caret still floats the patch, so <code>^0.1.72</code> accepted every later 0.1.x &mdash; and a 0.1.x release may add a diagnostic that rejects code which compiled yesterday, which is usually the point of the release. Those two together meant a green build could go red without a line of your source changing.</li>
+              <li><span class="tag changed">Changed</span> <code>glyph init</code> pins the compiler exactly, with no <code>^</code>. On a <code>0.x</code> version a caret still floats the patch, so <code>^0.1.72</code> accepted every later 0.1.x, and a 0.1.x release may add a diagnostic that rejects code which compiled yesterday, which is usually the point of the release. Together those meant a green build could go red without a line of your source changing.</li>
               <li><span class="tag added">Added</span> <code>glyph upgrade</code> moves the pin and runs <code>npm install</code>. <code>--dry-run</code> shows what would change, <code>--to &lt;version&gt;</code> names one (including an older one), <code>--no-install</code> leaves the install to you. It reads a caret as well as an exact pin, so a project scaffolded before this release can be moved onto one.</li>
               <li><span class="tag added">Added</span> <code>glyph doctor</code> reports this compiler against the published one and links the release notes. Finding a newer release never changes its exit code, so it stays safe in CI, and <code>--offline</code> skips the lookup entirely.</li>
               <li><span class="tag added">Added</span> <code>glyph init</code> says to commit your <code>package-lock.json</code>, because an exact pin only buys a reproducible build if the lockfile is committed too.</li>
             </ul>
-            <p><strong>No network dependency was added to the compiler, and that was the constraint.</strong> It has never had an HTTP client and still does not: npm is already required to install Glyph at all, so <code>npm view</code> answers the one registry question without pulling a TLS stack into a compiler that had none. Retries are off and the timeout is three seconds, because npm&rsquo;s defaults would leave an offline <code>doctor</code> waiting most of a minute. Only <code>doctor</code> and <code>upgrade</code> ever look; <code>build</code>, <code>run</code> and <code>check</code> never do.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>It was found by reading an app written outside the project. Its <code>package.json</code> said <code>"@glyphlang/glyph": "^0.1.72"</code>, which Glyph's own <code>glyph init</code> had written, and the project's stability document says a 0.1.x release "may reject code that previously compiled (that is usually the point)". The scaffold was arranging for that app's build to break on an unrelated install. It also had no committed lockfile, because nothing said to commit one, and no way to learn a release had happened, because nothing in the CLI had ever mentioned one.</p>
+            <p>Those are one failure: there was no path from "a new Glyph exists" to "this project is on it". Fixing some of the links would have left the chain broken, so all of them landed together.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>No HTTP client was added to the compiler, and that was the constraint. It has never had a network dependency. npm is already required to install Glyph, so <code>npm view</code> answers the one registry question without pulling a TLS stack into the compiler. Retries are off and the fetch timeout is three seconds, because npm's defaults would leave an offline <code>doctor</code> waiting most of a minute. Measured: npm absent reports in 9ms, an unreachable registry in 0.93s, both exit 0. Only <code>doctor</code> and <code>upgrade</code> ever look; <code>build</code>, <code>run</code> and <code>check</code> never do.</p>
+            <p><code>glyph upgrade</code> rewrites the pin as text rather than re-serializing the manifest, so the change is a one-line diff: <code>package.json</code> belongs to the developer. On the outside app it moved <code>^0.1.72</code> to an exact pin in one line, <code>npm install</code> wrote the lockfile it had never had, and the pinned compiler built it green. A test asserts that the scaffold's pin is exact and that it is not a range, because the second is the thing that regresses silently.</p>
+            <p>Cutting the release found a defect in the feature itself. A build ahead of the registry was classified as current, so every development build claimed to be "the newest published release". There is now an ahead state naming the version the registry has, with all four orderings pinned by a test that was watched failing first.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A new project builds with the same compiler until you decide otherwise. Run <code>glyph doctor</code> to see whether a newer release exists and where its notes are, and <code>glyph upgrade</code> to move to it. If your project was scaffolded earlier with a caret, <code>glyph upgrade</code> converts it to an exact pin. Commit the lockfile.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. Nothing here changes what the compiler accepts. Existing projects keep whatever range they have until you run <code>glyph upgrade</code>; only newly scaffolded projects get the exact pin.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/releases/0.1.72/">Glyph 0.1.72</a></li>
           <li><a href="/versions/2026-08/#0.1.73">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

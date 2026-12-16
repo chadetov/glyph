@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A variant name in a pattern matches, or the compiler says so · Glyph 0.1.86</title>
-    <meta name="description" content="Glyph 0.1.86: A variant name in a pattern matches, or the compiler says so. A pattern that names a variant inside a record field looked like it tested…" />
+    <title>Variant pattern inside a record field matched everything · Glyph 0.1.86</title>
+    <meta name="description" content="Glyph 0.1.86 rejects a variant name in an object pattern's field with E0009, because it silently bound the field and made the match take the wrong arm." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.86/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.86/" />
-    <meta property="og:title" content="A variant name in a pattern matches, or the compiler says so · Glyph 0.1.86" />
-    <meta property="og:description" content="Glyph 0.1.86: A variant name in a pattern matches, or the compiler says so. A pattern that names a variant inside a record field looked like it tested…" />
+    <meta property="og:title" content="Variant pattern inside a record field matched everything · Glyph 0.1.86" />
+    <meta property="og:description" content="Glyph 0.1.86 rejects a variant name in an object pattern&#x27;s field with E0009, because it silently bound the field and made the match take the wrong arm." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.86/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.86","item":"https://glyphlang.io/releases/0.1.86/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.86/#article","headline":"A variant name in a pattern matches, or the compiler says so","description":"Glyph 0.1.86: A variant name in a pattern matches, or the compiler says so. A pattern that names a variant inside a record field looked like it tested…","url":"https://glyphlang.io/releases/0.1.86/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.86/#breadcrumb"},"version":"0.1.86","datePublished":"2026-08-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.86/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.86","item":"https://glyphlang.io/releases/0.1.86/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.86/#article","headline":"Variant pattern inside a record field matched everything","description":"Glyph 0.1.86 rejects a variant name in an object pattern's field with E0009, because it silently bound the field and made the match take the wrong arm.","url":"https://glyphlang.io/releases/0.1.86/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.86/#breadcrumb"},"version":"0.1.86","datePublished":"2026-08-25"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,26 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.86</p>
-      <h1 class="q-title">A variant name in a pattern matches, or the compiler says so</h1>
+      <h1 class="q-title">Variant pattern inside a record field matched everything</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.86</span>
         <time class="rel-date" datetime="2026-08-25">25 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.86 rejects a variant name in an object pattern's field with E0009, because it silently bound the field and made the match take the wrong arm.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A pattern that names a variant inside a record field looked like it tested that variant and did not. It bound the field to a new name that shadowed the constructor, so the arm fired for every value, the arms below it became unreachable, and both <code>glyph check</code> and <code>tsc --strict</code> reported nothing.</p>
-            <div class="code">
-              <span class="cap">What the arm used to mean</span>
-<pre><span class="k">module</span> boxes
+            <p>Glyph is a TypeScript-family language whose <code>match</code> is checked for exhaustiveness and unreachable arms. A pattern that named a variant inside a record field looked like it tested that variant and did not. It bound the field to a new name that shadowed the constructor, so the arm fired for every value, the arms below it became unreachable, and both <code>glyph check</code> and <code>tsc --strict</code> reported nothing. This small release turns that into an error.</p>
+<pre><code><span class="k">module</span> boxes
 
 <span class="k">import</span> std/io
 
 <span class="k">type</span> <span class="t">Color</span> = | <span class="t">Red</span> | <span class="t">Black</span>
 <span class="k">type</span> <span class="t">Box</span> = | <span class="t">Full</span>({ color: <span class="t">Color</span>, label: <span class="t">string</span> }) | <span class="t">Empty</span>
 
-<span class="cm">// the form that works. the one that used to compile and</span>
-<span class="cm">// silently take the wrong arm was:</span>
-<span class="cm">//   Full({ color: Black, label: l }) =&gt; "black box"</span>
-<span class="cm">// it bound `Black` to the field, so a Red box printed "black box"</span>
+<span class="c">// the form that works. the one that used to compile and</span>
+<span class="c">// silently take the wrong arm was:</span>
+<span class="c">//   Full({ color: Black, label: l }) =&gt; "black box"</span>
+<span class="c">// it bound `Black` to the field, so a Red box printed "black box"</span>
 <span class="k">pub</span> <span class="k">fn</span> describe(b: <span class="t">Box</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
   <span class="k">match</span> b {
     <span class="t">Full</span>(f) <span class="op">=&gt;</span> <span class="k">match</span> f.color {
@@ -407,14 +406,25 @@
     },
     <span class="t">Empty</span> <span class="op">=&gt;</span> <span class="s">"empty"</span>,
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A variant name in an object pattern's field is rejected, not silently rebound.</strong> <code>E0009</code> names the field and points at the form that works. The AST has no slot for a sub-pattern inside a record field, so lowering it was never possible; what was possible was saying so instead of guessing.</li>
-              <li><span class="tag changed">Changed</span> <strong>This rejects code that previously compiled.</strong> A pattern like <code>Full({ color: Black })</code> used to build and silently take the wrong arm. It is an error now. Rewrite it as <code>Full(f) =&gt; match f.color { ... }</code>, which is what it was always doing wrong.</li>
-              <li><span class="tag known">Known</span> <strong>The same shape one level up still miscompiles.</strong> <code>Full(Black)</code>, where the payload is a user-defined union rather than a record, still emits two <code>case "Full":</code> blocks whose first binds the payload. That is G130, and it is scheduled for 0.1.90.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>The newest release notes are compiled now.</strong> The 0.1.85 entry published a call that does not exist, because the doc gate skipped this page entirely. It skips the history still, since a 0.1.3 note documents 0.1.3, but the entry describing the current compiler is checked. The home page's version pill is checked too; it had advertised v0.1.72 for thirteen releases.</li>
+              <li><span class="tag fixed">Fixed</span> A variant name in an object pattern's field is rejected, not silently rebound. <code>E0009</code> names the field and points at the form that works. A PascalCase key such as <code>{ Color }</code> is unaffected, since it names a record field rather than a pattern.</li>
+              <li><span class="tag fixed">Fixed</span> The newest release notes are compiled by the docs check now. The 0.1.85 entry had published a call that did not exist, because the check skipped release notes entirely. The home page's version pill is checked too; it had advertised v0.1.72 for thirteen releases.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An arm that matches values it does not mean to is the worst kind of <code>match</code> bug: the program runs, takes the wrong branch, and every check is green. The emitted code was <code>const Black = m.color</code>, a binding, not a test.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G129. D9 already reads a PascalCase name in pattern position as a variant reference, and in this version an object pattern had no way to test a field value against one: the field held an identifier, not a sub-pattern, so the name never had a lowering that meant what it looked like. Saying so was possible; guessing was not.</p>
+            <p>Matching a payload field against a variant needs exhaustiveness that reasons about record fields instead of tags, so it was parked rather than added inside a bug fix. The diagnostic is forward-compatible with it: code rejected today would start compiling later, and nothing that compiles today changes meaning. That feature shipped in <a href="/releases/0.1.90/">0.1.90</a> as D44.</p>
+            <p>Reproducing this found the same wrong answer through a constructor-argument pattern, <code>Full(Black)</code> where the payload is a user-defined union, which still emitted two <code>case "Full":</code> blocks. That was filed as G130 and fixed in <a href="/releases/0.1.93/">0.1.93</a>. An earlier version of this release's roadmap entry described G130 as shipped here; that was corrected in 0.1.87.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you wrote a pattern like <code>Full({ color: Black })</code>, it was always taking the wrong arm for any <code>Full</code>. Rewrite it as <code>Full(f) =&gt; match f.color { ... }</code>, which the error message suggests. In this version, the constructor-argument form <code>Full(Black)</code> with a user-defined union payload still miscompiled; avoid it until 0.1.93.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but the release notes said it plainly: this rejects code that previously compiled. A pattern like <code>Full({ color: Black })</code> used to build and silently take the wrong arm, and is now E0009. Rewrite it with a lowercase binding and a nested <code>match</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -427,6 +437,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/releases/0.1.90/">Glyph 0.1.90</a></li>
           <li><a href="/versions/2026-08/#0.1.86">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

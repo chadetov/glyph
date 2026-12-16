@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The trust release · Glyph 0.1.9</title>
-    <meta name="description" content="Glyph 0.1.9: The trust release. A signed supply chain: npm packages published with provenance, GitHub Release archives carry SLSA build attestations, and…" />
+    <title>Reject extra keys in runtime validation; signed npm releases · Glyph 0.1.9</title>
+    <meta name="description" content="Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.9/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.9/" />
-    <meta property="og:title" content="The trust release · Glyph 0.1.9" />
-    <meta property="og:description" content="Glyph 0.1.9: The trust release. A signed supply chain: npm packages published with provenance, GitHub Release archives carry SLSA build attestations, and…" />
+    <meta property="og:title" content="Reject extra keys in runtime validation; signed npm releases · Glyph 0.1.9" />
+    <meta property="og:description" content="Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.9/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.9","item":"https://glyphlang.io/releases/0.1.9/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.9/#article","headline":"The trust release","description":"Glyph 0.1.9: The trust release. A signed supply chain: npm packages published with provenance, GitHub Release archives carry SLSA build attestations, and…","url":"https://glyphlang.io/releases/0.1.9/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.9/#breadcrumb"},"version":"0.1.9","datePublished":"2026-07-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.9/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.9","item":"https://glyphlang.io/releases/0.1.9/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.9/#article","headline":"Reject extra keys in runtime validation; signed npm releases","description":"Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor.","url":"https://glyphlang.io/releases/0.1.9/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.9/#breadcrumb"},"version":"0.1.9","datePublished":"2026-07-21"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,38 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.9</p>
-      <h1 class="q-title">The trust release</h1>
+      <h1 class="q-title">Reject extra keys in runtime validation; signed npm releases</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.9</span>
         <time class="rel-date" datetime="2026-07-21">21 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript, and every record type declared in it comes with a runtime validator. 0.1.9 is about trust: releases you can verify, validators that mean exactly the declared shape, and documentation that says what ships and no more.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> A signed supply chain: npm packages published with provenance, GitHub Release archives carry SLSA build attestations, and every archive has a published SHA-256, all verifiable (<code>npm audit signatures</code>, <code>gh attestation verify</code>, <code>sha256sum -c</code>).</li>
-              <li><span class="tag added">Added</span> A <a href="/start/">10-minute Start Here</a> tutorial, a "why not just tooled TypeScript?" answer, a debugging/ops answer, and an "is it worth it without AI?" answer. The answers section is now a guided 14-page set with a real index.</li>
+              <li><span class="tag added">Added</span> A <a href="/start/">10-minute Start Here</a> tutorial, a "why not just tooled TypeScript?" answer, a debugging and operations answer, and an answer on what Glyph gives a developer who writes every line by hand. The answers section is now a guided 14-page set with an index.</li>
               <li><span class="tag added">Added</span> Record descriptors are strict by default now: they reject undeclared keys (an <code>@open</code> type opts out).</li>
               <li><span class="tag added">Added</span> <code>glyph doctor</code> checks your node/tsx/tsc toolchain; <code>glyph init</code> pins <code>typescript</code>/<code>tsx</code>; <code>llms.txt</code> now inlines the full diagnostic catalogue and teaches <code>T.parse</code>.</li>
               <li><span class="tag fixed">Fixed</span> Running a library with no <code>main</code> gives a friendly <code>E0310</code> instead of a raw Node stack trace, and concurrent <code>glyph run</code>s no longer race on the temp directory.</li>
               <li><span class="tag added">Added</span> A <code>CONTRIBUTING.md</code> with issue and PR templates, a stated pre-1.0 stability policy, and a site link-check in CI.</li>
             </ul>
+            <p>The npm package also gained a README; until this release its page on npmjs.com showed only the one-line description.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A record's <code>is</code> and <code>parse</code> used to accept any value that had at least the declared fields. At an API boundary that is a hole: a request body can carry an <code>isAdmin</code> key the type never mentions, and it passes straight through into your object. A validator should mean "exactly this shape", so it now does.</p>
+            <p><code>glyph doctor</code> exists because <code>glyph run</code> and <code>glyph build</code> call out to <code>node</code>, <code>tsx</code> and <code>tsc</code>, and a missing or old tool failed late with an unclear message. A module with no <code>fn main</code>, run directly, imported an undefined <code>main</code> and died with a Node <code>TypeError</code>; E0310 now says what is wrong and lists up to five of the module's exported functions. Two runs of the same program at once shared one cache directory and sometimes failed with <code>DirectoryNotEmpty</code>; each run now builds into its own staging directory and moves it into place.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Strict keys are the default and <code>@open</code> is the opt-out, recorded with the annotations under D27, for a type that legitimately carries keys it does not name. The whole test suite and every example stayed green with strict validation switched on. The same pass rewrote D24 so <code>@redact</code> reads as what it is: a <code>T.redact(value)</code> helper you call before serializing, with field names checked at compile time, not automatic masking at every boundary. The docs also stopped claiming that every type has a runtime descriptor; at this point only non-generic records did. Filling in <code>Issue.path</code> and a soundness warning were planned for this release and deferred.</p>
+            <p><code>glyph doctor</code> checks for node 18 or newer, <code>tsc</code> 5 or newer and any <code>tsx</code>, prints a fix for each missing tool, and exits non-zero when one is missing.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can check that a Glyph binary came from the project's release workflow, and a validated record is exactly the record you declared. If you are new, the Start Here page walks from <code>glyph init</code> to your first exhaustiveness error in about ten minutes. This is an old release; start with the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show one behaviour change that can turn a passing program into a failing one at run time: a value with extra keys now fails <code>T.is</code> and <code>T.parse</code> where 0.1.8 accepted it. If one of your types is meant to carry unknown keys, mark it <code>@open</code>. E0310 replaces a crash, so it refuses nothing that used to work.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +422,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/start/">Start Here · your first Glyph program in 10 minutes</a><span class="rel-rel-desc">Scaffold a Glyph project with npx, run it, break it on purpose, read the compiler error and fix it. Ten minutes, nothing installed globally.</span></li>
+          <li><a href="/answers/vs-tooled-ts/">Why not tooled TypeScript: tsc, zod, eslint?</a><span class="rel-rel-desc">Tooled TypeScript gets far, but each guarantee is opt-in and an agent can route around it. In Glyph the strictness is the language, not a config file.</span></li>
+          <li><a href="/answers/debugging/">What does on-call see when it breaks at 3am?</a><span class="rel-rel-desc">Glyph compiles to readable TypeScript with a v3 source map back to each .glyph file, so stack traces and tsc errors point at the Glyph you wrote.</span></li>
+          <li><a href="/answers/human-value/">Is Glyph worth it if I'm not using AI?</a><span class="rel-rel-desc">Yes. AI agents are the headline, but every guarantee (exhaustive match, no any, runtime-checked types, greppable code, stable diffs) helps people too.</span></li>
           <li><a href="/versions/2026-07/#0.1.9">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

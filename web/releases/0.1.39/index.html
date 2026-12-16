@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><code>time.parse_iso</code> parses ISO-8601, and nothing else · Glyph 0.1.39</title>
-    <meta name="description" content="Glyph 0.1.39: time.parse_iso parses ISO-8601, and nothing else. It was a bare Date.parse underneath, so it took free-form text, read an unpadded date in…" />
+    <title>Strict ISO-8601 date parsing that rejects 2026-02-31 · Glyph 0.1.39</title>
+    <meta name="description" content="Glyph 0.1.39 makes time.parse_iso strict: free-form text, impossible dates like 2026-02-31 and datetimes with no offset now return None instead of a date." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.39/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.39/" />
-    <meta property="og:title" content="&lt;code&gt;time.parse_iso&lt;/code&gt; parses ISO-8601, and nothing else · Glyph 0.1.39" />
-    <meta property="og:description" content="Glyph 0.1.39: time.parse_iso parses ISO-8601, and nothing else. It was a bare Date.parse underneath, so it took free-form text, read an unpadded date in…" />
+    <meta property="og:title" content="Strict ISO-8601 date parsing that rejects 2026-02-31 · Glyph 0.1.39" />
+    <meta property="og:description" content="Glyph 0.1.39 makes time.parse_iso strict: free-form text, impossible dates like 2026-02-31 and datetimes with no offset now return None instead of a date." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.39/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.39","item":"https://glyphlang.io/releases/0.1.39/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.39/#article","headline":"time.parse_iso parses ISO-8601, and nothing else","description":"Glyph 0.1.39: time.parse_iso parses ISO-8601, and nothing else. It was a bare Date.parse underneath, so it took free-form text, read an unpadded date in…","url":"https://glyphlang.io/releases/0.1.39/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.39/#breadcrumb"},"version":"0.1.39","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.39/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.39","item":"https://glyphlang.io/releases/0.1.39/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.39/#article","headline":"Strict ISO-8601 date parsing that rejects 2026-02-31","description":"Glyph 0.1.39 makes time.parse_iso strict: free-form text, impossible dates like 2026-02-31 and datetimes with no offset now return None instead of a date.","url":"https://glyphlang.io/releases/0.1.39/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.39/#breadcrumb"},"version":"0.1.39","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.39</p>
-      <h1 class="q-title"><code>time.parse_iso</code> parses ISO-8601, and nothing else</h1>
+      <h1 class="q-title">Strict ISO-8601 date parsing that rejects 2026-02-31</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.39</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.39 makes time.parse_iso strict: free-form text, impossible dates like 2026-02-31 and datetimes with no offset now return None instead of a date.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>It was a bare <code>Date.parse</code> underneath, so it took free-form text, read an unpadded date in whatever timezone the process ran in, and reported an impossible day as a success. The reference docs said <em>None if invalid</em>. Now they are true.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and comes with a standard library whose functions return <code>Option</code> and <code>Result</code> instead of throwing or guessing. 0.1.39 fixes one of them, <code>time.parse_iso</code>, which was a bare <code>Date.parse</code> underneath: it took free-form text, read an unpadded date in whatever time zone the process ran in, and reported an impossible day as a success. The reference docs said <em>None if invalid</em>. Now they are true.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <code>time.parse_iso</code> returns <code>None</code> for <code>"January 5 2026"</code>, <code>"2026-1-3"</code>, <code>"2026-13-01"</code>, <code>"2026-02-31"</code> (which used to come back as March 3), and <code>"2026-02-29"</code> in a non-leap year. It accepts a bare <code>YYYY-MM-DD</code> as UTC midnight, or <code>YYYY-MM-DDTHH:MM(:SS)?(.sss)?</code> with an explicit <code>Z</code>, <code>+HH:MM</code>, or <code>-HH:MM</code>. Three stages do it: an anchored shape check before <code>Date.parse</code> sees the string, the existing <code>NaN</code> check, then arithmetic validation of the year/month/day triple with real month lengths and leap years, because calendar rollover is reported as success and no <code>NaN</code> check can see it.</li>
+              <li><span class="tag fixed">Fixed</span> <code>time.parse_iso</code> returns <code>None</code> for <code>"January 5 2026"</code>, <code>"2026-1-3"</code>, <code>"2026-13-01"</code>, <code>"2026-02-31"</code> (which used to come back as March 3), and <code>"2026-02-29"</code> in a non-leap year. It accepts a bare <code>YYYY-MM-DD</code> as UTC midnight, or <code>YYYY-MM-DDTHH:MM(:SS)?(.sss)?</code> with an explicit <code>Z</code>, <code>+HH:MM</code>, or <code>-HH:MM</code>. Three stages do it: an anchored shape check before <code>Date.parse</code> sees the string, the existing <code>NaN</code> check, then arithmetic validation of the year/month/day triple with month lengths and leap years, because calendar rollover is reported as success and no <code>NaN</code> check can see it.</li>
               <li><span class="tag changed">Changed</span> A datetime with no offset (<code>"2026-01-03T10:00"</code>) is rejected rather than read as local time. That is the deliberate part: the same string would otherwise name a different calendar day depending on which machine ran the program, and <code>time.year</code>/<code>month</code>/<code>day</code> are documented UTC. Anything that stops parsing because of this release contradicted both the function's name and its docs.</li>
-              <li><span class="tag added">Added</span> Two documentation corrections, both of which were making people write worse code than the compiler required. The two-binding <code>for i, x in xs</code> form is implemented and appeared in no file a reader would find, so it is now in the spec (D21), the agent bootstrap, and the cookbook. D22 claimed a <code>${...}</code> interpolation could only hold a literal, an identifier, or a member access; the parser has always accepted the full expression grammar there, calls included.</li>
+              <li><span class="tag added">Added</span> Two documentation corrections, both of which were making people write worse code than the compiler required. The two-binding <code>for i, x in xs</code> form is implemented and appeared in no file a reader would find, so it is now in the spec (D21), the one-document language reference, and the cookbook. D22 claimed a <code>${...}</code> interpolation could only hold a literal, an identifier, or a member access; the parser has always accepted the full expression grammar there, calls included.</li>
               <li><span class="tag known">Known</span> A two-binding <code>for</code> gets a string index when you iterate a call's result directly (<code>for i, x in array.slice(xs, 1)</code>), because the emitter falls back to the object form when it can't see an <code>Array</code> type. It compiles and <code>tsc</code> passes. Bind the array to a <code>let</code> with an <code>Array&lt;T&gt;</code> annotation first and the index is a number.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A validator that fails open while its documentation says it fails closed is worse than none, because code written by someone who trusts the docs is broken from the start. On a machine west of UTC, <code>"2026-1-3"</code> parsed as local time and the UTC accessors reported the previous day, or near a month boundary the previous month. The application that exposed this had already written its own guard around the call (a regex and a round-trip through <code>format_iso</code>). When an application has to guard a standard-library function for correctness, the guard belongs inside the function.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The accepted set is uneven on purpose. A bare date is UTC midnight under the ECMAScript grammar, so it is safe to accept. A datetime with no offset is local time under the same grammar, so it is refused rather than reinterpreted. The calendar check is arithmetic rather than a round-trip through <code>format_iso</code>, because an input with an offset can land on a different UTC date than the one written (<code>"2026-02-31T00:00-05:00"</code>), and arithmetic handles every case the same way.</p>
+            <p>No lenient variant was added beside it. Keeping <code>parse_iso</code> loose and adding <code>parse_iso_strict</code> would ship the wrong default under the name people find first. A <code>parse_loose</code> can still be added later without breaking anyone; tightening later could not. The release treated this as a correctness fix, since every input it now refuses contradicted the function's name and documentation. On interpolation, the one restriction that remains is a string literal nested inside <code>${...}</code>, a limit of the lexer rather than a rule.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A <code>Some</code> from <code>time.parse_iso</code> is a valid calendar date, read in UTC. If your input has local datetimes without an offset, add the offset at the source. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The compiler accepts the same programs, but behaviour at run time changes: strings that 0.1.38 parsed (free-form dates, unpadded dates, impossible days, datetimes with no offset) now return <code>None</code>. Handle the <code>None</code> arm, or normalize the input to one of the two accepted shapes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/releases/0.1.17/">Glyph 0.1.17</a></li>
           <li><a href="/versions/2026-08/#0.1.39">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

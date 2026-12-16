@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Housekeeping, and a formatter that stops changing what code means · Glyph 0.1.102</title>
-    <meta name="description" content="Glyph 0.1.102: Housekeeping, and a formatter that stops changing what code means. No new language features. The query layer moves to salsa 0.28, and four…" />
+    <title>Formatter bug that turned a match into a call, fixed · Glyph 0.1.102</title>
+    <meta name="description" content="Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.102/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.102/" />
-    <meta property="og:title" content="Housekeeping, and a formatter that stops changing what code means · Glyph 0.1.102" />
-    <meta property="og:description" content="Glyph 0.1.102: Housekeeping, and a formatter that stops changing what code means. No new language features. The query layer moves to salsa 0.28, and four…" />
+    <meta property="og:title" content="Formatter bug that turned a match into a call, fixed · Glyph 0.1.102" />
+    <meta property="og:description" content="Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.102/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.102","item":"https://glyphlang.io/releases/0.1.102/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.102/#article","headline":"Housekeeping, and a formatter that stops changing what code means","description":"Glyph 0.1.102: Housekeeping, and a formatter that stops changing what code means. No new language features. The query layer moves to salsa 0.28, and four…","url":"https://glyphlang.io/releases/0.1.102/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.102/#breadcrumb"},"version":"0.1.102","datePublished":"2026-09-02"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.102/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.102","item":"https://glyphlang.io/releases/0.1.102/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.102/#article","headline":"Formatter bug that turned a match into a call, fixed","description":"Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc.","url":"https://glyphlang.io/releases/0.1.102/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.102/#breadcrumb"},"version":"0.1.102","datePublished":"2026-09-02"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.102</p>
-      <h1 class="q-title">Housekeeping, and a formatter that stops changing what code means</h1>
+      <h1 class="q-title">Formatter bug that turned a match into a call, fixed</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.102</span>
         <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>No new language features. The query layer moves to salsa 0.28, and four things that kept turning up during release checks are fixed.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with a compiler written in Rust and its own formatter. This release has no new language features. The compiler's incremental query layer moves to salsa 0.28, and four things that kept turning up during release checks are fixed.</p>
             <div class="code">
               <span class="cap">before, and after</span>
 <pre><span class="del"><span class="c">// glyph fmt turned this</span></span>
@@ -397,9 +398,24 @@
 
 <span class="add"><span class="c">// a match delimits itself; the parentheses are gone</span></span></pre>
             </div>
-            <p>A <code>match</code> used as the target of <code>?</code> or <code>.</code> was printed wrapped in parentheses it never needed. Formatting again read the leading bracket as a call on whatever preceded it, so the output meant something the input did not. This was present in every release up to now.</p>
-            <p>Installing on Alpine used to hand you a glibc binary and let the loader fail with a bare "not found". The launcher now recognises musl and says what is wrong. If it cannot tell, it proceeds as before, because a wrong diagnosis on a working machine is worse than the error it replaces.</p>
-            <p class="rel-note">The Intel Mac binary is now executed in CI rather than only built. Glyph's own stages are about 7% slower under the new query engine on a large project, which is invisible next to TypeScript's own type-checking in a normal build.</p>
+            <p>A <code>match</code> used as the target of <code>?</code> or <code>.</code> was printed wrapped in parentheses it never needed. Formatting again read the leading bracket as a call on whatever preceded it, so the output meant something the input did not. This was present in every release up to this one.</p>
+            <p>Installing on Alpine used to hand you a glibc binary and let the loader fail with a bare "not found". The npm launcher now recognises musl and says what is wrong. If it cannot tell, it proceeds as before.</p>
+            <p>The Intel Mac binary is now executed in CI rather than only built; every other platform binary was already run somewhere. And the release checks run as one command that reports every result instead of stopping at the first.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A formatter that changes the meaning of code breaks the promise that running it is always safe. This bug, G162, had been in the code for a long time and stayed hidden because the nightly fuzz job was failing every night on an earlier formatter bug; once that was fixed in 0.1.101, the fuzzer found this one within minutes.</p>
+            <p>The salsa move had been waiting since August. The plan expected one breaking change in the dependency, and reading the crate found two: a trait was removed, and tracked functions now return a reference by default instead of an owned value. Applying only the first would have left the tree failing to compile everywhere.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The compiler keeps owned-value semantics by pinning each tracked function to return a clone. Every wrapped value is reference-counted, so a clone is a counter bump, and returning references would tie a query result to a borrow in a compiler whose core loop mutates the database. Adopting the new default stays open as a separate change if a measured reason appears. The bar was that memoization still works, not that the code compiles: breaking it on purpose fails exactly the two backdating tests, and no test was rewritten.</p>
+            <p>The cost was measured. Glyph's own stages are about 7% slower, scaling with project size up to 5.9 ms on the largest app in the repository, which is per-query overhead rather than lost caching. In a normal check, where <code>tsc</code> takes about 1.75 s of 1.8 s, the difference is inside the noise. The binary is 197 KB smaller.</p>
+            <p>The musl check treats any failure to read the signal as glibc, because a wrong diagnosis on a working machine is worse than the error it replaces. Two more gaps came out of checking premises: G163, a helper that fell back to a <code>glyph</code> on <code>PATH</code> so a release check could have tested an installed release instead of this tree, and G164, two crates declaring salsa without using it, which pulled it into the WebAssembly build. Both are fixed.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Run <code>glyph fmt</code> on code that uses <code>match</code> with <code>?</code> and the output still means what you wrote. On Alpine you get a clear message instead of "not found". Otherwise nothing you write or run changes.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>The release carries no Breaking marker. By what changed, it refuses nothing: the formatter fix changes output that was wrong, and the rest is internal. No change to your code is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +428,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/diff-stability/">Will agent edits stay clean, or reformat my file?</a><span class="rel-rel-desc">Glyph has one canonical layout and requires trailing commas, so a one-line change is a one-line diff. Agents can't bury a real change under reformatting noise.</span></li>
+          <li><a href="/answers/binary/">Can I handle binary data, or is everything a string?</a><span class="rel-rel-desc">std/bytes gives Glyph an immutable byte sequence, with hex, base64 and base32 codecs that refuse malformed input, plus file I/O and HMACs over bytes.</span></li>
+          <li><a href="/releases/0.1.101/">Glyph 0.1.101</a></li>
           <li><a href="/versions/2026-09/#0.1.102">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

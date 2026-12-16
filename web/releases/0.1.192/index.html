@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>E0225 looks inside async lambdas · Glyph 0.1.192</title>
-    <meta name="description" content="Glyph 0.1.192: E0225 looks inside async lambdas. E0225 catches a lost update across an await: a place is read, the code waits, and the place is written…" />
+    <title>Race condition check for async lambdas and event handlers · Glyph 0.1.192</title>
+    <meta name="description" content="Glyph 0.1.192 runs E0225, its lost-update check across await, inside every async lambda, including JSX event handlers and callbacks held in a const." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.192/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.192/" />
-    <meta property="og:title" content="E0225 looks inside async lambdas · Glyph 0.1.192" />
-    <meta property="og:description" content="Glyph 0.1.192: E0225 looks inside async lambdas. E0225 catches a lost update across an await: a place is read, the code waits, and the place is written…" />
+    <meta property="og:title" content="Race condition check for async lambdas and event handlers · Glyph 0.1.192" />
+    <meta property="og:description" content="Glyph 0.1.192 runs E0225, its lost-update check across await, inside every async lambda, including JSX event handlers and callbacks held in a const." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.192/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.192","item":"https://glyphlang.io/releases/0.1.192/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.192/#article","headline":"E0225 looks inside async lambdas","description":"Glyph 0.1.192: E0225 looks inside async lambdas. E0225 catches a lost update across an await: a place is read, the code waits, and the place is written…","url":"https://glyphlang.io/releases/0.1.192/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.192/#breadcrumb"},"version":"0.1.192","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.192/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.192","item":"https://glyphlang.io/releases/0.1.192/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.192/#article","headline":"Race condition check for async lambdas and event handlers","description":"Glyph 0.1.192 runs E0225, its lost-update check across await, inside every async lambda, including JSX event handlers and callbacks held in a const.","url":"https://glyphlang.io/releases/0.1.192/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.192/#breadcrumb"},"version":"0.1.192","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.192</p>
-      <h1 class="q-title">E0225 looks inside async lambdas</h1>
+      <h1 class="q-title">Race condition check for async lambdas and event handlers</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.192</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.192 runs E0225, its lost-update check across await, inside every async lambda, including JSX event handlers and callbacks held in a const.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>E0225 catches a lost update across an <code>await</code>: a place is read, the code waits, and the place is written with something computed from the old value. The check visited only top-level <code>async fn</code> declarations. The same pattern inside an <code>async fn() { ... }</code> lambda passed silently. That includes an event handler written in a JSX attribute, or a callback held in a <code>const</code>. That was the case the rule exists for, since a lambda's captured state is shared by every run of it.</p>
+            <p>Glyph is a programming language that reads like TypeScript, compiles to TypeScript, and refuses some bugs that <code>tsc</code> lets through. One of them is E0225, a lost update across an <code>await</code>: a place is read, the code waits, and the place is written with something computed from the old value, overwriting whatever changed during the wait. 0.1.192 extends that check to async lambdas.</p>
+            <p>The check visited only top-level <code>async fn</code> declarations. The same pattern inside an <code>async fn() { ... }</code> lambda passed silently. That includes an event handler written in a JSX attribute, or a callback held in a <code>const</code>. That was the case the rule exists for, since a lambda's captured state is shared by every run of it.</p>
 
-            <p>Now every async lambda is checked, at any depth. Inside one, a place counts if it is rooted at the lambda's own parameters or at anything it captures from an enclosing scope, a parameter or a local. A captured local counts because the lambda can run several times at once and every run shares it. A binding the lambda declares for itself does not count. The rule is 0.1.191's: E0225 fires only when a value read before the <code>await</code> reaches the write.</p>
+            <p>Now every async lambda is checked, at any depth: in a sync function, a component, a JSX event handler, a <code>const</code> and an async function. Inside one, a place counts if it is rooted at the lambda's own parameters or at anything it captures from an enclosing scope, a parameter or a local. A captured local counts because the lambda can run several times at once and every run shares it. A binding the lambda declares for itself does not count, and a top-level async function's own locals still do not. The rule is 0.1.191's: E0225 fires only when a value read before the <code>await</code> reaches the write. The message and help are unchanged.</p>
+            <p>A component handler that reads <code>p.r.current</code>, awaits, and writes it back from the old read is one of the cases that is now refused.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. A lambda that reads <code>c[0]</code>, awaits, then writes <code>c[0]</code> from that read exits 0 under 0.1.191's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.192. <code>tsc</code> reports nothing on it. Across the 376 programs the corpus script measures, the output is identical to 0.1.191.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>In a front end, most async code that touches shared state is a lambda: a click handler, a submit handler, a callback passed to a hook. A user who clicks twice starts two runs of the same handler, and both share whatever the handler captured. If each reads a counter, waits on a request and writes the counter back, one of the updates is lost. A lost-update check that ignored lambdas skipped the place this bug happens most.</p>
+            <p>The gap was G517, filed when the rule was first extended to index writes. 0.1.191 shipped first on purpose: it removed false refusals, so the rule extended here is the narrower one.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D91 adds the lambda rule under D43, the lost-update decision, and builds on D90 from 0.1.191. The question the decision had to answer was which places count inside a lambda. The answer: its own parameters and everything it captures, because captured state outlives one run of the lambda and is shared between concurrent runs. A binding the lambda declares itself is private to one run and cannot be clobbered by another, so it does not count.</p>
+            <p>A top-level async function's own locals still do not count, for the same reason: each call gets its own. G517 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write React or other UI code in Glyph, an async handler that reads state, awaits a request and writes the state back from the old read is now refused at compile time, with the read underlined. The fix is the one E0225 has always suggested: read the value again after the <code>await</code>, or compute the new value from a fresh read. <code>tsc</code> reports nothing on these programs, so this is a bug only Glyph catches.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: a lambda that reads <code>c[0]</code>, awaits, then writes <code>c[0]</code> from that read exits 0 under 0.1.191's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.192. <code>tsc</code> reports nothing on it. Across the 376 programs the corpus script measures, the output is identical to 0.1.191; the corpus's async lambdas do not read, await and write one place.</p>
+            <p>If an E0225 appears in a lambda after upgrading, the write uses a value read before the <code>await</code>. Move the read after it.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/releases/0.1.191/">Glyph 0.1.191</a></li>
           <li><a href="/versions/2026-11/#0.1.192">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

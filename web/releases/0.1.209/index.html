@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JSX children go into the props object · Glyph 0.1.209</title>
-    <meta name="description" content="Glyph 0.1.209: JSX children go into the props object. Glyph used to compile an element with React.createElement(type, props, ...children), which passes…" />
+    <title>JSX children prop type-checked, compiled like react-jsx · Glyph 0.1.209</title>
+    <meta name="description" content="Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.209/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.209/" />
-    <meta property="og:title" content="JSX children go into the props object · Glyph 0.1.209" />
-    <meta property="og:description" content="Glyph 0.1.209: JSX children go into the props object. Glyph used to compile an element with React.createElement(type, props, ...children), which passes…" />
+    <meta property="og:title" content="JSX children prop type-checked, compiled like react-jsx · Glyph 0.1.209" />
+    <meta property="og:description" content="Glyph 0.1.209 compiles elements through React&#x27;s JSX runtime, so children between the tags fill and are checked against a declared children prop." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.209/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.209","item":"https://glyphlang.io/releases/0.1.209/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.209/#article","headline":"JSX children go into the props object","description":"Glyph 0.1.209: JSX children go into the props object. Glyph used to compile an element with React.createElement(type, props, ...children), which passes…","url":"https://glyphlang.io/releases/0.1.209/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.209/#breadcrumb"},"version":"0.1.209","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.209/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.209","item":"https://glyphlang.io/releases/0.1.209/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.209/#article","headline":"JSX children prop type-checked, compiled like react-jsx","description":"Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop.","url":"https://glyphlang.io/releases/0.1.209/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.209/#breadcrumb"},"version":"0.1.209","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,37 +378,48 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.209</p>
-      <h1 class="q-title">JSX children go into the props object</h1>
+      <h1 class="q-title">JSX children prop type-checked, compiled like react-jsx</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.209</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.209 compiles elements through React's JSX runtime, so children between the tags fill and are checked against a declared children prop.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph used to compile an element with <code>React.createElement(type, props, ...children)</code>, which passes written children as extra arguments, outside the props object. The checker followed that model, so a component that declared a required <code>children</code> field could not be given children between its tags, and a declared <code>children</code> type was never compared with what was written there.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and writes React elements with JSX. Glyph used to compile an element with <code>React.createElement(type, props, ...children)</code>, which passes written children as extra arguments, outside the props object. The checker followed that model, so a component that declared a required <code>children</code> field could not be given children between its tags, and a declared <code>children</code> type was never compared with what was written there.</p>
 
             <p>Elements now compile through React's JSX runtime, the same way TypeScript's <code>react-jsx</code> mode does: written children go into the props object. In practice:</p>
             <ul>
               <li><code>&lt;Card title="x"&gt;hello&lt;/Card&gt;</code> works when <code>Card</code> declares <code>children: ReactNode</code>;</li>
               <li>a lone text or <code>{expression}</code> child is checked against the declared type, so <code>{5}</code> where <code>children?: string</code> is declared is refused;</li>
+              <li>two or more children are an array, so they are refused against a <code>children: string</code> and each is checked against <code>E</code> under <code>children: Array&lt;E&gt;</code>;</li>
               <li>children given to a component that has no <code>children</code> field are refused (E0210).</li>
             </ul>
             <p>A child that is an element or an <code>&lt;if&gt;</code>, <code>&lt;for&gt;</code> or <code>&lt;match&gt;</code> is not judged by Glyph yet (G265); <code>tsc</code> still checks it on a full build.</p>
 
             <h3>A name written twice</h3>
-            <p>Writing the same name twice in one list is now E0263: an attribute (including <code>class</code> beside <code>className</code>, which are the same prop), an object key, a record field, a parameter or a type parameter. Previously <code>tsc</code> reported it on the emitted TypeScript, at a line nobody wrote.</p>
+            <p>Writing the same name twice in one list is now E0263: an attribute (including <code>class</code> beside <code>className</code>, which are the same prop), an object key, a record field, a parameter or a type parameter. Previously <code>tsc</code> reported it on the emitted TypeScript, at a line nobody wrote. What <code>tsc</code> accepts stays legal: a key after a spread, or overloaded interface methods.</p>
 
             <h3>Keys</h3>
             <p>A spread whose type carries a <code>key</code> field is refused, on components and on DOM elements: React warns when a key arrives in spread props, and which key it then uses depends on attribute order. A keyed <code>&lt;for&gt;</code> whose body is not a single element is now wrapped in a keyed fragment. Before, a body of several elements dropped the key silently, and a body that was an <code>&lt;if&gt;</code> or <code>&lt;match&gt;</code> crashed the compiler.</p>
 
             <h3>React and type versions</h3>
-            <p>The JSX runtime needs React 16.14 or later. On an older React, <code>check</code>, <code>build</code> and <code>run</code> stop with a message saying so. The emitted helper compiles against every <code>@types/react</code> from 18.2.8 through 19, and CI now checks that matrix.</p>
+            <p>The JSX runtime needs React 16.14 or later. On an older React, <code>check</code>, <code>build</code> and <code>run</code> stop with a message saying so. The emitted helper compiles against every <code>@types/react</code> from 18.2.8 through 19, and CI now checks that matrix. The rendered HTML is the same as 0.1.208's in development and production builds, and so are React's warnings.</p>
 
-            <p>The rendered HTML is the same as 0.1.208's in development and production builds, and so are React's warnings.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G603 (also filed as G631 for the "React: not yet" page): the most ordinary wrapper component, one that takes required children, could not be written with children between its tags. The old emission also meant Glyph's checker and React's runtime disagreed about where children live, so no check on <code>children</code> could be right. Moving to the JSX runtime puts Glyph's model, React's and TypeScript's in agreement.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, in both directions, measured against 0.1.208. Now accepted: required children written between the tags. Now refused: children given to a component with no <code>children</code> field, a key-carrying spread, a name written twice (several of these were already refused by <code>tsc</code> on a full build), and React older than 16.14. Across the corpus script's 395 programs, the only exit codes that change are this release's own new tests and one example that now compiles.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D86 is the emission and the children rule; D94 is E0263. Elements lower through two typed helpers in an internal runtime module: one for a single child and one for two or more, which calls <code>jsxs</code> so React treats the children as static. The helper's props type is <code>P &amp; { key?: never }</code> rather than a plain <code>P</code>, because the plain form lost three refusals <code>tsc</code> made, and a test of 14 cases pins each refusal to the code <code>tsc</code> gives with React's own types.</p>
+            <p>The key-in-spread refusal on a DOM element is a Glyph-only rule; <code>tsc</code> accepts it. A development-mode render check now renders the todo app under React's development build and fails on any console warning (G604). Supporting React 16.14 rather than 17 (G713) and the older <code>@types/react</code> 18.2 releases (G714) came from review before shipping. G603, G604, G605, G606, G641 and G709 to G714 were recorded with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can write layout and wrapper components the way you do in TypeScript, with children between the tags, and have the <code>children</code> type checked. A duplicated attribute or field is caught at the line you wrote. If you pass props with a spread, make sure the spread type has no <code>key</code> field, and write the key on the element.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, in both directions, measured by running both versions. Now accepted: required children written between the tags. Now refused: children given to a component with no <code>children</code> field, a key-carrying spread, a name written twice (several of these were already refused by <code>tsc</code> on a full build), and React older than 16.14. Across the corpus script's 395 programs, the only exit codes that change are this release's own new tests and one example that now compiles.</p>
+            <p>To upgrade, add <code>children</code> to the props of any component you give children to, remove duplicate names, and move a spread <code>key</code> onto the element. The emitted TypeScript changes in every element call.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -421,6 +432,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a><span class="rel-rel-desc">The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
           <li><a href="/versions/2026-12/#0.1.209">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

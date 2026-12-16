@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An autofix that breaks a file now says so · Glyph 0.1.107</title>
-    <meta name="description" content="Glyph 0.1.107: An autofix that breaks a file now says so. glyph fix could remove a dead name from an import and leave the file unparseable, while exiting…" />
+    <title>Autofix removed an unused import and broke the file · Glyph 0.1.107</title>
+    <meta name="description" content="Glyph 0.1.107 stops glyph fix welding a pruned import onto the next line, re-parses every file before writing it, and fixes six errors in the reference." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.107/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.107/" />
-    <meta property="og:title" content="An autofix that breaks a file now says so · Glyph 0.1.107" />
-    <meta property="og:description" content="Glyph 0.1.107: An autofix that breaks a file now says so. glyph fix could remove a dead name from an import and leave the file unparseable, while exiting…" />
+    <meta property="og:title" content="Autofix removed an unused import and broke the file · Glyph 0.1.107" />
+    <meta property="og:description" content="Glyph 0.1.107 stops glyph fix welding a pruned import onto the next line, re-parses every file before writing it, and fixes six errors in the reference." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.107/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.107","item":"https://glyphlang.io/releases/0.1.107/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.107/#article","headline":"An autofix that breaks a file now says so","description":"Glyph 0.1.107: An autofix that breaks a file now says so. glyph fix could remove a dead name from an import and leave the file unparseable, while exiting…","url":"https://glyphlang.io/releases/0.1.107/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.107/#breadcrumb"},"version":"0.1.107","datePublished":"2026-09-04"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.107/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.107","item":"https://glyphlang.io/releases/0.1.107/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.107/#article","headline":"Autofix removed an unused import and broke the file","description":"Glyph 0.1.107 stops glyph fix welding a pruned import onto the next line, re-parses every file before writing it, and fixes six errors in the reference.","url":"https://glyphlang.io/releases/0.1.107/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.107/#breadcrumb"},"version":"0.1.107","datePublished":"2026-09-04"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.107</p>
-      <h1 class="q-title">An autofix that breaks a file now says so</h1>
+      <h1 class="q-title">Autofix removed an unused import and broke the file</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.107</span>
         <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.107 stops glyph fix welding a pruned import onto the next line, re-parses every file before writing it, and fixes six errors in the reference.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p><code>glyph fix</code> could remove a dead name from an import and leave the file unparseable, while exiting 0 and reporting success. It has done that since 0.1.99.</p>
+            <p>Glyph is a statically typed language that looks like TypeScript, compiles to it, and ships its own tools, including <code>glyph fix</code> for autofixes such as removing unused imports. That command could remove a dead name from an import and leave the file unparseable, while exiting 0 and reporting success. It had done that since 0.1.99.</p>
             <div class="code">
               <span class="cap">before</span>
 <pre><span class="k">import</span> helper { one, two, three }
@@ -395,17 +396,24 @@
 glyph fix:   removed 2 unused import(s)          exit 0
 glyph check: <span class="e">[E0002]</span> expected newline after import   exit 1</pre>
             </div>
-            <p>An import's span ends past the newline that terminates it. Removing a whole import walks that back; the path that prunes individual names, added in 0.1.99, spliced over the raw span and took the newline with it. It survived only when a blank line happened to sit below the import and absorb the loss, which is why the existing tests never saw it.</p>
-            <p>Both paths now share one helper, so the terminator is preserved rather than reconstructed. Separately, <code>glyph fix</code> re-parses every file before writing it and refuses to write one it broke. That second change is the one that matters: it catches this whole class whatever causes it, and an autofix that can corrupt a file should never be the thing that tells you it worked.</p>
-            <h3>The compiler tells an agent how to update itself</h3>
-            <p>The MCP server now sends an <code>instructions</code> string at connect time, which clients put in the model's context without anyone reading a file. It names <code>glyph_variants</code>, <code>glyph llms</code>, and the two update commands: <code>glyph --update</code> for the installed tool, <code>glyph upgrade</code> for a project's pin.</p>
-            <p>That channel exists because documentation alone did not carry. <code>glyph --update</code> was already in the bootstrap, and the next agent that needed it still reached for npm.</p>
-            <h3>Two more places a tool answered without saying what it left out</h3>
-            <p><code>glyph_variants</code> could drop a match site entirely. A site that reaches the queried type through a payload, in a file whose <code>module</code> line disagrees with the path the project keys it by, appeared in none of the three lists the answer returns: not <code>sites</code>, not <code>nested</code>, not <code>unkeyed</code>. The top-level case already had a name-only fallback and the nested case did not. It reproduced on the layout <code>glyph init</code> generates, which is how it went unnoticed.</p>
-            <p>And a diagnostic now carries the declaration it sits in, as <code>module::name</code>, on both <code>glyph check --json</code> and <code>glyph_diagnostics</code>. An agent that gets an error can go straight to <code>glyph_variants</code> or <code>glyph_references</code> for that entity without re-parsing the file to work out where it was.</p>
-            <h3>Six things the reference got wrong</h3>
-            <p>From an outside author who wrote 1,430 lines of Glyph having never seen it. The gotcha on <code>mut</code> read as "you cannot mutate through a parameter", which is false and would force every state transition to rebuild a whole record; it now says <code>mut</code> is not a declaration modifier and that a parameter's fields are mutable in place. A sibling module is imported by its bare name, which E0101's help implied otherwise. <code>rng.bool</code> lost the <code>?</code> that says its argument is optional. <code>std/random</code> sat in the "not detailed" list while being detailed. And the two ways to read an undocumented module's signatures are now written down, including that the emitted runtime holds only the modules you already import.</p>
-            <p class="rel-note">Nothing the compiler accepts or rejects changed. A program that compiled on 0.1.106 compiles here, and one that failed fails the same way; the difference is only that a file <code>glyph fix</code> touches is still valid afterwards.</p>
+            <p>An import's span ends past the newline that terminates it. Removing a whole import walked that back; the path that prunes individual names, added in 0.1.99, spliced over the raw span and took the newline with it. It survived only when a blank line sat below the import and absorbed the loss, which is why the existing tests never saw it. Both paths now share one helper, and <code>glyph fix</code> re-parses every file before writing it and refuses to write one it broke.</p>
+            <h3>Other changes</h3>
+            <p>The MCP server now sends an <code>instructions</code> string when a client connects. It names <code>glyph_variants</code>, <code>glyph llms</code>, and the two update commands: <code>glyph --update</code> for the installed tool and <code>glyph upgrade</code> for a project's pin. <code>glyph --update</code> was already in the reference file, and the next user who needed it still reached for npm, so documentation alone was not enough.</p>
+            <p><code>glyph_variants</code> could drop a match site entirely: one reaching the queried type through a payload, in a file whose <code>module</code> line disagrees with the path the project keys it by, appeared in none of the answer's three lists. It reproduced on the layout <code>glyph init</code> generates. Now it is named. A diagnostic also carries the declaration it sits in as <code>module::name</code>, on <code>glyph check --json</code> and <code>glyph_diagnostics</code>, so an error leads to <code>glyph_variants</code> or <code>glyph_references</code> without re-parsing the file.</p>
+            <p>Six corrections to the reference came from an outside author who wrote 1,430 lines of Glyph without having seen it before. The note on <code>mut</code> read as "you cannot mutate through a parameter", which is false; it now says <code>mut</code> is not a declaration modifier and a parameter's fields are mutable in place. A sibling module is imported by its bare name, which <code>E0101</code>'s help had implied otherwise. <code>rng.bool</code> regained the <code>?</code> marking its argument optional. <code>std/random</code> left the "not detailed" list. And the two ways to read an undocumented module's signatures are written down, including that the emitted runtime holds only the modules you import.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An autofix that can corrupt a file should never be the thing that tells you it worked. The newline fix closes this bug; the re-parse before writing catches the whole class, whatever causes it next. The report first called it a 0.1.106 regression; re-running showed 0.1.105 corrupts the same file identically and the path had been live since 0.1.99.</p>
+            <p>The reference fixes matter because the wrong reading of <code>mut</code> would push someone to rebuild a whole record on every state change, an architecture cost rather than a typo.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This closes G173 (the autofix) and G174 to G179 (the documentation gaps, each reproduced against the compiler rather than transcribed). Two came out different under checking: G178 was worse than reported, since the "not detailed" list was itself stale, and G179 reproduced with different numbers, three emitted modules of 37 for a project importing only <code>std/io</code>. The forward-impact query planned for this line of work was held to 0.1.108; this release cleared its prerequisites.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Run <code>glyph fix</code> without checking the file afterwards; if a rewrite would break it, the command fails instead of writing. Tools reading <code>--json</code> output can jump from an error to its declaration directly.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking, established by running both binaries rather than reading the diff. On the compiler, 0.1.106 and 0.1.107 exit the same on the same program. On <code>glyph fix</code>, 0.1.106 leaves a file that then fails <code>check</code>, and 0.1.107 leaves it valid, so the release only repairs. No change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -418,6 +426,9 @@ glyph check: <span class="e">[E0002]</span> expected newline after import   exit
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
+          <li><a href="/releases/0.1.99/">Glyph 0.1.99</a></li>
           <li><a href="/versions/2026-09/#0.1.107">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

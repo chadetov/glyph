@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>One top-level item per line · Glyph 0.1.229</title>
-    <meta name="description" content="Glyph 0.1.229: One top-level item per line. Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended…" />
+    <title>One declaration per line, so grep finds every function · Glyph 0.1.229</title>
+    <meta name="description" content="Glyph 0.1.229 refuses a top-level function, type or const that starts on the line where another ended, with E0013, so a search for ^pub fn finds them all." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.229/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.229/" />
-    <meta property="og:title" content="One top-level item per line · Glyph 0.1.229" />
-    <meta property="og:description" content="Glyph 0.1.229: One top-level item per line. Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended…" />
+    <meta property="og:title" content="One declaration per line, so grep finds every function · Glyph 0.1.229" />
+    <meta property="og:description" content="Glyph 0.1.229 refuses a top-level function, type or const that starts on the line where another ended, with E0013, so a search for ^pub fn finds them all." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.229/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.229","item":"https://glyphlang.io/releases/0.1.229/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.229/#article","headline":"One top-level item per line","description":"Glyph 0.1.229: One top-level item per line. Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended…","url":"https://glyphlang.io/releases/0.1.229/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.229/#breadcrumb"},"version":"0.1.229","datePublished":"2026-12-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.229/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.229","item":"https://glyphlang.io/releases/0.1.229/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.229/#article","headline":"One declaration per line, so grep finds every function","description":"Glyph 0.1.229 refuses a top-level function, type or const that starts on the line where another ended, with E0013, so a search for ^pub fn finds them all.","url":"https://glyphlang.io/releases/0.1.229/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.229/#breadcrumb"},"version":"0.1.229","datePublished":"2026-12-10"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.229</p>
-      <h1 class="q-title">One top-level item per line</h1>
+      <h1 class="q-title">One declaration per line, so grep finds every function</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.229</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-10">10 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.229 refuses a top-level function, type or const that starts on the line where another ended, with E0013, so a search for ^pub fn finds them all.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended (E0013), because Glyph has no <code>;</code> and a reader, or <code>grep '^pub fn b'</code>, should find every item at the start of a line. Top-level declarations were not held to that. Two functions on one line passed, and so did two <code>type</code> or <code>const</code> declarations. From 0.1.229 they are E0013 too:</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and is built so that a plain text search finds what you are looking for. This is a small release that closes one hole in that promise. Inside a block, Glyph has always refused a statement that starts on the line where the previous one ended (E0013), because Glyph has no <code>;</code> and a reader, or <code>grep '^pub fn b'</code>, should find every item at the start of a line. Top-level declarations were not held to that. Two functions on one line passed, and so did two <code>type</code> or <code>const</code> declarations. From 0.1.229 they are E0013 too:</p>
 <pre data-check="expect-error E0013"><code>module main
 
 pub fn a() -&gt; int { return 1 } pub fn b() -&gt; int { return 2 }
@@ -394,8 +395,19 @@ pub fn a() -&gt; int { return 1 } pub fn b() -&gt; int { return 2 }
 // <span class="f">Help:</span> <span class="q">`pub fn b`</span> begins on the line where <span class="q">`pub fn a`</span> ended; start it on a new line.</code></pre>
             <p>The rule covers <code>fn</code>, <code>type</code>, <code>const</code>, <code>component</code>, <code>interface</code>, an annotation line, an <code>import</code> and the <code>module</code> header. Three cases that were already refused now give this code instead of a less specific one: an <code>import</code> followed by a declaration on its line, and the <code>module</code> header followed by one, move from E0002 to E0013, and an annotation followed by its declaration on one line, as in <code>@doc "x" pub fn f()</code>, moves from E0003 to E0013. A tool that matched E0002 for those cases sees E0013 now. A comment after a closing <code>}</code> is fine.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, and the refusal is Glyph's own: <code>tsc</code> accepts the emitted code. Measured against 0.1.228, the example above goes from exit 0 to exit 1 under both <code>check --no-tsc</code> and full <code>check</code>. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, put each item on its own line by hand; <code>glyph fmt</code> formats only files that parse, and never writes two items on one line. A <code>glyph fix</code> repair for it is filed as G702.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G379. D1's reason for requiring line breaks between statements is greppability: with no <code>;</code>, the start of a line is where an item starts, so <code>grep '^pub fn'</code> lists every public function. Two items on one line broke that, and the program passed both Glyph's checks and <code>tsc</code>. The annotation case was a worse failure: a declaration written after an annotation on its line was swallowed into the annotation's arguments, and the error surfaced at the end of the file.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D1 was amended to cover top-level items and the <code>module</code> header. No new D-number and no new error code: a top-level item gets the code a statement gets for the same thing inside a block, so one code means one item per line. The message names the item before, and the help names both.</p>
+            <p>A keyword that also begins an expression counts as an item only with a declaration's name after it, so a lambda <code>fn(x)</code> is not one. A token that cannot begin an item keeps the error it had: <code>import std/io extra</code> is still E0002. An annotation is a line of its own under D27, and inside its argument brackets nothing is judged. G379 closed with this release.</p>
+            <p><code>glyph fmt</code> already writes each item on its own line, and a formatter test now pins that its output never holds the refused form. It formats only files that parse, so it cannot repair a file this rule refuses. A <code>glyph fix</code> repair, which is fully determined (a newline before the item E0013 points at), is filed as G702.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>In a Glyph codebase, every top-level declaration starts its own line, so a line-anchored search finds every function, type and constant without exception. If you write code by hand in the usual layout, nothing changes; no file in the repository or its docs wrote two items on one line.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, and the refusal is Glyph's own: <code>tsc</code> accepts the emitted code. Measured against 0.1.228 by running both versions, the example above goes from exit 0 to exit 1 under both <code>check --no-tsc</code> and full <code>check</code>. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, put each item on its own line by hand; <code>glyph fmt</code> formats only files that parse, and never writes two items on one line.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +420,9 @@ pub fn a() -&gt; int { return 1 } pub fn b() -&gt; int { return 2 }
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/pillars/greppability/">Greppability · one name, one place</a><span class="rel-rel-desc">Glyph's second pillar: every symbol has one form at its declaration. No overloads, decorators, namespace merging or barrel re-exports, so grep finds it.</span></li>
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
           <li><a href="/versions/2026-12/#0.1.229">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

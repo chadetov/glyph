@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Imported-union resolution and shift operators · Glyph 0.1.24</title>
-    <meta name="description" content="Glyph 0.1.24: Imported-union resolution and shift operators. A match over a tagged union imported from another module is now held to full exhaustiveness…" />
+    <title>Exhaustive match across modules, and bit shift operators · Glyph 0.1.24</title>
+    <meta name="description" content="Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators &lt;&lt;, &gt;&gt; and &gt;&gt;&gt;." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.24/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.24/" />
-    <meta property="og:title" content="Imported-union resolution and shift operators · Glyph 0.1.24" />
-    <meta property="og:description" content="Glyph 0.1.24: Imported-union resolution and shift operators. A match over a tagged union imported from another module is now held to full exhaustiveness…" />
+    <meta property="og:title" content="Exhaustive match across modules, and bit shift operators · Glyph 0.1.24" />
+    <meta property="og:description" content="Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators &lt;&lt;, &gt;&gt; and &gt;&gt;&gt;." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.24/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.24","item":"https://glyphlang.io/releases/0.1.24/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.24/#article","headline":"Imported-union resolution and shift operators","description":"Glyph 0.1.24: Imported-union resolution and shift operators. A match over a tagged union imported from another module is now held to full exhaustiveness…","url":"https://glyphlang.io/releases/0.1.24/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.24/#breadcrumb"},"version":"0.1.24","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.24/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.24","item":"https://glyphlang.io/releases/0.1.24/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.24/#article","headline":"Exhaustive match across modules, and bit shift operators","description":"Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators <<, >> and >>>.","url":"https://glyphlang.io/releases/0.1.24/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.24/#breadcrumb"},"version":"0.1.24","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.24</p>
-      <h1 class="q-title">Imported-union resolution and shift operators</h1>
+      <h1 class="q-title">Exhaustive match across modules, and bit shift operators</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.24</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators &lt;&lt;, &gt;&gt; and &gt;&gt;&gt;.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a tagged union imported from another module is now held to full exhaustiveness (the imported-union type-resolution pass), retiring the recurring cross-module-<code>Unknown</code> class the dogfood loop kept surfacing.</li>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its <code>match</code> refuses to compile when a case is missing. 0.1.24 makes that hold when the union comes from another file, and completes the bitwise operators.</p>
+            <ul class="changelist">
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a tagged union imported from another module is now held to full exhaustiveness, which retires a recurring class of bugs where an imported union's type was unknown in the module using it.</li>
               <li><span class="tag added">Added</span> Bitwise shift operators <code>&lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, completing the operator family.</li>
             </ul>
+            <p>Before this release, an imported union's type was unknown in the module that used it, because its declaration lived in another module the checker could not see. A <code>match</code> on it was never checked for exhaustiveness, so a missing variant slipped through at exactly the point where code is most often split up. The checker can now follow a variant back to the module that declares it and recover the union and its full list of variants. A non-exhaustive match on an imported union is E0200, naming the union and the variants that are missing.</p>
+            <p>The shifts parse, emit as written and are typed <code>number</code> by <code>tsc</code>. They bind tighter than comparison and looser than addition, as in JavaScript. The bundled Node declarations also widened: <code>Buffer.from</code> accepts a byte array and a buffer can be indexed and iterated, matching Node's own <code>Buffer</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The unknown imported type had already caused three separate bugs: a false "unreachable arm" error on no-payload variants (G22, fixed in 0.1.23), a wrong payload binding (fixed in 0.1.21), and this one, a missing variant that compiled. The first two were patched where they appeared. This release fixed the cause, so exhaustiveness no longer depends on whether the union was declared in the same file.</p>
+            <p>The shifts were left out of 0.1.20 because <code>&gt;&gt;</code> looked like it would collide with the closing brackets of a nested generic. A path-handling module and a mulberry32 random-number generator written in Glyph both needed them.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D36 now covers the shifts. The ambiguity turned out not to need a lexer change: generic type arguments are consumed before the binary-operator parser runs, so an adjacent <code>&lt;&lt;</code> or <code>&gt;&gt;</code> reaching the shift level can only be a shift. The parser builds the operator from the single-character tokens the lexer already produced, and checks that they are adjacent, so <code>Foo&lt;T&gt; &gt; x</code> never reads as a shift and <code>a &gt; &gt; b</code> is not accepted.</p>
+            <p>With shifts, mulberry32 written in Glyph matches <code>std/random</code>'s output exactly. <code>std/random</code> stays a TypeScript kernel by choice, not because the language cannot express it. The roadmap marked G22 resolved with this pass.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Moving a union into its own module no longer weakens the check on code that matches it. This is an old release; imported types gained a full identity in later versions, so use the newest one.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a check that now applies where it did not: a <code>match</code> on an imported union that misses a variant compiled under 0.1.23 and is E0200 here. Add the missing arms the error lists.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +419,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.23/">Glyph 0.1.23</a></li>
+          <li><a href="/releases/0.1.20/">Glyph 0.1.20</a></li>
           <li><a href="/versions/2026-07/#0.1.24">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

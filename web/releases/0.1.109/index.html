@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The folds you were writing by hand · Glyph 0.1.109</title>
-    <meta name="description" content="Glyph 0.1.109: The folds you were writing by hand. std/array gains max, min, sum, max_by and min_by. Picking the highest-scoring element is the core…" />
+    <title>max_by, min_by, max, min and sum for arrays in std/array · Glyph 0.1.109</title>
+    <meta name="description" content="Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.109/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.109/" />
-    <meta property="og:title" content="The folds you were writing by hand · Glyph 0.1.109" />
-    <meta property="og:description" content="Glyph 0.1.109: The folds you were writing by hand. std/array gains max, min, sum, max_by and min_by. Picking the highest-scoring element is the core…" />
+    <meta property="og:title" content="max_by, min_by, max, min and sum for arrays in std/array · Glyph 0.1.109" />
+    <meta property="og:description" content="Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.109/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.109","item":"https://glyphlang.io/releases/0.1.109/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.109/#article","headline":"The folds you were writing by hand","description":"Glyph 0.1.109: The folds you were writing by hand. std/array gains max, min, sum, max_by and min_by. Picking the highest-scoring element is the core…","url":"https://glyphlang.io/releases/0.1.109/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.109/#breadcrumb"},"version":"0.1.109","datePublished":"2026-09-04"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.109/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.109","item":"https://glyphlang.io/releases/0.1.109/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.109/#article","headline":"max_by, min_by, max, min and sum for arrays in std/array","description":"Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first.","url":"https://glyphlang.io/releases/0.1.109/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.109/#breadcrumb"},"version":"0.1.109","datePublished":"2026-09-04"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.109</p>
-      <h1 class="q-title">The folds you were writing by hand</h1>
+      <h1 class="q-title">max_by, min_by, max, min and sum for arrays in std/array</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.109</span>
         <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p><code>std/array</code> gains <code>max</code>, <code>min</code>, <code>sum</code>, <code>max_by</code> and <code>min_by</code>. Picking the highest-scoring element is the core operation of every search, ranking and scheduler, and until now it was a four-line fold each time. One application in this repository wrote it five times in one file.</p>
+            <p>Glyph is a language with TypeScript's look and a stricter checker, compiled to TypeScript and shipped with its own standard library. In this small release, <code>std/array</code> gains <code>max</code>, <code>min</code>, <code>sum</code>, <code>max_by</code> and <code>min_by</code>. Picking the highest-scoring element is the core operation of every search, ranking and scheduler, and until now it was a four-line fold each time. One application in this repository wrote it five times in one file.</p>
             <div class="code">
               <span class="cap">before</span>
 <pre><span class="k">let</span> best = array.fold(moves, <span class="t">None</span>, <span class="k">fn</span>(acc, m) {
@@ -397,8 +398,20 @@
               <span class="cap">now</span>
 <pre><span class="k">let</span> best = array.max_by(moves, <span class="k">fn</span>(m) { <span class="k">return</span> m.score })</pre>
             </div>
-            <p>Four of the five return <code>Option</code>, because an empty array has no maximum and answering 0 or negative infinity is the kind of quiet wrong answer this language exists to prevent. <code>sum</code> returns a plain number: the sum of no numbers is 0, which is a real answer rather than a stand-in. On a tie, <code>max_by</code> and <code>min_by</code> return the first element, and that is documented rather than incidental.</p>
-            <p class="rel-note">The hand-written version was never wrong, just long, and long is what gets mistyped. Every one of those folds type-checks whether or not its seed and its comparison direction are right, so the compiler could not help you with the version you were writing before. Nothing that compiled on 0.1.108 stops compiling here.</p>
+            <p>Four of the five return <code>Option</code>, so the empty case has to be handled where you use the result. <code>sum</code> returns a plain number. On a tie, <code>max_by</code> and <code>min_by</code> return the first element, and the documentation says so.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The hand-written version was never wrong, just long, and long is what gets mistyped. Every one of those folds type-checks whether or not its seed and its comparison direction are right, so the compiler could not help with the version you were writing before. A named function with a documented result moves that risk out of every call site. The gap, G100, had been reproduced against several releases: each of the five names was <code>E0105 not exported by std/array</code>.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>An empty array has no maximum, and answering 0 or negative infinity is the kind of quiet wrong answer the language is built to prevent, so <code>max</code>, <code>min</code>, <code>max_by</code> and <code>min_by</code> return <code>Option</code>. The sum of no numbers is 0, which is a correct answer rather than a stand-in, so <code>sum</code> does not wrap its result. The tie rule is documented because a caller who does not know it cannot rely on it, and it was checked by breaking it: changing the comparison to include equality moves <code>max_by</code> from the first tied element to the second, and the test fails.</p>
+            <p>This release was chosen over more of the compiler-query work planned around it, on the argument above: it removes code the compiler cannot check. That work moved to 0.1.110.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Replace hand-rolled folds that pick a best element with <code>array.max_by</code> or <code>array.min_by</code>, and handle the <code>None</code> arm the compiler asks for. If you were summing with a fold seeded at 0, <code>array.sum</code> does the same thing in one call.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking, established by running both binaries. A program using the new functions exits 1 on 0.1.108, where they did not exist, and compiles on 0.1.109; a project not using them exits 0 on both. The change is purely additive, and nothing needs to change in existing code.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +424,8 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/releases/0.1.108/">Glyph 0.1.108</a></li>
           <li><a href="/versions/2026-09/#0.1.109">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

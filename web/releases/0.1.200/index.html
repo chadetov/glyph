@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An index read accepts the keys TypeScript accepts · Glyph 0.1.200</title>
-    <meta name="description" content="Glyph 0.1.200: An index read accepts the keys TypeScript accepts. Glyph emits every index read through a small helper so it can run its bounds check.…" />
+    <title>Index reads typed like c[k]: numeric string keys and tuples · Glyph 0.1.200</title>
+    <meta name="description" content="Glyph 0.1.200 emits each index read as a direct c[k] with a bounds-checked key, so tsc accepts and types every read exactly as it would by hand." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.200/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.200/" />
-    <meta property="og:title" content="An index read accepts the keys TypeScript accepts · Glyph 0.1.200" />
-    <meta property="og:description" content="Glyph 0.1.200: An index read accepts the keys TypeScript accepts. Glyph emits every index read through a small helper so it can run its bounds check.…" />
+    <meta property="og:title" content="Index reads typed like c[k]: numeric string keys and tuples · Glyph 0.1.200" />
+    <meta property="og:description" content="Glyph 0.1.200 emits each index read as a direct c[k] with a bounds-checked key, so tsc accepts and types every read exactly as it would by hand." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.200/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.200","item":"https://glyphlang.io/releases/0.1.200/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.200/#article","headline":"An index read accepts the keys TypeScript accepts","description":"Glyph 0.1.200: An index read accepts the keys TypeScript accepts. Glyph emits every index read through a small helper so it can run its bounds check.…","url":"https://glyphlang.io/releases/0.1.200/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.200/#breadcrumb"},"version":"0.1.200","datePublished":"2026-12-06"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.200/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.200","item":"https://glyphlang.io/releases/0.1.200/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.200/#article","headline":"Index reads typed like c[k]: numeric string keys and tuples","description":"Glyph 0.1.200 emits each index read as a direct c[k] with a bounds-checked key, so tsc accepts and types every read exactly as it would by hand.","url":"https://glyphlang.io/releases/0.1.200/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.200/#breadcrumb"},"version":"0.1.200","datePublished":"2026-12-06"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.200</p>
-      <h1 class="q-title">An index read accepts the keys TypeScript accepts</h1>
+      <h1 class="q-title">Index reads typed like c[k]: numeric string keys and tuples</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.200</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-06">6 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.200 emits each index read as a direct c[k] with a bounds-checked key, so tsc accepts and types every read exactly as it would by hand.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph emits every index read through a small helper so it can run its bounds check. Until now the helper was typed <code>__glyph_index&lt;C, K extends keyof C&gt;</code>, and <code>keyof</code> is narrower than what TypeScript allows in a direct <code>c[k]</code>. Three reads that <code>tsc</code> accepts were refused under full <code>check</code> with TS2345, while the same writes were fine:</p>
+            <p>Glyph is a statically typed language whose compiler writes readable TypeScript and type-checks it with <code>tsc --strict</code>. Glyph emits every index read through a small helper so it can run its bounds check. Until now the helper was typed <code>__glyph_index&lt;C, K extends keyof C&gt;</code>, and <code>keyof</code> is narrower than what TypeScript allows in a direct <code>c[k]</code>. Three reads that <code>tsc</code> accepts were refused under full <code>check</code> with TS2345, while the same writes were fine:</p>
             <ul>
               <li><code>rs[1]</code> on a <code>Record&lt;string, V&gt;</code>, because <code>keyof</code> of a string-keyed record is <code>string</code> only;</li>
               <li><code>v["0"]</code> on an array, because <code>keyof</code> of an array holds no numeric strings;</li>
@@ -395,17 +396,22 @@
 
             <p>A read is now emitted as the direct read, with only the key going through the check: <code>c[__glyph_key(c, k)]</code>. The check hands the key back with its own type, so <code>tsc</code> judges and types the read exactly as it would <code>c[k]</code>. A key now gets the same verdict whether it is read or written. All three reads above pass full <code>check</code> and run.</p>
 
-            <p>The container and the key are still evaluated once each, in source order. A container that is not a plain name is held in a temporary first, so a key that itself reads an index, or awaits, cannot disturb it. Reading past the end of an array still throws the same <code>RangeError</code>.</p>
+            <p>The container and the key are still evaluated once each, in source order. A container that is not a plain name is held in a temporary first, so a key that itself reads an index, or awaits, cannot disturb it. The temporary's name contains a <code>$</code>, which Glyph's lexer refuses in a name, so it can never collide with a binding in your program. Reading past the end of an array still throws the same <code>RangeError</code>.</p>
 
-            <h3>How it was checked</h3>
-            <p>A new test compiles a table of 7 containers by 31 keys under <code>tsc --strict</code>, once as the emitted read and once as a direct <code>c[k]</code>, and requires the same error code and the same type in every cell. The containers include a tuple and a <code>ReadonlyArray</code>, so <code>t[0]</code> on a <code>[number, string]</code> stays a <code>number</code>. <code>"exec"</code> on a <code>Record&lt;Mode, V&gt;</code> is still refused. An overload-based helper was tried first and rejected because the table showed it accepting <code>"exec"</code> there and <code>v["01"]</code> on an array, which a direct read refuses.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>0.1.199 started checking index keys in Glyph's own checker and filed G576 for the reads its emitted helper refused. A read and a write of the same key getting different verdicts is the kind of inconsistency that makes a compiler hard to trust, and these were refusals of correct code that appeared only at the end of a full build. The decision on G576 was to change the helper, rather than leave those reads unjudged.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, in one narrow case. The old helper accepted a literal index past the end of a tuple, which a direct read refuses. With <code>type Pair = extern_ts("[number, string]")</code>, <code>t[2]</code> passes full <code>check</code> under 0.1.199 and is TS2493 under 0.1.200. <code>check --no-tsc</code> is unchanged. Full <code>check</code> over the 32 example apps gives the same exit code under both versions, and the corpus script's 379 programs show no change.</p>
-            <p>If you compile the emitted TypeScript yourself with <code>noUncheckedIndexedAccess</code> turned on, index reads now type as <code>E | undefined</code> there, since <code>tsc</code> sees a direct read. The generated tsconfig leaves that flag off, and Glyph's bounds check is what guarantees the read is an <code>E</code>: a read past the end throws instead of returning <code>undefined</code>. The deployment guide now says this.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>No new D-number; D77 and D79 now state the emitted form. The helper was chosen by a test table. A new test compiles 7 containers by 31 keys under <code>tsc --strict</code>, once as the emitted read and once as a direct <code>c[k]</code>, and requires the same error code and the same type in every cell. The containers include a tuple and a <code>ReadonlyArray</code>, so <code>t[0]</code> on a <code>[number, string]</code> stays a <code>number</code>. <code>"exec"</code> on a <code>Record&lt;Mode, V&gt;</code> is still refused. An overload-based helper was tried first and rejected because the table showed it accepting <code>"exec"</code> there and <code>v["01"]</code> on an array, which a direct read refuses.</p>
+            <p>The key check's type parameter is bounded <code>K extends {} | null | undefined</code> rather than written <code>const K</code>, because <code>const</code> type parameters need TypeScript 5.0 and the runtime has to compile on 4.9. The table passes under 6.0.3 and 4.9.5. An earlier name for the temporary, <code>__glyph_held</code>, could be bound by a program and was overwritten by the read in one test; the <code>$</code> spelling fixed that. G576 closed with this release; G577 and G578 were filed.</p>
 
-            <h3>Known issue</h3>
-            <p>Since this release an array or string method called through an index, such as <code>xs["push"](4)</code>, runs as the method instead of throwing, so it changes <code>xs</code> with no <code>mut</code> and neither checker reports it. <code>xs.push(4)</code> written with a dot is still refused without <code>mut</code>. The stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code> methods called by index change their receiver the same way. 0.1.202 refuses the index spelling (G425).</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Index reads that work in TypeScript now work in Glyph, with the same types. If you compile the emitted TypeScript yourself with <code>noUncheckedIndexedAccess</code> turned on, index reads now type as <code>E | undefined</code> there, since <code>tsc</code> sees a direct read. The generated tsconfig leaves that flag off, and Glyph's bounds check is what guarantees the read is an <code>E</code>: a read past the end throws instead of returning <code>undefined</code>. The deployment guide now says this.</p>
+            <p>One issue shipped with this release. An array or string method called through an index, such as <code>xs["push"](4)</code>, runs as the method instead of throwing, so it changes <code>xs</code> with no <code>mut</code> and neither checker reports it. <code>xs.push(4)</code> written with a dot is still refused without <code>mut</code>. The stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code> methods called by index change their receiver the same way. 0.1.202 refuses the index spelling (G425).</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, in one narrow case, measured by running both versions. The old helper accepted a literal index past the end of a tuple, which a direct read refuses. With <code>type Pair = extern_ts("[number, string]")</code>, <code>t[2]</code> passes full <code>check</code> under 0.1.199 and is TS2493 under 0.1.200. <code>check --no-tsc</code> is unchanged. Full <code>check</code> over the 32 example apps gives the same exit code under both versions, and the corpus script's 379 programs show no change.</p>
+            <p>If TS2493 appears, the index reads past the tuple's declared length; fix the index or the tuple type.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -418,6 +424,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/diary/typescript-numeric-string-keys/">Why TypeScript accepts v["1e+21"] and rejects v["1e21"]</a><span class="rel-rel-desc">An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/releases/0.1.199/">Glyph 0.1.199</a></li>
           <li><a href="/versions/2026-12/#0.1.200">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

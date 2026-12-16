@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Exact large integers · Glyph 0.1.29</title>
-    <meta name="description" content="Glyph 0.1.29: Exact large integers. The bigint prelude type, literals 123n, kept distinct from number by tsc (no mixed arithmetic). A bigint field&#x27;s…" />
+    <title>bigint for exact large integers like account IDs past 2^53 · Glyph 0.1.29</title>
+    <meta name="description" content="Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.29/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.29/" />
-    <meta property="og:title" content="Exact large integers · Glyph 0.1.29" />
-    <meta property="og:description" content="Glyph 0.1.29: Exact large integers. The bigint prelude type, literals 123n, kept distinct from number by tsc (no mixed arithmetic). A bigint field&#x27;s…" />
+    <meta property="og:title" content="bigint for exact large integers like account IDs past 2^53 · Glyph 0.1.29" />
+    <meta property="og:description" content="Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.29/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.29","item":"https://glyphlang.io/releases/0.1.29/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.29/#article","headline":"Exact large integers","description":"Glyph 0.1.29: Exact large integers. The bigint prelude type, literals 123n, kept distinct from number by tsc (no mixed arithmetic). A bigint field's…","url":"https://glyphlang.io/releases/0.1.29/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.29/#breadcrumb"},"version":"0.1.29","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.29/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.29","item":"https://glyphlang.io/releases/0.1.29/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.29/#article","headline":"bigint for exact large integers like account IDs past 2^53","description":"Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared.","url":"https://glyphlang.io/releases/0.1.29/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.29/#breadcrumb"},"version":"0.1.29","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.29</p>
-      <h1 class="q-title">Exact large integers</h1>
+      <h1 class="q-title">bigint for exact large integers like account IDs past 2^53</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.29</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript and generates runtime validators from the types you write. 0.1.29 is a one-feature release: a <code>bigint</code> type for whole numbers too large for a JavaScript <code>number</code> to hold exactly.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> The <code>bigint</code> prelude type, literals <code>123n</code>, kept distinct from <code>number</code> by <code>tsc</code> (no mixed arithmetic). A <code>bigint</code> field's descriptor rejects a JSON number rather than truncating an account id past 2^53.</li>
             </ul>
+            <p><code>bigint</code> emits as TypeScript's <code>bigint</code>. The lexer accepts the <code>n</code> suffix on an integer literal, separators included (<code>1_000n</code>), and never on a fractional or exponent form, so <code>1.5n</code> does not take the <code>n</code>; that matches JavaScript. A record field typed <code>bigint</code> is validated with <code>typeof x === "bigint"</code>, so a value that arrives as a JSON number fails <code>.parse</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A JavaScript <code>number</code> loses precision past 2<sup>53</sup>, so an account id, a ledger sequence number or a large counter can silently change value when it passes through one. <code>std/decimal</code> in 0.1.28 covered fractional money; this release covers large whole numbers, and together they complete the exact-numbers part of the finance work. The validator matters as much as the type: without it, a large id sent as a JSON number would be truncated on the way in and nothing would complain.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D38 adds <code>bigint</code> as a prelude type. It is different from <code>int</code> (D31) on purpose: <code>int</code> is a <code>number</code> with an integer check at the boundary, while <code>bigint</code> is a separate runtime type that holds any size exactly. Glyph's own checker treats <code>bigint</code> permissively, as it does <code>int</code>, and leaves the separation from <code>number</code> to <code>tsc</code>, which refuses mixed arithmetic. Exactness is checked in CI by a program that adds and multiplies values past 2<sup>53</sup> and exits clean only if every result is right, along with lexer tests for the suffix and an emit test for the type and its validator.</p>
+            <p>The next planned items were refinement types with <code>where</code> and taint tracking, shipped in 0.1.30 and 0.1.31.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Declare an id as <code>bigint</code> and the compiler keeps it out of float arithmetic, while the validator refuses a payload that would have lost digits. Your API has to send such values as something JSON can carry exactly, since a JSON number fails the check. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release adds a type and a literal form, so nothing in it refuses a program 0.1.28 accepted. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/releases/0.1.28/">Glyph 0.1.28</a></li>
+          <li><a href="/releases/0.1.30/">Glyph 0.1.30</a></li>
           <li><a href="/versions/2026-07/#0.1.29">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

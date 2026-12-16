@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A subprocess you can watch while it runs · Glyph 0.1.84</title>
-    <meta name="description" content="Glyph 0.1.84: A subprocess you can watch while it runs. Node builtins have worked out of the box for a while, but child_process only offered the blocking…" />
+    <title>Stream a child process's output with spawn, no @types/node · Glyph 0.1.84</title>
+    <meta name="description" content="Glyph 0.1.84 declares child_process.spawn with typed pipes, so a tool can stream a subprocess's output with nothing installed, and checks against Node." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.84/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.84/" />
-    <meta property="og:title" content="A subprocess you can watch while it runs · Glyph 0.1.84" />
-    <meta property="og:description" content="Glyph 0.1.84: A subprocess you can watch while it runs. Node builtins have worked out of the box for a while, but child_process only offered the blocking…" />
+    <meta property="og:title" content="Stream a child process&#x27;s output with spawn, no @types/node · Glyph 0.1.84" />
+    <meta property="og:description" content="Glyph 0.1.84 declares child_process.spawn with typed pipes, so a tool can stream a subprocess&#x27;s output with nothing installed, and checks against Node." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.84/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.84","item":"https://glyphlang.io/releases/0.1.84/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.84/#article","headline":"A subprocess you can watch while it runs","description":"Glyph 0.1.84: A subprocess you can watch while it runs. Node builtins have worked out of the box for a while, but child_process only offered the blocking…","url":"https://glyphlang.io/releases/0.1.84/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.84/#breadcrumb"},"version":"0.1.84","datePublished":"2026-08-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.84/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.84","item":"https://glyphlang.io/releases/0.1.84/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.84/#article","headline":"Stream a child process's output with spawn, no @types/node","description":"Glyph 0.1.84 declares child_process.spawn with typed pipes, so a tool can stream a subprocess's output with nothing installed, and checks against Node.","url":"https://glyphlang.io/releases/0.1.84/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.84/#breadcrumb"},"version":"0.1.84","datePublished":"2026-08-24"}]}</script>
 
   </head>
   <body>
@@ -378,29 +378,40 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.84</p>
-      <h1 class="q-title">A subprocess you can watch while it runs</h1>
+      <h1 class="q-title">Stream a child process's output with spawn, no @types/node</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.84</span>
         <time class="rel-date" datetime="2026-08-24">24 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.84 declares child_process.spawn with typed pipes, so a tool can stream a subprocess's output with nothing installed, and checks against Node.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Node builtins have worked out of the box for a while, but <code>child_process</code> only offered the blocking calls: run the command, wait, get everything at once. A tool that reports a long build's progress needs the other one, and writing it meant installing <code>@types/node</code> first.</p>
-            <div class="code">
-              <span class="cap">Streaming a child's output as it arrives</span>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its compiler ships type declarations for Node's builtins so you can import them with nothing installed. Those declarations had <code>child_process</code>'s blocking calls only: run the command, wait, get everything at once. A tool that reports a long build's progress needs the other one, and writing it meant installing <code>@types/node</code> first.</p>
 <pre><span class="k">let</span> child = spawn(<span class="s">"git"</span>, [<span class="s">"status"</span>, <span class="s">"--short"</span>])
 
-<span class="cm">// ask for text and node decodes for you, holding back a</span>
-<span class="cm">// character whose bytes straddle two chunks</span>
+<span class="c">// ask for text and node decodes for you, holding back a</span>
+<span class="c">// character whose bytes straddle two chunks</span>
 child.stdout.setEncoding(<span class="s">"utf8"</span>)
 child.stdout.on(<span class="s">"data"</span>, <span class="k">fn</span>(chunk) { io.print(<span class="s">"</span><span class="ip">${</span>chunk<span class="ip">}</span><span class="s">"</span>) })
 child.on(<span class="s">"close"</span>, <span class="k">fn</span>(code) { io.println(<span class="s">"git exited </span><span class="ip">${</span>code<span class="ip">}</span><span class="s">"</span>) })</pre>
-            </div>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>spawn</code>, with the pipes typed the way node types them.</strong> Four overloads matching <code>@types/node</code>, a <code>stream</code> module carrying the <code>Readable</code> and <code>Writable</code> subset, and <code>ChildProcess</code> with nullable pipes beside <code>ChildProcessWithoutNullStreams</code> for the plain call. The pipes sit on the base interface, so a value does not change its guarantee depending on whether you bound it to a local or passed it to a function.</li>
-              <li><span class="tag added">Added</span> <strong>CI proves the shim exports nothing node does not.</strong> A type declared inside an ambient module is exported from it, so a name we invent builds green with nothing installed and fails the moment you install the real package. That is now checked, not watched for: 74 exported names across 15 modules, against <code>@types/node</code> at <code>latest</code>.</li>
-              <li><span class="tag known">Known</span> <strong>Names are checked, shapes are not.</strong> A few declarations still take <code>string</code> where node takes <code>BufferEncoding</code>, and our <code>Readable</code> is an interface where node's is a class, so a duck-typed value compiles here and fails there. Narrowing a declaration people already build on changes a guarantee, so it gets its own release rather than riding along inside a feature.</li>
+              <li><span class="tag added">Added</span> <code>spawn</code>, with the pipes typed the way Node types them. Four overloads matching <code>@types/node</code>, a <code>stream</code> module carrying the <code>Readable</code> and <code>Writable</code> subset, and <code>ChildProcess</code> with nullable pipes beside <code>ChildProcessWithoutNullStreams</code> for the plain call. The pipes sit on the base interface, so a value does not change its guarantee depending on whether you bound it to a local or passed it to a function.</li>
+              <li><span class="tag added">Added</span> CI proves the shim exports nothing Node does not. A type declared inside an ambient module is exported from it, so a name the shim invents builds green with nothing installed and fails the moment you install the real package. That is now checked: 74 exported names across 15 modules, against <code>@types/node</code> at <code>latest</code>.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>It came from the same app that found the <code>@types/node</code> conflict fixed in <a href="/releases/0.1.83/">0.1.83</a>. Without <code>spawn</code>, the failure named the wrong thing twice: <code>TS2305</code> said <code>spawn</code> is not exported, and two <code>TS7006</code> errors said the <code>data</code> and <code>close</code> handlers had implicit <code>any</code> parameters, because with no <code>ChildProcess</code> type there was nothing to type them from.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G126. The first attempt put the pipes only on the return type, which made the guarantee change with the spelling: a local reported "possibly null" (<code>TS18047</code>) while a function parameter reported "property does not exist" (<code>TS2339</code>). With the pipes on the base interface, the shim reports the same codes as the real typings in both places. <code>Readable</code> and <code>Writable</code> live in a <code>stream</code> module because that is where <code>@types/node</code> exports them; declaring them inside <code>child_process</code> would make an import compile until the real package arrived.</p>
+            <p>The signal names sit in a global <code>NodeJS</code> namespace for the same reason: a private-looking type inside the module would be exported from it, and <code>import child_process { spawn, Signals }</code> would compile here and fail under <code>@types/node</code>. A test requires <code>tsc</code> to reject that import. Stream event names stay literal types, which is stricter than <code>@types/node</code>, and errs the safe way: the shim no longer accepts a name the real typings reject.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A Glyph program can start a subprocess, stream its output as it arrives, and act on its exit code, with no dependencies installed. The plain <code>spawn(cmd, args)</code> gives non-null pipes.</p>
+            <p>Names are checked against Node; shapes are not. Five other shim declarations take <code>string</code> where Node takes <code>BufferEncoding</code> (<code>net.Socket.setEncoding</code>, <code>new StringDecoder(...)</code>, <code>Buffer.from(s, enc)</code>, <code>Buffer.byteLength(s, enc)</code>, <code>buf.toString(enc)</code>), and the shim's <code>Readable</code> is an interface where Node's is a class, so a duck-typed value compiles here and fails under <code>@types/node</code>. Narrowing a declaration people already build on changes a guarantee, so it was left for its own release.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The release adds declarations. A program that subscribed to a misspelled stream or process event name would now fail to type-check, since event names are literal types; that matches what the existing <code>net</code> declarations already did.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -413,6 +424,9 @@ child.on(<span class="s">"close"</span>, <span class="k">fn</span>(code) { io.pr
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/releases/0.1.83/">Glyph 0.1.83</a></li>
           <li><a href="/versions/2026-08/#0.1.84">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

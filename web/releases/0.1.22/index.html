@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Interfaces as ordinary types · Glyph 0.1.22</title>
-    <meta name="description" content="Glyph 0.1.22: Interfaces as ordinary types. A structural interface is usable as an ordinary parameter or return type, with member access and structural…" />
+    <title>Structural interfaces as parameter and return types · Glyph 0.1.22</title>
+    <meta name="description" content="Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.22/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.22/" />
-    <meta property="og:title" content="Interfaces as ordinary types · Glyph 0.1.22" />
-    <meta property="og:description" content="Glyph 0.1.22: Interfaces as ordinary types. A structural interface is usable as an ordinary parameter or return type, with member access and structural…" />
+    <meta property="og:title" content="Structural interfaces as parameter and return types · Glyph 0.1.22" />
+    <meta property="og:description" content="Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.22/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.22","item":"https://glyphlang.io/releases/0.1.22/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.22/#article","headline":"Interfaces as ordinary types","description":"Glyph 0.1.22: Interfaces as ordinary types. A structural interface is usable as an ordinary parameter or return type, with member access and structural…","url":"https://glyphlang.io/releases/0.1.22/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.22/#breadcrumb"},"version":"0.1.22","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.22/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.22","item":"https://glyphlang.io/releases/0.1.22/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.22/#article","headline":"Structural interfaces as parameter and return types","description":"Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked.","url":"https://glyphlang.io/releases/0.1.22/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.22/#breadcrumb"},"version":"0.1.22","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.22</p>
-      <h1 class="q-title">Interfaces as ordinary types</h1>
+      <h1 class="q-title">Structural interfaces as parameter and return types</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.22</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that looks like TypeScript, compiles to it, and checks more than <code>tsc</code> does. 0.1.22 is a small release that finishes the interfaces added in 0.1.16.</p>
+            <ul class="changelist">
               <li><span class="tag changed">Changed</span> A structural <code>interface</code> is usable as an ordinary parameter or return type, with member access and structural assignability checked, not only as a generic bound.</li>
             </ul>
+            <p>Before this release an interface worked as a bound, <code>fn f&lt;T: Named&gt;(x: T)</code>, but used directly, as in <code>fn f(x: Named)</code>, it was compared by name. A record that carried every member of the interface was rejected with a false E0211, and reading a member of an interface-typed value went unchecked. The checker now expands the interface into its members: a method becomes a function-typed field, extra members are allowed, and a missing required member is still a mismatch. Member access on an interface value is checked against those members.</p>
+            <p>The release also added ten example programs written in Glyph alone, among them union-find, an LRU cache, a stack-based bytecode VM, a trie, an ordered map, interval-set algebra, checksums (Luhn, Adler-32, Fletcher-16, ISBN) and descriptive statistics.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>D34 promised that an interface is usable as an ordinary type, and the checker only kept half of that promise. A false error on correct code teaches people to work around the checker, which is the opposite of what it is for. The gap appeared while writing a ranking module that used the same <code>Ranked</code> interface both as a bound and as a plain parameter type.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The fix completes D34 and leaves the generic-bound path as it was. Three typechecker tests cover accepting a conforming record, rejecting one with a missing member, and member access.</p>
+            <p>The release also closed G21 as won't-fix. A statement that starts a line with <code>[</code> or <code>(</code> joins onto the line before it, so <code>foo()</code> followed by a line <code>[1, 2]</code> reads as <code>foo()[1, 2]</code>. That is what JavaScript does too. Making newlines significant inside blocks would diverge from JavaScript and break multi-line method chains, so the behaviour stays and the D1 note in the spec documents it, with the workaround of starting such a line with <code>return</code> or another keyword.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can write a function that takes "anything with a <code>name</code> and a <code>score</code>" by naming an interface, the way you would in TypeScript, and the compiler checks callers against it. If a line beginning with a bracket glues onto the previous one, that is expected and matches JavaScript. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a false error removed and member access newly checked. The second can refuse a program 0.1.21 accepted, if it read a member an interface does not declare; add the member to the interface or fix the name.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.16/">Glyph 0.1.16</a></li>
           <li><a href="/versions/2026-07/#0.1.22">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

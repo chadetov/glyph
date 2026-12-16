@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A check that names a type parameter is now E0304, because a type parameter has no runtime check. · Glyph 0.1.147</title>
-    <meta name="description" content="Glyph 0.1.147: A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers is T, is Array&lt;T&gt;…" />
+    <title>Validating a generic type parameter at run time is refused · Glyph 0.1.147</title>
+    <meta name="description" content="Glyph 0.1.147 refuses is T, json.parse&lt;T&gt; and T.parse(v) on a type parameter, which used to run the check of a module type with the same name." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.147/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.147/" />
-    <meta property="og:title" content="A check that names a type parameter is now E0304, because a type parameter has no runtime check. · Glyph 0.1.147" />
-    <meta property="og:description" content="Glyph 0.1.147: A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers is T, is Array&lt;T&gt;…" />
+    <meta property="og:title" content="Validating a generic type parameter at run time is refused · Glyph 0.1.147" />
+    <meta property="og:description" content="Glyph 0.1.147 refuses is T, json.parse&lt;T&gt; and T.parse(v) on a type parameter, which used to run the check of a module type with the same name." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.147/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.147","item":"https://glyphlang.io/releases/0.1.147/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.147/#article","headline":"A check that names a type parameter is now E0304, because a type parameter has no runtime check.","description":"Glyph 0.1.147: A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers is T, is Array<T>…","url":"https://glyphlang.io/releases/0.1.147/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.147/#breadcrumb"},"version":"0.1.147","datePublished":"2026-11-19"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.147/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.147","item":"https://glyphlang.io/releases/0.1.147/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.147/#article","headline":"Validating a generic type parameter at run time is refused","description":"Glyph 0.1.147 refuses is T, json.parse<T> and T.parse(v) on a type parameter, which used to run the check of a module type with the same name.","url":"https://glyphlang.io/releases/0.1.147/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.147/#breadcrumb"},"version":"0.1.147","datePublished":"2026-11-19"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,30 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.147</p>
-      <h1 class="q-title">A check that names a type parameter is now E0304, because a type parameter has no runtime check.</h1>
+      <h1 class="q-title">Validating a generic type parameter at run time is refused</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.147</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.147 refuses is T, json.parse&lt;T&gt; and T.parse(v) on a type parameter, which used to run the check of a module type with the same name.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers <code>is T</code>, <code>is Array&lt;T&gt;</code>, <code>json.parse&lt;T&gt;</code>, <code>Box.parse&lt;T&gt;(v)</code>, and <code>T.parse(v)</code> or <code>T.is(v)</code> where <code>T</code> is the parameter.</p>
+<p>Glyph is a typed language for writing TypeScript programs with fewer holes: you write <code>.glyph</code> files, and the compiler checks them before emitting TypeScript. Records get a generated runtime check, so <code>json.parse&lt;T&gt;</code>, <code>T.parse(v)</code> and <code>is T</code> can validate data from outside. A type parameter has no such check, since it is erased at run time.</p>
+<p>A check that names a type parameter is now E0304, because a type parameter has no runtime check. This covers <code>is T</code>, <code>is Array&lt;T&gt;</code> and the other part forms, <code>json.parse&lt;T&gt;</code>, <code>Box.parse&lt;T&gt;(v)</code>, and <code>T.parse(v)</code>, <code>T.is(v)</code> or <code>T.schema</code> where <code>T</code> is the parameter, in a <code>match</code> arm, a nested lambda or a <code>&lt;case is …&gt;</code> inside a generic component. The message reads <code>cannot validate `Doc`: `Doc` is a type parameter of `h`, which has no runtime check</code>.</p>
+<p>Before, inside <code>fn h&lt;Doc&gt;</code> in a module that also declares a <code>type Doc</code>, these quietly ran the record's check while the code treated the result as the type parameter. Some passed <code>glyph check</code> and <code>tsc</code> outright and checked values against the wrong type; others crashed at run time. The parameter is now found by scope, so a module-level type with the same name never stands in for it.</p>
 
-            <p>Before, inside <code>fn h&lt;Doc&gt;</code> in a module that also declares a <code>type Doc</code>, these quietly ran the record's check while the code treated the result as the type parameter. Some passed <code>glyph check</code> and <code>tsc</code> outright and checked values against the wrong type; others crashed at run time. The parameter is now found by scope, so a module-level type with the same name never stands in for it.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A program that checks data against one type and then uses it as another is the bug a runtime check exists to prevent (G362). The bare case, <code>is Doc =&gt; v</code> returned as the parameter, was caught by full <code>check</code> through <code>tsc</code> (TS2719), but crashed under <code>run --no-tsc</code> with <code>s.toUpperCase is not a function</code>. In part position, <code>is Array&lt;T&gt;</code> beside a module-level <code>type T</code> passed full <code>check</code> and checked every element against the record, so the default build did not catch every case.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran 0.1.146 and this build on each shape: those that exited 0 before now exit 1, with and without <code>tsc</code>. On every <code>.glyph</code> file in the repository and all 32 example apps, nothing changes. To validate a value whose type is a parameter, take a <code>Schema&lt;T&gt;</code> argument and use <code>json.parse_with</code>.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>Every check that trusts a descriptor and names a type parameter of the enclosing <code>fn</code> or <code>component</code>, bare or as a part at any depth, follows the rule <code>json.parse&lt;T&gt;</code> already had. Both the type name and the value name <code>T</code> are resolved by scope before any lookup. A bare <code>is T</code> with no type of that name moves from E0300 to E0304 so it reads like the shadowed form. A type parameter inside a function type (<code>is Array&lt;fn(T) -&gt; int&gt;</code>) is not refused, because no check looks inside a function. This closes G362.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>To validate a value whose type is a parameter, take a <code>Schema&lt;T&gt;</code> argument and use <code>json.parse_with</code>. The caller, which knows the concrete type, passes its schema, and the generic function never pretends to check a type it cannot see.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. 0.1.146 and this build were run on each shape: those that exited 0 before now exit 1, under <code>check --no-tsc</code> and full <code>check</code>, and <code>tsc</code> accepts all of them. Each ran the module type's check instead of anything the parameter could mean. Measured against 0.1.146, <code>check</code> and <code>fmt</code> are identical on all 467 tracked files, 324 builds and 2832 emitted files are identical, and all 32 apps check the same. If you are refused, switch the call to <code>json.parse_with</code> with a schema argument.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +414,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.143/">Glyph 0.1.143</a></li>
           <li><a href="/versions/2026-11/#0.1.147">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

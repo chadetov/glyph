@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>React hooks are typed by Glyph · Glyph 0.1.206</title>
-    <meta name="description" content="Glyph 0.1.206: React hooks are typed by Glyph. Until now, Glyph left React&#x27;s hooks to tsc. let [count, set_count] = useState(0) compiled, but Glyph did…" />
+    <title>Typed React hooks: useState setter checked as you type · Glyph 0.1.206</title>
+    <meta name="description" content="Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.206/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.206/" />
-    <meta property="og:title" content="React hooks are typed by Glyph · Glyph 0.1.206" />
-    <meta property="og:description" content="Glyph 0.1.206: React hooks are typed by Glyph. Until now, Glyph left React&#x27;s hooks to tsc. let [count, set_count] = useState(0) compiled, but Glyph did…" />
+    <meta property="og:title" content="Typed React hooks: useState setter checked as you type · Glyph 0.1.206" />
+    <meta property="og:description" content="Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.206/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.206","item":"https://glyphlang.io/releases/0.1.206/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.206/#article","headline":"React hooks are typed by Glyph","description":"Glyph 0.1.206: React hooks are typed by Glyph. Until now, Glyph left React's hooks to tsc. let [count, set_count] = useState(0) compiled, but Glyph did…","url":"https://glyphlang.io/releases/0.1.206/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.206/#breadcrumb"},"version":"0.1.206","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.206/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.206","item":"https://glyphlang.io/releases/0.1.206/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.206/#article","headline":"Typed React hooks: useState setter checked as you type","description":"Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type.","url":"https://glyphlang.io/releases/0.1.206/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.206/#breadcrumb"},"version":"0.1.206","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,29 +378,41 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.206</p>
-      <h1 class="q-title">React hooks are typed by Glyph</h1>
+      <h1 class="q-title">Typed React hooks: useState setter checked as you type</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.206</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Until now, Glyph left React's hooks to <code>tsc</code>. <code>let [count, set_count] = useState(0)</code> compiled, but Glyph did not know <code>count</code> was a <code>number</code> or what <code>set_count</code> accepts. A mistake like <code>set_count("a")</code> passed <code>check --no-tsc</code> and the editor said nothing until a full build ran <code>tsc</code>.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and can write React components with JSX. Until now, Glyph left React's hooks to <code>tsc</code>. <code>let [count, set_count] = useState(0)</code> compiled, but Glyph did not know <code>count</code> was a <code>number</code> or what <code>set_count</code> accepts. A mistake like <code>set_count("a")</code> passed <code>check --no-tsc</code> and the editor said nothing until a full build ran <code>tsc</code>.</p>
 
-            <p>With <code>@types/react</code> 18 installed, Glyph now types <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> from a table that CI holds to the installed React types. That gives you:</p>
+            <p>With <code>@types/react</code> 18 installed, Glyph now types <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> from a table that CI holds to the installed React types, under a named import and through <code>import react</code> alike. That gives you:</p>
             <ul>
               <li>refusals at the line <code>tsc</code> would report, in Glyph's own words:
 <pre><code><span class="e">error</span><span class="e">[E0211]</span>: argument type mismatch: expected <span class="q">`SetStateAction&lt;number&gt;`</span>, found <span class="q">`string`</span>: a <span class="q">`string`</span> is neither a <span class="q">`number`</span> nor a <span class="q">`fn(number) -&gt; number`</span></code></pre></li>
               <li>hover that answers: <code>count</code> is <code>number</code>, <code>set_count</code> is <code>Dispatch&lt;SetStateAction&lt;number&gt;&gt;</code>;</li>
               <li>a destructuring of the wrong length, <code>let [a, b, c] = useState(0)</code>, refused with E0230.</li>
             </ul>
+            <p><code>Dispatch</code>, <code>SetStateAction</code> and <code>MutableRefObject</code> can be imported from <code>react</code> and written in annotations. A wrong annotation (<code>let n: string = count</code>) is E0204 and a member typo (<code>count.lenght</code>) is E0210.</p>
             <p>It also fixes a false refusal: a hook pair passed through a generic function and destructured afterwards was refused in 0.1.205, and is accepted now.</p>
 
-            <p>Some uses of a hook pair are still left to <code>tsc</code>. Reading it by index (<code>useState(0)[0]</code>) is not typed yet, and <code>p.push(1)</code> on a pair is not refused yet. Both are scheduled for 0.1.225 (G591, G592). Under <code>@types/react</code> 19 Glyph does not type hooks at all; hover says so. Support for 19 is scheduled for 0.1.224.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Hooks are where most of the state in a React component lives, and Glyph's own checker could see none of it. Hover on a hook result showed nothing useful, and a mistake that <code>tsc</code> would refuse waited for a full build. The gap was G257. Typing hooks from a table, rather than reading React's declarations at compile time, keeps Glyph's own checker fast and in its own words, and the CI check holds the table to the real types.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>set_count("a")</code> on a <code>useState(0)</code> pair exits 0 under 0.1.205's <code>check --no-tsc</code> and 1 under 0.1.206. Full <code>check</code> already exited 1 on it through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both versions.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D82 is the decision: Glyph types React's hooks from a modeled table when the project's installed <code>@types/react</code> has major version 18. A script reads the pinned <code>@types/react</code> 18.3 through the TypeScript API in CI and fails when a modeled hook's overloads, arity, type parameters or tuple return disagree with the declarations. Every refusal the table produces is one <code>tsc</code> makes.</p>
+            <p>Some forms were left to <code>tsc</code> and named: <code>useState()</code> and <code>useRef()</code> with no argument, and <code>useReducer</code>'s three-argument and one-parameter-reducer forms. Under <code>@types/react</code> 19 or none, Glyph does not type hooks at all, and hover says a hook is typed by <code>tsc</code> only, and why.</p>
+            <p>G257 closed with this release. Three follow-ups were filed. Reading a hook pair by index (<code>useState(0)[0]</code>) was undecided rather than typed (G591), and <code>p.push(1)</code> on a pair was not refused (G592); both were fixed in 0.1.227. A pair used as a value against a written type was left undecided (G593). Support for <code>@types/react</code> 19 came in 0.1.226.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>In a Glyph React component, hover on a hook's result tells you its type, and calling a setter with the wrong value is an error at the argument as you type, with a message that says what the setter accepts. If you are on React 18 types, you get this with no configuration.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: <code>set_count("a")</code> on a <code>useState(0)</code> pair exits 0 under 0.1.205's <code>check --no-tsc</code> and 1 under 0.1.206. Full <code>check</code> already exited 1 on it through <code>tsc</code> (TS2345). The todo example and <code>03_react_component</code> pass full <code>check</code> under both versions. The corpus has no <code>@types/react</code>, so those two programs are the measure.</p>
+            <p>A new error here is one <code>tsc</code> already reported on a full build. Fix the value passed to the hook or the annotation.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -413,6 +425,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a><span class="rel-rel-desc">The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.</span></li>
+          <li><a href="/releases/0.1.226/">Glyph 0.1.226</a></li>
           <li><a href="/versions/2026-12/#0.1.206">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

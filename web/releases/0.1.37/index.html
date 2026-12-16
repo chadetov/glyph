@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A misspelled match arm is a compile error, not a silent catch-all · Glyph 0.1.37</title>
-    <meta name="description" content="Glyph 0.1.37: A misspelled match arm is a compile error, not a silent catch-all. A capitalized match arm head is a reference to a variant, not a fresh…" />
+    <title>A typo in a match arm is error E0220, not a hidden catch-all · Glyph 0.1.37</title>
+    <meta name="description" content="Glyph 0.1.37 is a small fix: a match arm naming no variant of the union, such as Loadign for Loading, is error E0220 with a suggestion, not a catch-all." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.37/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.37/" />
-    <meta property="og:title" content="A misspelled match arm is a compile error, not a silent catch-all · Glyph 0.1.37" />
-    <meta property="og:description" content="Glyph 0.1.37: A misspelled match arm is a compile error, not a silent catch-all. A capitalized match arm head is a reference to a variant, not a fresh…" />
+    <meta property="og:title" content="A typo in a match arm is error E0220, not a hidden catch-all · Glyph 0.1.37" />
+    <meta property="og:description" content="Glyph 0.1.37 is a small fix: a match arm naming no variant of the union, such as Loadign for Loading, is error E0220 with a suggestion, not a catch-all." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.37/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.37","item":"https://glyphlang.io/releases/0.1.37/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.37/#article","headline":"A misspelled match arm is a compile error, not a silent catch-all","description":"Glyph 0.1.37: A misspelled match arm is a compile error, not a silent catch-all. A capitalized match arm head is a reference to a variant, not a fresh…","url":"https://glyphlang.io/releases/0.1.37/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.37/#breadcrumb"},"version":"0.1.37","datePublished":"2026-08-04"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.37/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.37","item":"https://glyphlang.io/releases/0.1.37/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.37/#article","headline":"A typo in a match arm is error E0220, not a hidden catch-all","description":"Glyph 0.1.37 is a small fix: a match arm naming no variant of the union, such as Loadign for Loading, is error E0220 with a suggestion, not a catch-all.","url":"https://glyphlang.io/releases/0.1.37/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.37/#breadcrumb"},"version":"0.1.37","datePublished":"2026-08-04"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.37</p>
-      <h1 class="q-title">A misspelled match arm is a compile error, not a silent catch-all</h1>
+      <h1 class="q-title">A typo in a match arm is error E0220, not a hidden catch-all</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.37</span>
         <time class="rel-date" datetime="2026-08-04">4 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.37 is a small fix: a match arm naming no variant of the union, such as Loadign for Loading, is error E0220 with a suggestion, not a catch-all.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A capitalized <code>match</code> arm head is a reference to a variant, not a fresh binding. A typo that names no variant used to be read as a catch-all that made the match look total; now it stops the build and suggests the nearest real variant.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its <code>match</code> must cover every variant of a union or the build fails. 0.1.37 is a small release that closes a hole in that check: a typo in an arm's variant name could make an incomplete match look complete.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A PascalCase arm head that names no variant of the union (<code>Loadign</code> for <code>Loading</code>, or a variant from the wrong union) is now <code>E0220</code> with a nearest-variant suggestion, instead of being read as an irrefutable binding that swallowed the arm. Before, the typo passed exhaustiveness and misrouted values at runtime; the variant you actually skipped is now reported as <code>E0200</code> right alongside. Covers all three arm shapes: bare <code>Loadign</code>, payload-bearing <code>Loadign(x)</code>, and qualified <code>Feed.Loadign</code>. Scope is a union decidable in the same module; a union imported from another file is checked for coverage but not yet for this typo.</li>
+              <li><span class="tag fixed">Fixed</span> A PascalCase arm head that names no variant of the union (<code>Loadign</code> for <code>Loading</code>, or a variant from the wrong union) is now <code>E0220</code> with a nearest-variant suggestion, instead of being read as an irrefutable binding that swallowed the arm. Before, the typo passed exhaustiveness and misrouted values at runtime; the variant you skipped is now reported as <code>E0200</code> right alongside. Covers all three arm shapes: bare <code>Loadign</code>, payload-bearing <code>Loadign(x)</code>, and qualified <code>Feed.Loadign</code>. Scope is a union decidable in the same module; a union imported from another file is checked for coverage but not yet for this typo.</li>
             </ul>
+            <p>The message reads <code>`Loadign` is not a variant of `Feed`; did you mean `Loading`?</code>. Because the misspelled arm counts neither as covering a variant nor as a catch-all, the variant that is still missing gets its own E0200 at the same time, so you see both the typo and its consequence.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The exhaustiveness check read the misspelled head as a fresh binding, and a binding matches anything, so the match looked total. No E0200 fired, <code>glyph build</code> and <code>tsc</code> both passed, and at run time the emitted <code>case</code> for <code>Loadign</code> never matched, so a <code>Loading</code> value fell to the default branch and threw. That is the exact failure exhaustive matching exists to prevent: a missing case that nobody is told about. The constructor form, <code>Loadign(x)</code>, is the common one in practice, since that is how <code>Ok</code>, <code>Err</code> and <code>Some</code> arms are written.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The fix applies D9: a PascalCase name at the head of an arm refers to a variant and is never a binding. A lowercase name is still a binding catch-all, unchanged. The test for "is this head shaped like a constructor" is now one shared function, used by both the exhaustiveness check and the reachability check, so the two cannot disagree.</p>
+            <p>Unions imported from another module keep the old behaviour for now: their coverage check accepts any PascalCase head without checking that it is a member, so an imported typo neither raises E0220 nor surfaces the missing variant. A regression test pins that boundary, and the gap entry for imported unions (G22) records it as the remaining work.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A typo in a variant name is caught at the line where you made it, with a suggestion. If the union is imported, check the spelling yourself on this version; later releases closed that case. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a new error: a match with a misspelled arm compiled under 0.1.36 and is E0220 here, usually with an E0200 beside it. Each such program was already wrong at run time. Fix the spelling and add any arm the E0200 lists.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/releases/0.1.24/">Glyph 0.1.24</a></li>
           <li><a href="/versions/2026-08/#0.1.37">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

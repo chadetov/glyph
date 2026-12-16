@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Taint tracking · Glyph 0.1.31</title>
-    <meta name="description" content="Glyph 0.1.31: Taint tracking. std/taint: Tainted&lt;T&gt; and Trusted&lt;T&gt; are structurally distinct, so a sink typed Trusted&lt;string&gt; (a SQL runner, a shell…" />
+    <title>Catch SQL injection at compile time with Tainted and Trusted · Glyph 0.1.31</title>
+    <meta name="description" content="Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.31/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.31/" />
-    <meta property="og:title" content="Taint tracking · Glyph 0.1.31" />
-    <meta property="og:description" content="Glyph 0.1.31: Taint tracking. std/taint: Tainted&lt;T&gt; and Trusted&lt;T&gt; are structurally distinct, so a sink typed Trusted&lt;string&gt; (a SQL runner, a shell…" />
+    <meta property="og:title" content="Catch SQL injection at compile time with Tainted and Trusted · Glyph 0.1.31" />
+    <meta property="og:description" content="Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.31/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.31","item":"https://glyphlang.io/releases/0.1.31/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.31/#article","headline":"Taint tracking","description":"Glyph 0.1.31: Taint tracking. std/taint: Tainted<T> and Trusted<T> are structurally distinct, so a sink typed Trusted<string> (a SQL runner, a shell…","url":"https://glyphlang.io/releases/0.1.31/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.31/#breadcrumb"},"version":"0.1.31","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.31/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.31","item":"https://glyphlang.io/releases/0.1.31/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.31/#article","headline":"Catch SQL injection at compile time with Tainted and Trusted","description":"Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile.","url":"https://glyphlang.io/releases/0.1.31/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.31/#breadcrumb"},"version":"0.1.31","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.31</p>
-      <h1 class="q-title">Taint tracking</h1>
+      <h1 class="q-title">Catch SQL injection at compile time with Tainted and Trusted</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.31</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript, meant to make the risky parts of a program easy to find and hard to get wrong. 0.1.31 adds one standard-library module, <code>std/taint</code>, which uses the type system to keep untrusted input away from dangerous functions.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> <code>std/taint</code>: <code>Tainted&lt;T&gt;</code> and <code>Trusted&lt;T&gt;</code> are structurally distinct, so a sink typed <code>Trusted&lt;string&gt;</code> (a SQL runner, a shell command) cannot receive a <code>Tainted&lt;string&gt;</code> without going through <code>sanitize</code> first. A SQL injection path becomes a compile error.</li>
             </ul>
+            <p>The module's functions are <code>taint</code> (wrap input you do not trust), <code>sanitize(t, clean)</code> (escape or validate, then trust), <code>trust_unchecked</code> (mark a literal or constant as trusted, and easy to search for), <code>expose</code> (unwrap at the sink) and <code>reveal_tainted</code> (read the raw value to inspect it). Hand a tainted value to a function whose parameter is <code>Trusted&lt;string&gt;</code> and <code>tsc</code> refuses the call with <code>TS2345: 'Tainted&lt;string&gt;' is not assignable to 'Trusted&lt;string&gt;'</code>. At run time either one is just <code>{ value }</code>; the brand exists only in the types.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Injection bugs happen when a string from a request reaches a query, a shell command or an HTML renderer without being escaped. In ordinary TypeScript the raw string and the safe string have the same type, so nothing tells them apart at the call. With two distinct types, the place where a value becomes safe is a visible <code>sanitize</code> call, and every exception is a <code>trust_unchecked</code> a reviewer can search for.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is the first form of Q33 (taint tracking) and it is a discipline enforced by types, not flow analysis. You opt in by typing a sink's parameter <code>Trusted&lt;...&gt;</code>; the compiler does not work out on its own which values are tainted across the program. What it guarantees is narrower and dependable: a call into a sink typed this way cannot take an unsanitized value. A run-based test checks both directions, that the sanitized path passes <code>tsc</code> and that a tainted value at the sink fails it. No D-decision was added, since the module is ordinary library code over existing types.</p>
+            <p>With this, the planned finance and correctness set was complete: <code>std/decimal</code> (0.1.28), <code>bigint</code> (0.1.29), <code>where</code> refinements (0.1.30) and taint.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Type your database and shell helpers' parameters as <code>Trusted&lt;string&gt;</code>, wrap request input with <code>taint</code>, and the compiler shows you every path that skips sanitizing. A sink you leave typed as plain <code>string</code> is not protected. This is an old release; later versions also check that a SQL query's text is fixed when the program is written (D52), so use the newest one.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release only adds a module, so nothing in it refuses a program 0.1.30 accepted. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.30/">Glyph 0.1.30</a></li>
           <li><a href="/versions/2026-07/#0.1.31">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

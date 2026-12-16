@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A lambda parameter has the type you wrote, and is arms narrow · Glyph 0.1.156</title>
-    <meta name="description" content="Glyph 0.1.156: A lambda parameter has the type you wrote, and is arms narrow. A lambda parameter written : unknown used to be indistinguishable from one…" />
+    <title>Lambda parameters typed unknown, and narrowing in is arms · Glyph 0.1.156</title>
+    <meta name="description" content="Glyph 0.1.156 keeps a lambda parameter written : unknown apart from an omitted one, and narrows a value inside a match arm with an is T pattern." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.156/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.156/" />
-    <meta property="og:title" content="A lambda parameter has the type you wrote, and is arms narrow · Glyph 0.1.156" />
-    <meta property="og:description" content="Glyph 0.1.156: A lambda parameter has the type you wrote, and is arms narrow. A lambda parameter written : unknown used to be indistinguishable from one…" />
+    <meta property="og:title" content="Lambda parameters typed unknown, and narrowing in is arms · Glyph 0.1.156" />
+    <meta property="og:description" content="Glyph 0.1.156 keeps a lambda parameter written : unknown apart from an omitted one, and narrows a value inside a match arm with an is T pattern." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.156/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.156","item":"https://glyphlang.io/releases/0.1.156/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.156/#article","headline":"A lambda parameter has the type you wrote, and is arms narrow","description":"Glyph 0.1.156: A lambda parameter has the type you wrote, and is arms narrow. A lambda parameter written : unknown used to be indistinguishable from one…","url":"https://glyphlang.io/releases/0.1.156/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.156/#breadcrumb"},"version":"0.1.156","datePublished":"2026-11-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.156/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.156","item":"https://glyphlang.io/releases/0.1.156/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.156/#article","headline":"Lambda parameters typed unknown, and narrowing in is arms","description":"Glyph 0.1.156 keeps a lambda parameter written : unknown apart from an omitted one, and narrows a value inside a match arm with an is T pattern.","url":"https://glyphlang.io/releases/0.1.156/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.156/#breadcrumb"},"version":"0.1.156","datePublished":"2026-11-21"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.156</p>
-      <h1 class="q-title">A lambda parameter has the type you wrote, and is arms narrow</h1>
+      <h1 class="q-title">Lambda parameters typed unknown, and narrowing in is arms</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.156</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.156 keeps a lambda parameter written : unknown apart from an omitted one, and narrows a value inside a match arm with an is T pattern.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A lambda parameter written <code>: unknown</code> used to be indistinguishable from one with no annotation at all. The parser filled in <code>unknown</code> for the omitted form, so <code>glyph fmt</code> erased an <code>unknown</code> you wrote, the emitted TypeScript dropped it, and <code>fn(p: unknown) -> number { return p + 1 }</code> compiled. Now the two are kept apart. A written <code>unknown</code> is formatted back as written, emitted as <code>(p: unknown)</code>, and full <code>check</code> refuses <code>p + 1</code>. An omitted annotation still emits <code>(p)</code>, and hovering one of its uses says it is not typed here instead of claiming <code>unknown</code>.</p>
-
-            <p>Inside a <code>match</code> arm whose pattern is <code>is T</code>, the value being matched now has type <code>T</code>, when it is a parameter, a <code>let</code> or a module <code>const</code> and <code>T</code> is a primitive or a declared type. Glyph's own checker refuses a misspelled field there without waiting for <code>tsc</code>:</p>
-
+<p>Glyph is a typed language that compiles to readable TypeScript, with a checker of its own that runs before <code>tsc</code>. This release fixes how it records a lambda parameter's annotation and teaches it to narrow inside <code>is</code> arms.</p>
+<p>A lambda parameter written <code>: unknown</code> used to be indistinguishable from one with no annotation at all. The parser filled in <code>unknown</code> for the omitted form, so <code>glyph fmt</code> erased an <code>unknown</code> you wrote, the emitted TypeScript dropped it, and <code>fn(p: unknown) -&gt; number { return p + 1 }</code> compiled. Now the two are kept apart. A written <code>unknown</code> is formatted back as written, emitted as <code>(p: unknown)</code>, and full <code>check</code> refuses <code>p + 1</code> (TS18046). An omitted annotation still emits <code>(p)</code>, and hovering one of its uses says it is not typed here instead of claiming <code>unknown</code>.</p>
+<p>Inside a <code>match</code> arm whose pattern is <code>is T</code>, the value being matched now has type <code>T</code>, when it is a parameter, a <code>let</code> or a module <code>const</code> and <code>T</code> is a primitive or a declared type. Glyph's own checker refuses a misspelled field there without waiting for <code>tsc</code>:</p>
 <pre><code>match v {
     is User =&gt; v.nmae,   // <span class="e">E0210</span>: type <span class="q">`User`</span> has no field <span class="q">`nmae`</span>
     else =&gt; "",
 }</code></pre>
+<p>Hover shows <code>number</code> inside an <code>is number</code> arm and the original type outside it.</p>
 
-            <p>A name that any <code>mut</code> reassigns, including from inside a lambda, is not narrowed, because a call inside the arm could rebind it. That rule is one function, and the constant-query check for <code>sqlite.Sql</code> from 0.1.155 now reads the same function, so the two cannot disagree about which names are fixed. Container patterns such as <code>is Array&lt;X&gt;</code> do not narrow yet (G415), and an omitted annotation does not take its type from the call it is passed to yet (G414).</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>An annotation you wrote should never disappear. Because the formatter and the emitter could not tell <code>: unknown</code> from nothing, an explicit <code>unknown</code> stopped protecting anything: the TypeScript had no annotation, so the parameter was typed from context and <code>p + 1</code> passed (G412). Without narrowing, Glyph's checker saw the matched value as <code>unknown</code> inside an <code>is User</code> arm, so it could not catch <code>v.nmae</code>, and only <code>tsc</code> did (G413).</p>
 
-            <h3>Breaking</h3>
-            <p>A lambda written with <code>: unknown</code> that uses the parameter as something else now fails full <code>check</code> (0.1.155 exits 0, 0.1.156 exits 1). A misspelled field inside an <code>is</code> arm now fails <code>check --no-tsc</code> too; full <code>check</code> already refused it through <code>tsc</code>. No tracked <code>.glyph</code> file or example app is affected: all 32 apps give identical diagnostics and byte-identical TypeScript under both versions.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D53 records the omitted annotation as its own state, "not typed here", judged by no rule, while a written <code>unknown</code> is the judged <code>unknown</code>. No stage tells the two apart by matching the name <code>unknown</code> or a span.</p>
+<p>The first narrowing rule only checked for a rebinding inside the arm, and it was unsound: a lambda defined before the <code>match</code> and called inside the arm could rebind the value, so <code>v.name</code> typed as <code>string</code> and <code>glyph run</code> printed <code>undefined</code>. The shipped rule narrows a name only when no <code>mut</code> reassigns it anywhere in its scope, nested lambdas included. That rule is one function, and the constant-query check for <code>sqlite.Sql</code> from 0.1.155 now reads the same function, so the two cannot disagree about which names are fixed. Container patterns such as <code>is Array&lt;X&gt;</code> do not narrow yet (G415), and an omitted annotation does not take its type from the call it is passed to yet (G414, fixed in 0.1.158).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Writing <code>: unknown</code> on a lambda parameter now means what it says and survives formatting. Inside an <code>is</code> arm, editor hover and Glyph's own checks know the narrowed type, so a typo in a field name is caught at the speed of <code>check --no-tsc</code>. If you reassign a matched name with <code>mut</code> somewhere in its scope, it is not narrowed; bind it to a fresh <code>let</code> first.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. A lambda written with <code>: unknown</code> that uses the parameter as something else now fails full <code>check</code> (0.1.155 exits 0, 0.1.156 exits 1); no tracked file writes one. A misspelled field inside an <code>is</code> arm now fails <code>check --no-tsc</code> under this build where the published 0.1.155 exited 0; full <code>check</code> already refused it through <code>tsc</code>. All 32 apps give identical diagnostics and byte-identical TypeScript under both versions. E0238's help for an unannotated sync lambda now repeats an omitted parameter bare, <code>fn(id)</code>, where it printed <code>fn(id: unknown)</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.158/">Glyph 0.1.158</a></li>
           <li><a href="/versions/2026-11/#0.1.156">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

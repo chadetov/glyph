@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Drop to TypeScript when you need to, and bound your concurrency · Glyph 0.1.35</title>
-    <meta name="description" content="Glyph 0.1.35: Drop to TypeScript when you need to, and bound your concurrency. The last four of the sixteen gaps the webhook app surfaced. Interop is now…" />
+    <title>Call hand-written TypeScript and limit concurrency to N · Glyph 0.1.35</title>
+    <meta name="description" content="Glyph 0.1.35 adds import extern/name for hand-written .ts files that tsc checks with your code, task.pool for N-at-a-time work, and fuller Node http types." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.35/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.35/" />
-    <meta property="og:title" content="Drop to TypeScript when you need to, and bound your concurrency · Glyph 0.1.35" />
-    <meta property="og:description" content="Glyph 0.1.35: Drop to TypeScript when you need to, and bound your concurrency. The last four of the sixteen gaps the webhook app surfaced. Interop is now…" />
+    <meta property="og:title" content="Call hand-written TypeScript and limit concurrency to N · Glyph 0.1.35" />
+    <meta property="og:description" content="Glyph 0.1.35 adds import extern/name for hand-written .ts files that tsc checks with your code, task.pool for N-at-a-time work, and fuller Node http types." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.35/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.35","item":"https://glyphlang.io/releases/0.1.35/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.35/#article","headline":"Drop to TypeScript when you need to, and bound your concurrency","description":"Glyph 0.1.35: Drop to TypeScript when you need to, and bound your concurrency. The last four of the sixteen gaps the webhook app surfaced. Interop is now…","url":"https://glyphlang.io/releases/0.1.35/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.35/#breadcrumb"},"version":"0.1.35","datePublished":"2026-08-04"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.35/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.35","item":"https://glyphlang.io/releases/0.1.35/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.35/#article","headline":"Call hand-written TypeScript and limit concurrency to N","description":"Glyph 0.1.35 adds import extern/name for hand-written .ts files that tsc checks with your code, task.pool for N-at-a-time work, and fuller Node http types.","url":"https://glyphlang.io/releases/0.1.35/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.35/#breadcrumb"},"version":"0.1.35","datePublished":"2026-08-04"}]}</script>
 
   </head>
   <body>
@@ -378,19 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.35</p>
-      <h1 class="q-title">Drop to TypeScript when you need to, and bound your concurrency</h1>
+      <h1 class="q-title">Call hand-written TypeScript and limit concurrency to N</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.35</span>
         <time class="rel-date" datetime="2026-08-04">4 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.35 adds import extern/name for hand-written .ts files that tsc checks with your code, task.pool for N-at-a-time work, and fuller Node http types.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>The last four of the sixteen gaps the webhook app surfaced. Interop is now first-class in both directions, and "at most N at a time" is a one-liner.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and lives inside the npm ecosystem. 0.1.35 closes the last four of the sixteen gaps the webhook receiver from 0.1.34 surfaced: a sanctioned way to call your own TypeScript, and a limit on how many tasks run at once.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>import extern/&lt;name&gt;</code> reaches hand-written TypeScript under <code>&lt;src&gt;/extern/</code>: for a node-stream loop, a <code>new Promise</code>, anything Glyph can't spell. The build stages it, <code>tsc</code> type-checks it with your Glyph code (a wrong argument is a real error), and a rebuild never deletes it. Relative imports stay illegal in Glyph source; this is the one reserved, greppable path to a local <code>.ts</code>.</li>
+              <li><span class="tag added">Added</span> <code>import extern/&lt;name&gt;</code> reaches hand-written TypeScript under <code>&lt;src&gt;/extern/</code>: for a node-stream loop, a <code>new Promise</code>, anything Glyph can't spell. The build stages it, <code>tsc</code> type-checks it with your Glyph code (a wrong argument is a type error), and a rebuild never deletes it. Relative imports stay illegal in Glyph source; this is the one reserved, greppable path to a local <code>.ts</code>.</li>
               <li><span class="tag added">Added</span> <code>task.pool(limit, tasks)</code> runs task thunks with at most <code>limit</code> in flight and joins the results in order. A fast task starts the next immediately, so "dispatch to N destinations, K at a time" no longer needs a hand-rolled batch loop.</li>
               <li><span class="tag changed">Changed</span> The bundled node shim covers the common http-server surface (<code>req.on("error")</code>, <code>server.listen(port, callback)</code>, optional <code>writeHead</code>/<code>end</code> args), so a hand-written extern server type-checks with nothing installed; <code>@types/node</code> still supplies the full surface when present.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Some code is easier to write in TypeScript: a stream read loop, a <code>new Promise</code> around a callback API. Before this release, a local <code>.ts</code> file had no supported place to live, and the build's cleanup pass removed any <code>.ts</code> in the output it had not emitted itself, so a hand-placed file vanished on the next build. Bounded concurrency was the other gap: <code>task.all</code> runs everything at once, and the alternative was a batch loop that waits for the slowest task in each batch before starting the next.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The extern path keeps D15's rule that Glyph source has no relative imports. Instead, one reserved prefix, <code>extern/</code>, maps to <code>&lt;src&gt;/extern/</code>, and every use is found by searching for <code>import extern/</code>. The build copies that directory into the output, the emitter writes a relative specifier for it the way it does for a sibling module, and the cleanup pass skips it. Because <code>tsc</code> checks the extern together with the Glyph code, the boundary is typed in both directions. The D15 note in the spec and the external-imports guide describe it.</p>
+            <p><code>task.pool</code> is fail-fast like <code>all</code>. It runs a worker pool pulling from a shared index rather than fixed batches, and a test records the peak number of tasks in flight and checks it never exceeds the limit. The shim additions match the shapes in <code>@types/node</code>, so code written against the shim also checks against the full declarations.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>When Glyph cannot express something, you can write that one piece in TypeScript next to your Glyph code and still have it type-checked against its callers. Keep it small: code under <code>extern/</code> gets none of Glyph's own checks. If you call a rate-limited API, <code>task.pool</code> keeps you under the limit. This is an old release; use the newest version, where the standard library covers much of what needed an extern here.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show additions only: a new import prefix, a new function and wider declarations. Nothing in them refuses a program 0.1.34 accepted. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -403,6 +417,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/releases/0.1.34/">Glyph 0.1.34</a></li>
           <li><a href="/versions/2026-08/#0.1.35">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

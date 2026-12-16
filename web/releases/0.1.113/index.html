@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The playground was showing you different TypeScript · Glyph 0.1.113</title>
-    <meta name="description" content="Glyph 0.1.113: The playground was showing you different TypeScript. The compiler and the playground assembled the emit context separately, and the…" />
+    <title>Browser playground emitted a weaker validator than build · Glyph 0.1.113</title>
+    <meta name="description" content="Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.113/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.113/" />
-    <meta property="og:title" content="The playground was showing you different TypeScript · Glyph 0.1.113" />
-    <meta property="og:description" content="Glyph 0.1.113: The playground was showing you different TypeScript. The compiler and the playground assembled the emit context separately, and the…" />
+    <meta property="og:title" content="Browser playground emitted a weaker validator than build · Glyph 0.1.113" />
+    <meta property="og:description" content="Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.113/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.113","item":"https://glyphlang.io/releases/0.1.113/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.113/#article","headline":"The playground was showing you different TypeScript","description":"Glyph 0.1.113: The playground was showing you different TypeScript. The compiler and the playground assembled the emit context separately, and the…","url":"https://glyphlang.io/releases/0.1.113/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.113/#breadcrumb"},"version":"0.1.113","datePublished":"2026-09-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.113/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.113","item":"https://glyphlang.io/releases/0.1.113/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.113/#article","headline":"Browser playground emitted a weaker validator than build","description":"Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids.","url":"https://glyphlang.io/releases/0.1.113/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.113/#breadcrumb"},"version":"0.1.113","datePublished":"2026-09-05"}]}</script>
 
   </head>
   <body>
@@ -378,26 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.113</p>
-      <h1 class="q-title">The playground was showing you different TypeScript</h1>
+      <h1 class="q-title">Browser playground emitted a weaker validator than build</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.113</span>
         <time class="rel-date" datetime="2026-09-05">5 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>The compiler and the playground assembled the emit context separately, and the playground assembled an empty one. The same source file produced three differences, and one of them mattered:</p>
+            <p>Glyph is a typed language that compiles to readable TypeScript, and the website has a playground that compiles Glyph in your browser through WebAssembly. The compiler and the playground assembled their emit context separately, and the playground assembled an empty one. The same source file produced three differences, and one of them mattered:</p>
             <div class="code">
               <span class="cap">Row.is, from glyph build</span>
 <pre>(value <span class="k">as</span> <span class="t">Record</span>&lt;<span class="t">string</span>, <span class="t">unknown</span>&gt;).kind === <span class="s">"red"</span> || ... === <span class="s">"blue"</span></pre>
               <span class="cap">Row.is, from the playground</span>
 <pre><span class="del">(value <span class="k">as</span> <span class="t">Record</span>&lt;<span class="t">string</span>, <span class="t">unknown</span>&gt;).kind !== <span class="k">undefined</span></span></pre>
             </div>
-            <p>The page was showing a validator that accepts <code>{ kind: 42 }</code> for a type whose declaration forbids it, and <code>Row.parse</code> had no rejecting branch at all. For a language, that is not a rendering difference.</p>
-            <h3>One scan, and an honest note where it cannot reach</h3>
-            <p>The scan behind the six emit tables now lives in one place and both surfaces use it. The emitted bytes are unchanged on both sides, and the compiler lost its hand-rolled copy.</p>
-            <p>That does not make the two outputs identical, and it cannot. Every one of those tables is keyed by the source module of an imported name, so all six answer questions about sibling files, and the playground holds one file. The obstacle was never the database: the scan is a pass over parsed syntax and takes none. It is that the other files are not in your browser.</p>
-            <p>So the playground names what it is assuming. Every import that is not <code>std</code> or <code>extern</code> is listed, with what <code>glyph build</code> would write instead. A module that imports only <code>std</code> lists nothing and the notice does not appear, because absence has to mean absence here too.</p>
-            <p class="rel-note">The diagnostic half is fixed outright rather than disclosed: the playground runs the same lints and reads severity from each diagnostic, so an unused import arrives as a warning the way it does from <code>glyph check</code>. Two comments that claimed the playground ran the same front end as <code>glyph build</code> now say what is actually true.</p>
+            <p>The page was showing a validator that accepts <code>{ kind: 42 }</code> for a type whose declaration forbids it, and <code>Row.parse</code> had no rejecting branch at all. The third difference was a type import that a type stripper could not link.</p>
+            <p>The scan behind the six emit tables now lives in one place and both surfaces use it. The emitted bytes are unchanged on both sides, and the CLI lost its hand-rolled copy. The playground also runs the same lints as <code>glyph check</code> and reads severity from each diagnostic, so an unused import arrives as a warning, as it does on the command line. This is a small release: that one change, done carefully.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Two surfaces that emit TypeScript from the same Glyph must emit the same TypeScript. A program that compiles to different output depending on which tool you asked is two languages with one name, and the playground is often the first thing a visitor runs. Two comments in the code claimed the playground ran the same front end as <code>glyph build</code>; they now say what is true.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Sharing the scan does not make the two outputs identical, and it cannot. Every one of those tables is keyed by the source module of an imported name, so all six answer questions about sibling files, and the playground holds one file. The obstacle was never the compiler's database, since the scan is a pass over parsed syntax and takes none. It is that the other files are not in your browser.</p>
+            <p>So the playground names what it is assuming. Every import that is not <code>std</code> or <code>extern</code> is listed, with what <code>glyph build</code> would write instead. A module that imports only <code>std</code> lists nothing and the notice does not appear, because absence has to mean absence. Closing the remaining difference would need a multi-file playground, which is a product decision rather than a compiler one; the shared scan already accepts many modules.</p>
+            <p>This closes the emit and diagnostic halves of G170 as far as one file allows. A regression was caught during the work: deriving the module set only from files that parsed meant a syntax error in one file silently rewrote another file's import path. An unparseable file now stays in the set. G202, the playground's build steps pinning a different <code>wasm-bindgen-cli</code> from its manifest, was filed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>What the playground shows for a single file is what <code>glyph build</code> writes, and where it has to guess about another module, it tells you. To see the exact output for a multi-file program, run <code>glyph build</code> locally.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>No Breaking marker. The command-line compiler's output is byte-identical to 0.1.112's for the same input, so nothing in a project changes. Only the playground's output and warnings differ, and they now match the CLI.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -410,6 +421,8 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/start/">Start Here · your first Glyph program in 10 minutes</a><span class="rel-rel-desc">Scaffold a Glyph project with npx, run it, break it on purpose, read the compiler error and fix it. Ten minutes, nothing installed globally.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
           <li><a href="/versions/2026-09/#0.1.113">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

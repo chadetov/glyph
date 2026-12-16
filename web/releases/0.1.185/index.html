@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A function value's parameters are compared, and function types are printed · Glyph 0.1.185</title>
-    <meta name="description" content="Glyph 0.1.185: A function value&#x27;s parameters are compared, and function types are printed. Glyph compared a function value&#x27;s return type with the…" />
+    <title>Callback parameter types checked, with readable signatures · Glyph 0.1.185</title>
+    <meta name="description" content="Glyph 0.1.185 compares a callback's parameter types with the function type its slot declares, and error messages print both signatures and where they part." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.185/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.185/" />
-    <meta property="og:title" content="A function value&#x27;s parameters are compared, and function types are printed · Glyph 0.1.185" />
-    <meta property="og:description" content="Glyph 0.1.185: A function value&#x27;s parameters are compared, and function types are printed. Glyph compared a function value&#x27;s return type with the…" />
+    <meta property="og:title" content="Callback parameter types checked, with readable signatures · Glyph 0.1.185" />
+    <meta property="og:description" content="Glyph 0.1.185 compares a callback&#x27;s parameter types with the function type its slot declares, and error messages print both signatures and where they part." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.185/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.185","item":"https://glyphlang.io/releases/0.1.185/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.185/#article","headline":"A function value's parameters are compared, and function types are printed","description":"Glyph 0.1.185: A function value's parameters are compared, and function types are printed. Glyph compared a function value's return type with the…","url":"https://glyphlang.io/releases/0.1.185/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.185/#breadcrumb"},"version":"0.1.185","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.185/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.185","item":"https://glyphlang.io/releases/0.1.185/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.185/#article","headline":"Callback parameter types checked, with readable signatures","description":"Glyph 0.1.185 compares a callback's parameter types with the function type its slot declares, and error messages print both signatures and where they part.","url":"https://glyphlang.io/releases/0.1.185/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.185/#breadcrumb"},"version":"0.1.185","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.185</p>
-      <h1 class="q-title">A function value's parameters are compared, and function types are printed</h1>
+      <h1 class="q-title">Callback parameter types checked, with readable signatures</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.185</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.185 compares a callback's parameter types with the function type its slot declares, and error messages print both signatures and where they part.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph compared a function value's return type with the function type its position declared, but never its parameters. <code>takes_cb(fn(x: number) -&gt; string { .. })</code> where <code>fn(string) -&gt; string</code> is declared passed <code>check --no-tsc</code>, and so did a callback taking a <code>number</code> passed to <code>array.map</code> over strings. When the return did differ, the message read <code>expected `function`, found `function`</code>.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and its own checker runs in the editor and before <code>tsc</code>. This release completes how that checker compares one function type with another.</p>
+<p>Glyph compared a function value's return type with the function type its position declared, but never its parameters. <code>takes_cb(fn(x: number) -&gt; string { .. })</code> where <code>fn(string) -&gt; string</code> is declared passed <code>check --no-tsc</code>, and so did a callback taking a <code>number</code> passed to <code>array.map</code> over strings. When the return did differ, the message read <code>expected `function`, found `function`</code>.</p>
+<p>Parameters are now compared too, the safe way round: the slot's argument has to be accepted by the function's parameter. A function taking more required parameters than the slot passes is refused; one taking fewer is fine, as in TypeScript. A generic function value like <code>id&lt;T&gt;</code> is fitted to the slot before it is compared, and if it cannot be fitted it is left to <code>tsc</code> rather than refused.</p>
+<p>Every message about two function types now prints both signatures and says where they part, for example <code>expected `fn(string) -&gt; string`, found `fn(number) -&gt; string`: parameter 1: the slot passes a `string`, which the function's `number` parameter does not take</code>. A <code>sort</code> comparator's parameter types are now checked against the array's element type as well, finishing what 0.1.181 started.</p>
 
-            <p>Parameters are now compared too, the safe way round: the slot's argument has to be accepted by the function's parameter. A function taking more required parameters than the slot passes is refused; one taking fewer is fine, as in TypeScript. A generic function value like <code>id&lt;T&gt;</code> is fitted to the slot before it is compared, and if it can't be fitted it is left to <code>tsc</code> rather than refused. A method member of an interface is compared the same way, which is stricter than TypeScript's method bivariance on purpose.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A callback whose parameter type is wrong is a common mistake, and half of a function type comparison catches only half of them (G491). The <code>function</code>/<code>function</code> message was its own gap (G434): it named nothing a reader could fix, which breaks the rule that a diagnostic names the types involved.</p>
 
-            <p>Every message about two function types now prints both signatures and says where they part, for example <code>expected `fn(string) -&gt; string`, found `fn(number) -&gt; string`: parameter 1: the slot passes a `string`, which the function's `number` parameter does not take</code>. A <code>sort</code> comparator's parameter types are now checked against the array's element type as well.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D40 now orders the comparison: kind (sync or async), then arity, then each parameter, then the return, with <code>void</code> on either side skipped. A pairing undecided at any position is not refused. A method member of an interface is compared the same way, which is stricter than TypeScript's method bivariance on purpose, and D40 says so. The explanation sentence is part of the message rather than the JSON <code>cause</code> field, which keeps naming the declaration at fault.</p>
+<p><code>glyph query assignable</code> answers for function types instead of UNDETERMINED, and four cases in the repository's checks pin its answers. <code>glyph_impact</code> still does not decide a function read as a value (G531), and a generic function value whose shape cannot fit (<code>fn first&lt;T&gt;(xs: Array&lt;T&gt;)</code> where <code>fn(string) -&gt; number</code> is declared) is still left to <code>tsc</code> (G532). This closes G491 and G434.</p>
 
-            <p><code>glyph query assignable</code> answers for function types instead of UNDETERMINED. <code>glyph_impact</code> still does not decide a function read as a value (G531), and a generic function value whose shape cannot fit (<code>fn first&lt;T&gt;(xs: Array&lt;T&gt;)</code> where <code>fn(string) -&gt; number</code> is declared) is still left to <code>tsc</code> (G532).</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A callback with the wrong parameter type is caught where you pass it, and the message shows both signatures and the first position that differs, so the fix is usually one word.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>takes_cb(fn(x: number) -&gt; string { return "n" })</code> exits 0 under 0.1.184's <code>check --no-tsc</code> and 1 under 0.1.185. Every new refusal is one <code>tsc</code> makes, except a method member's parameter, which is Glyph's stricter rule. Across the 375 programs the corpus script measures, three error messages now print signatures where they printed <code>function</code>; no exit code changed.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. <code>takes_cb(fn(x: number) -&gt; string { return "n" })</code> exits 0 under the published 0.1.183's and 0.1.184's <code>check --no-tsc</code> and 1 under 0.1.185; full <code>check</code> exits 1 under all of them (TS2345 before, E0211 now). Every new refusal is one <code>tsc</code> makes, except a method member's parameter, which is Glyph's stricter rule. Across the 375 programs the corpus script measures, three error messages now print signatures where they printed <code>function</code>; no exit code changed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/impact/">Can the compiler tell me what a change will break?</a><span class="rel-rel-desc">glyph_impact takes the declaration you are about to change and the edit, and answers with a verdict and a reason for every site, before you touch the file.</span></li>
+          <li><a href="/releases/0.1.159/">Glyph 0.1.159</a></li>
           <li><a href="/versions/2026-11/#0.1.185">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><code>std/http</code> can serve a web page, not just JSON · Glyph 0.1.46</title>
-    <meta name="description" content="Glyph 0.1.46: std/http can serve a web page, not just JSON. A response was { status, body } with nowhere to put a header, and the server chose the…" />
+    <title>Serve HTML, set headers and send a 302 redirect in std/http · Glyph 0.1.46</title>
+    <meta name="description" content="Glyph 0.1.46 gives std/http responses headers, adds html, redirect, with_header and form parsing, and strips header bytes that split or crash a response." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.46/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.46/" />
-    <meta property="og:title" content="&lt;code&gt;std/http&lt;/code&gt; can serve a web page, not just JSON · Glyph 0.1.46" />
-    <meta property="og:description" content="Glyph 0.1.46: std/http can serve a web page, not just JSON. A response was { status, body } with nowhere to put a header, and the server chose the…" />
+    <meta property="og:title" content="Serve HTML, set headers and send a 302 redirect in std/http · Glyph 0.1.46" />
+    <meta property="og:description" content="Glyph 0.1.46 gives std/http responses headers, adds html, redirect, with_header and form parsing, and strips header bytes that split or crash a response." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.46/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.46","item":"https://glyphlang.io/releases/0.1.46/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.46/#article","headline":"std/http can serve a web page, not just JSON","description":"Glyph 0.1.46: std/http can serve a web page, not just JSON. A response was { status, body } with nowhere to put a header, and the server chose the…","url":"https://glyphlang.io/releases/0.1.46/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.46/#breadcrumb"},"version":"0.1.46","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.46/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.46","item":"https://glyphlang.io/releases/0.1.46/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.46/#article","headline":"Serve HTML, set headers and send a 302 redirect in std/http","description":"Glyph 0.1.46 gives std/http responses headers, adds html, redirect, with_header and form parsing, and strips header bytes that split or crash a response.","url":"https://glyphlang.io/releases/0.1.46/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.46/#breadcrumb"},"version":"0.1.46","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.46</p>
-      <h1 class="q-title"><code>std/http</code> can serve a web page, not just JSON</h1>
+      <h1 class="q-title">Serve HTML, set headers and send a 302 redirect in std/http</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.46</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.46 gives std/http responses headers, adds html, redirect, with_header and form parsing, and strips header bytes that split or crash a response.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A response was <code>{ status, body }</code> with nowhere to put a header, and the server chose the content type from the body's shape: a string went out as <code>text/plain</code>, anything else as JSON. So a 302 <code>Location</code> and a <code>text/html</code> page were both unspellable, and the only way to serve a browser was to write your own server on <code>node:http</code> in a hand-written <code>.ts</code> file, which puts your entire request path outside the type checker. A URL shortener in the repo was doing exactly that, in 121 lines it should never have had to write.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with a small HTTP server in its standard library. Before 0.1.46 a response was <code>{ status, body }</code> with nowhere to put a header, and the server chose the content type from the body's shape: a string went out as <code>text/plain</code>, anything else as JSON. So a 302 <code>Location</code> and a <code>text/html</code> page were both unspellable, and the only way to serve a browser was to write your own server on <code>node:http</code> in a hand-written <code>.ts</code> file, which puts your entire request path outside the type checker. A URL shortener in the repository was doing exactly that, in 121 lines it should never have had to write.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>Response</code> carries <code>headers: Record&lt;string, string&gt;</code>, and three constructors build one: <code>html(status, body)</code>, <code>redirect(status, location)</code>, and <code>with_header(resp, name, value)</code>, which returns a new response because Glyph has no record-field mutation. The field is required rather than optional, so reading <code>resp.headers</code> never needs an absence check.</li>
               <li><span class="tag added">Added</span> <code>form(req)</code> parses an <code>x-www-form-urlencoded</code> body into a <code>Record&lt;string, string&gt;</code>, decoding <code>+</code> as a space along with percent escapes. It reads the raw body, so <code>req.body</code> is unchanged for handlers that parse it themselves.</li>
@@ -394,6 +395,19 @@
               <li><span class="tag known">Known</span> There is no percent encoding for building a URL, so the shortener still hand-writes <code>url_encode</code>. On the client side there is still no request timeout, no redirect policy, no <code>head</code>, and no final URL after a redirect.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/shortlink/main.glyph</code> is rewritten with the shim deleted: 615 lines to 494, imports nothing outside <code>std</code>, and still serves the form, the HTML, and the 302.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Serving a page, redirecting after a form post and setting a cookie are basic web work. When the standard library cannot express them, the server moves into hand-written TypeScript and everything it touches loses Glyph's checks. The emoji crash is a good example of why the boundary matters: Node's <code>writeHead</code> throws on characters it will not write, outside the server's error handling, so a redirect to a URL a user typed with an emoji in it brought the process down.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p><code>headers</code> is required because nothing in the repository built a <code>Response</code> literal directly, so the field could not be forgotten and never needs an absence check. <code>json</code> and <code>text</code> keep their signatures and set their own content type. Header values have every character outside tab, printable ASCII and Latin-1 removed: stripping only CR and LF would have closed response splitting and left the crash open. On the client side, response header names are now lowercased, which closes the visible half of G52. A key repeated in a form body keeps the last value.</p>
+            <p>The release describes its main gain as abstraction that buys verifiability: a boundary that had to be TypeScript moves back inside the checker, and a redirect or a content type has one spelling you can search for. <code>serve</code> stays pending while the server listens, so <code>main</code> needs no loop to stay alive, and a failure to bind comes back as an <code>Err</code>. An integration test drives a Glyph handler and checks the bytes on the wire, injected CR and LF and an emoji included.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A small web app with HTML pages, forms and redirects can be written entirely in Glyph. This is an old release; the HTTP client gained timeouts and a browser-safe version in later releases, so use the newest one.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Programs that built responses through <code>json</code> and <code>text</code> send the same bytes as before. Code that built a <code>Response</code> as a literal, or a hand-written server that declared its own, needs a <code>headers</code> field now; use the constructors instead.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.44/">Glyph 0.1.44</a></li>
           <li><a href="/versions/2026-08/#0.1.46">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

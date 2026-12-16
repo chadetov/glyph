@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A match that could not compile no longer type-checks clean first · Glyph 0.1.105</title>
-    <meta name="description" content="Glyph 0.1.105: A match that could not compile no longer type-checks clean first. Seven places in the checker each decided whether a match had a catch-all…" />
+    <title>Non-exhaustive match on bool reported at check, not emit · Glyph 0.1.105</title>
+    <meta name="description" content="Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.105/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.105/" />
-    <meta property="og:title" content="A match that could not compile no longer type-checks clean first · Glyph 0.1.105" />
-    <meta property="og:description" content="Glyph 0.1.105: A match that could not compile no longer type-checks clean first. Seven places in the checker each decided whether a match had a catch-all…" />
+    <meta property="og:title" content="Non-exhaustive match on bool reported at check, not emit · Glyph 0.1.105" />
+    <meta property="og:description" content="Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.105/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.105","item":"https://glyphlang.io/releases/0.1.105/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.105/#article","headline":"A match that could not compile no longer type-checks clean first","description":"Glyph 0.1.105: A match that could not compile no longer type-checks clean first. Seven places in the checker each decided whether a match had a catch-all…","url":"https://glyphlang.io/releases/0.1.105/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.105/#breadcrumb"},"version":"0.1.105","datePublished":"2026-09-03"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.105/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.105","item":"https://glyphlang.io/releases/0.1.105/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.105/#article","headline":"Non-exhaustive match on bool reported at check, not emit","description":"Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first.","url":"https://glyphlang.io/releases/0.1.105/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.105/#breadcrumb"},"version":"0.1.105","datePublished":"2026-09-03"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.105</p>
-      <h1 class="q-title">A match that could not compile no longer type-checks clean first</h1>
+      <h1 class="q-title">Non-exhaustive match on bool reported at check, not emit</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.105</span>
         <time class="rel-date" datetime="2026-09-03">3 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Seven places in the checker each decided whether a match had a catch-all arm, and they did not agree. Four of them treated a capitalised bare name as one, on the reasoning that a boolean has no constructors so the name must be a variable.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and refuses a <code>match</code> that does not cover every case. To do that it has to know when an arm is a catch-all that absorbs everything left. Seven places in the checker each decided that, and they did not agree. Four of them treated a capitalised bare name as a catch-all, on the reasoning that a boolean has no constructors, so the name must be a variable.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre><span class="k">match</span> ready {
@@ -399,9 +400,21 @@
 <span class="add"><span class="c">// now:    E0209 non-exhaustive match on bool:</span></span>
 <span class="add"><span class="c">//         `false` not covered</span></span></pre>
             </div>
-            <p>The reasoning was wrong, and the rest of the compiler had already settled it: a capitalised name in a pattern resolves as a reference, not a binding, and every emitted form turns it into a tag test. A pattern that binds nothing and tests a tag absorbs nothing, so calling it a catch-all certified a match the emitter could not build. The compiler was saying your program was fine and that it could not compile it.</p>
-            <p>All seven now ask one question, and it takes the strict answer wherever two readings were defensible.</p>
-            <p class="rel-note">Nothing that compiled before is rejected now. Across 31 applications, the corpus, the negative tests and the paired demos, every diagnostic is unchanged and all 1,149 emitted TypeScript files are byte-identical. The cases that changed are ones the old checker passed and then failed later.</p>
+            <p>The reasoning was wrong, and the rest of the compiler had already settled it: a capitalised name in a pattern resolves as a reference to something, not a new binding, and every emitted form turns it into a tag test. A pattern that binds nothing and tests a tag absorbs nothing, so calling it a catch-all certified a match the emitter could not build. The compiler was saying the program was fine and that it could not compile it.</p>
+            <p>All of those sites now call one function, and it takes the strict answer wherever two readings were defensible. This is a small release on purpose: that one change is all it carries.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>One question with several answers inside a compiler is how a check ends up passing a program that fails later. This one mattered beyond the bug, because the next release, 0.1.106, records which match arms cover which variants, and a disagreement here would have been recorded too. Fixing it alone first meant any change in diagnostics could be traced to this and nothing else.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The rule is the one D9 states: a PascalCase name at the head of a pattern is a reference to a variant, never a binding. The new function takes the kind of scrutinee as an argument, because two things do depend on it: a lowercase name is a binding unless the union declares it as a variant, and an object pattern made only of bindings absorbs a record and nothing else. Where two readings were defensible, the strict one was taken. An object pattern counts only over a record, so <code>match b { { } =&gt; 1 }</code> still reports E0209. An array pattern is never a catch-all, because arrays have their own exact length check.</p>
+            <p>The one-line version, treating any pattern that cannot fail as a catch-all, was turned down because it would have silenced that E0209. The release closes G168. A related asymmetry, G169, was deliberately left for later because it belongs to a different rule and folding it in would have spoiled the empty diagnostic diff this release was judged by.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write a <code>match</code> that mixes literals and names, the error now comes from the checker, says which case is missing, and shows up in the editor, instead of an "not implemented yet" from the emitter at build time.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. Across 31 applications, 62 corpus files, 36 negative tests, 7 checked cases and an outside app, every diagnostic is unchanged and all 1,149 emitted TypeScript files are byte-identical. The programs whose result changed are ones the old checker passed and the emitter then refused, so nothing that built before is rejected now. No change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -414,6 +427,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.106/">Glyph 0.1.106</a></li>
           <li><a href="/versions/2026-09/#0.1.105">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>new for class-based npm clients · Glyph 0.1.26</title>
-    <meta name="description" content="Glyph 0.1.26: new for class-based npm clients. new Client(args) for interop, type-checked against the real constructor (pg&#x27;s new Pool, mongodb&#x27;s new…" />
+    <title>Use pg, MongoDB and Kafka clients: new for npm classes · Glyph 0.1.26</title>
+    <meta name="description" content="Glyph 0.1.26 adds new for class-based npm clients such as pg's Pool and kafkajs's Kafka, checked by tsc against the package constructor. No class syntax." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.26/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.26/" />
-    <meta property="og:title" content="new for class-based npm clients · Glyph 0.1.26" />
-    <meta property="og:description" content="Glyph 0.1.26: new for class-based npm clients. new Client(args) for interop, type-checked against the real constructor (pg&#x27;s new Pool, mongodb&#x27;s new…" />
+    <meta property="og:title" content="Use pg, MongoDB and Kafka clients: new for npm classes · Glyph 0.1.26" />
+    <meta property="og:description" content="Glyph 0.1.26 adds new for class-based npm clients such as pg&#x27;s Pool and kafkajs&#x27;s Kafka, checked by tsc against the package constructor. No class syntax." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.26/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.26","item":"https://glyphlang.io/releases/0.1.26/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.26/#article","headline":"new for class-based npm clients","description":"Glyph 0.1.26: new for class-based npm clients. new Client(args) for interop, type-checked against the real constructor (pg's new Pool, mongodb's new…","url":"https://glyphlang.io/releases/0.1.26/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.26/#breadcrumb"},"version":"0.1.26","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.26/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.26","item":"https://glyphlang.io/releases/0.1.26/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.26/#article","headline":"Use pg, MongoDB and Kafka clients: new for npm classes","description":"Glyph 0.1.26 adds new for class-based npm clients such as pg's Pool and kafkajs's Kafka, checked by tsc against the package constructor. No class syntax.","url":"https://glyphlang.io/releases/0.1.26/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.26/#breadcrumb"},"version":"0.1.26","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.26</p>
-      <h1 class="q-title">new for class-based npm clients</h1>
+      <h1 class="q-title">Use pg, MongoDB and Kafka clients: new for npm classes</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.26</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.26 adds new for class-based npm clients such as pg's Pool and kafkajs's Kafka, checked by tsc against the package constructor. No class syntax.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag added">Added</span> <code>new Client(args)</code> for interop, type-checked against the real constructor (<code>pg</code>'s <code>new Pool</code>, <code>mongodb</code>'s <code>new MongoClient</code>, <code>kafkajs</code>'s <code>new Kafka</code>). It exists only to construct a type from a package; Glyph gains no <code>class</code> declarations of its own.</li>
+            <p>Glyph is a statically typed language that compiles to TypeScript and uses npm packages directly, against their own published types. 0.1.26 is a one-feature release: a <code>new</code> expression for constructing classes that come from npm.</p>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> <code>new Client(args)</code> for interop, type-checked against the package's own constructor (<code>pg</code>'s <code>new Pool</code>, <code>mongodb</code>'s <code>new MongoClient</code>, <code>kafkajs</code>'s <code>new Kafka</code>). It exists only to construct a type from a package; Glyph gains no <code>class</code> declarations of its own.</li>
             </ul>
+            <p><code>new &lt;callee&gt;(&lt;args&gt;)</code>, optionally with type arguments, emits a TypeScript <code>new</code> as written. <code>tsc</code> checks it against the package's constructor, so a wrong argument is TS2345 mapped to your Glyph line, and a callee that does not exist is E0103 from Glyph. The callee is a member or index chain that does not swallow a call, so <code>new a.b.C(x).m()</code> means <code>(new a.b.C(x)).m()</code>. It was checked against the published <code>kafkajs</code> types: <code>new Kafka({...})</code>, <code>.producer()</code> and <code>await ...connect()</code> all type-check.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>After <code>std/sqlite</code> the question was whether every database and message broker would need its own wrapper in the standard library. It does not: the general npm path already handled them, except that most of these clients are classes and Glyph had no <code>new</code>. <code>pg</code>, <code>mongodb</code>, <code>ioredis</code> and <code>kafkajs</code> were reachable only through <code>extern_ts</code>, whose result is typed <code>unknown</code>. Clients built by a factory function, such as <code>node-redis</code>'s <code>createClient()</code> or <code>mysql2</code>'s <code>createConnection()</code>, already worked.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D37 adds <code>new</code> as an interop constructor only. Glyph has no <code>class</code> declarations and gains none, so the language stays function-oriented while class-based libraries become ordinary to use instead of escape-hatch material. <code>new</code> may only construct a type that comes from an npm package, a <code>.types</code> declaration or <code>extern_ts</code>.</p>
+            <p>The instance is opaque to Glyph's own checker, with no <code>.parse</code> descriptor, exactly like an imported <code>.d.ts</code> type; <code>tsc</code> supplies its type. Unlike <code>extern_ts</code>, it is not an unchecked hole, and every use can be found by searching for <code>new</code>. The word moved from the list of TypeScript reserved words refused by the resolver (E0109) to a Glyph keyword handled by the parser.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A Postgres pool, a MongoDB client or a Kafka producer can be created in Glyph and used with full <code>tsc</code> checking, with no adapter and no escape hatch. Values those clients return are typed by the package, not validated at run time; parse them into your own types where the data matters. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. <code>new</code> is now a keyword, but it was already refused as a name by E0109 since 0.1.19, so this does not refuse a program 0.1.25 accepted. If you constructed a client through <code>extern_ts</code>, you can replace it with <code>new</code> and get a typed result.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.25/">Glyph 0.1.25</a></li>
           <li><a href="/versions/2026-07/#0.1.26">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

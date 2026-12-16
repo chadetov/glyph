@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An escape inside the ${} of a "..." string is a parse error · Glyph 0.1.169</title>
-    <meta name="description" content="Glyph 0.1.169: An escape inside the ${} of a &quot;...&quot; string is a parse error. A nested string literal inside the ${} of a &quot;...&quot; string could only be…" />
+    <title>Escaped quotes inside a template interpolation are refused · Glyph 0.1.169</title>
+    <meta name="description" content="Glyph 0.1.169 makes a backslash inside the ${} of a &quot;...&quot; string a parse error (E0002), with help to bind the value first or use a triple-quoted string." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.169/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.169/" />
-    <meta property="og:title" content="An escape inside the ${} of a &quot;...&quot; string is a parse error · Glyph 0.1.169" />
-    <meta property="og:description" content="Glyph 0.1.169: An escape inside the ${} of a &quot;...&quot; string is a parse error. A nested string literal inside the ${} of a &quot;...&quot; string could only be…" />
+    <meta property="og:title" content="Escaped quotes inside a template interpolation are refused · Glyph 0.1.169" />
+    <meta property="og:description" content="Glyph 0.1.169 makes a backslash inside the ${} of a &quot;...&quot; string a parse error (E0002), with help to bind the value first or use a triple-quoted string." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.169/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.169","item":"https://glyphlang.io/releases/0.1.169/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.169/#article","headline":"An escape inside the ${} of a \"...\" string is a parse error","description":"Glyph 0.1.169: An escape inside the ${} of a \"...\" string is a parse error. A nested string literal inside the ${} of a \"...\" string could only be…","url":"https://glyphlang.io/releases/0.1.169/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.169/#breadcrumb"},"version":"0.1.169","datePublished":"2026-11-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.169/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.169","item":"https://glyphlang.io/releases/0.1.169/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.169/#article","headline":"Escaped quotes inside a template interpolation are refused","description":"Glyph 0.1.169 makes a backslash inside the ${} of a \"...\" string a parse error (E0002), with help to bind the value first or use a triple-quoted string.","url":"https://glyphlang.io/releases/0.1.169/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.169/#breadcrumb"},"version":"0.1.169","datePublished":"2026-11-23"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.169</p>
-      <h1 class="q-title">An escape inside the ${} of a "..." string is a parse error</h1>
+      <h1 class="q-title">Escaped quotes inside a template interpolation are refused</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.169</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.169 makes a backslash inside the ${} of a &quot;...&quot; string a parse error (E0002), with help to bind the value first or use a triple-quoted string.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A nested string literal inside the <code>${}</code> of a <code>"..."</code> string could only be written with escapes, as in <code>"a${f(\"x\")}"</code>. That spelling existed to get around the rule that says to bind such a value with <code>let</code> first. It also left every position after the escape a few bytes early, so 0.1.165 had to stop <code>glyph fix</code> from touching anything there.</p>
-
-            <p>Now a backslash inside the <code>${}</code> of a <code>"..."</code> string is E0002, pointing at the escape, and the help is written from your code:</p>
-
+<p>Glyph is a statically typed language that compiles to readable TypeScript. Its strings use <code>"..."</code> with <code>${}</code> interpolation, and a <code>"""..."""</code> form for text with quotes in it. This release refuses one spelling that only existed as a workaround.</p>
+<p>A nested string literal inside the <code>${}</code> of a <code>"..."</code> string could only be written with escapes, as in <code>"a${f(\"x\")}"</code>. That spelling existed to get around the rule that says to bind such a value with <code>let</code> first. It also left every position after the escape a few bytes early, so 0.1.165 had to stop <code>glyph fix</code> from touching anything there.</p>
+<p>Now a backslash inside the <code>${}</code> of a <code>"..."</code> string is E0002, pointing at the escape, and the help is written from your code:</p>
 <pre class="wraps"><code><span class="e">[E0002]</span> <span class="q">`\"`</span> is an escape inside the <span class="q">`${}`</span> of a <span class="q">`"..."`</span> string, which Glyph does not allow
 <span class="f">Help:</span> ... Bind the value with <span class="q">`let`</span> and interpolate the name: <span class="q">`let label = x + "é"`</span>, then <span class="q">`"a${label}"`</span>. Or write the whole string as <span class="q">`"""a${x + "é"}"""`</span>, which reads a string literal inside <span class="q">`${}`</span> as written.</code></pre>
+<p>Triple-quoted strings are unchanged, and so is an escape outside the <code>${}</code>, such as <code>"a\n${x}"</code> or <code>"\${x}"</code>. When the text around the <code>${}</code> holds an escape, the help names the <code>"""</code> form only in words, since a <code>"""</code> string would not decode it.</p>
 
-            <p>Triple-quoted strings are unchanged, and so is an escape outside the <code>${}</code>, such as <code>"a\n${x}"</code> or <code>"\${x}"</code>. When the text around the <code>${}</code> holds an escape, the help names the <code>"""</code> form only in words, since a <code>"""</code> string would not decode it.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>The escape made the source and the decoded text different lengths inside the interpolation, so every node after it sat a few bytes early (G441). 0.1.164 fixed positions everywhere else, and 0.1.165 found that a <code>glyph fix</code> rename in this region could land on the wrong copy of identical text. A guard declined every fix there. Removing the spelling removes the region, which is simpler than keeping a second position map and a guard around it.</p>
 
-            <p>Two related changes. <code>glyph fmt</code> no longer rewrites a one-line <code>"""</code> template into the <code>"..."</code> spelling; it used to turn valid code into the form this release refuses. And with that region gone, the guard that stopped <code>glyph fix</code> after an escape is removed, so a rename inside a <code>"""</code> interpolation that holds an escape now applies instead of being declined.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D22 states the rule. Every escape form is refused inside a <code>"..."</code> interpolation, decided from the lexer's record of which source bytes each character came from. A <code>"..."</code> string nested inside a <code>"""</code> interpolation is still a <code>"..."</code> string, so its own <code>${}</code> is held to the rule. The first version of the help named <code>f("x")</code> whatever the program held; the shipped one computes the hoist from the interpolation it refuses, and both spellings it writes are applied in a test and print the same text.</p>
+<p>D12 records a formatter change that came with it. <code>glyph fmt</code> no longer rewrites a one-line <code>"""</code> template into the <code>"..."</code> spelling; it used to turn valid code into the form this release refuses. And with the region gone, the guard that stopped <code>glyph fix</code> after an escape is removed, so a rename inside a <code>"""</code> interpolation that holds an escape now applies instead of being declined. Two follow-ups went to the polish lane: G452 (a nested case that gets the generic help) and G453 (a <code>"""</code> string has no way to hold a literal <code>${</code>).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under full <code>check</code> as well as <code>--no-tsc</code>: <code>"a${f(\"x\")}"</code> exits 0 under 0.1.168 and 1 under 0.1.169. No tracked program had such an escape, so nothing in the corpus changed.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Inside an interpolation, either bind the value with <code>let</code> first or switch the whole string to <code>"""</code>. Both read more plainly than escaped quotes, and every position inside a template is now exact by construction.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking, under full <code>check</code> as well as <code>--no-tsc</code>: <code>"a${f(\"x\")}"</code> exits 0 under the published 0.1.167 and 1 under 0.1.169. Across 283 units and the 87 other tracked <code>.glyph</code> files, built one at a time under both binaries, nothing changed; the one backslash inside a <code>${}</code> in the repository is inside a <code>"""</code> string. Apply either spelling the help writes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/parse-errors/">When a parse fails, do I find out why?</a><span class="rel-rel-desc">A failing parse names the field, says which rule the value broke, quotes the where predicate it violated, and tags the issue with a code you can branch on.</span></li>
+          <li><a href="/releases/0.1.164/">Glyph 0.1.164</a></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
           <li><a href="/versions/2026-11/#0.1.169">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

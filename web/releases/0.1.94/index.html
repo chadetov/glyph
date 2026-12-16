@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A red-black tree, written in Glyph · Glyph 0.1.94</title>
-    <meta name="description" content="Glyph 0.1.94: A red-black tree, written in Glyph. There is no compiler change in this release. What it carries is an application…" />
+    <title>A generic red-black tree with Okasaki balance in Glyph · Glyph 0.1.94</title>
+    <meta name="description" content="Glyph 0.1.94 has no compiler change. It ships a leaderboard app on an order-statistics red-black tree whose balance function is now writable." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.94/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.94/" />
-    <meta property="og:title" content="A red-black tree, written in Glyph · Glyph 0.1.94" />
-    <meta property="og:description" content="Glyph 0.1.94: A red-black tree, written in Glyph. There is no compiler change in this release. What it carries is an application…" />
+    <meta property="og:title" content="A generic red-black tree with Okasaki balance in Glyph · Glyph 0.1.94" />
+    <meta property="og:description" content="Glyph 0.1.94 has no compiler change. It ships a leaderboard app on an order-statistics red-black tree whose balance function is now writable." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.94/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.94","item":"https://glyphlang.io/releases/0.1.94/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.94/#article","headline":"A red-black tree, written in Glyph","description":"Glyph 0.1.94: A red-black tree, written in Glyph. There is no compiler change in this release. What it carries is an application…","url":"https://glyphlang.io/releases/0.1.94/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.94/#breadcrumb"},"version":"0.1.94","datePublished":"2026-08-29"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.94/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.94","item":"https://glyphlang.io/releases/0.1.94/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.94/#article","headline":"A generic red-black tree with Okasaki balance in Glyph","description":"Glyph 0.1.94 has no compiler change. It ships a leaderboard app on an order-statistics red-black tree whose balance function is now writable.","url":"https://glyphlang.io/releases/0.1.94/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.94/#breadcrumb"},"version":"0.1.94","datePublished":"2026-08-29"}]}</script>
 
   </head>
   <body>
@@ -378,31 +378,29 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.94</p>
-      <h1 class="q-title">A red-black tree, written in Glyph</h1>
+      <h1 class="q-title">A generic red-black tree with Okasaki balance in Glyph</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.94</span>
         <time class="rel-date" datetime="2026-08-29">29 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.94 has no compiler change. It ships a leaderboard app on an order-statistics red-black tree whose balance function is now writable.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>There is no compiler change in this release. What it carries is an application, <code>examples/apps/leaderboard/main.glyph</code>, and the reason to cut a version for it is that the application compiles. Three of the last four releases each fixed a piece of one shape: a match arm that nests a constructor pattern inside another constructor pattern&rsquo;s field, over a union that names itself in its own payload and carries type parameters while doing it. That shape is Okasaki&rsquo;s <code>balance</code>, the four rotation cases of a red-black tree. Here it is, written out and running.</p>
-            <p>The app is a speedrun leaderboard over an append-only JSON log. Every command re-reads the log and folds it into the tree, then answers by walking down it: a player&rsquo;s rank, the top N, how many submissions fall inside a score range. Each node carries its subtree size, which is what makes those O(log n) instead of a pass over every entry, and a submitted score is refined at the point it leaves plain text, so <code>-3</code> is rejected as <code>expected Score (int where value &gt;= 0)</code> and <code>2.5</code> as <code>expected Score (int)</code>.</p>
-            <div class="code">
-              <span class="cap">tree.glyph</span>
-<pre><span class="k">module</span> tree
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, with tagged unions and pattern matching that the compiler checks for every case. There is no compiler change in this release. What it carries is an application, <code>examples/apps/leaderboard/main.glyph</code>, and the reason to cut a version for it is that the application compiles. Three of the previous four releases each fixed a piece of one shape: a match arm that nests a constructor pattern inside another constructor pattern's field, over a union that names itself in its own payload and carries type parameters while doing it. That shape is Okasaki's <code>balance</code>, the four rotation cases of a red-black tree. Here it is, written out and running.</p>
+<pre><code><span class="k">module</span> tree
 
 <span class="k">pub</span> <span class="k">type</span> <span class="t">Color</span> =
   | <span class="t">Red</span>
   | <span class="t">Black</span>
 
-<span class="add"><span class="k">pub</span> <span class="k">type</span> <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; =
+<span class="k">pub</span> <span class="k">type</span> <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; =
   | <span class="t">Leaf</span>
-  | <span class="t">Node</span>({ color: <span class="t">Color</span>, left: <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt;, key: <span class="t">K</span>, value: <span class="t">V</span>, right: <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; })</span>
+  | <span class="t">Node</span>({ color: <span class="t">Color</span>, left: <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt;, key: <span class="t">K</span>, value: <span class="t">V</span>, right: <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; })
 
 <span class="c">// The left-left rotation: a Black node whose Red child has a Red child.</span>
 <span class="k">pub</span> <span class="k">fn</span> balance&lt;<span class="t">K</span>, <span class="t">V</span>&gt;(t: <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt;) <span class="op">-&gt;</span> <span class="t">Tree</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; {
   <span class="k">return</span> <span class="k">match</span> t {
-    <span class="add">Node({ color: Black, left: Node({ color: Red, left: Node({ color: Red, left: a, key: xk, value: xv, right: b }), key: yk, value: yv, right: c }), key: zk, value: zv, right: d })</span> <span class="op">=&gt;</span> <span class="t">Node</span>(
+    <span class="t">Node</span>({ color: <span class="t">Black</span>, left: <span class="t">Node</span>({ color: <span class="t">Red</span>, left: <span class="t">Node</span>({ color: <span class="t">Red</span>, left: a, key: xk, value: xv, right: b }), key: yk, value: yv, right: c }), key: zk, value: zv, right: d }) <span class="op">=&gt;</span> <span class="t">Node</span>(
       {
         color: <span class="t">Red</span>,
         left: <span class="t">Node</span>({ color: <span class="t">Black</span>, left: a, key: xk, value: xv, right: b }),
@@ -413,14 +411,27 @@
     ),
     other <span class="op">=&gt;</span> other,
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>leaderboard</code>, an order-statistics red-black tree with a CLI on it.</strong> A persistent tree keyed by score, augmented with subtree sizes, answering rank, top-N and range-count queries over a log it never rewrites. It is the eleventh single-file app in <code>examples/</code>.</li>
-              <li><span class="tag changed">Changed</span> <strong>Nothing in the compiler.</strong> No Rust source moved between 0.1.93 and this release, so the binary behaves identically. If you are already on 0.1.93 there is nothing here to upgrade for.</li>
-              <li><span class="tag known">Known</span> <strong>The union has to be declared in the module that matches on it.</strong> Import it from a sibling and spell the import as a namespace (<code>import tree</code>, then <code>tree.Node({ left: tree.Node({ key: k }) })</code>) and the arm is <code>E0300</code>, where the named-import spelling of the same program compiles. A <code>match</code> on an imported generic union is also not checked for missing variants, so it can omit one, build clean, pass <code>tsc --strict</code>, and throw. The missing-variant check is fixed in 0.1.95; the namespace spelling is still open.</li>
-              <li><span class="tag known">Known</span> <strong>An imported payload union still goes by the name&rsquo;s shape.</strong> Unchanged from 0.1.93: a capitalized variant in payload position dispatches, a lowercase one stops the build at <code>E0305</code>, and <code>Ok(Point)</code> over a record fails through <code>tsc</code> naming a <code>.tag</code> you never wrote.</li>
+              <li><span class="tag added">Added</span> <code>leaderboard</code>, an order-statistics red-black tree with a CLI on it. A persistent tree keyed by score, augmented with subtree sizes, answering rank, top-N and range-count queries over a log it never rewrites. It is the eleventh single-file app in <code>examples/</code>.</li>
+              <li><span class="tag changed">Changed</span> Nothing in the compiler. No Rust source moved between 0.1.93 and this release, so the binary behaves identically.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The app is a speedrun leaderboard over an append-only JSON log. Every command re-reads the log and folds it into the tree, then answers by walking down it: a player's rank, the top N, how many submissions fall inside a score range. Each node carries its subtree size, recomputed by the one constructor helper every other function goes through, so a size cannot drift from its children, and those queries are O(log n) instead of a pass over every entry.</p>
+            <p>None of the union fixes behind it was found by asking whether a red-black tree would compile. They came out of apps that stopped on a gap, and out of reviewing the fixes for those apps. This one did not stop.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Every piece of <code>balance</code> was a separate gap, closed one release at a time. G137 gave an object pattern's field a pattern of its own (D44) and G139 carried a nested arm across a module boundary, both in <a href="/releases/0.1.90/">0.1.90</a>. G141 and G142 stopped a type parameter on a union from making the nested arm unmatchable and the match unchecked, in <a href="/releases/0.1.91/">0.1.91</a>. G130 and G145 stopped a variant name in payload position from binding where it should test, in <a href="/releases/0.1.93/">0.1.93</a>.</p>
+            <p>The input boundary is one line, <code>type Score = int where value &gt;= 0</code>, a D39 refinement. A submitted score is checked at the point it leaves plain text, and the rejection names the rule: <code>-3</code> is <code>expected Score (int where value &gt;= 0)</code> and <code>2.5</code> is <code>expected Score (int)</code>, rather than a clamp or a truncation.</p>
+            <p>The release check also found that the bug-report template's version placeholder had become one more string each release must update, with nothing checking it. The version gate now checks it.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you are already on 0.1.93 there is nothing here to upgrade for. The app is a worked example of a generic, self-referential union with deep nested patterns, if you want to see what that looks like in Glyph.</p>
+            <p>What the app does not touch, so nothing is read into its being green: the union is declared in the module that matches on it. Import it from a sibling with a namespace (<code>import tree</code>, then <code>tree.Node({ left: tree.Node({ key: k }) })</code>) and the arm is E0300 (G140), where the named-import spelling compiles. A <code>match</code> on an imported generic union was also not checked for missing variants in this version; that was fixed in 0.1.95 as G148. The imported-union coverage check never looks inside a payload (G143), and a lowercase variant of an imported payload union stops at E0305 (G147), unchanged from 0.1.93.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. No compiler source changed from 0.1.93, so no program behaves differently and no source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -433,6 +444,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/releases/0.1.90/">Glyph 0.1.90</a></li>
+          <li><a href="/releases/0.1.93/">Glyph 0.1.93</a></li>
           <li><a href="/versions/2026-08/#0.1.94">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Stdlib functions with an optional parameter are published as their call forms · Glyph 0.1.195</title>
-    <meta name="description" content="Glyph 0.1.195: Stdlib functions with an optional parameter are published as their call forms. A few stdlib functions take an optional last argument…" />
+    <title>Optional parameters in stdlib signatures, as call forms · Glyph 0.1.195</title>
+    <meta name="description" content="Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.195/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.195/" />
-    <meta property="og:title" content="Stdlib functions with an optional parameter are published as their call forms · Glyph 0.1.195" />
-    <meta property="og:description" content="Glyph 0.1.195: Stdlib functions with an optional parameter are published as their call forms. A few stdlib functions take an optional last argument…" />
+    <meta property="og:title" content="Optional parameters in stdlib signatures, as call forms · Glyph 0.1.195" />
+    <meta property="og:description" content="Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.195/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.195","item":"https://glyphlang.io/releases/0.1.195/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.195/#article","headline":"Stdlib functions with an optional parameter are published as their call forms","description":"Glyph 0.1.195: Stdlib functions with an optional parameter are published as their call forms. A few stdlib functions take an optional last argument…","url":"https://glyphlang.io/releases/0.1.195/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.195/#breadcrumb"},"version":"0.1.195","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.195/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.195","item":"https://glyphlang.io/releases/0.1.195/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.195/#article","headline":"Optional parameters in stdlib signatures, as call forms","description":"Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form.","url":"https://glyphlang.io/releases/0.1.195/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.195/#breadcrumb"},"version":"0.1.195","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.195</p>
-      <h1 class="q-title">Stdlib functions with an optional parameter are published as their call forms</h1>
+      <h1 class="q-title">Optional parameters in stdlib signatures, as call forms</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.195</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A few stdlib functions take an optional last argument: <code>string.pad_end</code>, <code>pad_start</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>array.slice</code> and <code>json.stringify</code>, plus <code>set.create</code> and <code>collections.deque</code>. <code>glyph llms</code> and <code>AGENTS.md</code> printed each one with a single signature in which every parameter looked required. An agent reading <code>fn(string, number, string) -&gt; string</code> for <code>pad_end</code> had no way to know the third argument could be left out. Glyph's function types cannot spell an optional parameter, so no single signature was right.</p>
+            <p>Glyph is a TypeScript-shaped language that compiles to TypeScript and ships a typed standard library, whose signatures it also publishes as data through <code>glyph llms</code>. This is a small release that corrects how eight of those signatures are published. No checking rule changed.</p>
+            <p>A few stdlib functions take an optional last argument: <code>string.pad_end</code>, <code>pad_start</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>array.slice</code> and <code>json.stringify</code>, plus <code>set.create</code> and <code>collections.deque</code>. <code>glyph llms</code> and <code>AGENTS.md</code> printed each one with a single signature in which every parameter looked required. Someone reading <code>fn(string, number, string) -&gt; string</code> for <code>pad_end</code> had no way to know the third argument could be left out. Glyph's function types cannot spell an optional parameter, so no single signature was right.</p>
 
             <p>These eight rows now publish their call forms instead, shortest first. <code>pad_end</code> is listed as <code>fn(string, number) -&gt; string</code> and <code>fn(string, number, string) -&gt; string</code>. In <code>glyph llms --json</code> each row carries <code>call_forms</code>, <code>signature: null</code>, and a <code>signature_absent</code> sentence that says which parameter may be left out. <code>json.stringify</code> keeps its <code>?</code> slots and its <code>signature_partial</code> note.</p>
 
-            <p>The checker already enforced these rows: a missing or extra argument is E0213, and a <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is E0200. <code>AGENTS.md</code> still told agents the rows were untyped (G626), and that paragraph is rewritten to say they are modeled and to read <code>call_forms</code>.</p>
+            <p>The checker already enforced these rows: a missing or extra argument is E0213, and a <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is E0200. <code>AGENTS.md</code> still said the rows were untyped (G626), and that paragraph is rewritten to say they are modeled and to read <code>call_forms</code>. The same claim is corrected in the stdlib reference and the spec.</p>
 
-            <h3>Breaking</h3>
-            <p>No. No program changes its exit code. <code>pad_end(s, 4)</code> and <code>pad_end(s, 4, "-")</code> pass under 0.1.194 and 0.1.195 alike. Across the 376 programs the corpus script measures, the output is identical to 0.1.194. What changes is the published signature data for these eight rows.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The published signature is what a reader, or a tool built on <code>glyph llms --json</code>, uses to write a call without opening the source. A signature that marks an optional argument as required leads to calls that pass a needless value, and the old text claiming the rows were untyped told readers the compiler would not catch a misuse it does catch. The gap was G308: the display code dropped the optional flag because no Glyph function type can carry it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D93 is the rule: a stdlib row with an optional trailing parameter publishes one complete function type per legal arity, rather than a single signature that would be wrong for one of them. Adding optional parameters to Glyph's function types just to print these rows was not the change made; the language stays as it is, and the data says what the type cannot.</p>
+            <p>A unit test reads the list of such rows off the checker's table and pins it, so a row that gains an optional parameter fails the test until it is named. The repository's signature check now treats such a row as its longest form with the omittable parameters optional, which is the row the checker enforces, so its seven exemptions for G308 are gone. Coverage counts did not move: a row is modeled when every form is complete. G308 and G626 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you read the generated stdlib reference or consume <code>glyph llms --json</code>, these eight functions now show every way they can be called. If you parse that JSON, expect <code>signature</code> to be <code>null</code> on these rows and read <code>call_forms</code> instead. Your Glyph code is unaffected.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. No program changes its exit code. <code>pad_end(s, 4)</code> and <code>pad_end(s, 4, "-")</code> pass under 0.1.194 and 0.1.195 alike, with <code>check --no-tsc</code> and full <code>check</code>, and the <code>index_of</code> match without <code>None</code> fails under both. Across the 376 programs the corpus script measures, the output is identical to 0.1.194. What changes is the published signature data for these eight rows: each loses its <code>signature</code> and gains <code>signature_absent</code> and <code>call_forms</code>.</p>
+            <p>Only a script that reads <code>signature</code> from <code>glyph llms --json</code> for one of these functions needs a change.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/generated-docs/">Is the documentation my agent reads generated?</a><span class="rel-rel-desc">glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/releases/0.1.194/">Glyph 0.1.194</a></li>
           <li><a href="/versions/2026-11/#0.1.195">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

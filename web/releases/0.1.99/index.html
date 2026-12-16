@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Your editor tells you the type is wrong · Glyph 0.1.99</title>
-    <meta name="description" content="Glyph 0.1.99: Your editor tells you the type is wrong. A let whose annotation disagreed with its value drew nothing from Glyph. TypeScript caught it at…" />
+    <title>Type mismatch on let in the editor, before tsc runs · Glyph 0.1.99</title>
+    <meta name="description" content="Glyph 0.1.99 checks a let annotation against its value, so let x: string = 42 is E0204 while you type, not a TS2322 about generated code at build time." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.99/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.99/" />
-    <meta property="og:title" content="Your editor tells you the type is wrong · Glyph 0.1.99" />
-    <meta property="og:description" content="Glyph 0.1.99: Your editor tells you the type is wrong. A let whose annotation disagreed with its value drew nothing from Glyph. TypeScript caught it at…" />
+    <meta property="og:title" content="Type mismatch on let in the editor, before tsc runs · Glyph 0.1.99" />
+    <meta property="og:description" content="Glyph 0.1.99 checks a let annotation against its value, so let x: string = 42 is E0204 while you type, not a TS2322 about generated code at build time." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.99/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.99","item":"https://glyphlang.io/releases/0.1.99/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.99/#article","headline":"Your editor tells you the type is wrong","description":"Glyph 0.1.99: Your editor tells you the type is wrong. A let whose annotation disagreed with its value drew nothing from Glyph. TypeScript caught it at…","url":"https://glyphlang.io/releases/0.1.99/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.99/#breadcrumb"},"version":"0.1.99","datePublished":"2026-08-31"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.99/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.99","item":"https://glyphlang.io/releases/0.1.99/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.99/#article","headline":"Type mismatch on let in the editor, before tsc runs","description":"Glyph 0.1.99 checks a let annotation against its value, so let x: string = 42 is E0204 while you type, not a TS2322 about generated code at build time.","url":"https://glyphlang.io/releases/0.1.99/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.99/#breadcrumb"},"version":"0.1.99","datePublished":"2026-08-31"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.99</p>
-      <h1 class="q-title">Your editor tells you the type is wrong</h1>
+      <h1 class="q-title">Type mismatch on let in the editor, before tsc runs</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.99</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-08-31">31 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.99 checks a let annotation against its value, so let x: string = 42 is E0204 while you type, not a TS2322 about generated code at build time.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A <code>let</code> whose annotation disagreed with its value drew nothing from Glyph. TypeScript caught it at the end of the build and reported it against generated code, and the language server never runs TypeScript, so nothing said anything while you typed.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has its own checker and language server. Before this release, a <code>let</code> whose annotation disagreed with its value drew nothing from that checker. <code>tsc</code> caught it at the end of the build and reported it against generated code, and the language server never runs <code>tsc</code>, so nothing said anything while you typed.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre><span class="k">let</span> x: <span class="t">string</span> = <span class="n">42</span>
@@ -395,12 +396,27 @@
 <span class="c">//         [TS2322] at build time, about the generated .ts</span></span>
 <span class="add"><span class="c">// 0.1.99: [E0204] type mismatch: expected `string`, found `number`</span></span></pre>
             </div>
-            <p>The error is Glyph's now, at the span you wrote, and the editor shows it as you type. Checked against every application in the repository: all 31 still build with no new diagnostics.</p>
-            <ul class="rel-list">
-              <li><span class="tag fixed">Fixed</span> <strong><code>glyph fix</code> removes a dead name from an import list.</strong> It used to answer <code>removed 0 unused import(s)</code> on a three-name import with two dead names, reporting success while changing nothing, so the warnings looked unfixable.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>E0001</code> names the escapes that work.</strong> It said "an invalid escape" and left you guessing; it lists <code>\n \t \r \" \\ \u{HEX}</code> now, and so does the agent reference, which never mentioned <code>\u{HEX}</code> at all. Someone wrote eleven lines of workaround for an escape that always worked.</li>
-              <li><span class="tag fixed">Fixed</span> <strong><code>std/random</code> has its signatures in the agent reference</strong>, and <code>Rng.bool</code>'s probability is optional, which is what its own comment had promised.</li>
+            <p>The error is Glyph's now, at the span you wrote, and the editor shows it as you type. The language server needed no change, since it already forwards every type error. All 31 applications in the repository still build with no new diagnostics.</p>
+            <p>Three smaller fixes came from an outside field test:</p>
+            <ul>
+              <li><code>glyph fix</code> removes a dead name from an import list. It used to answer <code>removed 0 unused import(s)</code> on a three-name import with two dead names, reporting success while changing nothing, so the warnings looked unfixable.</li>
+              <li><code>E0001</code> names the escapes that work. It said "an invalid escape" and left you guessing; it now lists <code>\n \t \r \" \\ \u{HEX}</code>, and so does the bootstrap reference, which never mentioned <code>\u{HEX}</code> at all. A tester wrote eleven lines of workaround for an escape that had always worked.</li>
+              <li><code>std/random</code> has its signatures in the bootstrap reference, and <code>Rng.bool</code>'s probability is optional, which its own comment had promised.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An error reported only by <code>tsc</code> shows up late, points at generated TypeScript, and never appears in the editor. For a type annotation, the most basic thing a typed language checks, that was the wrong compiler answering at the wrong time. G149 was found while testing the VS Code extension.</p>
+            <p>The other three items are documentation-shaped on purpose. Between 0.1.93 and 0.1.95 the reference that ships with the compiler changed by one line while the compiler got much more correct, so a reader starting fresh hit the same walls in the same order.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The release closes G149 (the annotated <code>let</code>), G152 (<code>glyph fix</code> inside a named import list), G153 (the escape table and <code>E0001</code>'s help), G154 (<code>std/random</code> in the reference) and G155 (<code>Rng.bool</code>'s default, implemented rather than deleted from the comment).</p>
+            <p>Review caught a defect in the <code>fix</code> rewrite before the release that would have destroyed source: removing an unused import also removed the line below it, and two adjacent dead imports panicked. Two regression tests now pin it. Two existing tests encoded the old behaviour, one locking in what G152 changed and one using a fixture G149 now catches; both were corrected rather than worked around.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A type mismatch on a <code>let</code> is underlined as you type it, with Glyph's own message. <code>glyph fix</code> now cleans up partly used imports, and a bad string escape tells you which escapes exist.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>This is the first release carrying the Breaking marker, and it is Breaking. It was established by running the smallest affected program under both versions: with a <code>let</code> annotation that disagrees with its value, <code>glyph check --no-tsc</code> exits 0 on 0.1.98 and 1 on 0.1.99. Under a full build the program was already refused by <code>tsc</code> with TS2322, so a project that runs full <code>glyph build</code> sees a different error code on a program that was failing anyway. If you run <code>--no-tsc</code> in a fast step, correct the annotation or the value the message names.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -413,6 +429,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
           <li><a href="/versions/2026-08/#0.1.99">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

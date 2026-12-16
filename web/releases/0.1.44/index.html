@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Editing a hand-written shim rebuilds instead of running the old one · Glyph 0.1.44</title>
-    <meta name="description" content="Glyph 0.1.44: Editing a hand-written shim rebuilds instead of running the old one. glyph run caches a build under a fingerprint of your sources so a…" />
+    <title>glyph run cache served a stale TypeScript shim after an edit · Glyph 0.1.44</title>
+    <meta name="description" content="Glyph 0.1.44 is a small fix: the glyph run cache now notices edits to hand-written .ts files under extern/, so you no longer run the pre-edit version." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.44/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.44/" />
-    <meta property="og:title" content="Editing a hand-written shim rebuilds instead of running the old one · Glyph 0.1.44" />
-    <meta property="og:description" content="Glyph 0.1.44: Editing a hand-written shim rebuilds instead of running the old one. glyph run caches a build under a fingerprint of your sources so a…" />
+    <meta property="og:title" content="glyph run cache served a stale TypeScript shim after an edit · Glyph 0.1.44" />
+    <meta property="og:description" content="Glyph 0.1.44 is a small fix: the glyph run cache now notices edits to hand-written .ts files under extern/, so you no longer run the pre-edit version." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.44/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.44","item":"https://glyphlang.io/releases/0.1.44/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.44/#article","headline":"Editing a hand-written shim rebuilds instead of running the old one","description":"Glyph 0.1.44: Editing a hand-written shim rebuilds instead of running the old one. glyph run caches a build under a fingerprint of your sources so a…","url":"https://glyphlang.io/releases/0.1.44/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.44/#breadcrumb"},"version":"0.1.44","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.44/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.44","item":"https://glyphlang.io/releases/0.1.44/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.44/#article","headline":"glyph run cache served a stale TypeScript shim after an edit","description":"Glyph 0.1.44 is a small fix: the glyph run cache now notices edits to hand-written .ts files under extern/, so you no longer run the pre-edit version.","url":"https://glyphlang.io/releases/0.1.44/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.44/#breadcrumb"},"version":"0.1.44","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.44</p>
-      <h1 class="q-title">Editing a hand-written shim rebuilds instead of running the old one</h1>
+      <h1 class="q-title">glyph run cache served a stale TypeScript shim after an edit</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.44</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.44 is a small fix: the glyph run cache now notices edits to hand-written .ts files under extern/, so you no longer run the pre-edit version.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p><code>glyph run</code> caches a build under a fingerprint of your sources so a repeated run of unchanged code just executes. The fingerprint hashed every <code>.glyph</code> file and every <code>.d.ts</code> under <code>.types/</code>, and stopped there. A <code>.ts</code> you wrote yourself under <code>&lt;src&gt;/extern/</code> was left out, even though the build stages it into the output and <code>tsc</code> checks it with the rest of your code. So you edited your shim, ran the program, and got a clean type-checked build of the version you had before the edit. A URL shortener found it: the app declared its response shape twice, once in Glyph and once in the shim, and the <code>tsc</code> pass that was supposed to keep the two in agreement was reading the stale copy.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and since 0.1.35 it can import hand-written TypeScript from an <code>extern/</code> folder. 0.1.44 is a small release with one cache fix. <code>glyph run</code> caches a build under a fingerprint of your sources so a repeated run of unchanged code just executes. The fingerprint hashed every <code>.glyph</code> file and every <code>.d.ts</code> under <code>.types/</code>, and stopped there. A <code>.ts</code> you wrote yourself under <code>&lt;src&gt;/extern/</code> was left out, even though the build stages it into the output and <code>tsc</code> checks it with the rest of your code. So you edited your shim, ran the program, and got a clean type-checked build of the version you had before the edit.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> The fingerprint hashes every <code>.ts</code> and <code>.tsx</code> under <code>&lt;src&gt;/extern/</code>, by path as well as by contents, so editing a shim, renaming one, adding one, or deleting one rebuilds and re-runs <code>tsc</code>. Before the fix, renaming a field in the shim left the app compiling against the old declaration; now it is a <code>TS2353</code> on the <code>.glyph</code> line that builds the wrong object.</li>
               <li><span class="tag fixed">Fixed</span> A symlinked shim under <code>extern/</code> is followed, so a <code>.ts</code> that lives outside the source tree is hashed by its target's contents while still counting under its own path. A symlink cycle terminates instead of hanging.</li>
-              <li><span class="tag known">Known</span> A file under <code>extern/</code> that is not <code>.ts</code> or <code>.tsx</code> does not bust the cache, which is intended: a <code>README.md</code> next to your shim is copied into the output with it, but nothing type-checks or runs it, so there is nothing to rebuild. Symlinked <code>.glyph</code> sources are still skipped by the source walker, so keep your Glyph files as real files.</li>
+              <li><span class="tag known">Known</span> A file under <code>extern/</code> that is not <code>.ts</code> or <code>.tsx</code> does not bust the cache, which is intended: a <code>README.md</code> next to your shim is copied into the output with it, but nothing type-checks or runs it, so there is nothing to rebuild. Symlinked <code>.glyph</code> sources are still skipped by the source walker, so keep your Glyph files as regular files.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/shortlink/main.glyph</code>, the app that found it. Shorten a URL, redirect a visitor, count the clicks, with the HTML and the 302 handled by a hand-written server shim that the app now imports its response type from instead of declaring it twice.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Nothing on screen told the stale build from a fresh one. The URL shortener declared its response shape twice, once in Glyph and once in the shim, and the <code>tsc</code> pass that was supposed to keep them in agreement was reading the old copy, so a mismatch went unreported. Two things made the stale copy survive: staging only happens when the build reruns, and the output cleanup skips <code>extern/</code> on purpose so a staged shim is not deleted.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The rule the code already stated for <code>.types</code> files now applies to <code>extern/</code>: anything the build stages and <code>tsc</code> checks is part of the fingerprint. Paths are hashed along with contents, so a rename or a deletion also counts as a change. Symlinks are followed in the extern walk because the app ships a symlinked shim, which would otherwise have been invisible to the cache; a set of resolved paths stops a cycle. Five tests cover editing, deleting and adding a shim, a symlink whose target changes, and a README that does not change the fingerprint.</p>
+            <p>Two related issues were recorded rather than fixed: <code>extern/</code> resolves against a different build root under <code>glyph run</code> than under <code>glyph build</code>, which fails loudly but needs a design decision, and whether symlinked <code>.glyph</code> sources are supported at all.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you keep TypeScript under <code>extern/</code>, an edit to it now takes effect on the next <code>glyph run</code>. On older versions, clear the cache or touch a <code>.glyph</code> file after editing a shim. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The compiler accepts the same programs. The only visible difference is that a <code>tsc</code> error in a shim, or between a shim and its callers, now appears on the first run after the edit instead of being hidden by the cache.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.35/">Glyph 0.1.35</a></li>
           <li><a href="/versions/2026-08/#0.1.44">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

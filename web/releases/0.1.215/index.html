@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A let holding a generic call's literal result is a string, as in TypeScript · Glyph 0.1.215</title>
-    <meta name="description" content="Glyph 0.1.215: A let holding a generic call&#x27;s literal result is a string, as in TypeScript. With fn pair&lt;T&gt;(a: T, b: T) -&gt; T, TypeScript types let j =…" />
+    <title>Literal widening in let bindings, the way TypeScript does it · Glyph 0.1.215</title>
+    <meta name="description" content="Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.215/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.215/" />
-    <meta property="og:title" content="A let holding a generic call&#x27;s literal result is a string, as in TypeScript · Glyph 0.1.215" />
-    <meta property="og:description" content="Glyph 0.1.215: A let holding a generic call&#x27;s literal result is a string, as in TypeScript. With fn pair&lt;T&gt;(a: T, b: T) -&gt; T, TypeScript types let j =…" />
+    <meta property="og:title" content="Literal widening in let bindings, the way TypeScript does it · Glyph 0.1.215" />
+    <meta property="og:description" content="Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.215/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.215","item":"https://glyphlang.io/releases/0.1.215/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.215/#article","headline":"A let holding a generic call's literal result is a string, as in TypeScript","description":"Glyph 0.1.215: A let holding a generic call's literal result is a string, as in TypeScript. With fn pair<T>(a: T, b: T) -> T, TypeScript types let j =…","url":"https://glyphlang.io/releases/0.1.215/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.215/#breadcrumb"},"version":"0.1.215","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.215/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.215","item":"https://glyphlang.io/releases/0.1.215/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.215/#article","headline":"Literal widening in let bindings, the way TypeScript does it","description":"Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught.","url":"https://glyphlang.io/releases/0.1.215/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.215/#breadcrumb"},"version":"0.1.215","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,22 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.215</p>
-      <h1 class="q-title">A let holding a generic call's literal result is a string, as in TypeScript</h1>
+      <h1 class="q-title">Literal widening in let bindings, the way TypeScript does it</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.215</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a language with TypeScript's syntax family that compiles to TypeScript, and its checker tries to give each binding the type <code>tsc</code> would. This release fixes one place where it did not: a <code>let</code> holding the result of a generic call on string literals.</p>
             <p>With <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, TypeScript types <code>let j = pair("a", "b")</code> as <code>string</code>: an unannotated <code>let</code> widens the literals it gets. Glyph kept <code>"a" | "b"</code>. That had two effects, both wrong. <code>mut j = "d"</code> was refused although TypeScript allows it, and returning <code>j</code> where an <code>Abc</code> is expected passed Glyph's checker and only failed later in <code>tsc</code>.</p>
             <p>From 0.1.215, such a <code>let</code> holds <code>string</code>:</p>
 <pre><code>let j = pair("a", "b")
 mut j = "d"        // accepted now
 return j           // under -&gt; Abc: <span class="e">E0204</span>, expected <span class="q">`Abc`</span>, found <span class="q">`string`</span></code></pre>
-            <p>The widening applies only to literals you wrote in the call. A named union keeps its name, so <code>let g = pair(m, "a")</code> with <code>m: Mode</code> is still a <code>Mode</code>. A <code>const</code>, an annotated <code>let</code>, a written type argument and a bounded type parameter all keep the literal type, as they do in TypeScript.</p>
+            <p>The widening applies only to literals you wrote in the call. A named union keeps its name, so <code>let g = pair(m, "a")</code> with <code>m: Mode</code> is still a <code>Mode</code>. A <code>const</code>, an annotated <code>let</code>, a written type argument and a bounded type parameter all keep the literal type, as they do in TypeScript. Hover on the binding says <code>string</code>.</p>
 
             <h3>A match over the widened binding</h3>
             <p>Because <code>j</code> is now a <code>string</code>, a <code>match j</code> with only literal arms needs an <code>else</code>. That is the rule <code>let j = "c"</code> already followed. The error says what happened and how to keep the set:</p>
@@ -400,13 +402,24 @@ return j           // under -&gt; Abc: <span class="e">E0204</span>, expected <s
 as <span class="q">`tsc`</span> does. Write the type to keep the set (<span class="q">`let j: "a" | "b" = pair("a", "b")`</span>),
 match the call itself, or add an <span class="q">`else`</span> arm.</code></pre>
 
-            <h3>Breaking</h3>
-            <p>Yes. Two kinds of program that pass on 0.1.214 fail on 0.1.215:</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G658, filed with 0.1.214. Once a named union and a literal could join in one call, an unannotated <code>let</code> held the joined literal set, which is narrower than what <code>tsc</code> gives it. A binding typed narrower than <code>tsc</code> types it produces both kinds of error at once: false refusals on assignments TypeScript allows, and missed mistakes that <code>tsc</code> later reports against generated code.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D92 and D66 were amended. The checker records each generic call whose result took a literal from one you wrote: the declared return is the type parameter itself, the call writes no type argument, the parameter has no bound, and the literal is not also reached through a name. An unannotated <code>let</code> over such a call holds <code>string</code>. Literals reached through names stay as they are, as in <code>tsc</code>, and the call expression itself keeps its join, so <code>match pair(m, "c")</code> with three arms needs no <code>else</code>.</p>
+            <p>The <code>match</code> over a widened <code>let</code> is judged as any <code>string</code>, under Glyph's existing rule E0218. Exempting it would have made the binding's type depend on how it was later used. The help names the three ways to keep the set. One corpus example that matched over such a <code>let</code> was changed to match over the call.</p>
+            <p>Left out and filed: a type parameter inside the return, such as <code>-&gt; Array&lt;T&gt;</code>, which <code>tsc</code> also widens (G721); and a lambda's tail return, which waits on the lambda-return work. G722 records a slow test that timed out under load. G658 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A <code>let</code> you assign from a generic helper behaves the way it would in TypeScript: you can reassign it to another string, and passing it where a narrower union is expected is reported in the editor. If you want the literal set kept, write the type or use <code>const</code>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, measured by running both versions. Two kinds of program that pass on 0.1.214 fail on 0.1.215:</p>
             <ul>
               <li><code>let j = pair("a", "b")</code> returned where an <code>Abc</code> is expected. It passed <code>check --no-tsc</code> on 0.1.214 and failed in <code>tsc</code>. Now Glyph reports it (E0204).</li>
               <li><code>let j = pair("a", "b")</code> followed by a <code>match j</code> with no <code>else</code>. It passed both checks on 0.1.214. Now it is E0218. TypeScript has no exhaustiveness rule, so <code>tsc</code> does not report this.</li>
             </ul>
-            <p>To fix either one, give the <code>let</code> a type (<code>let j: "a" | "b" = ...</code>), make it a <code>const</code>, match on the call directly, or add an <code>else</code> arm. All of these pass on 0.1.214 as well, so the fix can go in before you upgrade.</p>
+            <p>To fix either one, give the <code>let</code> a type (<code>let j: "a" | "b" = ...</code>), make it a <code>const</code>, match on the call directly, or add an <code>else</code> arm. All of these pass on 0.1.214 as well, so the fix can go in before you upgrade. Across the corpus script's 399 programs, only the new widening example changes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -419,6 +432,9 @@ match the call itself, or add an <span class="q">`else`</span> arm.</code></pre>
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.214/">Glyph 0.1.214</a></li>
           <li><a href="/versions/2026-12/#0.1.215">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

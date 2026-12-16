@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>process.exit returns never · Glyph 0.1.193</title>
-    <meta name="description" content="Glyph 0.1.193: process.exit returns never. Glyph typed process.exit(code) as returning an untyped value. A match with one arm that exits and one that…" />
+    <title>process.exit typed as never, so match results stay typed · Glyph 0.1.193</title>
+    <meta name="description" content="Glyph 0.1.193 types process.exit as never, so a match with one exiting arm keeps the type of its other arms and a misuse is caught before tsc." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.193/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.193/" />
-    <meta property="og:title" content="process.exit returns never · Glyph 0.1.193" />
-    <meta property="og:description" content="Glyph 0.1.193: process.exit returns never. Glyph typed process.exit(code) as returning an untyped value. A match with one arm that exits and one that…" />
+    <meta property="og:title" content="process.exit typed as never, so match results stay typed · Glyph 0.1.193" />
+    <meta property="og:description" content="Glyph 0.1.193 types process.exit as never, so a match with one exiting arm keeps the type of its other arms and a misuse is caught before tsc." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.193/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.193","item":"https://glyphlang.io/releases/0.1.193/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.193/#article","headline":"process.exit returns never","description":"Glyph 0.1.193: process.exit returns never. Glyph typed process.exit(code) as returning an untyped value. A match with one arm that exits and one that…","url":"https://glyphlang.io/releases/0.1.193/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.193/#breadcrumb"},"version":"0.1.193","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.193/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.193","item":"https://glyphlang.io/releases/0.1.193/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.193/#article","headline":"process.exit typed as never, so match results stay typed","description":"Glyph 0.1.193 types process.exit as never, so a match with one exiting arm keeps the type of its other arms and a misuse is caught before tsc.","url":"https://glyphlang.io/releases/0.1.193/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.193/#breadcrumb"},"version":"0.1.193","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,28 +378,41 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.193</p>
-      <h1 class="q-title">process.exit returns never</h1>
+      <h1 class="q-title">process.exit typed as never, so match results stay typed</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.193</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.193 types process.exit as never, so a match with one exiting arm keeps the type of its other arms and a misuse is caught before tsc.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a typed language for writing TypeScript programs with stricter rules: you write Glyph, the compiler checks it, and it emits TypeScript. This is a small release that fixes the type of one standard library call, <code>process.exit</code>.</p>
             <p>Glyph typed <code>process.exit(code)</code> as returning an untyped value. A <code>match</code> with one arm that exits and one that produces a <code>number</code> took that untyped value as its result. So <code>let s: string = x</code> afterwards passed <code>check --no-tsc</code>, and only <code>tsc</code> caught it.</p>
 
-            <p><code>process.exit</code> now returns <code>never</code>, the type of a call that does not come back. A <code>match</code> whose other arms give a <code>number</code> is a <code>number</code>, so the line above is E0204. A <code>never</code> fits anywhere a value is expected, the same way <code>tsc</code> reads it:</p>
+            <p><code>process.exit</code> now returns <code>never</code>, the type of a call that does not come back. A <code>match</code> whose other arms give a <code>number</code> is a <code>number</code>, in either arm order, so the line above is E0204. A <code>never</code> fits anywhere a value is expected, the same way <code>tsc</code> reads it:</p>
             <ul>
               <li>a function declared <code>-&gt; number</code> whose body ends in <code>process.exit(1)</code> is not refused for a missing return;</li>
               <li><code>n ?? process.exit(1)</code> is a <code>string</code> when <code>n</code> is a <code>Nullable&lt;string&gt;</code>;</li>
-              <li><code>[1, process.exit(1)]</code> is an <code>Array&lt;number&gt;</code>;</li>
+              <li><code>[1, process.exit(1)]</code> is an <code>Array&lt;number&gt;</code>, so binding it as <code>Array&lt;string&gt;</code> is E0204, as <code>tsc</code> refuses it;</li>
               <li>a lambda that exits fits where <code>fn() -&gt; void</code> is declared, and <code>"${process.exit(1)}"</code> is accepted.</li>
             </ul>
 
-            <p>The <code>std/process</code> module now has no untyped row left.</p>
+            <p>A <code>match</code> whose arms all exit is a <code>never</code> and fits anywhere. The <code>std/process</code> module now has no untyped row left.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. The probe program exits 0 under 0.1.192's <code>check --no-tsc</code> and 1 under 0.1.193; full <code>check</code> already refused it through <code>tsc</code>. Across the 376 programs the corpus script measures, the output is identical to the previous release. All three <code>process.exit</code> calls in it are statements.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The row had been left untyped under a comment saying Glyph had no way to write <code>never</code>. That stopped being true when <code>-&gt; never</code> landed, but the row was not updated (G480). An untyped result is worse than a wrong one: it fits everywhere, so nothing downstream could tell the call does not return, and the type of any <code>match</code> with an exiting arm collapsed to untyped. The mistakes that follow from that were caught only by <code>tsc</code>, at the end of a full build, not by Glyph's own checker in the editor.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D47 is the decision that gave Glyph a <code>never</code> type. This release applies it to <code>std/process</code>. The join rule for <code>match</code> arms is the existing one: an arm whose value is <code>never</code> adds nothing, so the other arms decide the type. An arm that ends in <code>return</code> is still skipped by the join rather than typed.</p>
+            <p><code>let n: string = process.exit(1)</code> stays accepted, because <code>tsc</code> accepts it and a <code>never</code> fits wherever a value is wanted. Refusing it would have been a Glyph-only rule with no bug behind it. G480 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write a command-line tool and use <code>process.exit</code> in a <code>match</code> arm for the error path, the result of that <code>match</code> now has the type of its normal arms. Hover shows it, and a misuse of it is caught in the editor. A function that ends by exiting no longer needs a dummy <code>return</code> after the call.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: the probe program exits 0 under 0.1.191's <code>check --no-tsc</code> and 1 under 0.1.193, with E0204 on the misused binding; full <code>check</code> already refused it through <code>tsc</code>'s TS2322. Across the 376 programs the corpus script measures, the output is identical to the previous release. All three <code>process.exit</code> calls in it are statements, so no <code>match</code> changes type.</p>
+            <p>If an E0204 appears, the value of a <code>match</code> with an exiting arm was being used as a type it never had. Fix the annotation or the use.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +425,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
           <li><a href="/versions/2026-11/#0.1.193">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

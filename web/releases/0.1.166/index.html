@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An unannotated const has the type of its value · Glyph 0.1.166</title>
-    <meta name="description" content="Glyph 0.1.166: An unannotated const has the type of its value. Glyph&#x27;s own checker gave a module const with no annotation no type at all. So const ITEMS…" />
+    <title>Type inference for module constants without annotations · Glyph 0.1.166</title>
+    <meta name="description" content="Glyph 0.1.166 gives an unannotated const the type tsc gives it, so ITEMS.push(3) needs mut and a wrong field read on a const is caught without tsc." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.166/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.166/" />
-    <meta property="og:title" content="An unannotated const has the type of its value · Glyph 0.1.166" />
-    <meta property="og:description" content="Glyph 0.1.166: An unannotated const has the type of its value. Glyph&#x27;s own checker gave a module const with no annotation no type at all. So const ITEMS…" />
+    <meta property="og:title" content="Type inference for module constants without annotations · Glyph 0.1.166" />
+    <meta property="og:description" content="Glyph 0.1.166 gives an unannotated const the type tsc gives it, so ITEMS.push(3) needs mut and a wrong field read on a const is caught without tsc." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.166/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.166","item":"https://glyphlang.io/releases/0.1.166/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.166/#article","headline":"An unannotated const has the type of its value","description":"Glyph 0.1.166: An unannotated const has the type of its value. Glyph's own checker gave a module const with no annotation no type at all. So const ITEMS…","url":"https://glyphlang.io/releases/0.1.166/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.166/#breadcrumb"},"version":"0.1.166","datePublished":"2026-11-22"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.166/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.166","item":"https://glyphlang.io/releases/0.1.166/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.166/#article","headline":"Type inference for module constants without annotations","description":"Glyph 0.1.166 gives an unannotated const the type tsc gives it, so ITEMS.push(3) needs mut and a wrong field read on a const is caught without tsc.","url":"https://glyphlang.io/releases/0.1.166/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.166/#breadcrumb"},"version":"0.1.166","datePublished":"2026-11-22"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.166</p>
-      <h1 class="q-title">An unannotated const has the type of its value</h1>
+      <h1 class="q-title">Type inference for module constants without annotations</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.166</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.166 gives an unannotated const the type tsc gives it, so ITEMS.push(3) needs mut and a wrong field read on a const is caught without tsc.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph's own checker gave a module <code>const</code> with no annotation no type at all. So <code>const ITEMS = [1, 2]</code> followed by <code>ITEMS.push(3)</code> slipped past the <code>mut</code> rule, <code>let x: string = CFG.n</code> on <code>const CFG = { n: 1, }</code> passed, and a <code>store.create(0)</code> held in a <code>const</code> was invisible to the checks 0.1.163 added. Only <code>tsc</code> caught any of it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and it checks programs with its own rules before <code>tsc</code> sees them. Until this release those rules skipped a common declaration: a module <code>const</code> with no type annotation.</p>
+<p>Glyph's own checker gave a module <code>const</code> with no annotation no type at all. So <code>const ITEMS = [1, 2]</code> followed by <code>ITEMS.push(3)</code> slipped past the <code>mut</code> rule, <code>let x: string = CFG.n</code> on <code>const CFG = { n: 1, }</code> passed, and a <code>store.create(0)</code> held in a <code>const</code> was invisible to the checks 0.1.163 added. Only <code>tsc</code> caught any of it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through.</p>
+<p>Now an unannotated <code>const</code> has the type <code>tsc</code> gives it. A string literal that is the whole value keeps its literal type, so <code>const MODE = "read"</code> still passes where a <code>"read" | "write"</code> is declared. Literals inside an object or array widen, so <code>CFG</code> is <code>{ n: number }</code> and <code>ITEMS</code> is <code>Array&lt;number&gt;</code>. A value the checker cannot type stays untyped. An imported <code>pub const</code> gets the same type whether it is imported by name or through a namespace, and hover and the MCP tools report it.</p>
+<p>That makes <code>ITEMS.push(3)</code> E0240, the field reads above E0204, and a <code>Set</code>, <code>Store</code> or <code>Deque</code> held in a <code>const</code> is judged the way it is in a <code>let</code>.</p>
 
-            <p>Now an unannotated <code>const</code> has the type <code>tsc</code> gives it. A string literal that is the whole value keeps its literal type, so <code>const MODE = "read"</code> still passes where a <code>"read" | "write"</code> is declared. Literals inside an object or array widen, so <code>CFG</code> is <code>{ n: number }</code> and <code>ITEMS</code> is <code>Array&lt;number&gt;</code>. A value the checker cannot type stays untyped. An imported <code>pub const</code> gets the same type whether it is imported by name or through a namespace, and hover and the MCP tools report it.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>The <code>mut</code> rule from 0.1.160 promised that <code>grep "^\s*mut "</code> finds every write, and an untyped <code>const</code> was an exception to it, because the checker could not tell its value was an array (G433). Constants holding configuration objects and lookup tables are common at module level, so leaving them untyped also left every read of them to <code>tsc</code>.</p>
 
-            <p>That makes <code>ITEMS.push(3)</code> E0240, the field reads above E0204, and a <code>Set</code>, <code>Store</code> or <code>Deque</code> held in a <code>const</code> is judged the way it is in a <code>let</code>. A <code>const</code> holding a wider record is still accepted where a narrower one is declared, as with any value read by name; only a fresh literal gets 0.1.165's extra-field error.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D20 and D5 are amended. The type is answered by the same query that answers a function's signature, so hover, the MCP tools and every module that imports the constant read one answer. A <code>const</code> whose initializer reads itself back, in its own module or through two modules that import each other's constants, answers untyped instead of recursing; the first build panicked on that loop, and a test now builds it. Array literals are widened element by element, which also applies to an unannotated <code>let</code>.</p>
+<p>Comparisons with <code>==</code> against such a <code>const</code> keep the same emitted code as before. The first build emitted <code>===</code> there, which exposed TypeScript's literal types: <code>N == 6</code> with <code>const N = 5</code> became TS2367 under full <code>check</code> on a program Glyph accepts. A <code>const</code> holding a wider record is still accepted where a narrower one is declared, as with any value read by name; only a fresh literal gets 0.1.165's extra-field error (D57). There is no local <code>const</code> in Glyph, so this covers every one.</p>
 
-            <p>Comparisons with <code>==</code> against such a <code>const</code> keep the same emitted code as before. Emitting <code>===</code> there would have exposed TypeScript's literal types and made <code>tsc</code> refuse comparisons Glyph accepts.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>You can leave annotations off module constants and still get Glyph's checks on every use. Hover shows the inferred type. If you mutate a constant array, the compiler now asks for <code>mut</code> on the call, as it does for a <code>let</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under full <code>check</code> as well as <code>--no-tsc</code>. <code>ITEMS.push(3)</code> on an unannotated <code>const</code> exits 0 under 0.1.165 and 1 under 0.1.166, and so does <code>FOUND ?? 0</code> with <code>const FOUND = array.find(...)</code>, which 0.1.162's rule now reaches. The other new refusals are ones <code>tsc</code> already made. Across 285 tracked programs, no diagnostic changed; one comparison in an example app now emits <code>===</code> on a value typed <code>number</code>.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking, under full <code>check</code> as well as <code>--no-tsc</code>. <code>ITEMS.push(3)</code> on an unannotated <code>const</code> exits 0 under 0.1.165 and 1 under 0.1.166, and so does <code>FOUND ?? 0</code> with <code>const FOUND = array.find(...)</code>, which 0.1.162's rule now reaches. The other new refusals are ones <code>tsc</code> already made. Across 285 tracked programs, measured against the published 0.1.164 and 0.1.165, no diagnostic changed; one comparison in an example app now emits <code>===</code> on a value typed <code>number</code>, which <code>tsc --strict</code> passes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.160/">Glyph 0.1.160</a></li>
           <li><a href="/versions/2026-11/#0.1.166">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reading a field off an unknown value is an error · Glyph 0.1.222</title>
-    <meta name="description" content="Glyph 0.1.222: Reading a field off an unknown value is an error. json.parse(text) with no type argument gives back an unknown: the text could hold…" />
+    <title>Object is of type unknown: caught before tsc, with a fix · Glyph 0.1.222</title>
+    <meta name="description" content="Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.222/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.222/" />
-    <meta property="og:title" content="Reading a field off an unknown value is an error · Glyph 0.1.222" />
-    <meta property="og:description" content="Glyph 0.1.222: Reading a field off an unknown value is an error. json.parse(text) with no type argument gives back an unknown: the text could hold…" />
+    <meta property="og:title" content="Object is of type unknown: caught before tsc, with a fix · Glyph 0.1.222" />
+    <meta property="og:description" content="Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.222/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.222","item":"https://glyphlang.io/releases/0.1.222/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.222/#article","headline":"Reading a field off an unknown value is an error","description":"Glyph 0.1.222: Reading a field off an unknown value is an error. json.parse(text) with no type argument gives back an unknown: the text could hold…","url":"https://glyphlang.io/releases/0.1.222/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.222/#breadcrumb"},"version":"0.1.222","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.222/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.222","item":"https://glyphlang.io/releases/0.1.222/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.222/#article","headline":"Object is of type unknown: caught before tsc, with a fix","description":"Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make.","url":"https://glyphlang.io/releases/0.1.222/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.222/#breadcrumb"},"version":"0.1.222","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.222</p>
-      <h1 class="q-title">Reading a field off an unknown value is an error</h1>
+      <h1 class="q-title">Object is of type unknown: caught before tsc, with a fix</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.222</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>json.parse(text)</code> with no type argument gives back an <code>unknown</code>: the text could hold anything, so Glyph makes no claim about its shape. Until now you could still write <code>data.usr.name</code> on it, and Glyph's checker said nothing. The typo, or the missing check, only surfaced when <code>tsc</code> ran under full <code>check</code>, or as a crash at run time.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has no <code>any</code>; a value of unknown shape is typed <code>unknown</code> and must be checked before use. <code>json.parse(text)</code> with no type argument gives back an <code>unknown</code>: the text could hold anything, so Glyph makes no claim about its shape. Until now you could still write <code>data.usr.name</code> on it, and Glyph's checker said nothing. The typo, or the missing check, only surfaced when <code>tsc</code> ran under full <code>check</code>, or as a crash at run time.</p>
             <p>From 0.1.222, reading a member, indexing, or calling a value declared <code>unknown</code> is error E0265, and the help shows how to check the value first:</p>
 <pre data-check="expect-error E0265"><code><span class="k">module</span> main
 
@@ -402,10 +403,20 @@
 <span class="c">// E0265: `data` is `unknown`, so `.usr` cannot be read off it</span>
 <span class="c">// Help: check the value first: `json.parse&lt;T&gt;(text)` or `T.parse(value)`</span>
 <span class="c">// gives a `T`, and a `match` arm with an `is` pattern narrows it</span></code></pre>
-            <p>This applies to values the program or the standard library declares <code>unknown</code>: the result of an untyped <code>json.parse</code>, a parameter or field typed <code>unknown</code>, a loop over one. It does not apply to values whose type Glyph simply cannot work out, such as an npm value or an <code>extern_ts</code> expression. Those are left to <code>tsc</code>, as before. A chain such as <code>data.usr.name</code> gets one error, at its first step.</p>
+            <p>This applies to values the program or the standard library declares <code>unknown</code>: the result of an untyped <code>json.parse</code>, a parameter or field typed <code>unknown</code>, an element of an <code>Array&lt;unknown&gt;</code>, a read from a <code>Record&lt;string, unknown&gt;</code>, a second name for <code>unknown</code>, a loop over one. It does not apply to values whose type Glyph simply cannot work out, such as an npm value or an <code>extern_ts</code> expression. Those are left to <code>tsc</code>, as before. A chain such as <code>data.usr.name</code> gets one error, at its first step.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> at the same place under full <code>check</code> on 0.1.221 (TS18046 or TS2571), so nothing that passed full <code>check</code> fails now. None of the example apps is affected. To fix one, parse into a declared type (<code>json.parse&lt;User&gt;(text)</code>), or narrow with an <code>is</code> arm before reading.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G381. Reading fields off unparsed JSON is the classic way a typo ships: TypeScript does refuse it under <code>strict</code>, with TS18046, but in Glyph that refusal waited for a full build, so the editor, the MCP server and any tool running Glyph's fast checks saw nothing. One of the site's catch cases, <code>typo-nobody-sees</code>, is exactly this program, and it is now refused by Glyph's own checker.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D65 was amended, and E0265 is new. The rule separates two things that both look untyped: the declared <code>unknown</code>, which is a claim the program makes, and a value Glyph has no type for, which is a gap in what the checker can read. Only the first is refused. Every program it refuses, <code>tsc</code> also refuses (TS18046, TS2571), so this moves an error earlier rather than adding one.</p>
+            <p>Two edge rules came with it. <code>n ?? loose()</code> with <code>n: Nullable&lt;unknown&gt;</code> and an undecided default is now undecided, because <code>tsc</code> types it as <code>any</code>, and refusing reads off it would have been a false E0265. An <code>unknown</code> operand of <code>&amp;&amp;</code> stays E0264's, and a read off one is E0265 alone, so one mistake draws one error. Binder changes were kept out of this release on purpose. G381 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Parse JSON into a declared type, <code>json.parse&lt;User&gt;(text)</code>, or validate with <code>User.parse(value)</code>, and you get a typed value with checked fields. If you parse without a type, Glyph now stops you at the first field you read and tells you which of those two to use, or to narrow with an <code>is</code> arm.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> at the same place under full <code>check</code> on 0.1.221 (TS18046 or TS2571), so nothing that passed full <code>check</code> fails now; this was measured by running both versions. Of the corpus script's 404 programs only the <code>typo-nobody-sees</code> catch case moves, and none of the 32 example apps is affected. To fix one, parse into a declared type (<code>json.parse&lt;User&gt;(text)</code>), or narrow with an <code>is</code> arm before reading.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -418,6 +429,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
           <li><a href="/versions/2026-12/#0.1.222">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

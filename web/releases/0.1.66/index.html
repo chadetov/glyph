@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reading a key that may not be there · Glyph 0.1.66</title>
-    <meta name="description" content="Glyph 0.1.66: Reading a key that may not be there. A Record&lt;K, V&gt; has arbitrary keys, so m.name cannot be checked, and it was typed V anyway. When the…" />
+    <title>Record key reads typed undefined, and == on objects · Glyph 0.1.66</title>
+    <meta name="description" content="Glyph 0.1.66 rejects reading a map key that may be absent, makes == compare records and arrays by value, and lets glyph run start the project you are in." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.66/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.66/" />
-    <meta property="og:title" content="Reading a key that may not be there · Glyph 0.1.66" />
-    <meta property="og:description" content="Glyph 0.1.66: Reading a key that may not be there. A Record&lt;K, V&gt; has arbitrary keys, so m.name cannot be checked, and it was typed V anyway. When the…" />
+    <meta property="og:title" content="Record key reads typed undefined, and == on objects · Glyph 0.1.66" />
+    <meta property="og:description" content="Glyph 0.1.66 rejects reading a map key that may be absent, makes == compare records and arrays by value, and lets glyph run start the project you are in." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.66/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.66","item":"https://glyphlang.io/releases/0.1.66/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.66/#article","headline":"Reading a key that may not be there","description":"Glyph 0.1.66: Reading a key that may not be there. A Record<K, V> has arbitrary keys, so m.name cannot be checked, and it was typed V anyway. When the…","url":"https://glyphlang.io/releases/0.1.66/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.66/#breadcrumb"},"version":"0.1.66","datePublished":"2026-08-09"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.66/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.66","item":"https://glyphlang.io/releases/0.1.66/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.66/#article","headline":"Record key reads typed undefined, and == on objects","description":"Glyph 0.1.66 rejects reading a map key that may be absent, makes == compare records and arrays by value, and lets glyph run start the project you are in.","url":"https://glyphlang.io/releases/0.1.66/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.66/#breadcrumb"},"version":"0.1.66","datePublished":"2026-08-09"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,40 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.66</p>
-      <h1 class="q-title">Reading a key that may not be there</h1>
+      <h1 class="q-title">Record key reads typed undefined, and == on objects</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.66</span>
         <time class="rel-date" datetime="2026-08-09">9 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.66 rejects reading a map key that may be absent, makes == compare records and arrays by value, and lets glyph run start the project you are in.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A <code>Record&lt;K, V&gt;</code> has arbitrary keys, so <code>m.name</code> cannot be checked, and it was typed <code>V</code> anyway. When the key was absent the value was <code>undefined</code> under a type saying otherwise, and nothing reported it: a mistyped column name read off a database row compiled clean, passed <code>tsc --strict</code>, and rendered as the text "undefined".</p>
+            <p>Glyph is a typed language that emits TypeScript and aims to catch at compile time the mistakes TypeScript lets through. A <code>Record&lt;K, V&gt;</code> has arbitrary keys, so <code>m.name</code> cannot be checked, and it was typed <code>V</code> anyway. When the key was absent the value was <code>undefined</code> under a type saying otherwise, and nothing reported it: a mistyped column name read off a database row compiled clean, passed <code>tsc --strict</code>, and rendered as the text "undefined". This is a batch release, led by that fix.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <span class="tag">E0224</span> rejects reading a key out of a map and points at <code>record.get</code>, which returns <code>Option&lt;V&gt;</code>. Writing a key is untouched, because building a map is safe, and so is array indexing: a bound is a value a program can check with <code>array.len</code>, a map key is not.</li>
-              <li><span class="tag fixed">Fixed</span> <code>==</code> is value equality on every type. It lowered to <code>===</code> unconditionally, so it silently meant reference equality for records, tagged unions and arrays: <code>Some("a") == Some("a")</code> was false with no diagnostic, while the same expression written as an <code>@example</code> compared structurally and passed. A test could report success on code that did not work.</li>
-              <li><span class="tag fixed">Fixed</span> A match arm producing no value could throw the compiler's own "non-exhaustive match" at run time, on a match that was exhaustive.</li>
-              <li><span class="tag fixed">Fixed</span> <code>glyph run</code> with no path means the project you are standing in, so the four commands a new user is handed no longer end in a usage error. A scaffold now pins the compiler that wrote it, so <code>npm install</code> makes a checkout buildable with no global install.</li>
-              <li><span class="tag added">Added</span> <code>io.print</code>, <code>io.eprint</code>, <code>io.is_terminal</code>, <code>io.stdin_is_terminal</code>, <code>process.set_exit_code</code>, and <code>examples/apps/jobq</code>: a durable job queue with an HTTP API, a SQLite store and workers.</li>
-              <li><span class="tag known">Known</span> A map arriving from another module or the stdlib is still read unchecked, so <code>sqlite.Row</code> does not yet get E0224. That needs stdlib named types modelled as more than a field set.</li>
+              <li><span class="tag fixed">Fixed</span> <code>E0224</code> rejects reading a key out of a map and points at <code>record.get</code>, which returns <code>Option&lt;V&gt;</code>. Writing a key is untouched, because building a map is safe, and so is array indexing.</li>
+              <li><span class="tag fixed">Fixed</span> <code>==</code> is value equality on every type. It lowered to <code>===</code> unconditionally, so it silently meant reference equality for records, tagged unions and arrays: <code>Some("a") == Some("a")</code> was false with no diagnostic, while the same expression written as an <code>@example</code> compared structurally and passed.</li>
+              <li><span class="tag fixed">Fixed</span> <code>glyph run</code> with no path means the project you are standing in, so the four commands a new user is handed no longer end in a usage error. A scaffold now pins the compiler that wrote it in <code>devDependencies</code>, so <code>npm install</code> makes a checkout buildable with no global install.</li>
+              <li><span class="tag fixed">Fixed</span> <code>glyph check</code> and <code>glyph run</code> run the <code>@example</code> gate, so a failing test no longer turns <code>build</code> red while leaving the other two green; <code>--no-test</code> opts out. Checking one file builds only that file's own project.</li>
+              <li><span class="tag added">Added</span> <code>io.print</code>, <code>io.eprint</code>, <code>io.is_terminal</code>, <code>io.stdin_is_terminal</code>, and <code>process.set_exit_code</code>, which records the code a program will leave with without stopping it.</li>
+              <li><span class="tag fixed">Fixed</span> An annotation can wrap onto a line beginning with a binary operator, <code>glyph fmt</code> no longer moves a comment between two annotations into the parameter list, and a bare <code>let _</code> discards instead of declaring, so two of them in one scope are no longer a <code>tsc</code> redeclaration error.</li>
+              <li><span class="tag added">Added</span> <code>examples/apps/jobq</code>: a durable job queue with an HTTP API, a SQLite store, workers, retry with backoff and dead-lettering. It is the first app in the repository to run <code>http.serve</code>.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The map read was the failure that bit the job queue. A SQLite row arrives as a record of unknowns, and a misspelled column produced "undefined" in the output with every check green.</p>
+            <p>The equality bug was worse in a quieter way. The operator meant one thing in a test and another in the program beside it, so a test could report success on code that did not work. It was found within ten minutes of starting the queue. All 959 existing tests passed unchanged after the fix, which says no test in the repository had ever compared two aggregates with <code>==</code>.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>E0224 is the first half of G39. Writes were flagged in the first cut and lit up twenty sites, every one building a map, so writes were excluded. Array indexing was left alone after measuring: turning on <code>noUncheckedIndexedAccess</code> gave 589 errors across the examples, almost all <code>argv[i]</code> in parsers that had just checked <code>array.len</code>, and <code>T | undefined</code> is not expressible in Glyph, so no program could have fixed them. A bound is a value a program can check; a map key is not. E0224 fired zero times across the 124 example modules.</p>
+            <p>D42 makes <code>==</code> value equality (G65). <code>===</code> is still emitted when both operands are known primitives, so ordinary comparisons are byte-identical. Reference identity is deliberately not expressible: a language whose values are records and unions has no use for it, and offering both would make every <code>==</code> ambiguous to a reader.</p>
+            <p>The other gaps closed are G69 and G72 (the test gate and one-file checks), G82 and G83 (prompts and terminal detection, filed in <a href="/releases/0.1.62/">0.1.62</a>), G86 (exit code after <code>main</code>), G93, G96 and G97. This release's notes also listed the valueless-arm fix G94, but that commit is in <a href="/releases/0.1.64/">0.1.64</a>.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Reading a key from a map you declared now goes through <code>record.get</code> and a <code>match</code>, so the absent case is in the type. Comparing two records, unions or arrays with <code>==</code> compares their contents. A prompt can share a line with its answer, and <code>glyph run</code> inside a scaffold just works.</p>
+            <p>G39 stayed half fixed: a map arriving from another module or the stdlib is still read unchecked, so <code>sqlite.Row</code> did not get E0224. That needs stdlib named types modelled as more than a field set.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker beyond the <code>shipped</code> tag this entry carries. By what changed, E0224 refuses programs 0.1.65 built: rewrite <code>m.key</code> or <code>m[k]</code> on a declared map as <code>record.get(m, k)</code> and handle <code>None</code>. <code>==</code> on aggregates changes run-time results from reference to value comparison. <code>glyph check</code> and <code>glyph run</code> now fail on a failing <code>@example</code>; pass <code>--no-test</code> if you need the old behaviour.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +424,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/releases/0.1.65/">Glyph 0.1.65</a></li>
           <li><a href="/versions/2026-08/#0.1.66">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

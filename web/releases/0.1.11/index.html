@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Wired into your agent · Glyph 0.1.11</title>
-    <meta name="description" content="Glyph 0.1.11: Wired into your agent. glyph mcp: a Model Context Protocol server that exposes Glyph&#x27;s own analysis to a coding agent as tools…" />
+    <title>MCP server and project-wide rename in the language server · Glyph 0.1.11</title>
+    <meta name="description" content="Glyph 0.1.11 adds glyph mcp, a Model Context Protocol server over the compiler's analysis, workspace-wide find-references and rename, and infer_output." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.11/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.11/" />
-    <meta property="og:title" content="Wired into your agent · Glyph 0.1.11" />
-    <meta property="og:description" content="Glyph 0.1.11: Wired into your agent. glyph mcp: a Model Context Protocol server that exposes Glyph&#x27;s own analysis to a coding agent as tools…" />
+    <meta property="og:title" content="MCP server and project-wide rename in the language server · Glyph 0.1.11" />
+    <meta property="og:description" content="Glyph 0.1.11 adds glyph mcp, a Model Context Protocol server over the compiler&#x27;s analysis, workspace-wide find-references and rename, and infer_output." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.11/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.11","item":"https://glyphlang.io/releases/0.1.11/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.11/#article","headline":"Wired into your agent","description":"Glyph 0.1.11: Wired into your agent. glyph mcp: a Model Context Protocol server that exposes Glyph's own analysis to a coding agent as tools…","url":"https://glyphlang.io/releases/0.1.11/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.11/#breadcrumb"},"version":"0.1.11","datePublished":"2026-07-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.11/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.11","item":"https://glyphlang.io/releases/0.1.11/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.11/#article","headline":"MCP server and project-wide rename in the language server","description":"Glyph 0.1.11 adds glyph mcp, a Model Context Protocol server over the compiler's analysis, workspace-wide find-references and rename, and infer_output.","url":"https://glyphlang.io/releases/0.1.11/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.11/#breadcrumb"},"version":"0.1.11","datePublished":"2026-07-23"}]}</script>
 
   </head>
   <body>
@@ -378,18 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.11</p>
-      <h1 class="q-title">Wired into your agent</h1>
+      <h1 class="q-title">MCP server and project-wide rename in the language server</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.11</span>
         <time class="rel-date" datetime="2026-07-23">23 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.11 adds glyph mcp, a Model Context Protocol server over the compiler's analysis, workspace-wide find-references and rename, and infer_output.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag added">Added</span> <a href="/mcp/"><code>glyph mcp</code></a>: a Model Context Protocol server that exposes Glyph's own analysis to a coding agent as tools: diagnostics, the type at a cursor, where a name is defined, every reference to a symbol across the project, and symbol search. The same analysis the editor uses, so it can't drift from the compiler.</li>
-              <li><span class="tag added">Added</span> Workspace-wide <strong>find-references and rename</strong> in the language server. A module-level rename edits the declaration, every reference, <em>and</em> each importing module's <code>import</code> binding across the whole project, complete and safe, with the new name validated first.</li>
+            <p>Glyph is a statically typed language that compiles to TypeScript, designed so code is easy to check and to search. 0.1.11 puts the compiler's own analysis behind two protocols: the language server your editor already speaks, and the Model Context Protocol.</p>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> <a href="/mcp/"><code>glyph mcp</code></a>: a Model Context Protocol server that exposes Glyph's own analysis as tools to a coding agent or any other MCP client: diagnostics, the type at a cursor, where a name is defined, every reference to a symbol across the project, and symbol search. The same analysis the editor uses, so it can't drift from the compiler.</li>
+              <li><span class="tag added">Added</span> Workspace-wide find-references and rename in the language server. A module-level rename edits the declaration, every reference, <em>and</em> each importing module's <code>import</code> binding across the whole project, with the new name validated first.</li>
               <li><span class="tag changed">Changed</span> <code>infer_shape</code> is now <code>infer_output</code> and generalized: it derives a validator combinator's output type by matching any parser-shaped field <em>structurally</em>, so your own <code>Codec&lt;T&gt;</code> works, not only a type literally named <code>Schema</code>.</li>
             </ul>
+            <p>The MCP server runs over stdio with <code>glyph mcp [root]</code> and answers five tools: <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code> (following imports across modules), <code>glyph_references</code> and <code>glyph_symbols</code>. Each is a thin adapter over the query the editor path calls. Positions use the language server's convention, 0-based lines and UTF-16 characters.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Before this release, references and rename did not exist at all, and once they arrived in a first cut they stopped at the open file. That made rename unsafe for anything another module imported, so the server refused it. A complete rename has to update the declaration, every use, and every <code>import M { name }</code> that brings the name in; anything less leaves a broken build behind.</p>
+            <p>The <code>infer_shape</code> rename came from a review of 0.1.10. The name promised a general operator, but the generated type was tied to the identifier <code>Schema</code>, so a validator type with any other name quietly mapped every field to <code>never</code>, and you found out from a <code>tsc</code> error in generated code.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>A module-level symbol is identified by its module path and name, taken from the declaring module for a declaration and from the import for an imported name, so a reference in any file maps to the same identity. Local bindings stay file-scoped, since they cannot be seen from another file. The workspace index is built for each request rather than cached, prefers open buffers (unsaved edits included), and skips a file that does not parse. The MCP tools only read: there is no rename tool yet.</p>
+            <p>D28 changed with the rename: <code>infer_output</code> reads the <code>Ok</code> payload of each field's <code>parse</code> result and refers to no type by name. The old spelling was removed rather than kept as an alias, because the operator was days old and the 0.1.x line makes no stability promise.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Any editor with an LSP client (Neovim, Helix, Zed, Emacs as well as VS Code) can rename a function across a Glyph project, and an MCP client can ask the compiler for diagnostics and types instead of guessing from the text. If you used <code>infer_shape</code>, rename it. This is an old release; the MCP server has more tools in later versions.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. One change refuses code that 0.1.10 accepted: <code>infer_shape</code> no longer exists, so a program using it fails to resolve. Replace it with <code>infer_output</code>; the meaning is the same for a type named <code>Schema</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -402,6 +419,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.10/">Glyph 0.1.10</a></li>
           <li><a href="/versions/2026-07/#0.1.11">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

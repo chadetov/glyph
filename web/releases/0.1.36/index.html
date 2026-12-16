@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Generic validators check the same across module boundaries · Glyph 0.1.36</title>
-    <meta name="description" content="Glyph 0.1.36: Generic validators check the same across module boundaries. A generic type&#x27;s .parse&lt;T&gt; and is checks now thread their per-element runtime…" />
+    <title>Validate imported generic types like Page&lt;User&gt; at runtime · Glyph 0.1.36</title>
+    <meta name="description" content="Glyph 0.1.36 is a small fix: parse and is on a generic type imported from another module now validate every element, the same as a local generic type." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.36/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.36/" />
-    <meta property="og:title" content="Generic validators check the same across module boundaries · Glyph 0.1.36" />
-    <meta property="og:description" content="Glyph 0.1.36: Generic validators check the same across module boundaries. A generic type&#x27;s .parse&lt;T&gt; and is checks now thread their per-element runtime…" />
+    <meta property="og:title" content="Validate imported generic types like Page&lt;User&gt; at runtime · Glyph 0.1.36" />
+    <meta property="og:description" content="Glyph 0.1.36 is a small fix: parse and is on a generic type imported from another module now validate every element, the same as a local generic type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.36/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.36","item":"https://glyphlang.io/releases/0.1.36/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.36/#article","headline":"Generic validators check the same across module boundaries","description":"Glyph 0.1.36: Generic validators check the same across module boundaries. A generic type's .parse<T> and is checks now thread their per-element runtime…","url":"https://glyphlang.io/releases/0.1.36/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.36/#breadcrumb"},"version":"0.1.36","datePublished":"2026-08-04"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.36/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.36","item":"https://glyphlang.io/releases/0.1.36/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.36/#article","headline":"Validate imported generic types like Page<User> at runtime","description":"Glyph 0.1.36 is a small fix: parse and is on a generic type imported from another module now validate every element, the same as a local generic type.","url":"https://glyphlang.io/releases/0.1.36/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.36/#breadcrumb"},"version":"0.1.36","datePublished":"2026-08-04"}]}</script>
 
   </head>
   <body>
@@ -378,18 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.36</p>
-      <h1 class="q-title">Generic validators check the same across module boundaries</h1>
+      <h1 class="q-title">Validate imported generic types like Page&lt;User&gt; at runtime</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.36</span>
         <time class="rel-date" datetime="2026-08-04">4 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.36 is a small fix: parse and is on a generic type imported from another module now validate every element, the same as a local generic type.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A generic type's <code>.parse&lt;T&gt;</code> and <code>is</code> checks now thread their per-element runtime check even when the generic type is defined in another file and imported. Which module the type lives in no longer changes what gets validated.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and generates a runtime validator for each type you declare, generic types included. 0.1.36 is a small release with one fix: a generic type's validator now works the same whether the type is declared in the file that uses it or imported from another.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>Imported.parse&lt;User&gt;(v)</code> on a generic type imported from another module now validates each element as a <code>User</code>, the same as a module-local <code>Paginated.parse&lt;User&gt;</code>. Before, the checker argument was dropped across the import and the call failed <code>tsc</code>. The build now carries a project-wide map of each generic type's arity and resolves an imported receiver through its import symbol.</li>
               <li><span class="tag fixed">Fixed</span> The same fix backs the <code>is</code> side: <code>match v { is Imported&lt;User&gt; =&gt; ... }</code> narrows across modules instead of erroring. A qualified receiver through a namespace or aliased import (<code>bm.Box.parse&lt;User&gt;(v)</code>), a multi-parameter type (<code>Pair.parse&lt;X, Y&gt;</code>), and a nested type argument (<code>Box.parse&lt;Box&lt;User&gt;&gt;</code>, validated deeply) are all covered.</li>
             </ul>
+            <p>Some background. Since 0.1.10 a generic record's validator takes one runtime check per type parameter, and the emitter writes that check at the call site from the type argument, so <code>Paginated.parse&lt;User&gt;(v)</code> becomes a call that also passes "is this a <code>User</code>". To do that, the emitter has to know how many type parameters the type has. For an imported type it did not know, treated it as having none, and left the check out; <code>tsc</code> then refused the call for a missing argument. The <code>is</code> form failed earlier, inside the compiler.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Which file a type lives in should not change what gets validated. Moving a shared <code>Page&lt;T&gt;</code> type into its own module is ordinary housekeeping, and before this fix it broke every <code>parse</code> and <code>is</code> on it elsewhere in the project. The bug was found in 0.1.15, when materialized SDK types started producing generic types imported across modules, and filed for later.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The build now records, for every generic type in the project, its module path, name and number of type parameters. The emitter follows an imported name back to its declaring module before looking it up. No D-decision was added; this makes the existing rule hold across modules.</p>
+            <p>One case still misses: a type reached through a module that only re-exports it does not find its entry, and the check is dropped. D15's rejection of modules that exist only to re-export narrows how often that can happen, but does not rule it out.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Shared generic types can live in their own module, and <code>parse</code> on them checks every element. If you saw TS2554 on an imported <code>.parse&lt;T&gt;</code>, or an internal compiler error on <code>is Imported&lt;T&gt;</code>, this is the fix. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fix makes code compile that failed under 0.1.35, so it refuses nothing that worked. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -402,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.10/">Glyph 0.1.10</a></li>
           <li><a href="/versions/2026-08/#0.1.36">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

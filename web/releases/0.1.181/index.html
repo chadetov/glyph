@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The arguments of a mut method call are checked · Glyph 0.1.181</title>
-    <meta name="description" content="Glyph 0.1.181: The arguments of a mut method call are checked. v.indexOf(5) on an Array&lt;string&gt; was already refused, but mut v.push(5) on the same array…" />
+    <title>Array push, splice and fill arguments checked by type · Glyph 0.1.181</title>
+    <meta name="description" content="Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array's element type, as the same calls already were in value position." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.181/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.181/" />
-    <meta property="og:title" content="The arguments of a mut method call are checked · Glyph 0.1.181" />
-    <meta property="og:description" content="Glyph 0.1.181: The arguments of a mut method call are checked. v.indexOf(5) on an Array&lt;string&gt; was already refused, but mut v.push(5) on the same array…" />
+    <meta property="og:title" content="Array push, splice and fill arguments checked by type · Glyph 0.1.181" />
+    <meta property="og:description" content="Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array&#x27;s element type, as the same calls already were in value position." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.181/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.181","item":"https://glyphlang.io/releases/0.1.181/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.181/#article","headline":"The arguments of a mut method call are checked","description":"Glyph 0.1.181: The arguments of a mut method call are checked. v.indexOf(5) on an Array<string> was already refused, but mut v.push(5) on the same array…","url":"https://glyphlang.io/releases/0.1.181/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.181/#breadcrumb"},"version":"0.1.181","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.181/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.181","item":"https://glyphlang.io/releases/0.1.181/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.181/#article","headline":"Array push, splice and fill arguments checked by type","description":"Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array's element type, as the same calls already were in value position.","url":"https://glyphlang.io/releases/0.1.181/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.181/#breadcrumb"},"version":"0.1.181","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.181</p>
-      <h1 class="q-title">The arguments of a mut method call are checked</h1>
+      <h1 class="q-title">Array push, splice and fill arguments checked by type</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.181</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array's element type, as the same calls already were in value position.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>v.indexOf(5)</code> on an <code>Array&lt;string&gt;</code> was already refused, but <code>mut v.push(5)</code> on the same array passed <code>check --no-tsc</code>, and so did <code>mut v.fill("x", "a")</code>, <code>mut v.splice("a", 1)</code> and <code>mut v.unshift(5)</code>. The <code>mut</code> path was not skipping anything. The rows Glyph generates from TypeScript's library left these methods untyped, because they take a rest parameter, are overloaded, or return <code>this</code>.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and it writes every change to a value as a <code>mut</code> statement. 0.1.179 checked the value of <code>mut x = e</code>. This release checks the arguments of <code>mut x.method(...)</code>.</p>
+<p><code>v.indexOf(5)</code> on an <code>Array&lt;string&gt;</code> was already refused, but <code>mut v.push(5)</code> on the same array passed <code>check --no-tsc</code>, and so did <code>mut v.fill("x", "a")</code>, <code>mut v.splice("a", 1)</code> and <code>mut v.unshift(5)</code>. The <code>mut</code> path was not skipping anything. The rows Glyph generates from TypeScript's library left these methods untyped, because they take a rest parameter, are overloaded, or return <code>this</code>.</p>
+<p>The generated rows now carry rest parameters, merge an overload set when one of its overloads has a rest parameter and the merged signature accepts exactly what the overloads accept, and read <code>this</code> as the array type. So a <code>mut</code> method call is checked the way the same call in value position is: the argument count as E0213, and each argument against its parameter as E0211. <code>string.concat</code> checks each argument too, and <code>array.concat</code> now returns <code>Array&lt;T&gt;</code>.</p>
+<p>A comparator passed to <code>sort</code> or <code>toSorted</code> is refused when it takes more than two parameters or returns something that is not a number, with both signatures in the message. E0213's help now gives the range a built-in method accepts ("Pass from 2 to 3 arguments") instead of saying Glyph has no optional parameters, which was wrong for these.</p>
 
-            <p>The generated rows now carry rest parameters, merge an overload set when one of its overloads has a rest parameter and the merged signature accepts exactly what the overloads accept, and read <code>this</code> as the array type. So a <code>mut</code> method call is checked the way the same call in value position is: the argument count as E0213, and each argument against its parameter as E0211. <code>string.concat</code> checks each argument too (G492), and <code>array.concat</code> now returns <code>Array&lt;T&gt;</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A write into a container should be checked as strictly as a read from it (G505). With 0.1.179 checking <code>mut v[0] = 5</code>, the method spelling <code>mut v.push(5)</code> was the remaining way to put a number into an <code>Array&lt;string&gt;</code> with no word from Glyph's checker. This closes the method half of G471, whose index half shipped in 0.1.179.</p>
 
-            <p>A comparator passed to <code>sort</code> or <code>toSorted</code> is refused when it takes more than two parameters or returns something that is not a number, with both signatures in the message. Its parameter types are compared from 0.1.185. E0213's help now gives the range a built-in method accepts ("Pass from 2 to 3 arguments") instead of saying Glyph has no optional parameters, which was wrong for these.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>The fix is in how the method table is generated from TypeScript's declarations, not in a special case for <code>mut</code>. An overload set is merged only when the merge accepts exactly the calls the overloads accept between them; other overload sets, such as <code>split</code> and <code>replace</code>, stay untyped rather than approximated. <code>Array.concat</code>'s items stay unchecked because <code>ConcatArray&lt;T&gt;</code> is not a shape a row can spell, so <code>xs.concat(["a"])</code> on an <code>Array&lt;number&gt;</code> still passes (G521).</p>
+<p>A comparator's parameter types are not compared yet; that needs function parameters compared in general, which 0.1.185 does (G491). A receiver the checker cannot type, including an element read by index such as <code>mut rows[0].push(5)</code>, is still not judged. A help that tells you to change a built-in method's parameter was filed as G522. This closes G505 and G492.</p>
 
-            <p>A receiver the checker cannot type is still not judged, and <code>xs.concat(["a"])</code> on an <code>Array&lt;number&gt;</code> still passes (G521).</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A wrong value pushed, spliced or filled into a typed array is caught in the editor, with the parameter it disagrees with. When you pass the wrong number of arguments to a built-in method, the help gives the range it accepts.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>mut v.push(5)</code> on an <code>Array&lt;string&gt;</code> exits 0 under 0.1.180's <code>check --no-tsc</code> and 1 under 0.1.181. Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, the output is identical to 0.1.180.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. <code>mut v.push(5)</code> on an <code>Array&lt;string&gt;</code> exits 0 under the published 0.1.179's and 0.1.180's <code>check --no-tsc</code> and 1 under 0.1.181; full <code>check</code> exits 1 under all of them (TS2345 before, E0211 now). Every new refusal is one <code>tsc</code> makes. Across the 375 programs the corpus script measures, no exit code or diagnostic changed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.179/">Glyph 0.1.179</a></li>
           <li><a href="/versions/2026-11/#0.1.181">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

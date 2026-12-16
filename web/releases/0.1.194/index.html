@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>array.concat takes one element type, in both spellings · Glyph 0.1.194</title>
-    <meta name="description" content="Glyph 0.1.194: array.concat takes one element type, in both spellings. array.concat was declared as fn(Array&lt;T&gt;, Array&lt;U&gt;) -&gt; Array&lt;T&gt;, so its second…" />
+    <title>Array concat type checking: one element type for both arrays · Glyph 0.1.194</title>
+    <meta name="description" content="Glyph 0.1.194 checks array.concat and xs.concat so both sides share one element type, and a generic call given two string literals joins them as tsc does." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.194/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.194/" />
-    <meta property="og:title" content="array.concat takes one element type, in both spellings · Glyph 0.1.194" />
-    <meta property="og:description" content="Glyph 0.1.194: array.concat takes one element type, in both spellings. array.concat was declared as fn(Array&lt;T&gt;, Array&lt;U&gt;) -&gt; Array&lt;T&gt;, so its second…" />
+    <meta property="og:title" content="Array concat type checking: one element type for both arrays · Glyph 0.1.194" />
+    <meta property="og:description" content="Glyph 0.1.194 checks array.concat and xs.concat so both sides share one element type, and a generic call given two string literals joins them as tsc does." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.194/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.194","item":"https://glyphlang.io/releases/0.1.194/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.194/#article","headline":"array.concat takes one element type, in both spellings","description":"Glyph 0.1.194: array.concat takes one element type, in both spellings. array.concat was declared as fn(Array<T>, Array<U>) -> Array<T>, so its second…","url":"https://glyphlang.io/releases/0.1.194/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.194/#breadcrumb"},"version":"0.1.194","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.194/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.194","item":"https://glyphlang.io/releases/0.1.194/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.194/#article","headline":"Array concat type checking: one element type for both arrays","description":"Glyph 0.1.194 checks array.concat and xs.concat so both sides share one element type, and a generic call given two string literals joins them as tsc does.","url":"https://glyphlang.io/releases/0.1.194/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.194/#breadcrumb"},"version":"0.1.194","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.194</p>
-      <h1 class="q-title">array.concat takes one element type, in both spellings</h1>
+      <h1 class="q-title">Array concat type checking: one element type for both arrays</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.194</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.194 checks array.concat and xs.concat so both sides share one element type, and a generic call given two string literals joins them as tsc does.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>array.concat</code> was declared as <code>fn(Array&lt;T&gt;, Array&lt;U&gt;) -&gt; Array&lt;T&gt;</code>, so its second argument could hold anything. <code>return array.concat([1, 2], ["a"])</code> from a function declared <code>-&gt; Array&lt;number&gt;</code> passed <code>check --no-tsc</code>, and only <code>tsc</code> refused it. The method form was not checked at all: <code>xs.concat(["a"])</code>, <code>xs.concat("a")</code> and <code>xs.concat([[1]])</code> on an <code>Array&lt;number&gt;</code> all passed (G521).</p>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript and checks your code itself before <code>tsc</code> runs. This release tightens how it types array concatenation, in both the function and the method spelling.</p>
+            <p><code>array.concat</code> was declared as <code>fn(Array&lt;T&gt;, Array&lt;U&gt;) -&gt; Array&lt;T&gt;</code>, so its second argument could hold anything. <code>return array.concat([1, 2], ["a"])</code> from a function declared <code>-&gt; Array&lt;number&gt;</code> passed <code>check --no-tsc</code>, and only <code>tsc</code> refused it. The method form was not checked at all: <code>xs.concat(["a"])</code>, <code>xs.concat("a")</code> and <code>xs.concat([[1]])</code> on an <code>Array&lt;number&gt;</code> all passed.</p>
 
-            <p>Now both arrays share one element type, <code>fn(Array&lt;T&gt;, Array&lt;T&gt;) -&gt; Array&lt;T&gt;</code>, and the cases above are E0211 at the argument that does not fit. The method form accepts an element or an array of elements, so <code>xs.concat(4)</code> and <code>xs.concat([4])</code> still pass. <code>glyph llms --json</code> publishes the new signature.</p>
+            <p>Now both arrays share one element type, <code>fn(Array&lt;T&gt;, Array&lt;T&gt;) -&gt; Array&lt;T&gt;</code>, and the cases above are E0211 at the argument that does not fit. The method form accepts an element or an array of elements, so <code>xs.concat(4)</code> and <code>xs.concat([4])</code> still pass, as do several arguments of either kind. An <code>int</code> array and a <code>number</code> array concatenate in either order into an <code>Array&lt;number&gt;</code>. <code>glyph llms --json</code> publishes the new signature.</p>
 
-            <p>Fixing this also removed an older false refusal. A generic function given two different literals, such as <code>pair("a", "b")</code> under <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, was refused with "expected <code>"a"</code>, found <code>"b"</code>". <code>tsc</code> reads <code>T</code> as <code>"a" | "b"</code>, and Glyph now does too. One neighbour of that case is still refused: a declared union followed by a literal it does not hold, <code>pair(m, "c")</code> with <code>m: Mode</code>. <code>tsc</code> accepts that one, so it is filed as G648 and scheduled as the first fix after this batch.</p>
+            <p>Fixing this also removed an older false refusal. A generic function given two different literals, such as <code>pair("a", "b")</code> under <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, was refused with "expected <code>"a"</code>, found <code>"b"</code>". <code>tsc</code> reads <code>T</code> as <code>"a" | "b"</code>, and Glyph now does too. One neighbour of that case is still refused: a declared union followed by a literal it does not hold, <code>pair(m, "c")</code> with <code>m: Mode</code>. <code>tsc</code> accepts that one, so it was filed as G648 and fixed in 0.1.214.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. The <code>array.concat([1, 2], ["a"])</code> program exits 0 under 0.1.193's <code>check --no-tsc</code> and 1 under 0.1.194, and <code>tsc</code> already refused it on a full check. Across the 376 programs the corpus script measures, no exit code changed. One error message got more specific, naming <code>Array&lt;"a" | "b"&gt;</code> where it printed <code>Array&lt;?&gt;</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The old function signature was chosen so that nothing <code>tsc</code> accepts would be lost. That held, but the published signature was wider than the function, and a mistake was handed to <code>tsc</code> that Glyph could have reported itself (G307). The repository's signature check, which compares each standard library row with the runtime's own TypeScript, had carried an exemption for it. The method form was a miss rather than a wrong answer: TypeScript types its rest parameter as <code>T | ConcatArray&lt;T&gt;</code>, which Glyph cannot spell, so each argument was left undecided (G521).</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D92 states the rule the shared binder now follows for a type parameter with several candidates: it binds from the first argument, a second string-literal candidate joins the first, a <code>string</code> candidate replaces a literal union, and anything else is compared against the first binding. Because the rule lives in the shared binder, it applies to your own generic functions as well as to <code>concat</code>.</p>
+            <p>For the method form, Glyph accepts each argument as a <code>T</code> or an <code>Array&lt;T&gt;</code> and refuses anything else, stated against <code>Array&lt;T&gt;</code> when the argument is an array. That is the meaning of TypeScript's <code>ConcatArray</code> rest parameter written in types Glyph has. The signature check now passes <code>concat</code> without an exemption. G307 and G521 closed with this release; G648 was filed.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Concatenating arrays of the wrong element type is now an error in the editor, at the argument that does not fit, rather than at the end of a full build. A generic helper of your own that takes two values of one type parameter accepts two different string literals, as it would in TypeScript.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: the <code>array.concat([1, 2], ["a"])</code> program exits 0 under 0.1.192's <code>check --no-tsc</code> and 1 under 0.1.194, and <code>tsc</code> already refused it on a full check. Across the 376 programs the corpus script measures, no exit code changed. One error message got more specific, naming <code>Array&lt;"a" | "b"&gt;</code> where it printed <code>Array&lt;?&gt;</code>.</p>
+            <p>If an E0211 appears at a <code>concat</code> argument, the two arrays hold different element types. Convert one side, or declare the result as the wider type.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.214/">Glyph 0.1.214</a></li>
           <li><a href="/versions/2026-11/#0.1.194">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

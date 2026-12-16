@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An async call nothing waits for is refused, and task.detach starts work on purpose · Glyph 0.1.154</title>
-    <meta name="description" content="Glyph 0.1.154: An async call nothing waits for is refused, and task.detach starts work on purpose. Calling an async fn without await starts the work and…" />
+    <title>Floating promises: a missing await is a compile error · Glyph 0.1.154</title>
+    <meta name="description" content="Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.154/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.154/" />
-    <meta property="og:title" content="An async call nothing waits for is refused, and task.detach starts work on purpose · Glyph 0.1.154" />
-    <meta property="og:description" content="Glyph 0.1.154: An async call nothing waits for is refused, and task.detach starts work on purpose. Calling an async fn without await starts the work and…" />
+    <meta property="og:title" content="Floating promises: a missing await is a compile error · Glyph 0.1.154" />
+    <meta property="og:description" content="Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.154/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.154","item":"https://glyphlang.io/releases/0.1.154/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.154/#article","headline":"An async call nothing waits for is refused, and task.detach starts work on purpose","description":"Glyph 0.1.154: An async call nothing waits for is refused, and task.detach starts work on purpose. Calling an async fn without await starts the work and…","url":"https://glyphlang.io/releases/0.1.154/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.154/#breadcrumb"},"version":"0.1.154","datePublished":"2026-11-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.154/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.154","item":"https://glyphlang.io/releases/0.1.154/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.154/#article","headline":"Floating promises: a missing await is a compile error","description":"Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose.","url":"https://glyphlang.io/releases/0.1.154/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.154/#breadcrumb"},"version":"0.1.154","datePublished":"2026-11-21"}]}</script>
 
   </head>
   <body>
@@ -378,31 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.154</p>
-      <h1 class="q-title">An async call nothing waits for is refused, and task.detach starts work on purpose</h1>
+      <h1 class="q-title">Floating promises: a missing await is a compile error</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.154</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Calling an <code>async fn</code> without <code>await</code> starts the work and moves on. If it fails, nothing sees the error, and anything that runs after it may run before it. Glyph's checker used to type such a call as the value it would eventually produce, so <code>let n: number = load()</code> passed without <code>tsc</code>, and a bare <code>save(1)</code> on its own line passed everywhere.</p>
-
-            <p>Now an un-awaited call to an async function is a pending value, and using it anywhere other than <code>await</code> or <code>return</code> from an async function is E0238:</p>
-
+<p>Glyph is a statically typed language that compiles to readable TypeScript and catches some mistakes <code>tsc</code> lets through. This release catches the floating promise.</p>
+<p>Calling an <code>async fn</code> without <code>await</code> starts the work and moves on. If it fails, nothing sees the error, and anything that runs after it may run before it. Glyph's checker used to type such a call as the value it would eventually produce, so <code>let n: number = load()</code> passed without <code>tsc</code>, and a bare <code>save(1)</code> on its own line passed everywhere.</p>
+<p>Now an un-awaited call to an async function is a pending value, and using it anywhere other than <code>await</code> or <code>return</code> from an async function is E0238:</p>
 <pre class="wraps"><code><span class="e">[E0238]</span> <span class="q">`save(1)`</span> is never awaited: <span class="q">`save`</span> is async, so this starts it and moves on without waiting, and if it fails nothing sees the <span class="e">error</span>
 <span class="f">Help:</span> Write <span class="q">`await save(1)`</span>.</code></pre>
+<p>That covers a call on its own line, the last line of a block, <code>let _ = save(1)</code>, a <code>let</code> that is never read, a typed <code>let</code>, a <code>match</code> on the call, an argument, an operand, and a sync function returning the call. A sync lambda whose last expression is an un-awaited call is refused too, with help that depends on where the lambda goes: <code>task.detach</code> gets <code>async fn() -&gt; void { … }</code>, a timer callback gets a <code>task.detach</code> inside the callback, and <code>array.map</code> gets a loop. Every suggested snippet compiles. Hover shows the type as a pending <code>number</code>.</p>
+<h3>task.detach</h3>
+<p>Sometimes a sync context does want to start work and not wait, like a timer callback. <code>task.detach(async fn() -&gt; void { await save(1) })</code> in <code>std/task</code> says so in the code, and a failure is reported on stderr (<code>std/task: a detached task failed: ...</code>) instead of disappearing.</p>
 
-            <p>That covers a call on its own line, the last line of a block, <code>let _ = save(1)</code>, a <code>let</code> that is never read, a typed <code>let</code>, a <code>match</code> on the call, an argument, an operand, and a sync function returning the call. A sync lambda whose last expression is an un-awaited call is refused too, with help that depends on where the lambda goes: <code>task.detach</code> gets <code>async fn() -&gt; void { … }</code>, a timer callback gets a <code>task.detach</code> inside the callback, and <code>array.map</code> gets a loop. Every suggested snippet compiles. Hover shows the type as a pending <code>number</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A dropped promise is a bug that type checks: the code reads as if it saved, and the error goes nowhere (G384). The repository had two. The chat server's <code>main</code> started <code>daemon.serve(port)</code> and returned before the server bound, and the job queue's timer dropped each <code>drain</code>. Typing the call as its result also gave wrong answers elsewhere: <code>match try_save(2)</code> was checked against a <code>Result</code> the program never held.</p>
 
-            <h3>task.detach</h3>
-            <p>Sometimes a sync context really does want to start work and not wait, like a timer callback. <code>task.detach(async fn() -&gt; void { await save(1) })</code> in <code>std/task</code> says so in the code, and a failure is reported on stderr instead of disappearing.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D51 introduces the pending type and E0238. A pending value may stand in four places: the operand of <code>await</code>, the <code>return</code> or tail of an async callable, a named, unannotated <code>let</code> that is read later, and an argument to a callee with no Glyph signature. Everywhere else is refused. A pending <code>Result</code> is E0238 rather than the unused-result warning E0217. The call <code>await</code> applies to is read off the emitter's own rule, so <code>await load(p).map_err(f)</code> is unchanged.</p>
+<p>At first the lambda without a return type was exempt, which gave one lambda three answers by spelling; the release refuses a pending tail in any sync lambda. The help was first the same rewrite everywhere, which was wrong in three places (it built an array of promises in <code>array.map</code>), so it is now read off the parameter the lambda fills. The <code>forEach</code> half, an async callback into a sync slot, was split out to its own release, <a href="/releases/0.1.159/">0.1.159</a>.</p>
 
-            <h3>Breaking</h3>
-            <p>Programs that drop an async call no longer compile. In the repository, two example apps did, and both were real bugs: the chat server's <code>main</code> started <code>daemon.serve(port)</code> and returned before the server bound, and the job queue's timer dropped each <code>drain</code>. Both are fixed. No other tracked <code>.glyph</code> file changed.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A missing <code>await</code> on a Glyph async function is a compile error with the fix in the help. When you mean to fire and forget, <code>task.detach</code> makes that visible to a reader and keeps failures on stderr. E0238 knows a call is async only when Glyph's checker has its signature, so a promise from an npm package or a node builtin can still be dropped silently (G404).</p>
 
-            <h3>Not yet</h3>
-            <p>E0238 knows a call is async only when Glyph's checker has its signature, so a promise from an npm package or a node builtin can still be dropped silently. An <code>async</code> callback given to <code>forEach</code> or a timer is not refused yet; that is planned.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. Exit 0 becomes exit 1 for any program that calls an async function without awaiting it in a refused position, including <code>let _ = f()</code> and <code>let n: T = f()</code>. A test program with seven dropped calls exits 0 with two warnings on the published 0.1.152 and on 0.1.153, and exits 1 with seven E0238 on this build. Across every tracked <code>.glyph</code> file and the 32 apps, the only newly refused lines were the two app bugs above, both now fixed. Add <code>await</code>, or wrap the work in <code>task.detach</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -415,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/releases/0.1.159/">Glyph 0.1.159</a></li>
           <li><a href="/versions/2026-11/#0.1.154">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

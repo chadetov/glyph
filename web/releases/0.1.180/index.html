@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A lost update across an await is caught on elements and map entries too · Glyph 0.1.180</title>
-    <meta name="description" content="Glyph 0.1.180: A lost update across an await is caught on elements and map entries too. E0225 catches a read of a parameter&#x27;s field before an await and a…" />
+    <title>Lost update race across await: array and map writes caught · Glyph 0.1.180</title>
+    <meta name="description" content="Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[&quot;k&quot;]." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.180/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.180/" />
-    <meta property="og:title" content="A lost update across an await is caught on elements and map entries too · Glyph 0.1.180" />
-    <meta property="og:description" content="Glyph 0.1.180: A lost update across an await is caught on elements and map entries too. E0225 catches a read of a parameter&#x27;s field before an await and a…" />
+    <meta property="og:title" content="Lost update race across await: array and map writes caught · Glyph 0.1.180" />
+    <meta property="og:description" content="Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[&quot;k&quot;]." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.180/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.180","item":"https://glyphlang.io/releases/0.1.180/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.180/#article","headline":"A lost update across an await is caught on elements and map entries too","description":"Glyph 0.1.180: A lost update across an await is caught on elements and map entries too. E0225 catches a read of a parameter's field before an await and a…","url":"https://glyphlang.io/releases/0.1.180/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.180/#breadcrumb"},"version":"0.1.180","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.180/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.180","item":"https://glyphlang.io/releases/0.1.180/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.180/#article","headline":"Lost update race across await: array and map writes caught","description":"Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[\"k\"].","url":"https://glyphlang.io/releases/0.1.180/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.180/#breadcrumb"},"version":"0.1.180","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,31 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.180</p>
-      <h1 class="q-title">A lost update across an await is caught on elements and map entries too</h1>
+      <h1 class="q-title">Lost update race across await: array and map writes caught</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.180</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[&quot;k&quot;].</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>E0225 catches a read of a parameter's field before an <code>await</code> and a write to it after: whatever another task wrote in between is lost. Until now it only looked at fields, so <code>a.balance</code> was caught and <code>c[0]</code> was not.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and one of the checks it adds is for a race that TypeScript has no rule for: reading shared state, awaiting, then writing it back.</p>
+<p>E0225 catches a read of a parameter's field before an <code>await</code> and a write to it after: whatever another task wrote in between is lost. Until now it only looked at fields, so <code>a.balance</code> was caught and <code>c[0]</code> was not.</p>
+<p>It now covers elements and map entries: <code>c[0]</code>, <code>m["k"]</code>, <code>a[0].balance</code> and <code>c[i]</code>. An index counts when its key cannot change between the read and the write, which means a literal, or a name no <code>mut</code> reassigns anywhere in the function. A read written <code>array.get(c, 0)</code> or <code>record.get(m, "k")</code> counts as a read of that element, and the message says so: <code>(read through `array.get(c, 0)`)</code>. That matters for maps, where Glyph refuses the bare <code>m[k]</code> read.</p>
 
-            <p>It now covers elements and map entries: <code>c[0]</code>, <code>m["k"]</code>, <code>a[0].balance</code> and <code>c[i]</code>. An index counts when its key cannot change between the read and the write, which means a literal, or a name no <code>mut</code> reassigns anywhere in the function. A read written <code>array.get(c, 0)</code> or <code>record.get(m, "k")</code> counts as a read of that element, and the message says so: <code>(read through `array.get(c, 0)`)</code>. That matters for maps, where Glyph refuses the bare <code>m[k]</code> read.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A counter in an array or a balance in a map loses updates exactly like a field does (G390). The repository's catalogue of TypeScript cases carried the element form as an open case, an update across an <code>await</code> that drops a concurrent write; it is now a refused case. <code>tsc</code> says nothing about any of these, so this check is Glyph's own.</p>
 
-            <p>A key that can change (<code>c[i + 1]</code>, or a name some <code>mut</code> reassigns), a local array, a <code>push</code>, and a re-read after the <code>await</code> are all left alone. Async lambdas are still not checked (G517). The rule also fires when the value written was read again after the <code>await</code>, which cannot lose an update; that was already true for fields and is G516, scheduled next in the rolling lane.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D43 now states the extended place: a parameter followed by fields and indexes. Two places are the same when every step is equal as written and each name resolves to the same binding. The stable-key test reuses the predicate that decides <code>is</code>-arm narrowing, so a name counts as fixed under the same rule in both places. Reading <code>a[0].balance</code> is not a read of <code>a[0]</code>, the same way <code>c.n</code> is not a read of <code>c</code>.</p>
+<p>A key that can change (<code>c[i + 1]</code>, or a name some <code>mut</code> reassigns), a local array, a <code>push</code>, and a re-read after the <code>await</code> are all left alone. Async lambdas are still not checked (G517). The rule also fires when the value written was read again after the <code>await</code>, which cannot lose an update; that was already true for fields and is G516, a false refusal filed for its own release. This closes G390.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. Reading <code>c[0]</code>, awaiting, then writing <code>mut c[0] = ...</code> exits 0 under 0.1.179 and 1 under 0.1.180. <code>tsc</code> says nothing about any of these; this check is Glyph's own. Across the 375 programs the corpus script measures, the only change is the catch case written to show this bug, which is now a refused case.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>If an async function reads an element of a parameter, awaits, and writes it back, the compiler stops you. Read it again after the <code>await</code>, or write it before, so the value you store is current.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. Reading <code>c[0]</code>, awaiting, then writing <code>mut c[0] = ...</code> exits 0 under the published 0.1.178 and under 0.1.179, and 1 under 0.1.180, with <code>check --no-tsc</code> and with full <code>check</code>. Across the 375 programs the corpus script measures, the only change is the catch case written to show this bug; no other async function in the corpus reads and writes a parameter's element across an <code>await</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +415,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
           <li><a href="/versions/2026-11/#0.1.180">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

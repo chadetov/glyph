@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Exact money math · Glyph 0.1.28</title>
-    <meta name="description" content="Glyph 0.1.28: Exact money math. std/decimal, exact base-10 fixed-point over BigInt: 0.1 + 0.2 is exactly 0.3, with no precision loss past 2^53.…" />
+    <title>Exact decimal arithmetic for money where 0.1 + 0.2 is 0.3 · Glyph 0.1.28</title>
+    <meta name="description" content="Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.28/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.28/" />
-    <meta property="og:title" content="Exact money math · Glyph 0.1.28" />
-    <meta property="og:description" content="Glyph 0.1.28: Exact money math. std/decimal, exact base-10 fixed-point over BigInt: 0.1 + 0.2 is exactly 0.3, with no precision loss past 2^53.…" />
+    <meta property="og:title" content="Exact decimal arithmetic for money where 0.1 + 0.2 is 0.3 · Glyph 0.1.28" />
+    <meta property="og:description" content="Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.28/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.28","item":"https://glyphlang.io/releases/0.1.28/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.28/#article","headline":"Exact money math","description":"Glyph 0.1.28: Exact money math. std/decimal, exact base-10 fixed-point over BigInt: 0.1 + 0.2 is exactly 0.3, with no precision loss past 2^53.…","url":"https://glyphlang.io/releases/0.1.28/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.28/#breadcrumb"},"version":"0.1.28","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.28/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.28","item":"https://glyphlang.io/releases/0.1.28/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.28/#article","headline":"Exact decimal arithmetic for money where 0.1 + 0.2 is 0.3","description":"Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN.","url":"https://glyphlang.io/releases/0.1.28/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.28/#breadcrumb"},"version":"0.1.28","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.28</p>
-      <h1 class="q-title">Exact money math</h1>
+      <h1 class="q-title">Exact decimal arithmetic for money where 0.1 + 0.2 is 0.3</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.28</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript, built to make mistakes visible to whoever reviews the code. 0.1.28 adds one standard-library module, <code>std/decimal</code>, for arithmetic that must be exact.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> <code>std/decimal</code>, exact base-10 fixed-point over BigInt: <code>0.1 + 0.2</code> is exactly <code>0.3</code>, with no precision loss past 2^53. Construction validates and returns a <code>Result</code>; operations are methods (<code>price.add(tax)</code>). Money is never a float.</li>
             </ul>
+            <p>A <code>Decimal</code> is an arbitrary-precision integer together with a number of fractional digits. Addition, subtraction and multiplication are exact. Division takes the scale you want the result in and rounds half away from zero. <code>decimal("10.50")</code> parses a string and returns a <code>Result</code>, so bad input is an <code>Err</code> rather than a silent <code>NaN</code>. The module also has <code>from_int(units, scale)</code>, <code>round</code>, <code>neg</code>, <code>abs</code>, <code>cmp</code>, <code>eq</code>, <code>is_zero</code>, <code>is_negative</code>, <code>scale</code>, <code>to_string</code>, and a lossy <code>to_number</code> for display only.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>JavaScript's <code>number</code> is a binary floating-point value. <code>0.1 + 0.2</code> is not <code>0.3</code>, and whole numbers lose precision past 2<sup>53</sup>. Neither is acceptable for money, and both are easy to miss in review because the code looks correct. Of the things that keep a language out of financial software, this was the purely technical one the project could fix itself.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Operations are methods, <code>price.add(tax)</code> rather than <code>price + tax</code>, because Glyph has no operator overloading and does not plan to add it. The rounding rule for division is fixed and stated, and the scale is always explicit, so a reader can see where precision is set. Construction returns a <code>Result</code> because a decimal parsed from user input can be malformed, and that should be handled, not discovered later as <code>NaN</code>. Correctness is checked in CI by a program that computes known results, including the float case, half-up rounding, negatives and values past 2<sup>53</sup>, and exits with its count of wrong answers. No D-decision was added; it is a library.</p>
+            <p>This was the first of a planned set of finance items. The next three releases added an exact <code>bigint</code> type (D38), refinement types with <code>where</code> (D39), and taint tracking.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Prices, balances and tax can be computed in Glyph without a float ever touching them, and without pulling in a third-party decimal library. Keep <code>to_number</code> for display; anything that feeds another calculation should stay a <code>Decimal</code>. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release only adds a module, so nothing in it refuses a program 0.1.27 accepted. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/releases/0.1.29/">Glyph 0.1.29</a></li>
           <li><a href="/versions/2026-07/#0.1.28">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

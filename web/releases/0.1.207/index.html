@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A React effect that returns a value is refused · Glyph 0.1.207</title>
-    <meta name="description" content="Glyph 0.1.207: A React effect that returns a value is refused. React treats whatever an effect function returns as its cleanup and calls it later. In…" />
+    <title>useEffect cleanup bug: an effect that returns a value · Glyph 0.1.207</title>
+    <meta name="description" content="Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.207/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.207/" />
-    <meta property="og:title" content="A React effect that returns a value is refused · Glyph 0.1.207" />
-    <meta property="og:description" content="Glyph 0.1.207: A React effect that returns a value is refused. React treats whatever an effect function returns as its cleanup and calls it later. In…" />
+    <meta property="og:title" content="useEffect cleanup bug: an effect that returns a value · Glyph 0.1.207" />
+    <meta property="og:description" content="Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.207/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.207","item":"https://glyphlang.io/releases/0.1.207/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.207/#article","headline":"A React effect that returns a value is refused","description":"Glyph 0.1.207: A React effect that returns a value is refused. React treats whatever an effect function returns as its cleanup and calls it later. In…","url":"https://glyphlang.io/releases/0.1.207/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.207/#breadcrumb"},"version":"0.1.207","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.207/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.207","item":"https://glyphlang.io/releases/0.1.207/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.207/#article","headline":"useEffect cleanup bug: an effect that returns a value","description":"Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports.","url":"https://glyphlang.io/releases/0.1.207/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.207/#breadcrumb"},"version":"0.1.207","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,28 +378,40 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.207</p>
-      <h1 class="q-title">A React effect that returns a value is refused</h1>
+      <h1 class="q-title">useEffect cleanup bug: an effect that returns a value</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.207</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.207 refuses a React effect whose lambda returns a value, which React would call as its cleanup, with E0261 at the line tsc reports.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a typed language that compiles to TypeScript and React-ready JSX, and it checks React's hooks itself when <code>@types/react</code> 18 is installed. This release adds one React-specific check, for effects.</p>
             <p>React treats whatever an effect function returns as its cleanup and calls it later. In Glyph, the last expression of a lambda is its return value, so an effect that ends in a call returns that call's result:</p>
 <pre><code>useEffect(<span class="k">fn</span>() { storage.set(<span class="s">"k"</span>, <span class="s">"v"</span>) }, [])</code></pre>
             <p>Here React would later try to call the <code>Result</code> that <code>storage.set</code> returned. <code>tsc</code> refuses this with an error about <code>EffectCallback</code> on a full build; <code>check --no-tsc</code> and the editor said nothing.</p>
 
             <p>Glyph now refuses it with E0261, at the same line, and says what happened:</p>
 <pre><code><span class="e">error</span><span class="e">[E0261]</span>: <span class="q">`storage.set("k", "v")`</span> is the effect's last expression, so the lambda returns it, and React calls what an effect returns as its cleanup</code></pre>
-            <p>The fix is to declare the lambda <code>fn() -&gt; void { ... }</code>, or to end it with a statement. Returning a real cleanup, <code>fn() -&gt; void</code>, is accepted, and a cleanup that itself returns a value is refused the same way. Passing a named function that returns something, <code>useEffect(tick)</code>, is refused too.</p>
+            <p>The fix is to declare the lambda <code>fn() -&gt; void { ... }</code>, or to end it with a statement. Returning a real cleanup, <code>fn() -&gt; void</code>, is accepted, and a cleanup that itself returns a value is refused the same way, as is a cleanup that takes a parameter or is <code>async</code>. Passing a named function that returns something, <code>useEffect(tick)</code>, is refused too.</p>
 
-            <p>This applies to <code>useEffect</code> and <code>useLayoutEffect</code> with <code>@types/react</code> 18. Under React 19's types nothing is judged yet.</p>
+            <p>This applies to <code>useEffect</code>, <code>useLayoutEffect</code> and <code>useInsertionEffect</code> with <code>@types/react</code> 18, under either import spelling. Under React 19's types nothing is judged yet.</p>
 
-            <p>The gap list gains a way to close an entry that was filed twice: <code>[DUPLICATE of GNNN]</code>. The effect-cleanup entry from the "React: not yet" page is folded into its twin, and that page no longer lists it.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G594, also filed for the "React: not yet" page as G633. Glyph's checker lowered an unannotated lambda's return type to <code>void</code> (G406), so it never saw that the effect returned anything, while the emitter wrote the tail as a <code>return</code>. In TypeScript, an arrow with a block body returns nothing unless you write <code>return</code>, so this trap is specific to an expression-oriented language compiling to React. That makes it Glyph's job to catch it in its own words, not only <code>tsc</code>'s.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. The four refused effects in the review's probe exit 0 under 0.1.206's <code>check --no-tsc</code> and 1 under 0.1.207. Full <code>check</code> already exited 1 on them through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D83 is the rule. The checker reads the values the emitted effect returns: its tail, through the same tail rule the emitter uses, every <code>return</code>, and each arm of a returned <code>match</code>. A value that is neither <code>void</code> nor a cleanup <code>fn() -&gt; void</code> is E0261 at the value. A cleanup written as a lambda is read the same way one level down. A cleanup through <code>type Cleanup = fn() -&gt; void</code> passes. Every refusal matches a TS2345 that <code>tsc</code> reports on the same line.</p>
+            <p>As with the typed hooks from 0.1.206, nothing is judged unless <code>@types/react</code> 18 is installed. G594 closed with this release. G595 was filed: a lambda bound by <code>let</code> and passed to <code>useEffect</code> by name is still judged only by <code>tsc</code>, because the binding carries the <code>void</code> signature. An effect whose tail is a hook pair read by index stays with G591.</p>
+            <p>The gap list gains a way to close an entry that was filed twice: <code>[DUPLICATE of GNNN]</code>, checked by the gate that reads the list. G633 is folded into G594, and the "React: not yet" page no longer lists it.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write React effects in Glyph, an effect that accidentally returns a value is now an error in the editor, with a message that explains the cleanup rule, rather than a <code>tsc</code> complaint about <code>EffectCallback</code> at build time or a crash when React calls a non-function.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: the four refused effects in the review's probe exit 0 under 0.1.206's <code>check --no-tsc</code> and 1 under 0.1.207. Full <code>check</code> already exited 1 on them through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both, and the corpus script's 381 programs are unchanged.</p>
+            <p>To fix a new E0261, annotate the effect lambda <code>-&gt; void</code> or end it with a statement.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +424,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a><span class="rel-rel-desc">The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.</span></li>
+          <li><a href="/releases/0.1.206/">Glyph 0.1.206</a></li>
           <li><a href="/versions/2026-12/#0.1.207">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

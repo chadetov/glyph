@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A generic bound is resolved, and a bounded T is checked as its bound · Glyph 0.1.173</title>
-    <meta name="description" content="Glyph 0.1.173: A generic bound is resolved, and a bounded T is checked as its bound. Glyph never resolved the bound on a type parameter. fn f&lt;T: Nope&gt;(x…" />
+    <title>Generic constraints resolved and checked: T extends a type · Glyph 0.1.173</title>
+    <meta name="description" content="Glyph 0.1.173 resolves the bound on a type parameter, so T: Nope is an error, and checks a bounded T as its bound inside the function that declares it." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.173/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.173/" />
-    <meta property="og:title" content="A generic bound is resolved, and a bounded T is checked as its bound · Glyph 0.1.173" />
-    <meta property="og:description" content="Glyph 0.1.173: A generic bound is resolved, and a bounded T is checked as its bound. Glyph never resolved the bound on a type parameter. fn f&lt;T: Nope&gt;(x…" />
+    <meta property="og:title" content="Generic constraints resolved and checked: T extends a type · Glyph 0.1.173" />
+    <meta property="og:description" content="Glyph 0.1.173 resolves the bound on a type parameter, so T: Nope is an error, and checks a bounded T as its bound inside the function that declares it." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.173/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.173","item":"https://glyphlang.io/releases/0.1.173/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.173/#article","headline":"A generic bound is resolved, and a bounded T is checked as its bound","description":"Glyph 0.1.173: A generic bound is resolved, and a bounded T is checked as its bound. Glyph never resolved the bound on a type parameter. fn f<T: Nope>(x…","url":"https://glyphlang.io/releases/0.1.173/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.173/#breadcrumb"},"version":"0.1.173","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.173/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.173","item":"https://glyphlang.io/releases/0.1.173/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.173/#article","headline":"Generic constraints resolved and checked: T extends a type","description":"Glyph 0.1.173 resolves the bound on a type parameter, so T: Nope is an error, and checks a bounded T as its bound inside the function that declares it.","url":"https://glyphlang.io/releases/0.1.173/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.173/#breadcrumb"},"version":"0.1.173","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.173</p>
-      <h1 class="q-title">A generic bound is resolved, and a bounded T is checked as its bound</h1>
+      <h1 class="q-title">Generic constraints resolved and checked: T extends a type</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.173</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.173 resolves the bound on a type parameter, so T: Nope is an error, and checks a bounded T as its bound inside the function that declares it.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph never resolved the bound on a type parameter. <code>fn f&lt;T: Nope&gt;(x: T) -&gt; T</code> passed with no error even though <code>Nope</code> does not exist, and inside the function a <code>T: Named</code> was treated as if nothing was known about it. So <code>x.nmae</code> on a <code>T: Named</code> passed, and returning a <code>T: Named</code> where an unrelated <code>Other</code> is declared passed too. Only <code>tsc</code> caught these.</p>
+<p>Glyph is a language that reads like TypeScript and compiles to it, with stricter checks of its own. A generic bound in Glyph is written <code>T: Named</code>, where TypeScript writes <code>T extends Named</code>. Until this release Glyph's checker ignored it.</p>
+<p>Glyph never resolved the bound on a type parameter. <code>fn f&lt;T: Nope&gt;(x: T) -&gt; T</code> passed with no error even though <code>Nope</code> does not exist, and inside the function a <code>T: Named</code> was treated as if nothing was known about it. So <code>x.nmae</code> on a <code>T: Named</code> passed, and returning a <code>T: Named</code> where an unrelated <code>Other</code> is declared passed too. Only <code>tsc</code> caught these.</p>
+<p>Now a bound resolves like any other type name: an unknown name is E0103, and <code>l.Nope</code> through a namespace is E0105. An import used only in a bound no longer draws a false "unused import" warning, whose help would have broken the program. A circular bound such as <code>&lt;T: T&gt;</code> or <code>&lt;T: U, U: T&gt;</code> is the new E0114, which <code>tsc</code> also refuses (TS2313). A bound that refers to its own parameter, such as <code>T: Cmp&lt;T&gt;</code>, is still legal.</p>
+<p>Inside its function, a bounded <code>T</code> passes where <code>T</code> or <code>unknown</code> is declared, and everywhere else it is checked as its bound would be. Member reads, method calls, index reads and loops over a <code>T: B</code> are checked against <code>B</code>, so <code>x.nmae</code> is E0210 with "did you mean <code>name</code>?". One false refusal goes: a <code>Box&lt;T&gt;</code> with <code>T: Named</code> where <code>Record&lt;string, Named&gt;</code> is declared.</p>
 
-            <p>Now a bound resolves like any other type name: an unknown name is E0103, and <code>l.Nope</code> through a namespace is E0105. An import used only in a bound no longer draws a false "unused import" warning. A circular bound such as <code>&lt;T: T&gt;</code> or <code>&lt;T: U, U: T&gt;</code> is the new E0114, which <code>tsc</code> also refuses. A bound that refers to its own parameter, such as <code>T: Cmp&lt;T&gt;</code>, is still legal.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A bound that is never resolved is a promise nobody checks (G263). A typo in the bound's name compiled, and the body of a bounded function got none of the checking the bound exists to give. A comment in the repository's ranking example called <code>x.rank()</code> a checked call on the type parameter; with this release that is true.</p>
 
-            <p>Inside its function, a bounded <code>T</code> passes where <code>T</code> or <code>unknown</code> is declared, and everywhere else it is checked as its bound would be. Member reads, method calls, index reads and loops over a <code>T: B</code> are checked against <code>B</code>. One false refusal goes: a <code>Box&lt;T&gt;</code> with <code>T: Named</code> where <code>Record&lt;string, Named&gt;</code> is declared.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D58 now covers bounds. This release is the declaring side only: everything about a bound inside the declaration that writes it. The calling side, where a bound is instantiated, such as <code>label(5)</code> where <code>label&lt;T: Named&gt;</code>, was split out as G264 and shipped later, in 0.1.196. An <code>extern_ts</code> or <code>typeof</code> bound is not read, and <code>tsc</code> judges it.</p>
+<p>One new refusal is Glyph's own: a <code>T: HasName</code> for an interface <code>HasName</code> where the record <code>Named</code> is declared is E0204, as the concrete <code>HasName</code> is, though <code>tsc</code> accepts it. Two gaps were filed: an interface value passes where a primitive is declared (G460), and a generic interface's members are not checked on a value (G461), so a bound like <code>T: Cmp&lt;T&gt;</code> does not yet guarantee anything about <code>x.cmp(y)</code>.</p>
 
-            <p>Calls that pass the wrong type to a bounded parameter, such as <code>label(5)</code> where <code>label&lt;T: Named&gt;</code>, are not checked yet. That is 0.1.179. A generic interface's members are not checked on a value either (G461), so a bound like <code>T: Cmp&lt;T&gt;</code> does not yet guarantee anything about <code>x.cmp(y)</code>.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A misspelled bound fails at once, and a bounded function's body is checked against the bound in the editor. Write bounds as you would in TypeScript and expect the same errors, from Glyph's checker first.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>fn c&lt;T: Nope&gt;(x: T) -&gt; T</code>, a <code>T: Named</code> returned where <code>Other</code> is declared, and <code>&lt;T: U, U: T&gt;</code> each exit 0 under 0.1.172 and 1 under 0.1.173. Across 286 tracked programs the only change is the new test case for circular bounds.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking under <code>--no-tsc</code>. <code>fn c&lt;T: Nope&gt;(x: T) -&gt; T</code>, a <code>T: Named</code> returned where <code>Other</code> is declared, <code>x.nmae</code> on a <code>T: Named</code>, and <code>&lt;T: U, U: T&gt;</code> each exit 0 under the published 0.1.172's <code>check --no-tsc</code> and 1 under 0.1.173. Across 286 tracked programs the only change is the new test case for circular bounds.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.172/">Glyph 0.1.172</a></li>
           <li><a href="/versions/2026-11/#0.1.173">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

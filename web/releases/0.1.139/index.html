@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reading a member off an <code>Option</code> or a <code>Result</code> is now checked. · Glyph 0.1.139</title>
-    <meta name="description" content="Glyph 0.1.139: Reading a member off an Option or a Result is now checked. An Option has no members, and a Result has two, map and map_err. Anything else…" />
+    <title>Reading .value off a Result is now a compile error · Glyph 0.1.139</title>
+    <meta name="description" content="Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.139/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.139/" />
-    <meta property="og:title" content="Reading a member off an &lt;code&gt;Option&lt;/code&gt; or a &lt;code&gt;Result&lt;/code&gt; is now checked. · Glyph 0.1.139" />
-    <meta property="og:description" content="Glyph 0.1.139: Reading a member off an Option or a Result is now checked. An Option has no members, and a Result has two, map and map_err. Anything else…" />
+    <meta property="og:title" content="Reading .value off a Result is now a compile error · Glyph 0.1.139" />
+    <meta property="og:description" content="Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.139/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.139","item":"https://glyphlang.io/releases/0.1.139/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.139/#article","headline":"Reading a member off an Option or a Result is now checked.","description":"Glyph 0.1.139: Reading a member off an Option or a Result is now checked. An Option has no members, and a Result has two, map and map_err. Anything else…","url":"https://glyphlang.io/releases/0.1.139/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.139/#breadcrumb"},"version":"0.1.139","datePublished":"2026-11-18"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.139/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.139","item":"https://glyphlang.io/releases/0.1.139/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.139/#article","headline":"Reading .value off a Result is now a compile error","description":"Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails.","url":"https://glyphlang.io/releases/0.1.139/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.139/#breadcrumb"},"version":"0.1.139","datePublished":"2026-11-18"}]}</script>
 
   </head>
   <body>
@@ -378,32 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.139</p>
-      <h1 class="q-title">Reading a member off an <code>Option</code> or a <code>Result</code> is now checked.</h1>
+      <h1 class="q-title">Reading .value off a Result is now a compile error</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.139</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Reading a member off an <code>Option</code> or a <code>Result</code> is now checked. An <code>Option</code> has no members, and a <code>Result</code> has two, <code>map</code> and <code>map_err</code>. Anything else is E0210, and the message says which members exist:</p>
-
+            <p>Glyph is a statically typed language that compiles to TypeScript and uses <code>Option</code> and <code>Result</code> instead of <code>null</code> and exceptions. Reading a member off one of them is now checked. An <code>Option</code> has no members, and a <code>Result</code> has two, <code>map</code> and <code>map_err</code>. Anything else is <code>E0210</code>, and the message says which members exist:</p>
 <pre>type <span class="q">`Result&lt;Note, string&gt;`</span> has no field <span class="q">`value`</span>: a <span class="q">`Result`</span>'s only members are <span class="q">`map`</span> and <span class="q">`map_err`</span></pre>
-
-            <p>Before, <code>r.value</code>, <code>r.tag</code> and <code>o.tag</code> passed <code>glyph check</code> and the full build, because they are how the emitted TypeScript stores the value and <code>tsc</code> could see them. They are not part of the language: reading <code>r.value</code> on an <code>Err</code> gives you the error where you expected the success value, and nothing warns you. Open the value with <code>match</code>, or bind a <code>Result</code> with <code>?</code> first and read the field after:</p>
-
+            <p>Before, <code>r.value</code>, <code>r.tag</code> and <code>o.tag</code> passed <code>glyph check</code> and the full build, because they are how the emitted TypeScript stores the value and <code>tsc</code> could see them. Open the value with <code>match</code>, or bind a <code>Result</code> with <code>?</code> first and read the field after:</p>
             <div class="code">
               <span class="cap">note.glyph</span>
 <pre><span class="k">let</span> note = load()<span class="op">?</span>
 <span class="k">return</span> <span class="t">Ok</span>(note.name)</pre>
             </div>
+            <p>A misspelled method gets a suggestion: <code>r.mapp(f)</code> points at <code>map</code>. <code>.map_err(f)?</code>, the most common way to use a <code>Result</code>, is unchanged, and so is <code>r.map(f)</code>. This is a small release: one check, done consistently.</p>
 
-            <p>A misspelled method gets a suggestion (<code>r.mapp(f)</code> points at <code>map</code>). <code>.map_err(f)?</code>, the most common way to use a <code>Result</code>, is unchanged.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p><code>tag</code> and <code>value</code> are not part of the language. Reading <code>r.value</code> on an <code>Err</code> gives you the error where you expected the success value, and nothing warns you; the type system that is supposed to make you handle both cases has been stepped around by a field read. 0.1.133 closed the same hole for <code>?.</code>, which reads off the wrapper without propagating anything, and left the plain dot for this release.</p>
 
-            <p>The check needs to know the value is an <code>Option</code> or a <code>Result</code>. A value built with <code>Ok(x)</code> or <code>Some(x)</code> and never annotated is not typed that way yet, so <code>let r = Ok(x)</code> followed by <code>r.value</code> still passes, and so does <code>r["value"]</code>. Both are on the list.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This closes G311. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> are the runtime encoding described in D49, not members, and <code>glyph --explain E0210</code> says so. D18 was restated: it had said <code>result?.field</code> is a syntax error, when it is <code>E0236</code>, and it now names the member set too. A near miss is suggested only for a called name, not a field read. The refused read is typed unknown, so no further errors cascade from it. The test for whether a receiver is an <code>Option</code> or <code>Result</code> is now one shared function for <code>E0236</code> and <code>E0210</code>, so a generic alias, a sibling's alias and every import spelling get the same answer, and a user type named <code>Option</code> is not mistaken for one.</p>
+            <p>What it does not reach: a value built with <code>Ok(x)</code> or <code>Some(x)</code> and never annotated is not typed that way yet, so <code>let r = Ok(x)</code> followed by <code>r.value</code> still passes (G344). An index such as <code>r["value"]</code>, a spread, an array element and an untyped lambda parameter are not checked either (G345). <code>E0210</code>'s help on an <code>Option</code> method points at the payload (G346). Typing what <code>map</code> and <code>map_err</code> return was left as the next item, because it turns on error-type checks at every <code>.map_err(f)?</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.137 and this build on the same programs. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> passed <code>glyph check</code> with <code>tsc</code> and now fail. Other reads, such as <code>o.name</code> or <code>r.unwrap()</code>, were already refused by <code>tsc</code> in a full check and are now also caught under <code>--no-tsc</code>, in the editor and over MCP. On every <code>.glyph</code> file in the repository except the two test files added to be refused, and on all 32 example apps, <code>glyph check</code> gives the same result as before, and the emitted TypeScript is identical.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Replace <code>r.value</code> and <code>o.tag</code> with a <code>match</code>, or bind with <code>?</code> and read the field from the result. The compiler now stops the read that gives you the error value by mistake.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, established by running the published 0.1.137 and this build on the same programs. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> passed <code>glyph check</code> with <code>tsc</code> and now fail. Other reads such as <code>o.name</code> or <code>r.unwrap()</code> were already refused by <code>tsc</code> and are now also caught under <code>--no-tsc</code>, in the editor and over MCP. On all 464 tracked files except the two test files added to be refused, and on all 32 example apps, <code>glyph check</code> gives the same result as before, and the 2,832 emitted files are identical.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -416,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
+          <li><a href="/releases/0.1.133/">Glyph 0.1.133</a></li>
           <li><a href="/versions/2026-11/#0.1.139">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The last place a type went missing · Glyph 0.1.71</title>
-    <meta name="description" content="Glyph 0.1.71: The last place a type went missing. One shape built with 0 error(s) and threw at run time, and it had been there since the standard library…" />
+    <title>Optional arguments in stdlib signatures close a match hole · Glyph 0.1.71</title>
+    <meta name="description" content="Glyph 0.1.71 types six stdlib functions with optional arguments, so a match on string.index_of with no None arm is a compile error, not a run-time throw." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.71/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.71/" />
-    <meta property="og:title" content="The last place a type went missing · Glyph 0.1.71" />
-    <meta property="og:description" content="Glyph 0.1.71: The last place a type went missing. One shape built with 0 error(s) and threw at run time, and it had been there since the standard library…" />
+    <meta property="og:title" content="Optional arguments in stdlib signatures close a match hole · Glyph 0.1.71" />
+    <meta property="og:description" content="Glyph 0.1.71 types six stdlib functions with optional arguments, so a match on string.index_of with no None arm is a compile error, not a run-time throw." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.71/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.71","item":"https://glyphlang.io/releases/0.1.71/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.71/#article","headline":"The last place a type went missing","description":"Glyph 0.1.71: The last place a type went missing. One shape built with 0 error(s) and threw at run time, and it had been there since the standard library…","url":"https://glyphlang.io/releases/0.1.71/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.71/#breadcrumb"},"version":"0.1.71","datePublished":"2026-08-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.71/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.71","item":"https://glyphlang.io/releases/0.1.71/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.71/#article","headline":"Optional arguments in stdlib signatures close a match hole","description":"Glyph 0.1.71 types six stdlib functions with optional arguments, so a match on string.index_of with no None arm is a compile error, not a run-time throw.","url":"https://glyphlang.io/releases/0.1.71/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.71/#breadcrumb"},"version":"0.1.71","datePublished":"2026-08-10"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,60 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.71</p>
-      <h1 class="q-title">The last place a type went missing</h1>
+      <h1 class="q-title">Optional arguments in stdlib signatures close a match hole</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.71</span>
         <time class="rel-date" datetime="2026-08-10">10 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.71 types six stdlib functions with optional arguments, so a match on string.index_of with no None arm is a compile error, not a run-time throw.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>One shape built with <code>0 error(s)</code> and threw at run time, and it had been there since the standard library was first modeled.</p>
+            <p>Glyph is a TypeScript-family language with no <code>any</code>: every value has a type its checker can reason about. One shape broke that rule. It built with <code>0 error(s)</code> and threw at run time, and it had been there since the standard library was first modeled.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is a compile error. It used to build clean and throw <code>non-exhaustive match</code> on the first input that did not contain the search string, because the function could not be modeled and its result was therefore untyped, so the exhaustiveness check never ran. Six standard-library functions were in that position for the same reason: each takes a trailing argument the caller may omit, and the arity check compared one number against one number, so modeling them would have reported an error on every call that omitted it. Parameters can be optional now and the check reads a minimum and a maximum, so <code>string.index_of</code>, <code>string.slice</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>array.slice</code> and <code>json.stringify</code> all carry their real return types.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is a compile error. It used to build clean and throw <code>non-exhaustive match</code> on the first input that did not contain the search string, because the function could not be modeled and its result was therefore untyped, so the exhaustiveness check never ran. Six standard-library functions were in that position for the same reason: each takes a trailing argument the caller may omit, and the arity check compared one number against one number. Parameters can be optional now and the check reads a minimum and a maximum, so <code>string.index_of</code>, <code>string.slice</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>array.slice</code> and <code>json.stringify</code> all carry their return types.</li>
               <li><span class="tag improved">Improved</span> Diagnostics render through ariadne 0.6. The location header gains spaces inside its brackets; nothing else about the output changes.</li>
-              <li><span class="tag fixed">Fixed</span> Two concurrency defects, both found by running the tests on a slower machine than a laptop. A helper script was named from the process id alone, so parallel <code>gen</code> calls shared one file and the first to finish deleted it out from under the next. And a concurrent <code>run</code> of the same program could report a directory swap as an IO error, when the directory it was writing to had been correct when it chose it.</li>
+              <li><span class="tag fixed">Fixed</span> Two concurrency defects, both found by running the tests on a slower machine than a laptop. A helper script was named from the process id alone, so parallel <code>gen</code> calls shared one file and the first to finish deleted it out from under the next. And a concurrent <code>run</code> of the same program could report a directory swap as an IO error.</li>
             </ul>
-            <p><strong>Nothing behaves differently at run time.</strong> Every one of the 124 modules in the examples tree builds unchanged; what changed is that four call shapes that used to reach run time now stop at the compiler.</p>
+            <p>The shape, run on this release and the one before it:</p>
+<pre><code><span class="k">module</span> find
+
+<span class="k">import</span> std/<span class="t">string</span>
+
+<span class="k">pub</span> <span class="k">fn</span> where_x(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="k">match</span> <span class="t">string</span>.index_of(s, <span class="s">"x"</span>) {
+    <span class="t">Some</span>(i) <span class="op">=&gt;</span> i,
+  }
+}</code></pre>
+<pre class="wraps"><span class="pr">$</span> <span class="f">npx</span> <span class="fl">-y</span> @glyphlang/glyph@0.1.70 check <span class="fl">--no-tsc</span> src/find.glyph
+glyph check: 1 module(s) checked, no diagnostics.
+
+<span class="pr">$</span> <span class="f">npx</span> <span class="fl">-y</span> @glyphlang/glyph@0.1.71 check <span class="fl">--no-tsc</span> src/find.glyph
+<span class="e">[E0200]</span> <span class="e">Error:</span> typecheck: non-exhaustive match on <span class="q">`Option`</span>: missing variants <span class="q">`None`</span>
+   <span class="bx">╭─</span>[ find:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span> <span class="bx">╭─</span>▶   return match string.index_of(s, "x") {
+   <span class="bx">┆</span> <span class="bx">┆</span>
+ 8 <span class="bx">│</span> <span class="bx">├─</span>▶   }
+   <span class="bx">│</span> <span class="bx">│</span>
+   <span class="bx">│</span> <span class="bx">╰─────────</span> non-exhaustive match on <span class="q">`Option`</span>: missing variants <span class="q">`None`</span>
+   <span class="bx">│</span>
+   <span class="bx">│</span>     <span class="f">Help:</span> Add an arm for each missing variant, or an <span class="q">`else`</span> arm to catch the rest.
+   ...
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap entry, G39, described the problem as unchecked member access in general. Reproducing it narrowed the danger a long way. A misspelled <code>array.lenn</code>, <code>s.slyce</code> or <code>string.repeeat</code> does not build: <code>tsc</code> catches all three with TS2551. That is a back-end error rather than a Glyph one, worth fixing but not urgent. The urgent case was the one that builds clean and fails at run time, and it existed only because an unmodeled function returned an untyped value, so D9's exhaustiveness rule had nothing to check.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is phase 2 of G39. The surface was exactly nine functions: the six above, plus <code>array.map</code>, <code>flat_map</code> and <code>zip</code>, which take their element type from a callback the checker did not walk into. The six shipped. All 124 modules in the examples tree still build, which was the risk: modeling these could have produced a false arity error on every call that omits the last argument, and did not.</p>
+            <p><code>map</code>, <code>flat_map</code> and <code>zip</code> were attempted and reverted. A callback modeled as <code>fn(T) -&gt; U</code> rejects <code>array.map(items, async fn(n: number) -&gt; number { ... })</code>, which is legitimate and appears in the examples, because assignability compares whether a function is async (D40). Closing them needs a callback type that admits a sync and an async function alike, which is a decision about async through a callback, not more table entries. It was moved to the next release.</p>
+            <p>This was the first release to go through the pull-request workflow end to end. The required checks blocked two merges on the temp-file race above and held back the ariadne bump until it compiled.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Results from these six functions are typed, so matches on them are checked, loops over their arrays index by number, and passing the wrong type is a Glyph error. If you annotated a value from one of them to get a type, the annotation still works and can be removed. Values from <code>array.map</code>, <code>flat_map</code> and <code>zip</code> were still untyped in this version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured as a rule, so this one has no Breaking marker. The example above does show one program that 0.1.70 accepted and 0.1.71 refuses: a <code>match</code> on one of the six functions that misses a variant. Every one of the 124 modules in the examples tree builds unchanged, and nothing behaves differently at run time. If you hit E0200 after upgrading, add the missing arm; the program would have thrown on that input.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +444,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/releases/0.1.70/">Glyph 0.1.70</a></li>
           <li><a href="/versions/2026-08/#0.1.71">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

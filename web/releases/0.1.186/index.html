@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Calls inside an @example are call sites · Glyph 0.1.186</title>
-    <meta name="description" content="Glyph 0.1.186: Calls inside an @example are call sites. glyph_impact, glyph_references and glyph_dependencies did not see a name used inside an @example…" />
+    <title>Find references and rename impact include @example calls · Glyph 0.1.186</title>
+    <meta name="description" content="Glyph 0.1.186 counts a call inside an @example or a runnable doc fence as a call site, so glyph_impact and glyph_references list it before a rename." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.186/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.186/" />
-    <meta property="og:title" content="Calls inside an @example are call sites · Glyph 0.1.186" />
-    <meta property="og:description" content="Glyph 0.1.186: Calls inside an @example are call sites. glyph_impact, glyph_references and glyph_dependencies did not see a name used inside an @example…" />
+    <meta property="og:title" content="Find references and rename impact include @example calls · Glyph 0.1.186" />
+    <meta property="og:description" content="Glyph 0.1.186 counts a call inside an @example or a runnable doc fence as a call site, so glyph_impact and glyph_references list it before a rename." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.186/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.186","item":"https://glyphlang.io/releases/0.1.186/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.186/#article","headline":"Calls inside an @example are call sites","description":"Glyph 0.1.186: Calls inside an @example are call sites. glyph_impact, glyph_references and glyph_dependencies did not see a name used inside an @example…","url":"https://glyphlang.io/releases/0.1.186/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.186/#breadcrumb"},"version":"0.1.186","datePublished":"2026-11-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.186/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.186","item":"https://glyphlang.io/releases/0.1.186/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.186/#article","headline":"Find references and rename impact include @example calls","description":"Glyph 0.1.186 counts a call inside an @example or a runnable doc fence as a call site, so glyph_impact and glyph_references list it before a rename.","url":"https://glyphlang.io/releases/0.1.186/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.186/#breadcrumb"},"version":"0.1.186","datePublished":"2026-11-25"}]}</script>
 
   </head>
   <body>
@@ -378,24 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.186</p>
-      <h1 class="q-title">Calls inside an @example are call sites</h1>
+      <h1 class="q-title">Find references and rename impact include @example calls</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.186</span>
         <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.186 counts a call inside an @example or a runnable doc fence as a call site, so glyph_impact and glyph_references list it before a rename.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>glyph_impact</code>, <code>glyph_references</code> and <code>glyph_dependencies</code> did not see a name used inside an <code>@example</code> or a <code>@doc</code> fence tagged <code>glyph @run</code>. Renaming a function listed every caller in the program and missed the example that calls it, and that example then failed with E0103 the next time the tests ran. A function whose only caller was another module's <code>@example</code> looked unused.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript. Its compiler also answers questions about a codebase through an MCP server, such as "what breaks if I rename this function", and a doc comment can carry an <code>@example</code> that runs as a test. This release makes those answers include the examples. No exit code changes.</p>
+<p><code>glyph_impact</code>, <code>glyph_references</code> and <code>glyph_dependencies</code> did not see a name used inside an <code>@example</code> or a <code>@doc</code> fence tagged <code>glyph @run</code>. Renaming a function listed every caller in the program and missed the example that calls it, and that example then failed with E0103 the next time the tests ran. A function whose only caller was another module's <code>@example</code> looked unused.</p>
+<p>Those names are now <code>CALLS</code> and <code>REFERENCES</code> sites. Every entry of the two relations carries a <code>context</code> field: <code>example</code>, <code>doc_run</code>, or null for a site in the program. A site in a test names the declaration the annotation sits above. A rename now lists the example with the E0103 it would raise (E0105 for a namespaced name), and <code>change_signature_type</code> decides the example's argument against the new parameter type.</p>
 
-            <p>Those names are now <code>CALLS</code> and <code>REFERENCES</code> sites. Every entry of the two relations carries a <code>context</code> field: <code>example</code>, <code>doc_run</code>, or null for a site in the program. A site in a test names the declaration the annotation sits above. The index builds the same file the example gate builds and resolves it with the same front end, so a site it lists is one the gate would compile. A rename now lists the example with the E0103 it would raise, and <code>change_signature_type</code> decides the example's argument against the new parameter type.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>An impact answer that leaves out some callers is worse than none, because it is trusted (G506). The examples are compiled and run by <code>glyph check</code>, so a rename that misses them turns a green build red one step later, with nothing in the answer to say why. And a declaration called only from an example could be deleted as unused.</p>
 
-            <p>Two classes are still missed, and both answers say so under <code>not_indexed</code>. A field access or a <code>match</code> inside a test is in neither <code>FIELD_ACCESS</code> nor <code>MATCH_SITES</code> (G547). The language server's references and rename read each file on its own, so an editor rename still leaves a test spelling the old name (G546). Both are scheduled.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D73 is the rule. The index builds the same file the example gate builds, each test appended as a function, and resolves it with the same front end, so a site it lists is one the gate would compile. The fence reader is now one function shared by the gate and the index. The verdicts were measured on the published gate rather than assumed. An <code>@example</code> that does not parse is named under <code>not_indexed</code>, one per test.</p>
+<p>Two classes are still missed, and both answers say so under <code>not_indexed</code>. A field access or a <code>match</code> inside a test is in neither <code>FIELD_ACCESS</code> nor <code>MATCH_SITES</code> (G547). The language server's references and rename read each file on its own, so an editor rename still leaves a test spelling the old name (G546). Both are scheduled. This closes G506.</p>
+<h3>Also in this release</h3>
+<p>Two exact-or-absent cases still expected UNDETERMINED for an imported second name of a primitive, a pairing the checker has decided since G315 in 0.1.170. They now expect WILL_FAIL, and <code>scripts/check_exact_or_absent.py</code> runs in CI, so a case that drifts from the checker fails the build (G548). It had run only from the release script and was failing on main unnoticed.</p>
 
-            <h3>Also in this release</h3>
-            <p>Two exact-or-absent cases still expected UNDETERMINED for an imported second name of a primitive, a pairing the checker has decided since G315. They now expect WILL_FAIL, and <code>scripts/check_exact_or_absent.py</code> runs in CI, so a case that drifts from the checker fails the build (G548).</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>If you use Glyph's MCP tools or <code>glyph query</code> before a rename or a signature change, the answer now lists the examples that will break, with the error each would raise. Examples count as callers, so a function used only in documentation no longer looks dead.</p>
 
-            <h3>Breaking</h3>
-            <p>No. No exit code changes: the program record 196 uses to probe this exits 0 under <code>check --no-tsc</code> and full <code>check</code> with 0.1.185 and with 0.1.186. Across the 376 programs the corpus script measures, the output is identical to 0.1.185. What changes is the answers of the three tools, which gain entries and the <code>context</code> field.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>Not breaking. No exit code changes: a probe program exits 0 under <code>check --no-tsc</code> and full <code>check</code> with the published 0.1.178 and with 0.1.186, and its renamed version exits 1 under both. Across the 376 programs the corpus script measures, the output is identical to 0.1.185. What changes is the answers of the three tools, which gain entries and the <code>context</code> field; a client that reads them strictly should accept the new field.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -408,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/impact/">Can the compiler tell me what a change will break?</a><span class="rel-rel-desc">glyph_impact takes the declaration you are about to change and the edit, and answers with a verdict and a reason for every site, before you touch the file.</span></li>
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
+          <li><a href="/answers/generated-docs/">Is the documentation my agent reads generated?</a><span class="rel-rel-desc">glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.</span></li>
           <li><a href="/versions/2026-11/#0.1.186">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The host boundary · Glyph 0.1.79</title>
-    <meta name="description" content="Glyph 0.1.79: The host boundary. Four modules for the calls a program used to make raw, and the first application in the tree built on a real npm…" />
+    <title>Typed TCP, TLS, DNS and URL parsing in the standard library · Glyph 0.1.79</title>
+    <meta name="description" content="Glyph 0.1.79 adds std/net, std/tls, std/dns and std/url, makes the std/bytes codecs 14x to 30x faster, and ships an example app on a real npm package." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.79/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.79/" />
-    <meta property="og:title" content="The host boundary · Glyph 0.1.79" />
-    <meta property="og:description" content="Glyph 0.1.79: The host boundary. Four modules for the calls a program used to make raw, and the first application in the tree built on a real npm…" />
+    <meta property="og:title" content="Typed TCP, TLS, DNS and URL parsing in the standard library · Glyph 0.1.79" />
+    <meta property="og:description" content="Glyph 0.1.79 adds std/net, std/tls, std/dns and std/url, makes the std/bytes codecs 14x to 30x faster, and ships an example app on a real npm package." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.79/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.79","item":"https://glyphlang.io/releases/0.1.79/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.79/#article","headline":"The host boundary","description":"Glyph 0.1.79: The host boundary. Four modules for the calls a program used to make raw, and the first application in the tree built on a real npm…","url":"https://glyphlang.io/releases/0.1.79/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.79/#breadcrumb"},"version":"0.1.79","datePublished":"2026-08-15"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.79/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.79","item":"https://glyphlang.io/releases/0.1.79/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.79/#article","headline":"Typed TCP, TLS, DNS and URL parsing in the standard library","description":"Glyph 0.1.79 adds std/net, std/tls, std/dns and std/url, makes the std/bytes codecs 14x to 30x faster, and ships an example app on a real npm package.","url":"https://glyphlang.io/releases/0.1.79/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.79/#breadcrumb"},"version":"0.1.79","datePublished":"2026-08-15"}]}</script>
 
   </head>
   <body>
@@ -378,33 +378,44 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.79</p>
-      <h1 class="q-title">The host boundary</h1>
+      <h1 class="q-title">Typed TCP, TLS, DNS and URL parsing in the standard library</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.79</span>
         <time class="rel-date" datetime="2026-08-15">15 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.79 adds std/net, std/tls, std/dns and std/url, makes the std/bytes codecs 14x to 30x faster, and ships an example app on a real npm package.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Four modules for the calls a program used to make raw, and the first application in the tree built on a real npm package.</p>
-            <div class="code">
-              <span class="cap">The last raw host call, wrapped</span>
-<pre><span class="k">match</span> <span class="k">await</span> net.serve(<span class="n">4000</span>, <span class="k">fn</span>(sock: <span class="t">Socket</span>) {
+            <p>Glyph is a statically typed language that compiles to TypeScript and wraps the host's networking in a typed standard library, so a program does not reach for raw Node calls. This release adds four modules for the calls a program used to make raw, and the first application in the repository built on a real npm package.</p>
+            <p>The last raw host call, wrapped:</p>
+<pre><code><span class="k">match</span> <span class="k">await</span> net.serve(<span class="n">4000</span>, <span class="k">fn</span>(sock: <span class="t">Socket</span>) {
   net.on_text(sock, <span class="k">fn</span>(line) { net.send(sock, greet(line)) })
 }) {
   <span class="t">Ok</span>(_) <span class="op">=&gt;</span> io.println(<span class="s">"stopped"</span>),
-  <span class="t">Err</span>(why) <span class="op">=&gt;</span> io.eprintln(<span class="s">"cannot listen: </span><span class="ip">${</span>why<span class="ip">}</span><span class="s">"</span>),   <span class="cm">// a used port is a value</span>
-}</pre>
-            </div>
+  <span class="t">Err</span>(why) <span class="op">=&gt;</span> io.eprintln(<span class="s">"cannot listen: </span><span class="ip">${</span>why<span class="ip">}</span><span class="s">"</span>),   <span class="c">// a used port is a value</span>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>std/net</code></strong>: TCP as a server that accepts many clients and a client that talks to one. Events are individual functions, so no callback parameter needs narrowing and there is no event-name string to misspell. <code>chat/daemon.glyph</code> was the last raw host call in the examples tree and is ported.</li>
-              <li><span class="tag added">Added</span> <strong><code>std/url</code></strong>: the host's WHATWG parser, the one <code>fetch</code> and a browser use. <code>https://evil.com@example.com/</code> has host <code>example.com</code>, and a parser written by hand answers <code>evil.com</code>. No node dependency, so it runs in a Web Worker.</li>
-              <li><span class="tag added">Added</span> <strong><code>std/dns</code></strong>: every lookup async and every result a <code>Result</code>, because a name that does not exist is an ordinary outcome that node throws for.</li>
-              <li><span class="tag added">Added</span> <strong><code>std/tls</code></strong>: TCP with the certificate checked, and no argument to turn that off. <code>connect</code> resolves after the handshake, so the failure arrives before there is anything to write to an unverified peer.</li>
-              <li><span class="tag improved">Improved</span> <strong>The <code>std/bytes</code> codecs are 14x to 30x faster.</strong> <code>to_hex</code> went from 160 ms per megabyte to 5.3, <code>to_base64</code> from 135 to 9.7. They were growing a string a few characters at a time and scanning the alphabet per input character; they now build into a typed array and read through a lookup table. A delegating fast path to node's <code>Buffer</code> was considered and rejected, because it would have made a guarantee depend on which host the code ran under.</li>
+              <li><span class="tag added">Added</span> <code>std/net</code>: TCP as a server that accepts many clients and a client that talks to one. Events are individual functions, so no callback parameter needs narrowing and there is no event-name string to misspell. <code>serve</code> is async and resolves when the server stops, so a port already in use is an <code>Err</code> you match rather than a throw. The chat example's daemon was the last raw host call in the examples tree and is ported.</li>
+              <li><span class="tag added">Added</span> <code>std/url</code>: the host's WHATWG parser, the one <code>fetch</code> and a browser use. <code>https://evil.com@example.com/</code> has host <code>example.com</code>, and a parser written by hand answers <code>evil.com</code>. No Node dependency, so it runs in a Web Worker.</li>
+              <li><span class="tag added">Added</span> <code>std/dns</code>: every lookup async and every result a <code>Result</code>, because a name that does not exist is an ordinary outcome that Node throws for.</li>
+              <li><span class="tag added">Added</span> <code>std/tls</code>: TCP with the certificate checked, and no argument to turn that off. <code>connect</code> resolves after the handshake, so the failure arrives before there is anything to write to an unverified peer.</li>
+              <li><span class="tag improved">Improved</span> The <code>std/bytes</code> codecs are 14x to 30x faster. <code>to_hex</code> went from 160 ms per megabyte to 5.3, <code>to_base64</code> from 135 to 9.7, <code>to_base32</code> from 170 to 9.4. They had been growing a string a few characters at a time and scanning the alphabet per input character; they now build into a typed array and read through a lookup table.</li>
             </ul>
-            <p><strong>Pick <code>on_text</code> or <code>on_data</code>, and the difference is not cosmetic.</strong> TCP is a stream of octets with no message boundaries, so a multi-byte character can be split across two packets. Decoding each chunk on its own turns one <code>&eacute;</code> into two replacement characters, and it only shows under load or with non-ASCII input. <code>on_text</code> holds a decoder per socket and emits whole characters; <code>on_data</code> hands the octets over untouched.</p>
-            <p><strong>The npm interop gate now has an application behind it.</strong> <code>examples/apps/feeds</code> reads an RSS feed with <code>fast-xml-parser</code>: imported by name, constructed with <code>new</code>, returning an <code>any</code> that a generated descriptor turns into a checked value. No adapter, no hand-written <code>.d.ts</code>, no escape to TypeScript.</p>
-            <p>Two edges found on the way and left open rather than papered over. A client cannot say that a response body is text, so an XML or CSV body arrives as an <code>unknown</code> that only <code>string.from</code> narrows, and that same line renders <code>[object Object]</code> for a JSON body. And a server cannot be stopped once started, in <code>std/net</code> or <code>std/http</code>, so graceful shutdown is still unwritable.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A raw host call is a line the compiler cannot check, and Node's networking APIs report ordinary outcomes, a used port or a missing DNS name, by throwing. Wrapping them makes those outcomes values a <code>match</code> must handle. The other half of the release went the other way on purpose: it stepped outside the stdlib to see whether an ordinary typed npm package could be used directly. <code>examples/apps/feeds</code> reads an RSS feed with <code>fast-xml-parser</code>, imported by name, constructed with <code>new</code> (D37), returning an <code>any</code> that a generated descriptor turns into a checked value. No adapter, no hand-written <code>.d.ts</code>, no escape to TypeScript.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The design call worth recording is <code>on_text</code> against <code>on_data</code>. TCP is a stream of octets with no message boundaries, so a multi-byte character can be split across two packets, and decoding each chunk on its own turns one é into two replacement characters, a bug that appears only under load or with non-ASCII input. <code>on_text</code> holds a decoder per socket and emits whole characters; <code>on_data</code> hands the octets over untouched. A test sends <code>0xC3</code> at the end of one write and <code>0xA9</code> at the start of the next, and fails if <code>on_text</code> is reverted to a per-chunk decode.</p>
+            <p>For the codecs, a delegating fast path to Node's <code>Buffer</code> was rejected, because it would have made a guarantee depend on which host the code ran under. A script runs 168,000 differential checks against <code>Buffer</code> in CI.</p>
+            <p>A <code>try</code> construct for host calls that throw was considered and not scheduled. A <code>host.attempt(fn)</code> stdlib function was ruled out because it cannot see whether its argument is async, so it would return <code>Ok</code> over a rejecting call. A <code>try</code> expression would work, but the evidence did not justify mandatory grammar at every host seam: across the example rounds, two host-throw incidents had occurred and both were fixed in the library. The round filed G118 (no way to read a response body as text) and G119 (<code>url.join</code>'s error branch is nearly unreachable).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can write TCP servers and clients, TLS clients, DNS lookups and URL handling in Glyph with typed events and errors as values. Pick <code>on_text</code> for line protocols and <code>on_data</code> for binary ones. Wrapping a socket in a stdlib module does not give the handle a runtime check, so a record holding one still cannot be validated with <code>parse</code> (E0304).</p>
+            <p>Two edges were left open. A client cannot say that a response body is text, so an XML or CSV body arrives as an <code>unknown</code> that only <code>string.from</code> narrows, and the same line renders <code>[object Object]</code> for a JSON body. And a server cannot be stopped once started, in <code>std/net</code> or <code>std/http</code>, so graceful shutdown was still unwritable here; <a href="/releases/0.1.80/">0.1.80</a> took that on.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The release adds modules and speeds up existing codecs without changing their results, which the differential checks confirm. Code that imports Node's <code>net</code> directly keeps working; moving to <code>std/net</code> is optional and gets you typed events and bind errors as values.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -417,6 +428,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/binary/">Can I handle binary data, or is everything a string?</a><span class="rel-rel-desc">std/bytes gives Glyph an immutable byte sequence, with hex, base64 and base32 codecs that refuse malformed input, plus file I/O and HMACs over bytes.</span></li>
           <li><a href="/versions/2026-08/#0.1.79">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

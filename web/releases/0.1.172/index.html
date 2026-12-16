@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Inside a generic function, its own T is a type of its own · Glyph 0.1.172</title>
-    <meta name="description" content="Glyph 0.1.172: Inside a generic function, its own T is a type of its own. Glyph&#x27;s checker did not hold a generic function to its own type parameter.…" />
+    <title>Generic type parameter T checked inside its own function · Glyph 0.1.172</title>
+    <meta name="description" content="Glyph 0.1.172 holds a generic function to its own T, so return x with x: Array&lt;T&gt; under -&gt; Array&lt;string&gt; is caught without waiting for tsc." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.172/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.172/" />
-    <meta property="og:title" content="Inside a generic function, its own T is a type of its own · Glyph 0.1.172" />
-    <meta property="og:description" content="Glyph 0.1.172: Inside a generic function, its own T is a type of its own. Glyph&#x27;s checker did not hold a generic function to its own type parameter.…" />
+    <meta property="og:title" content="Generic type parameter T checked inside its own function · Glyph 0.1.172" />
+    <meta property="og:description" content="Glyph 0.1.172 holds a generic function to its own T, so return x with x: Array&lt;T&gt; under -&gt; Array&lt;string&gt; is caught without waiting for tsc." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.172/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.172","item":"https://glyphlang.io/releases/0.1.172/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.172/#article","headline":"Inside a generic function, its own T is a type of its own","description":"Glyph 0.1.172: Inside a generic function, its own T is a type of its own. Glyph's checker did not hold a generic function to its own type parameter.…","url":"https://glyphlang.io/releases/0.1.172/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.172/#breadcrumb"},"version":"0.1.172","datePublished":"2026-11-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.172/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.172","item":"https://glyphlang.io/releases/0.1.172/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.172/#article","headline":"Generic type parameter T checked inside its own function","description":"Glyph 0.1.172 holds a generic function to its own T, so return x with x: Array<T> under -> Array<string> is caught without waiting for tsc.","url":"https://glyphlang.io/releases/0.1.172/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.172/#breadcrumb"},"version":"0.1.172","datePublished":"2026-11-23"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,31 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.172</p>
-      <h1 class="q-title">Inside a generic function, its own T is a type of its own</h1>
+      <h1 class="q-title">Generic type parameter T checked inside its own function</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.172</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.172 holds a generic function to its own T, so return x with x: Array&lt;T&gt; under -&gt; Array&lt;string&gt; is caught without waiting for tsc.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph's checker did not hold a generic function to its own type parameter. Inside <code>fn g&lt;T&gt;(x: Array&lt;T&gt;) -&gt; Array&lt;string&gt;</code>, <code>return x</code> passed, and so did <code>return 5</code> where <code>T</code> is declared. Only <code>tsc</code> refused them, so the editor, the MCP tools and the <code>applyEdit</code> gate let them through. Building on 0.1.171, which records the declaration that owns each type parameter, the checker now decides a function's own <code>T</code> wherever that function checks a value.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, with a checker of its own that runs in the editor and before <code>tsc</code>. This release teaches that checker the basic rule of generics: inside <code>fn f&lt;T&gt;</code>, <code>T</code> is a type of its own.</p>
+<p>Glyph's checker did not hold a generic function to its own type parameter. Inside <code>fn g&lt;T&gt;(x: Array&lt;T&gt;) -&gt; Array&lt;string&gt;</code>, <code>return x</code> passed, and so did <code>return 5</code> where <code>T</code> is declared. Only <code>tsc</code> refused them, so the editor, the MCP tools and the <code>applyEdit</code> gate let them through. Building on 0.1.171, which records the declaration that owns each type parameter, the checker now decides a function's own <code>T</code> wherever that function checks a value.</p>
+<p>A <code>T</code> stands where <code>T</code>, <code>unknown</code> or <code>Nullable&lt;T&gt;</code> is declared, and nowhere else. An <code>Array&lt;T&gt;</code> returned as <code>Array&lt;string&gt;</code>, a <code>number</code> returned as <code>T</code>, a <code>U</code> passed where <code>T</code> is declared, and <code>f(5)</code> with <code>f: fn(T) -&gt; T</code> are now E0204 or E0211. A parameter a callee leaves unbound is not yours to decide and stays open, as before. A <code>T</code> field where <code>Record&lt;string, Nullable&lt;T&gt;&gt;</code> is declared is now accepted, which was a false refusal (G458).</p>
 
-            <p>A <code>T</code> stands where <code>T</code>, <code>unknown</code> or <code>Nullable&lt;T&gt;</code> is declared, and nowhere else. An <code>Array&lt;T&gt;</code> returned as <code>Array&lt;string&gt;</code>, a <code>number</code> returned as <code>T</code>, a <code>U</code> passed where <code>T</code> is declared, and <code>f(5)</code> with <code>f: fn(T) -&gt; T</code> are now E0204 or E0211. A parameter a callee leaves unbound is not yours to decide and stays open, as before. A <code>T</code> field where <code>Record&lt;string, Nullable&lt;T&gt;&gt;</code> is declared is now accepted, which was a false refusal.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A generic function that returns the wrong thing is a bug in every caller, and the checker that runs while you type should see it (G314). Every new refusal here is one <code>tsc</code> already makes, so the change moves the error from the end of the build to the moment it is written.</p>
 
-            <p>Two edges remain. A bounded parameter such as <code>T: Named</code> is decided where <code>T</code> is declared, but not yet as a value, because bounds are not resolved; that is the next release, 0.1.173. And a function's last expression is not yet compared with its declared return type at all, so <code>fn f&lt;T&gt;(x: T) -&gt; string { x }</code> still passes; that is 0.1.174.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D58 is the rule. Two entry conditions were set and met before any refusal landed. A gate checks every program in the corpus in one process and requires that no type parameter without an owner reaches the comparison; it fails when the owner lookup is broken on purpose. And substitution is keyed by owner and name, so a call binds only the parameters it instantiates, and <code>f(5)</code> inside <code>fn g&lt;T&gt;</code> no longer binds <code>g</code>'s <code>T</code>. Through 0.1.170's alias expansion, a field typed <code>Same&lt;T&gt;</code> is the enclosing <code>T</code>, which closes G456.</p>
+<p>Some sites are not reached yet. <code>Some(5)</code> or <code>None</code> returned under <code>-&gt; T</code>, and <code>Ok(x)</code> under <code>-&gt; Result&lt;string, string&gt;</code>, pass <code>--no-tsc</code> because the checker does not type those constructor sites (G449's family). An object literal where a <code>Record&lt;string, V&gt;</code> is declared is not compared whatever it holds (G454). A bounded parameter such as <code>T: Named</code> is decided where <code>T</code> is declared, but not yet as a value, because bounds are not resolved; that is G263, in <a href="/releases/0.1.173/">0.1.173</a>. And a function's last expression is not yet compared with its declared return type, so <code>fn f&lt;T&gt;(x: T) -&gt; string { x }</code> still passes; that is G457, in 0.1.174. This closes G314.</p>
 
-            <h3>Breaking</h3>
-            <p>Under <code>check --no-tsc</code> only. Every new refusal is one <code>tsc</code> already makes: <code>fn g&lt;T&gt;(x: Array&lt;T&gt;) -&gt; Array&lt;string&gt; { return x }</code> exits 0 under 0.1.171's <code>--no-tsc</code> and 1 under 0.1.172, and full <code>check</code> was red on both. Across 285 tracked programs nothing changed.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Mistakes in generic code show up in the editor with Glyph's own message instead of only at the <code>tsc</code> step. Hover and the MCP tools agree with what <code>tsc</code> will say.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking under <code>check --no-tsc</code> only. Every new refusal is one <code>tsc</code> already makes: <code>fn g&lt;T&gt;(x: Array&lt;T&gt;) -&gt; Array&lt;string&gt; { return x }</code> exits 0 under the published 0.1.170's <code>--no-tsc</code> and 1 under 0.1.172, and full <code>check</code> was red on both (TS2322). Across 285 tracked programs the output is byte-identical, so nothing needed migrating.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +415,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.171/">Glyph 0.1.171</a></li>
+          <li><a href="/releases/0.1.173/">Glyph 0.1.173</a></li>
           <li><a href="/versions/2026-11/#0.1.172">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

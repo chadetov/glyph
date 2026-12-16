@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A block's last expression is checked against the declared return · Glyph 0.1.174</title>
-    <meta name="description" content="Glyph 0.1.174: A block&#x27;s last expression is checked against the declared return. A function&#x27;s last expression is its return value, but Glyph only…" />
+    <title>Implicit return value checked against the return type · Glyph 0.1.174</title>
+    <meta name="description" content="Glyph 0.1.174 checks a function's last expression against its declared return type, as it checks return, and compares each match arm on its own." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.174/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.174/" />
-    <meta property="og:title" content="A block&#x27;s last expression is checked against the declared return · Glyph 0.1.174" />
-    <meta property="og:description" content="Glyph 0.1.174: A block&#x27;s last expression is checked against the declared return. A function&#x27;s last expression is its return value, but Glyph only…" />
+    <meta property="og:title" content="Implicit return value checked against the return type · Glyph 0.1.174" />
+    <meta property="og:description" content="Glyph 0.1.174 checks a function&#x27;s last expression against its declared return type, as it checks return, and compares each match arm on its own." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.174/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.174","item":"https://glyphlang.io/releases/0.1.174/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.174/#article","headline":"A block's last expression is checked against the declared return","description":"Glyph 0.1.174: A block's last expression is checked against the declared return. A function's last expression is its return value, but Glyph only…","url":"https://glyphlang.io/releases/0.1.174/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.174/#breadcrumb"},"version":"0.1.174","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.174/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.174","item":"https://glyphlang.io/releases/0.1.174/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.174/#article","headline":"Implicit return value checked against the return type","description":"Glyph 0.1.174 checks a function's last expression against its declared return type, as it checks return, and compares each match arm on its own.","url":"https://glyphlang.io/releases/0.1.174/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.174/#breadcrumb"},"version":"0.1.174","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,28 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.174</p>
-      <h1 class="q-title">A block's last expression is checked against the declared return</h1>
+      <h1 class="q-title">Implicit return value checked against the return type</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.174</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.174 checks a function's last expression against its declared return type, as it checks return, and compares each match arm on its own.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A function's last expression is its return value, but Glyph only compared values written after <code>return</code> with the declared type. <code>fn z() -&gt; string { 5 }</code> passed <code>check --no-tsc</code>, and so did a lambda whose tail disagreed with its declared return. Only <code>tsc</code> caught it.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript. Like Rust, it lets a function end with an expression instead of a <code>return</code>, and that last expression is the value the function returns. This release checks that value.</p>
+<p>A function's last expression is its return value, but Glyph only compared values written after <code>return</code> with the declared type. <code>fn z() -&gt; string { 5 }</code> passed <code>check --no-tsc</code>, and so did a lambda whose tail disagreed with its declared return. Only <code>tsc</code> caught it.</p>
+<p>A returned tail now goes through the same check as a <code>return</code>: the comparison with the declared type, the context a declared return gives a lambda, and the handling of pending values. Which tails count as returned is one rule shared by the checker and the emitter. A named function's tail is returned when it declares a type other than <code>void</code>, a component's always is, and a lambda's is unless the lambda is written <code>-&gt; void</code>.</p>
+<h3>Match arms are checked one by one</h3>
+<p>Where a type is declared, a <code>match</code> is now compared arm by arm, including nested matches and the last expression of a block arm. Before, the arms were joined into one type that nothing compared, so <code>return match b { true =&gt; 5, false =&gt; "x" }</code> under <code>-&gt; string</code> passed. The error now points at the arm that is wrong and names that arm's type, not the join.</p>
 
-            <p>A returned tail now goes through the same check as a <code>return</code>: the comparison with the declared type, the context a declared return gives a lambda, and the handling of pending values. Which tails count as returned is one rule shared by the checker and the emitter. A named function's tail is returned when it declares a type other than <code>void</code>, a component's always is, and a lambda's is unless the lambda is written <code>-&gt; void</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>Two ways of writing the same return should get the same check (G457). Since most Glyph functions end in an expression, leaving tails unchecked left most return values to <code>tsc</code>. The per-arm half (G470) came from the same gap: arms that disagreed with each other joined into a type nothing compared, at a tail and after <code>return</code> alike.</p>
 
-            <h3>Match arms are checked one by one</h3>
-            <p>Where a type is declared, a <code>match</code> is now compared arm by arm, including nested matches and the last expression of a block arm. Before, the arms were joined into one type that nothing compared, so <code>return match b { true =&gt; 5, false =&gt; "x" }</code> under <code>-&gt; string</code> passed. The error now points at the arm that is wrong and names that arm's type.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>A <code>return</code> value and a returned tail go through one function, and the predicate for which tails are returned is shared by the checker and the walks for pending values and mutations; a test runs six callable shapes through all three. <code>fn d() { 5 }</code>, <code>fn e() -&gt; void { "x" }</code> and a lambda written <code>-&gt; void</code> are not compared.</p>
+<h3>A <code>never</code> helper</h3>
+<p><code>fn fail() -&gt; never { process.exit(1) }</code> used to be refused with <code>expected never, found ?</code> once it was written with <code>return</code>, and comparing tails would have spread that to the usual way of writing it. A value the checker has no type for is no longer refused where <code>never</code> is declared, which is the rule everywhere else. A <code>5</code> there is still an error. Giving <code>process.exit</code> a <code>never</code> type is G480.</p>
+<p>Not reached yet: <code>Some(5)</code> and <code>None</code> returned where <code>T</code> is declared still pass <code>--no-tsc</code>, at a tail and at <code>return</code> alike, and a body that ends with no value under a declared return is not checked. This closes G457 and G470.</p>
 
-            <h3>A <code>never</code> helper</h3>
-            <p><code>fn fail() -&gt; never { process.exit(1) }</code> used to be refused with <code>expected never, found ?</code> once it was written with <code>return</code>, and comparing tails would have spread that to the usual way of writing it. A value the checker has no type for is no longer refused where <code>never</code> is declared. A <code>5</code> there is still an error. Giving <code>process.exit</code> a real <code>never</code> type is G480.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Write functions ending in an expression and get the same checking as with <code>return</code>. When a <code>match</code> has one wrong arm, the underline lands on that arm. In the repository, changing one arm of a status function in the job queue app to a number now gives E0204 at that arm, where the published release passed it.</p>
 
-            <p><code>Some(5)</code> and <code>None</code> returned where <code>T</code> is declared still pass <code>--no-tsc</code>, at a tail and at <code>return</code> alike. A body that ends with no value under a declared return is not checked yet either.</p>
-
-            <h3>Breaking</h3>
-            <p>Yes. <code>fn z() -&gt; string { 5 }</code> exits 0 under 0.1.172's <code>check --no-tsc</code> and 1 under 0.1.174. One program goes the other way: <code>pub fn a() -&gt; never { return process.exit(1) }</code> exits 1 under 0.1.172 and 0 now, and <code>tsc</code> accepts it. Across 384 tracked programs the only difference from 0.1.172 is 0.1.173's circular-bound test.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking under <code>--no-tsc</code>. <code>fn z() -&gt; string { 5 }</code> exits 0 under the published 0.1.172's <code>check --no-tsc</code> and 1 under 0.1.174; full <code>check</code> exits 1 on both (TS2322 before, E0204 now). One program goes the other way: <code>pub fn a() -&gt; never { return process.exit(1) }</code> exits 1 under 0.1.172 and 0 now, and <code>tsc</code> accepts it. Across 384 tracked programs the only difference from 0.1.172 is 0.1.173's circular-bound test, so nothing needed migrating.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.172/">Glyph 0.1.172</a></li>
           <li><a href="/versions/2026-11/#0.1.174">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

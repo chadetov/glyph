@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A second name for a type gives the same answer as the plain spelling · Glyph 0.1.170</title>
-    <meta name="description" content="Glyph 0.1.170: A second name for a type gives the same answer as the plain spelling. Glyph treated a type alias as a type with its own identity, even…" />
+    <title>Type aliases are transparent: type Id = string is a string · Glyph 0.1.170</title>
+    <meta name="description" content="Glyph 0.1.170 reads a type alias over a primitive or generic as its body when comparing types, removing false refusals and catching mismatches it hid." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.170/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.170/" />
-    <meta property="og:title" content="A second name for a type gives the same answer as the plain spelling · Glyph 0.1.170" />
-    <meta property="og:description" content="Glyph 0.1.170: A second name for a type gives the same answer as the plain spelling. Glyph treated a type alias as a type with its own identity, even…" />
+    <meta property="og:title" content="Type aliases are transparent: type Id = string is a string · Glyph 0.1.170" />
+    <meta property="og:description" content="Glyph 0.1.170 reads a type alias over a primitive or generic as its body when comparing types, removing false refusals and catching mismatches it hid." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.170/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.170","item":"https://glyphlang.io/releases/0.1.170/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.170/#article","headline":"A second name for a type gives the same answer as the plain spelling","description":"Glyph 0.1.170: A second name for a type gives the same answer as the plain spelling. Glyph treated a type alias as a type with its own identity, even…","url":"https://glyphlang.io/releases/0.1.170/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.170/#breadcrumb"},"version":"0.1.170","datePublished":"2026-11-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.170/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.170","item":"https://glyphlang.io/releases/0.1.170/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.170/#article","headline":"Type aliases are transparent: type Id = string is a string","description":"Glyph 0.1.170 reads a type alias over a primitive or generic as its body when comparing types, removing false refusals and catching mismatches it hid.","url":"https://glyphlang.io/releases/0.1.170/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.170/#breadcrumb"},"version":"0.1.170","datePublished":"2026-11-23"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.170</p>
-      <h1 class="q-title">A second name for a type gives the same answer as the plain spelling</h1>
+      <h1 class="q-title">Type aliases are transparent: type Id = string is a string</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.170</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.170 reads a type alias over a primitive or generic as its body when comparing types, removing false refusals and catching mismatches it hid.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph treated a type alias as a type with its own identity, even when its body was just another type. So <code>type Id = string</code> and <code>type Name = string</code> could not be passed for each other, <code>Maybe&lt;Note&gt;</code> (with <code>type Maybe&lt;T&gt; = Nullable&lt;T&gt;</code>) was refused where <code>Nullable&lt;Note&gt;</code> is declared, and <code>L&lt;string&gt;</code> (with <code>type L&lt;T&gt; = Array&lt;T&gt;</code>) was refused where <code>Array&lt;string&gt;</code> is declared. <code>tsc</code> accepts all of these. In the other direction, <code>type Same&lt;T&gt; = T</code> hid mismatches: a <code>number</code> passed where <code>Same&lt;string&gt;</code> is declared went through.</p>
+<p>Glyph is a language that looks almost like TypeScript, compiles to it, and checks programs with its own type rules before <code>tsc</code> runs. This release makes those rules treat a simple type alias the way TypeScript does.</p>
+<p>Glyph treated a type alias as a type with its own identity, even when its body was just another type. So <code>type Id = string</code> and <code>type Name = string</code> could not be passed for each other, <code>Maybe&lt;Note&gt;</code> (with <code>type Maybe&lt;T&gt; = Nullable&lt;T&gt;</code>) was refused where <code>Nullable&lt;Note&gt;</code> is declared, and <code>L&lt;string&gt;</code> (with <code>type L&lt;T&gt; = Array&lt;T&gt;</code>) was refused where <code>Array&lt;string&gt;</code> is declared. <code>tsc</code> accepts all of these. In the other direction, <code>type Same&lt;T&gt; = T</code> hid mismatches: a <code>number</code> passed where <code>Same&lt;string&gt;</code> is declared went through.</p>
+<p>Now a declaration whose body is a primitive, <code>unknown</code>, a type parameter or a generic application is read as that body, with its arguments filled in, before two types are compared. Records, unions, <code>extern_ts</code>, <code>typeof</code>, function types and refinements with <code>where</code> keep their own identity. The answer is the same for an alias declared in another module, imported by name or through a namespace. Diagnostics still name the type as you wrote it.</p>
+<p>The MCP tools follow: <code>glyph_assignable</code> now answers <code>number</code> against a sibling's <code>pub type Id = string</code> as <code>WILL_FAIL</code>, and <code>glyph_impact</code> classifies an argument through such an alias where it used to say <code>UNDETERMINED</code>.</p>
 
-            <p>Now a declaration whose body is a primitive, <code>unknown</code>, a type parameter or a generic application is read as that body, with its arguments filled in, before two types are compared. Records, unions, <code>extern_ts</code>, <code>typeof</code>, function types and refinements with <code>where</code> keep their own identity. The answer is the same for an alias declared in another module, imported by name or through a namespace. Diagnostics still name the type as you wrote it.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>An alias that gave a different answer from the type it names was wrong both ways (G315). It refused programs <code>tsc</code> accepts, which costs trust, and it let through programs <code>tsc</code> refuses, which costs the reason for running Glyph's checks at all. Before this release, an alias declared in a sibling module refused nothing, so the three mismatches it should have caught passed <code>--no-tsc</code> in both import spellings.</p>
 
-            <p>An alias that refers to itself, such as <code>type F = Array&lt;F&gt;</code>, is not expanded and keeps the treatment it had before. Comparing two such types by their shape is G455.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D45, D46 and D49 are amended. A transparent declaration is expanded at the top of the relation, so every depth the comparison recurses into reads it. Records and unions keep their names, because D49 gives a declared shape its own identity; only an alias over another type is transparent.</p>
+<p>The first build expanded a self-referring alias such as <code>type F = Array&lt;F&gt;</code> forever and overflowed the stack on programs 0.1.167 accepts. The shipped rule finds the cycle once per declaration and leaves that alias unexpanded, compared by name as before, with no partial expansion. Comparing two such types by their shape is G455. One refusal that goes away was a correct one: <code>W&lt;G&gt;</code> where <code>Array&lt;number&gt;</code> is declared, with <code>type W&lt;X&gt; = Array&lt;X&gt;</code> and <code>type G = Array&lt;G&gt;</code>, was refused only because <code>W</code> had its own name; <code>tsc</code> still refuses it, and G455 covers it. This closes G315.</p>
 
-            <h3>Breaking</h3>
-            <p>Under <code>check --no-tsc</code>. The new refusals are all ones <code>tsc</code> already makes: a <code>number</code> where <code>Same&lt;string&gt;</code> is declared, an <code>Array&lt;number&gt;</code> where <code>type Strs = Array&lt;string&gt;</code> is declared, and the same through records and imports. Several false refusals go away. One refusal that goes away was a real one: <code>W&lt;G&gt;</code> where <code>Array&lt;number&gt;</code> is declared, with <code>type W&lt;X&gt; = Array&lt;X&gt;</code> and <code>type G = Array&lt;G&gt;</code>, was refused only because <code>W</code> had its own name; <code>tsc</code> still refuses it. Across 285 tracked programs nothing changed.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Use aliases for readability without the checker treating them as new types. If you wanted a distinct type that a plain <code>string</code> cannot stand in for, declare a record or a refinement; those keep their identity.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking under <code>check --no-tsc</code>. The new refusals are all ones <code>tsc</code> already makes: a <code>number</code> where <code>Same&lt;string&gt;</code> is declared, an <code>Array&lt;number&gt;</code> where <code>type Strs = Array&lt;string&gt;</code> is declared, and the same through records and imports. These exit 0 under the published 0.1.167's <code>check --no-tsc</code> and 1 under this build; full <code>check</code> exits 1 under both. Several false refusals go away. Across 285 tracked programs nothing changed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/impact/">Can the compiler tell me what a change will break?</a><span class="rel-rel-desc">glyph_impact takes the declaration you are about to change and the edit, and answers with a verdict and a reason for every site, before you touch the file.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
           <li><a href="/versions/2026-11/#0.1.170">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

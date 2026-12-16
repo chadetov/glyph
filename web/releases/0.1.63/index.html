@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A Glyph program can be a server · Glyph 0.1.63</title>
-    <meta name="description" content="Glyph 0.1.63: A Glyph program can be a server. The chat trip was given the same assignment twice: a server several clients talk to at once. The first…" />
+    <title>Node server exits silently when main returns: fixed · Glyph 0.1.63</title>
+    <meta name="description" content="Glyph 0.1.63 stops the generated entrypoint killing the process when main returns, so a TCP server, watcher or bot keeps running, and errors reach logs." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.63/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.63/" />
-    <meta property="og:title" content="A Glyph program can be a server · Glyph 0.1.63" />
-    <meta property="og:description" content="Glyph 0.1.63: A Glyph program can be a server. The chat trip was given the same assignment twice: a server several clients talk to at once. The first…" />
+    <meta property="og:title" content="Node server exits silently when main returns: fixed · Glyph 0.1.63" />
+    <meta property="og:description" content="Glyph 0.1.63 stops the generated entrypoint killing the process when main returns, so a TCP server, watcher or bot keeps running, and errors reach logs." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.63/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.63","item":"https://glyphlang.io/releases/0.1.63/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.63/#article","headline":"A Glyph program can be a server","description":"Glyph 0.1.63: A Glyph program can be a server. The chat trip was given the same assignment twice: a server several clients talk to at once. The first…","url":"https://glyphlang.io/releases/0.1.63/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.63/#breadcrumb"},"version":"0.1.63","datePublished":"2026-08-08"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.63/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.63","item":"https://glyphlang.io/releases/0.1.63/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.63/#article","headline":"Node server exits silently when main returns: fixed","description":"Glyph 0.1.63 stops the generated entrypoint killing the process when main returns, so a TCP server, watcher or bot keeps running, and errors reach logs.","url":"https://glyphlang.io/releases/0.1.63/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.63/#breadcrumb"},"version":"0.1.63","datePublished":"2026-08-08"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,38 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.63</p>
-      <h1 class="q-title">A Glyph program can be a server</h1>
+      <h1 class="q-title">Node server exits silently when main returns: fixed</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.63</span>
         <time class="rel-date" datetime="2026-08-08">8 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.63 stops the generated entrypoint killing the process when main returns, so a TCP server, watcher or bot keeps running, and errors reach logs.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>The chat trip was given the same assignment twice: a server several clients talk to at once. The first time it quietly shipped a session replayer instead. The reason turned out to be one line in the runner, and it failed in the worst way, which is silently. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Every long-lived program was affected: servers, watchers, bots, REPLs.</p>
+            <p>Glyph is a strict, TypeScript-like language that compiles to TypeScript and runs on Node through <code>glyph run</code>. Until this release, no Glyph program could keep running after <code>main</code> returned. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Every long-lived program was affected: servers, watchers, bots, REPLs.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> Returning from <code>main</code> no longer stops the process. The generated entrypoint called <code>process.exit</code> as soon as <code>main</code> came back, which Node honours immediately even while the event loop holds live handles, so a server bound its port and died in the same tick. The exit code is now assigned, leaving Node's own rule in place: leave when there is nothing left to wait for. A program that only computes still exits the moment <code>main</code> returns, with the same code.</li>
-              <li><span class="tag fixed">Fixed</span> A nested project's <code>.types/</code> declarations reach its own type check. The generated <code>tsconfig.json</code> included <code>**/*.ts</code>, which reaches into nested projects' output, while <code>.types/**/*.d.ts</code> covered only the outer project's directory. So an app passed on its own and failed as part of the tree with <code>Cannot find name 'net'</code>. Each project now excludes the output of the projects nested inside it.</li>
               <li><span class="tag fixed">Fixed</span> A <code>main</code> that throws still terminates, but only once stderr has drained. <code>console.error</code> is asynchronous when stderr is a pipe, which is every CI job, so the old exit could truncate the diagnostic it had just written.</li>
-              <li><span class="tag added">Added</span> <code>examples/apps/chat</code> is a real multi-client TCP server. Line reassembly, event routing and the room engine are pure and checked by <code>@example</code>; one file touches sockets. Verified with three concurrent clients: a room post reaches that room and nobody else, a direct message reaches exactly two, and three clients dropping at once are each announced under the right name.</li>
-              <li><span class="tag known">Known</span> Nothing sets the exit code once <code>main</code> has returned, so a listener that fails to bind exits 0 unless the program calls <code>process.exit</code> itself. And there is still no way to write down that a function does not return, so a server's <code>main</code> carries a <code>return 0</code> that is never reached.</li>
+              <li><span class="tag fixed">Fixed</span> A nested project's <code>.types/</code> declarations reach its own type check. The generated <code>tsconfig.json</code> included <code>**/*.ts</code>, which reaches into nested projects' output, while <code>.types/**/*.d.ts</code> covered only the outer project's directory. So an app passed on its own and failed as part of the tree with <code>Cannot find name 'net'</code>. Each project now excludes the output of the projects nested inside it.</li>
+              <li><span class="tag added">Added</span> <code>examples/apps/chat</code> is a multi-client TCP server. Line reassembly, event routing and the room engine are pure and checked by <code>@example</code>; one file touches sockets. Verified with three concurrent clients: a room post reaches that room and nobody else, a direct message reaches exactly two, and three clients dropping at once are each announced under the right name.</li>
+              <li><span class="tag added">Added</span> The getting-started guide documents long-running programs. Four guide pages said returning from <code>main</code> ended the process, and they were corrected.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The chat round had been asked for a server several clients talk to at once. The first attempt, in <a href="/releases/0.1.62/">0.1.62</a>, substituted a session replayer and did not say why. The reason was one line in the runner, and it produced no error to report: an exit code of 0 with no output looks the same as a program that worked. That is why it lasted as long as it did.</p>
+            <p>The nested-project bug had the worst shape a build error can have: correct code, accepted when the project is built alone and rejected in the configuration CI uses.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G84 is the entrypoint and G85 the nested type check. Assigning <code>process.exitCode</code> instead of calling <code>process.exit</code> keeps Node's own lifetime rule rather than inventing one. For the type check, the exclusion list is derived from output paths, never source paths, because a project's output directory comes from its package directory while its sources may sit in <code>src/</code> below it. Excluding files from a type check is how checking silently stops happening, so the tests run <code>tsc</code> over the tree and the one guarding nested projects uses an error only <code>tsc</code> can catch.</p>
+            <p>Running the chat server against three clients found two bugs reading it did not: a rename has to reach the connection registry before the writes go out, and a failed write is not the place to deregister a connection, because Node follows <code>error</code> with <code>close</code>. The app declares Node's <code>net</code> module in its own <code>.types/</code> directory, since <code>net</code> was not among the builtins the compiler shipped types for.</p>
+            <p>The round filed six gap entries and closed two. The four left open were about the language: <code>owned</code>, the D25 carve-out for resource handles, did not reach sockets, the case it was written for; a record holding an opaque external value got a <code>parse</code> that reported success on a field it never checked; and nothing let a program say that it does not terminate.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A Glyph program can start a server, a file watcher or a bot and keep running. A program that computes and prints exits exactly as before. If <code>main</code> throws in CI, the full error now reaches the log.</p>
+            <p>Two edges. Nothing sets the exit code once <code>main</code> has returned, so a listener that fails to bind exits 0 unless the program calls <code>process.exit</code> itself; the chat server's error handler does that. And a server's <code>main</code> carries a <code>return 0</code> that is never reached, because there was no way to write down that a function does not return.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker beyond the <code>shipped</code> tag this entry carries. The compiler accepts the same programs. The runtime behaviour changes for any program that leaves handles open when <code>main</code> returns: a timer, a socket or a listener now keeps the process alive where it used to be cut off. If a program relied on returning from <code>main</code> to stop with work still pending, close the handle or call <code>process.exit</code> explicitly.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +422,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/releases/0.1.62/">Glyph 0.1.62</a></li>
           <li><a href="/versions/2026-08/#0.1.63">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A union type and a string literal can meet in one generic call · Glyph 0.1.214</title>
-    <meta name="description" content="Glyph 0.1.214: A union type and a string literal can meet in one generic call. Take type Mode = &quot;a&quot; | &quot;b&quot;, a generic fn pair&lt;T&gt;(a: T, b: T) -&gt; T, and m…" />
+    <title>Generic inference with a union type and a string literal · Glyph 0.1.214</title>
+    <meta name="description" content="Glyph 0.1.214 lets a named union and a string literal bind one type parameter, as tsc infers Mode | &quot;c&quot;, and removes five refusals tsc never made." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.214/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.214/" />
-    <meta property="og:title" content="A union type and a string literal can meet in one generic call · Glyph 0.1.214" />
-    <meta property="og:description" content="Glyph 0.1.214: A union type and a string literal can meet in one generic call. Take type Mode = &quot;a&quot; | &quot;b&quot;, a generic fn pair&lt;T&gt;(a: T, b: T) -&gt; T, and m…" />
+    <meta property="og:title" content="Generic inference with a union type and a string literal · Glyph 0.1.214" />
+    <meta property="og:description" content="Glyph 0.1.214 lets a named union and a string literal bind one type parameter, as tsc infers Mode | &quot;c&quot;, and removes five refusals tsc never made." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.214/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.214","item":"https://glyphlang.io/releases/0.1.214/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.214/#article","headline":"A union type and a string literal can meet in one generic call","description":"Glyph 0.1.214: A union type and a string literal can meet in one generic call. Take type Mode = \"a\" | \"b\", a generic fn pair<T>(a: T, b: T) -> T, and m…","url":"https://glyphlang.io/releases/0.1.214/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.214/#breadcrumb"},"version":"0.1.214","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.214/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.214","item":"https://glyphlang.io/releases/0.1.214/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.214/#article","headline":"Generic inference with a union type and a string literal","description":"Glyph 0.1.214 lets a named union and a string literal bind one type parameter, as tsc infers Mode | \"c\", and removes five refusals tsc never made.","url":"https://glyphlang.io/releases/0.1.214/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.214/#breadcrumb"},"version":"0.1.214","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,13 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.214</p>
-      <h1 class="q-title">A union type and a string literal can meet in one generic call</h1>
+      <h1 class="q-title">Generic inference with a union type and a string literal</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.214</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.214 lets a named union and a string literal bind one type parameter, as tsc infers Mode | &quot;c&quot;, and removes five refusals tsc never made.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and checks generic calls with its own inference before <code>tsc</code> runs. This release brings that inference closer to TypeScript's in three places, and only removes refusals.</p>
             <p>Take <code>type Mode = "a" | "b"</code>, a generic <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, and <code>m: Mode</code>. TypeScript accepts <code>pair(m, "c")</code> and infers <code>T</code> as <code>Mode | "c"</code>. Glyph refused it with E0211 at <code>"c"</code>, because <code>T</code> was fixed to <code>Mode</code> by the first argument. 0.1.214 joins the two the way TypeScript does, and keeps <code>Mode</code> by name in the result:</p>
 <pre><code><span class="k">fn</span> label(m: <span class="t">Mode</span>) <span class="op">-&gt;</span> <span class="t">string</span> {
   <span class="k">return</span> pair(m, <span class="s">"c"</span>)        <span class="c">// accepted</span>
@@ -407,8 +409,19 @@
             </ul>
             <p><code>glyph query signatures</code> binds candidates the same way a call does, so its answers agree with the checker.</p>
 
-            <h3>Breaking</h3>
-            <p>No. Measured against 0.1.213: every program that changes goes from exit 1 to exit 0, or keeps exit 1 with fewer diagnostics. Of the corpus script's 398 programs, two move from 1 to 0, and the rest keep their exit codes and emitted TypeScript.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Every case here was a false refusal: a call TypeScript accepts that Glyph rejected. The main one, G648, was filed with 0.1.194, when two written literals started joining but a named union followed by a literal still did not. G659 was a callback's parameter binding the type before an ordinary argument could, and G675 was a single undecided argument forcing the parameter to <code>unknown</code>. A refusal the compiler cannot back up costs trust in every other refusal it makes.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The binder now reads every candidate through its literal set, so a named union, local or imported under either spelling, joins as a written one does under D92. The join keeps <code>Mode</code> by name rather than spelling out <code>"a" | "b" | "c"</code>, following the rule from G75 that a type's name survives into messages. A <code>match</code> over the joined type is held to its literal set.</p>
+            <p>For callbacks (G659), only covariant candidates bind and join: an argument, an array's element, a callback's return. A callback's parameter binds only when none of those does, and the callback is then checked against the binding. For undecided values (G675), one undecided candidate leaves the parameter open, and <code>tsc</code> decides.</p>
+            <p>Under a bound, the join is compared with the bound and never widened past it, so <code>mb(m, "c")</code> under <code>T: Mode</code> stays E0211 at <code>"c"</code>. G648, G659 and G675 closed with this release. G657 was filed (a value-position <code>match</code> whose arms are <code>m</code> and <code>"c"</code> is still untyped) and G658 (an unannotated <code>let</code> holding the literal set a call bound), which 0.1.215 fixed.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Generic helpers that take a union value and a literal, or a callback and a value, are accepted as they are in TypeScript. Error messages name the joined type the way <code>tsc</code> does, so a refusal from Glyph and one from <code>tsc</code> describe the same thing.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. Measured against 0.1.213 by running both versions: every program that changes goes from exit 1 to exit 0, or keeps exit 1 with fewer diagnostics. Of the corpus script's 398 programs, two move from 1 to 0, and the rest keep their exit codes and emitted TypeScript. If a test of yours matches diagnostic text, expect the reworded messages listed above.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -421,6 +434,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.215/">Glyph 0.1.215</a></li>
           <li><a href="/versions/2026-12/#0.1.214">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

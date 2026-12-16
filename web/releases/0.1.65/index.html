@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An app does not need TypeScript · Glyph 0.1.65</title>
-    <meta name="description" content="Glyph 0.1.65: An app does not need TypeScript. Two example apps were reaching for the language Glyph exists to replace. The Discord bot needed a…" />
+    <title>Timers and WebSockets without writing a .d.ts file · Glyph 0.1.65</title>
+    <meta name="description" content="Glyph 0.1.65 adds std/timers and std/websocket and six more Node builtins with types, so two example apps dropped every hand-written .d.ts and extern_ts." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.65/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.65/" />
-    <meta property="og:title" content="An app does not need TypeScript · Glyph 0.1.65" />
-    <meta property="og:description" content="Glyph 0.1.65: An app does not need TypeScript. Two example apps were reaching for the language Glyph exists to replace. The Discord bot needed a…" />
+    <meta property="og:title" content="Timers and WebSockets without writing a .d.ts file · Glyph 0.1.65" />
+    <meta property="og:description" content="Glyph 0.1.65 adds std/timers and std/websocket and six more Node builtins with types, so two example apps dropped every hand-written .d.ts and extern_ts." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.65/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.65","item":"https://glyphlang.io/releases/0.1.65/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.65/#article","headline":"An app does not need TypeScript","description":"Glyph 0.1.65: An app does not need TypeScript. Two example apps were reaching for the language Glyph exists to replace. The Discord bot needed a…","url":"https://glyphlang.io/releases/0.1.65/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.65/#breadcrumb"},"version":"0.1.65","datePublished":"2026-08-08"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.65/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.65","item":"https://glyphlang.io/releases/0.1.65/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.65/#article","headline":"Timers and WebSockets without writing a .d.ts file","description":"Glyph 0.1.65 adds std/timers and std/websocket and six more Node builtins with types, so two example apps dropped every hand-written .d.ts and extern_ts.","url":"https://glyphlang.io/releases/0.1.65/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.65/#breadcrumb"},"version":"0.1.65","datePublished":"2026-08-08"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.65</p>
-      <h1 class="q-title">An app does not need TypeScript</h1>
+      <h1 class="q-title">Timers and WebSockets without writing a .d.ts file</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.65</span>
         <time class="rel-date" datetime="2026-08-08">8 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.65 adds std/timers and std/websocket and six more Node builtins with types, so two example apps dropped every hand-written .d.ts and extern_ts.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Two example apps were reaching for the language Glyph exists to replace. The Discord bot needed a hand-written declaration file and six escapes to raw TypeScript to open a socket and run a timer; the chat server needed one to reach <code>net</code>. Every such line is a line the Glyph type checker does not see. The measure for this release was that both apps had to lose their TypeScript entirely, and both did.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and the point of using it is that you write Glyph, not TypeScript underneath it. Two example apps were reaching for the language Glyph exists to replace. The Discord bot needed a hand-written declaration file and six escapes to raw TypeScript to open a socket and run a timer; the chat server needed one to reach <code>net</code>. Every such line is a line the Glyph type checker does not see. The measure for this release was that both apps had to lose their TypeScript entirely, and both did.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>std/timers</code>: <code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>, <code>sleep</code>. Scheduling is a global in JavaScript and Glyph resolves module names rather than ambient globals, so before this there was no way to run something later without declaring Node's <code>timers</code> by hand.</li>
-              <li><span class="tag added">Added</span> <code>std/websocket</code>. Each event is its own function taking what that event carries, so no handler parameter needs narrowing and an event name cannot be misspelled: there are no event-name strings. <code>on_close</code> is handed the close code, because that is what separates an outage worth retrying from a rejection that will be rejected identically forever.</li>
-              <li><span class="tag added">Added</span> Six more Node builtins type-check with nothing installed: <code>net</code>, <code>timers</code>, <code>events</code>, <code>child_process</code>, <code>dns/promises</code>, <code>zlib</code>.</li>
-              <li><span class="tag changed">Changed</span> Both apps were re-run, not merely rebuilt. The chat server still holds three concurrent TCP clients; the bot still passes a cooperative gateway and three adversarial ones. A CI check now fails the build if any app carries a <code>.d.ts</code> or an <code>extern_ts</code>, so the answer to a missing capability is to extend the stdlib.</li>
-              <li><span class="tag known">Known</span> A host global the stdlib does not wrap is still unnameable: ambient <code>declare var</code> in <code>.types/</code> is invisible to the resolver. And an <code>Option</code> field still cannot be read from ordinary JSON.</li>
+              <li><span class="tag added">Added</span> <code>std/timers</code>: <code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>, <code>sleep</code>. Scheduling is a global in JavaScript and Glyph resolves module names rather than ambient globals, so before this there was no way to run something later without declaring Node's <code>timers</code> by hand. A pending timer holds the process open; <code>unref</code> opts a background tick out of that. <code>cancel</code> does nothing to a timer that already fired, so teardown is safe to run twice.</li>
+              <li><span class="tag added">Added</span> <code>std/websocket</code>: <code>connect</code>, <code>on_open</code>, <code>on_message</code>, <code>on_close</code>, <code>on_error</code>, <code>send</code>, <code>close</code>, <code>is_open</code>. Each event is its own function taking what that event carries, so no handler parameter needs narrowing and an event name cannot be misspelled: there are no event-name strings. <code>send</code> into a socket that is not open returns <code>false</code> instead of throwing on a callback stack the program does not own.</li>
+              <li><span class="tag added">Added</span> Six more Node builtins type-check with nothing installed: <code>net</code>, <code>timers</code>, <code>events</code>, <code>child_process</code>, <code>dns/promises</code>, <code>zlib</code>, joining <code>fs</code>, <code>http</code>, <code>path</code>, <code>os</code>, <code>crypto</code> and <code>url</code>.</li>
+              <li><span class="tag changed">Changed</span> Both apps were re-run, not merely rebuilt. The chat server still holds three concurrent TCP clients; the bot still passes a cooperative gateway and three adversarial ones. A CI check now fails the build if any app carries a <code>.d.ts</code>, a <code>.ts</code> or an <code>extern_ts</code>.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>That an app needs no TypeScript is the claim the language rests on, and a release earlier it was not true. A hand-written declaration file or an <code>extern_ts</code> string is unknown at the seam: the compiler trusts whatever it says. A program that needed to run something later, or hold a connection open, had to drop into that.</p>
+            <p><code>on_close</code> is handed the close code rather than a summary because the code is what separates an outage worth retrying from a rejection that will be rejected the same way forever, which is the bug the bot had in <a href="/releases/0.1.64/">0.1.64</a>.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G90 closed with the narrow fix rather than the general one. The resolver still does not read an ambient global from <code>.types/</code>, so a host global the stdlib does not wrap remains unnameable. That was recorded as G95 with the two ways to close it, because they are different decisions and neither should be taken by accident. Filling the stdlib on demand keeps the guarantee that anything reachable is typed Glyph, at the cost of making the stdlib the bottleneck for every new host capability. Reading ambient globals is more general and reopens what a program may reach without the compiler knowing.</p>
+            <p><code>std/websocket</code> deliberately does not mirror the browser API. <code>addEventListener</code> with a name, and an event object whose useful field depends on which name you passed, would put every callback parameter back into unknown.</p>
+            <p>The CI gate exists because the rule should not depend on anyone remembering it: when an app cannot reach something, the answer is to extend the stdlib. The fixtures under <code>examples/.types</code> are out of its scope, since they stand in for npm packages a project would install.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can schedule work, open a WebSocket, and import the common Node builtins from Glyph with full types and nothing installed. Event handlers receive exactly what their event carries.</p>
+            <p>Two gaps remained in this version. A host global the stdlib does not wrap is still unnameable, because ambient <code>declare var</code> in <code>.types/</code> is invisible to the resolver. And an <code>Option</code> field still cannot be read from ordinary JSON.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker beyond the <code>shipped</code> tag this entry carries. The release adds modules and declarations and refuses nothing that built before. If your project carries its own <code>.d.ts</code> for <code>timers</code>, <code>net</code> or another of the six builtins, it can likely be deleted; check that the bundled declarations cover what you use.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/banned-imports/">Can I stop an agent importing the raw library?</a><span class="rel-rel-desc">Ban an import path in package.json and name the module to use instead. Importing it is a compile error that points at your wrapper, extern_ts included.</span></li>
+          <li><a href="/releases/0.1.64/">Glyph 0.1.64</a></li>
           <li><a href="/versions/2026-08/#0.1.65">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

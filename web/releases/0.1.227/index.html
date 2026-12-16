@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The rest of React's hooks are checked · Glyph 0.1.227</title>
-    <meta name="description" content="Glyph 0.1.227: The rest of React&#x27;s hooks are checked. 0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it…" />
+    <title>useContext, useId and useTransition typed as you write · Glyph 0.1.227</title>
+    <meta name="description" content="Glyph 0.1.227 checks six more React hooks on React 18 and 19, types a useState pair read by index, and applies the array rules to a hook pair." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.227/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.227/" />
-    <meta property="og:title" content="The rest of React&#x27;s hooks are checked · Glyph 0.1.227" />
-    <meta property="og:description" content="Glyph 0.1.227: The rest of React&#x27;s hooks are checked. 0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it…" />
+    <meta property="og:title" content="useContext, useId and useTransition typed as you write · Glyph 0.1.227" />
+    <meta property="og:description" content="Glyph 0.1.227 checks six more React hooks on React 18 and 19, types a useState pair read by index, and applies the array rules to a hook pair." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.227/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.227","item":"https://glyphlang.io/releases/0.1.227/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.227/#article","headline":"The rest of React's hooks are checked","description":"Glyph 0.1.227: The rest of React's hooks are checked. 0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it…","url":"https://glyphlang.io/releases/0.1.227/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.227/#breadcrumb"},"version":"0.1.227","datePublished":"2026-12-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.227/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.227","item":"https://glyphlang.io/releases/0.1.227/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.227/#article","headline":"useContext, useId and useTransition typed as you write","description":"Glyph 0.1.227 checks six more React hooks on React 18 and 19, types a useState pair read by index, and applies the array rules to a hook pair.","url":"https://glyphlang.io/releases/0.1.227/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.227/#breadcrumb"},"version":"0.1.227","datePublished":"2026-12-10"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.227</p>
-      <h1 class="q-title">The rest of React's hooks are checked</h1>
+      <h1 class="q-title">useContext, useId and useTransition typed as you write</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.227</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-10">10 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.227 checks six more React hooks on React 18 and 19, types a useState pair read by index, and applies the array rules to a hook pair.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it, so a wrong use of <code>useId</code> or <code>useContext</code> passed <code>check --no-tsc</code> and only <code>tsc</code> caught it. From 0.1.227 they are checked on both majors:</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with a built-in model of React's hook types. 0.1.226 gave React 19 the hook table React 18 already had. Six common hooks were still outside it, so a wrong use of <code>useId</code> or <code>useContext</code> passed <code>check --no-tsc</code> and only <code>tsc</code> caught it. From 0.1.227 they are checked on both majors:</p>
 <pre data-check="needs-react expect-error E0204"><code><span class="k">module</span> main
 
 <span class="k">import</span> react { useId }
@@ -399,10 +400,20 @@
             <p>The new rows are <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>, each compared with both pinned <code>@types/react</code> versions in CI. <code>Context&lt;T&gt;</code> can now be imported and written, so <code>useContext(c)</code> on a <code>Context&lt;string&gt;</code> is a <code>string</code>.</p>
             <p>A hook's result read by position is typed. With <code>let pair = useState(0)</code>, <code>pair[0]</code> is a <code>number</code> and <code>pair[1]</code> the setter; <code>pair[2]</code> is error E0260, whose help names both elements and suggests a destructuring <code>let</code>. The pair is an array at run time, so the array rules apply to it: <code>pair.push(1)</code> without <code>mut</code> is E0240, <code>pair["push"](1)</code> is E0234, and <code>pair.find(f)</code> is E0242.</p>
             <p>React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, now fall under the rule that keeps hooks out of a <code>match</code> arm (E0262). <code>use</code> does not, because React allows it inside conditions. Under React 18, writing to the <code>current</code> of a ref made with <code>useRef&lt;number&gt;(nullable.none())</code> is E0212, as <code>tsc</code> refuses it there: 18 declares that ref's <code>current</code> read-only.</p>
-            <p>Not in it: <code>useRef&lt;T&gt;(null)</code> under React 19 is not typed yet, so the element ref rule does not reach a ref made that way (G742, next).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, on both React majors. Measured against 0.1.225, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Some of the new refusals are Glyph's own and change full <code>check</code> too: the array rules on a hook pair (E0240, E0234, E0242), E0262 on React 19's three hooks in a <code>match</code> arm, and, under 18, the element ref rule on a ref attached to the wrong tag, now that 18's <code>RefObject</code> is typed. Destructure a hook pair before working with it, and declare a ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Five gaps closed together. G636 was the hooks outside the table: a <code>useId()</code> used as a number, or a context read used as the wrong type, waited for a full build. G591 and G592 were left over from 0.1.206: a hook pair read by index was not typed, and a mutating method on it slipped past the rule that every mutation is a <code>mut</code> statement. G689 was React 19's new hooks escaping the rules of hooks, and G741 was the read-only ref under React 18, which 0.1.226 had left to <code>tsc</code>.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D82, D84 and D85 were amended. The table now holds 13 hooks per major. <code>Context&lt;T&gt;</code> is modelled as an opaque type until <code>createContext</code> is typed, which came in 0.1.228. <code>useImperativeHandle</code>'s ref and handle are typed <code>unknown</code>, because React's <code>Ref&lt;T&gt;</code> is a union Glyph does not spell.</p>
+            <p>E0260 is the code that had been held for an index past a hook pair's end since 0.1.206. For the read-only ref, E0212 was widened rather than a new code taken, since it already means a <code>mut</code> that writes something that cannot be written. <code>use</code> was deliberately left out of the rules of hooks because React documents it as callable inside conditions. The array rules on a hook pair, E0262 on React 19's three hooks in a conditional place, and the element ref rule on React 18's <code>RefObject</code> are Glyph-only refusals; the rest are refusals <code>tsc</code> makes. G636, G591, G592, G689 and G741 closed with this release.</p>
+            <p>Not in it: <code>useRef&lt;T&gt;(null)</code> under React 19 is not typed yet, so the element ref rule does not reach a ref made that way (G742, fixed in 0.1.228). A hook pair passed where <code>Array&lt;E&gt;</code> is declared stays open (G593).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Most of the hooks you use day to day are now typed by Glyph itself on either React major, with hover and errors in the editor. Destructure a hook pair rather than indexing or mutating it, and call React 19's new hooks at the top of the component.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, on both React majors. Measured against 0.1.225 by running both versions, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Some of the new refusals are Glyph's own and change full <code>check</code> too: the array rules on a hook pair (E0240, E0234, E0242), E0262 on React 19's three hooks in a <code>match</code> arm, and, under 18, the element ref rule on a ref attached to the wrong tag, now that 18's <code>RefObject</code> is typed. Destructure a hook pair before working with it, and declare a ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass on both majors.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -415,6 +426,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a><span class="rel-rel-desc">The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.</span></li>
+          <li><a href="/releases/0.1.228/">Glyph 0.1.228</a></li>
           <li><a href="/versions/2026-12/#0.1.227">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fluent await and discriminated unions from a .d.ts · Glyph 0.1.32</title>
-    <meta name="description" content="Glyph 0.1.32: Fluent await and discriminated unions from a .d.ts. await on a fluent chain awaits the async terminal: await cursor.find({}).to_array()…" />
+    <title>Await a fluent chain like MongoDB find().toArray() · Glyph 0.1.32</title>
+    <meta name="description" content="Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.32/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.32/" />
-    <meta property="og:title" content="Fluent await and discriminated unions from a .d.ts · Glyph 0.1.32" />
-    <meta property="og:description" content="Glyph 0.1.32: Fluent await and discriminated unions from a .d.ts. await on a fluent chain awaits the async terminal: await cursor.find({}).to_array()…" />
+    <meta property="og:title" content="Await a fluent chain like MongoDB find().toArray() · Glyph 0.1.32" />
+    <meta property="og:description" content="Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.32/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.32","item":"https://glyphlang.io/releases/0.1.32/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.32/#article","headline":"Fluent await and discriminated unions from a .d.ts","description":"Glyph 0.1.32: Fluent await and discriminated unions from a .d.ts. await on a fluent chain awaits the async terminal: await cursor.find({}).to_array()…","url":"https://glyphlang.io/releases/0.1.32/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.32/#breadcrumb"},"version":"0.1.32","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.32/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.32","item":"https://glyphlang.io/releases/0.1.32/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.32/#article","headline":"Await a fluent chain like MongoDB find().toArray()","description":"Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser.","url":"https://glyphlang.io/releases/0.1.32/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.32/#breadcrumb"},"version":"0.1.32","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.32</p>
-      <h1 class="q-title">Fluent await and discriminated unions from a .d.ts</h1>
+      <h1 class="q-title">Await a fluent chain like MongoDB find().toArray()</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.32</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript and works with npm packages through their own types. 0.1.32 fixes two items that had been deferred: how <code>await</code> applies to a chain of calls, and discriminated unions in <code>glyph gen dts</code>.</p>
+            <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>await</code> on a fluent chain awaits the async terminal: <code>await cursor.find({}).to_array()</code> awaits <code>to_array</code>, so the mongodb cursor pattern no longer needs a split line.</li>
               <li><span class="tag added">Added</span> A TypeScript <code>.d.ts</code> union of variants that share a string-literal tag materializes as a Glyph tagged union plus a <code>parse_&lt;Name&gt;</code> dispatcher that reads the tag and validates into the right variant.</li>
             </ul>
+            <p>For the union, a declaration such as <code>{ petType: "cat"; ... } | { petType: "dog"; ... }</code> used to become <code>type X = unknown</code> with a note. It now becomes a tagged union of generated records, one per variant, and a <code>parse_Pet</code> that reads <code>petType</code>. It was checked end to end: the parser accepts a valid cat and dog, rejects a cat with the wrong shape, rejects an unknown tag, and the module passes <code>tsc --strict</code>.</p>
+            <p>The release also added a conformance corpus: one program per language feature, keyed to its D-decision, with the exact TypeScript the compiler emits for it pinned as a snapshot, so a change to what a feature compiles to fails the build until someone approves the diff.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p><code>await</code> applied to the innermost call of a chain. That is right for the common <code>Result</code> pattern, <code>await load(p).map_err(f)</code>, where the call to await comes first. It was wrong for a fluent API whose synchronous call comes before the async one: MongoDB's <code>await cursor.find({}).to_array()</code> awaited <code>find</code> and left a promise for <code>to_array</code>. The databases guide in 0.1.27 had to tell readers to split the line. The union gap meant a common TypeScript pattern lost all validation when materialized.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Glyph does not mark which functions are async at the call, so the two <code>await</code> cases are told apart by shape rather than by type. If the chain starts with a method on a value (<code>coll.find(...)</code>), it is fluent and the whole chain is awaited. If it starts with a plain or namespaced function (<code>load(...)</code>, <code>http.get(...)</code>), the head call is awaited, as before.</p>
+            <p>The union generator reuses the dispatch code built for OpenAPI discriminators in 0.1.7. The new part detects the tag in a bare union: a property present in every variant whose type is a different single string literal in each. A union of primitives still becomes <code>unknown</code>, with a test to hold that. A <code>glyph fmt --migrate</code> command was considered alongside the conformance corpus and deferred until there is a breaking change to migrate.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Fluent database and query-builder calls read in one line, and an SDK's tagged unions arrive as Glyph unions you can <code>match</code> on exhaustively. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The <code>await</code> change alters the emitted code for a chain that starts with a method on a value: under 0.1.31 such a chain awaited only its first call, which left a pending promise where a value was expected. Code written with the split-line workaround from the databases guide is unaffected and can be joined back into one line.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/releases/0.1.27/">Glyph 0.1.27</a></li>
           <li><a href="/versions/2026-07/#0.1.32">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

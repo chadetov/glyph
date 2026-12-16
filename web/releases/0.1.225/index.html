@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A function that can end without its return value is refused · Glyph 0.1.225</title>
-    <meta name="description" content="Glyph 0.1.225: A function that can end without its return value is refused. A function declared to return a value, whose body could reach its end without…" />
+    <title>Function lacks ending return statement: caught before tsc · Glyph 0.1.225</title>
+    <meta name="description" content="Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.225/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.225/" />
-    <meta property="og:title" content="A function that can end without its return value is refused · Glyph 0.1.225" />
-    <meta property="og:description" content="Glyph 0.1.225: A function that can end without its return value is refused. A function declared to return a value, whose body could reach its end without…" />
+    <meta property="og:title" content="Function lacks ending return statement: caught before tsc · Glyph 0.1.225" />
+    <meta property="og:description" content="Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.225/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.225","item":"https://glyphlang.io/releases/0.1.225/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.225/#article","headline":"A function that can end without its return value is refused","description":"Glyph 0.1.225: A function that can end without its return value is refused. A function declared to return a value, whose body could reach its end without…","url":"https://glyphlang.io/releases/0.1.225/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.225/#breadcrumb"},"version":"0.1.225","datePublished":"2026-12-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.225/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.225","item":"https://glyphlang.io/releases/0.1.225/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.225/#article","headline":"Function lacks ending return statement: caught before tsc","description":"Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355.","url":"https://glyphlang.io/releases/0.1.225/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.225/#breadcrumb"},"version":"0.1.225","datePublished":"2026-12-10"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.225</p>
-      <h1 class="q-title">A function that can end without its return value is refused</h1>
+      <h1 class="q-title">Function lacks ending return statement: caught before tsc</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.225</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-10">10 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A function declared to return a value, whose body could reach its end without one, passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the agent tools and <code>check --no-tsc</code> all accepted it. From 0.1.225 it is error E0266:</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with expression-bodied functions: a body's last expression is its value. A function declared to return a value, whose body could reach its end without one, passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the MCP tools and <code>check --no-tsc</code> all accepted it. From 0.1.225 it is error E0266:</p>
 <pre data-check="expect-error E0266"><code><span class="k">module</span> main
 
 <span class="k">fn</span> total(ys: <span class="t">Array</span>&lt;<span class="t">number</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
@@ -401,8 +402,18 @@
             <p>The rule covers a <code>fn</code> or lambda with a written return type other than <code>void</code>, and every <code>component</code>. A path ends with <code>return</code>, with a <code>match</code> whose arms all end, with a <code>loop</code> that no <code>break</code> leaves, or with a call typed <code>never</code> such as <code>process.exit(1)</code>. A <code>for</code> loop always runs to completion, so <code>for x in xs { return x }</code> on its own is refused, as <code>tsc</code> refuses it (TS2366). A body declared <code>-&gt; never</code> that can reach its end is refused too, with its own message. A return type written through an alias of <code>void</code> owes nothing.</p>
             <p>One case still passes that <code>tsc</code> refuses: a statement call to a <code>-&gt; never</code> lambda bound by an unannotated <code>let</code> counts as ending the path. That is G681, and full <code>check</code> still catches it.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Measured against 0.1.224, the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2355). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, end the body with the value it returns, or <code>return</code> one on every path.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G424, filed as a body that ends in a <code>mut</code> statement, like <code>mut ys.push(4)</code>, where the author meant to return something. Review found the wider shape: <code>fn f() -&gt; number { let a = 1 }</code>, with no <code>return</code> anywhere, also passed. In an expression-oriented language, ending a body on a statement instead of a value is an easy slip, and the earlier it is reported the less it costs.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D4 was amended, and E0266 is new. A <code>fn</code> or lambda written with a return type other than <code>void</code>, and every <code>component</code> under D19, owes a value on every path. A <code>break</code> in a nested <code>for</code> or <code>loop</code> does not count as leaving the outer <code>loop</code>. A call typed <code>never</code> ends the path under D47. Return types are read through second names (D46), so <code>type Nothing = void</code>, local or imported, owes nothing. A missing return type, <code>-&gt; void</code>, and a return the checker cannot resolve are not judged. A body whose last statement is an expression returns it and is left to the existing comparison.</p>
+            <p>The check runs in an existing pass that already walks every callable body with its declared return, so no new walk was added. Every refusal is one <code>tsc</code> makes on the emitted function. G424 closed with this release and G681 was filed.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A function that forgets its return value on some path is reported in the editor, at its last statement, with help that says to end the body with the value or <code>return</code> one on every path. That includes React components, which must always return an element.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Measured against 0.1.223 by running both versions (0.1.224 was not yet on npm when this was measured), the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2355). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, end the body with the value it returns, or <code>return</code> one on every path.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -415,6 +426,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/releases/0.1.193/">Glyph 0.1.193</a></li>
           <li><a href="/versions/2026-12/#0.1.225">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

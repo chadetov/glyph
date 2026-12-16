@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An index that is wrong, and a type that can be called Error · Glyph 0.1.70</title>
-    <meta name="description" content="Glyph 0.1.70: An index that is wrong, and a type that can be called Error. Two entries that had been sitting on decisions rather than on work. Both were…" />
+    <title>Array index out of range returned undefined: now checked · Glyph 0.1.70</title>
+    <meta name="description" content="Glyph 0.1.70 bounds-checks array index reads so an out-of-range read throws instead of returning undefined, and lets a domain type be called Error again." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.70/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.70/" />
-    <meta property="og:title" content="An index that is wrong, and a type that can be called Error · Glyph 0.1.70" />
-    <meta property="og:description" content="Glyph 0.1.70: An index that is wrong, and a type that can be called Error. Two entries that had been sitting on decisions rather than on work. Both were…" />
+    <meta property="og:title" content="Array index out of range returned undefined: now checked · Glyph 0.1.70" />
+    <meta property="og:description" content="Glyph 0.1.70 bounds-checks array index reads so an out-of-range read throws instead of returning undefined, and lets a domain type be called Error again." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.70/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.70","item":"https://glyphlang.io/releases/0.1.70/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.70/#article","headline":"An index that is wrong, and a type that can be called Error","description":"Glyph 0.1.70: An index that is wrong, and a type that can be called Error. Two entries that had been sitting on decisions rather than on work. Both were…","url":"https://glyphlang.io/releases/0.1.70/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.70/#breadcrumb"},"version":"0.1.70","datePublished":"2026-08-09"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.70/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.70","item":"https://glyphlang.io/releases/0.1.70/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.70/#article","headline":"Array index out of range returned undefined: now checked","description":"Glyph 0.1.70 bounds-checks array index reads so an out-of-range read throws instead of returning undefined, and lets a domain type be called Error again.","url":"https://glyphlang.io/releases/0.1.70/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.70/#breadcrumb"},"version":"0.1.70","datePublished":"2026-08-09"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.70</p>
-      <h1 class="q-title">An index that is wrong, and a type that can be called Error</h1>
+      <h1 class="q-title">Array index out of range returned undefined: now checked</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.70</span>
         <time class="rel-date" datetime="2026-08-09">9 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.70 bounds-checks array index reads so an out-of-range read throws instead of returning undefined, and lets a domain type be called Error again.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Two entries that had been sitting on decisions rather than on work. Both were measured before anything was written, and in both cases the options already on the table lost to one that was not.</p>
+            <p>Glyph is a typed language that compiles to TypeScript, and in TypeScript <code>xs[999]</code> on a short array is <code>undefined</code> under a type that says it is an element. This release covers two entries that had been waiting on decisions rather than on work. Both were measured before anything was written, and in both cases the options already on the table lost to one that was not.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> An out-of-range index says so. <code>cells[999]</code> type-checked clean, passed <code>tsc --strict</code>, and handed back <code>undefined</code> where the compiler had promised a value, which then travelled until something dereferenced it somewhere else. Glyph was worse than Rust here, which tells the same lie in the type but stops at the bad index. <code>xs[i]</code> keeps its type and the read is bounds-checked, so out of range throws with the index and the length. <code>array.get(xs, i)</code> returns <code>Option</code> when absence is something the program handles.</li>
-              <li><span class="tag fixed">Fixed</span> A domain type may be called <code>Error</code> again. A union with an <code>Error</code> variant emitted a top-level function that captured every <code>new Error(...)</code> the compiler wrote below it, so the name was taken away. A module that shadows one of those globals now captures the real one under a private alias, and the author's name emits verbatim. The spreadsheet example reads <code>Number | Text | Empty | Error</code> again, which needed 162 captured references. <code>Array</code> is the exception and stays reserved: it is how every Glyph program spells an array, so a local one redefines a language type rather than shadowing a global.</li>
-              <li><span class="tag added">Added</span> <code>cargo clippy</code> gates every push, and <strong>CodeQL</strong> analyses the Rust, the TypeScript and the workflows. Turning clippy on found a test that never ran, another registered twice, and two doc comments detached from the functions they documented.</li>
-              <li><span class="tag improved">Improved</span> Supply chain: every GitHub Action pinned by commit, every workflow read-only by default, Dependabot on the Rust and Actions dependencies, and the release now attaches its provenance bundle so the attestation is checkable without a network call. Two advisories cleared.</li>
+              <li><span class="tag fixed">Fixed</span> An out-of-range index says so. <code>cells[999]</code> type-checked clean, passed <code>tsc --strict</code>, and handed back <code>undefined</code> where the compiler had promised a value, which then travelled until something dereferenced it somewhere else. <code>xs[i]</code> keeps its type and the read is bounds-checked, so out of range throws a <code>RangeError</code> with the index and the length. <code>array.get(xs, i)</code> returns <code>Option</code> when absence is something the program handles.</li>
+              <li><span class="tag fixed">Fixed</span> A domain type may be called <code>Error</code> again. A union with an <code>Error</code> variant emitted a top-level function that captured every <code>new Error(...)</code> the compiler wrote below it, so the name had been taken away by E0110 in 0.1.54. A module that shadows one of those globals now captures the global one under a private alias, and the author's name emits verbatim. <code>Array</code> stays reserved.</li>
+              <li><span class="tag added">Added</span> <code>cargo clippy</code> gates every push, and CodeQL analyses the Rust, the TypeScript and the workflows. Turning clippy on found a test that never ran, another registered twice, and two doc comments detached from the functions they documented.</li>
+              <li><span class="tag improved">Improved</span> Supply chain: every GitHub Action pinned by commit, every workflow read-only by default, Dependabot on the Rust and Actions dependencies, and the release attaches its provenance bundle so the attestation is checkable without a network call. Two advisories cleared.</li>
             </ul>
-            <p><strong>One behaviour change to know about.</strong> A program that read past the end of an array and carried on with <code>undefined</code> now throws at that read. That is the point, and it is the only way existing code can behave differently after this upgrade.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An <code>undefined</code> that travels is a bug reported far from its cause. Glyph had been worse than Rust here: Rust tells the same lie in the type but stops at the bad index. The spreadsheet example had carried <code>Cellerr</code> instead of <code>Error</code> since 0.1.54, because a cell really is <code>Number | Text | Empty | Error</code> and E0110 had taken two of those names away. It reads that way again, which needed 162 captured references: the 139 <code>new Error(...)</code> and 23 <code>Number.isInteger</code> the gap entry had counted. The app's output is unchanged, checked by running it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The index fix is G30's safety half. Both options on the table were measured and rejected. <code>noUncheckedIndexedAccess</code> was 428 errors across the examples and the stdlib, for a diagnostic that arrives as a mapped <code>tsc</code> error. Returning <code>Option&lt;T&gt;</code> from <code>xs[i]</code> would rewrite 437 index expressions. What shipped keeps <code>xs[i]</code> typed <code>T</code> and checks the emitted read. All 323 examples pass unchanged with the check on. The release notes were plain that this changes when you find out rather than making the type tell the truth, and the fuller fixes stay available if a run-time failure proves too late.</p>
+            <p>G63 closes by aliasing the compiler's own references instead of mangling the author's names, so <code>grep</code> over the output finds your name. The capture is conditional, so the 124 modules in the examples tree that shadow nothing emit byte-for-byte what they did before. <code>Array</code> could not be freed: it is how every Glyph program spells an array, so a local <code>type Array</code> redefines a language type rather than shadowing a global, and E0110 now names the prelude as the reason. <code>Record</code> is the same case.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A bad index now fails at the line that made it, with the index and length in the message. Use <code>array.get</code> when a missing element is a normal case. You can name a variant or type <code>Error</code>, <code>Number</code>, <code>Object</code> or <code>Promise</code>.</p>
+            <p>The release can be verified offline with <code>gh attestation verify --bundle</code> against the attached provenance bundle, which rejects a tampered archive. A fix from the previous release's smoke test also shipped here: <code>glyph init</code> reached through <code>npx</code> now prints <code>npm install &amp;&amp; npx glyph run</code>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The release notes named the one way existing code can behave differently: a program that read past the end of an array and carried on with <code>undefined</code> now throws at that read. That is the point of the change. Everything else accepts more than before or runs beside the compiler. If a read can legitimately miss, switch it to <code>array.get</code> and match on the <code>Option</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/releases/0.1.69/">Glyph 0.1.69</a></li>
           <li><a href="/versions/2026-08/#0.1.70">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

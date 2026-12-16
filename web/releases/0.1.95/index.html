@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An imported union is checked whether or not it is generic · Glyph 0.1.95</title>
-    <meta name="description" content="Glyph 0.1.95: An imported union is checked whether or not it is generic. A match over a union imported from another module could leave a variant out…" />
+    <title>Exhaustive match on an imported generic union, and --update · Glyph 0.1.95</title>
+    <meta name="description" content="Glyph 0.1.95 reports the missing arm of a match on a generic union imported from another module, which used to build and throw, and adds glyph --update." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.95/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.95/" />
-    <meta property="og:title" content="An imported union is checked whether or not it is generic · Glyph 0.1.95" />
-    <meta property="og:description" content="Glyph 0.1.95: An imported union is checked whether or not it is generic. A match over a union imported from another module could leave a variant out…" />
+    <meta property="og:title" content="Exhaustive match on an imported generic union, and --update · Glyph 0.1.95" />
+    <meta property="og:description" content="Glyph 0.1.95 reports the missing arm of a match on a generic union imported from another module, which used to build and throw, and adds glyph --update." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.95/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.95","item":"https://glyphlang.io/releases/0.1.95/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.95/#article","headline":"An imported union is checked whether or not it is generic","description":"Glyph 0.1.95: An imported union is checked whether or not it is generic. A match over a union imported from another module could leave a variant out…","url":"https://glyphlang.io/releases/0.1.95/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.95/#breadcrumb"},"version":"0.1.95","datePublished":"2026-08-30"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.95/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.95","item":"https://glyphlang.io/releases/0.1.95/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.95/#article","headline":"Exhaustive match on an imported generic union, and --update","description":"Glyph 0.1.95 reports the missing arm of a match on a generic union imported from another module, which used to build and throw, and adds glyph --update.","url":"https://glyphlang.io/releases/0.1.95/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.95/#breadcrumb"},"version":"0.1.95","datePublished":"2026-08-30"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.95</p>
-      <h1 class="q-title">An imported union is checked whether or not it is generic</h1>
+      <h1 class="q-title">Exhaustive match on an imported generic union, and --update</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.95</span>
         <time class="rel-date" datetime="2026-08-30">30 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.95 reports the missing arm of a match on a generic union imported from another module, which used to build and throw, and adds glyph --update.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A <code>match</code> over a union imported from another module could leave a variant out, build clean, pass <code>tsc --strict</code>, and throw at run time. It took the type parameter to do it: delete <code>&lt;K&gt;</code> from both files and the identical program was <code>E0200</code>. A scrutinee from another module goes down its own coverage path, and the gate that reaches it asked whether the type was an imported union. <code>Tree&lt;string&gt;</code> is an <em>application</em> of one, so it matched nothing, the coverage check never ran, and the match went uncounted. The gate reads through the application now, which puts a union&rsquo;s arity out of reach of the answer.</p>
+            <p>Glyph is a typed language that compiles to plain TypeScript and refuses a <code>match</code> that leaves out a case. That check had a hole: a <code>match</code> over a union imported from another module could leave a variant out, build clean, pass <code>tsc --strict</code>, and throw at run time. It took a type parameter to open the hole. Delete <code>&lt;K&gt;</code> from both files below and the identical program was already <code>E0200</code>. From 0.1.95 the generic one is too.</p>
             <div class="code">
               <span class="cap">tree.glyph</span>
 <pre><span class="k">module</span> tree
@@ -413,14 +414,23 @@
   }
 }</pre>
             </div>
-            <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A <code>match</code> on an imported generic union reports the variants you left out.</strong> Both import spellings, <code>import tree { Tree }</code> and <code>import tree</code> with <code>tree.Tree</code>, and at a concrete instantiation or an open type parameter alike. This was the last of three checks written against a bare type that stopped applying the moment a parameter appeared; the other two went out in 0.1.91. The unwrap lives in one named function now, so the next check written this way cannot regress the same way.</li>
-              <li><span class="tag changed">Changed</span> <strong>This rejects code that previously compiled.</strong> If a <code>match</code> on an imported generic union was missing an arm, it built before and is <code>E0200</code> now. It was already throwing at run time on the value it had no arm for, so the fix is the arm you meant to write, or an <code>else</code> arm if the omission was deliberate. <code>glyph --explain E0200</code> has the rewrite.</li>
-              <li><span class="tag added">Added</span> <strong><code>glyph --update</code>, which moves the compiler itself.</strong> <code>glyph upgrade</code> moves a project&rsquo;s pinned version in <code>package.json</code>, and there was nothing that moved the tool; <code>doctor</code>, told a global install was behind, printed the project command, which edits a manifest you may not have. Flags act on the tool, the way <code>--version</code> and <code>--explain</code> do, and subcommands act on your code. It only touches an install it can identify, asking <code>npm root -g</code> rather than assuming: a project&rsquo;s own <code>node_modules</code>, an npx cache, a build out of a Glyph source tree, or a path it does not recognise gets told what to run instead of being overwritten. A project-local install is pointed at <code>glyph upgrade</code>, which is the command that moves a pin. <code>--update --update-dry-run</code> shows what it would run.</li>
-              <li><span class="tag changed">Changed</span> <strong><code>glyph doctor</code> names both commands when a newer release exists</strong>, rather than sending a global install to the one that rewrites a project.</li>
-              <li><span class="tag known">Known</span> <strong>The coverage check on an imported union still stops at the outer variant.</strong> It runs now, and it counts the variants the arms name, but it does not look inside a payload: <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> instead of reporting the missing <code>Y</code>, and no type parameter is involved. A union your own module declares is checked all the way down.</li>
-              <li><span class="tag known">Known</span> <strong>An imported payload union still goes by the name&rsquo;s shape.</strong> Unchanged from 0.1.93 and 0.1.94: a capitalized variant in payload position dispatches, a lowercase one stops the build at <code>E0305</code>, and a nested constructor carrying a payload is <code>E0300</code> under a namespace import (<code>tree.Node({ left: tree.Node({ key: k }) })</code>) where the named-import spelling of the same program compiles.</li>
-            </ul>
+            <p>The check covers both import spellings, <code>import tree { Tree }</code> and <code>import tree</code> with <code>tree.Tree</code>, and works at a concrete instantiation such as <code>Tree&lt;string&gt;</code> or an open type parameter such as <code>Tree&lt;K&gt;</code>.</p>
+            <p>The release also adds <code>glyph --update</code>, which moves the installed compiler itself. <code>glyph upgrade</code> already moved a project's pinned version in <code>package.json</code>, but nothing moved the tool, and <code>glyph doctor</code>, told a global install was behind, printed the project command. <code>--update</code> only touches an install it can identify: it asks <code>npm root -g</code> where the global root is rather than assuming. A project's own <code>node_modules</code> is pointed at <code>glyph upgrade</code>; an npx cache, a build out of a Glyph source tree, or a path it does not recognise is told what to run instead of being overwritten. <code>--update --update-dry-run</code> shows what it would run. <code>doctor</code> now names both commands when a newer release exists.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A <code>match</code> that silently stops being checked is the failure Glyph's exhaustiveness rule exists to prevent, and this one was invisible: the build was green, <code>tsc</code> was green, and the program threw <code>non-exhaustive match</code> on the value it had no arm for. The cause was narrow. A scrutinee from another module goes down its own coverage path, and the gate in front of that path asked whether the type was an imported union. <code>Tree&lt;string&gt;</code> is an application of one, so it matched nothing and the coverage check never ran. The gate now reads through the application, so a union's arity no longer changes the answer.</p>
+            <p>For <code>--update</code>, the reason is in the failure it avoids: npm can exit zero having skipped an optional dependency it could not fetch, which is how an earlier release once shipped with no platform binary. So the command does not claim the update landed; it names <code>glyph --version</code> as the check.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This closes G148, and with it the half of G142 that shipped open in 0.1.91. It was the third check written against a bare type that stopped applying the moment a type parameter appeared, after G141 (a variant's payload type) and G142 (the module-local variant set). The unwrap now lives in one named function that both callers use, so the next check written this way does not regress the same way. Normalizing generic applications away everywhere was deliberately not done here, because it would touch assignability and inference, and an exhaustiveness fix is not the place to decide that.</p>
+            <p>For the tool, the rule is now that flags act on the tool, the way <code>--version</code> and <code>--explain</code> do, and subcommands act on your code. Naming two sibling subcommands <code>update</code> and <code>upgrade</code> was turned down, since the words are synonyms in English and opposites here.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you share a generic union between modules, a <code>match</code> on it is now counted the same as a <code>match</code> on a union your module declares. If you installed Glyph globally, <code>glyph --update</code> moves it; inside a project, keep using <code>glyph upgrade</code>.</p>
+            <p>Two edges remain. The coverage check on an imported union still stops at the outer variant: <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> instead of reporting the missing <code>Y</code> (G143). A union your own module declares is checked all the way down. And an imported payload union still goes by the name's shape: a capitalized variant in payload position dispatches, a lowercase one stops at <code>E0305</code>, and a nested constructor with a payload is <code>E0300</code> under a namespace import where the named-import spelling compiles.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the previous release, so this one carries no Breaking marker; that means untested, not safe. The notes do say it rejects code that compiled before: a <code>match</code> on an imported generic union with a missing arm built under 0.1.94 and is <code>E0200</code> now. That program was already throwing at run time on the value it had no arm for, so the fix is the arm you meant to write, or an <code>else</code> arm if the omission was deliberate. <code>glyph --explain E0200</code> shows the rewrite.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -433,6 +443,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
           <li><a href="/versions/2026-08/#0.1.95">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

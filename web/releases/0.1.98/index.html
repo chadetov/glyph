@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A two-binding loop keeps the guarantee a one-binding loop has · Glyph 0.1.98</title>
-    <meta name="description" content="Glyph 0.1.98: A two-binding loop keeps the guarantee a one-binding loop has. Adding an index to a for used to cost you a compiler check, and the compiler…" />
+    <title>for i, x in xs: exhaustive match on the loop element · Glyph 0.1.98</title>
+    <meta name="description" content="Glyph 0.1.98 types the element of a two-binding for loop, so a match on a string-literal union in it is checked, and adds E0112 for unreachable modules." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.98/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.98/" />
-    <meta property="og:title" content="A two-binding loop keeps the guarantee a one-binding loop has · Glyph 0.1.98" />
-    <meta property="og:description" content="Glyph 0.1.98: A two-binding loop keeps the guarantee a one-binding loop has. Adding an index to a for used to cost you a compiler check, and the compiler…" />
+    <meta property="og:title" content="for i, x in xs: exhaustive match on the loop element · Glyph 0.1.98" />
+    <meta property="og:description" content="Glyph 0.1.98 types the element of a two-binding for loop, so a match on a string-literal union in it is checked, and adds E0112 for unreachable modules." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.98/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.98","item":"https://glyphlang.io/releases/0.1.98/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.98/#article","headline":"A two-binding loop keeps the guarantee a one-binding loop has","description":"Glyph 0.1.98: A two-binding loop keeps the guarantee a one-binding loop has. Adding an index to a for used to cost you a compiler check, and the compiler…","url":"https://glyphlang.io/releases/0.1.98/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.98/#breadcrumb"},"version":"0.1.98","datePublished":"2026-08-31"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.98/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.98","item":"https://glyphlang.io/releases/0.1.98/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.98/#article","headline":"for i, x in xs: exhaustive match on the loop element","description":"Glyph 0.1.98 types the element of a two-binding for loop, so a match on a string-literal union in it is checked, and adds E0112 for unreachable modules.","url":"https://glyphlang.io/releases/0.1.98/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.98/#breadcrumb"},"version":"0.1.98","datePublished":"2026-08-31"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.98</p>
-      <h1 class="q-title">A two-binding loop keeps the guarantee a one-binding loop has</h1>
+      <h1 class="q-title">for i, x in xs: exhaustive match on the loop element</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.98</span>
         <time class="rel-date" datetime="2026-08-31">31 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.98 types the element of a two-binding for loop, so a match on a string-literal union in it is checked, and adds E0112 for unreachable modules.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Adding an index to a <code>for</code> used to cost you a compiler check, and the compiler suggested the thing that threw the check away.</p>
+            <p>Glyph is a TypeScript-like language whose compiler emits TypeScript and checks things <code>tsc</code> does not, among them that a <code>match</code> on a string-literal union names every member. In 0.1.97, adding an index to a <code>for</code> loop cost you that check, and the compiler suggested the fix that threw the check away.</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre><span class="k">type</span> <span class="t">Cmd</span> = { op: <span class="s">"set"</span> | <span class="s">"clear"</span> }
@@ -403,11 +404,22 @@
 <span class="c">//         Help: Add an `else` arm.  ...which forfeits the guarantee.</span></span>
 <span class="add"><span class="c">// 0.1.98: [E0200] non-exhaustive match on `Cmd.op`: missing `"clear"`</span></span></pre>
             </div>
-            <p>The loop element had no type in the two-binding form, so a string-literal union read through it decayed to plain <code>string</code>. Writing <code>for c in xs</code> instead was checked correctly; adding the index was not. Each loop name carries its own span now, and <code>examples/apps/sheet</code> dropped the annotation it had been carrying for this.</p>
-            <ul class="rel-list">
-              <li><span class="tag added">Added</span> <strong><code>E0112</code>, a module nothing can reach.</strong> No <code>pub</code>, no <code>main</code>, and no import anywhere naming it. That used to build clean and surface later as a TypeScript error about a module with no exports.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>An import your <code>@example</code> uses is not unused.</strong> The build runs those examples, so a name they reference counts, including one used only in a match arm's pattern or as a type argument.</li>
-            </ul>
+            <p>The loop element had no type in the two-binding form, so a string-literal union read through it decayed to plain <code>string</code>. <code>for c in xs</code> was checked correctly; <code>for i, c in xs</code> was not. Each loop name now carries its own source span, which is what the typechecker needed to give it a type.</p>
+            <p>Two smaller additions. <code>E0112</code> reports a module nothing can reach: no <code>pub</code>, no <code>main</code>, and no import anywhere naming it. That used to build clean and surface later as a TypeScript error about a module with no exports. And an import that only an <code>@example</code> uses no longer draws <code>E0106</code>, the unused-import warning, since the build runs those examples. That includes a name used only in a match arm's pattern or as a type argument.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The <code>E0218</code> was a downgrade, not a wrong answer, but its help text pointed at an <code>else</code> arm, and an <code>else</code> arm is exactly what stops the compiler from telling you when a new member is added to the union later. The example app <code>examples/apps/sheet</code> had been carrying a type annotation whose comment said it was there for this gap; it was deleted in this release and the app still builds with its examples and <code>tsc --strict</code> passing.</p>
+            <p>This release was first scheduled around a different bug, a two-binding loop over <code>array.slice</code> binding a string index. When the plan was re-run before work started, that bug no longer reproduced; it had been fixed releases earlier. The narrower diagnostic gap above is what remained, and that is what shipped.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The fix keeps D30, the rule that a string-literal union is matched exhaustively, alive inside a loop. It closes G37 and G67 (the loop element type and the lost exhaustiveness), G124 (the unreachable module, now <code>E0112</code>) and G106 (<code>@example</code> references in the unused-import lint).</p>
+            <p>Review caught three defects in the first cut. <code>E0112</code> fired on a module whose only entry point was an <code>@example</code> the same build ran, printing "nothing here is reachable" beside "1 example(s) passed". The <code>E0106</code> fix walked an arm's body but not its pattern, and missed a call's type arguments. All three were fixed before the release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Write the loop with or without an index; the element is typed the same way and the match inside it is checked the same way. If <code>E0112</code> appears, a file in your project is dead code or is missing a <code>pub</code>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not measured: the Breaking marker begins with 0.1.99. The notes show two ways a program that built under 0.1.97 can now fail. A match inside a two-binding loop that skipped a union member was <code>E0218</code> before and is <code>E0200</code> now, still an error in both. A module with no <code>pub</code>, no <code>main</code> and no importer now reports <code>E0112</code>. Add the missing arm, or export or remove the module.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -420,6 +432,8 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.97/">Glyph 0.1.97</a></li>
           <li><a href="/versions/2026-08/#0.1.98">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

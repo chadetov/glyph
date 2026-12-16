@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The link checker stops working around the standard library · Glyph 0.1.48</title>
-    <meta name="description" content="Glyph 0.1.48: The link checker stops working around the standard library. One app in this repo walks a directory, scans Markdown for links, and checks…" />
+    <title>Read directories, typed fs errors and regex capture groups · Glyph 0.1.48</title>
+    <meta name="description" content="Glyph 0.1.48 adds fs.read_dir, fs.stat and typed FsError kinds, regex.captures_all for every match's groups, and task.pool_settled that never rejects." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.48/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.48/" />
-    <meta property="og:title" content="The link checker stops working around the standard library · Glyph 0.1.48" />
-    <meta property="og:description" content="Glyph 0.1.48: The link checker stops working around the standard library. One app in this repo walks a directory, scans Markdown for links, and checks…" />
+    <meta property="og:title" content="Read directories, typed fs errors and regex capture groups · Glyph 0.1.48" />
+    <meta property="og:description" content="Glyph 0.1.48 adds fs.read_dir, fs.stat and typed FsError kinds, regex.captures_all for every match&#x27;s groups, and task.pool_settled that never rejects." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.48/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.48","item":"https://glyphlang.io/releases/0.1.48/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.48/#article","headline":"The link checker stops working around the standard library","description":"Glyph 0.1.48: The link checker stops working around the standard library. One app in this repo walks a directory, scans Markdown for links, and checks…","url":"https://glyphlang.io/releases/0.1.48/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.48/#breadcrumb"},"version":"0.1.48","datePublished":"2026-08-06"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.48/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.48","item":"https://glyphlang.io/releases/0.1.48/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.48/#article","headline":"Read directories, typed fs errors and regex capture groups","description":"Glyph 0.1.48 adds fs.read_dir, fs.stat and typed FsError kinds, regex.captures_all for every match's groups, and task.pool_settled that never rejects.","url":"https://glyphlang.io/releases/0.1.48/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.48/#breadcrumb"},"version":"0.1.48","datePublished":"2026-08-06"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.48</p>
-      <h1 class="q-title">The link checker stops working around the standard library</h1>
+      <h1 class="q-title">Read directories, typed fs errors and regex capture groups</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.48</span>
         <time class="rel-date" datetime="2026-08-06">6 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.48 adds fs.read_dir, fs.stat and typed FsError kinds, regex.captures_all for every match's groups, and task.pool_settled that never rejects.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>One app in this repo walks a directory, scans Markdown for links, and checks them over HTTP. It could not do any of those three things with the standard library alone. It imported node's <code>readdirSync</code> directly, worked out which paths were directories by reading them and inspecting the <code>errno</code>, hand-wrote a 180-line character scanner because <code>regex.find_all</code> drops capture groups, and used a fail-fast pool that threw away every result when one host went down. This release adds the four missing pieces and then rewrites the app until none of the workarounds are left.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and gives you a typed standard library over Node's file system, regular expressions and promises. One app in the repository walks a directory, scans Markdown for links, and checks them over HTTP. It could not do any of those three things with the standard library alone. It imported Node's <code>readdirSync</code> directly, worked out which paths were directories by reading them and inspecting the <code>errno</code>, hand-wrote a 180-line character scanner because <code>regex.find_all</code> drops capture groups, and used a fail-fast pool that threw away every result when one host went down. 0.1.48 adds the four missing pieces and then rewrites the app until none of the workarounds are left.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>fs.read_dir</code> returns the entry names one level down, <code>fs.is_dir</code> answers with a <code>bool</code> the way <code>fs.exists</code> does, and <code>fs.stat</code> returns a <code>FileInfo</code> of <code>is_dir</code>, <code>is_file</code>, <code>size</code> in bytes, and <code>modified</code> in epoch milliseconds. There is no recursive <code>walk</code> and no glob: a walk is those three plus <code>path.join</code> in about ten lines.</li>
               <li><span class="tag added">Added</span> <code>FsError.kind</code> was <code>{ tag: string }</code> with <code>NotFound</code> as the entire taxonomy. It is now the closed set <code>NotFound</code>, <code>IsADirectory</code>, <code>NotADirectory</code>, <code>PermissionDenied</code>, <code>AlreadyExists</code>, and <code>Other({ code })</code> carrying the raw errno for anything unnamed. EACCES and EPERM both arrive as <code>PermissionDenied</code>.</li>
@@ -394,6 +395,19 @@
               <li><span class="tag fixed">Fixed</span> The app lost its <code>readdirSync</code> import, both <code>e.kind.tag == "EISDIR"</code> probes, and 97 lines of character scanner, replaced by two regex patterns and a 12-line dispatch. Two behaviour changes came with it, each measured against the app it replaced. On a tree with an unreadable subdirectory the new version prints <code>permission denied</code> and counts the path; the old one dropped it silently. With one of three fetches throwing, <code>pool_settled</code> printed all three rows and named the failing URL, while <code>pool</code> printed nothing and died on an unhandled rejection.</li>
               <li><span class="tag known">Known</span> Nothing checks a <code>match</code> on <code>FsError.kind</code>. Glyph's typechecker models what a stdlib function returns, not the shape of a stdlib type, so a match that forgets <code>PermissionDenied</code> compiles clean and throws at run time. Write the <code>else</code> arm. <code>read_dir</code> also returns entries in the OS's order, so sort them yourself when the output has to be reproducible.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The link-checker round filed thirteen findings, and four said the same thing: the standard library cannot do this, so the app does it by hand. Each workaround was a place where behaviour depended on an untyped string comparison, an unhandled rejection, or a scanner no type could constrain. A function that ships and a workaround that survives it are different claims, so the release counts only when the app no longer needs the workaround.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p><code>modified</code> is truncated to a whole number because Node reports it as a float and <code>int</code> is checked at the boundary, so the raw value would have failed at run time. <code>read_dir</code> and <code>stat</code> are modelled in the checker, so <code>?</code> on them picks up their error type. A recursive walk and globbing were left out because the gap did not ask for them. <code>captures_all</code> keeps <code>captures</code>' conventions rather than JavaScript's <code>matchAll</code>: no whole match in the array, and <code>""</code> rather than <code>undefined</code> for a group that did not take part.</p>
+            <p>The scanner rewrite avoided the expected problem with alternation by putting each branch's group around the whole construct, so a group that fired always starts with a backtick, <code>[</code>, <code>!</code> or <code>&lt;</code> and can never be empty. Putting the code span first reproduces the rule that a link inside backticks is not a link. On a fixture with nesting, uppercase <code>.MD</code>, unterminated code spans and odd brackets, the output is byte-identical to the old scanner.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A command-line tool that walks files, parses text with capture groups and fetches URLs without one failure sinking the batch can be written in Glyph alone. Add an <code>else</code> arm to any <code>match</code> on <code>FsError.kind</code> on this version. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show one change to existing behaviour: <code>FsError.kind</code> is now a closed union, so code that compared <code>e.kind.tag</code> to an errno string such as <code>"EISDIR"</code> no longer matches it, and those codes now arrive as named variants or as <code>Other({ code })</code>. Replace the string comparison with a <code>match</code> on the kind.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/releases/0.1.47/">Glyph 0.1.47</a></li>
           <li><a href="/versions/2026-08/#0.1.48">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

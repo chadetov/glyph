@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A persisted database, and a real app on it · Glyph 0.1.25</title>
-    <meta name="description" content="Glyph 0.1.25: A persisted database, and a real app on it. std/sqlite over Node&#x27;s built-in SQLite (no native install, no flag); rows come back as unknown…" />
+    <title>SQLite with validated rows: std/sqlite over node:sqlite · Glyph 0.1.25</title>
+    <meta name="description" content="Glyph 0.1.25 adds std/sqlite over Node's built-in SQLite, with rows returned as unknown so you validate them, and a persisted task API example built on it." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.25/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.25/" />
-    <meta property="og:title" content="A persisted database, and a real app on it · Glyph 0.1.25" />
-    <meta property="og:description" content="Glyph 0.1.25: A persisted database, and a real app on it. std/sqlite over Node&#x27;s built-in SQLite (no native install, no flag); rows come back as unknown…" />
+    <meta property="og:title" content="SQLite with validated rows: std/sqlite over node:sqlite · Glyph 0.1.25" />
+    <meta property="og:description" content="Glyph 0.1.25 adds std/sqlite over Node&#x27;s built-in SQLite, with rows returned as unknown so you validate them, and a persisted task API example built on it." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.25/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.25","item":"https://glyphlang.io/releases/0.1.25/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.25/#article","headline":"A persisted database, and a real app on it","description":"Glyph 0.1.25: A persisted database, and a real app on it. std/sqlite over Node's built-in SQLite (no native install, no flag); rows come back as unknown…","url":"https://glyphlang.io/releases/0.1.25/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.25/#breadcrumb"},"version":"0.1.25","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.25/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.25","item":"https://glyphlang.io/releases/0.1.25/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.25/#article","headline":"SQLite with validated rows: std/sqlite over node:sqlite","description":"Glyph 0.1.25 adds std/sqlite over Node's built-in SQLite, with rows returned as unknown so you validate them, and a persisted task API example built on it.","url":"https://glyphlang.io/releases/0.1.25/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.25/#breadcrumb"},"version":"0.1.25","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.25</p>
-      <h1 class="q-title">A persisted database, and a real app on it</h1>
+      <h1 class="q-title">SQLite with validated rows: std/sqlite over node:sqlite</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.25</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.25 adds std/sqlite over Node's built-in SQLite, with rows returned as unknown so you validate them, and a persisted task API example built on it.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript and treats anything coming from outside the program as data to validate. 0.1.25 adds a database, and a small backend that uses it end to end.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> <code>std/sqlite</code> over Node's built-in SQLite (no native install, no flag); rows come back as <code>unknown</code>, so the database is a validated boundary like any other.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/tasks/main.glyph</code>, a persisted, validated task API with data that survives a restart and no hand-written validators anywhere in it.</li>
             </ul>
+            <p><code>sqlite.open(path)</code> returns a <code>Db</code> with <code>exec</code>, <code>run</code>, <code>query</code>, <code>query_one</code>, <code>last_insert_id</code> and <code>close</code>, built on Node's synchronous <code>node:sqlite</code>. A row comes back as <code>Record&lt;string, unknown&gt;</code>, and you pass it through a type's <code>parse</code> before using it. The module ships with declarations for <code>node:sqlite</code>, so a project without <code>@types/node</code> still type-checks.</p>
+            <p>The task app uses <code>std/sqlite</code> for storage and <code>std/http</code> for three routes, <code>GET /tasks</code>, <code>POST /tasks</code> and <code>POST /toggle</code>. Request bodies are validated with <code>.parse</code> and every error is a value. It was built, called on every route, and restarted to check that the data persisted.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The point was evidence: build a persisted, validated HTTP service in Glyph and see what the language does well and what it does not. The database boundary caught a bug on the first try. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. In TypeScript the usual <code>row as Task</code> cast compiles, and <code>task.done === true</code> is then never true, with no error anywhere. In the Glyph app a <code>TaskRow</code> with <code>done: int</code> is parsed from the row and mapped to a domain <code>Task</code> with <code>done: bool</code> in one visible line.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The database gets the same footing as the network: a row is untrusted until it has been parsed, and there is no cast to skip that. That is why queries return <code>unknown</code> values rather than a type parameter you fill in. The split between a storage type and a domain type is the visible cost of that choice, and the example keeps it in plain sight rather than hiding it in a helper. The wrapper is synchronous because <code>node:sqlite</code> is. Tests keep the module's declarations, its runtime and the standard-library reference in agreement. No D-decision was added; the boundary rule is the one records already follow.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can store data from a Glyph program without a native dependency, and a schema change that breaks your row type shows up as a parse error rather than a wrong value. <code>std/sqlite</code> needs a Node version that ships <code>node:sqlite</code>. This is an old release; use the newest version, where SQL queries are also checked for being fixed text (D52).</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a new module and an example only, so nothing in them suggests a program that built under 0.1.24 is refused. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
           <li><a href="/versions/2026-07/#0.1.25">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

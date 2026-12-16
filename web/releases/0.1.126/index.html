@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>This release finishes what 0.1.125 started on React components: the type a component returns now means something to <code>tsc</code>, go-to-definition works through a namespace import, and impact answers the same for a call however its callee was imported. · Glyph 0.1.126</title>
-    <meta name="description" content="Glyph 0.1.126: This release finishes what 0.1.125 started on React components: the type a component returns now means something to tsc, go-to-definition…" />
+    <title>React component return type React.ReactNode, and E0229 · Glyph 0.1.126</title>
+    <meta name="description" content="Glyph 0.1.126 lowers a component's return type to React.ReactNode so tsc reads it, refuses unknown props, and adds go-to-definition via namespaces." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.126/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.126/" />
-    <meta property="og:title" content="This release finishes what 0.1.125 started on React components: the type a component returns now means something to &lt;code&gt;tsc&lt;/code&gt;, go-to-definition works through a namespace import, and impact answers the same for a call however its callee was imported. · Glyph 0.1.126" />
-    <meta property="og:description" content="Glyph 0.1.126: This release finishes what 0.1.125 started on React components: the type a component returns now means something to tsc, go-to-definition…" />
+    <meta property="og:title" content="React component return type React.ReactNode, and E0229 · Glyph 0.1.126" />
+    <meta property="og:description" content="Glyph 0.1.126 lowers a component&#x27;s return type to React.ReactNode so tsc reads it, refuses unknown props, and adds go-to-definition via namespaces." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.126/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.126","item":"https://glyphlang.io/releases/0.1.126/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.126/#article","headline":"This release finishes what 0.1.125 started on React components: the type a component returns now means somethi","description":"Glyph 0.1.126: This release finishes what 0.1.125 started on React components: the type a component returns now means something to tsc, go-to-definition…","url":"https://glyphlang.io/releases/0.1.126/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.126/#breadcrumb"},"version":"0.1.126","datePublished":"2026-10-17"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.126/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.126","item":"https://glyphlang.io/releases/0.1.126/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.126/#article","headline":"React component return type React.ReactNode, and E0229","description":"Glyph 0.1.126 lowers a component's return type to React.ReactNode so tsc reads it, refuses unknown props, and adds go-to-definition via namespaces.","url":"https://glyphlang.io/releases/0.1.126/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.126/#breadcrumb"},"version":"0.1.126","datePublished":"2026-10-17"}]}</script>
 
   </head>
   <body>
@@ -378,18 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.126</p>
-      <h1 class="q-title">This release finishes what 0.1.125 started on React components: the type a component returns now means something to <code>tsc</code>, go-to-definition works through a namespace import, and impact answers the same for a call however its callee was imported.</h1>
+      <h1 class="q-title">React component return type React.ReactNode, and E0229</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.126</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-10-17">17 Oct 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.126 lowers a component's return type to React.ReactNode so tsc reads it, refuses unknown props, and adds go-to-definition via namespaces.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>This release finishes what 0.1.125 started on React components: the type a component returns now means something to <code>tsc</code>, go-to-definition works through a namespace import, and impact answers the same for a call however its callee was imported. It is breaking in two places, each established by running 0.1.125 and this build on the same program: a component whose parameter is <code>unknown</code> or an unbounded type parameter is E0229, and <code>?</code> inside a component body is E0201.</p>
-
-            <h3>A component returns a type tsc can read</h3>
-            <p><code>Component</code> is a prelude name, and <code>-&gt; Component</code> is how a component declares that it returns a rendered element. The emitter wrote the bare word into the TypeScript, which <code>tsc</code> could not resolve. The flagship React example only got past that by importing React's <code>Component</code> class over the prelude name, which <code>tsc</code> refuses for a different reason.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has a <code>component</code> declaration for React. This release finishes what 0.1.125 started on components. <code>Component</code> is a prelude name, and <code>-&gt; Component</code> is how a component declares that it returns a rendered element. The emitter wrote the bare word into the TypeScript, which <code>tsc</code> could not resolve. The flagship React example got past that only by importing React's <code>Component</code> class over the prelude name, which <code>tsc</code> refuses for another reason.</p>
             <div class="code">
               <span class="cap">glyph check, with React 18's types</span>
 <pre><span class="k">fn</span> view() <span class="op">-&gt;</span> <span class="t">Component</span> { <span class="k">return</span> &lt;<span class="t">p</span>&gt;hi&lt;/<span class="t">p</span>&gt; }
@@ -397,10 +395,8 @@
 <span class="del"><span class="c">// 0.1.125: [TS2304] Cannot find name 'Component'      (twice, exit 1)</span></span>
 <span class="add"><span class="c">// 0.1.126: tsc --strict passed                         (exit 0)</span></span></pre>
             </div>
-            <p>The prelude <code>Component</code> now lowers to <code>React.ReactNode</code>. It was picked by running <code>tsc</code> on every value a component can return in Glyph: an element, a fragment, an <code>&lt;if&gt;</code> without an <code>&lt;else&gt;</code> (which yields <code>null</code>), a <code>&lt;match&gt;</code> and a <code>&lt;for&gt;</code> list. <code>ReactNode</code> is the narrowest type that accepts all of them. A component with no annotation now returns <code>Component</code> too, where the checker used to record <code>void</code>, so hover and <code>glyph_symbol</code> read <code>fn(Props) -&gt; Component</code>. A module whose JSX lives only in plain functions now gets its <code>import * as React</code> line. One edge: React's types before 18.2.8 refuse a function component that returns <code>ReactNode</code>.</p>
-
-            <h3>Two things a component cannot be</h3>
-            <p>A component whose parameter is <code>unknown</code> or an unbounded type parameter receives a props object it can read nothing from, and <code>tsc</code> refuses its elements once they write attributes. Both are E0229 now, like a primitive. A type parameter bounded by a record or interface is still allowed. And <code>?</code> in a component body used to compile and hand React the <code>Err</code> object to render; now that a component's return type is <code>Component</code>, it is E0201 like <code>?</code> anywhere that does not return a <code>Result</code>.</p>
+            <p>The prelude <code>Component</code> now lowers to <code>React.ReactNode</code>. A component with no annotation returns <code>Component</code> too, where the checker used to record <code>void</code>, so hover reads <code>fn(Props) -&gt; Component</code>. A module whose JSX lives only in plain functions now gets its <code>import * as React</code> line.</p>
+            <p>Two things a component cannot be. A component whose parameter is <code>unknown</code> or an unbounded type parameter receives a props object it can read nothing from, and <code>tsc</code> refuses its elements once they write attributes; both are <code>E0229</code> now. A type parameter bounded by a record or interface is still allowed. And <code>?</code> in a component body used to compile and hand React the <code>Err</code> object to render; it is <code>E0201</code> now, like <code>?</code> anywhere that does not return a <code>Result</code>.</p>
             <div class="code">
               <span class="cap">glyph check --no-tsc</span>
 <pre>component G(p: unknown) { return &lt;p&gt;x&lt;/p&gt; }
@@ -412,15 +408,21 @@ pub component App() {
 <span class="add">// 0.1.126: <span class="e">[E0229]</span> ... parameter <span class="q">`p`</span> is <span class="q">`unknown`</span>, which gives it nothing it can read
 //          <span class="e">[E0201]</span> ...                                         (exit 1)</span></pre>
             </div>
+            <p>Under <code>import ui</code>, go-to-definition on <code>Button</code> in <code>ui.Button</code> or <code>&lt;ui.Button&gt;</code> answered nothing, and on <code>ui.Props</code> it jumped to the import line. It now answers the declaration in <code>ui.glyph</code>, in the editor and in <code>glyph_definition</code>. A call written <code>ui.fmt(1)</code> was filed by impact analysis as a reference and answered "not indexed"; it is a call now, with the same verdict as <code>fmt(1)</code> under a named import. When a required <code>children</code> prop is reported missing on an element that writes children, the help explains that those are passed outside the props object.</p>
 
-            <h3>Go-to-definition through a namespace</h3>
-            <p>Under <code>import ui</code>, go-to-definition on <code>Button</code> in <code>ui.Button</code> or <code>&lt;ui.Button&gt;</code> answered nothing, and on <code>Props</code> in <code>ui.Props</code> it jumped to the import line. It now answers the declaration in <code>ui.glyph</code>, as the named import <code>import ui { Button }</code> always did, in the editor and in <code>glyph_definition</code> alike. A test drives it over the language server protocol under all three import spellings.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A return type that <code>tsc</code> cannot read makes every component's emitted TypeScript an error, and the example that worked around it taught the wrong import. The namespace fixes follow the rule that an import's spelling must not change an answer.</p>
+            <p>The React answer page also showed hooks named <code>use_state</code> and <code>use_reducer</code>, which existed only in a stub the repository uses for CI, not in React. A round that built a small app against React 18 found it, along with two things that do not work yet: browser globals such as <code>document</code> cannot be named, so an effect that sets the page title cannot be written, and a hook's tuple has to be read by index. The page now shows React's own <code>useReducer</code> and says both.</p>
 
-            <h3>Impact, and a missing children prop</h3>
-            <p>A call written <code>ui.fmt(1)</code> was filed as a reference and answered "not indexed", where <code>fmt(1)</code> under a named import was a call that will fail. Both are calls now, with the same verdict and reason. An import line under an edit that keeps the name (a changed parameter type, an added parameter) is <code>SAFE</code>: an import checks only that the name exists and is exported, which was confirmed by reading every check at an import line and by making the edits. And when a required <code>children</code> prop is reported missing on an element that writes children, the help now says why: children between the tags are passed outside the props object, so declare <code>children?:</code> or pass <code>children={...}</code>.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G247: <code>ReactNode</code> was picked by running <code>tsc</code> on every value a component can return in Glyph, an element, a fragment, an <code>&lt;if&gt;</code> without <code>&lt;else&gt;</code> (which yields <code>null</code>), a <code>&lt;match&gt;</code> and a <code>&lt;for&gt;</code> list. It is the narrowest type that accepts them all. One edge: React's types before 18.2.8 refuse a function component that returns <code>ReactNode</code>.</p>
+            <p>G246 was decided: <code>E0229</code> for an <code>unknown</code> or unbounded generic props parameter, which 0.1.125 had left open. G249 is the namespace go-to-definition, tested over the language server protocol under all three import spellings. G250 makes an import line <code>SAFE</code> under an edit that keeps the name, since an import checks only that the name exists and is exported, confirmed by reading every check at an import line and by making the edits. G253 is the <code>children</code> explanation. A typed <code>std/dom</code> module and <code>let [a, b] = ...</code> destructuring were put on the roadmap.</p>
 
-            <h3>The React page, corrected</h3>
-            <p>The React answer page showed hooks named <code>use_state</code> and <code>use_reducer</code>. They existed only in a stub this repository uses for CI, not in React. A round that built a small app against real React 18 found it, along with what does not work yet. Browser globals such as <code>document</code> can't be named, so an effect that sets the page title can't be written. And a hook's tuple has to be read by index. The page now shows React's real <code>useReducer</code> and says both of those plainly. A typed <code>std/dom</code> module and <code>let [a, b] = ...</code> are planned. Across the 31 apps and the examples, the only verdict that changed is the React example, which went from failing <code>tsc</code> to passing.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Annotate components with <code>-&gt; Component</code>, or leave the annotation off; both emit TypeScript that checks. Handle a <code>Result</code> before rendering instead of using <code>?</code> in a component. Use React's own hook names.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking in two places, each established by running 0.1.125 and this build on the same program: a component whose parameter is <code>unknown</code> or an unbounded type parameter is <code>E0229</code>, and <code>?</code> inside a component body is <code>E0201</code>. Across the 31 apps and the examples, the only verdict that changed is the React example, which went from failing <code>tsc</code> to passing. Give the component a props record, and match on the <code>Result</code> instead of propagating it.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -433,6 +435,9 @@ pub component App() {
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/react-not-yet/">What doesn't Glyph do for React yet?</a><span class="rel-rel-desc">The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.</span></li>
+          <li><a href="/releases/0.1.125/">Glyph 0.1.125</a></li>
           <li><a href="/versions/2026-10/#0.1.126">Every release of October 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

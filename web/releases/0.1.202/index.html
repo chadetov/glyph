@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A method named by a string key is refused · Glyph 0.1.202</title>
-    <meta name="description" content="Glyph 0.1.202: A method named by a string key is refused. Since 0.1.200, a method called through a string key, such as xs[&quot;push&quot;](4), ran as the method.…" />
+    <title>Mutation by string key: a method called as xs[key] refused · Glyph 0.1.202</title>
+    <meta name="description" content="Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.202/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.202/" />
-    <meta property="og:title" content="A method named by a string key is refused · Glyph 0.1.202" />
-    <meta property="og:description" content="Glyph 0.1.202: A method named by a string key is refused. Since 0.1.200, a method called through a string key, such as xs[&quot;push&quot;](4), ran as the method.…" />
+    <meta property="og:title" content="Mutation by string key: a method called as xs[key] refused · Glyph 0.1.202" />
+    <meta property="og:description" content="Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.202/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.202","item":"https://glyphlang.io/releases/0.1.202/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.202/#article","headline":"A method named by a string key is refused","description":"Glyph 0.1.202: A method named by a string key is refused. Since 0.1.200, a method called through a string key, such as xs[\"push\"](4), ran as the method.…","url":"https://glyphlang.io/releases/0.1.202/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.202/#breadcrumb"},"version":"0.1.202","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.202/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.202","item":"https://glyphlang.io/releases/0.1.202/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.202/#article","headline":"Mutation by string key: a method called as xs[key] refused","description":"Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all.","url":"https://glyphlang.io/releases/0.1.202/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.202/#breadcrumb"},"version":"0.1.202","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.202</p>
-      <h1 class="q-title">A method named by a string key is refused</h1>
+      <h1 class="q-title">Mutation by string key: a method called as xs[key] refused</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.202</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Since 0.1.200, a method called through a string key, such as <code>xs["push"](4)</code>, ran as the method. On a <code>let</code> array that changed the array with no <code>mut</code>, and neither Glyph nor <code>tsc</code> reported it, while <code>xs.push(4)</code> written with a dot is refused until it is a <code>mut</code> statement. Before 0.1.200 the same call threw at run time. The 0.1.200 notes list this as a known issue.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and it makes mutation explicit: a call that changes its receiver, like <code>xs.push(4)</code>, must be written as a <code>mut</code> statement. Since 0.1.200, a method called through a string key, such as <code>xs["push"](4)</code>, ran as the method. On a <code>let</code> array that changed the array with no <code>mut</code>, and neither Glyph nor <code>tsc</code> reported it. Before 0.1.200 the same call threw at run time. The 0.1.200 notes list this as a known issue.</p>
 
             <p>A string key that names a built-in method is now refused with E0234, whether the method is read or called. This covers arrays, strings, numbers, bigints, bools and the stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code>, and a key typed as a union of literals counts when any member names a method. The help writes the dot form:</p>
 <pre><code><span class="e">error</span><span class="e">[E0234]</span>: method <span class="q">`push`</span> of <span class="q">`Array&lt;number&gt;`</span> is called by index
@@ -395,10 +396,20 @@
 
             <p>These still pass: data properties such as <code>xs["length"]</code>, numeric keys, keys of a <code>Record</code> or a record type (including a field that holds a function and happens to be called <code>push</code>). A key whose type comes from <code>extern_ts</code> or <code>typeof</code> is not judged, and neither are <code>decimal.Decimal</code> and <code>sqlite.Db</code> receivers.</p>
 
-            <p>A new catch case runs the original program through <code>glyph run</code> and fails the build if an index-spelled write ever compiles again, so the next emitter change that opens a hole like this one turns CI red.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap, G425, was first filed as a crash both checkers accepted. 0.1.200 changed how index reads are emitted, to <code>xs[__glyph_key(xs, "push")](4)</code>, so the call kept its receiver, and the crash became a silent write. That is worse: Glyph's rule that every mutation is visible as a <code>mut</code> statement had a spelling that bypassed it, and nothing in the build said so. The emitter change that opened the hole passed every gate, which was filed as G579.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>xs["push"](4)</code> exits 0 under 0.1.201's <code>check --no-tsc</code> and full <code>check</code> (and <code>glyph run</code> prints the changed array) and exits 1 under 0.1.202. Across the corpus script's 381 programs, only the new catch case changes.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The refusal is E0234's existing rule in a second spelling: a method has one spelling, the dot. That is also what a text search for a method's calls finds, so it serves greppability as well as the mutation rule. No new error code was added, and E0240, the mutation check, did not learn the index spelling; refusing the spelling outright covers both reads and calls. D5's list of what the mutation audit does not cover and E0234's entry in the error-code reference were amended. <code>tsc</code> accepts every refused form, so this is a Glyph-only refusal.</p>
+            <p>The help never writes a rewrite that E0240 would refuse. A mutating method is written back as a <code>mut</code> statement only when the receiver is a place; any other receiver gets E0240's bind-first help, which now lives in one function both rules call. A test applies every help this rule produces and requires neither error to remain.</p>
+            <p>For G579, a new catch case runs the original program through <code>glyph run</code> and fails the build if an index-spelled write ever compiles again, so the next emitter change that opens a hole like this one turns CI red. A <code>bool</code>'s index spelling is refused, while its dot reads stay unjudged (G507). G425 and G579 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Every change to an array, string or stdlib collection in your Glyph code is again visible as a <code>mut</code> statement with a dot call. If you wrote a method call through a string key, the error tells you the exact line to write instead.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: <code>xs["push"](4)</code> exits 0 under 0.1.201's <code>check --no-tsc</code> and full <code>check</code> (and <code>glyph run</code> prints the changed array) and exits 1 under 0.1.202. Across the corpus script's 381 programs, only the new catch case changes.</p>
+            <p>To upgrade, replace any method call through a string key with the dot form the help gives.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +422,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/pillars/greppability/">Greppability · one name, one place</a><span class="rel-rel-desc">Glyph's second pillar: every symbol has one form at its declaration. No overloads, decorators, namespace merging or barrel re-exports, so grep finds it.</span></li>
+          <li><a href="/releases/0.1.200/">Glyph 0.1.200</a></li>
           <li><a href="/versions/2026-12/#0.1.202">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

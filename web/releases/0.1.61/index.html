@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A directory can say it is a project · Glyph 0.1.61</title>
-    <meta name="description" content="Glyph 0.1.61: A directory can say it is a project. A local import resolves from a root, and until now that root was whatever directory you handed to…" />
+    <title>Monorepo module resolution: a package.json marks a root · Glyph 0.1.61</title>
+    <meta name="description" content="Glyph 0.1.61 lets a package.json with a glyph key mark its directory as a module root, so a tree of projects builds in one command and each builds alone." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.61/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.61/" />
-    <meta property="og:title" content="A directory can say it is a project · Glyph 0.1.61" />
-    <meta property="og:description" content="Glyph 0.1.61: A directory can say it is a project. A local import resolves from a root, and until now that root was whatever directory you handed to…" />
+    <meta property="og:title" content="Monorepo module resolution: a package.json marks a root · Glyph 0.1.61" />
+    <meta property="og:description" content="Glyph 0.1.61 lets a package.json with a glyph key mark its directory as a module root, so a tree of projects builds in one command and each builds alone." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.61/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.61","item":"https://glyphlang.io/releases/0.1.61/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.61/#article","headline":"A directory can say it is a project","description":"Glyph 0.1.61: A directory can say it is a project. A local import resolves from a root, and until now that root was whatever directory you handed to…","url":"https://glyphlang.io/releases/0.1.61/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.61/#breadcrumb"},"version":"0.1.61","datePublished":"2026-08-08"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.61/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.61","item":"https://glyphlang.io/releases/0.1.61/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.61/#article","headline":"Monorepo module resolution: a package.json marks a root","description":"Glyph 0.1.61 lets a package.json with a glyph key mark its directory as a module root, so a tree of projects builds in one command and each builds alone.","url":"https://glyphlang.io/releases/0.1.61/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.61/#breadcrumb"},"version":"0.1.61","datePublished":"2026-08-08"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.61</p>
-      <h1 class="q-title">A directory can say it is a project</h1>
+      <h1 class="q-title">Monorepo module resolution: a package.json marks a root</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.61</span>
         <time class="rel-date" datetime="2026-08-08">8 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.61 lets a package.json with a glyph key mark its directory as a module root, so a tree of projects builds in one command and each builds alone.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A local import resolves from a root, and until now that root was whatever directory you handed to <code>glyph build</code>. That made a project uncombinable with anything: an app whose modules resolved perfectly on its own stopped resolving the moment you built the directory above it, and the failure named neither imports nor layout. A <code>package.json</code> carrying a <code>"glyph"</code> key now marks its directory as a resolution root, nearest one wins, so a tree of projects builds in one command and each project still builds alone.</p>
+            <p>Glyph is a statically typed language aimed at TypeScript developers, and it compiles to TypeScript you can read and ship. A local import in Glyph resolves from a root, and until this release that root was whatever directory you handed to <code>glyph build</code>. That made a project uncombinable with anything: an app whose modules resolved perfectly on its own stopped resolving the moment you built the directory above it, and the failure named neither imports nor layout. A <code>package.json</code> carrying a <code>"glyph"</code> key now marks its directory as a resolution root, and the nearest one wins, so a tree of projects builds in one command and each project still builds alone.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>D41</code>. A directory holding a <code>package.json</code> with a <code>"glyph"</code> key is a module-resolution root. The key already existed: <code>glyph init</code> writes it and <code>glyph publish</code> reads it, so this honours a marker the toolchain already had rather than inventing one. It amends <code>D15</code> and does not replace it, since imports are still slash-separated from a root and still never relative.</li>
-              <li><span class="tag added">Added</span> A project's imports resolve inside its own root only. A nested project cannot reach an enclosing one and an enclosing project cannot reach into a nested one, which is what <code>packages/foo</code> already means to anyone who has used a workspace. Reaching another project is what npm is for, and the error says so.</li>
-              <li><span class="tag fixed">Fixed</span> <code>glyph build</code> over a tree of projects builds every one of them. The whole <code>examples</code> directory, 105 modules across six apps and a corpus, now compiles and type-checks in a single invocation. It could not before.</li>
+              <li><span class="tag added">Added</span> A directory holding a <code>package.json</code> with a <code>"glyph"</code> key is a module-resolution root. The key already existed: <code>glyph init</code> writes it and <code>glyph publish</code> reads it, so this honours a marker the toolchain already had rather than inventing one.</li>
+              <li><span class="tag added">Added</span> A project's imports resolve inside its own root only. A nested project cannot reach an enclosing one and an enclosing project cannot reach into a nested one, which is what <code>packages/foo</code> already means to anyone who has used a workspace. Reaching another project is what npm is for, and the error says so: an import that names a sibling project's module reports which project holds it.</li>
+              <li><span class="tag fixed">Fixed</span> <code>glyph build</code> over a tree of projects builds every one of them. The whole <code>examples</code> directory, 105 modules across six apps and a corpus, compiles and type-checks in a single invocation. It could not before.</li>
               <li><span class="tag changed">Changed</span> With no marker anywhere, nothing moves: the directory you passed is still the only root. Every existing single-project build behaves exactly as it did.</li>
-              <li><span class="tag known">Known</span> A bare import naming nothing at all is still handed to <code>tsc</code> rather than rejected, because at the Glyph stage <code>import modle</code> and <code>import react</code> are the same shape and rejecting one would reject the other. The cross-project case is caught: importing a sibling project's module reports where that module actually lives and that npm is the way to reach it.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Glyph targets TypeScript developers, and they work in monorepos. A language that can only build one project per invocation is the wrong shape for them. The repository itself showed the cost: CI carried a per-app build loop plus a copy of the examples tree that excluded the apps entirely, with a comment explaining that a whole-tree build could not work. That workaround is deleted, and the step is one <code>glyph build ../examples</code>.</p>
+            <p>The question had been open since <a href="/releases/0.1.58/">0.1.58</a>, which recorded it as G78 instead of deciding it: either nested apps move out of a tree that is built as a unit, or a directory gains a way to be its own root. This release takes the second answer.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D41 records the rule: a <code>package.json</code> with a <code>"glyph"</code> key makes its directory a module-resolution root, and the nearest one wins. It amends D15 rather than replacing it. Imports are still slash-separated from a root and still never relative. Relative imports would have been the easy answer and would have cost D15's property that a module has one name wherever it is imported from.</p>
+            <p>Isolation between roots in both directions was a choice. Letting a nested project reach up into its parent, or a parent reach into a child, would make the layout of directories part of a module's meaning. Cross-project reuse goes through npm, the same as it would between TypeScript packages.</p>
+            <p>This release has no entry in the running roadmap file; the description here comes from the release commit and the notes shipped with it. The commit that added the markers to the repository's own example apps landed in the next release, 0.1.62.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you keep several Glyph projects in one repository, give each a <code>package.json</code> with a <code>"glyph"</code> key (<code>glyph init</code> writes one) and build the whole tree from the top. Each project resolves its own imports and cannot accidentally depend on a neighbour.</p>
+            <p>One edge: a bare import naming nothing at all is still handed to <code>tsc</code> rather than rejected, because at the Glyph stage <code>import modle</code> and <code>import react</code> have the same shape and rejecting one would reject the other.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. A build with no marker anywhere behaves exactly as before. A tree that already contains a <code>package.json</code> with a <code>"glyph"</code> key below the build directory now treats that directory as its own root, so an outer module that imported into it, or an inner module that imported from outside it, no longer resolves. The error names the project that holds the module. Publish the shared code as a package, or move it inside the root that uses it.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/releases/0.1.60/">Glyph 0.1.60</a></li>
           <li><a href="/versions/2026-08/#0.1.61">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

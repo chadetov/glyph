@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. · Glyph 0.1.144</title>
-    <meta name="description" content="Glyph 0.1.144: A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If…" />
+    <title>Parsing JSON into an imported generic with private fields · Glyph 0.1.144</title>
+    <meta name="description" content="Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.144/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.144/" />
-    <meta property="og:title" content="A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. · Glyph 0.1.144" />
-    <meta property="og:description" content="Glyph 0.1.144: A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If…" />
+    <meta property="og:title" content="Parsing JSON into an imported generic with private fields · Glyph 0.1.144" />
+    <meta property="og:description" content="Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.144/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.144","item":"https://glyphlang.io/releases/0.1.144/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.144/#article","headline":"A generic record imported from another module is now judged by the module that declares it, the way an importe","description":"Glyph 0.1.144: A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If…","url":"https://glyphlang.io/releases/0.1.144/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.144/#breadcrumb"},"version":"0.1.144","datePublished":"2026-11-18"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.144/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.144","item":"https://glyphlang.io/releases/0.1.144/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.144/#article","headline":"Parsing JSON into an imported generic with private fields","description":"Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused.","url":"https://glyphlang.io/releases/0.1.144/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.144/#breadcrumb"},"version":"0.1.144","datePublished":"2026-11-18"}]}</script>
 
   </head>
   <body>
@@ -378,18 +378,29 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.144</p>
-      <h1 class="q-title">A generic record imported from another module is now judged by the module that declares it, the way an imported record already was.</h1>
+      <h1 class="q-title">Parsing JSON into an imported generic with private fields</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.144</span>
         <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If <code>Page&lt;T&gt;</code> has a field typed by a record its module keeps private, <code>json.parse&lt;Page&lt;User&gt;&gt;</code>, <code>Page.parse&lt;User&gt;</code>, <code>is Page&lt;User&gt;</code> and the other uses of <code>Page</code> now compile and check that field at run time. 0.1.141 to 0.1.143 refused them with E0304 and suggested marking the record <code>pub</code>; that is no longer needed.</p>
+<p>Glyph is a statically typed language with TypeScript's look that compiles to TypeScript, and each record type you declare comes with a runtime check used by <code>json.parse</code>, <code>.parse</code> and <code>is</code> patterns. This is a small release that removes a false refusal introduced three releases earlier.</p>
+<p>A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If <code>Page&lt;T&gt;</code> has a field typed by a record its module keeps private, <code>json.parse&lt;Page&lt;User&gt;&gt;</code>, <code>Page.parse&lt;User&gt;</code>, <code>is Page&lt;User&gt;</code> and the other uses of <code>Page</code> now compile and check that field at run time. 0.1.141 to 0.1.143 refused them with E0304 and suggested marking the record <code>pub</code>; that is no longer needed.</p>
+<p>A private record that holds a field nothing can check at run time is still refused, and the message now names that field (for example <code>`Page`'s field `meta.h` has type `H`</code>) instead of the record's privacy.</p>
 
-            <p>A private record that holds a field nothing can check at run time is still refused, and the message now names that field instead of the record's privacy.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>0.1.141 started walking a generic record's own fields when you parse into it. An imported generic was read through what its module exports, so a field typed by a private record could not be seen into, and the compiler refused it even though <code>Page.is</code> in its own module checked that field (G350). An imported plain record was already judged by its declaring module's walk and accepted, so the same field got two different answers depending on whether the type around it was generic.</p>
 
-            <p>This release is not breaking: nothing that compiled before stops compiling. We ran 0.1.143 and this build on every <code>.glyph</code> file in the repository and on all 32 example apps, and found no differences.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>Each module now records the walk of every generic record it declares, private ones included, in the project's tables next to the record walks. Type parameters count as checked, and a field that applies another generic is recorded as a step and followed when a use is judged. That way the tables need no module order, and a cycle of generics across modules ends on the judging stack. Every path that trusts a generic's check reads this walk: <code>json.parse</code>, <code>G.parse</code> and <code>G.is</code>, record fields at any depth, <code>Option</code>, <code>Array</code> and <code>Record</code> wrappers, a generic call's type argument and an <code>is</code> pattern. This closes G350.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>You can keep helper records private in a library module and still parse into the public generic that uses them. If you added <code>pub</code> to a record only to get past the 0.1.141 refusal, you can take it off again.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>Not breaking: no program goes from exit 0 to exit 1. Measured against 0.1.143, <code>check</code> and <code>fmt</code> are identical on all 466 tracked files, 324 builds and 2832 emitted files are identical, and all 32 apps check the same. The only visible change for a program that was already refused is the message wording. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -402,6 +413,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.141/">Glyph 0.1.141</a></li>
           <li><a href="/versions/2026-11/#0.1.144">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

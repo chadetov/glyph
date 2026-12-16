@@ -24,7 +24,7 @@ related: /answers/verifiability/, /answers/finance/, /releases/0.1.17/
             <p>No lenient variant was added beside it. Keeping <code>parse_iso</code> loose and adding <code>parse_iso_strict</code> would ship the wrong default under the name people find first. A <code>parse_loose</code> can still be added later without breaking anyone; tightening later could not. The release treated this as a correctness fix, since every input it now refuses contradicted the function's name and documentation. On interpolation, the one restriction that remains is a string literal nested inside <code>${...}</code>, a limit of the lexer rather than a rule.</p>
 
 <h2 id="for-you">What it means for you</h2>
-            <p>A <code>Some</code> from <code>time.parse_iso</code> is a real calendar date, read in UTC. If your input has local datetimes without an offset, add the offset at the source. This is an old release; use the newest version.</p>
+            <p>A <code>Some</code> from <code>time.parse_iso</code> is a valid calendar date, read in UTC. If your input has local datetimes without an offset, add the offset at the source. This is an old release; use the newest version.</p>
 
 <h2 id="upgrading">Upgrading</h2>
             <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The compiler accepts the same programs, but behaviour at run time changes: strings that 0.1.38 parsed (free-form dates, unpadded dates, impossible days, datetimes with no offset) now return <code>None</code>. Handle the <code>None</code> arm, or normalize the input to one of the two accepted shapes.</p>

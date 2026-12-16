@@ -4,7 +4,12 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: A key written before a spread that overwrites it is an error
+title: TS2783 caught early: a key overwritten by an object spread
+description: Glyph 0.1.218 refuses a key written before a spread that always sets it, in object literals and JSX attributes, the mistake tsc reports as TS2783.
+related: /answers/early-errors/, /answers/react/, /releases/0.1.209/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript and reports what it can in its own checker, before <code>tsc</code> runs on the output. This release moves one more TypeScript error into that checker.</p>
             <p>In <code>{ a: 5, ...base }</code>, if <code>base</code>'s type has a required <code>a</code>, the spread always replaces the <code>5</code>. The key you wrote does nothing. TypeScript reports this as TS2783, so it surfaced only under full <code>check</code>. From 0.1.218 Glyph reports it itself:</p>
 <pre><code>type Base = { a: number, b: number }
 
@@ -13,8 +18,19 @@ return { a: 5, ...base }
 // overwritten: the spread's type `Base` has a required `a`
 
 return { ...base, a: 5 }   // fine: the key after the spread wins</code></pre>
-            <p>It applies to object literals and to JSX attributes on components and HTML elements, where <code>class</code> before a spread carrying <code>className</code> counts as the same attribute. A field the spread's type marks optional is not refused, because the spread may not set it. TypeScript makes the same distinction.</p>
+            <p>It applies to object literals and to JSX attributes on components and HTML elements, where <code>class</code> before a spread carrying <code>className</code> counts as the same attribute. A field the spread's type marks optional is not refused, because the spread may not set it. TypeScript makes the same distinction. A required field whose type admits <code>null</code>, or an <code>Option</code>, is still always set, and is refused.</p>
+            <p>The spread's type can be a record, a record literal, an imported record under either import spelling, an interface, or a bounded type parameter, read through its bound. Each key is refused once, at the first spread after it that sets it, which gives the same count <code>tsc</code> gives.</p>
             <p><code>key</code> is the exception. A spread whose type carries <code>key</code> has been an error since 0.1.209, and that error is the one you see. Its help now adds that the element's own <code>key</code> would be overwritten by the spread's.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> with TS2783 under full <code>check</code> on 0.1.217, so nothing that passed full <code>check</code> fails now. To fix one, move the key after the spread, or delete it.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G645. A key before a spread is a quiet bug: the program compiles and runs, and the value you thought you set is gone. Glyph's own checker did not see it, so it showed up only at the end of a full build, as a TypeScript error against generated code. On an element, 0.1.217 also compared the overwritten attribute's value with the props and could report an E0211 about a value that was going to be thrown away.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D94, the rule against a name written twice, was amended to cover a key written before a spread that sets it, under the same code, E0263. Optional and required fields are read the way <code>tsc</code> reads them. An unbounded type parameter, a key the spread's type lacks, and a spread the checker cannot type are left to <code>tsc</code>.</p>
+            <p>On an element, the overwritten attribute is no longer compared with the props, since its value is dropped: <code>&lt;C a="wrong" {...base} /&gt;</code> is one E0263 where 0.1.217 gave E0211. <code>key</code> was taken out of this rule, because a key-carrying spread already draws E0211 under D86, and one mistake with two diagnostics is worse than one that names the fix. G645 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A default written in the wrong position relative to a spread is now flagged in the editor, at the key, with the spread's type named. The fix is almost always to move the key after the spread so it overrides, which is what was meant.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> with TS2783 under full <code>check</code> on 0.1.217, so nothing that passed full <code>check</code> fails now; this was measured by running both versions. Across the corpus script's 403 programs, only the two negative examples added for this release change. To fix one, move the key after the spread, or delete it.</p>

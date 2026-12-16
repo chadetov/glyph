@@ -4,13 +4,18 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: A let holding a generic call's literal result is a string, as in TypeScript
+title: Literal widening in let bindings, the way TypeScript does it
+description: Glyph 0.1.215 widens the literals a generic call binds to string at an unannotated let, as tsc does, so reassigning it works and a wrong return is caught.
+related: /from-typescript/, /answers/verifiability/, /releases/0.1.214/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language with TypeScript's syntax family that compiles to TypeScript, and its checker tries to give each binding the type <code>tsc</code> would. This release fixes one place where it did not: a <code>let</code> holding the result of a generic call on string literals.</p>
             <p>With <code>fn pair&lt;T&gt;(a: T, b: T) -&gt; T</code>, TypeScript types <code>let j = pair("a", "b")</code> as <code>string</code>: an unannotated <code>let</code> widens the literals it gets. Glyph kept <code>"a" | "b"</code>. That had two effects, both wrong. <code>mut j = "d"</code> was refused although TypeScript allows it, and returning <code>j</code> where an <code>Abc</code> is expected passed Glyph's checker and only failed later in <code>tsc</code>.</p>
             <p>From 0.1.215, such a <code>let</code> holds <code>string</code>:</p>
 <pre><code>let j = pair("a", "b")
 mut j = "d"        // accepted now
 return j           // under -&gt; Abc: E0204, expected `Abc`, found `string`</code></pre>
-            <p>The widening applies only to literals you wrote in the call. A named union keeps its name, so <code>let g = pair(m, "a")</code> with <code>m: Mode</code> is still a <code>Mode</code>. A <code>const</code>, an annotated <code>let</code>, a written type argument and a bounded type parameter all keep the literal type, as they do in TypeScript.</p>
+            <p>The widening applies only to literals you wrote in the call. A named union keeps its name, so <code>let g = pair(m, "a")</code> with <code>m: Mode</code> is still a <code>Mode</code>. A <code>const</code>, an annotated <code>let</code>, a written type argument and a bounded type parameter all keep the literal type, as they do in TypeScript. Hover on the binding says <code>string</code>.</p>
 
             <h3>A match over the widened binding</h3>
             <p>Because <code>j</code> is now a <code>string</code>, a <code>match j</code> with only literal arms needs an <code>else</code>. That is the rule <code>let j = "c"</code> already followed. The error says what happened and how to keep the set:</p>
@@ -19,10 +24,21 @@ Help: `j` is a `string`: an unannotated `let` widens the literals a generic call
 as `tsc` does. Write the type to keep the set (`let j: "a" | "b" = pair("a", "b")`),
 match the call itself, or add an `else` arm.</code></pre>
 
-            <h3>Breaking</h3>
-            <p>Yes. Two kinds of program that pass on 0.1.214 fail on 0.1.215:</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G658, filed with 0.1.214. Once a named union and a literal could join in one call, an unannotated <code>let</code> held the joined literal set, which is narrower than what <code>tsc</code> gives it. A binding typed narrower than <code>tsc</code> types it produces both kinds of error at once: false refusals on assignments TypeScript allows, and missed mistakes that <code>tsc</code> later reports against generated code.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D92 and D66 were amended. The checker records each generic call whose result took a literal from one you wrote: the declared return is the type parameter itself, the call writes no type argument, the parameter has no bound, and the literal is not also reached through a name. An unannotated <code>let</code> over such a call holds <code>string</code>. Literals reached through names stay as they are, as in <code>tsc</code>, and the call expression itself keeps its join, so <code>match pair(m, "c")</code> with three arms needs no <code>else</code>.</p>
+            <p>The <code>match</code> over a widened <code>let</code> is judged as any <code>string</code>, under Glyph's existing rule E0218. Exempting it would have made the binding's type depend on how it was later used. The help names the three ways to keep the set. One corpus example that matched over such a <code>let</code> was changed to match over the call.</p>
+            <p>Left out and filed: a type parameter inside the return, such as <code>-&gt; Array&lt;T&gt;</code>, which <code>tsc</code> also widens (G721); and a lambda's tail return, which waits on the lambda-return work. G722 records a slow test that timed out under load. G658 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A <code>let</code> you assign from a generic helper behaves the way it would in TypeScript: you can reassign it to another string, and passing it where a narrower union is expected is reported in the editor. If you want the literal set kept, write the type or use <code>const</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, measured by running both versions. Two kinds of program that pass on 0.1.214 fail on 0.1.215:</p>
             <ul>
               <li><code>let j = pair("a", "b")</code> returned where an <code>Abc</code> is expected. It passed <code>check --no-tsc</code> on 0.1.214 and failed in <code>tsc</code>. Now Glyph reports it (E0204).</li>
               <li><code>let j = pair("a", "b")</code> followed by a <code>match j</code> with no <code>else</code>. It passed both checks on 0.1.214. Now it is E0218. TypeScript has no exhaustiveness rule, so <code>tsc</code> does not report this.</li>
             </ul>
-            <p>To fix either one, give the <code>let</code> a type (<code>let j: "a" | "b" = ...</code>), make it a <code>const</code>, match on the call directly, or add an <code>else</code> arm. All of these pass on 0.1.214 as well, so the fix can go in before you upgrade.</p>
+            <p>To fix either one, give the <code>let</code> a type (<code>let j: "a" | "b" = ...</code>), make it a <code>const</code>, match on the call directly, or add an <code>else</code> arm. All of these pass on 0.1.214 as well, so the fix can go in before you upgrade. Across the corpus script's 399 programs, only the new widening example changes.</p>

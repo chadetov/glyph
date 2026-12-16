@@ -3,7 +3,12 @@ version: 0.1.217
 month: 2026-12
 date: 2026-12-07
 headline: A declared type reaches the literal a callback returns
+title: Contextual return type inference for useMemo and callbacks
+description: Glyph 0.1.217 lets a declared result type reach a generic call's open type parameter, so an annotated useMemo returning a literal from a union is accepted.
+related: /answers/react/, /from-typescript/, /releases/0.1.216/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and infers generic calls with its own checker. This is a small release that removes one false refusal left by the previous one.</p>
             <p>0.1.216 typed an unannotated lambda's return from its body, and widened a returned literal to <code>string</code> where nothing declared the return, as TypeScript does. That left one false refusal, and it showed up in ordinary React code:</p>
 <pre><code>type Mode = "light" | "dark"
 
@@ -14,5 +19,15 @@ let u: Mode = ap(fn() { "dim" })     // E0204: expected `Mode`, found `"dim"`
 let w = ap(fn() { "light" })         // no declared type: `w` is a `string`</code></pre>
             <p>The refused case now names the literal, where 0.1.216 said <code>string</code>. It counts as a declared result in every place TypeScript reads one from: an annotated <code>let</code> or <code>const</code>, a <code>return</code> under a declared return type (in an <code>async fn</code> too), a <code>mut</code> target, a record field, an array element, and an argument slot.</p>
 
-            <h3>Breaking</h3>
-            <p>No. Measured against 0.1.216, every program that changes goes from refused to accepted. The corpus script's 401 programs keep their exit codes, apart from the one added for this release.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G660, filed with 0.1.216. Before that release the same program was refused for a different reason ("found <code>void</code>"), so 0.1.216 narrowed the problem without creating it. A <code>useMemo</code> or a small generic helper whose result is annotated with a union of string literals is common, and refusing it pushed people towards writing type arguments that TypeScript does not need.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D98 was amended. A type the call's position declares for its result reaches a callee type parameter the arguments leave unbound, through the callee's return, and where that type holds a literal set the lambda keeps the literal it returns. The literal is kept, not trusted: it is still checked against the declared type, which is why <code>"dim"</code> is refused and the message names it. A declared <code>string</code> keeps nothing, and a parameter an argument binds keeps its binding.</p>
+            <p>A generic argument slot is read through its type arguments and the arguments before it, so a call nested inside another generic call gets the outer slot's type. Where nothing declares the result, the literal widens as 0.1.216 has it, and an unannotated <code>const</code> read as a <code>Mode</code> stays refused, as <code>tsc</code> refuses it. A literal inside a container a slot returns, such as <code>fn() -&gt; Array&lt;T&gt;</code>, is outside the rule. G660 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>An annotated <code>useMemo</code>, or any generic helper whose result you annotate with a literal union, works the way it does in TypeScript without a type argument. A wrong literal in such a callback is reported with the literal named.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. Measured against 0.1.216 by running both versions, every program that changes goes from refused to accepted, and nothing goes from accepted to refused under either mode. The corpus script's 401 programs keep their exit codes, apart from the one added for this release. If a test of yours matches the text of an E0204 on such a call, it now names the literal instead of <code>string</code>.</p>

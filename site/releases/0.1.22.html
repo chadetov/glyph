@@ -2,8 +2,28 @@
 version: 0.1.22
 month: 2026-07
 date: 2026-07-26
+headline: A structural interface works as an ordinary type
+title: Structural interfaces as parameter and return types
+description: Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked.
+related: /answers/language/, /from-typescript/, /releases/0.1.16/
 ---
-            <h3>Interfaces as ordinary types</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that looks like TypeScript, compiles to it, and checks more than <code>tsc</code> does. 0.1.22 is a small release that finishes the interfaces added in 0.1.16.</p>
             <ul class="changelist">
               <li><span class="tag changed">Changed</span> A structural <code>interface</code> is usable as an ordinary parameter or return type, with member access and structural assignability checked, not only as a generic bound.</li>
             </ul>
+            <p>Before this release an interface worked as a bound, <code>fn f&lt;T: Named&gt;(x: T)</code>, but used directly, as in <code>fn f(x: Named)</code>, it was compared by name. A record that carried every member of the interface was rejected with a false E0211, and reading a member of an interface-typed value went unchecked. The checker now expands the interface into its members: a method becomes a function-typed field, extra members are allowed, and a missing required member is still a mismatch. Member access on an interface value is checked against those members.</p>
+            <p>The release also added ten example programs written in Glyph alone, among them union-find, an LRU cache, a stack-based bytecode VM, a trie, an ordered map, interval-set algebra, checksums (Luhn, Adler-32, Fletcher-16, ISBN) and descriptive statistics.</p>
+
+<h2 id="why">Why</h2>
+            <p>D34 promised that an interface is usable as an ordinary type, and the checker only kept half of that promise. A false error on correct code teaches people to work around the checker, which is the opposite of what it is for. The gap appeared while writing a ranking module that used the same <code>Ranked</code> interface both as a bound and as a plain parameter type.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The fix completes D34 and leaves the generic-bound path as it was. Three typechecker tests cover accepting a conforming record, rejecting one with a missing member, and member access.</p>
+            <p>The release also closed G21 as won't-fix. A statement that starts a line with <code>[</code> or <code>(</code> joins onto the line before it, so <code>foo()</code> followed by a line <code>[1, 2]</code> reads as <code>foo()[1, 2]</code>. That is what JavaScript does too. Making newlines significant inside blocks would diverge from JavaScript and break multi-line method chains, so the behaviour stays and the D1 note in the spec documents it, with the workaround of starting such a line with <code>return</code> or another keyword.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can write a function that takes "anything with a <code>name</code> and a <code>score</code>" by naming an interface, the way you would in TypeScript, and the compiler checks callers against it. If a line beginning with a bracket glues onto the previous one, that is expected and matches JavaScript. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a false error removed and member access newly checked. The second can refuse a program 0.1.21 accepted, if it read a member an interface does not declare; add the member to the interface or fix the name.</p>

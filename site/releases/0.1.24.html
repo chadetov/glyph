@@ -2,9 +2,30 @@
 version: 0.1.24
 month: 2026-07
 date: 2026-07-26
+headline: A match on an imported union is checked for exhaustiveness, and shifts arrive
+title: Exhaustive match across modules, and bit shift operators
+description: Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators &lt;&lt;, &gt;&gt; and &gt;&gt;&gt;.
+related: /answers/verifiability/, /answers/imports/, /releases/0.1.23/, /releases/0.1.20/
 ---
-            <h3>Imported-union resolution and shift operators</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its <code>match</code> refuses to compile when a case is missing. 0.1.24 makes that hold when the union comes from another file, and completes the bitwise operators.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a tagged union imported from another module is now held to full exhaustiveness (the imported-union type-resolution pass), retiring the recurring cross-module-<code>Unknown</code> class the dogfood loop kept surfacing.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> over a tagged union imported from another module is now held to full exhaustiveness, which retires a recurring class of bugs where an imported union's type was unknown in the module using it.</li>
               <li><span class="tag added">Added</span> Bitwise shift operators <code>&lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, completing the operator family.</li>
             </ul>
+            <p>Before this release, an imported union's type was unknown in the module that used it, because its declaration lived in another module the checker could not see. A <code>match</code> on it was never checked for exhaustiveness, so a missing variant slipped through at exactly the point where code is most often split up. The checker can now follow a variant back to the module that declares it and recover the union and its full list of variants. A non-exhaustive match on an imported union is E0200, naming the union and the variants that are missing.</p>
+            <p>The shifts parse, emit as written and are typed <code>number</code> by <code>tsc</code>. They bind tighter than comparison and looser than addition, as in JavaScript. The bundled Node declarations also widened: <code>Buffer.from</code> accepts a byte array and a buffer can be indexed and iterated, matching Node's own <code>Buffer</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>The unknown imported type had already caused three separate bugs: a false "unreachable arm" error on no-payload variants (G22, fixed in 0.1.23), a wrong payload binding (fixed in 0.1.21), and this one, a missing variant that compiled. The first two were patched where they appeared. This release fixed the cause, so exhaustiveness no longer depends on whether the union was declared in the same file.</p>
+            <p>The shifts were left out of 0.1.20 because <code>&gt;&gt;</code> looked like it would collide with the closing brackets of a nested generic. A path-handling module and a mulberry32 random-number generator written in Glyph both needed them.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D36 now covers the shifts. The ambiguity turned out not to need a lexer change: generic type arguments are consumed before the binary-operator parser runs, so an adjacent <code>&lt;&lt;</code> or <code>&gt;&gt;</code> reaching the shift level can only be a shift. The parser builds the operator from the single-character tokens the lexer already produced, and checks that they are adjacent, so <code>Foo&lt;T&gt; &gt; x</code> never reads as a shift and <code>a &gt; &gt; b</code> is not accepted.</p>
+            <p>With shifts, mulberry32 written in Glyph matches <code>std/random</code>'s output exactly. <code>std/random</code> stays a TypeScript kernel by choice, not because the language cannot express it. The roadmap marked G22 resolved with this pass.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Moving a union into its own module no longer weakens the check on code that matches it. This is an old release; imported types gained a full identity in later versions, so use the newest one.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a check that now applies where it did not: a <code>match</code> on an imported union that misses a variant compiled under 0.1.23 and is E0200 here. Add the missing arms the error lists.</p>

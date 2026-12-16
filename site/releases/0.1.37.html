@@ -2,9 +2,27 @@
 version: 0.1.37
 month: 2026-08
 date: 2026-08-04
+headline: A misspelled match arm is a compile error, not a silent catch-all
+title: A typo in a match arm is error E0220, not a hidden catch-all
+description: Glyph 0.1.37 is a small fix: a match arm naming no variant of the union, such as Loadign for Loading, is error E0220 with a suggestion, not a catch-all.
+related: /answers/verifiability/, /catches/, /releases/0.1.24/
 ---
-            <h3>A misspelled match arm is a compile error, not a silent catch-all</h3>
-            <p>A capitalized <code>match</code> arm head is a reference to a variant, not a fresh binding. A typo that names no variant used to be read as a catch-all that made the match look total; now it stops the build and suggests the nearest real variant.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its <code>match</code> must cover every variant of a union or the build fails. 0.1.37 is a small release that closes a hole in that check: a typo in an arm's variant name could make an incomplete match look complete.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A PascalCase arm head that names no variant of the union (<code>Loadign</code> for <code>Loading</code>, or a variant from the wrong union) is now <code>E0220</code> with a nearest-variant suggestion, instead of being read as an irrefutable binding that swallowed the arm. Before, the typo passed exhaustiveness and misrouted values at runtime; the variant you actually skipped is now reported as <code>E0200</code> right alongside. Covers all three arm shapes: bare <code>Loadign</code>, payload-bearing <code>Loadign(x)</code>, and qualified <code>Feed.Loadign</code>. Scope is a union decidable in the same module; a union imported from another file is checked for coverage but not yet for this typo.</li>
+              <li><span class="tag fixed">Fixed</span> A PascalCase arm head that names no variant of the union (<code>Loadign</code> for <code>Loading</code>, or a variant from the wrong union) is now <code>E0220</code> with a nearest-variant suggestion, instead of being read as an irrefutable binding that swallowed the arm. Before, the typo passed exhaustiveness and misrouted values at runtime; the variant you skipped is now reported as <code>E0200</code> right alongside. Covers all three arm shapes: bare <code>Loadign</code>, payload-bearing <code>Loadign(x)</code>, and qualified <code>Feed.Loadign</code>. Scope is a union decidable in the same module; a union imported from another file is checked for coverage but not yet for this typo.</li>
             </ul>
+            <p>The message reads <code>`Loadign` is not a variant of `Feed`; did you mean `Loading`?</code>. Because the misspelled arm counts neither as covering a variant nor as a catch-all, the variant that is still missing gets its own E0200 at the same time, so you see both the typo and its consequence.</p>
+
+<h2 id="why">Why</h2>
+            <p>The exhaustiveness check read the misspelled head as a fresh binding, and a binding matches anything, so the match looked total. No E0200 fired, <code>glyph build</code> and <code>tsc</code> both passed, and at run time the emitted <code>case</code> for <code>Loadign</code> never matched, so a <code>Loading</code> value fell to the default branch and threw. That is the exact failure exhaustive matching exists to prevent: a missing case that nobody is told about. The constructor form, <code>Loadign(x)</code>, is the common one in practice, since that is how <code>Ok</code>, <code>Err</code> and <code>Some</code> arms are written.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The fix applies D9: a PascalCase name at the head of an arm refers to a variant and is never a binding. A lowercase name is still a binding catch-all, unchanged. The test for "is this head shaped like a constructor" is now one shared function, used by both the exhaustiveness check and the reachability check, so the two cannot disagree.</p>
+            <p>Unions imported from another module keep the old behaviour for now: their coverage check accepts any PascalCase head without checking that it is a member, so an imported typo neither raises E0220 nor surfaces the missing variant. A regression test pins that boundary, and the gap entry for imported unions (G22) records it as the remaining work.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A typo in a variant name is caught at the line where you made it, with a suggestion. If the union is imported, check the spelling yourself on this version; later releases closed that case. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a new error: a match with a misspelled arm compiled under 0.1.36 and is E0220 here, usually with an E0200 beside it. Each such program was already wrong at run time. Fix the spelling and add any arm the E0200 lists.</p>

@@ -2,11 +2,29 @@
 version: 0.1.38
 month: 2026-08
 date: 2026-08-05
+headline: The formatter keeps a comment where you wrote it
+title: Code formatter moving comments to the wrong place: fixed
+description: Glyph 0.1.38 fixes glyph fmt moving a comment inside a record, list, call or match arm down to the next declaration, where it documented the wrong code.
+related: /answers/tooling/, /answers/diff-stability/, /releases/0.1.34/
 ---
-            <h3>The formatter keeps a comment where you wrote it</h3>
-            <p>A <code>//</code> comment written inside a record, a union variant list, an array or object literal, an argument list, or above a <code>match</code> arm used to be re-emitted above the next declaration or statement, where it read as documentation for something else. It now stays with the item it was written above.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and ships one canonical formatter, <code>glyph fmt</code>. 0.1.38 is a single fix to that formatter: a <code>//</code> comment written inside a construct now stays with the item it was written above.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>glyph fmt</code> flushed pending comments at declaration and statement granularity only, so any comment inside a construct drifted downward. One pass over a nine-line file produced three separate corruptions, including a comment that escaped its <code>const</code> and landed above an unrelated <code>type</code>. Nothing warned: exit 0, <code>tsc</code> passed, and the mangled output was a fixed point, so <code>glyph fmt --check</code> in CI accepted it. Comments are now flushed above the item that followed them in source, with a drain before the closing delimiter.</li>
               <li><span class="tag changed">Changed</span> A construct holding an interior comment always takes the one-element-per-line form, at any element count and any width, so the comment has an item to sit above. <code>type Shape = { w: int, h: int }</code> still collapses to one line; document a field and the record stays expanded. Across the whole <code>examples/</code> tree exactly one file's output changes, to what its author originally wrote.</li>
               <li><span class="tag known">Known</span> A comment is still always emitted on its own line, so one written at the end of a code line (<code>w: int, // width in cells</code>) moves to the line above the next item. It no longer crosses a declaration boundary, but it does move.</li>
             </ul>
+            <p>The affected places were record bodies, union variant lists, array and object literals, call argument lists and match arms. The three corruptions in that nine-line file: a match-arm comment moved past the code it described to the end of the function, an array-element comment landed above the next <code>type</code> and read as its documentation, and a record-field comment ended up alone at the end of the file.</p>
+
+<h2 id="why">Why</h2>
+            <p>In Glyph, a <code>//</code> comment is the only way to document a record field or a match arm, because D14 allows line comments only. A formatter that moves that comment onto the next declaration makes the file say something false about itself, and the author has no way to write it so that it stays put. It also hurt diffs: editing one type produced a change on an unrelated declaration further down. And because the broken output was stable, the CI formatting check passed it every time.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D14 now records the guarantee that a comment stays above the item it was written above. The list printer knows where the construct closes and where each item starts; an interior comment forces the expanded layout, and comments are flushed before the item that followed them, with any left over emitted before the closing bracket. Match arms, union variants and interface members, which do not go through that printer, flush directly. The decision to expand is made from source positions before the one-line form is tried, because the one-line attempt is rendered into a buffer that is thrown away, and a comment flushed into it would be deleted rather than moved.</p>
+            <p>Expanding a commented record is the rule the formatter already applied to lambda bodies, and it is what stable diffs want. Keeping a trailing comment on its own line needs the printer to track comment columns, which was left for a separate change. Ten formatter tests cover the reported positions, parameters and arguments, trailing comments before a closing bracket, empty constructs, the layout rule and a check that each comment appears exactly once.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can run <code>glyph fmt</code> over documented code without your comments migrating. If you ran an earlier formatter over commented records or arms, check those comments once; the formatter cannot put back what it moved. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Only the formatter changed, so the compiler accepts the same programs as 0.1.37. Running <code>glyph fmt</code> may expand a record or list that holds a comment, and <code>glyph fmt --check</code> will flag such files until you format them once.</p>

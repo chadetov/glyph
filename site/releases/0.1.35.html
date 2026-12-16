@@ -2,11 +2,28 @@
 version: 0.1.35
 month: 2026-08
 date: 2026-08-04
+headline: Import hand-written TypeScript through extern/, and bound concurrency with task.pool
+title: Call hand-written TypeScript and limit concurrency to N
+description: Glyph 0.1.35 adds import extern/name for hand-written .ts files that tsc checks with your code, task.pool for N-at-a-time work, and fuller Node http types.
+related: /answers/imports/, /answers/long-running/, /answers/web-serving/, /releases/0.1.34/
 ---
-            <h3>Drop to TypeScript when you need to, and bound your concurrency</h3>
-            <p>The last four of the sixteen gaps the webhook app surfaced. Interop is now first-class in both directions, and "at most N at a time" is a one-liner.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and lives inside the npm ecosystem. 0.1.35 closes the last four of the sixteen gaps the webhook receiver from 0.1.34 surfaced: a sanctioned way to call your own TypeScript, and a limit on how many tasks run at once.</p>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <code>import extern/&lt;name&gt;</code> reaches hand-written TypeScript under <code>&lt;src&gt;/extern/</code>: for a node-stream loop, a <code>new Promise</code>, anything Glyph can't spell. The build stages it, <code>tsc</code> type-checks it with your Glyph code (a wrong argument is a real error), and a rebuild never deletes it. Relative imports stay illegal in Glyph source; this is the one reserved, greppable path to a local <code>.ts</code>.</li>
+              <li><span class="tag added">Added</span> <code>import extern/&lt;name&gt;</code> reaches hand-written TypeScript under <code>&lt;src&gt;/extern/</code>: for a node-stream loop, a <code>new Promise</code>, anything Glyph can't spell. The build stages it, <code>tsc</code> type-checks it with your Glyph code (a wrong argument is a type error), and a rebuild never deletes it. Relative imports stay illegal in Glyph source; this is the one reserved, greppable path to a local <code>.ts</code>.</li>
               <li><span class="tag added">Added</span> <code>task.pool(limit, tasks)</code> runs task thunks with at most <code>limit</code> in flight and joins the results in order. A fast task starts the next immediately, so "dispatch to N destinations, K at a time" no longer needs a hand-rolled batch loop.</li>
               <li><span class="tag changed">Changed</span> The bundled node shim covers the common http-server surface (<code>req.on("error")</code>, <code>server.listen(port, callback)</code>, optional <code>writeHead</code>/<code>end</code> args), so a hand-written extern server type-checks with nothing installed; <code>@types/node</code> still supplies the full surface when present.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>Some code is easier to write in TypeScript: a stream read loop, a <code>new Promise</code> around a callback API. Before this release, a local <code>.ts</code> file had no supported place to live, and the build's cleanup pass removed any <code>.ts</code> in the output it had not emitted itself, so a hand-placed file vanished on the next build. Bounded concurrency was the other gap: <code>task.all</code> runs everything at once, and the alternative was a batch loop that waits for the slowest task in each batch before starting the next.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The extern path keeps D15's rule that Glyph source has no relative imports. Instead, one reserved prefix, <code>extern/</code>, maps to <code>&lt;src&gt;/extern/</code>, and every use is found by searching for <code>import extern/</code>. The build copies that directory into the output, the emitter writes a relative specifier for it the way it does for a sibling module, and the cleanup pass skips it. Because <code>tsc</code> checks the extern together with the Glyph code, the boundary is typed in both directions. The D15 note in the spec and the external-imports guide describe it.</p>
+            <p><code>task.pool</code> is fail-fast like <code>all</code>. It runs a worker pool pulling from a shared index rather than fixed batches, and a test records the peak number of tasks in flight and checks it never exceeds the limit. The shim additions match the shapes in <code>@types/node</code>, so code written against the shim also checks against the full declarations.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>When Glyph cannot express something, you can write that one piece in TypeScript next to your Glyph code and still have it type-checked against its callers. Keep it small: code under <code>extern/</code> gets none of Glyph's own checks. If you call a rate-limited API, <code>task.pool</code> keeps you under the limit. This is an old release; use the newest version, where the standard library covers much of what needed an extern here.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show additions only: a new import prefix, a new function and wider declarations. Nothing in them refuses a program 0.1.34 accepted. No source change is needed.</p>

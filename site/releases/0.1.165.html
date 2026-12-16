@@ -4,17 +4,27 @@ month: 2026-11
 date: 2026-11-22
 tags: breaking
 headline: A literal can only name fields its type declares
+title: Excess property check: misspelled optional fields caught
+description: Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped.
+related: /answers/verifiability/, /answers/early-errors/, /from-typescript/
 ---
-            <p>With <code>type Opt = { name: string, nick?: string, }</code>, writing <code>{ name: "a", nik: "b", }</code> where an <code>Opt</code> is expected passed Glyph's own checker. The misspelled optional field was silently dropped. Only <code>tsc</code> caught it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through. Now a key that the declared record does not have is E0210, underlined at the key:</p>
-
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with its own checker running ahead of <code>tsc</code>. TypeScript has an excess property check for object literals; this release gives Glyph's checker the same rule, in more places.</p>
+<p>With <code>type Opt = { name: string, nick?: string, }</code>, writing <code>{ name: "a", nik: "b", }</code> where an <code>Opt</code> is expected passed Glyph's own checker. The misspelled optional field was silently dropped. Only <code>tsc</code> caught it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through. Now a key that the declared record does not have is E0210, underlined at the key:</p>
 <pre><code>[E0210] type `Opt` has no field `nik`; did you mean `nick`?</code></pre>
+<p>It is checked wherever a literal is written for a declared type: a <code>let</code> or <code>const</code> with an annotation, a <code>return</code>, a call argument, a variant payload, a <code>mut</code> assignment, nested fields, array elements, the arms of a <code>match</code> in one of those places, a lambda's return where its type is declared, a JSX component attribute, and inside <code>Some(...)</code>, <code>Ok(...)</code> and <code>Err(...)</code>. That last group goes beyond <code>tsc</code>, which lets an extra field through there because it infers the type parameter from the literal. Values written in those positions are compared too, so <code>Some({ name: 4, })</code> under <code>Option&lt;Opt&gt;</code> is refused.</p>
+<p><code>glyph fix</code> renames a key that is one letter away from a declared field, unless the literal already has that field, in which case the rename would write it twice and the fix declines.</p>
 
-            <p>It is checked wherever a literal is written for a declared type: a <code>let</code> or <code>const</code> with an annotation, a <code>return</code>, a call argument, a variant payload, a <code>mut</code> assignment, nested fields, array elements, the arms of a <code>match</code> in one of those places, a lambda's return where its type is declared, a JSX component attribute, and inside <code>Some(...)</code>, <code>Ok(...)</code> and <code>Err(...)</code>. That last group goes beyond <code>tsc</code>, which lets an extra field through there. Values written in those last positions are compared too, so <code>Some({ name: 4, })</code> under <code>Option&lt;Opt&gt;</code> is refused. Fields that come from a spread, a variable holding a wider record, and <code>Record&lt;K, V&gt;</code> are not judged.</p>
+<h2 id="why">Why</h2>
+<p>An optional field with a typo is the worst kind of typo: the object is still valid, the field is simply absent, and the default applies where you meant to override it (G273). TypeScript catches it on a direct assignment but not inside a generic wrapper such as <code>Some(...)</code>, and not in a lambda's returned literal.</p>
 
-            <p><code>glyph fix</code> renames a key that is one letter away from a declared field, unless the literal already has that field.</p>
+<h2 id="decisions">Decisions</h2>
+<p>D57 is the rule, and D49 and D10 now point at it. Fields that come from a spread, a variable holding a wider record, and <code>Record&lt;K, V&gt;</code> are not judged, so width subtyping works as it does in <code>tsc</code>. A value is compared only where it is written out, not through a name, because a name's recorded type does not follow an <code>is</code> arm's narrowing; the corpus caught that case during the work. A constructor under a declared union is judged by what its name resolves to, so a local function named like a variant is not read as one. The value comparison was a gap found while building this and folded in rather than scheduled separately.</p>
+<h3>A safer glyph fix inside templates</h3>
+<p>An escape inside a <code>${}</code>, as in <code>"a${f(\"x\") + b.nik}"</code>, still shifts positions after it. Review of this release showed a fix could land on the wrong copy of identical text there, so every fix rule now declines in that region, using the lexer's record of where the escapes are. 0.1.169 makes those escapes a parse error (G441).</p>
 
-            <h3>A safer glyph fix inside templates</h3>
-            <p>An escape inside a <code>${}</code>, as in <code>"a${f(\"x\") + b.nik}"</code>, still shifts positions after it. Review of this release showed a fix could land on the wrong copy of identical text there, so every fix rule now declines in that region, using the lexer's record of where the escapes are. 0.1.168 makes those escapes a parse error.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A misspelled key in an options object, a config literal or a payload is caught in the editor, with a "did you mean" and a fix. If you build a record with extra keys on purpose, put the value in a variable of a wider type or declare the field.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. A literal with an undeclared key now fails <code>check --no-tsc</code>, and under full <code>check</code> too inside <code>Some</code>, <code>Ok</code> and <code>Err</code>: <code>let f: Option&lt;Opt&gt; = Some({ name: "x", extra: 6, })</code> exits 0 under 0.1.164 and 1 under 0.1.165. Across 383 tracked programs, nothing else changed.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. A literal with an undeclared key now fails <code>check --no-tsc</code>, and under full <code>check</code> too inside <code>Some</code>, <code>Ok</code> and <code>Err</code> and a lambda's return: <code>let f: Option&lt;Opt&gt; = Some({ name: "x", extra: 6, })</code> exits 0 under 0.1.164 and 1 under 0.1.165. Across 383 tracked programs, built one at a time under the published 0.1.164 and this build, exit codes and diagnostic codes are identical. Rename, delete or declare the key, as the help says.</p>

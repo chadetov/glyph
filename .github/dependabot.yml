@@ -1,10 +1,15 @@
-# Dependency updates, in the two places this repo actually has dependencies:
-# the Rust workspace and the GitHub Actions the workflows run.
+# Dependency updates for the Rust workspace, the GitHub Actions the workflows
+# run, and the npm lockfiles CI installs.
 #
-# The npm packages are deliberately absent. The launcher has no dependencies at
+# The published npm packages are not here. The launcher has no dependencies at
 # all (four files, no `dependencies` block) and the five platform packages carry
-# only a prebuilt binary, so there is nothing for a bot to bump there. Adding
-# them would produce a permanently empty checker.
+# only a prebuilt binary, so there is nothing for a bot to bump in them.
+#
+# The lockfiles below are different: CI runs `npm ci` in each of them, so the
+# code in them runs on every build. They are the example apps that use npm
+# packages, the docs fixture the snippet gate compiles against, and the tools
+# CI checks with. Their security alerts used to arrive only as a weekly email
+# digest; listing them here turns each one into a pull request.
 #
 # Actions are pinned by commit SHA, which is what keeps a moved tag from
 # changing what CI runs. Dependabot understands that form and rewrites the SHA
@@ -23,3 +28,21 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directories:
+      - /examples/apps/feeds
+      - /examples/apps/sheet
+      - /examples/apps/sitegen
+      - /examples/apps/todo
+      - /examples/apps/watchrun
+      - /scripts/fixtures/docs-deps
+      - /.github/ci-tools
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch

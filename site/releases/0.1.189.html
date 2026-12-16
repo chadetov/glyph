@@ -13,10 +13,10 @@ related: /answers/vs-tooled-ts/, /answers/verifiability/, /releases/0.1.188/
 
             <p>Now any pairing with a name whose body is <code>extern_ts</code> or <code>typeof</code>, on either side, is left undecided, and <code>tsc</code> decides it on the full check. That holds at a <code>return</code>, an annotated <code>let</code>, an argument, and inside <code>Array&lt;...&gt;</code>. <code>glyph query assignable</code> and the <code>glyph_assignable</code> tool answer UNDETERMINED for these pairings, with a reason, where they answered WILL_FAIL.</p>
 
-            <p>A real <code>unknown</code> is not affected. <code>type U = unknown</code> where <code>Mode</code> or a record is declared is still E0204, and so is a <code>string</code> where <code>Mode</code> is declared, a literal that <code>Mode</code> does not hold, and a record where a tagged union is declared.</p>
+            <p>A written <code>unknown</code> is not affected. <code>type U = unknown</code> where <code>Mode</code> or a record is declared is still E0204, and so is a <code>string</code> where <code>Mode</code> is declared, a literal that <code>Mode</code> does not hold, and a record where a tagged union is declared.</p>
 
 <h2 id="why">Why</h2>
-            <p><code>extern_ts</code> is Glyph's escape hatch: a type or expression written in TypeScript and passed through unread. <code>typeof</code> derives a type from a value, as in <code>z.infer&lt;typeof schema&gt;</code>. Both exist so you can use real npm libraries without writing every type twice. A checker that refuses such a type on a guess makes the escape hatch unusable in exactly the places it is needed, and a refusal the compiler cannot justify teaches people to distrust its errors.</p>
+            <p><code>extern_ts</code> is Glyph's escape hatch: a type or expression written in TypeScript and passed through unread. <code>typeof</code> derives a type from a value, as in <code>z.infer&lt;typeof schema&gt;</code>. Both exist so you can use npm libraries without writing every type twice. A checker that refuses such a type on a guess makes the escape hatch unusable in exactly the places it is needed, and a refusal the compiler cannot justify teaches people to distrust its errors.</p>
             <p>The gap, G490, was found while building an earlier release, when a test needed a value the checker could not decide other than <code>unknown</code>.</p>
 
 <h2 id="decisions">Decisions</h2>

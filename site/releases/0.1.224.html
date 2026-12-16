@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-09
 tags: breaking
 headline: Comparisons have the type bool
+title: Comparison results typed as boolean in Glyph's own checker
+description: Glyph 0.1.224 types the result of equality, ordering and not as bool, so a comparison used as a number is caught before tsc runs.
+related: /diary/truthiness-and-bool-conditions/, /answers/early-errors/, /releases/0.1.223/
 ---
-            <p>Glyph's own checker did not give a type to the result of a comparison. <code>a == b</code> was left undecided, so <code>check --no-tsc</code> accepted it wherever it was used and only <code>tsc</code> caught a misuse. From 0.1.224 the result of <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> and <code>!</code> is a <code>bool</code>, and so is <code>a &amp;&amp; b</code> or <code>a || b</code> when both operands are <code>bool</code>:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and checks expressions with its own type checker first. This is a small release that gives one common kind of expression a type. Glyph's own checker did not give a type to the result of a comparison. <code>a == b</code> was left undecided, so <code>check --no-tsc</code> accepted it wherever it was used and only <code>tsc</code> caught a misuse. From 0.1.224 the result of <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> and <code>!</code> is a <code>bool</code>, and so is <code>a &amp;&amp; b</code> or <code>a || b</code> when both operands are <code>bool</code>:</p>
 <pre data-check="expect-error E0204"><code>module main
 
 fn same(a: number, b: number) -&gt; number {
@@ -20,5 +24,15 @@ fn main() -&gt; number {
             <p>The same holds for a lambda whose body is a comparison passed where a callback returning <code>number</code> is declared (E0211), and for a member a <code>bool</code> does not have read off a comparison (E0210, the rule 0.1.223 added). The <code>let same = 1 == 2</code> case left open in 0.1.223 is now covered, and hover on <code>same</code> shows <code>bool</code>.</p>
             <p>A <code>match</code> on a comparison now emits its scrutinee as <code>(... as boolean)</code>, so the generated TypeScript narrows the same way Glyph does. That is the only change in emitted code.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Measured against 0.1.223, the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2322). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, give the value the type it really has, or convert it on purpose: <code>match a == b { true =&gt; 1, false =&gt; 0, }</code>.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G678, split out of G431 when 0.1.223 shipped the other half. Leaving comparisons untyped meant that every check depending on them was silent: a comparison stored in a <code>number</code>, a callback returning a comparison where a number was expected, a member typo on a boolean result. It was also inconsistent with D99, which since 0.1.220 holds the operands of <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> to <code>bool</code> while their results had no type.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D99 was amended to say which operator results are <code>bool</code>. The six comparisons and <code>!</code> give <code>bool</code> whatever the operands are, as <code>tsc</code> gives <code>boolean</code> for each. <code>&amp;&amp;</code> and <code>||</code> give <code>bool</code> only when both operands are <code>bool</code>, through a second name or a bound too. An undecided operand leaves the result undecided, because <code>tsc</code> types <code>x &amp;&amp; y</code> with <code>x: any</code> as the operand union.</p>
+            <p>An operand that E0264 refuses also leaves the result undecided. <code>requested || 3</code> is a <code>number</code> at run time, and a first version that typed it <code>bool</code> added an E0204 beside the two E0264s, one mistake reported twice; that was turned down. <code>??</code> is unchanged. G678 and G431 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Hover on a comparison shows <code>bool</code>, and using one where another type is expected is an error in the editor. If you relied on a comparison flowing into a number, write the conversion out.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Measured against 0.1.223 by running both versions, the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2322). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions; the emitted TypeScript changes in 93 of them because of the <code>as boolean</code> above, and none of the 32 example apps is affected. To fix a program this refuses, give the value the type it really has, or convert it on purpose: <code>match a == b { true =&gt; 1, false =&gt; 0, }</code>.</p>

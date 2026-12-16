@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-10
 tags: breaking
 headline: React Context is typed
+title: Typed React Context: createContext and Provider checked
+description: Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused.
+related: /diary/react-19-context-and-custom-hooks/, /answers/react/, /releases/0.1.227/
 ---
-            <p>A React context was a value Glyph could not type. <code>createContext("light")</code> was left undecided, so reading the context into the wrong type, or giving its provider the wrong value, passed <code>check --no-tsc</code>, the editor and the agent tools. From 0.1.228 a context has the type its default gives it, on both React majors:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript, with React components and hooks checked by its own type checker. A React context was a value Glyph could not type. <code>createContext("light")</code> was left undecided, so reading the context into the wrong type, or giving its provider the wrong value, passed <code>check --no-tsc</code>, the editor and the MCP tools. From 0.1.228 a context has the type its default gives it, on both React majors:</p>
 <pre data-check="needs-react expect-error E0204"><code>module main
 
 import react { createContext, useContext }
@@ -20,7 +24,17 @@ pub component Badge() {
             <p><code>Theme</code> is a <code>Context&lt;string&gt;</code>: a literal default widens to its type, as <code>tsc</code> widens it, and hover shows <code>Context&lt;string&gt;</code> on every use. A written type argument decides it instead, so <code>createContext&lt;Mode&gt;("c")</code> is E0211 when <code>"c"</code> is not a <code>Mode</code>. A context with no default is E0213 on both majors; write <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>. The <code>value</code> of <code>&lt;Theme.Provider&gt;</code> is checked against the context's type (E0211), and so is the <code>value</code> of React 19's <code>&lt;Theme&gt;</code>. <code>Theme.Consumer</code> is not modelled; use <code>useContext</code>.</p>
             <p>A custom hook needs nothing new. A function that calls a hook is a hook under the existing rule, so it is kept out of a <code>match</code> arm, a loop or a lambda in the same way, and its result is typed by its declared return. D100 writes this down. A hook pair cannot yet be written as a return type (G694); return a record instead.</p>
             <p>Under React 19, <code>useRef&lt;T&gt;(nullable.none())</code> is now a <code>RefObject&lt;Nullable&lt;T&gt;&gt;</code>, so the element ref rule reaches it as it reaches the same ref under 18.</p>
-            <p>Not in it: under React 18, using a context as an element is left to <code>tsc</code> (G695). A context made from a typed <code>const</code>, such as <code>createContext(M)</code> with <code>const M: Mode = "a"</code>, is a <code>Context&lt;Mode&gt;</code> to Glyph and a <code>Context&lt;"a"&gt;</code> to <code>tsc</code>, because <code>tsc</code> narrows the const (G743).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, on both React majors. Measured against 0.1.227, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Every new context refusal is one <code>tsc</code> makes. One refusal is Glyph's own (19's <code>tsc</code> accepts it): under React 19, a ref made with <code>useRef&lt;T&gt;(nullable.none())</code> for one tag and attached to another is E0211, as it already was under 18. Declare the ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G635, listed on the "React: not yet" page, with the design question behind it recorded as Q44: how Glyph should handle context values and custom hooks. Context is how most React apps pass theme, user and settings down the tree, and before this release hover on a context answered nothing and every misuse waited for <code>tsc</code>. G742 was React 19's <code>useRef&lt;T&gt;(null)</code>, left untyped by 0.1.227, which kept the element ref rule from reaching refs made that way.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D100 resolves Q44. <code>createContext</code> is a row in a table of React functions kept beside the hook table, so the rules of hooks never count it as a hook. The CI script that compares the hook table with both pinned <code>@types/react</code> versions now holds this row and the <code>ProviderProps&lt;T&gt;</code> type too. A provider is judged as a component element whose props are <code>{ value: T, children?: ReactNode }</code>. No new error code was added.</p>
+            <p>For custom hooks, the decision was to build nothing new and add no naming rule: a custom hook is a <code>fn</code> that calls a hook, held to D84 wherever it is called. D27 no longer says <code>@pure</code> makes a function callable from JSX. D82 and D85 were amended for the new rows and for G742. G635 and G742 closed with this release.</p>
+            <p>Not in it: under React 18, using a context as an element is left to <code>tsc</code> (G695), since Glyph has no error code yet for an element whose tag is not a component. A context made from a typed <code>const</code>, such as <code>createContext(M)</code> with <code>const M: Mode = "a"</code>, is a <code>Context&lt;Mode&gt;</code> to Glyph and a <code>Context&lt;"a"&gt;</code> to <code>tsc</code>, because <code>tsc</code> narrows the const (G743).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Contexts in a Glyph React app are typed from their defaults. Reading one into the wrong type, or passing a provider the wrong value, is an error as you type, and hover shows the context's type wherever it is used. Write your own hooks as ordinary functions that call hooks; they are checked like React's.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, on both React majors. Measured against 0.1.226 by running both versions (0.1.227's release build prints the same), the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Every new context refusal is one <code>tsc</code> makes. One refusal is Glyph's own (19's <code>tsc</code> accepts it): under React 19, a ref made with <code>useRef&lt;T&gt;(nullable.none())</code> for one tag and attached to another is E0211, as it already was under 18. Declare the ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>

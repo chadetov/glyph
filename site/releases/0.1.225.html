@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-10
 tags: breaking
 headline: A function that can end without its return value is refused
+title: Function lacks ending return statement: caught before tsc
+description: Glyph 0.1.225 refuses a function, lambda or component whose body can end without its declared return value, with E0266, the mistake tsc reports as TS2355.
+related: /answers/early-errors/, /answers/state/, /releases/0.1.193/
 ---
-            <p>A function declared to return a value, whose body could reach its end without one, passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the agent tools and <code>check --no-tsc</code> all accepted it. From 0.1.225 it is error E0266:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with expression-bodied functions: a body's last expression is its value. A function declared to return a value, whose body could reach its end without one, passed Glyph's own checker. Only <code>tsc</code> refused it, so the editor, the MCP tools and <code>check --no-tsc</code> all accepted it. From 0.1.225 it is error E0266:</p>
 <pre data-check="expect-error E0266"><code>module main
 
 fn total(ys: Array&lt;number&gt;) -&gt; number {
@@ -20,5 +24,15 @@ fn main() -&gt; number {
             <p>The rule covers a <code>fn</code> or lambda with a written return type other than <code>void</code>, and every <code>component</code>. A path ends with <code>return</code>, with a <code>match</code> whose arms all end, with a <code>loop</code> that no <code>break</code> leaves, or with a call typed <code>never</code> such as <code>process.exit(1)</code>. A <code>for</code> loop always runs to completion, so <code>for x in xs { return x }</code> on its own is refused, as <code>tsc</code> refuses it (TS2366). A body declared <code>-&gt; never</code> that can reach its end is refused too, with its own message. A return type written through an alias of <code>void</code> owes nothing.</p>
             <p>One case still passes that <code>tsc</code> refuses: a statement call to a <code>-&gt; never</code> lambda bound by an unannotated <code>let</code> counts as ending the path. That is G681, and full <code>check</code> still catches it.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Measured against 0.1.224, the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2355). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, end the body with the value it returns, or <code>return</code> one on every path.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G424, filed as a body that ends in a <code>mut</code> statement, like <code>mut ys.push(4)</code>, where the author meant to return something. Review found the wider shape: <code>fn f() -&gt; number { let a = 1 }</code>, with no <code>return</code> anywhere, also passed. In an expression-oriented language, ending a body on a statement instead of a value is an easy slip, and the earlier it is reported the less it costs.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D4 was amended, and E0266 is new. A <code>fn</code> or lambda written with a return type other than <code>void</code>, and every <code>component</code> under D19, owes a value on every path. A <code>break</code> in a nested <code>for</code> or <code>loop</code> does not count as leaving the outer <code>loop</code>. A call typed <code>never</code> ends the path under D47. Return types are read through second names (D46), so <code>type Nothing = void</code>, local or imported, owes nothing. A missing return type, <code>-&gt; void</code>, and a return the checker cannot resolve are not judged. A body whose last statement is an expression returns it and is left to the existing comparison.</p>
+            <p>The check runs in an existing pass that already walks every callable body with its declared return, so no new walk was added. Every refusal is one <code>tsc</code> makes on the emitted function. G424 closed with this release and G681 was filed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A function that forgets its return value on some path is reported in the editor, at its last statement, with help that says to end the body with the value or <code>return</code> one on every path. That includes React components, which must always return an element.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Measured against 0.1.223 by running both versions (0.1.224 was not yet on npm when this was measured), the example above goes from exit 0 to exit 1 under <code>--no-tsc</code>; under full <code>check</code> both versions exit 1, because <code>tsc</code> already refused it (TS2355). Nothing moves under full <code>check</code>. The corpus script's 404 programs give the same exit codes on both versions, and none of the 32 example apps is affected. To fix a program this refuses, end the body with the value it returns, or <code>return</code> one on every path.</p>

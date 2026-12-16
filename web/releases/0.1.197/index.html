@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An interface from another module is judged by its members · Glyph 0.1.197</title>
-    <meta name="description" content="Glyph 0.1.197: An interface from another module is judged by its members. An interface declared in one module and used in another was not checked. With…" />
+    <title>Imported interfaces type-checked across modules by members · Glyph 0.1.197</title>
+    <meta name="description" content="Glyph 0.1.197 checks an interface imported from another module by its members, with the same verdict as a local one, under either import spelling." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.197/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.197/" />
-    <meta property="og:title" content="An interface from another module is judged by its members · Glyph 0.1.197" />
-    <meta property="og:description" content="Glyph 0.1.197: An interface from another module is judged by its members. An interface declared in one module and used in another was not checked. With…" />
+    <meta property="og:title" content="Imported interfaces type-checked across modules by members · Glyph 0.1.197" />
+    <meta property="og:description" content="Glyph 0.1.197 checks an interface imported from another module by its members, with the same verdict as a local one, under either import spelling." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.197/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.197","item":"https://glyphlang.io/releases/0.1.197/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.197/#article","headline":"An interface from another module is judged by its members","description":"Glyph 0.1.197: An interface from another module is judged by its members. An interface declared in one module and used in another was not checked. With…","url":"https://glyphlang.io/releases/0.1.197/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.197/#breadcrumb"},"version":"0.1.197","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.197/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.197","item":"https://glyphlang.io/releases/0.1.197/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.197/#article","headline":"Imported interfaces type-checked across modules by members","description":"Glyph 0.1.197 checks an interface imported from another module by its members, with the same verdict as a local one, under either import spelling.","url":"https://glyphlang.io/releases/0.1.197/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.197/#breadcrumb"},"version":"0.1.197","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.197</p>
-      <h1 class="q-title">An interface from another module is judged by its members</h1>
+      <h1 class="q-title">Imported interfaces type-checked across modules by members</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.197</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.197 checks an interface imported from another module by its members, with the same verdict as a local one, under either import spelling.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>An interface declared in one module and used in another was not checked. With <code>pub interface HasName { name: string }</code> in <code>lib</code>, passing an <code>Other</code> that has no <code>name</code> to <code>takes(o: HasName)</code> in <code>main</code> passed <code>check --no-tsc</code>. So did <code>let d: HasName = o</code>, a return, a field, and a bound <code>T: HasName</code>. The same program with the interface declared in <code>main</code> was refused. The verdict depended on which file held the declaration.</p>
+            <p>Glyph is a typed language that compiles to TypeScript and keeps one module per file, with explicit imports between them. Until 0.1.197, an interface declared in one module and used in another was not checked by Glyph's own type checker.</p>
+            <p>With <code>pub interface HasName { name: string }</code> in <code>lib</code>, passing an <code>Other</code> that has no <code>name</code> to <code>takes(o: HasName)</code> in <code>main</code> passed <code>check --no-tsc</code>. So did <code>let d: HasName = o</code>, a return, a field, and a bound <code>T: HasName</code>. The same program with the interface declared in <code>main</code> was refused. The verdict depended on which file held the declaration.</p>
 
-            <p>Now an imported interface is read by its members wherever it is used, under the same rule as a local one (D34). The named import and the namespace spelling <code>lib.HasName</code> give one verdict, and so do re-exports and second names declared in a sibling. A generic sibling interface such as <code>Box&lt;number&gt;</code> is read through its argument. Wrong argument counts like <code>Box</code> or <code>Box&lt;number, string&gt;</code> are E0233, as they are locally. Messages keep the interface's name. <code>glyph query assignable</code> and the impact tool give the same answers as the check.</p>
+            <p>Now an imported interface is read by its members wherever it is used, under the same rule as a local one. The named import and the namespace spelling <code>lib.HasName</code> give one verdict, and so do re-exports and second names declared in a sibling. A misspelled member read on an imported interface is E0210 with a did-you-mean, a wrong method argument is E0211, and an explicit type argument that leaves a sibling's bound is E0251. A generic sibling interface such as <code>Box&lt;number&gt;</code> is read through its argument. Wrong argument counts like <code>Box</code> or <code>Box&lt;number, string&gt;</code> are E0233, as they are locally. Messages keep the interface's name. <code>glyph query assignable</code> and the impact tool give the same answers as the check.</p>
 
-            <p>A second name a module declares for an interface, <code>type LN = HasName</code>, is now read as that interface whether the interface is local or imported (G649, G651). The local case used to refuse a value that has the members. A <code>Good</code> with a <code>name</code> was rejected where <code>LN</code> was declared, and <code>tsc</code> accepts it. That false refusal is gone.</p>
+            <p>A second name a module declares for an interface, <code>type LN = HasName</code>, is now read as that interface whether the interface is local or imported. The local case used to refuse a value that has the members. A <code>Good</code> with a <code>name</code> was rejected where <code>LN</code> was declared, and <code>tsc</code> accepts it. That false refusal is gone.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. Two modules with only <code>takes(o)</code> exit 0 under 0.1.196's <code>check --no-tsc</code> and 1 under 0.1.197. <code>tsc</code> already refused it on a full check. One program goes the other way: the <code>Good</code> passed where <code>type LN = HasName</code> is declared now checks clean. Across the 376 programs the corpus script measures, the only change is in the test fixtures written for this release.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Real programs keep their interfaces in their own modules. A check that only worked when the interface sat in the same file missed most of the places it matters, and it made the result depend on where a declaration happened to live. The gap was G541, filed with 0.1.196 when bounds started being checked at call sites and the sibling-interface case stood out as the one left silent. Before this release, <code>check</code>, <code>glyph_assignable</code> and <code>glyph_impact</code> gave three different answers for the same second-name call.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D34 now says an interface is structural wherever it is declared. The imported interface keeps its name rather than being replaced by its shape, so a message says <code>HasName</code>, not a list of fields. Its member set is computed from the declaring module, keyed on that module and the interface's own name, never on the importing file's import symbol. That choice is what makes both import spellings give one verdict; a design where the spelling could change a guarantee was ruled out. D72's note that a sibling's interface was not judged was removed.</p>
+            <p>The second-name fixes are G649 and G651, and the argument count is G650. A sibling's interface value where a local record is declared is refused under D49, Glyph's own rule; every other new refusal is one <code>tsc</code> makes. G541, G649, G650 and G651 closed with this release. Two smaller issues were filed: G652 (a local and an imported type sharing a name print the same name) and G653 (E0251's F-bound message prints <code>Cmp&lt;T&gt;</code> unsubstituted).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can split interfaces into their own modules without losing any checking. Whatever file declares an interface, and however you import it, passing a value that lacks a member is reported in the editor with the interface's name and the member that is missing.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: two modules with only <code>takes(o)</code> exit 0 under 0.1.196's <code>check --no-tsc</code> and 1 under 0.1.197. <code>tsc</code> already refused it on a full check (TS2345). One program goes the other way: the <code>Good</code> passed where <code>type LN = HasName</code> is declared now checks clean. Across the 376 programs the corpus script measures, the only change is in the test fixtures written for this release.</p>
+            <p>A new error points at a value that does not have the imported interface's members. Add the member or change the declared type.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.196/">Glyph 0.1.196</a></li>
           <li><a href="/versions/2026-11/#0.1.197">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

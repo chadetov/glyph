@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An index key is checked against the key type · Glyph 0.1.199</title>
-    <meta name="description" content="Glyph 0.1.199: An index key is checked against the key type. Glyph used to leave the key of an index expression alone. mut m[&quot;exec&quot;] = 2 on a…" />
+    <title>Record index key type checked, as TS7053 would catch it · Glyph 0.1.199</title>
+    <meta name="description" content="Glyph 0.1.199 checks every index key against the key type of a Record or an array, so a misspelled key is an error in the editor before tsc runs." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.199/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.199/" />
-    <meta property="og:title" content="An index key is checked against the key type · Glyph 0.1.199" />
-    <meta property="og:description" content="Glyph 0.1.199: An index key is checked against the key type. Glyph used to leave the key of an index expression alone. mut m[&quot;exec&quot;] = 2 on a…" />
+    <meta property="og:title" content="Record index key type checked, as TS7053 would catch it · Glyph 0.1.199" />
+    <meta property="og:description" content="Glyph 0.1.199 checks every index key against the key type of a Record or an array, so a misspelled key is an error in the editor before tsc runs." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.199/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.199","item":"https://glyphlang.io/releases/0.1.199/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.199/#article","headline":"An index key is checked against the key type","description":"Glyph 0.1.199: An index key is checked against the key type. Glyph used to leave the key of an index expression alone. mut m[\"exec\"] = 2 on a…","url":"https://glyphlang.io/releases/0.1.199/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.199/#breadcrumb"},"version":"0.1.199","datePublished":"2026-12-06"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.199/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.199","item":"https://glyphlang.io/releases/0.1.199/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.199/#article","headline":"Record index key type checked, as TS7053 would catch it","description":"Glyph 0.1.199 checks every index key against the key type of a Record or an array, so a misspelled key is an error in the editor before tsc runs.","url":"https://glyphlang.io/releases/0.1.199/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.199/#breadcrumb"},"version":"0.1.199","datePublished":"2026-12-06"}]}</script>
 
   </head>
   <body>
@@ -378,29 +378,39 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.199</p>
-      <h1 class="q-title">An index key is checked against the key type</h1>
+      <h1 class="q-title">Record index key type checked, as TS7053 would catch it</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.199</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-06">6 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.199 checks every index key against the key type of a Record or an array, so a misspelled key is an error in the editor before tsc runs.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph used to leave the key of an index expression alone. <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code>, where <code>Mode</code> is <code>"read" | "write"</code>, passed <code>check --no-tsc</code> and only failed later, when <code>tsc</code> reported TS7053 against the generated TypeScript. Reads were the same: <code>u["exec"]</code> on a <code>Record&lt;Mode, unknown&gt;</code> got through the checker because the value type is <code>unknown</code>.</p>
+            <p>Glyph is a language that looks like TypeScript, compiles to TypeScript, and runs its own stricter checks first so mistakes show up in the editor. Glyph used to leave the key of an index expression alone. <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code>, where <code>Mode</code> is <code>"read" | "write"</code>, passed <code>check --no-tsc</code> and only failed later, when <code>tsc</code> reported TS7053 against the generated TypeScript. Reads were the same: <code>u["exec"]</code> on a <code>Record&lt;Mode, unknown&gt;</code> got through the checker because the value type is <code>unknown</code>.</p>
 
             <p>Every index key, on a read or a write, is now compared with the container's key type: <code>K</code> on a <code>Record&lt;K, V&gt;</code>, <code>number</code> on an <code>Array&lt;E&gt;</code>. A wrong key is E0204, underlined at the key, with a note saying what the keys are:</p>
 <pre><code><span class="e">error</span><span class="e">[E0204]</span>: type mismatch: expected <span class="q">`Mode`</span>, found <span class="q">`"exec"`</span>
   <span class="f">note:</span> <span class="q">`m`</span>'s keys are <span class="q">`Mode`</span></code></pre>
-            <p>On an array the note is "an array is indexed by a number". This applies through nested reads too, so <code>g[0]["exec"]</code> on an <code>Array&lt;Record&lt;Mode, V&gt;&gt;</code> is checked.</p>
+            <p>On an array the note is "an array is indexed by a number". This applies through nested reads too, so <code>g[0]["exec"]</code> on an <code>Array&lt;Record&lt;Mode, V&gt;&gt;</code> is checked. A key whose type is a wider union, such as <code>"read" | "exec"</code> against <code>Mode</code>, is refused the same way. An array also takes a literal naming one of its own members, such as <code>v["length"]</code>.</p>
 
             <h3>Numeric strings</h3>
             <p>TypeScript lets you index an array or a number-keyed map with a string that spells a number, and Glyph follows its rule exactly: a string <code>s</code> counts when <code>String(Number(s)) === s</code>. So <code>v["0"]</code>, <code>v["1.5"]</code>, <code>v["1e+21"]</code>, <code>v["NaN"]</code> and <code>v["Infinity"]</code> are accepted, and <code>v["01"]</code>, <code>v["1e3"]</code>, <code>v["1.0"]</code>, <code>v["+1"]</code> and <code>v["-0"]</code> are refused, as <code>tsc</code> refuses them. A test checks fifteen keys against the verdicts <code>tsc</code> 6.0.3 gives. A map keyed by <code>string</code> also takes a number, and when it refuses a key the message says <code>expected string | number</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code> exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199. Full <code>check</code> already exited 1 on these programs, through <code>tsc</code>, so a project that runs full <code>check</code> sees the same result with a Glyph error in place of a TypeScript one. Across the 379 programs the corpus script measures, no exit code changes.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A misspelled key in a map whose keys are a fixed set of strings is a common mistake, and TypeScript does catch it. But in Glyph that catch arrived only at the end of a full build, as a TypeScript error against generated code, while Glyph's own checker in the editor said nothing. The gap was G511. The read case was worse: a map whose value type is <code>unknown</code> let a wrong key through Glyph entirely, since E0224, the absent-read check, had no reason to look at it.</p>
 
-            <h3>Known edge</h3>
-            <p>Some reads that <code>tsc</code> accepts as a direct <code>c[k]</code> still fail full <code>check</code>, because the helper Glyph emits for a read is typed more narrowly: <code>rs[1]</code> on a <code>Record&lt;string, V&gt;</code>, <code>v["0"]</code> on an array, and <code>rn["1"]</code> on a <code>Record&lt;number, V&gt;</code>. Writes with the same keys are fine. This was already the case before this release, and it is next on the roadmap (G576).</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D79 is the rule. One helper judges the key on both reads and <code>mut</code> writes and reports E0204. It is not E0224, which means a read may be absent, and no new error code was added. Keys the checker cannot read are not judged: a map keyed by a refined type, a type parameter or an opaque type, and a key whose own type is unknown.</p>
+            <p>The numeric-name test is TypeScript's own, with JavaScript's number-to-string layout rebuilt in the compiler so that <code>1e21</code> spells <code>"1e+21"</code>. An earlier version of the rule took any finite parse, which refused <code>v["NaN"]</code> and accepted <code>v["01"]</code>, both wrong compared with <code>tsc</code>. G511 closed with this release.</p>
+            <p>G576 was filed: some reads that <code>tsc</code> accepts as a direct <code>c[k]</code> still fail full <code>check</code>, because the helper Glyph emits for a read is typed more narrowly: <code>rs[1]</code> on a <code>Record&lt;string, V&gt;</code>, <code>v["0"]</code> on an array, and <code>rn["1"]</code> on a <code>Record&lt;number, V&gt;</code>. Writes with the same keys are fine. This predates the release, and it was decided that the helper changes; 0.1.200 fixed it.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A wrong key on a typed map or an array is now reported as you type, at the key, with a note that lists the valid keys. If you index arrays with numeric strings, the rules are the ones you know from TypeScript.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking. This was measured by running both versions: <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code> exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199. Full <code>check</code> already exited 1 on these programs, through <code>tsc</code>, so a project that runs full <code>check</code> sees the same result with a Glyph error in place of a TypeScript one. Across the 379 programs the corpus script measures, no exit code changes.</p>
+            <p>If an E0204 appears at a key, correct the key or widen the map's key type.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -413,6 +423,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/diary/typescript-numeric-string-keys/">Why TypeScript accepts v["1e+21"] and rejects v["1e21"]</a><span class="rel-rel-desc">An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.200/">Glyph 0.1.200</a></li>
           <li><a href="/versions/2026-12/#0.1.199">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

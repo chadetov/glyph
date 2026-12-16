@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Install <code>@types/node</code> and your build still works · Glyph 0.1.83</title>
-    <meta name="description" content="Glyph 0.1.83: Install @types/node and your build still works. The external-imports guide tells you to install @types/node when you want the full node…" />
+    <title>Installing @types/node broke every build: fixed · Glyph 0.1.83</title>
+    <meta name="description" content="Glyph 0.1.83 fixes the bundled runtime failing to type-check once @types/node is installed, and adds a CI check against the real package." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.83/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.83/" />
-    <meta property="og:title" content="Install &lt;code&gt;@types/node&lt;/code&gt; and your build still works · Glyph 0.1.83" />
-    <meta property="og:description" content="Glyph 0.1.83: Install @types/node and your build still works. The external-imports guide tells you to install @types/node when you want the full node…" />
+    <meta property="og:title" content="Installing @types/node broke every build: fixed · Glyph 0.1.83" />
+    <meta property="og:description" content="Glyph 0.1.83 fixes the bundled runtime failing to type-check once @types/node is installed, and adds a CI check against the real package." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.83/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.83","item":"https://glyphlang.io/releases/0.1.83/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.83/#article","headline":"Install @types/node and your build still works","description":"Glyph 0.1.83: Install @types/node and your build still works. The external-imports guide tells you to install @types/node when you want the full node…","url":"https://glyphlang.io/releases/0.1.83/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.83/#breadcrumb"},"version":"0.1.83","datePublished":"2026-08-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.83/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.83","item":"https://glyphlang.io/releases/0.1.83/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.83/#article","headline":"Installing @types/node broke every build: fixed","description":"Glyph 0.1.83 fixes the bundled runtime failing to type-check once @types/node is installed, and adds a CI check against the real package.","url":"https://glyphlang.io/releases/0.1.83/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.83/#breadcrumb"},"version":"0.1.83","datePublished":"2026-08-24"}]}</script>
 
   </head>
   <body>
@@ -378,28 +378,40 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.83</p>
-      <h1 class="q-title">Install <code>@types/node</code> and your build still works</h1>
+      <h1 class="q-title">Installing @types/node broke every build: fixed</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.83</span>
         <time class="rel-date" datetime="2026-08-24">24 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.83 fixes the bundled runtime failing to type-check once @types/node is installed, and adds a CI check against the real package.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>The external-imports guide tells you to install <code>@types/node</code> when you want the full node builtin surface. Doing that broke every build, inside our own runtime, on a program that contained nothing but an empty <code>main</code>. Four errors, none of them in your code.</p>
-            <div class="code">
-              <span class="cap">A file with no imports, after <code>npm i -D @types/node</code></span>
-<pre><span class="cm">// your whole program</span>
-pub fn main() -&gt; number { return 0 }
+            <p>Glyph is a statically typed language that compiles to TypeScript and bundles a small runtime plus its own type declarations for Node's builtins, so a project needs nothing installed to build. The external-imports guide tells you to install <code>@types/node</code> when you want the full builtin surface. Doing that broke every build, inside Glyph's own runtime, on a program that contained nothing but an empty <code>main</code>. Four errors, none of them in your code. This is a small fix release.</p>
+<pre><span class="c">// your whole program</span>
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="t">number</span> { <span class="k">return</span> <span class="n">0</span> }
 
-<span class="cm">// what you got</span>
-std/net.ts(282,34): Property 'buffer' does not exist on type 'string | NonSharedBuffer'
-std/process.ts(41,3): Type 'string | number' is not assignable to type 'number'</pre>
-            </div>
+<span class="c">// what you got</span>
+std/net.ts(<span class="n">282</span>,<span class="n">34</span>): <span class="t">Property</span> <span class="s">'buffer'</span> does not exist on <span class="k">type</span> <span class="s">'string | NonSharedBuffer'</span>
+std/process.ts(<span class="n">41</span>,<span class="n">3</span>): <span class="t">Type</span> <span class="s">'string | number'</span> <span class="k">is</span> not assignable to <span class="k">type</span> <span class="s">'number'</span></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>The bundled runtime type-checks against the real <code>@types/node</code>.</strong> Our shim declared two node APIs more narrowly than node has them, and the runtime was written against the narrow types. <code>process.exitCode</code> was typed <code>number</code> where node also accepts a numeric string, and a socket's <code>data</code> chunk was typed as a buffer where node delivers text once <code>setEncoding</code> has been called. Both the shim and the code that read it were fixed, not just the line the compiler pointed at.</li>
-              <li><span class="tag added">Added</span> <strong>A check that installs the real package.</strong> The first attempt at this shipped a guard that built a stand-in <code>@types/node</code> by copying our own shim, so it checked that the shim agreed with itself and passed against the exact release that was failing. CI now installs <code>@types/node@latest</code>, builds a bare <code>main</code>, and fails if the bundled shim was written at all.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>The release smoke test notices a partial install.</strong> npm drops an optional dependency it cannot fetch and still exits 0, so within seconds of a publish the launcher can install alone and report success. The check now looks for the platform package on disk instead of trusting the exit code.</li>
+              <li><span class="tag fixed">Fixed</span> The bundled runtime type-checks against the real <code>@types/node</code>. The shim declared two Node APIs more narrowly than Node has them, and the runtime was written against the narrow types. <code>process.exitCode</code> was typed <code>number</code> where Node also accepts a numeric string, and a socket's <code>data</code> chunk was typed as a buffer where Node delivers text once <code>setEncoding</code> has been called. Both the shim and the code that read it were fixed, not just the line the compiler pointed at.</li>
+              <li><span class="tag added">Added</span> A check that installs the real package. CI installs <code>@types/node@latest</code>, builds a bare <code>main</code>, and fails if the bundled shim was written at all.</li>
+              <li><span class="tag fixed">Fixed</span> The release smoke test notices a partial install. npm drops an optional dependency it cannot fetch and still exits 0, so within seconds of a publish the launcher can install alone and report success. The check now looks for the platform package on disk instead of trusting the exit code.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The bug was found straight after 0.1.81 by an app that followed the guide. Against <code>@types/node</code> 26.2.0, a bare <code>pub fn main</code> produced three errors in <code>std/net.ts</code> and one in <code>std/process.ts</code>. A documented step that breaks every build is about as bad as a setup bug gets, because the user did exactly what they were told and the errors point into code they did not write.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G125. Each fix was made in both places: the shim now declares each field the way <code>@types/node</code> does, <code>exit_code()</code> reads through <code>Number</code>, and <code>on_data</code> encodes a text chunk back to UTF-8 rather than dropping it.</p>
+            <p>The first attempt shipped a guard that built a stand-in <code>@types/node</code> by copying the shim. That only checked that the shim agreed with itself, and it passed against the very release of the package that was failing, which is how the <code>net.ts</code> half stayed open. It was deleted. The new check installs the real package and refuses to pass if the shim was written, because a green result would otherwise prove nothing. It needs the network, like the <code>std/bytes</code> differential check it runs beside.</p>
+            <p>It does not compare the whole shim against <code>@types/node</code> declaration by declaration. It catches a divergence that breaks a build, which is every divergence the runtime depends on, and it will catch the next one on the <code>@types/node</code> release that introduces it rather than on an app that runs into it. A full conformance check stayed on the list.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can install <code>@types/node</code> in a Glyph project and the build still passes. Three example apps landed in this range, written to probe the language, and none hit a gap: a three-way merge built on nested exhaustive matches, a batch validator on a user-defined generic union, and a webhook ingress that verifies HMAC signatures and carries untrusted fields to the HTML through <code>std/taint</code>. The last one showed that taint tracking is opt-in per call site: a first draft escaped the body and let another field through unescaped.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. If you had avoided installing <code>@types/node</code> because it broke the build, you can install it now. <code>process.exit_code()</code> reads a numeric-string exit code as a number.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -412,6 +424,9 @@ std/process.ts(41,3): Type 'string | number' is not assignable to type 'number'<
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/releases/0.1.84/">Glyph 0.1.84</a></li>
           <li><a href="/versions/2026-08/#0.1.83">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

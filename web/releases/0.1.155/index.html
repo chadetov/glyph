@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A SQL query's text has to be fixed when the program is written · Glyph 0.1.155</title>
-    <meta name="description" content="Glyph 0.1.155: A SQL query&#x27;s text has to be fixed when the program is written. The query you pass to std/sqlite is now a sqlite.Sql, which only accepts…" />
+    <title>SQL injection caught at compile time: constant query text · Glyph 0.1.155</title>
+    <meta name="description" content="Glyph 0.1.155 refuses a SQLite query built from a run-time value (E0239) and suggests the ? parameter rewrite, so string interpolation cannot inject SQL." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.155/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.155/" />
-    <meta property="og:title" content="A SQL query&#x27;s text has to be fixed when the program is written · Glyph 0.1.155" />
-    <meta property="og:description" content="Glyph 0.1.155: A SQL query&#x27;s text has to be fixed when the program is written. The query you pass to std/sqlite is now a sqlite.Sql, which only accepts…" />
+    <meta property="og:title" content="SQL injection caught at compile time: constant query text · Glyph 0.1.155" />
+    <meta property="og:description" content="Glyph 0.1.155 refuses a SQLite query built from a run-time value (E0239) and suggests the ? parameter rewrite, so string interpolation cannot inject SQL." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.155/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.155","item":"https://glyphlang.io/releases/0.1.155/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.155/#article","headline":"A SQL query's text has to be fixed when the program is written","description":"Glyph 0.1.155: A SQL query's text has to be fixed when the program is written. The query you pass to std/sqlite is now a sqlite.Sql, which only accepts…","url":"https://glyphlang.io/releases/0.1.155/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.155/#breadcrumb"},"version":"0.1.155","datePublished":"2026-11-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.155/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.155","item":"https://glyphlang.io/releases/0.1.155/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.155/#article","headline":"SQL injection caught at compile time: constant query text","description":"Glyph 0.1.155 refuses a SQLite query built from a run-time value (E0239) and suggests the ? parameter rewrite, so string interpolation cannot inject SQL.","url":"https://glyphlang.io/releases/0.1.155/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.155/#breadcrumb"},"version":"0.1.155","datePublished":"2026-11-21"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.155</p>
-      <h1 class="q-title">A SQL query's text has to be fixed when the program is written</h1>
+      <h1 class="q-title">SQL injection caught at compile time: constant query text</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.155</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.155 refuses a SQLite query built from a run-time value (E0239) and suggests the ? parameter rewrite, so string interpolation cannot inject SQL.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>The query you pass to <code>std/sqlite</code> is now a <code>sqlite.Sql</code>, which only accepts text the program wrote: a string literal, a constant, a <code>+</code> of constants, or a <code>let</code> that is never reassigned and holds one of those. A query built from a run-time value is E0239:</p>
-
+<p>Glyph is a language that looks like TypeScript, compiles to TypeScript, and refuses some programs <code>tsc</code> would accept. From this release, one of them is a SQL query built by string interpolation.</p>
+<p>The query you pass to <code>std/sqlite</code> is now a <code>sqlite.Sql</code>, which only accepts text the program wrote: a string literal, a constant, a <code>+</code> of constants, or a <code>let</code> that is never reassigned and holds one of those. A query built from a run-time value is E0239:</p>
 <pre class="wraps"><code><span class="e">[E0239]</span> <span class="q">`db.query`</span> runs its first argument as SQL, and this one is built from <span class="q">`name`</span> at run time, so a value with a quote in it can change the query
 <span class="f">Help:</span> Pass the value as a parameter: <span class="q">`db.query("SELECT * FROM users WHERE name = ?", [name])`</span>.</code></pre>
+<p>Before this release, <code>db.query("... WHERE name = '${name}'", [])</code> compiled, and so did hoisting the same string into a <code>let</code> first, which is what Glyph's own style advice produces. With <code>x' OR '1'='1</code> as the name, it returned every row.</p>
+<p>The help rewrites the query with <code>?</code> placeholders only where SQL takes a value: after a comparison, <code>LIKE</code> or <code>GLOB</code>, in <code>LIMIT</code> and <code>OFFSET</code>, and inside <code>VALUES (...)</code> or <code>IN (...)</code>. Where the interpolation names a table or a column, it says so, because a parameter cannot fill that position. A column picked at run time is written as a <code>match</code> whose arms are constant strings, which counts as constant. Each suggested rewrite was run against a SQLite database: it returns no rows for the injection and the same rows as the constant query otherwise. A two-statement <code>exec</code> is not rewritten into <code>run</code>, which would drop the second statement.</p>
+<p>Text that has to vary goes through <code>std/taint</code>: <code>sqlite.from_trusted(taint.sanitize(...))</code>, or <code>taint.trust_unchecked(...)</code> for text you wrote, both names you can search for. A constant imported from another module counts once it is declared <code>pub const BASE: sqlite.Sql = "..."</code> where it is written, under either import spelling. <code>sqlite.Db</code> is now modeled too, so a method it does not have is E0210.</p>
 
-            <p>Before this release, <code>db.query("... WHERE name = '${name}'", [])</code> compiled, and so did hoisting the same string into a <code>let</code> first, which is what Glyph's own style advice produces. With <code>x' OR '1'='1</code> as the name, it returned every row.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>SQL injection through an interpolated query is one of the oldest bugs there is, and TypeScript types the query as <code>string</code>, so nothing stops it (G387). A check on the argument's shape would have stopped nothing: <code>let q = "...'${name}'"</code> then <code>db.query(q, [])</code>, and <code>"...'" + name + "'"</code>, both pass a shape check. The rule has to follow a name back to what it was built from.</p>
 
-            <p>The help rewrites the query with <code>?</code> placeholders only where SQL takes a value: after a comparison, in <code>LIMIT</code> and <code>OFFSET</code>, and inside <code>VALUES (...)</code> or <code>IN (...)</code>. Where the interpolation names a table or a column, it says so, because a parameter cannot fill that position. A column picked at run time is written as a <code>match</code> whose arms are constant strings, which counts as constant. Each suggested rewrite was run against a real database: it returns no rows for the injection and the same rows as the constant query otherwise. A two-statement <code>exec</code> is not rewritten into <code>run</code>, which would drop the second statement.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D52 makes the <code>sql</code> parameter of <code>Db.exec</code>, <code>run</code>, <code>query</code> and <code>query_one</code> a <code>sqlite.Sql</code>, which is <code>string</code> in the emitted TypeScript and accepts only a constant string expression. A parameter, a call result, a field, a reassigned local, or any interpolation of one is E0239. <code>taint.sanitize</code> and <code>taint.trust_unchecked</code> are the only producers of trusted text, so every non-constant query is one grep away.</p>
+<p>One limit is known: an interpolation right after a comparison is taken to be a value, so if a run-time <code>${x}</code> after <code>=</code> was meant as a column name, the rewrite turns it into a value comparison. The original was an injection either way. A plan to cover the other stdlib injection sinks was cut: the stdlib has no shell sink, regex patterns need a <code>regex.escape</code> first (G409), and <code>http.html</code> needs an escaping builder (G410). A value inside a quoted string beside other text, like <code>'%${q}%'</code>, gets prose rather than a rewrite (G411).</p>
 
-            <p>Text that has to vary goes through <code>std/taint</code>: <code>sqlite.from_trusted(taint.sanitize(...))</code>, or <code>taint.trust_unchecked(...)</code> for text you wrote, both names you can search for. A constant imported from another module counts once it is declared <code>pub const BASE: sqlite.Sql = "..."</code> where it is written, under either import spelling.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>If you use <code>std/sqlite</code>, every query is either text you wrote or text that passed through a named, searchable escape. Values go in the parameter array, where the driver quotes them. Drivers from npm, such as <code>pg</code>, are outside the stdlib and not covered by this rule.</p>
 
-            <h3>Breaking</h3>
-            <p>A query built from a run-time value no longer compiles (0.1.154 exits 0, 0.1.155 exits 1). Separately, a <code>taint.Tainted</code> value given where a <code>taint.Trusted</code> one is declared is now refused by Glyph's own checker; full <code>check</code> already refused it through <code>tsc</code>, so only <code>check --no-tsc</code> changes. No tracked <code>.glyph</code> file or example app is affected: the job queue and task apps already pass literals and constants.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. A query built from a run-time value no longer compiles: each refused program exits 0 on the published 0.1.152 and 1 on this build under <code>check --no-tsc</code>. Separately, a <code>taint.Tainted</code> value given where a <code>taint.Trusted</code> one is declared is now refused by Glyph's own checker; full <code>check</code> already refused it through <code>tsc</code> (TS2345), so only <code>check --no-tsc</code> changes. No tracked <code>.glyph</code> file or example app is affected: the job queue and task apps already pass literals and constants. Apply the help's rewrite to move values into parameters.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
           <li><a href="/versions/2026-11/#0.1.155">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

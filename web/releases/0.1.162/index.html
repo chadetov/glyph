@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A ?? on an Option is refused, and glyph fix stops writing inside ${} · Glyph 0.1.162</title>
-    <meta name="description" content="Glyph 0.1.162: A ?? on an Option is refused, and glyph fix stops writing inside ${}. An Option and a Result are tagged objects at run time, never null or…" />
+    <title>Nullish coalescing on an Option is a bug: ?? never applies · Glyph 0.1.162</title>
+    <meta name="description" content="Glyph 0.1.162 refuses ?? on an Option or Result (E0236), where the default never applies, and stops glyph fix from writing inside a template string." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.162/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.162/" />
-    <meta property="og:title" content="A ?? on an Option is refused, and glyph fix stops writing inside ${} · Glyph 0.1.162" />
-    <meta property="og:description" content="Glyph 0.1.162: A ?? on an Option is refused, and glyph fix stops writing inside ${}. An Option and a Result are tagged objects at run time, never null or…" />
+    <meta property="og:title" content="Nullish coalescing on an Option is a bug: ?? never applies · Glyph 0.1.162" />
+    <meta property="og:description" content="Glyph 0.1.162 refuses ?? on an Option or Result (E0236), where the default never applies, and stops glyph fix from writing inside a template string." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.162/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.162","item":"https://glyphlang.io/releases/0.1.162/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.162/#article","headline":"A ?? on an Option is refused, and glyph fix stops writing inside ${}","description":"Glyph 0.1.162: A ?? on an Option is refused, and glyph fix stops writing inside ${}. An Option and a Result are tagged objects at run time, never null or…","url":"https://glyphlang.io/releases/0.1.162/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.162/#breadcrumb"},"version":"0.1.162","datePublished":"2026-11-22"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.162/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.162","item":"https://glyphlang.io/releases/0.1.162/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.162/#article","headline":"Nullish coalescing on an Option is a bug: ?? never applies","description":"Glyph 0.1.162 refuses ?? on an Option or Result (E0236), where the default never applies, and stops glyph fix from writing inside a template string.","url":"https://glyphlang.io/releases/0.1.162/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.162/#breadcrumb"},"version":"0.1.162","datePublished":"2026-11-22"}]}</script>
 
   </head>
   <body>
@@ -378,30 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.162</p>
-      <h1 class="q-title">A ?? on an Option is refused, and glyph fix stops writing inside ${}</h1>
+      <h1 class="q-title">Nullish coalescing on an Option is a bug: ?? never applies</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.162</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.162 refuses ?? on an Option or Result (E0236), where the default never applies, and stops glyph fix from writing inside a template string.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>An <code>Option</code> and a <code>Result</code> are tagged objects at run time, never <code>null</code> or <code>undefined</code>. So <code>let v = array.find(xs, f) ?? 0</code> never used its default: <code>v</code> was the <code>Option</code> itself, and <code>${v}</code> printed <code>[object Object]</code>. Both Glyph's checker and <code>tsc</code> passed it. 0.1.161 steered every lookup onto <code>Option</code>, which made this spelling more likely, so it is refused now, with the same code as <code>?.</code> on these types:</p>
-
+<p>Glyph is a language with TypeScript's surface and stricter rules, compiled to plain TypeScript. Absence is an <code>Option</code>, which is a tagged object at run time, and this release closes a way that fact turned into a silent bug.</p>
+<p>An <code>Option</code> and a <code>Result</code> are tagged objects at run time, never <code>null</code> or <code>undefined</code>. So <code>let v = array.find(xs, f) ?? 0</code> never used its default: <code>v</code> was the <code>Option</code> itself, and <code>${v}</code> printed <code>[object Object]</code>. Both Glyph's checker and <code>tsc</code> passed it. 0.1.161 steered every lookup onto <code>Option</code>, which made this spelling more likely, so it is refused now, with the same code as <code>?.</code> on these types:</p>
 <pre class="wraps"><code><span class="e">[E0236]</span> <span class="q">`??`</span> on an <span class="q">`Option&lt;number&gt;`</span>: an <span class="q">`Option`</span> is never null or undefined, so <span class="q">`?? 0`</span> never applies and the value is the <span class="q">`Option`</span> itself
 <span class="f">Help:</span> Open it with <span class="q">`match u { Some(n) =&gt; n, None =&gt; 0 }`</span></code></pre>
+<p>A left side that can itself be missing, a <code>?.</code> chain or an optional field, may still take a container default such as <code>b.o ?? None</code>. That <code>??</code> is now typed as the <code>Option</code>, so a <code>match</code> over it with no <code>None</code> arm is caught. An array index read is not one of these: Glyph's index throws when it is out of range, so <code>xs[5] ?? None</code> is refused instead of looking handled.</p>
+<p><code>glyph fix</code> rewrites the <code>Option</code> case into the <code>match</code> and says what changes (<code>`u ?? 0` handed back the `Option`; it now gives its value or `0`</code>). The type of the expression changes too, so the fix checks the file again after each rewrite and puts it back if a new error appears. It does not rewrite a <code>Result</code>, because whether to drop an error is a decision.</p>
+<h3>A fix that could corrupt a template string</h3>
+<p>Positions inside a <code>${}</code> are reported one column early. In 0.1.161 two fixes wrote at those positions, and every check passed afterwards. The E0242 rewrite turned <code>"t=${xs.find(f) ?? 0}"</code> into <code>t=$match array.find({x, ...</code> inside the string, and the field-rename fix turned <code>"v=${b.name} w=${b.nikc}"</code> into <code>b.nickc</code>. If you ran <code>glyph fix</code> on 0.1.161 over a file with interpolations, check those lines.</p>
+<p>Now the rewrites decline inside a <code>${}</code> and the help says to bind the value with <code>let</code> first. Every fix rule also re-reads the text it is about to replace and declines if it does not parse to the expression the fix was planned against.</p>
 
-            <p>A left side that can itself be missing, a <code>?.</code> chain or an optional field, may still take a container default such as <code>b.o ?? None</code>. That <code>??</code> is now typed as the <code>Option</code>, so a <code>match</code> over it with no <code>None</code> arm is caught. An array index read is not one of these: Glyph's index throws when it is out of range, so <code>xs[5] ?? None</code> is refused instead of looking handled.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A default that can never apply is code that looks handled and is not (G429). The catch case added with this release shows the effect: a server reads its port with <code>array.find(...) ?? 3000</code> and prints <code>listening on [object Object]</code>. Since 0.1.161 moved lookups to <code>Option</code>, a TypeScript habit would have written this more often, not less.</p>
 
-            <p><code>glyph fix</code> rewrites the <code>Option</code> case into the <code>match</code> and says what changes (<code>`u ?? 0` handed back the `Option`; it now gives its value or `0`</code>). The type of the expression changes too, so the fix checks the file again after each rewrite and puts it back if a new error appears. It does not rewrite a <code>Result</code>, because whether to drop an error is a decision.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D18 now covers <code>??</code> as well as <code>?.</code>, names the left sides that can be absent, and lists what is not judged: a left side typed <code>unknown</code>, a type parameter (it may be instantiated as a <code>Nullable</code>), and a <code>Nullable</code> itself (D45). The refused node is left untyped so nothing cascades from it. The help is computed and compiles, and inside a <code>${}</code> it hoists the <code>match</code> into a <code>let</code> before the string.</p>
+<p>The column offset inside <code>${}</code> moves every diagnostic range inside a template, so it was filed as G435 and given its own release, 0.1.164, rather than folded in here. A <code>??</code> default that disagrees with a <code>Nullable</code> or optional left side, such as <code>n ?? "x"</code>, is G432. This closes G429.</p>
 
-            <h3>A fix that could corrupt a template string</h3>
-            <p>Positions inside a <code>${}</code> are reported one column early. In 0.1.161 two fixes wrote at those positions, and every check passed afterwards. The E0242 rewrite turned <code>"t=${xs.find(f) ?? 0}"</code> into <code>t=$match array.find({x, ...</code> inside the string, and the field-rename fix turned <code>"v=${b.name} w=${b.nikc}"</code> into <code>b.nickc</code>. If you ran <code>glyph fix</code> on 0.1.161 over a file with interpolations, check those lines.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>To give an <code>Option</code> a default, <code>match</code> it, or let <code>glyph fix</code> write the <code>match</code>. For a <code>Result</code>, decide whether to handle the error, propagate it with <code>?</code>, or drop it, and write that.</p>
 
-            <p>Now the rewrites decline inside a <code>${}</code> and the help says to bind the value with <code>let</code> first. Every fix rule also re-reads the text it is about to replace and declines if it does not parse to the expression the fix was planned against. The position bug itself is G435, scheduled for 0.1.164.</p>
-
-            <h3>Breaking</h3>
-            <p>A <code>??</code> on an <code>Option</code> or <code>Result</code> that cannot be absent now fails to compile, under full <code>check</code> as well as <code>--no-tsc</code>. The probe with <code>array.find(...) ?? 0</code> and its neighbours exits 0 under 0.1.161 and 1 under 0.1.162. Across the 285 example apps, standalone files, catch cases and test programs, the only new diagnostic is on the catch case for this mistake.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking, under full <code>check</code> as well as <code>--no-tsc</code>. The probe with <code>array.find(...) ?? 0</code> and its neighbours passes <code>tsc --strict</code> and exits 0 under 0.1.161, and exits 1 under 0.1.162. Across the 285 example apps, standalone files, catch cases and test programs, built one at a time under both binaries, the only new diagnostic is on the catch case for this mistake; the tracked <code>??</code> sites are on an optional prop and an array of a literal union, not on an <code>Option</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -414,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/releases/0.1.161/">Glyph 0.1.161</a></li>
           <li><a href="/versions/2026-11/#0.1.162">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Types that keep their word · Glyph 0.1.10</title>
-    <meta name="description" content="Glyph 0.1.10: Types that keep their word. infer_shape&lt;Shape&gt;: a validator combinator&#x27;s output type is now derived from the shape you pass it, and the…" />
+    <title>Validate generic types at runtime and derive schema types · Glyph 0.1.10</title>
+    <meta name="description" content="Glyph 0.1.10 derives a schema combinator's output type from its shape, validates generic records like Paginated&lt;User&gt; deeply, and catches more mismatches." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.10/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.10/" />
-    <meta property="og:title" content="Types that keep their word · Glyph 0.1.10" />
-    <meta property="og:description" content="Glyph 0.1.10: Types that keep their word. infer_shape&lt;Shape&gt;: a validator combinator&#x27;s output type is now derived from the shape you pass it, and the…" />
+    <meta property="og:title" content="Validate generic types at runtime and derive schema types · Glyph 0.1.10" />
+    <meta property="og:description" content="Glyph 0.1.10 derives a schema combinator&#x27;s output type from its shape, validates generic records like Paginated&lt;User&gt; deeply, and catches more mismatches." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.10/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.10","item":"https://glyphlang.io/releases/0.1.10/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.10/#article","headline":"Types that keep their word","description":"Glyph 0.1.10: Types that keep their word. infer_shape<Shape>: a validator combinator's output type is now derived from the shape you pass it, and the…","url":"https://glyphlang.io/releases/0.1.10/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.10/#breadcrumb"},"version":"0.1.10","datePublished":"2026-07-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.10/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.10","item":"https://glyphlang.io/releases/0.1.10/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.10/#article","headline":"Validate generic types at runtime and derive schema types","description":"Glyph 0.1.10 derives a schema combinator's output type from its shape, validates generic records like Paginated<User> deeply, and catches more mismatches.","url":"https://glyphlang.io/releases/0.1.10/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.10/#breadcrumb"},"version":"0.1.10","datePublished":"2026-07-21"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.10</p>
-      <h1 class="q-title">Types that keep their word</h1>
+      <h1 class="q-title">Validate generic types at runtime and derive schema types</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.10</span>
         <time class="rel-date" datetime="2026-07-21">21 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.10 derives a schema combinator's output type from its shape, validates generic records like Paginated&lt;User&gt; deeply, and catches more mismatches.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a language that looks like TypeScript, compiles to it, and generates a runtime validator for each type you declare. 0.1.10 closes the places where those validators, and the types around them, promised more than they checked.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> <code>infer_shape&lt;Shape&gt;</code>: a validator combinator's output type is now <em>derived</em> from the shape you pass it, and the compiler checks your annotation against it: a schema and its type can no longer drift apart (drop a field from the shape and it won't compile).</li>
               <li><span class="tag added">Added</span> Generic types validate at runtime. <code>Paginated.parse&lt;User&gt;(body)</code> checks every element <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way.</li>
               <li><span class="tag added">Added</span> The typechecker catches more shape mismatches itself (a scalar where a function or record is expected, a function with the wrong return type) instead of leaving them to <code>tsc</code>. Function-typed fields are now validated by <code>typeof</code>, not presence.</li>
-              <li><span class="tag fixed">Fixed</span> <code>glyph fmt</code> no longer drops a generic bound (<code>&lt;T: Bound&gt;</code>), and the one invisible compiler-inserted cast is narrowed so every honest generic function emits cast-free.</li>
+              <li><span class="tag fixed">Fixed</span> <code>glyph fmt</code> no longer drops a generic bound (<code>&lt;T: Bound&gt;</code>), and the one invisible compiler-inserted cast is narrowed so every other generic function emits cast-free.</li>
               <li><span class="tag changed">Changed</span> The site now states exactly what the compiler guarantees and where the guarantee stops. Every claim is backed by working code.</li>
             </ul>
+            <p>Before this release a generic record such as <code>Paginated&lt;T&gt;</code> had no descriptor at all, so <code>Paginated.parse&lt;User&gt;</code> did not compile. Its <code>is</code> and <code>parse</code> now take one runtime checker per type parameter, and the emitter builds that checker from the type argument at the call site. A field typed as a function used to pass validation when it was merely present, so <code>{ run: 5 }</code> was accepted; it is now checked with <code>typeof</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A code review of the compiler found the site claiming more than the code delivered: "no casts, no erasure" while the emitter inserted a cast on generic returns, generic types had no validator, and generic or imported fields were validated by presence only. This release fixed the code where it could and the wording where it could not. The most serious item was the schema combinator: its output type was a second type parameter the caller kept in sync by hand, so a schema could omit a field of the type it claimed to produce and nothing objected.</p>
+            <p>Passing <code>5</code> where a <code>fn(number) -&gt; number</code> is expected, or a function returning a string where one returning a number is expected, is now E0211 from Glyph itself rather than a later <code>tsc</code> error.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D28 adds the type-level operator. It is deliberately narrow, one named operator rather than TypeScript's mapped and conditional types: the emitter lowers it to a single mapped type per module, and <code>tsc</code> enforces it at each call site. The operator shipped here as <code>infer_shape</code>, tied to the name <code>Schema</code>; the next release renamed it <code>infer_output</code> and made it work with any parser type.</p>
+            <p>The generic-return cast now appears only when a return type mentions the operator, the one case where a combinator builds a shape-derived value from <code>unknown</code>; every other generic function emits with no cast. The new mismatch rules only fire on pairs they can prove incompatible, so they never produce a false error, and <code>void</code> returns are left out because a value-returning callback may stand where a void one is expected. A generic descriptor has no <code>.schema</code> member yet, and imported <code>.d.ts</code> types still need <code>glyph gen dts</code> before they validate.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A schema built with a combinator cannot drift from the type it claims, and a paginated response validates every item, not just the envelope. This is an old release; the type-level operator is called <code>infer_output</code> in current Glyph, so use the newest version and its spelling.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show stricter checks: E0211 now fires on scalar and function-return mismatches that only <code>tsc</code> reported before, a schema whose shape omits a field of its annotated type no longer compiles, and a function-typed field holding a non-function now fails validation at run time. Programs hitting any of these were already wrong; fix the value or the annotation the error names.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.9/">Glyph 0.1.9</a></li>
           <li><a href="/versions/2026-07/#0.1.10">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

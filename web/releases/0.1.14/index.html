@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Use your npm dependencies without an adapter · Glyph 0.1.14</title>
-    <meta name="description" content="Glyph 0.1.14: Use your npm dependencies without an adapter. An installed package that ships its own types (or has an @types/...) now type-checks and runs…" />
+    <title>Use npm packages and zod from a typed language, no adapter · Glyph 0.1.14</title>
+    <meta name="description" content="Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.14/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.14/" />
-    <meta property="og:title" content="Use your npm dependencies without an adapter · Glyph 0.1.14" />
-    <meta property="og:description" content="Glyph 0.1.14: Use your npm dependencies without an adapter. An installed package that ships its own types (or has an @types/...) now type-checks and runs…" />
+    <meta property="og:title" content="Use npm packages and zod from a typed language, no adapter · Glyph 0.1.14" />
+    <meta property="og:description" content="Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.14/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.14","item":"https://glyphlang.io/releases/0.1.14/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.14/#article","headline":"Use your npm dependencies without an adapter","description":"Glyph 0.1.14: Use your npm dependencies without an adapter. An installed package that ships its own types (or has an @types/...) now type-checks and runs…","url":"https://glyphlang.io/releases/0.1.14/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.14/#breadcrumb"},"version":"0.1.14","datePublished":"2026-07-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.14/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.14","item":"https://glyphlang.io/releases/0.1.14/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.14/#article","headline":"Use npm packages and zod from a typed language, no adapter","description":"Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch.","url":"https://glyphlang.io/releases/0.1.14/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.14/#breadcrumb"},"version":"0.1.14","datePublished":"2026-07-24"}]}</script>
 
   </head>
   <body>
@@ -378,19 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.14</p>
-      <h1 class="q-title">Use your npm dependencies without an adapter</h1>
+      <h1 class="q-title">Use npm packages and zod from a typed language, no adapter</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.14</span>
         <time class="rel-date" datetime="2026-07-24">24 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag added">Added</span> An installed package that ships its own types (or has an <code>@types/...</code>) now type-checks and runs with no hand-written <code>.types/</code> stub. The build points <code>tsc</code> at your project's <code>node_modules</code>. Real zod works inline: <code>z.object</code>, <code>z.string</code>, <code>.parse</code>, all checked against zod's own types.</li>
-              <li><span class="tag added">Added</span> <code>glyph gen dts &lt;package&gt;</code> and <code>glyph gen zod &lt;package&gt;</code> resolve an installed package by name and materialize its types into committed Glyph types with runtime validators, so a value crossing the boundary gets a real <code>T.parse</code> instead of a presence check.</li>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs on Node and in the browser like any TypeScript project. 0.1.14 is the first release of its interop work: npm packages you have installed can be imported and used with no hand-written declaration file in between.</p>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> An installed package that ships its own types (or has an <code>@types/...</code>) now type-checks and runs with no hand-written <code>.types/</code> stub. The build points <code>tsc</code> at your project's <code>node_modules</code>. zod itself works inline: <code>z.object</code>, <code>z.string</code>, <code>.parse</code>, all checked against zod's own types.</li>
+              <li><span class="tag added">Added</span> <code>glyph gen dts &lt;package&gt;</code> and <code>glyph gen zod &lt;package&gt;</code> resolve an installed package by name and materialize its types into committed Glyph types with runtime validators, so a value crossing the boundary gets a full <code>T.parse</code> instead of a presence check.</li>
               <li><span class="tag added">Added</span> JSX prop spread: <code>&lt;input {...register("email")} /&gt;</code>, the react-hook-form idiom, now lowers to an object spread in the props with no adapter.</li>
               <li><span class="tag added">Added</span> <code>extern_ts("...")</code>, a scoped escape hatch for the TypeScript idioms Glyph's grammar does not spell (a value-derived <code>z.infer&lt;typeof s&gt;</code>, a raw runtime call). It emits raw TypeScript that <code>tsc</code> still checks, in both type and expression position, and every use is greppable.</li>
             </ul>
+            <p>The mechanism behind the first item is small: the generated <code>tsconfig</code> now maps <code>"*"</code> to the project's <code>node_modules</code>, found by walking up to the nearest directory with a <code>.git</code> or <code>package.json</code>. Project imports are emitted as relative paths, so the wildcard only catches external packages. A call that zod does not define is an error mapped back to your Glyph line, and the result of a parse is fully typed.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Every dependency used to need a bespoke adapter file, and that was the main reason a React developer who built an app in Glyph said they would not use it. Libraries like react-hook-form and zod are not optional in a TypeScript codebase. The question of how to fix this without giving up runtime validation at the boundary (Q43) had been open since 0.1.2, and this release is where it was decided and the first part built.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Q43 was resolved as a phased hybrid. Phase 1 loads the types an installed package already ships. Phase 2 materializes data types into committed Glyph code where you choose, through <code>gen dts</code> or <code>gen zod</code> with a package name, so those values get runtime validators. Phase 3 is the escape hatch and the React grammar it needs. The option of trusting every <code>.d.ts</code> as if validated was rejected, because it gives up verifiability at the boundary, and materialization is opt-in per module rather than automatic on import, to keep build cost predictable and the generated code visible.</p>
+            <p>D29 adds <code>extern_ts</code>. In type position it emits its string as a TypeScript type and Glyph treats the result as opaque; in expression position it is typed <code>unknown</code>, so you must narrow or validate it. <code>tsc</code> still checks the raw text and every use of it. A native value-derived type was not built at this point because the escape hatch covered it; that came later as D32 (<code>typeof</code>). D6 gained the prop spread form. <code>gen openapi</code> stays file-based, because <code>package.json</code> has no field that points at an OpenAPI document.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>An installed package's own types are enough to use it from Glyph. A package you have not materialized is type-checked but its outputs are not validated at run time, which is the same trust you give it in TypeScript. Leaf values in materialized types were still shallow here: an integer field checked as a number. This is an old release; interop has gone much further since, so try the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only additions; a project with no dependencies emits the same <code>tsconfig</code> as before. If you kept hand-written stubs under <code>.types/</code> for packages that ship their own types, you can delete them.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -403,6 +419,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.13/">Glyph 0.1.13</a></li>
           <li><a href="/versions/2026-07/#0.1.14">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

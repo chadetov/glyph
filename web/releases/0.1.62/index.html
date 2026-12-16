@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A program can answer while you are still typing · Glyph 0.1.62</title>
-    <meta name="description" content="Glyph 0.1.62: A program can answer while you are still typing. Building a chat client turned up something that had been true since std/io was written…" />
+    <title>Reading stdin line by line in an interactive program · Glyph 0.1.62</title>
+    <meta name="description" content="Glyph 0.1.62 makes io.read_line return as each line arrives instead of waiting for stdin to close, so prompts, REPLs and chat loops answer while you type." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.62/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.62/" />
-    <meta property="og:title" content="A program can answer while you are still typing · Glyph 0.1.62" />
-    <meta property="og:description" content="Glyph 0.1.62: A program can answer while you are still typing. Building a chat client turned up something that had been true since std/io was written…" />
+    <meta property="og:title" content="Reading stdin line by line in an interactive program · Glyph 0.1.62" />
+    <meta property="og:description" content="Glyph 0.1.62 makes io.read_line return as each line arrives instead of waiting for stdin to close, so prompts, REPLs and chat loops answer while you type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.62/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.62","item":"https://glyphlang.io/releases/0.1.62/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.62/#article","headline":"A program can answer while you are still typing","description":"Glyph 0.1.62: A program can answer while you are still typing. Building a chat client turned up something that had been true since std/io was written…","url":"https://glyphlang.io/releases/0.1.62/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.62/#breadcrumb"},"version":"0.1.62","datePublished":"2026-08-08"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.62/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.62","item":"https://glyphlang.io/releases/0.1.62/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.62/#article","headline":"Reading stdin line by line in an interactive program","description":"Glyph 0.1.62 makes io.read_line return as each line arrives instead of waiting for stdin to close, so prompts, REPLs and chat loops answer while you type.","url":"https://glyphlang.io/releases/0.1.62/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.62/#breadcrumb"},"version":"0.1.62","datePublished":"2026-08-08"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.62</p>
-      <h1 class="q-title">A program can answer while you are still typing</h1>
+      <h1 class="q-title">Reading stdin line by line in an interactive program</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.62</span>
         <time class="rel-date" datetime="2026-08-08">8 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.62 makes io.read_line return as each line arrives instead of waiting for stdin to close, so prompts, REPLs and chat loops answer while you type.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Building a chat client turned up something that had been true since <code>std/io</code> was written: <code>io.read_line</code> was never a line reader. It slurped stdin to end of input, split the result, and handed out the pieces. Piping a file works. Typing into it does not, so the program sat silent while you typed and every answer arrived at once after Ctrl-D. That made a whole category of program unwritable in Glyph, and three apps in the repository had been quietly shaped around it.</p>
+            <p>Glyph is a TypeScript-like language with a standard library of its own, compiled to TypeScript that runs on Node. Building a chat client turned up something that had been true since <code>std/io</code> was written: <code>io.read_line</code> was never a line reader. It slurped stdin to end of input, split the result, and handed out the pieces. Piping a file works. Typing into it does not, so the program sat silent while you typed and every answer arrived at once after Ctrl-D.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>io.read_line</code> returns as soon as a full line arrives and does not wait for stdin to close. stdin is read one chunk at a time into a shared buffer, so a prompt/read/respond loop answers while the writer is still connected. On <code>(printf 'a\n'; sleep 2; printf 'b\n')</code> the two lines now print 1ms and 1405ms in; before, both printed at the end.</li>
               <li><span class="tag fixed">Fixed</span> A trailing <code>\r</code> is stripped, so CRLF input reads the same as LF, and input that ends without a newline still hands back that last line once before <code>None</code>.</li>
               <li><span class="tag changed">Changed</span> <code>io.read_to_string</code> drains the same buffer instead of re-reading the descriptor, so <code>read_line</code> and then <code>read_to_string</code> gives you the rest. Called first it still returns all of stdin.</li>
               <li><span class="tag fixed">Fixed</span> Three example apps became interactive with no change to them: minesweeper redraws the board between moves, the text adventure answers <code>look</code> while you type, and <code>minilang --repl</code> evaluates a line and prints the result before reading the next.</li>
-              <li><span class="tag known">Known</span> Two things an interactive program still cannot do. <code>std/io</code> has no write-without-a-newline, so a <code>&gt; </code> prompt has to be a line of its own, and nothing reports whether stdin is a terminal or a pipe, so a program that behaves differently for each has to be told by a flag.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Most terminal programs prompt, read an answer, respond and prompt again, and none of them could be written in Glyph. The reference had documented the intended behaviour the whole time, one line from stdin and <code>None</code> at end of input, so this was the code disagreeing with its own docs rather than a missing feature. Three apps in the repository had been quietly shaped around it, and the app that found it was first delivered as a session replayer with a comment explaining why.</p>
+            <p>The chat program now ships as <code>examples/apps/chat</code> across six modules: rooms, nicknames, presence, topics, direct messages, scrollback, and commands that answer a wrong room or a taken nick with something useful. It runs a committed session to a byte-identical transcript, and with <code>--stdin</code> it takes turns typed at it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G81. The runtime keeps a decoded pending string, an end-of-input flag, one reused 64 KiB buffer and a string decoder, and does one read per fill. A read that reports <code>EAGAIN</code> on a non-blocking terminal backs off about 10ms instead of spinning; any other read failure degrades to empty input, so a program started with no stdin still terminates. The bundled Node type shim gained three declarations the runtime needs under <code>tsc --strict</code> with no <code>@types/node</code>; no Glyph surface changed.</p>
+            <p>The regression test is a timing test, because a pipe-a-file test passes against the broken implementation. It runs an echo loop with stdin held open, writes one line, and requires the echo before closing the stream. Against the old runtime it times out.</p>
+            <p>The round filed eleven frictions and left two open as G82 and G83, below. The release notes also said what this does not prove: many clients connected at once. The program talks to one terminal, not to sockets, and no socket surface was added. This release also committed the example-app markers and the <code>Issue</code> cleanup that 0.1.60 and 0.1.61 had shipped without, which had kept CI red since 0.1.59.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can write a REPL, a prompt loop or a line-oriented chat client in Glyph and it responds as each line arrives. Mixing <code>read_line</code> and <code>read_to_string</code> no longer loses buffered input.</p>
+            <p>Two things an interactive program still could not do in this version. <code>std/io</code> has no write-without-a-newline, so a <code>&gt; </code> prompt has to be a line of its own (G82). And nothing reports whether stdin is a terminal or a pipe (G83), so a program that behaves differently for each has to be told by a flag.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker beyond the <code>shipped</code> tag this entry has always carried. The compiler accepts the same programs. The runtime change is behavioural: a program that read stdin with <code>read_line</code> now receives lines as they arrive rather than all at once at the end, and CRLF line endings are stripped. For piped input the output is the same.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -405,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/releases/0.1.61/">Glyph 0.1.61</a></li>
           <li><a href="/versions/2026-08/#0.1.62">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

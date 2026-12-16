@@ -18,15 +18,9 @@ publish with its own notes missing. This fails when:
     missing, renamed or out of order, text before the first one, a section
     with no text, or fewer than 250 words of prose outside <pre> blocks.
 
-Which releases are held to the format is the cutover in site_versions.py:
-every release from FORMAT_FROM on, every version in CONVERTED,
-and every file that sets `title` or `description`. The rest are legacy and
-listed as a count. The gate also fails on a file that is in the format but
-below FORMAT_FROM and not in CONVERTED, so the set stays the record of what
-has been converted. When no legacy file is left, it says to remove the
-cutover.
+Every release is held to the format.
 
-Writing a release's notes: add site/releases/0.1.N.html in that format,
+Writing a release's page: add site/releases/0.1.N.html in that format,
 then run `python3 scripts/build_site.py`.
 
 Run from anywhere: python3 scripts/check_releases.py
@@ -61,19 +55,10 @@ def main() -> int:
                         "the site would show it as Latest before it is released")
     for v in stale_gaps:
         problems.append(f"{v} now has notes; remove it from KNOWN_GAPS in scripts/site_versions.py")
-    held = [r for r in releases if r.in_format]
-    legacy = [r for r in releases if not r.in_format]
-    for r in sorted(held, key=lambda r: r.key):
+    for r in sorted(releases, key=lambda r: r.key):
         where = r.path.relative_to(build_site.ROOT).as_posix()
         for p in site_versions.format_problems(r):
             problems.append(f"{where}: {p}")
-        if (r.key < site_versions.vkey(site_versions.FORMAT_FROM)
-                and r.version not in site_versions.CONVERTED):
-            problems.append(f"{where} is in the release-page format; add {r.version!r} to CONVERTED "
-                            "in scripts/site_versions.py")
-    if not legacy:
-        problems.append("every release is in the release-page format: remove the cutover (FORMAT_FROM, "
-                        "CONVERTED and Release.in_format in scripts/site_versions.py) and hold all of them to it")
     if problems:
         print("release notes check FAILED:")
         for p in problems:
@@ -82,7 +67,7 @@ def main() -> int:
         return 1
     print(f"release notes OK: {len(have)} releases, 0.1.0 to {cargo}, "
           f"no gaps besides {', '.join(sorted(site_versions.KNOWN_GAPS, key=site_versions.vkey))}; "
-          f"{len(held)} in the release-page format, {len(legacy)} legacy still to convert")
+          "every release in the release-page format")
     return 0
 
 

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is. · Glyph 0.1.143</title>
-    <meta name="description" content="Glyph 0.1.143: An is pattern is now checked the same way T.is(v) is. Before, match v { is Doc =&gt; … } compiled even when Doc had a field nothing could…" />
+    <title>Type guard pattern matching that checks every field · Glyph 0.1.143</title>
+    <meta name="description" content="Glyph 0.1.143 checks match v { is Doc =&gt; ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304)." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.143/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.143/" />
-    <meta property="og:title" content="An &lt;code&gt;is&lt;/code&gt; pattern is now checked the same way &lt;code&gt;T.is(v)&lt;/code&gt; is. · Glyph 0.1.143" />
-    <meta property="og:description" content="Glyph 0.1.143: An is pattern is now checked the same way T.is(v) is. Before, match v { is Doc =&gt; … } compiled even when Doc had a field nothing could…" />
+    <meta property="og:title" content="Type guard pattern matching that checks every field · Glyph 0.1.143" />
+    <meta property="og:description" content="Glyph 0.1.143 checks match v { is Doc =&gt; ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304)." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.143/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.143","item":"https://glyphlang.io/releases/0.1.143/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.143/#article","headline":"An is pattern is now checked the same way T.is(v) is.","description":"Glyph 0.1.143: An is pattern is now checked the same way T.is(v) is. Before, match v { is Doc => … } compiled even when Doc had a field nothing could…","url":"https://glyphlang.io/releases/0.1.143/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.143/#breadcrumb"},"version":"0.1.143","datePublished":"2026-11-18"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.143/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.143","item":"https://glyphlang.io/releases/0.1.143/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.143/#article","headline":"Type guard pattern matching that checks every field","description":"Glyph 0.1.143 checks match v { is Doc => ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304).","url":"https://glyphlang.io/releases/0.1.143/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.143/#breadcrumb"},"version":"0.1.143","datePublished":"2026-11-18"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.143</p>
-      <h1 class="q-title">An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is.</h1>
+      <h1 class="q-title">Type guard pattern matching that checks every field</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.143</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.143 checks match v { is Doc =&gt; ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304).</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is. Before, <code>match v { is Doc =&gt; … }</code> compiled even when <code>Doc</code> had a field nothing could check at run time, such as an <code>extern_ts</code> type, and the arm then matched any value with that key present. <code>Doc.is(v)</code> refused the same type. Now both are E0304 with the same message, naming the field. This covers records, unions, nested records, generics like <code>is Page&lt;User&gt;</code>, and <code>&lt;case is T&gt;</code> in JSX.</p>
+<p>Glyph compiles to TypeScript, and where TypeScript leaves you to write a type guard by hand, Glyph generates one for every record you declare: <code>Doc.is(v)</code> checks an <code>unknown</code> value at run time, and <code>match v { is Doc =&gt; … }</code> narrows on the same check.</p>
+<p>An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is. Before, <code>match v { is Doc =&gt; … }</code> compiled even when <code>Doc</code> had a field nothing could check at run time, such as an <code>extern_ts</code> type, and the arm then matched any value with that key present. <code>Doc.is(v)</code> refused the same type. Now both are E0304 with the same message, naming the field. This covers records, unions, nested records, generics like <code>is Page&lt;User&gt;</code>, and <code>&lt;case is T&gt;</code> in JSX. A bare <code>is Box</code> or a namespaced pattern whose walk refuses now reports E0304, naming the field, where it used to report E0300.</p>
+<p>One spelling ran the wrong check entirely: in a module that declares its own <code>Box</code>, a pattern <code>is w.Box&lt;int&gt;</code> naming the imported one was compiled as a check against the local <code>Box</code>. It is now refused (E0300), as a namespaced pattern without a type argument already was.</p>
+<p>The emitted TypeScript of every program that still compiles is unchanged.</p>
 
-            <p>One spelling ran the wrong check entirely: in a module that declares its own <code>Box</code>, a pattern <code>is w.Box&lt;int&gt;</code> naming the imported one was compiled as a check against the local <code>Box</code>. It is now refused (E0300), as a namespaced pattern without a type argument already was.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>One check gave two answers depending on how you spelled it. With <code>type H = extern_ts("{ k: string }")</code> and <code>type Doc = { h: H }</code>, the arm <code>is Doc</code> took the document <code>{"h": 5}</code>, while <code>Doc.is(v)</code> and <code>json.parse&lt;Doc&gt;</code> refused the type (G349). Code inside the arm then used <code>h</code> as a handle. The namespaced case was worse: <code>{ v: 1 }</code> took the arm for <code>w.Box</code> after being checked against a different type, and both <code>glyph check</code> and <code>tsc</code> passed.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.142 and this build on each refused shape: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them. On every <code>.glyph</code> file in the repository and all 32 example apps, <code>glyph check</code> gives the same result apart from the reworded E0304 note on one file that already failed, and the emitted TypeScript is identical.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>Each <code>is T</code> pattern is judged before it is lowered. A record or tagged union, by whatever name the module gives it, is judged by its recorded walk; a generic record, applied or bare, by the same function <code>G.parse&lt;X&gt;(v)</code> uses, now shared between the two; and <code>Array&lt;T&gt;</code> by <code>T</code>'s walk. This closes G349 and extends the rule 0.1.141 set for <code>json.parse</code> (G347, G348).</p>
+<p>For the namespaced generic, only a bare generic name is lowered now. Lowering a namespaced pattern through its own module was split out as G356 rather than guessed at. An imported generic whose field is typed by a record its module keeps private is still refused, as in 0.1.141, until G350 in 0.1.144.</p>
 
-            <p>Still open: <code>is Record&lt;string, int&gt;</code> and <code>is Array&lt;X&gt;</code> check only that the value is an object or an array, not what it holds; that is 0.1.145. A namespaced pattern like <code>is w.P</code> has no lowering yet, so import the type by name to match on it.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>When an <code>is</code> arm compiles, the value that reaches it has been checked field by field, the same as a <code>.is</code> call or a <code>json.parse</code>. If one of your patterns is now refused, the message names the field with no runtime check. To match on a type from another module, import it by name; <code>is w.P</code> has no lowering yet.</p>
+<p>Two edges remain: <code>is Record&lt;string, int&gt;</code> and <code>is Array&lt;X&gt;</code> check only that the value is an object or an array, not what it holds (G357, fixed in 0.1.145).</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. The published 0.1.142 and this build were run on each refused shape: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them, the namespaced <code>is w.Box&lt;X&gt;</code> with a local <code>Box</code> included. On the 466 tracked <code>.glyph</code> files and all 32 example apps, <code>glyph check</code> gives the same result apart from the reworded E0304 note on one file that already failed, and the emitted TypeScript is identical. If you are refused, give the named field a checkable type or import the type by name.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/releases/0.1.145/">Glyph 0.1.145</a></li>
           <li><a href="/versions/2026-11/#0.1.143">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cross-module payload-binding fix · Glyph 0.1.21</title>
-    <meta name="description" content="Glyph 0.1.21: Cross-module payload-binding fix. A Variant(v) pattern that binds the whole payload emitted v.value and failed tsc when the union was…" />
+    <title>Fix TS2339 on .value when matching an imported union · Glyph 0.1.21</title>
+    <meta name="description" content="Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.21/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.21/" />
-    <meta property="og:title" content="Cross-module payload-binding fix · Glyph 0.1.21" />
-    <meta property="og:description" content="Glyph 0.1.21: Cross-module payload-binding fix. A Variant(v) pattern that binds the whole payload emitted v.value and failed tsc when the union was…" />
+    <meta property="og:title" content="Fix TS2339 on .value when matching an imported union · Glyph 0.1.21" />
+    <meta property="og:description" content="Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.21/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.21","item":"https://glyphlang.io/releases/0.1.21/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.21/#article","headline":"Cross-module payload-binding fix","description":"Glyph 0.1.21: Cross-module payload-binding fix. A Variant(v) pattern that binds the whole payload emitted v.value and failed tsc when the union was…","url":"https://glyphlang.io/releases/0.1.21/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.21/#breadcrumb"},"version":"0.1.21","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.21/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.21","item":"https://glyphlang.io/releases/0.1.21/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.21/#article","headline":"Fix TS2339 on .value when matching an imported union","description":"Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object.","url":"https://glyphlang.io/releases/0.1.21/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.21/#breadcrumb"},"version":"0.1.21","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.21</p>
-      <h1 class="q-title">Cross-module payload-binding fix</h1>
+      <h1 class="q-title">Fix TS2339 on .value when matching an imported union</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.21</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with tagged unions and exhaustive <code>match</code> built in. 0.1.21 is a small release with one compiler fix, to how a <code>match</code> on a union from another module binds its payload.</p>
+            <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> A <code>Variant(v)</code> pattern that binds the whole payload emitted <code>v.value</code> and failed <code>tsc</code> when the union was imported from another module. The whole object now binds correctly across a module boundary.</li>
             </ul>
+            <p>Some background on why there are two shapes. A variant with a single value, such as <code>Ok(x)</code>, is emitted as an object with a <code>value</code> field. A variant whose payload is a record is emitted flat, as <code>{ tag, ...fields }</code>, so binding the whole payload to <code>v</code> must bind the object itself. Inside one module the emitter knew which shape a variant had. Across a module boundary it saw no concrete type for the union, fell back to the single-value shape, and wrote <code>v.value</code>, which <code>tsc</code> rejected with TS2339.</p>
+            <p>The release also added ten example programs written in Glyph alone: a URL parser, bignum and rational arithmetic, a UTF-8 codec, graph algorithms, edit distance, a precedence-climbing calculator, a binary heap, bit manipulation and a frequency counter. Several use the bitwise operators added in 0.1.20.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>This was a miscompile of valid code: a program correct in Glyph produced TypeScript that did not type-check. It only appeared once a union was declared in one file and matched in another, which is the normal layout as soon as a project has more than one module. Writing the example programs is what turned it up.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The build now collects a project-wide list of record-payload variants, keyed by module and variant name. When the emitter meets an imported variant, it follows the import back to the module that declares it and looks the variant up there, so it binds the whole object. A cross-module regression test covers it. No D-decision was added; the behaviour is the one already specified for record payloads.</p>
+            <p>This was one of several bugs with the same root: in a consuming module, an imported union's type was not known. 0.1.23 fixed two more of them in <code>match</code>, and later releases gave imported types a proper identity.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you matched an imported union with <code>Variant(v)</code> and got TS2339 on <code>.value</code>, this release fixes it. Before it, destructuring the fields (<code>Variant({ a, b })</code>) was the workaround. This is an old release; use the newest version for a project today.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fix changes only the TypeScript emitted for code that failed <code>tsc</code> under 0.1.20, so it accepts programs rather than refusing them. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/releases/0.1.23/">Glyph 0.1.23</a></li>
           <li><a href="/versions/2026-07/#0.1.21">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

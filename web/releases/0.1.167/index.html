@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Writes to a Set, Store or Deque are mut statements, like array writes · Glyph 0.1.167</title>
-    <meta name="description" content="Glyph 0.1.167: Writes to a Set, Store or Deque are mut statements, like array writes. Since 0.1.160, xs.push(4) has to be written mut xs.push(4), so grep…" />
+    <title>Every write to a Set, Store or Deque is a greppable mut line · Glyph 0.1.167</title>
+    <meta name="description" content="Glyph 0.1.167 requires mut before seen.add, store.set and the other writing members of the stdlib Set, Store and Deque, as it does for array writes." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.167/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.167/" />
-    <meta property="og:title" content="Writes to a Set, Store or Deque are mut statements, like array writes · Glyph 0.1.167" />
-    <meta property="og:description" content="Glyph 0.1.167: Writes to a Set, Store or Deque are mut statements, like array writes. Since 0.1.160, xs.push(4) has to be written mut xs.push(4), so grep…" />
+    <meta property="og:title" content="Every write to a Set, Store or Deque is a greppable mut line · Glyph 0.1.167" />
+    <meta property="og:description" content="Glyph 0.1.167 requires mut before seen.add, store.set and the other writing members of the stdlib Set, Store and Deque, as it does for array writes." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.167/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.167","item":"https://glyphlang.io/releases/0.1.167/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.167/#article","headline":"Writes to a Set, Store or Deque are mut statements, like array writes","description":"Glyph 0.1.167: Writes to a Set, Store or Deque are mut statements, like array writes. Since 0.1.160, xs.push(4) has to be written mut xs.push(4), so grep…","url":"https://glyphlang.io/releases/0.1.167/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.167/#breadcrumb"},"version":"0.1.167","datePublished":"2026-11-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.167/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.167","item":"https://glyphlang.io/releases/0.1.167/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.167/#article","headline":"Every write to a Set, Store or Deque is a greppable mut line","description":"Glyph 0.1.167 requires mut before seen.add, store.set and the other writing members of the stdlib Set, Store and Deque, as it does for array writes.","url":"https://glyphlang.io/releases/0.1.167/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.167/#breadcrumb"},"version":"0.1.167","datePublished":"2026-11-23"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.167</p>
-      <h1 class="q-title">Writes to a Set, Store or Deque are mut statements, like array writes</h1>
+      <h1 class="q-title">Every write to a Set, Store or Deque is a greppable mut line</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.167</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.167 requires mut before seen.add, store.set and the other writing members of the stdlib Set, Store and Deque, as it does for array writes.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Since 0.1.160, <code>xs.push(4)</code> has to be written <code>mut xs.push(4)</code>, so <code>grep -n "^\s*mut "</code> finds every change to an array. The stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code> were the exception: <code>seen.add(x)</code> and <code>hits.set(n)</code> changed state with no <code>mut</code> line. 0.1.163 gave the checker their types, and 0.1.166 typed values held in an unannotated <code>const</code>. Now their writing members follow the same rule:</p>
-
+<p>Glyph is a TypeScript-like language whose compiler emits TypeScript, with one rule TypeScript does not have: every change to a value is a statement that starts with <code>mut</code>, so a search finds all of them. This release closes the last stdlib exception.</p>
+<p>Since 0.1.160, <code>xs.push(4)</code> has to be written <code>mut xs.push(4)</code>, so <code>grep -n "^\s*mut "</code> finds every change to an array. The stdlib <code>Set</code>, <code>Store</code> and <code>Deque</code> were the exception: <code>seen.add(x)</code> and <code>hits.set(n)</code> changed state with no <code>mut</code> line. 0.1.163 gave the checker their types, and 0.1.166 typed values held in an unannotated <code>const</code>. Now their writing members follow the same rule:</p>
 <pre class="wraps"><code><span class="e">[E0240]</span> <span class="q">`seen.add("a")`</span> changes <span class="q">`seen`</span> in place, and a call that changes a value is written as a <span class="q">`mut`</span> statement
 <span class="f">Help:</span> write <span class="q">`mut seen.add("a")`</span>, so <span class="q">`grep "^\s*mut "`</span> finds every change to <span class="q">`seen`</span></code></pre>
+<p>The writing members are <code>Set.add</code> and <code>remove</code>, <code>Store.set</code> and <code>update</code>, and the four <code>push_</code> and <code>pop_</code> members of <code>Deque</code>. Readers such as <code>has</code>, <code>get</code>, <code>peek_front</code> and <code>len</code> are not, and putting <code>mut</code> in front of one is E0241. Every <code>decimal.Decimal</code> method returns a new value, so <code>mut d.add(e)</code> is E0241 too, with help to write <code>mut d = d.add(e)</code>, or to bind a new name when <code>d</code> is a <code>const</code>. <code>sqlite.Db</code> calls change state outside the program and are judged in neither direction.</p>
+<p>The help depends on what the value is used for. <code>let had = seen.remove(1)</code> is told to read <code>seen.has(1)</code> first, and a <code>pop_front</code> used as a value is told to read <code>peek_front</code> first. A write to the set or array a <code>Store</code> holds goes through <code>mut st.update(...)</code>. <code>glyph fix</code> inserts the <code>mut</code> where the value has nowhere to go, and now also turns <code>let _ = q.pop_front()</code> into <code>mut q.pop_front()</code>, for arrays as well.</p>
 
-            <p>The writing members are <code>Set.add</code> and <code>remove</code>, <code>Store.set</code> and <code>update</code>, and the four <code>push_</code> and <code>pop_</code> members of <code>Deque</code>. Readers such as <code>has</code>, <code>get</code>, <code>peek_front</code> and <code>len</code> are not, and putting <code>mut</code> in front of one is E0241. Every <code>decimal.Decimal</code> method returns a new value, so <code>mut d.add(e)</code> is E0241 too, with help to write <code>mut d = d.add(e)</code>, or to bind a new name when <code>d</code> is a <code>const</code>. <code>sqlite.Db</code> calls change state outside the program and are judged in neither direction.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A rule with an exception for the standard library's own state holders would not hold for the programs that use them most (G423). Seven of the repository's example apps had 43 writes to these types with no <code>mut</code> line, each invisible to a search for changes.</p>
 
-            <p>The help depends on what the value is used for. <code>let had = seen.remove(1)</code> is told to read <code>seen.has(1)</code> first, and a <code>pop_front</code> used as a value is told to read <code>peek_front</code> first. A write to the set or array a <code>Store</code> holds goes through <code>mut st.update(...)</code>. <code>glyph fix</code> inserts the <code>mut</code> where the value has nowhere to go, and now also turns <code>let _ = q.pop_front()</code> into <code>mut q.pop_front()</code>, for arrays as well.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D5 is amended with three classes for every member of a modeled stdlib type: writes to program data, reads, and writes outside the program (only <code>sqlite.Db</code>). Which members write is checked twice. Every method of each type has to be classified, and node calls each one on a fresh instance to confirm the split. A review found that moving a reader to the outside class passed that check, so the check now refuses the outside class on any type it can build, and a sweep over all 72 possible wrong moves is caught on every one.</p>
+<p>The same review found two helps that pointed at code that does not work: a set held in a store was told to bind it to a <code>let</code> and write that, which changes a copy's alias rather than going through the store, and a <code>const</code> receiver was told to reassign. Both were fixed before release, and every help spelling now compiles under <code>tsc --strict</code> and runs in a test. A write through an interface that names the method (<code>interface Adder { add: fn(number) -&gt; void, }</code>) is not covered yet; that is G448, and D5 lists it. This closes G423.</p>
 
-            <p>Which members write is checked twice. Every method of each type has to be classified, and node calls each one on a fresh instance to confirm the split. A write through an interface that names the method (<code>interface Adder { add: fn(number) -&gt; void, }</code>) is not covered yet; that is G448, and D5 lists it.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A search for <code>mut</code> now finds every change to your arrays and to the stdlib collections, wherever they are held. <code>glyph fix</code> adds the <code>mut</code> for bare statements, which is how all 43 sites in the example apps were migrated.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under full <code>check</code> as well as <code>--no-tsc</code>: a bare <code>seen.add("a")</code> and a <code>mut d.add(d)</code> on a <code>Decimal</code> exit 0 under 0.1.166 and 1 under 0.1.167. Seven example apps had 43 such writes, migrated in the same change; across 285 tracked programs nothing else differs.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking, under full <code>check</code> as well as <code>--no-tsc</code>: a bare <code>seen.add("a")</code> and a <code>mut d.add(d)</code> on a <code>Decimal</code> exit 0 under 0.1.166 and 1 under 0.1.167. Seven example apps had 43 such writes, migrated in the same change; across 285 tracked programs nothing else differs. Run <code>glyph fix</code>, then handle any value-position write the way its help describes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/releases/0.1.160/">Glyph 0.1.160</a></li>
           <li><a href="/versions/2026-11/#0.1.167">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

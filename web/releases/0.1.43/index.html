@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Your <code>@example</code>s run on every build · Glyph 0.1.43</title>
-    <meta name="description" content="Glyph 0.1.43: Your @examples run on every build. Glyph puts tests next to the code: an @example above a function, or a @run fence inside a @doc, is an…" />
+    <title>Inline tests that run on every build and can fail it · Glyph 0.1.43</title>
+    <meta name="description" content="Glyph 0.1.43 runs every @example and @doc @run on each glyph build, fails the build when one is false, and reports the same result in --json output." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.43/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.43/" />
-    <meta property="og:title" content="Your &lt;code&gt;@example&lt;/code&gt;s run on every build · Glyph 0.1.43" />
-    <meta property="og:description" content="Glyph 0.1.43: Your @examples run on every build. Glyph puts tests next to the code: an @example above a function, or a @run fence inside a @doc, is an…" />
+    <meta property="og:title" content="Inline tests that run on every build and can fail it · Glyph 0.1.43" />
+    <meta property="og:description" content="Glyph 0.1.43 runs every @example and @doc @run on each glyph build, fails the build when one is false, and reports the same result in --json output." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.43/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.43","item":"https://glyphlang.io/releases/0.1.43/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.43/#article","headline":"Your @examples run on every build","description":"Glyph 0.1.43: Your @examples run on every build. Glyph puts tests next to the code: an @example above a function, or a @run fence inside a @doc, is an…","url":"https://glyphlang.io/releases/0.1.43/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.43/#breadcrumb"},"version":"0.1.43","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.43/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.43","item":"https://glyphlang.io/releases/0.1.43/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.43/#article","headline":"Inline tests that run on every build and can fail it","description":"Glyph 0.1.43 runs every @example and @doc @run on each glyph build, fails the build when one is false, and reports the same result in --json output.","url":"https://glyphlang.io/releases/0.1.43/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.43/#breadcrumb"},"version":"0.1.43","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.43</p>
-      <h1 class="q-title">Your <code>@example</code>s run on every build</h1>
+      <h1 class="q-title">Inline tests that run on every build and can fail it</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.43</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.43 runs every @example and @doc @run on each glyph build, fails the build when one is false, and reports the same result in --json output.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Glyph puts tests next to the code: an <code>@example</code> above a function, or a <code>@run</code> fence inside a <code>@doc</code>, is an assertion the compiler is supposed to execute. It executed them only when you passed <code>--test</code>, so a plain build of a project whose own assertion was false printed no diagnostics, printed <code>tsc --strict passed</code>, and exited 0. The <code>--json</code> output that agents and CI read was worse: it returned before the examples ran at all, so even <code>--test --json</code> reported <code>"ok": true</code>. A tournament bracket app found it by carrying 23 examples that a plain build never touched.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and puts tests next to the code: an <code>@example</code> above a function, or a <code>@run</code> fence inside a <code>@doc</code>, is an assertion the compiler is supposed to execute. It executed them only when you passed <code>--test</code>, so a plain build of a project whose own assertion was false printed no diagnostics, printed <code>tsc --strict passed</code>, and exited 0. The <code>--json</code> output that editors, scripts and CI read was worse: it returned before the examples ran at all, so even <code>--test --json</code> reported <code>"ok": true</code>. A tournament bracket app found it by carrying 23 examples that a plain build never touched.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>glyph build</code> runs every <code>@example</code> and <code>@doc @run</code> with no flag to remember, and a false one fails the build. The bracket app now reports <code>23 example(s) passed</code>; break one assertion and the build prints <code>example failed: bracket example #16</code> and exits 1, with the <code>tsc --strict passed</code> line withheld.</li>
               <li><span class="tag fixed">Fixed</span> <code>--json</code> reports the same verdict. The output carries an <code>examples</code> object with <code>total</code>, <code>ran</code>, <code>skipped</code>, and <code>failures</code>, and a failure makes <code>ok</code> false with a matching exit code. The two channels can no longer disagree about whether a project passed.</li>
@@ -394,6 +395,19 @@
               <li><span class="tag known">Known</span> The runner shells out to <code>tsx</code>. A project with examples and no <code>tsx</code> on <code>PATH</code> fails where it used to build quietly, so an offline or minimal-image build needs <code>tsx</code> installed or <code>--no-test</code>. A project with no examples does no work and needs nothing.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/bracket/main.glyph</code>, the app that found it. Single-elimination brackets: seeding by standard bracket order, byes when the entrant count is not a power of two, reporting results that propagate winners through the feeder slots, and an ASCII bracket that re-renders after every match.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>D23 says the compiler runs every <code>@example</code> on <code>glyph build</code> and a failing one fails the build. The implementation put that behind a flag, so the default build, which is the one CI runs, skipped the project's own assertions. In the JSON path the output was produced before the example step was reached, so a project whose <code>@example</code> asserted <code>2 * 2 == 999</code> still reported <code>"ok": true, "errors": 0</code>. A test that sits next to the code and never runs is worse than no test, because it looks like coverage.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The checks run by default, and skipping them is an explicit flag that leaves a count in the log, so a bypass is on the record rather than silent. Under <code>--json</code> the examples run before the output is built, and their failures fold into <code>errors</code> and <code>ok</code>. A project with no examples pays nothing, and a test pins that rather than assuming it. Treating a missing <code>tsx</code> as a failure is the intended trade: a build that cannot run its verification should not claim to be verified.</p>
+            <p>The repository's own CI step builds the examples tree, which reported <code>100 example(s) passed</code> and still exited 0, so turning the checks on by default broke nothing that was already green.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>An <code>@example</code> you write is a test that runs on every build, and a CI job reading <code>--json</code> sees it fail. Make sure <code>tsx</code> is installed wherever you build a project that has examples. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show two ways a build that passed under 0.1.42 can now fail: a false <code>@example</code> fails it, and a project with examples but no <code>tsx</code> exits 2. Fix the assertion, install <code>tsx</code>, or pass <code>--no-test</code> on purpose. Scripts that pass <code>--test</code> keep working.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/answers/generated-docs/">Is the documentation my agent reads generated?</a><span class="rel-rel-desc">glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.</span></li>
           <li><a href="/versions/2026-08/#0.1.43">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

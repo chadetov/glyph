@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>React Context is typed · Glyph 0.1.228</title>
-    <meta name="description" content="Glyph 0.1.228: React Context is typed. A React context was a value Glyph could not type. createContext(&quot;light&quot;) was left undecided, so reading the…" />
+    <title>Typed React Context: createContext and Provider checked · Glyph 0.1.228</title>
+    <meta name="description" content="Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.228/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.228/" />
-    <meta property="og:title" content="React Context is typed · Glyph 0.1.228" />
-    <meta property="og:description" content="Glyph 0.1.228: React Context is typed. A React context was a value Glyph could not type. createContext(&quot;light&quot;) was left undecided, so reading the…" />
+    <meta property="og:title" content="Typed React Context: createContext and Provider checked · Glyph 0.1.228" />
+    <meta property="og:description" content="Glyph 0.1.228 types createContext from its default and checks a Provider&#x27;s value against it on React 18 and 19, so a wrong context read is refused." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.228/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.228","item":"https://glyphlang.io/releases/0.1.228/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.228/#article","headline":"React Context is typed","description":"Glyph 0.1.228: React Context is typed. A React context was a value Glyph could not type. createContext(\"light\") was left undecided, so reading the…","url":"https://glyphlang.io/releases/0.1.228/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.228/#breadcrumb"},"version":"0.1.228","datePublished":"2026-12-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.228/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.228","item":"https://glyphlang.io/releases/0.1.228/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.228/#article","headline":"Typed React Context: createContext and Provider checked","description":"Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused.","url":"https://glyphlang.io/releases/0.1.228/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.228/#breadcrumb"},"version":"0.1.228","datePublished":"2026-12-10"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.228</p>
-      <h1 class="q-title">React Context is typed</h1>
+      <h1 class="q-title">Typed React Context: createContext and Provider checked</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.228</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-10">10 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.228 types createContext from its default and checks a Provider's value against it on React 18 and 19, so a wrong context read is refused.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A React context was a value Glyph could not type. <code>createContext("light")</code> was left undecided, so reading the context into the wrong type, or giving its provider the wrong value, passed <code>check --no-tsc</code>, the editor and the agent tools. From 0.1.228 a context has the type its default gives it, on both React majors:</p>
+            <p>Glyph is a typed language that compiles to TypeScript, with React components and hooks checked by its own type checker. A React context was a value Glyph could not type. <code>createContext("light")</code> was left undecided, so reading the context into the wrong type, or giving its provider the wrong value, passed <code>check --no-tsc</code>, the editor and the MCP tools. From 0.1.228 a context has the type its default gives it, on both React majors:</p>
 <pre data-check="needs-react expect-error E0204"><code><span class="k">module</span> main
 
 <span class="k">import</span> react { createContext, useContext }
@@ -401,10 +402,20 @@
             <p><code>Theme</code> is a <code>Context&lt;string&gt;</code>: a literal default widens to its type, as <code>tsc</code> widens it, and hover shows <code>Context&lt;string&gt;</code> on every use. A written type argument decides it instead, so <code>createContext&lt;Mode&gt;("c")</code> is E0211 when <code>"c"</code> is not a <code>Mode</code>. A context with no default is E0213 on both majors; write <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>. The <code>value</code> of <code>&lt;Theme.Provider&gt;</code> is checked against the context's type (E0211), and so is the <code>value</code> of React 19's <code>&lt;Theme&gt;</code>. <code>Theme.Consumer</code> is not modelled; use <code>useContext</code>.</p>
             <p>A custom hook needs nothing new. A function that calls a hook is a hook under the existing rule, so it is kept out of a <code>match</code> arm, a loop or a lambda in the same way, and its result is typed by its declared return. D100 writes this down. A hook pair cannot yet be written as a return type (G694); return a record instead.</p>
             <p>Under React 19, <code>useRef&lt;T&gt;(nullable.none())</code> is now a <code>RefObject&lt;Nullable&lt;T&gt;&gt;</code>, so the element ref rule reaches it as it reaches the same ref under 18.</p>
-            <p>Not in it: under React 18, using a context as an element is left to <code>tsc</code> (G695). A context made from a typed <code>const</code>, such as <code>createContext(M)</code> with <code>const M: Mode = "a"</code>, is a <code>Context&lt;Mode&gt;</code> to Glyph and a <code>Context&lt;"a"&gt;</code> to <code>tsc</code>, because <code>tsc</code> narrows the const (G743).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, on both React majors. Measured against 0.1.227, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Every new context refusal is one <code>tsc</code> makes. One refusal is Glyph's own (19's <code>tsc</code> accepts it): under React 19, a ref made with <code>useRef&lt;T&gt;(nullable.none())</code> for one tag and attached to another is E0211, as it already was under 18. Declare the ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G635, listed on the "React: not yet" page, with the design question behind it recorded as Q44: how Glyph should handle context values and custom hooks. Context is how most React apps pass theme, user and settings down the tree, and before this release hover on a context answered nothing and every misuse waited for <code>tsc</code>. G742 was React 19's <code>useRef&lt;T&gt;(null)</code>, left untyped by 0.1.227, which kept the element ref rule from reaching refs made that way.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D100 resolves Q44. <code>createContext</code> is a row in a table of React functions kept beside the hook table, so the rules of hooks never count it as a hook. The CI script that compares the hook table with both pinned <code>@types/react</code> versions now holds this row and the <code>ProviderProps&lt;T&gt;</code> type too. A provider is judged as a component element whose props are <code>{ value: T, children?: ReactNode }</code>. No new error code was added.</p>
+            <p>For custom hooks, the decision was to build nothing new and add no naming rule: a custom hook is a <code>fn</code> that calls a hook, held to D84 wherever it is called. D27 no longer says <code>@pure</code> makes a function callable from JSX. D82 and D85 were amended for the new rows and for G742. G635 and G742 closed with this release.</p>
+            <p>Not in it: under React 18, using a context as an element is left to <code>tsc</code> (G695), since Glyph has no error code yet for an element whose tag is not a component. A context made from a typed <code>const</code>, such as <code>createContext(M)</code> with <code>const M: Mode = "a"</code>, is a <code>Context&lt;Mode&gt;</code> to Glyph and a <code>Context&lt;"a"&gt;</code> to <code>tsc</code>, because <code>tsc</code> narrows the const (G743).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Contexts in a Glyph React app are typed from their defaults. Reading one into the wrong type, or passing a provider the wrong value, is an error as you type, and hover shows the context's type wherever it is used. Write your own hooks as ordinary functions that call hooks; they are checked like React's.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, on both React majors. Measured against 0.1.226 by running both versions (0.1.227's release build prints the same), the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1 (TS2322). Every new context refusal is one <code>tsc</code> makes. One refusal is Glyph's own (19's <code>tsc</code> accepts it): under React 19, a ref made with <code>useRef&lt;T&gt;(nullable.none())</code> for one tag and attached to another is E0211, as it already was under 18. Declare the ref for the tag it is attached to. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -417,6 +428,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/diary/react-19-context-and-custom-hooks/">How Glyph checks React 19, Context and custom hooks</a><span class="rel-rel-desc">Glyph knows React's hooks from a table. Why a React 19 project went unchecked, how Context got its types, and why a custom hook needs no keyword.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/releases/0.1.227/">Glyph 0.1.227</a></li>
           <li><a href="/versions/2026-12/#0.1.228">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

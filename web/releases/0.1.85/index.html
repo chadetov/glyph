@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A TLS dial you can bound · Glyph 0.1.85</title>
-    <meta name="description" content="Glyph 0.1.85: A TLS dial you can bound. An uptime monitor is the first program that cares what happens when a host accepts your connection and then says…" />
+    <title>TLS connect timeout so a silent host cannot hang a program · Glyph 0.1.85</title>
+    <meta name="description" content="Glyph 0.1.85 gives tls.connect a required deadline, so a host that accepts and then goes silent cannot hold a program open, and refuses clamped deadlines." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.85/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.85/" />
-    <meta property="og:title" content="A TLS dial you can bound · Glyph 0.1.85" />
-    <meta property="og:description" content="Glyph 0.1.85: A TLS dial you can bound. An uptime monitor is the first program that cares what happens when a host accepts your connection and then says…" />
+    <meta property="og:title" content="TLS connect timeout so a silent host cannot hang a program · Glyph 0.1.85" />
+    <meta property="og:description" content="Glyph 0.1.85 gives tls.connect a required deadline, so a host that accepts and then goes silent cannot hold a program open, and refuses clamped deadlines." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.85/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.85","item":"https://glyphlang.io/releases/0.1.85/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.85/#article","headline":"A TLS dial you can bound","description":"Glyph 0.1.85: A TLS dial you can bound. An uptime monitor is the first program that cares what happens when a host accepts your connection and then says…","url":"https://glyphlang.io/releases/0.1.85/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.85/#breadcrumb"},"version":"0.1.85","datePublished":"2026-08-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.85/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.85","item":"https://glyphlang.io/releases/0.1.85/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.85/#article","headline":"TLS connect timeout so a silent host cannot hang a program","description":"Glyph 0.1.85 gives tls.connect a required deadline, so a host that accepts and then goes silent cannot hold a program open, and refuses clamped deadlines.","url":"https://glyphlang.io/releases/0.1.85/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.85/#breadcrumb"},"version":"0.1.85","datePublished":"2026-08-25"}]}</script>
 
   </head>
   <body>
@@ -378,23 +378,22 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.85</p>
-      <h1 class="q-title">A TLS dial you can bound</h1>
+      <h1 class="q-title">TLS connect timeout so a silent host cannot hang a program</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.85</span>
         <time class="rel-date" datetime="2026-08-25">25 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.85 gives tls.connect a required deadline, so a host that accepts and then goes silent cannot hold a program open, and refuses clamped deadlines.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>An uptime monitor is the first program that cares what happens when a host accepts your connection and then says nothing. <code>tls.connect</code> had no deadline, so one unresponsive endpoint held the whole run open with no handle to close. It now takes one as a plain argument rather than an options field, so nothing can default it away, and refuses a deadline it cannot actually hold.</p>
-            <div class="code">
-              <span class="cap">A dial that cannot outlive its budget</span>
-<pre><span class="k">module</span> probe
+            <p>Glyph is a typed language that compiles to TypeScript, with TLS, TCP and DNS in its standard library since 0.1.79. An uptime monitor was the first program that cared what happens when a host accepts your connection and then says nothing. <code>tls.connect</code> had no deadline, so one unresponsive endpoint held the whole run open with no handle to close. It now takes one as a plain argument rather than an options field, so nothing can default it away, and refuses a deadline it cannot hold. This is a small release with one change.</p>
+<pre><code><span class="k">module</span> probe
 
 <span class="k">import</span> std/tls
 <span class="k">import</span> std/io
 
-<span class="cm">// the deadline is an argument, not an options field:</span>
-<span class="cm">// nothing downstream can default it away</span>
+<span class="c">// the deadline is an argument, not an options field:</span>
+<span class="c">// nothing downstream can default it away</span>
 <span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> reachable(host: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
   <span class="k">match</span> <span class="k">await</span> tls.connect(host, <span class="n">443</span>, <span class="n">3000</span>) {
     <span class="t">Ok</span>(conn) <span class="op">=&gt;</span> <span class="k">true</span>,
@@ -405,16 +404,27 @@
   }
 }
 
-<span class="cm">// and a deadline node would silently clamp is refused, rather</span>
-<span class="cm">// than failing in 1ms and blaming the 35 days you asked for:</span>
-<span class="cm">// "a TLS dial deadline must be at most 2147483647ms, got 3000000000"</span></pre>
-            </div>
+<span class="c">// and a deadline node would silently clamp is refused, rather</span>
+<span class="c">// than failing in 1ms and blaming the 35 days you asked for:</span>
+<span class="c">// "a TLS dial deadline must be at most 2147483647ms, got 3000000000"</span></code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>tls.connect</code> takes a required deadline.</strong> A dial that has not completed its handshake in time fails as an error you can match on, and the socket is destroyed rather than left holding the process open.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A deadline node cannot hold is refused, not silently clamped.</strong> Node truncates a <code>setTimeout</code> past 2147483647ms to 1ms, so asking for 35 days used to fail after a millisecond and report it as if the 35 days had elapsed. That now names the limit instead.</li>
-              <li><span class="tag known">Known</span> <strong>The deadline covers the socket, not name resolution.</strong> A dial still resolving a hostname has nothing for <code>destroy</code> to reach, so it can answer on time and still hold the process open. Documented rather than claimed shut, because we could not wedge a resolver to test it without changing machine config.</li>
-              <li><span class="tag known">Known</span> <strong><code>std/http</code> still bounds nothing by default.</strong> <code>get</code> and <code>post</code> take no deadline. A request against a listener that accepts and stays silent was still pending at 45 seconds. Same shape as this fix, and it needs its own release because the choice between a required deadline and a changed default is a change to a guarantee.</li>
+              <li><span class="tag added">Added</span> <code>tls.connect</code> takes a required deadline, measured from the call. A dial that has not completed its handshake in time fails as an error you can match on, and the socket is destroyed rather than left holding the process open. A deadline of 0 is an error, not a way to ask for no bound.</li>
+              <li><span class="tag fixed">Fixed</span> A deadline Node cannot hold is refused, not silently clamped. Node truncates a <code>setTimeout</code> past 2147483647ms to 1ms, so asking for 35 days used to fail after a millisecond and report it as if the 35 days had elapsed. That now names the limit instead.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The monitor, <code>pulse</code>, checks each endpoint under a deadline so one bad host cannot stall the run, and the deadline did not work against the case it exists for. A peer that accepts TCP and then sends nothing never finishes the handshake, so the promise never settled: next to <code>Ok</code> and <code>Err</code> there was a third outcome, never. The abandoned attempt held a handle, so a program whose last act was such a dial printed its final line and then had to be killed.</p>
+            <p>Racing a <code>timers.sleep</code> against the dial does not bound it. <code>task.race</code> leaves the loser running, which is survivable when the loser holds a socket you can close, and here it never produced one. The bound has to live on the dial, because only the dial can reach the socket.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G127. A scalar argument was chosen over an options record. <code>std/http</code> solved the same problem with a <code>Fetch</code> record, because an optional trailing parameter was the one shape the signature table could not model (G52). TLS will grow options, and each will break this signature again. The scalar won anyway, because a record field can be defaulted by whatever constructs the record, and the point is that nobody gets a dial without a bound. The decision is to revisit when the second option arrives.</p>
+            <p>Both ends of the range are refused, which the first cut got wrong; a clamped deadline passes every test that only checks the happy bound. Neither refusal carries the <code>host: </code> prefix that real network failures carry, so a caller logging the string cannot mistake a programming error for an endpoint being down. The test starts a listener that accepts and stays silent and requires the whole <code>glyph run</code> process to exit on its own. The sibling finding, that <code>std/http</code> ships the permissive default this release argues against, was filed as G128.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A TLS dial in Glyph always finishes within the time you gave it, as a value you match on. Two edges. The deadline covers the socket phase, not name resolution: a dial still resolving a hostname has nothing for <code>destroy</code> to reach, so it can answer on time and still hold the process open. And <code>std/http</code>'s <code>get</code> and <code>post</code> took no deadline in this version; a request against a listener that accepts and stays silent was still pending at 45 seconds.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but this is a breaking change to a stdlib signature: a two-argument <code>tls.connect(host, port)</code> no longer compiles. The error is <code>[E0213] wrong number of arguments: expected 3, found 2</code>, which does not mention a deadline, because the signature table stored only arity and a return type. Add a third argument, the deadline in milliseconds.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -427,6 +437,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
+          <li><a href="/releases/0.1.84/">Glyph 0.1.84</a></li>
           <li><a href="/versions/2026-08/#0.1.85">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

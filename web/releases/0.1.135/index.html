@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JSX text is read as text. · Glyph 0.1.135</title>
-    <meta name="description" content="Glyph 0.1.135: JSX text is read as text. Until now it went through the same lexer as code, so an apostrophe started a string, // started a comment, and a…" />
+    <title>Apostrophes and // in JSX text, read the way TSX reads them · Glyph 0.1.135</title>
+    <meta name="description" content="Glyph 0.1.135 reads JSX text as text, so an apostrophe or non-ASCII character no longer breaks a component, and spaces between children follow Babel." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.135/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.135/" />
-    <meta property="og:title" content="JSX text is read as text. · Glyph 0.1.135" />
-    <meta property="og:description" content="Glyph 0.1.135: JSX text is read as text. Until now it went through the same lexer as code, so an apostrophe started a string, // started a comment, and a…" />
+    <meta property="og:title" content="Apostrophes and // in JSX text, read the way TSX reads them · Glyph 0.1.135" />
+    <meta property="og:description" content="Glyph 0.1.135 reads JSX text as text, so an apostrophe or non-ASCII character no longer breaks a component, and spaces between children follow Babel." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.135/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.135","item":"https://glyphlang.io/releases/0.1.135/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.135/#article","headline":"JSX text is read as text.","description":"Glyph 0.1.135: JSX text is read as text. Until now it went through the same lexer as code, so an apostrophe started a string, // started a comment, and a…","url":"https://glyphlang.io/releases/0.1.135/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.135/#breadcrumb"},"version":"0.1.135","datePublished":"2026-11-17"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.135/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.135","item":"https://glyphlang.io/releases/0.1.135/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.135/#article","headline":"Apostrophes and // in JSX text, read the way TSX reads them","description":"Glyph 0.1.135 reads JSX text as text, so an apostrophe or non-ASCII character no longer breaks a component, and spaces between children follow Babel.","url":"https://glyphlang.io/releases/0.1.135/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.135/#breadcrumb"},"version":"0.1.135","datePublished":"2026-11-17"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.135</p>
-      <h1 class="q-title">JSX text is read as text.</h1>
+      <h1 class="q-title">Apostrophes and // in JSX text, read the way TSX reads them</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.135</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-17">17 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.135 reads JSX text as text, so an apostrophe or non-ASCII character no longer breaks a component, and spaces between children follow Babel.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>JSX text is read as text. Until now it went through the same lexer as code, so an apostrophe started a string, <code>//</code> started a comment, and a <code>"</code> could swallow markup up to the next one. The parser now asks the lexer to read text raw, from a tag up to the next <code>{</code> or <code>&lt;</code>, the way TypeScript does.</p>
-
+            <p>Glyph is a typed language that compiles to readable TypeScript and supports JSX in its React components. Until now JSX text went through the same lexer as code, so an apostrophe started a string, <code>//</code> started a comment, and a <code>"</code> could swallow markup up to the next one. The parser now asks the lexer to read text raw, from a tag up to the next <code>{</code> or <code>&lt;</code>, the way TypeScript does.</p>
             <div class="code">
               <span class="cap">notes.glyph</span>
 <pre><span class="k">pub</span> <span class="k">component</span> <span class="t">Notes</span>() {
@@ -400,30 +400,26 @@
   &lt;/<span class="t">div</span>&gt;
 }</pre>
             </div>
-
-            <h3>What text can hold</h3>
-            <p>Anything except <code>{</code> and <code>&lt;</code>, with four refusals, all reported as E0012 with the character named:</p>
+            <p>Text can hold anything except <code>{</code> and <code>&lt;</code>, with four refusals, all reported as <code>E0012</code> with the character named:</p>
             <ul>
               <li><code>}</code> and <code>&gt;</code>, which TSX refuses too. Write <code>{"}"}</code> or <code>{"&gt;"}</code>.</li>
               <li><code>//</code>. TSX reads it as text and Glyph used to read it as a comment, so either reading would silently change some program. Write a string child, <code>{"see http://example.com"}</code>, or put a comment in a child of its own as above.</li>
-              <li>An HTML entity such as <code>&amp;amp;</code> or <code>&amp;nbsp;</code>. TSX decodes entities and Glyph emits text as written, so the same characters would render differently. Write the character itself, or <code>{"\u{A0}"}</code> for an invisible one; the error names the character the entity stands for and how to write it. An <code>&amp;</code> that does not start an entity, as in <code>Tom &amp; Jerry</code>, is text.</li>
+              <li>An HTML entity such as <code>&amp;amp;</code> or <code>&amp;nbsp;</code>. TSX decodes entities and Glyph emits text as written, so the same characters would render differently. Write the character itself, or <code>{"\u{A0}"}</code> for an invisible one; the error names the character the entity stands for. An <code>&amp;</code> that does not start an entity, as in <code>Tom &amp; Jerry</code>, is text.</li>
             </ul>
-            <p>A <code>&gt;=</code> glued to a tag is split where text follows it, so <code>&lt;p&gt;=x&lt;/p&gt;</code> is the text <code>=x</code>. After the outermost element it is still an error.</p>
+            <p>A <code>&gt;=</code> glued to a tag is split where text follows it, so <code>&lt;p&gt;=x&lt;/p&gt;</code> is the text <code>=x</code>. Separately, a character the lexer does not accept, such as <code>é</code> in code outside a string, crashed <code>glyph check</code> with exit code 101; it is reported as an error at that character now.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.134 and this build on the same programs. These compiled before and are refused now (E0012): <code>}</code> or <code>&gt;</code> in text, <code>//</code> in text when the closing tag is on a later line, and <code>//</code> inside quotes in text, as in <code>see "http://x.com" now</code>. These were refused and compile now: an apostrophe, an unpaired <code>"</code>, <code>\</code>, <code>/*</code>, <code>;</code>, <code>#</code> or a backtick in text, and <code>=</code> right after a tag. Any non-ASCII character in JSX text (<code>é</code>, <code>’</code>, <code>—</code>, an emoji) crashed 0.1.134 with exit code 101 and compiles now. An entity was E0001 and is E0012.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Text in a component is prose, and prose has apostrophes. <code>&lt;p&gt;don't stop&lt;/p&gt;</code> did not compile, and any non-ASCII character in JSX text, such as <code>é</code>, <code>’</code> or an emoji, crashed 0.1.134. The scanner rests on the on-demand lexer that shipped in 0.1.134 for this purpose.</p>
 
-            <h3>Same program, different output</h3>
-            <p>Some programs compile under both versions and emit different TypeScript. In each case the new output is what Babel's JSX whitespace rule gives:</p>
-            <ul>
-              <li>Whitespace on one line between or around children is kept as a child. <code>&lt;p&gt;{first} {last}&lt;/p&gt;</code> renders <code>John Doe</code>; 0.1.134 dropped the space and rendered <code>JohnDoe</code>. The same goes for <code>&lt;b&gt;x&lt;/b&gt; &lt;i&gt;y&lt;/i&gt;</code>, a space before <code>&lt;/p&gt;</code>, and <code>&lt;p&gt; &lt;/p&gt;</code>. Whitespace that contains a line break, like the indentation between tags, is still dropped.</li>
-              <li>Text over several lines in a module-level <code>const</code> is one child, <code>"a b"</code>. It was two, <code>"a", "b"</code>, which rendered as <code>ab</code>. Inside a function it was already right.</li>
-              <li>A pair of <code>"</code> across tags, as in <code>say "&lt;b&gt;hi&lt;/b&gt;" now</code>, gives the <code>&lt;b&gt;</code> element. It used to be one string with the markup inside it.</li>
-            </ul>
-            <p>None of these shapes occurs in the repository: every <code>.glyph</code> file in it and all 32 example apps emit byte for byte what 0.1.134 emitted. Our release review found the whitespace case, so before upgrading look in your own components for spaces that sit on one line between a <code>}</code> or <code>&gt;</code> and the next <code>{</code> or <code>&lt;</code>, and between a tag and an <code>{expression}</code> it holds.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The release closes G317 (apostrophes, unpaired quotes, backslashes and the rest are text), G319 (<code>}</code> and <code>&gt;</code> refused), G318 (<code>//</code> refused, stricter than TSX, because 0.1.134 read it as a comment and either silent reading would change some program), G320 and G321 (with the scanner) and G330 (the non-ASCII crash). D6 and D14 were amended. Entities are refused rather than decoded because Glyph emits text as written, and decoding in one place and not another would make the same characters render differently.</p>
+            <p>Whitespace now follows Babel's JSX rule, so some programs that compile under both versions emit different TypeScript. Whitespace on one line between or around children is kept as a child: <code>&lt;p&gt;{first} {last}&lt;/p&gt;</code> renders <code>John Doe</code>, where 0.1.134 dropped the space and rendered <code>JohnDoe</code>. Whitespace containing a line break, like indentation between tags, is still dropped. Text over several lines in a module-level <code>const</code> is one child, <code>"a b"</code>, where it was two and rendered <code>ab</code>. And a pair of <code>"</code> across tags, as in <code>say "&lt;b&gt;hi&lt;/b&gt;" now</code>, gives the <code>&lt;b&gt;</code> element instead of one string with markup inside it.</p>
 
-            <h3>Also fixed</h3>
-            <p>A character the lexer does not accept, such as <code>é</code> in code outside a string, crashed <code>glyph check</code> with exit code 101 in 0.1.134. It is reported as an error at that character now.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Write text in components as you would in TSX. Before upgrading, look in your components for spaces on one line between a <code>}</code> or <code>&gt;</code> and the next <code>{</code> or <code>&lt;</code>: those now render. None of these shapes occurs in the repository; the release review found the whitespace case.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, established by running the published 0.1.134 and this build on the same programs. These compiled before and are refused now with <code>E0012</code>: <code>}</code> or <code>&gt;</code> in text, <code>//</code> in text when the closing tag is on a later line, and <code>//</code> inside quotes in text. These were refused and compile now: an apostrophe, an unpaired <code>"</code>, <code>\</code>, <code>/*</code>, <code>;</code>, <code>#</code> or a backtick in text, and <code>=</code> right after a tag. Non-ASCII text that crashed with exit 101 compiles. An entity was <code>E0001</code> and is <code>E0012</code>. Every <code>.glyph</code> file in the repository and all 32 apps emit byte for byte what 0.1.134 emitted.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -436,6 +432,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/releases/0.1.134/">Glyph 0.1.134</a></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
           <li><a href="/versions/2026-11/#0.1.135">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

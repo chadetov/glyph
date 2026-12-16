@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A sort of numbers needs a comparator · Glyph 0.1.177</title>
-    <meta name="description" content="Glyph 0.1.177: A sort of numbers needs a comparator. JavaScript&#x27;s sort() with no comparator compares elements as strings, so [100, 9, 25].sort() gives…" />
+    <title>JavaScript sort() sorts numbers as strings: now an error · Glyph 0.1.177</title>
+    <meta name="description" content="Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.177/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.177/" />
-    <meta property="og:title" content="A sort of numbers needs a comparator · Glyph 0.1.177" />
-    <meta property="og:description" content="Glyph 0.1.177: A sort of numbers needs a comparator. JavaScript&#x27;s sort() with no comparator compares elements as strings, so [100, 9, 25].sort() gives…" />
+    <meta property="og:title" content="JavaScript sort() sorts numbers as strings: now an error · Glyph 0.1.177" />
+    <meta property="og:description" content="Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.177/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.177","item":"https://glyphlang.io/releases/0.1.177/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.177/#article","headline":"A sort of numbers needs a comparator","description":"Glyph 0.1.177: A sort of numbers needs a comparator. JavaScript's sort() with no comparator compares elements as strings, so [100, 9, 25].sort() gives…","url":"https://glyphlang.io/releases/0.1.177/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.177/#breadcrumb"},"version":"0.1.177","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.177/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.177","item":"https://glyphlang.io/releases/0.1.177/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.177/#article","headline":"JavaScript sort() sorts numbers as strings: now an error","description":"Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you.","url":"https://glyphlang.io/releases/0.1.177/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.177/#breadcrumb"},"version":"0.1.177","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,26 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.177</p>
-      <h1 class="q-title">A sort of numbers needs a comparator</h1>
+      <h1 class="q-title">JavaScript sort() sorts numbers as strings: now an error</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.177</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>JavaScript's <code>sort()</code> with no comparator compares elements as strings, so <code>[100, 9, 25].sort()</code> gives <code>[100, 25, 9]</code>. <code>tsc</code> accepts it and so did Glyph. It is one of the easiest bugs for an agent to write and one of the hardest to spot in review, because the call looks right.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript and refuses a set of mistakes <code>tsc</code> accepts. This release adds one of the oldest in JavaScript.</p>
+<p>JavaScript's <code>sort()</code> with no comparator compares elements as strings, so <code>[100, 9, 25].sort()</code> gives <code>[100, 25, 9]</code>. <code>tsc</code> accepts it and so did Glyph. It is easy to write and hard to spot in review, because the call looks right.</p>
+<p>Now <code>sort()</code> and <code>toSorted()</code> with no comparator are E0243 unless the elements are text: a <code>string</code>, a string-literal union, a refined string, or an alias of one. Numbers, <code>int</code>, <code>bigint</code>, <code>bool</code>, records, unions, <code>Option</code> and an unbounded type parameter are all refused. A generic <code>T: string</code> sorts as text; <code>T: Named</code> is refused. <code>array.sort</code> already required a comparator and is unchanged.</p>
+<p>The help writes the comparator for you in the form you used: <code>mut xs.sort(fn(a: number, b: number) -&gt; number { return a - b })</code> for numbers, the same with <code>int</code>, and a named <code>cmp</code> with its type for anything else, negative when <code>a</code> comes first. For <code>toSorted</code> it suggests <code>array.sort(xs, ...)</code>, because the TypeScript target Glyph emits (es2022) has no <code>toSorted</code> and <code>tsc</code> refuses it (TS2550).</p>
 
-            <p>Now <code>sort()</code> and <code>toSorted()</code> with no comparator are E0243 unless the elements are text: a <code>string</code>, a string-literal union, a refined string, or an alias of one. Numbers, <code>int</code>, <code>bigint</code>, records, unions, <code>Option</code> and an unbounded type parameter are all refused. A generic <code>T: string</code> sorts as text; <code>T: Named</code> is refused. <code>array.sort</code> already required a comparator and is unchanged.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>The default sort order is correct only for strings, and nothing in the call says which order you get (G388). The repository's catalogue of TypeScript mistakes carried this as a case: a list of numbers sorted as text, with <code>tsc --strict</code> passing it. With this release that case is refused.</p>
 
-            <p>The help writes the comparator for you in the form you used: <code>mut xs.sort(fn(a: number, b: number) -&gt; number { return a - b })</code> for numbers, the same with <code>int</code>, and a named <code>cmp</code> with its type for anything else. For <code>toSorted</code> it suggests <code>array.sort(xs, ...)</code>, because the TypeScript target Glyph emits (es2022) has no <code>toSorted</code> and <code>tsc</code> refuses it.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>The rule lives in E0243. A receiver the checker cannot type is not judged, and a bounded type parameter is read through its bound (0.1.173), so <code>T: Tier</code> sorts as text. A <code>bigint</code> gets the named-<code>cmp</code> help rather than <code>a - b</code>, since subtracting two of them does not give a <code>number</code>. A <code>.slice()</code> before the sort is dropped from the suggested copy, since <code>array.sort</code> copies already. A test applies every help for every refused type and runs the full check, <code>tsc</code> included.</p>
+<p>E0240, which asks for <code>mut</code> on a sort in place, now suggests the comparator form too, and <code>glyph fix</code> no longer adds the <code>mut</code> on its own there, since that would leave a sort E0243 refuses. Glyph's checker still typed a <code>bigint</code> as <code>number</code> in this release; that was filed as G500 and fixed in 0.1.183. This closes G388.</p>
 
-            <p>E0240, which asks for <code>mut</code> on a sort in place, now suggests the comparator form too, and <code>glyph fix</code> no longer adds the <code>mut</code> on its own there, since that would leave a sort E0243 refuses.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>Every sort of numbers, dates or records in your code states its order. Strings still sort with a bare <code>sort()</code>, which is the one case where the default does what it looks like.</p>
 
-            <p>Glyph's checker still types a <code>bigint</code> as <code>number</code>. That is G500.</p>
-
-            <h3>Breaking</h3>
-            <p>Yes. <code>mut scores.sort()</code> on <code>[100, 9, 25]</code> exits 0 under 0.1.176 with <code>check --no-tsc</code> and with full <code>check</code>, and 1 under 0.1.177. Across 286 tracked programs the only change is the catch case written to show this bug, which is now refused.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. <code>mut scores.sort()</code> on <code>[100, 9, 25]</code> exits 0 under the published 0.1.173 (and 0.1.171 and 0.1.170) with <code>check --no-tsc</code> and with full <code>check</code>, and 1 under 0.1.177. Across 286 tracked programs the only change is the catch case written to show this bug, which is now refused. Paste the comparator the help writes.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -410,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/catches/">What TypeScript lets through and Glyph catches</a><span class="rel-rel-desc">Code AI agents write that passes tsc --strict, each shown beside the same program in Glyph with the real compiler output. A build gate re-runs every case.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.160/">Glyph 0.1.160</a></li>
           <li><a href="/versions/2026-11/#0.1.177">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

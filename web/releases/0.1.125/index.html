@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>This release is about React components. · Glyph 0.1.125</title>
-    <meta name="description" content="Glyph 0.1.125: This release is about React components. Three programs passed glyph check with tsc in the loop under 0.1.124 and were broken when they…" />
+    <title>React component bugs: ui.Button tags and missing props · Glyph 0.1.125</title>
+    <meta name="description" content="Glyph 0.1.125 fixes a namespaced component emitted as a string tag and an element with no attributes passing null props, and names a missing required prop." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.125/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.125/" />
-    <meta property="og:title" content="This release is about React components. · Glyph 0.1.125" />
-    <meta property="og:description" content="Glyph 0.1.125: This release is about React components. Three programs passed glyph check with tsc in the loop under 0.1.124 and were broken when they…" />
+    <meta property="og:title" content="React component bugs: ui.Button tags and missing props · Glyph 0.1.125" />
+    <meta property="og:description" content="Glyph 0.1.125 fixes a namespaced component emitted as a string tag and an element with no attributes passing null props, and names a missing required prop." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.125/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.125","item":"https://glyphlang.io/releases/0.1.125/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.125/#article","headline":"This release is about React components.","description":"Glyph 0.1.125: This release is about React components. Three programs passed glyph check with tsc in the loop under 0.1.124 and were broken when they…","url":"https://glyphlang.io/releases/0.1.125/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.125/#breadcrumb"},"version":"0.1.125","datePublished":"2026-10-11"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.125/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.125","item":"https://glyphlang.io/releases/0.1.125/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.125/#article","headline":"React component bugs: ui.Button tags and missing props","description":"Glyph 0.1.125 fixes a namespaced component emitted as a string tag and an element with no attributes passing null props, and names a missing required prop.","url":"https://glyphlang.io/releases/0.1.125/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.125/#breadcrumb"},"version":"0.1.125","datePublished":"2026-10-11"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.125</p>
-      <h1 class="q-title">This release is about React components.</h1>
+      <h1 class="q-title">React component bugs: ui.Button tags and missing props</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.125</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-10-11">11 Oct 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.125 fixes a namespaced component emitted as a string tag and an element with no attributes passing null props, and names a missing required prop.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>This release is about React components. Three programs passed <code>glyph check</code> with <code>tsc</code> in the loop under 0.1.124 and were broken when they ran: a component reached through <code>import ui</code> was emitted as a string tag and never called, an element with no attributes passed <code>null</code> as its props, and an unexported component reached through a namespace was accepted. All three are Glyph diagnostics now. It is breaking for that reason, and for two more programs that 0.1.124 left to <code>tsc</code>: a component whose parameter is not a record, and an element missing a required prop. Each was established by running 0.1.124 and this build on the same program.</p>
-
-            <h3>A dotted element is a component</h3>
+            <p>Glyph is a typed language that compiles to readable TypeScript and can declare React components with <code>component</code> and JSX. This release is about those components. Three programs passed <code>glyph check</code> with <code>tsc</code> in the loop under 0.1.124 and were broken when they ran; all three are Glyph diagnostics now.</p>
             <p>An element was classified by the first character of its name, so <code>&lt;ui.Button /&gt;</code> under <code>import ui</code> was treated like <code>&lt;div&gt;</code> and emitted as <code>createElement("ui.Button", ...)</code>. React rendered an unknown tag, <code>tsc</code> accepted a string tag with any props, and the only diagnostic was a wrong "unused import <code>ui</code>".</p>
             <div class="code">
               <span class="cap">import ui, then a wrong attribute</span>
@@ -398,10 +397,8 @@
 <span class="add">// 0.1.125: <span class="e">[E0211]</span> expected <span class="q">`Variant`</span>, found <span class="q">`"nope"`</span>           (exit 1)
 //          renders &lt;button&gt;go&lt;/button&gt; once the value is fixed</span></pre>
             </div>
-            <p>A dotted name is a component whatever the case of its base, which is TypeScript's rule for a member-expression tag. One classifier now decides it, where the resolver and the emitter each kept their own copy. The base resolves like any name, the props check reaches the component through a namespace or an aliased import, and the member goes through the same export check <code>ui.Button</code> does as a value, so <code>&lt;ui.Nope /&gt;</code> and an unexported component are E0105.</p>
-
-            <h3>A missing required prop is named, even with no attributes</h3>
-            <p>A record literal or an element missing a required field was refused as <code>found `record`</code>, or at the element not at all. The diagnostic now names what is missing, in the message and in a <code>missing_fields</code> list on <code>--json</code>, <code>--agent</code> and the MCP diagnostics.</p>
+            <p>A dotted name is now a component whatever the case of its base, which is TypeScript's rule for a member-expression tag. One classifier decides it, where the resolver and the emitter kept separate copies. <code>&lt;ui.Nope /&gt;</code> and an unexported component reached through a namespace are <code>E0105</code>.</p>
+            <p>A record literal or an element missing a required field now names what is missing, in the message and in a <code>missing_fields</code> list on <code>--json</code>, <code>--agent</code> and the MCP diagnostics.</p>
             <div class="code">
               <span class="cap">glyph check, with tsc</span>
 <pre>&lt;Button label="go" /&gt;
@@ -410,16 +407,22 @@
 <span class="add">// 0.1.125: <span class="e">[E0211]</span> expected <span class="q">`Props`</span>, found <span class="q">`record`</span>: missing field <span class="q">`variant`</span>
 //          <span class="e">[E0211]</span> expected <span class="q">`Props`</span>, found <span class="q">`record`</span>: missing fields <span class="q">`variant`</span>, <span class="q">`label`</span></span></pre>
             </div>
-            <p>The second line is the one that mattered. An element with no attributes was emitted with <code>null</code> props, and React's types accept <code>null</code> for any component, so <code>&lt;Button /&gt;</code> against required props passed <code>tsc --strict</code> and the component read <code>undefined</code> when it rendered. It passes <code>{}</code> now, so <code>tsc</code> refuses it too, and Glyph asks every component element without a spread for its required props. A <code>?</code> prop may be left out. A required <code>children</code> prop is reported missing even when children are written between the tags, because they are passed outside the props object; <code>tsc</code> says the same, and the message should explain it and does not yet.</p>
+            <p>The second line is the one that mattered. An element with no attributes was emitted with <code>null</code> props, and React's types accept <code>null</code> for any component, so <code>&lt;Button /&gt;</code> against required props passed <code>tsc --strict</code> and the component read <code>undefined</code> when it rendered. It passes <code>{}</code> now, so <code>tsc</code> refuses it too.</p>
+            <p><code>component Greeting(name: string)</code> was accepted although no element could render it, since React hands a component one props object. It is <code>E0229</code> at the parameter for a primitive, a union, an array, a <code>Nullable</code> or a function type. A record, an alias of one, an imported record and an <code>interface</code> are accepted.</p>
+            <p>References, rename and impact now see an element at its name, in the opening and closing tag alike. Before, <code>glyph query references</code> found <code>&lt;Button&gt;</code> under a named import and missed <code>&lt;ui.Button&gt;</code>, and a rename wrote the new name over the attributes and children. Hover on <code>Button</code> in <code>&lt;ui.Button&gt;</code> answers the component's type.</p>
 
-            <h3>A component takes one props record</h3>
-            <p><code>component Greeting(name: string)</code> was accepted, and no element could ever render it: React hands a component the one props object its element builds. It is E0229 at the parameter now, for a primitive, a string-literal union, a tagged union, an array, a <code>Nullable</code> or a function type. A record, an alias of one, an imported record and an <code>interface</code> are props records. <code>unknown</code> and a bare generic draw nothing, because the checker cannot prove they are not records. A function that returns JSX and is called directly is an <code>fn</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Each of these was green under every check and wrong at run time, or answered differently depending on how a component was imported. Glyph's rule is that the import spelling must not change a guarantee, and a component reached through a namespace was the case it had not reached. Two concurrent <code>glyph check</code> runs could also fail each other through a shared temp directory: 2,000 concurrent checks gave 3 failures, and 4,000 give none now that each owns its directory.</p>
 
-            <h3>References, rename and impact see an element at its name</h3>
-            <p>After the classification fix, <code>glyph query references</code> on a component still listed a use written <code>&lt;Button&gt;</code> under a named import and missed the same use written <code>&lt;ui.Button&gt;</code>, so the answer depended on how the component was imported, and <code>glyph_impact</code> missed the site. The named case was wrong too: it recorded the whole element, so a rename wrote the new name over the attributes and children, and the closing tag was never recorded. Every element is now recorded at its name, in the opening and closing tag alike. Rename rewrites both tags, and impact counts one site per element. Hover on <code>Button</code> in <code>&lt;ui.Button&gt;</code> answers the component's type instead of <code>null</code>. Two explanations in the impact table were false for an element and an import line, and each now has its own; the verdicts did not change.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The release closes G242 (the dotted element), G243 (<code>E0229</code>), G240 (missing props named), G244 (relations at the element's name) and G252 (the concurrent checks). For <code>E0229</code>, <code>unknown</code> and a bare generic draw nothing, because the checker cannot prove they are not records; whether that is the right reading is G246. A function that returns JSX and is called directly should be an <code>fn</code>.</p>
+            <p>A required <code>children</code> prop is reported missing even when children are written between the tags, because they are passed outside the props object; <code>tsc</code> says the same, and the message does not yet explain it. Several edges were filed: the props type still displays as <code>record</code> before its missing-field list (G245), <code>glyph_impact</code> does not decide an element site (G251) or an import line (G250), go-to-definition on a namespace member answers <code>null</code> (G249), and a documented type still names React's class type, which <code>tsc</code> refuses (G247). Publishing moved to npm trusted publishing, so no npm token is stored, and the release job proves each package's publisher through the same exchange a publish makes before publishing.</p>
 
-            <h3>Smaller things</h3>
-            <p>Two <code>glyph check</code> runs at the same time could fail each other with <code>io error reading .../glyph-check-scratch/&lt;pid&gt;-0/: Invalid argument</code>: each staged under a shared temp directory and removed it on the way out. 2,000 concurrent checks gave 3 such failures; each check now owns its own directory, and 4,000 gave none. Publishing moved to npm trusted publishing, so no npm token is stored anywhere, and before the first package is published the release job proves each of the six packages' publisher through the same OIDC exchange a publish makes. Across the 31 apps and the examples, every exit code and diagnostic code is the same under both versions, with and without <code>tsc</code>.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you write React in Glyph, a component reached as <code>ui.Button</code> renders, a forgotten required prop is an error naming it, and renaming a component rewrites its tags. Give each component a single props record.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, established by running 0.1.124 and this build on the same programs. The three run-time failures above, plus a component whose parameter is not a record and an element missing a required prop, each go from exit 0 to exit 1. Across the 31 apps and the examples, every exit code and diagnostic code is the same under both versions, with and without <code>tsc</code>. Wrap a bare component parameter in a record and pass the props the message names.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -432,6 +435,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
+          <li><a href="/releases/0.1.124/">Glyph 0.1.124</a></li>
           <li><a href="/versions/2026-10/#0.1.125">Every release of October 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

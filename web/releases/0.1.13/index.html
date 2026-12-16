@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Close the boundary · Glyph 0.1.13</title>
-    <meta name="description" content="Glyph 0.1.13: Close the boundary. The type check is no longer silently optional. glyph run, build, and publish now stop with a non-zero exit when tsc is…" />
+    <title>Missing tsc fails the build; unknown annotations are errors · Glyph 0.1.13</title>
+    <meta name="description" content="Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.13/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.13/" />
-    <meta property="og:title" content="Close the boundary · Glyph 0.1.13" />
-    <meta property="og:description" content="Glyph 0.1.13: Close the boundary. The type check is no longer silently optional. glyph run, build, and publish now stop with a non-zero exit when tsc is…" />
+    <meta property="og:title" content="Missing tsc fails the build; unknown annotations are errors · Glyph 0.1.13" />
+    <meta property="og:description" content="Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.13/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.13","item":"https://glyphlang.io/releases/0.1.13/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.13/#article","headline":"Close the boundary","description":"Glyph 0.1.13: Close the boundary. The type check is no longer silently optional. glyph run, build, and publish now stop with a non-zero exit when tsc is…","url":"https://glyphlang.io/releases/0.1.13/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.13/#breadcrumb"},"version":"0.1.13","datePublished":"2026-07-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.13/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.13","item":"https://glyphlang.io/releases/0.1.13/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.13/#article","headline":"Missing tsc fails the build; unknown annotations are errors","description":"Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221.","url":"https://glyphlang.io/releases/0.1.13/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.13/#breadcrumb"},"version":"0.1.13","datePublished":"2026-07-24"}]}</script>
 
   </head>
   <body>
@@ -378,19 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.13</p>
-      <h1 class="q-title">Close the boundary</h1>
+      <h1 class="q-title">Missing tsc fails the build; unknown annotations are errors</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.13</span>
         <time class="rel-date" datetime="2026-07-24">24 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag changed">Changed</span> The type check is no longer silently optional. <code>glyph run</code>, <code>build</code>, and <code>publish</code> now stop with a non-zero exit when <code>tsc</code> is missing instead of quietly running unchecked. Pass <code>--no-check</code> if you really want to skip it.</li>
+            <p>Glyph is a language that reads like TypeScript and compiles to it, with its own checker in front of <code>tsc</code>. 0.1.13 closes two places where a check the compiler advertised could be skipped without anyone noticing.</p>
+            <ul class="changelist">
+              <li><span class="tag changed">Changed</span> The type check is no longer silently optional. <code>glyph run</code>, <code>build</code>, and <code>publish</code> now stop with a non-zero exit when <code>tsc</code> is missing instead of quietly running unchecked. Pass <code>--no-check</code> if you want to skip it.</li>
               <li><span class="tag added">Added</span> An unknown annotation is now a hard error (<code>E0221</code>). A typo like <code>@puer</code> no longer compiles as if it meant something; the recognized set is <code>@example</code>, <code>@doc</code>, <code>@redact</code>, <code>@open</code>, <code>@pure</code>, <code>@public</code>.</li>
               <li><span class="tag changed">Changed</span> The manifesto states the productivity claim as a hypothesis to measure, not a number we have earned. No figure until the study runs.</li>
               <li><span class="tag added">Added</span> A CI gate that keeps every package version in sync and flags when the published npm release falls behind the repo.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The <code>tsc</code> pass over emitted TypeScript is part of the guarantee Glyph makes. Before this release, on a machine without TypeScript, <code>run</code>, <code>build</code> and <code>publish</code> printed a warning and carried on, so the check vanished and the build still looked green. An annotation typo had the same shape of problem: the spec said an unknown annotation is an error, the typechecker's own comment said it already was, and <code>@puer</code> compiled anyway, looking like it meant <code>@pure</code>.</p>
+            <p>The version gate exists because a half-bumped release, with the Rust crate and the npm packages on different numbers, is easy to ship by accident, and a reviewer had once evaluated a package that was two versions behind the repository.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The annotation rule is D27, now enforced as written. On the checked path, which is the default, a missing <code>tsc</code> is an exit with a message pointing at <code>--no-check</code>; <code>publish</code> refuses outright, because shipping an unchecked package quietly is the one thing it must not do. Skipping the check is still possible, but only when you ask for it by name.</p>
+            <p>The release was planned with six items and shipped four. Typing Node builtins without an install, and deciding what happens when an imported <code>.d.ts</code> type sits in a <code>.parse</code> position, both needed design work and moved to a later release. Node builtins typecheck without an install from <a href="/releases/0.1.15/">0.1.15</a>.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If the compiler reports a clean build, the <code>tsc</code> pass ran. If an annotation compiles, the compiler knows what it means. Install TypeScript in any project that builds with Glyph. This is an old release; use the newest version to try Glyph today.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The notes show two ways a setup that worked under 0.1.12 now stops: a build on a machine without <code>tsc</code> exits non-zero (install <code>typescript</code>, or pass <code>--no-check</code> deliberately), and a file with an annotation outside the recognized set is E0221 (fix the spelling or remove it).</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -403,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
+          <li><a href="/releases/0.1.14/">Glyph 0.1.14</a></li>
           <li><a href="/versions/2026-07/#0.1.13">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The emitted imports survive having their types stripped · Glyph 0.1.75</title>
-    <meta name="description" content="Glyph 0.1.75: The emitted imports survive having their types stripped. Found by an application built outside this project: a tic-tac-toe game whose…" />
+    <title>Type-only imports broke node --strip-types and Bun builds · Glyph 0.1.75</title>
+    <meta name="description" content="Glyph 0.1.75 marks type-only names in emitted imports with import type, so output links under swc, node --strip-types, Bun and verbatimModuleSyntax." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.75/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.75/" />
-    <meta property="og:title" content="The emitted imports survive having their types stripped · Glyph 0.1.75" />
-    <meta property="og:description" content="Glyph 0.1.75: The emitted imports survive having their types stripped. Found by an application built outside this project: a tic-tac-toe game whose…" />
+    <meta property="og:title" content="Type-only imports broke node --strip-types and Bun builds · Glyph 0.1.75" />
+    <meta property="og:description" content="Glyph 0.1.75 marks type-only names in emitted imports with import type, so output links under swc, node --strip-types, Bun and verbatimModuleSyntax." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.75/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.75","item":"https://glyphlang.io/releases/0.1.75/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.75/#article","headline":"The emitted imports survive having their types stripped","description":"Glyph 0.1.75: The emitted imports survive having their types stripped. Found by an application built outside this project: a tic-tac-toe game whose…","url":"https://glyphlang.io/releases/0.1.75/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.75/#breadcrumb"},"version":"0.1.75","datePublished":"2026-08-14"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.75/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.75","item":"https://glyphlang.io/releases/0.1.75/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.75/#article","headline":"Type-only imports broke node --strip-types and Bun builds","description":"Glyph 0.1.75 marks type-only names in emitted imports with import type, so output links under swc, node --strip-types, Bun and verbatimModuleSyntax.","url":"https://glyphlang.io/releases/0.1.75/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.75/#breadcrumb"},"version":"0.1.75","datePublished":"2026-08-14"}]}</script>
 
   </head>
   <body>
@@ -378,19 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.75</p>
-      <h1 class="q-title">The emitted imports survive having their types stripped</h1>
+      <h1 class="q-title">Type-only imports broke node --strip-types and Bun builds</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.75</span>
         <time class="rel-date" datetime="2026-08-14">14 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.75 marks type-only names in emitted imports with import type, so output links under swc, node --strip-types, Bun and verbatimModuleSyntax.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Found by an application built outside this project: a tic-tac-toe game whose engine and AI are 3,377 lines of Glyph running in a Web Worker.</p>
+            <p>Glyph is a typed language that compiles to plain TypeScript modules, and those modules have to work with whatever tool turns TypeScript into JavaScript. This small release fixes one defect found by an application built outside the project: a tic-tac-toe game whose engine and AI are 3,377 lines of Glyph running in a Web Worker.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A name with no runtime binding is no longer emitted as a value import.</strong> <code>import std/option { Option, Some, None }</code> emitted <code>import { Option, Some, None }</code>, and <code>Option</code> is a type: it has nothing behind it at run time. <code>tsc</code> quietly drops such a name, which is why every build was green. A type <em>stripper</em> does not, and the import then fails to link against a module that genuinely has no such export. Every emitted import now marks those names <code>import { type Option, Some, None }</code>, which is the spelling a tool with no type information can act on.</li>
+              <li><span class="tag fixed">Fixed</span> A name with no runtime binding is no longer emitted as a value import. <code>import std/option { Option, Some, None }</code> emitted <code>import { Option, Some, None }</code>, and <code>Option</code> is a type: it has nothing behind it at run time. <code>tsc</code> quietly drops such a name, which is why every build was green. A type stripper does not, and the import then fails to link against a module that has no such export. Every emitted import now marks those names <code>import { type Option, Some, None }</code>, which is the spelling a tool with no type information can act on.</li>
             </ul>
-            <p>This affected two kinds of name. The standard library declares 25 of them across 16 modules, and a table now lists them with a check that fails in both directions: a name missing from it emits unmarked and will not link, and a value name wrongly added would be dropped and take a binding the program needs with it. The second kind was missed on the first attempt and found by re-testing against the application rather than the reduced case: a Glyph <strong>plain alias</strong> like <code>type Board = Array&lt;Cell&gt;</code> emits a type and nothing else, where a record or tagged union also ships a validator under the same name.</p>
-            <p>If you build with a bundler that already elides unused type imports, such as esbuild, nothing changes for you. If you use a stripper (<code>swc</code>, <code>node --strip-types</code>, Bun) or set <code>verbatimModuleSyntax</code>, this is the difference between an output that links and one that does not. The whole emitted tree, runtime included, is now clean under <code>verbatimModuleSyntax</code>.</p>
+            <p>Two kinds of name were affected. The standard library declares 25 of them across 16 modules. The second kind was a Glyph plain alias like <code>type Board = Array&lt;Cell&gt;</code>, which emits a type and nothing else, where a record or tagged union also ships a validator under the same name.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The outside app came back with 198 passing examples and a 487-line build tool it had written to get its output into a browser. Every step in that file is something the compiler did not do, and this was the step that was a defect rather than a missing feature: a hard ESM link error at run time from a build that type-checked. It is also error <code>TS1484</code> under <code>verbatimModuleSyntax</code>, and the runtime's own sources had the same problem.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G114. Emitting <code>import type</code> for a name the source module exports only as a type is the fix. The standard library's type-only names are kept in a table with a check that fails in both directions: a name missing from the table emits unmarked and will not link, and a value name wrongly added would be dropped and take a binding the program needs with it.</p>
+            <p>The fix took two passes. The plain-alias case was missed on the first attempt and found by re-testing against the application rather than the reduced case. The runtime's own sources were fixed too, so <code>verbatimModuleSyntax</code> is clean over the whole emitted tree.</p>
+            <p>G115 is not in this release. A program importing five stdlib modules got 31 in its output, including <code>sqlite</code>, <code>http</code> and <code>fs</code>, which a browser worker must not carry, and the runtime lands in <code>.glyph-runtime</code>, a path most static hosts hide. Pruning the stdlib and emitting relative-specifier ESM is a <code>--target browser</code>, which is a feature rather than a fix, and it was kept out of a fix release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you build with a bundler that already elides unused type imports, such as esbuild, nothing changes for you. If you use a stripper (<code>swc</code>, <code>node --strip-types</code>, Bun) or set <code>verbatimModuleSyntax</code>, this is the difference between an output that links and one that does not. A browser target in this version still needs a bundler or your own step to prune unused stdlib modules.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. The emitted TypeScript changes: import lists gain <code>type</code> markers on type-only names. <code>tsc</code> treats the output the same, so a build that was green stays green, and a pipeline that strips types starts working. If you diff generated output, expect those lines to change.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -403,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/answers/embedding/">Can I adopt Glyph inside my existing app?</a><span class="rel-rel-desc">No rewrite: keep the app in TypeScript, write the domain core in Glyph, and import the compiled modules like any local file. It works under stock Vite.</span></li>
+          <li><a href="/releases/0.1.74/">Glyph 0.1.74</a></li>
           <li><a href="/versions/2026-08/#0.1.75">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

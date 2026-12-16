@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Generated types, not hand-written DTOs · Glyph 0.1.3</title>
-    <meta name="description" content="Glyph 0.1.3: Generated types, not hand-written DTOs. glyph gen openapi &lt;spec&gt; --out &lt;dir&gt; turns an OpenAPI 3, Swagger 2, or JSON Schema document into…" />
+    <title>Generate validated types from OpenAPI or a .d.ts file · Glyph 0.1.3</title>
+    <meta name="description" content="Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.3/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.3/" />
-    <meta property="og:title" content="Generated types, not hand-written DTOs · Glyph 0.1.3" />
-    <meta property="og:description" content="Glyph 0.1.3: Generated types, not hand-written DTOs. glyph gen openapi &lt;spec&gt; --out &lt;dir&gt; turns an OpenAPI 3, Swagger 2, or JSON Schema document into…" />
+    <meta property="og:title" content="Generate validated types from OpenAPI or a .d.ts file · Glyph 0.1.3" />
+    <meta property="og:description" content="Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.3/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.3","item":"https://glyphlang.io/releases/0.1.3/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.3/#article","headline":"Generated types, not hand-written DTOs","description":"Glyph 0.1.3: Generated types, not hand-written DTOs. glyph gen openapi <spec> --out <dir> turns an OpenAPI 3, Swagger 2, or JSON Schema document into…","url":"https://glyphlang.io/releases/0.1.3/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.3/#breadcrumb"},"version":"0.1.3","datePublished":"2026-07-19"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.3/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.3","item":"https://glyphlang.io/releases/0.1.3/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.3/#article","headline":"Generate validated types from OpenAPI or a .d.ts file","description":"Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in.","url":"https://glyphlang.io/releases/0.1.3/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.3/#breadcrumb"},"version":"0.1.3","datePublished":"2026-07-19"}]}</script>
 
   </head>
   <body>
@@ -378,19 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.3</p>
-      <h1 class="q-title">Generated types, not hand-written DTOs</h1>
+      <h1 class="q-title">Generate validated types from OpenAPI or a .d.ts file</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.3</span>
         <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag added">Added</span> <code>glyph gen openapi &lt;spec&gt; --out &lt;dir&gt;</code> turns an OpenAPI 3, Swagger 2, or JSON Schema document into committed Glyph types: one real record per schema, each with a runtime descriptor, so bodies validate for free.</li>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, and every record type you declare in it carries a runtime validator. 0.1.3 adds two generators that produce those types for you, so a request or response body does not need a hand-written DTO and a separate <code>zod</code> schema.</p>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> <code>glyph gen openapi &lt;spec&gt; --out &lt;dir&gt;</code> turns an OpenAPI 3, Swagger 2, or JSON Schema document into committed Glyph types: one record per schema, each with a runtime descriptor, so bodies validate for free.</li>
               <li><span class="tag added">Added</span> <code>glyph gen dts &lt;file.d.ts&gt; --out &lt;dir&gt;</code> materializes a TypeScript declaration file into first-class Glyph types you own and can validate, instead of an ambient, unvalidated phantom.</li>
               <li><span class="tag added">Added</span> A guide, <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/typed-apis.md">Typed APIs</a>, and a runnable <a href="https://github.com/chadetov/glyph/blob/main/examples/05_rest_api.glyph">REST API example</a>: declare a <code>type</code>, get a validated request boundary with no separate <code>zod</code> schema.</li>
-              <li><span class="tag note">Note</span> Generation is wire-faithful: constructs Glyph cannot represent exactly (a string enum, an undiscriminated <code>oneOf</code>) narrow with a printed note rather than emit a validator that would reject real payloads.</li>
+              <li><span class="tag note">Note</span> Generation is wire-faithful: constructs Glyph cannot represent exactly (a string enum, an undiscriminated <code>oneOf</code>) narrow with a printed note rather than emit a validator that would reject valid payloads.</li>
             </ul>
+            <p>The OpenAPI generator maps objects with required and optional fields, strings, numbers and booleans, arrays, <code>$ref</code>, <code>additionalProperties</code> as <code>Record&lt;string, T&gt;</code>, and an object <code>allOf</code> merged into one record. YAML specs are read as well as JSON. <code>glyph gen dts</code> reads the declarations with the TypeScript compiler, turns them into JSON Schema, and sends that through the same mapper, so both commands produce the same kind of output. Every generated file goes through the formatter, so regenerating is idempotent and the files are clean under <code>glyph fmt</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Writing DTOs by hand was the most common complaint about backend work in Glyph, and the root of the weakest part of its interop at the time. The validator already existed: a declared type's descriptor has <code>is</code>, <code>parse</code> and <code>schema</code>. What was missing was a way to get the types without typing them out from a spec. The example and guide also teach one distinction that tripped people up: a request body arrives already decoded, so it is validated with <code>NewTask.parse(req.body)</code>, while <code>json.parse&lt;NewTask&gt;</code> takes a JSON string.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The generators write declarations into your project; they do not infer a type at compile time from an external file. Generated code can be read, searched and reviewed like code you wrote. Where Glyph had no faithful representation, the generator narrows and prints a note rather than emitting a validator that would refuse valid payloads: a string enum became <code>string</code> (string-literal unions came later, as D30), an undiscriminated <code>oneOf</code> became <code>unknown</code>, and <code>nullable</code> became an optional field of the base type, because Glyph's <code>Option</code> has a tagged runtime shape that would reject the bare wire value. This release advanced Q40 (type-driven generation) and eased Q41 (wrapping external declarations).</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you have an OpenAPI spec or a <code>.d.ts</code>, you can generate types once, commit them, and validate input with <code>T.parse</code>. These commands have grown a great deal since this release (the generated types now cover far more of TypeScript and OpenAPI), so use the newest version to try them.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only new commands and docs, with no new errors, so nothing suggests a program that built under 0.1.2 stops building. <code>glyph gen dts</code> needs Node and the <code>typescript</code> package installed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/answers/web-serving/">Can I serve a web page, or only a JSON API?</a><span class="rel-rel-desc">std/http serves HTML pages, redirects, custom response headers and form posts, not only JSON, with the response headers modeled by the type checker.</span></li>
           <li><a href="/versions/2026-07/#0.1.3">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Refinement types · Glyph 0.1.30</title>
-    <meta name="description" content="Glyph 0.1.30: Refinement types. where refinements: type Amount = int where value &gt;= 0, type Rating = int where value &gt;= 1 &amp;&amp; value &lt;= 5. The predicate is…" />
+    <title>Refinement types: type Amount = int where value &gt;= 0 · Glyph 0.1.30</title>
+    <meta name="description" content="Glyph 0.1.30 adds where refinement types. The predicate runs inside the type's validator, so Amount.parse(-1) is an Err at the boundary, not just a number." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.30/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.30/" />
-    <meta property="og:title" content="Refinement types · Glyph 0.1.30" />
-    <meta property="og:description" content="Glyph 0.1.30: Refinement types. where refinements: type Amount = int where value &gt;= 0, type Rating = int where value &gt;= 1 &amp;&amp; value &lt;= 5. The predicate is…" />
+    <meta property="og:title" content="Refinement types: type Amount = int where value &gt;= 0 · Glyph 0.1.30" />
+    <meta property="og:description" content="Glyph 0.1.30 adds where refinement types. The predicate runs inside the type&#x27;s validator, so Amount.parse(-1) is an Err at the boundary, not just a number." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.30/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.30","item":"https://glyphlang.io/releases/0.1.30/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.30/#article","headline":"Refinement types","description":"Glyph 0.1.30: Refinement types. where refinements: type Amount = int where value >= 0, type Rating = int where value >= 1 && value <= 5. The predicate is…","url":"https://glyphlang.io/releases/0.1.30/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.30/#breadcrumb"},"version":"0.1.30","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.30/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.30","item":"https://glyphlang.io/releases/0.1.30/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.30/#article","headline":"Refinement types: type Amount = int where value >= 0","description":"Glyph 0.1.30 adds where refinement types. The predicate runs inside the type's validator, so Amount.parse(-1) is an Err at the boundary, not just a number.","url":"https://glyphlang.io/releases/0.1.30/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.30/#breadcrumb"},"version":"0.1.30","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.30</p>
-      <h1 class="q-title">Refinement types</h1>
+      <h1 class="q-title">Refinement types: type Amount = int where value &gt;= 0</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.30</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.30 adds where refinement types. The predicate runs inside the type's validator, so Amount.parse(-1) is an Err at the boundary, not just a number.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript, and each type you declare comes with a runtime validator. 0.1.30 is a one-feature release: a type can now carry a condition, and its validator enforces it.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> <code>where</code> refinements: <code>type Amount = int where value &gt;= 0</code>, <code>type Rating = int where value &gt;= 1 &amp;&amp; value &lt;= 5</code>. The predicate is woven into the descriptor, so <code>Amount.parse(-1)</code> is an <code>Err</code> at the boundary, not just "is a number".</li>
             </ul>
+            <p>The predicate is a boolean expression over a bound name, <code>value</code>. <code>type NonEmpty = string where value.length &gt; 0</code> works the same way. Both <code>Amount.parse(x)</code> and <code>Amount.is(x)</code> run the base type's check first and then the predicate, so the predicate always sees a value of the base type and the emitted code stays clean under <code>tsc</code>. A test checks that <code>Amount.parse(-1)</code>, <code>Rating.parse(6)</code> and <code>Amount.parse(3.5)</code> are refused while valid values pass.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>An invariant such as "never negative" or "between 1 and 5" usually lives in a check that every caller has to remember to make. Writing it into the type means it is enforced where untrusted data enters, by the same <code>parse</code> call that already checks the shape. For money in particular, a negative amount where only positive ones make sense is exactly the kind of value that should never get past the boundary.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D39 adds <code>where</code>. The refined name behaves like a new name for its base type: Glyph's checker treats an <code>Amount</code> as an <code>int</code> for assignment, the same way it treats <code>int</code> as a <code>number</code>, and the predicate is enforced by the validator at <code>.parse</code> and <code>.is</code>. That is the form the open questions had reserved for refinements.</p>
+            <p>The base must be a primitive with a runtime check: <code>int</code>, <code>number</code>, <code>string</code>, <code>bool</code> or <code>bigint</code>. A <code>where</code> on a record or union is E0300 rather than being silently dropped; invariants across fields, such as <code>value.paid &lt;= value.total</code>, were planned as a later extension. A first cut of the formatter dropped the predicate, and a round-trip test now covers it.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Constraints you would otherwise write as <code>if (x &lt; 0) throw</code> in every handler can sit on the type, and a request with a bad value is refused by <code>parse</code>. The predicate is checked when data is parsed or tested with <code>is</code>; a value you compute inside the program is not re-checked on assignment. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a new keyword, <code>where</code>, so a program that used <code>where</code> as a name could fail to parse here; rename it. Otherwise the release only adds syntax.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/typed-apis/">Do I have to hand-write a validator for every API?</a><span class="rel-rel-desc">No. A Glyph type is its own runtime validator, so request and response bodies are checked with nothing to write. Types can come from OpenAPI or a .d.ts.</span></li>
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/releases/0.1.29/">Glyph 0.1.29</a></li>
+          <li><a href="/releases/0.1.31/">Glyph 0.1.31</a></li>
           <li><a href="/versions/2026-07/#0.1.30">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

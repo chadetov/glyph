@@ -434,7 +434,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-09-22">22 Sep 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.124/">This release closes the holes a two-agent experiment would have found first, so that the study the roadmap gates 0.2.0 on measures the language rather than a checker that still leaned on <code>tsc</code>.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.124/">An object literal and a JSX attribute have types the checker reads</a></p>
+          <p class="rel-sum">Glyph 0.1.124 types object literals, checks JSX attributes against props, types eleven stdlib modules fully, and fixes editor hover across modules.</p>
           <p class="rel-more"><a href="/releases/0.1.124/">What changed in 0.1.124 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.123" data-breaking>
@@ -444,6 +445,7 @@
             <time class="rel-date" datetime="2026-09-18">18 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.123/">A string literal now has the type it spells</a></p>
+          <p class="rel-sum">Glyph 0.1.123 gives string literals their literal type, keys Result and Option so glyph fix can repair them, and generates glyph llms --json.</p>
           <p class="rel-more"><a href="/releases/0.1.123/">What changed in 0.1.123 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.122" data-breaking>
@@ -453,6 +455,7 @@
             <time class="rel-date" datetime="2026-09-15">15 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.122/">A type that lists its legal strings now rejects the illegal ones</a></p>
+          <p class="rel-sum">Glyph 0.1.122 checks string-literal union types without tsc, stops deep nesting crashing the parser, and lets glyph fix add missing match arms.</p>
           <p class="rel-more"><a href="/releases/0.1.122/">What changed in 0.1.122 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.121" data-breaking>
@@ -462,6 +465,7 @@
             <time class="rel-date" datetime="2026-09-11">11 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.121/">Three programs that used to build clean now don't</a></p>
+          <p class="rel-sum">Glyph 0.1.121 refuses Option or Nullable where a primitive is declared and a record built TypeScript-style, and adds glyph_symbol and glyph query verbs.</p>
           <p class="rel-more"><a href="/releases/0.1.121/">What changed in 0.1.121 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.120" data-breaking>
@@ -471,6 +475,7 @@
             <time class="rel-date" datetime="2026-09-08">8 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.120/">An imported union passed where a string is declared, without tsc</a></p>
+          <p class="rel-sum">Glyph 0.1.120 checks imported unions the way it checks local ones, and the emitter now reads the checker's answers instead of working out its own.</p>
           <p class="rel-more"><a href="/releases/0.1.120/">What changed in 0.1.120 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.119">
@@ -479,6 +484,7 @@
             <time class="rel-date" datetime="2026-09-08">8 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.119/">The corpus, checked against its own formatter</a></p>
+          <p class="rel-sum">Glyph 0.1.119 rewrites benchmark fixtures that did not compile, so the token claim drops to 9%, formats its example corpus and fixes a test hang.</p>
           <p class="rel-more"><a href="/releases/0.1.119/">What changed in 0.1.119 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.118" data-breaking>
@@ -488,6 +494,7 @@
             <time class="rel-date" datetime="2026-09-06">6 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.118/">Every HTTP request now has a deadline, and a rejected one says so</a></p>
+          <p class="rel-sum">Glyph 0.1.118 gives every std/http request a 30s default deadline, adds fold_while, try_fold and a line reader for std/fs, and documents eleven modules.</p>
           <p class="rel-more"><a href="/releases/0.1.118/">What changed in 0.1.118 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.117" data-breaking>
@@ -497,6 +504,7 @@
             <time class="rel-date" datetime="2026-09-06">6 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.117/">Nullable&lt;T&gt;, for a field the wire sends as null</a></p>
+          <p class="rel-sum">Glyph 0.1.117 adds Nullable&lt;T&gt; for fields an API sends as null, makes a bare type alias a second name for its target, and fixes gen dts on classes.</p>
           <p class="rel-more"><a href="/releases/0.1.117/">What changed in 0.1.117 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.116" data-breaking>
@@ -506,6 +514,7 @@
             <time class="rel-date" datetime="2026-09-06">6 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.116/">The checker stops accepting five things it shouldn't</a></p>
+          <p class="rel-sum">Glyph 0.1.116 catches a union passed as a string, a wrong-union match arm and a const that disagrees with its annotation, all of which used to check clean.</p>
           <p class="rel-more"><a href="/releases/0.1.116/">What changed in 0.1.116 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.115">
@@ -514,6 +523,7 @@
             <time class="rel-date" datetime="2026-09-06">6 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.115/">The language server stopped running a second compiler</a></p>
+          <p class="rel-sum">Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms.</p>
           <p class="rel-more"><a href="/releases/0.1.115/">What changed in 0.1.115 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.114">
@@ -522,6 +532,7 @@
             <time class="rel-date" datetime="2026-09-05">5 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.114/">Editing one declaration no longer invalidates the others</a></p>
+          <p class="rel-sum">Glyph 0.1.114 keys per-declaration compiler work by name, so adding a function at the top of a file no longer re-checks every function below it.</p>
           <p class="rel-more"><a href="/releases/0.1.114/">What changed in 0.1.114 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.113">
@@ -530,6 +541,7 @@
             <time class="rel-date" datetime="2026-09-05">5 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.113/">The playground was showing you different TypeScript</a></p>
+          <p class="rel-sum">Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids.</p>
           <p class="rel-more"><a href="/releases/0.1.113/">What changed in 0.1.113 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.112">
@@ -538,6 +550,7 @@
             <time class="rel-date" datetime="2026-09-05">5 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.112/">Ask what one change breaks, across every relation that carries it</a></p>
+          <p class="rel-sum">Glyph 0.1.112 adds glyph_impact: name an entity and a change, such as a rename or a new variant, and get each affected site with WILL_FAIL or ABSORBS.</p>
           <p class="rel-more"><a href="/releases/0.1.112/">What changed in 0.1.112 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.111">
@@ -546,6 +559,7 @@
             <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.111/">The loop is proven, not asserted</a></p>
+          <p class="rel-sum">Glyph 0.1.111 tests the full repair loop over a spawned glyph mcp process, gives answers its totals, and adds a runnable benchmark on an eleven-file app.</p>
           <p class="rel-more"><a href="/releases/0.1.111/">What changed in 0.1.111 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.110">
@@ -554,6 +568,7 @@
             <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.110/">Ask what a change breaks, before you make it</a></p>
+          <p class="rel-sum">Glyph 0.1.110 says what adding a variant breaks: each match site is WILL_FAIL or ABSORBS, so a catch-all that would hide the new case shows up first.</p>
           <p class="rel-more"><a href="/releases/0.1.110/">What changed in 0.1.110 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.109">
@@ -562,6 +577,7 @@
             <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.109/">The folds you were writing by hand</a></p>
+          <p class="rel-sum">Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first.</p>
           <p class="rel-more"><a href="/releases/0.1.109/">What changed in 0.1.109 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.108" data-breaking>
@@ -571,6 +587,7 @@
             <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.108/">The JSON surface stopped saying a broken project was fine</a></p>
+          <p class="rel-sum">Glyph 0.1.108 runs the @example gate under glyph check --json, which reported ok on a failing project, and gives each declaration one spelling everywhere.</p>
           <p class="rel-more"><a href="/releases/0.1.108/">What changed in 0.1.108 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.107">
@@ -579,6 +596,7 @@
             <time class="rel-date" datetime="2026-09-04">4 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.107/">An autofix that breaks a file now says so</a></p>
+          <p class="rel-sum">Glyph 0.1.107 stops glyph fix welding a pruned import onto the next line, re-parses every file before writing it, and fixes six errors in the reference.</p>
           <p class="rel-more"><a href="/releases/0.1.107/">What changed in 0.1.107 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.106">
@@ -587,6 +605,7 @@
             <time class="rel-date" datetime="2026-09-03">3 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.106/">Ask what an added variant would break, before you add it</a></p>
+          <p class="rel-sum">Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case.</p>
           <p class="rel-more"><a href="/releases/0.1.106/">What changed in 0.1.106 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.105">
@@ -595,6 +614,7 @@
             <time class="rel-date" datetime="2026-09-03">3 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.105/">A match that could not compile no longer type-checks clean first</a></p>
+          <p class="rel-sum">Glyph 0.1.105 gives the checker one rule for catch-all match arms, so a match it could not compile is reported as non-exhaustive instead of passing first.</p>
           <p class="rel-more"><a href="/releases/0.1.105/">What changed in 0.1.105 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.104">
@@ -603,6 +623,7 @@
             <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.104/">Ask about a function by name, not by a line number that moves</a></p>
+          <p class="rel-sum">Glyph 0.1.104 lets glyph mcp tools take a declaration's name, so a query made after an edit answers about the same function, and names failing examples.</p>
           <p class="rel-more"><a href="/releases/0.1.104/">What changed in 0.1.104 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.103">
@@ -610,7 +631,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.103/">0.1.103</a></h3>
             <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.103/">An agent asking where a symbol is used gets an answer in 15ms</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.103/">Finding where a symbol is used over MCP takes 15ms, not 183ms</a></p>
+          <p class="rel-sum">Glyph 0.1.103 answers glyph_references from the compiler's own memo, so finding a symbol's uses drops from 183ms to 15ms and always reflects the disk.</p>
           <p class="rel-more"><a href="/releases/0.1.103/">What changed in 0.1.103 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.102">
@@ -619,6 +641,7 @@
             <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.102/">Housekeeping, and a formatter that stops changing what code means</a></p>
+          <p class="rel-sum">Glyph 0.1.102 moves its query layer to salsa 0.28, stops glyph fmt printing a match that reparses as a call, and tells Alpine users the binary needs glibc.</p>
           <p class="rel-more"><a href="/releases/0.1.102/">What changed in 0.1.102 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.101" data-breaking>
@@ -628,6 +651,7 @@
             <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.101/">A note on an example line no longer verifies a false claim</a></p>
+          <p class="rel-sum">Glyph 0.1.101 stops a // note on an @example line from deleting its assertion, adds glyph build --watch, and makes glyph fmt settle in one pass.</p>
           <p class="rel-more"><a href="/releases/0.1.101/">What changed in 0.1.101 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.100">
@@ -636,6 +660,7 @@
             <time class="rel-date" datetime="2026-09-01">1 Sep 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.100/">Reading a response body as text</a></p>
+          <p class="rel-sum">Glyph 0.1.100 adds http.to_text, so a client reads the exact bytes a server sent instead of a JSON body printing as [object Object] with no error.</p>
           <p class="rel-more"><a href="/releases/0.1.100/">What changed in 0.1.100 &rarr;</a></p>
         </article>
         <p class="rel-empty" hidden>No release in September 2026 is marked Breaking.</p>

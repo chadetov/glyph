@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><code>glyph fmt</code> no longer moves a comment. · Glyph 0.1.137</title>
-    <meta name="description" content="Glyph 0.1.137: glyph fmt no longer moves a comment. When a comment sits somewhere the canonical layout has no line for, the formatter refuses the file…" />
+    <title>A code formatter that refuses to move your comments · Glyph 0.1.137</title>
+    <meta name="description" content="Glyph 0.1.137 makes glyph fmt refuse a file whose comment has no place in the canonical layout, rather than move it, and reports it as warning E0500." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.137/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.137/" />
-    <meta property="og:title" content="&lt;code&gt;glyph fmt&lt;/code&gt; no longer moves a comment. · Glyph 0.1.137" />
-    <meta property="og:description" content="Glyph 0.1.137: glyph fmt no longer moves a comment. When a comment sits somewhere the canonical layout has no line for, the formatter refuses the file…" />
+    <meta property="og:title" content="A code formatter that refuses to move your comments · Glyph 0.1.137" />
+    <meta property="og:description" content="Glyph 0.1.137 makes glyph fmt refuse a file whose comment has no place in the canonical layout, rather than move it, and reports it as warning E0500." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.137/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.137","item":"https://glyphlang.io/releases/0.1.137/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.137/#article","headline":"glyph fmt no longer moves a comment.","description":"Glyph 0.1.137: glyph fmt no longer moves a comment. When a comment sits somewhere the canonical layout has no line for, the formatter refuses the file…","url":"https://glyphlang.io/releases/0.1.137/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.137/#breadcrumb"},"version":"0.1.137","datePublished":"2026-11-17"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.137/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.137","item":"https://glyphlang.io/releases/0.1.137/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.137/#article","headline":"A code formatter that refuses to move your comments","description":"Glyph 0.1.137 makes glyph fmt refuse a file whose comment has no place in the canonical layout, rather than move it, and reports it as warning E0500.","url":"https://glyphlang.io/releases/0.1.137/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.137/#breadcrumb"},"version":"0.1.137","datePublished":"2026-11-17"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.137</p>
-      <h1 class="q-title"><code>glyph fmt</code> no longer moves a comment.</h1>
+      <h1 class="q-title">A code formatter that refuses to move your comments</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.137</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-17">17 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.137 makes glyph fmt refuse a file whose comment has no place in the canonical layout, rather than move it, and reports it as warning E0500.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>glyph fmt</code> no longer moves a comment. When a comment sits somewhere the canonical layout has no line for, the formatter refuses the file, leaves it exactly as it was, and tells you where to put the comment:</p>
-
+            <p>Glyph is a typed language that compiles to readable TypeScript, and its formatter, <code>glyph fmt</code>, has one canonical layout. From this release <code>glyph fmt</code> no longer moves a comment. When a comment sits somewhere the canonical layout has no line for, the formatter refuses the file, leaves it exactly as it was, and tells you where to put the comment:</p>
             <div class="code">
               <span class="cap">first.glyph</span>
 <pre><span class="k">module</span> first
@@ -399,22 +399,23 @@
   ]
 }</pre>
             </div>
-
 <pre><span class="lc">first.glyph:5:5</span>: comment inside an index expression has no canonical place; move it above the statement</pre>
-
-            <p>Before, the formatter printed <code>xs[0]</code> and put the comment below the statement, or inside the next argument list, where it described something else, and the result looked deliberate. A comment you write is a claim about the line it sits on, and a formatter that moves it makes the file say something false about itself.</p>
-
+            <p>Before, the formatter printed <code>xs[0]</code> and put the comment below the statement, or inside the next argument list, where it described something else, and the result looked deliberate.</p>
             <p>Places with no line for a comment include an index, a <code>!</code> or <code>await</code> operand, a type annotation or a generic argument, a pattern, the inside of a JSX tag, an import list, the middle of a method chain after a call's arguments, and the space between <code>let x =</code> or <code>return</code> and the value, which is the one people write most. Where the formatter has a one-per-line layout (a block, a <code>match</code>, a record or union body, a literal, an argument list, an operator chain, a method chain between steps), comments are placed exactly as in 0.1.136. Only the first refused comment in a file is reported; fix it and run again to see the next.</p>
+            <p>The same message is warning <code>E0500</code>, in a new formatter range of error codes. <code>glyph check</code>, <code>check --json</code>, the MCP diagnostics tool and the editor all report it, so you find the comment without running <code>fmt</code>. <code>glyph/applyEdit</code> refuses an edit that introduces one.</p>
 
-            <h3>The editor and <code>glyph check</code> see it too</h3>
-            <p>The same message is warning E0500, in a new formatter range of error codes. <code>glyph check</code>, <code>check --json</code>, the MCP diagnostics tool and the editor all report it, so an agent finds the comment without running <code>fmt</code>. It is a warning because where a comment sits does not change what the program does: <code>glyph check</code> still exits 0. <code>glyph/applyEdit</code> refuses an edit that introduces one.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A comment you write is a claim about the line it sits on, and a formatter that moves it makes the file say something false about itself. 0.1.135 and 0.1.136 placed comments correctly where a layout exists; this release decides what happens everywhere else, and the answer is to stop rather than guess.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.136 and this build on the same files. On a file whose comment the formatter used to move, <code>glyph fmt</code> now exits 1 and leaves the file alone, where 0.1.136 exited 0 and rewrote it. The editor's format command returns an error instead of edits on such a file. A pre-commit hook that runs <code>glyph fmt</code> will stop on it until the comment is moved. <code>glyph canonical</code>, and the canonical view the editor and agents read, now fail on such a file instead of printing it. <code>glyph fmt --check</code> exits as before, but its output changes: it prints the refusal and <code>refused first.glyph (left unchanged)</code> where it printed <code>would reformat first.glyph</code>, and the summary gains a <code>refused</code> count.</p>
-            <p>What does not change: <code>glyph fmt --check</code> exits as it did, since 0.1.136 already failed a file it would have rewritten; a file 0.1.136 had already formatted is never refused; and <code>glyph check</code>, <code>glyph build</code> and the emitted TypeScript are the same apart from the new warning. Apart from the test case written to be refused, no file in the repository or its 32 example apps is.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This closes the general half of G324. A comment belongs to the innermost construct whose gap holds it, and where that construct has no line for it, or D1 allows no line break there, <code>glyph fmt</code> refuses the file with <code>file:line:col:</code>. D14 is restated as the general guarantee: the formatter never moves a comment. <code>E0500</code> is a warning rather than an error because where a comment sits does not change what the program does, so <code>glyph check</code> still exits 0. One is reported per file, at the earliest refused comment (G341).</p>
+            <p>The fuzzer found G338: <code>glyph fmt</code> deletes a <code>where</code> refinement on a union type. Glyph refuses that refinement with <code>E0300</code>, and the formatted file drops it and compiles. It was present in 0.1.136 and was scheduled with G335 for 0.1.138. G339 and G340 file gaps in JSX attributes and object patterns.</p>
 
-            <h3>Known issues</h3>
-            <p>The fuzzer found that <code>glyph fmt</code> deletes a <code>where</code> refinement on a union type (G338). Glyph refuses that refinement (E0300), and the formatted file drops it and compiles. G335, described under 0.1.136, is still open. Both are fixed in 0.1.138.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If <code>glyph fmt</code> refuses a file, move the comment above the statement, as the message says. A file already formatted by 0.1.136 is never refused.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, established by running the published 0.1.136 and this build on the same files. On a file whose comment the formatter used to move, <code>glyph fmt</code> now exits 1 and leaves the file alone, where 0.1.136 exited 0 and rewrote it. The editor's format command returns an error instead of edits on such a file, a pre-commit hook running <code>glyph fmt</code> stops on it, and <code>glyph canonical</code> fails on it. <code>glyph fmt --check</code> exits as before but prints the refusal and a <code>refused</code> count. <code>glyph check</code>, <code>glyph build</code> and the emitted TypeScript are unchanged apart from the new warning, and apart from the test case written to be refused, no file in the repository or its 32 example apps is refused.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -427,6 +428,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/diff-stability/">Will agent edits stay clean, or reformat my file?</a><span class="rel-rel-desc">Glyph has one canonical layout and requires trailing commas, so a one-line change is a one-line diff. Agents can't bury a real change under reformatting noise.</span></li>
+          <li><a href="/releases/0.1.136/">Glyph 0.1.136</a></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
           <li><a href="/versions/2026-11/#0.1.137">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

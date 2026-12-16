@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ask about a function by name, not by a line number that moves · Glyph 0.1.104</title>
-    <meta name="description" content="Glyph 0.1.104: Ask about a function by name, not by a line number that moves. An agent that recorded a position and asked again after an edit got a…" />
+    <title>Look up a symbol by name over MCP, not a line that moves · Glyph 0.1.104</title>
+    <meta name="description" content="Glyph 0.1.104 lets glyph mcp tools take a declaration's name, so a query made after an edit answers about the same function, and names failing examples." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.104/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.104/" />
-    <meta property="og:title" content="Ask about a function by name, not by a line number that moves · Glyph 0.1.104" />
-    <meta property="og:description" content="Glyph 0.1.104: Ask about a function by name, not by a line number that moves. An agent that recorded a position and asked again after an edit got a…" />
+    <meta property="og:title" content="Look up a symbol by name over MCP, not a line that moves · Glyph 0.1.104" />
+    <meta property="og:description" content="Glyph 0.1.104 lets glyph mcp tools take a declaration&#x27;s name, so a query made after an edit answers about the same function, and names failing examples." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.104/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.104","item":"https://glyphlang.io/releases/0.1.104/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.104/#article","headline":"Ask about a function by name, not by a line number that moves","description":"Glyph 0.1.104: Ask about a function by name, not by a line number that moves. An agent that recorded a position and asked again after an edit got a…","url":"https://glyphlang.io/releases/0.1.104/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.104/#breadcrumb"},"version":"0.1.104","datePublished":"2026-09-02"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.104/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.104","item":"https://glyphlang.io/releases/0.1.104/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.104/#article","headline":"Look up a symbol by name over MCP, not a line that moves","description":"Glyph 0.1.104 lets glyph mcp tools take a declaration's name, so a query made after an edit answers about the same function, and names failing examples.","url":"https://glyphlang.io/releases/0.1.104/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.104/#breadcrumb"},"version":"0.1.104","datePublished":"2026-09-02"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.104</p>
-      <h1 class="q-title">Ask about a function by name, not by a line number that moves</h1>
+      <h1 class="q-title">Look up a symbol by name over MCP, not a line that moves</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.104</span>
         <time class="rel-date" datetime="2026-09-02">2 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.104 lets glyph mcp tools take a declaration's name, so a query made after an edit answers about the same function, and names failing examples.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>An agent that recorded a position and asked again after an edit got a confident answer about the wrong thing. Inserting one function above another was enough.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its compiler can be queried over MCP for references, types and diagnostics. Those queries took a line and column. A tool that recorded a position and asked again after an edit got a confident answer about the wrong thing. Inserting one function above another was enough.</p>
             <div class="code">
               <span class="cap">before, against 0.1.103</span>
 <pre>glyph_references { path, line: <span class="n">7</span>, character: <span class="n">3</span> }
@@ -399,9 +400,22 @@ glyph_references { path, line: <span class="n">7</span>, character: <span class=
 glyph_references { path, name: <span class="s">"charge"</span> }
   <span class="add"><span class="op">-&gt;</span> charge, and its one call site, whatever moved above it</span></pre>
             </div>
-            <p>The position form is unchanged, because an editor has a real cursor and that is the right question for it. What was missing is the question an agent asks: the declaration called <code>charge</code>. Send both and they are cross-checked: if the coordinate has gone stale you are told, naming what sits at the position and what the name resolves to, rather than being handed one of them.</p>
-            <p>A name that no longer exists says so and lists what the module does declare. Resolving to whatever is nearby is the failure this exists to fix, so it does not fall back.</p>
-            <p class="rel-note">An <code>@example</code> failure now names the function it belongs to and numbers examples per declaration, so <code>main::triple example #1</code> stays that even after you add an example to something else. Internally, a declaration has an identity built from its module and its own name, which is the convention three separate parts of the compiler had each arrived at independently.</p>
+            <p>The position form is unchanged, because an editor has a cursor and that is the right question for it. What was missing is the question a program asks: the declaration called <code>charge</code>. Send both and they are cross-checked: if the coordinate has gone stale you are told, naming what sits at the position and what the name resolves to, rather than being handed one of them. A name that no longer exists says so and lists what the module does declare. It does not fall back to whatever is nearby, since that is the failure this fixes.</p>
+            <p>An <code>@example</code> failure now names the function it belongs to and numbers examples per declaration, so <code>main::triple example #1</code> stays that even after you add an example to something else. It used to be <code>main example #1</code>, an ordinal over the whole module.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The wrong answer came with no error and a well-formed result, which is worse than a failure. The cause went deeper than the tool: inside the compiler a declaration was identified by its position in the file, so inserting <code>fn audit</code> renumbered <code>charge</code>, and the change reached into lowered types. With <code>fn charge(m: Money) -&gt; Money</code> byte-identical across an edit, inserting an unrelated type above <code>Money</code> made the return type compare unequal.</p>
+            <p>The example labels had the same shape. The compiler already knew which declaration each <code>@example</code> belonged to and threw that away by flattening the list.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>A declaration now has an identity built from its module and its own name, <code>module::name</code>, which three parts of the compiler had each arrived at independently. Several things were deferred with reasons. Identities for local variables, because no question this work answers is about a <code>let</code>. A separate type identity, because a type is a declaration and a second name for one thing caused the bugs fixed in 0.1.56 and 0.1.57. Arm identity, because it belongs with the coverage relation that reads it, which came in 0.1.105.</p>
+            <p>The release does not make recomputation incremental by name: per-declaration queries are still keyed by position, so inserting at the top of a 30-declaration file still re-executes all 30. The spec's text for D44 was also corrected; it described the imported-union nested payload check as open, and that had closed in 0.1.97.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If something you built talks to <code>glyph mcp</code>, pass <code>name</code> and keep the answers stable across edits; pass both and you will hear when a position has gone stale. Failing examples now tell you which function they test.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>No Breaking marker. The position form of the MCP tools is unchanged and the language accepts the same programs. If a script of yours matched the old <code>main example #1</code> label in test output, update it to the <code>module::function example #N</code> form.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -414,6 +428,9 @@ glyph_references { path, name: <span class="s">"charge"</span> }
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
+          <li><a href="/answers/ask-the-compiler/">Can my agent ask the compiler about a symbol first?</a><span class="rel-rel-desc">glyph_symbol answers in one call: a union's variants, a record's fields, a function's signature, and whether a match over it must be exhaustive.</span></li>
+          <li><a href="/releases/0.1.103/">Glyph 0.1.103</a></li>
           <li><a href="/versions/2026-09/#0.1.104">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

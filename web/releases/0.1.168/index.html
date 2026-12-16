@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A loop over an array literal binds the element type · Glyph 0.1.168</title>
-    <meta name="description" content="Glyph 0.1.168: A loop over an array literal binds the element type. for s in [seen], with seen a set.Set&lt;number&gt;, gave s the type…" />
+    <title>For loop over an array literal gets the right element type · Glyph 0.1.168</title>
+    <meta name="description" content="Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1)." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.168/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.168/" />
-    <meta property="og:title" content="A loop over an array literal binds the element type · Glyph 0.1.168" />
-    <meta property="og:description" content="Glyph 0.1.168: A loop over an array literal binds the element type. for s in [seen], with seen a set.Set&lt;number&gt;, gave s the type…" />
+    <meta property="og:title" content="For loop over an array literal gets the right element type · Glyph 0.1.168" />
+    <meta property="og:description" content="Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1)." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.168/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.168","item":"https://glyphlang.io/releases/0.1.168/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.168/#article","headline":"A loop over an array literal binds the element type","description":"Glyph 0.1.168: A loop over an array literal binds the element type. for s in [seen], with seen a set.Set<number>, gave s the type…","url":"https://glyphlang.io/releases/0.1.168/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.168/#breadcrumb"},"version":"0.1.168","datePublished":"2026-11-23"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.168/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.168","item":"https://glyphlang.io/releases/0.1.168/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.168/#article","headline":"For loop over an array literal gets the right element type","description":"Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1).","url":"https://glyphlang.io/releases/0.1.168/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.168/#breadcrumb"},"version":"0.1.168","datePublished":"2026-11-23"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,31 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.168</p>
-      <h1 class="q-title">A loop over an array literal binds the element type</h1>
+      <h1 class="q-title">For loop over an array literal gets the right element type</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.168</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1).</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>for s in [seen]</code>, with <code>seen</code> a <code>set.Set&lt;number&gt;</code>, gave <code>s</code> the type <code>set.Set&lt;set.Set&lt;number&gt;&gt;</code>, so <code>s.has(1)</code> was refused with "expected <code>set.Set&lt;number&gt;</code>, found <code>number</code>". The same happened to <code>for w in [[1]]</code>, which typed <code>w</code> as <code>Array&lt;Array&lt;number&gt;&gt;</code>. The loop widened the element against the array literal itself and rebuilt the element's type around it.</p>
+<p>Glyph is a programming language that compiles to readable TypeScript and checks it with rules of its own first. This is a small release that fixes one wrong type in those rules, a bug that refused correct programs.</p>
+<p><code>for s in [seen]</code>, with <code>seen</code> a <code>set.Set&lt;number&gt;</code>, gave <code>s</code> the type <code>set.Set&lt;set.Set&lt;number&gt;&gt;</code>, so <code>s.has(1)</code> was refused with "expected <code>set.Set&lt;number&gt;</code>, found <code>number</code>". The same happened to <code>for w in [[1]]</code>, which typed <code>w</code> as <code>Array&lt;Array&lt;number&gt;&gt;</code>. The loop widened the element against the array literal itself and rebuilt the element's type around it.</p>
+<p>Now a loop over an array literal binds exactly what a loop over the same array held in a <code>let</code> binds. That includes the index form <code>for i, s in [...]</code>, nested arrays, records, <code>Option</code>s and stdlib types. A loop with a wrong argument inside it is still refused, now naming the types that disagree.</p>
 
-            <p>Now a loop over an array literal binds exactly what a loop over the same array held in a <code>let</code> binds. That includes the index form <code>for i, s in [...]</code>, nested arrays, records, <code>Option</code>s and stdlib types.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A false refusal teaches people to distrust the compiler, so it went first in the batch (G447). The bug was older than 0.1.167, but 0.1.163 and 0.1.167 made stdlib collections common inside loops, which made it easier to hit. When a loop widens fresh literals in its iterand (G237), it paired the element type with the array literal expression, which is not that type, and the widening then wrapped the element in one more layer.</p>
 
-            <h3>Breaking</h3>
-            <p>Under <code>check --no-tsc</code> only. The wrong element type also let through lines that misuse the real one, such as <code>s.has(seen)</code> inside <code>for s in [seen]</code>. Those exit 0 under 0.1.167's <code>--no-tsc</code> and 1 under 0.1.168. <code>tsc</code> already refused them, so a full <code>check</code> was red before this release too. Across 285 tracked programs nothing changed.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>The fix widens the iterand's own type and reads the element off the result, the same path <code>let xs = [..]</code> followed by <code>for x in xs</code> takes. It is one site in the checker; nothing else read the element this way. The new tests state each loop twice, over the literal and over a <code>let</code>-bound array, and require the two to read the same.</p>
+<p>One related case was found and left out: <code>let xs = [["read"], ["write"]]</code> is typed with an open inner type at the <code>let</code> itself, because the inner literal types do not join before they are widened, so <code>let a: Array&lt;Array&lt;number&gt;&gt; = xs</code> is not refused there. Fixing it refuses programs accepted today, so it was filed as G450 to take its own release and its own two-binary run. This closes G447.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>If you loop over a written list of sets, stores, arrays or records, the loop variable has the type you would expect, and calls on it check against that type.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking under <code>check --no-tsc</code> only. The wrong element type also let through lines that misuse the element type, such as <code>s.has(seen)</code> inside <code>for s in [seen]</code>. Those exit 0 under 0.1.167's <code>--no-tsc</code> and 1 under 0.1.168. <code>tsc</code> already refused them (TS2345, TS2322), so a full <code>check</code> was red before this release too. Across 285 tracked programs, built one at a time under both binaries, nothing changed. No source change is needed for correct code.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +415,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.167/">Glyph 0.1.167</a></li>
           <li><a href="/versions/2026-11/#0.1.168">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

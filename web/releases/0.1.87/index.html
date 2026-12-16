@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The exit code your program recorded is the one it leaves with · Glyph 0.1.87</title>
-    <meta name="description" content="Glyph 0.1.87: The exit code your program recorded is the one it leaves with. A CLI that computes a verdict inside main and records it, rather than…" />
+    <title>CLI exit code reset to 0 when main returns void · Glyph 0.1.87</title>
+    <meta name="description" content="Glyph 0.1.87 stops the generated entrypoint overwriting an exit code set with process.set_exit_code when main returns void, so a failing CLI fails." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.87/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.87/" />
-    <meta property="og:title" content="The exit code your program recorded is the one it leaves with · Glyph 0.1.87" />
-    <meta property="og:description" content="Glyph 0.1.87: The exit code your program recorded is the one it leaves with. A CLI that computes a verdict inside main and records it, rather than…" />
+    <meta property="og:title" content="CLI exit code reset to 0 when main returns void · Glyph 0.1.87" />
+    <meta property="og:description" content="Glyph 0.1.87 stops the generated entrypoint overwriting an exit code set with process.set_exit_code when main returns void, so a failing CLI fails." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.87/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.87","item":"https://glyphlang.io/releases/0.1.87/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.87/#article","headline":"The exit code your program recorded is the one it leaves with","description":"Glyph 0.1.87: The exit code your program recorded is the one it leaves with. A CLI that computes a verdict inside main and records it, rather than…","url":"https://glyphlang.io/releases/0.1.87/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.87/#breadcrumb"},"version":"0.1.87","datePublished":"2026-08-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.87/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.87","item":"https://glyphlang.io/releases/0.1.87/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.87/#article","headline":"CLI exit code reset to 0 when main returns void","description":"Glyph 0.1.87 stops the generated entrypoint overwriting an exit code set with process.set_exit_code when main returns void, so a failing CLI fails.","url":"https://glyphlang.io/releases/0.1.87/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.87/#breadcrumb"},"version":"0.1.87","datePublished":"2026-08-25"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,17 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.87</p>
-      <h1 class="q-title">The exit code your program recorded is the one it leaves with</h1>
+      <h1 class="q-title">CLI exit code reset to 0 when main returns void</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.87</span>
         <time class="rel-date" datetime="2026-08-25">25 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.87 stops the generated entrypoint overwriting an exit code set with process.set_exit_code when main returns void, so a failing CLI fails.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>A CLI that computes a verdict inside <code>main</code> and records it, rather than returning it, exited 0 regardless. The wrapper we generate assigned <code>process.exitCode</code> unconditionally after <code>main</code> returned, so a <code>main</code> declared <code>-&gt; void</code> had whatever it recorded written back to zero on the way out. Every shell and CI check reading that code saw success.</p>
-            <div class="code">
-              <span class="cap">This exits 1 now, and used to exit 0</span>
-<pre><span class="k">module</span> audit
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs your <code>main</code> through a small generated entrypoint. This is a small release with one fix. A CLI that computed a verdict inside <code>main</code> and recorded it, rather than returning it, exited 0 regardless. The generated wrapper assigned <code>process.exitCode</code> unconditionally after <code>main</code> returned, so a <code>main</code> declared <code>-&gt; void</code> had whatever it recorded written back to zero on the way out. Every shell and CI check reading that code saw success.</p>
+            <p>This exits 1 now, and used to exit 0:</p>
+<pre><code><span class="k">module</span> audit
 
 <span class="k">import</span> std/process
 <span class="k">import</span> std/io
@@ -400,12 +400,23 @@
     <span class="k">true</span> <span class="op">=&gt;</span> process.set_exit_code(<span class="n">1</span>),
     <span class="k">false</span> <span class="op">=&gt;</span> {},
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A recorded exit code survives a <code>void</code> return.</strong> The generated entrypoint only assigns <code>process.exitCode</code> when <code>main</code> actually produced a number. An unset code is still 0 to Node, so nothing else changes: a <code>main</code> that returns a number still wins over an earlier recorded one, and a program that records nothing still exits 0.</li>
-              <li><span class="tag note">Note</span> <strong>The doc said this worked.</strong> <code>set_exit_code</code>'s own comment described the program that computes a verdict inside <code>main</code> and records it. That program was the one that did not work, which is the kind of gap a doc cannot catch and an app does.</li>
+              <li><span class="tag fixed">Fixed</span> A recorded exit code survives a <code>void</code> return. The generated entrypoint only assigns <code>process.exitCode</code> when <code>main</code> produced a number. An unset code is still 0 to Node, so nothing else changes: a <code>main</code> that returns a number still wins over an earlier recorded one, and a program that records nothing still exits 0.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p><code>set_exit_code</code>, added in 0.1.66, exists so a program can record a failure without stopping. Its own doc comment described exactly the program above, one that computes a verdict inside <code>main</code> and records it. That program was the one that did not work, and nothing said so: no error code, no warning, no <code>tsc</code> error. A batch tool that rejected its input and recorded 1 reported success to whatever ran it. A doc comment cannot catch that kind of gap; an app that runs the program does.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This is G131. The generated line used to be <code>process.exitCode = typeof code === "number" ? code : 0</code>, run after every successful <code>main</code>. It now assigns only in the number case. The precedence follows "last verdict wins": a numeric <code>return</code> comes after any earlier <code>set_exit_code</code>, so it takes over, and a <code>void</code> return says nothing, so the recorded code stands. Three run-level tests cover the three outcomes, and a unit test pins the generated line.</p>
+            <p>The release also corrected the previous release's record. Its roadmap entry had described G130 as shipped because a plan was marked shipped without reading its body; G129 was what shipped in 0.1.86, and G130 was rescheduled.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A CLI or batch job written in Glyph can report failure with <code>process.set_exit_code(1)</code> and let <code>main</code> finish normally, and the shell will see the 1. If you returned a number from <code>main</code> to work around this, that still works.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. The run-time change is in exit codes: a <code>void</code> <code>main</code> that called <code>set_exit_code</code> now exits with that code instead of 0. If a CI step was passing only because of the old behaviour, it will start failing, which is the bug becoming visible.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -418,6 +429,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/interactive-cli/">Can I write a program someone types into?</a><span class="rel-rel-desc">io.read_line returns as soon as a line arrives instead of waiting for stdin to close, so a REPL, a game loop or a chat client answers while you type.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/releases/0.1.86/">Glyph 0.1.86</a></li>
           <li><a href="/versions/2026-08/#0.1.87">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

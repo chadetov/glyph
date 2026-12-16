@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bitwise operators · Glyph 0.1.20</title>
-    <meta name="description" content="Glyph 0.1.20: Bitwise operators. &amp; | ^ ~, surfaced writing a reproducible PRNG in pure Glyph. They emit verbatim to TypeScript, number-typed, at JS…" />
+    <title>Bitwise operators and, or, xor and not in a typed language · Glyph 0.1.20</title>
+    <meta name="description" content="Glyph 0.1.20 adds the bitwise operators &amp;, |, ^ and ~, emitted as written to TypeScript, and nine example programs written entirely in Glyph." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.20/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.20/" />
-    <meta property="og:title" content="Bitwise operators · Glyph 0.1.20" />
-    <meta property="og:description" content="Glyph 0.1.20: Bitwise operators. &amp; | ^ ~, surfaced writing a reproducible PRNG in pure Glyph. They emit verbatim to TypeScript, number-typed, at JS…" />
+    <meta property="og:title" content="Bitwise operators and, or, xor and not in a typed language · Glyph 0.1.20" />
+    <meta property="og:description" content="Glyph 0.1.20 adds the bitwise operators &amp;, |, ^ and ~, emitted as written to TypeScript, and nine example programs written entirely in Glyph." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.20/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.20","item":"https://glyphlang.io/releases/0.1.20/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.20/#article","headline":"Bitwise operators","description":"Glyph 0.1.20: Bitwise operators. & | ^ ~, surfaced writing a reproducible PRNG in pure Glyph. They emit verbatim to TypeScript, number-typed, at JS…","url":"https://glyphlang.io/releases/0.1.20/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.20/#breadcrumb"},"version":"0.1.20","datePublished":"2026-07-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.20/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.20","item":"https://glyphlang.io/releases/0.1.20/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.20/#article","headline":"Bitwise operators and, or, xor and not in a typed language","description":"Glyph 0.1.20 adds the bitwise operators &, |, ^ and ~, emitted as written to TypeScript, and nine example programs written entirely in Glyph.","url":"https://glyphlang.io/releases/0.1.20/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.20/#breadcrumb"},"version":"0.1.20","datePublished":"2026-07-26"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,32 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.20</p>
-      <h1 class="q-title">Bitwise operators</h1>
+      <h1 class="q-title">Bitwise operators and, or, xor and not in a typed language</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.20</span>
         <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.20 adds the bitwise operators &amp;, |, ^ and ~, emitted as written to TypeScript, and nine example programs written entirely in Glyph.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
-              <li><span class="tag added">Added</span> Bitwise operators <code>&amp; | ^ ~</code>, surfaced writing a reproducible PRNG in pure Glyph. They emit verbatim to TypeScript, number-typed, at JS precedence.</li>
+            <p>Glyph is a typed language that keeps TypeScript's syntax, removes some of its options, and compiles to plain TypeScript. 0.1.20 is a small release with one language addition, the bitwise operators.</p>
+            <ul class="changelist">
+              <li><span class="tag added">Added</span> Bitwise operators <code>&amp; | ^ ~</code>, surfaced writing a reproducible random-number generator in pure Glyph. They emit verbatim to TypeScript, number-typed, at JS precedence.</li>
             </ul>
+            <p>In expression position, <code>a &amp; b</code>, <code>a | b</code>, <code>a ^ b</code> and <code>~a</code> are <code>number</code> operations, and <code>tsc</code> enforces that on the emitted code. Precedence is JavaScript's: <code>|</code> binds looser than <code>^</code>, which binds looser than <code>&amp;</code>; all three bind tighter than <code>&amp;&amp;</code> and looser than <code>==</code>. <code>math.imul</code> is available for 32-bit multiplication.</p>
+            <p>The rest of the release is nine more example programs written in Glyph alone: a JSON parser and a JSON serializer over the same tagged union, a pairing heap, SemVer precedence, CSV and hex codecs, a shell-glob matcher, a duration formatter and a reproducible random-number generator. They build under <code>tsc --strict</code> with the rest of the examples. The hex encoder is the first example to use <code>loop</code> with <code>break</code>, which stands in for the <code>while</code> Glyph leaves out.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The mulberry32 generator that <code>std/random</code> uses could not be written in Glyph because the language had no bitwise arithmetic. Hashes, checksums, flags and packed binary formats all need these operators, and the only alternative was dropping to TypeScript.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D36 adds the operators. In expression position <code>|</code> and <code>&amp;</code> cannot be confused with a union separator or with <code>&amp;&amp;</code>, so they add no ambiguity to the grammar. The shift operators <code>&lt;&lt;</code>, <code>&gt;&gt;</code> and <code>&gt;&gt;&gt;</code> were left out of this release on purpose: <code>&gt;&gt;</code> collides with two closing angle brackets of a nested generic, which needs the same contextual handling TypeScript does. They were designed separately and added in a later release. Until then <code>std/random</code> stayed a TypeScript kernel, since mulberry32 needs shifts. The random-number example in this release uses the MINSTD recurrence instead, whose products stay below 2<sup>53</sup> and so stay exact in a double without any bitwise operator.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you are porting TypeScript that masks bits or combines flags, those expressions now carry over as written. If you need shifts, use a later release. This is an old release; the newest version has the full operator set.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release only adds operators that did not parse before, so nothing in it refuses a program 0.1.19 accepted. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -400,6 +416,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.19/">Glyph 0.1.19</a></li>
           <li><a href="/versions/2026-07/#0.1.20">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

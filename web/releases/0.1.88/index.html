@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A variant's shape comes from where it is declared · Glyph 0.1.88</title>
-    <meta name="description" content="Glyph 0.1.88: A variant&#x27;s shape comes from where it is declared. Matching a variant through its namespace, outcome.Failed(f), read the payload&#x27;s shape…" />
+    <title>Matching an imported variant read the wrong payload field · Glyph 0.1.88</title>
+    <meta name="description" content="Glyph 0.1.88 reads a variant's payload shape from the module that declared it, fixing a match that read a field that did not exist, and reports typos." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.88/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.88/" />
-    <meta property="og:title" content="A variant&#x27;s shape comes from where it is declared · Glyph 0.1.88" />
-    <meta property="og:description" content="Glyph 0.1.88: A variant&#x27;s shape comes from where it is declared. Matching a variant through its namespace, outcome.Failed(f), read the payload&#x27;s shape…" />
+    <meta property="og:title" content="Matching an imported variant read the wrong payload field · Glyph 0.1.88" />
+    <meta property="og:description" content="Glyph 0.1.88 reads a variant&#x27;s payload shape from the module that declared it, fixing a match that read a field that did not exist, and reports typos." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.88/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.88","item":"https://glyphlang.io/releases/0.1.88/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.88/#article","headline":"A variant's shape comes from where it is declared","description":"Glyph 0.1.88: A variant's shape comes from where it is declared. Matching a variant through its namespace, outcome.Failed(f), read the payload's shape…","url":"https://glyphlang.io/releases/0.1.88/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.88/#breadcrumb"},"version":"0.1.88","datePublished":"2026-08-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.88/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.88","item":"https://glyphlang.io/releases/0.1.88/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.88/#article","headline":"Matching an imported variant read the wrong payload field","description":"Glyph 0.1.88 reads a variant's payload shape from the module that declared it, fixing a match that read a field that did not exist, and reports typos.","url":"https://glyphlang.io/releases/0.1.88/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.88/#breadcrumb"},"version":"0.1.88","datePublished":"2026-08-26"}]}</script>
 
   </head>
   <body>
@@ -378,30 +378,42 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.88</p>
-      <h1 class="q-title">A variant's shape comes from where it is declared</h1>
+      <h1 class="q-title">Matching an imported variant read the wrong payload field</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.88</span>
         <time class="rel-date" datetime="2026-08-26">26 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.88 reads a variant's payload shape from the module that declared it, fixing a match that read a field that did not exist, and reports typos.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Matching a variant through its namespace, <code>outcome.Failed(f)</code>, read the payload's shape from your module instead of from the one that declared it. When the two disagreed the emitter reached for a field that does not exist at runtime, and the build failed somewhere unrelated or the value came back wrong.</p>
-            <div class="code">
-              <span class="cap">What the arm emitted, before and after</span>
-<pre><span class="cm">// before: the shape was looked up by name in the consuming module,</span>
-<span class="cm">// so a flat payload was read as if it were wrapped</span>
-<span class="k">const</span> f = __m0.value;   <span class="cm">// .value never exists on a record payload</span>
+            <p>Glyph is a statically typed language that compiles to TypeScript, where tagged-union variants can carry a record payload and be matched from other modules. Matching a variant through its namespace, <code>outcome.Failed(f)</code>, read the payload's shape from your module instead of from the one that declared it. When the two disagreed, the emitter reached for a field that does not exist at run time, and the build failed somewhere unrelated or the value came back wrong.</p>
+<pre><span class="c">// before: the shape was looked up by name in the consuming module,</span>
+<span class="c">// so a flat payload was read as if it were wrapped</span>
+<span class="k">const</span> f = __m0.value;   <span class="c">// .value never exists on a record payload</span>
 
-<span class="cm">// after: the shape comes from the module that declared the variant</span>
+<span class="c">// after: the shape comes from the module that declared the variant</span>
 <span class="k">const</span> f = __m0;</pre>
-            </div>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>The variant's shape is read from the scrutinee's own module.</strong> This is the rule G75 settled, applied one layer deeper: a type's identity comes from where it is declared, never from how you happened to spell the import. The precise lookup runs ahead of the older by-name heuristic, because behind it the heuristic still won whenever two modules declare the same variant name with different payloads.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A typo in a variant payload reports the typo.</strong> <code>Node(int, 5, int)</code> used to be reported as an arity error about a variant carrying one field, with the span shrunk to the first field and the <code>5</code> never mentioned. The payload tail now propagates the real parse error, so the arity diagnostic is reached only when every field actually read as a type.</li>
-              <li><span class="tag changed">Changed</span> <strong>That arity diagnostic now quotes your own fields.</strong> Its help was a fixed string naming a different program's variant, so the message and the help could disagree about how many fields you wrote. It is built from your source now, with field names left as holes because a wrong name is worse than an obvious blank.</li>
-              <li><span class="tag added">Added</span> <strong>A dev-loop tool in the examples.</strong> <code>watchrun</code> polls for changes, filters them through globs from a real npm dependency, debounces a burst into one run, spawns a subprocess, and streams its output to a log while enforcing a timeout. It blocked twice on missing language features and this is the round where it built with no workaround.</li>
-              <li><span class="tag known">Known</span> <strong><code>Full(Black)</code> still miscompiles.</strong> The same shape where the payload is a union rather than a record is G130, scheduled for 0.1.90.</li>
+              <li><span class="tag fixed">Fixed</span> The variant's shape is read from the scrutinee's own module. The precise lookup runs ahead of the older by-name heuristic, because behind it the heuristic still won whenever two modules declare the same variant name with different payloads.</li>
+              <li><span class="tag fixed">Fixed</span> A typo in a variant payload reports the typo. <code>Node(int, 5, int)</code> used to be reported as an arity error about a variant carrying one field, with the span shrunk to the first field and the <code>5</code> never mentioned. The payload now propagates the real parse error, so the arity diagnostic is reached only when every field read as a type.</li>
+              <li><span class="tag changed">Changed</span> That arity diagnostic, E0010, quotes your own fields. Its help was a fixed string naming a different program's variant, so the message and the help could disagree about how many fields you wrote. It is built from your source now, with field names left as holes because a wrong name is worse than an obvious blank.</li>
+              <li><span class="tag added">Added</span> A dev-loop tool in the examples. <code>watchrun</code> polls for changes, filters them through globs from a real npm dependency, debounces a burst into one run, spawns a subprocess, and streams its output to a log while enforcing a timeout.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A type's identity has to come from where it is declared. When it comes from how the consumer spelled the import, the same match means different things in different files, which several earlier releases were spent removing. <code>watchrun</code> had blocked twice before, on the <code>@types/node</code> conflict and the missing <code>spawn</code> fixed in 0.1.83 and 0.1.84, and this is the round where it built with no workaround.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G132 is the payload shape. It applies the rule G75 settled one layer deeper: identity from the declaring module, never from import spelling. G133 records what this does not reach: the imported-type representation is only one of the two shapes a cross-module union arrives in.</p>
+            <p>G134 is the payload diagnostic. D8 restricts a variant payload to a single record type, but the parser had enforced that by accident: it parsed one type after the parenthesis and then expected a closing one, so a positional payload died on its first comma with a token-level error instead of the rule being stated. The parser now reads the whole payload before rejecting it, so it can report the count and a span over the full list.</p>
+            <p>E0010 enforces a decision the project already had rather than making a new one. The manifesto says "named records over positional tuples" under the abstraction pillar, and the parser already behaved that way. A six-position <code>Node(Black, l, x, b, h, r)</code> invites argument-swap bugs, and position 3 tells a reader nothing.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Matching an imported variant through its namespace binds the payload correctly, whatever the other modules in your project declare. A typo inside a variant declaration points at the typo. A multi-field payload is refused with a help line built from your own types, suggesting a record.</p>
+            <p>One related bug remained in this version: <code>Full(Black)</code>, where the payload is a union rather than a record, still miscompiled. That was G130, fixed in <a href="/releases/0.1.93/">0.1.93</a>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The shape fix changes emitted TypeScript only for namespace-qualified arms whose payload shape was being read wrongly. The payload change replaces one error with a more accurate one for declarations that were already refused. No source change is needed for code that built.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -414,6 +426,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/imports/">Can I use my TypeScript, JavaScript and npm code?</a><span class="rel-rel-desc">Glyph compiles to ordinary TypeScript and rides npm: a .glyph module imports any package and is importable from your existing .ts. Adopt it one file at a time.</span></li>
+          <li><a href="/answers/parse-errors/">When a parse fails, do I find out why?</a><span class="rel-rel-desc">A failing parse names the field, says which rule the value broke, quotes the where predicate it violated, and tags the issue with a code you can branch on.</span></li>
+          <li><a href="/releases/0.1.87/">Glyph 0.1.87</a></li>
           <li><a href="/versions/2026-08/#0.1.88">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

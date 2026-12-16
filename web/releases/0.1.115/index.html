@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The language server stopped running a second compiler · Glyph 0.1.115</title>
-    <meta name="description" content="Glyph 0.1.115: The language server stopped running a second compiler. Every request to glyph lsp, a keystroke, a hover, a find-references, re-ran the…" />
+    <title>Faster language server: incremental analysis per keystroke · Glyph 0.1.115</title>
+    <meta name="description" content="Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.115/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.115/" />
-    <meta property="og:title" content="The language server stopped running a second compiler · Glyph 0.1.115" />
-    <meta property="og:description" content="Glyph 0.1.115: The language server stopped running a second compiler. Every request to glyph lsp, a keystroke, a hover, a find-references, re-ran the…" />
+    <meta property="og:title" content="Faster language server: incremental analysis per keystroke · Glyph 0.1.115" />
+    <meta property="og:description" content="Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.115/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.115","item":"https://glyphlang.io/releases/0.1.115/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.115/#article","headline":"The language server stopped running a second compiler","description":"Glyph 0.1.115: The language server stopped running a second compiler. Every request to glyph lsp, a keystroke, a hover, a find-references, re-ran the…","url":"https://glyphlang.io/releases/0.1.115/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.115/#breadcrumb"},"version":"0.1.115","datePublished":"2026-09-06"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.115/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.115","item":"https://glyphlang.io/releases/0.1.115/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.115/#article","headline":"Faster language server: incremental analysis per keystroke","description":"Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms.","url":"https://glyphlang.io/releases/0.1.115/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.115/#breadcrumb"},"version":"0.1.115","datePublished":"2026-09-06"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,36 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.115</p>
-      <h1 class="q-title">The language server stopped running a second compiler</h1>
+      <h1 class="q-title">Faster language server: incremental analysis per keystroke</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.115</span>
         <time class="rel-date" datetime="2026-09-06">6 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Every request to <code>glyph lsp</code>, a keystroke, a hover, a find-references, re-ran the whole front end on a bare string: parse, symbol collection, prelude construction, resolution, and type assignment, every time. A hover cost the same as a fresh diagnostics pass. The server now owns its own <code>CompilerDb</code>, fed by the editor's buffers rather than disk, and a second request over an unchanged buffer executes zero queries.</p>
-            <p>The server never shares the MCP server's database. Sharing would let an unsaved keystroke rewrite the input the agent's disk-truth answers are computed from, and buffer state and disk state are kept apart on purpose.</p>
-            <h3>A regression, found before anyone else could</h3>
-            <p>The first measurement of the overlay showed a keystroke getting slower, not faster: 15.60ms rose to 33.39ms. The cause was the per-declaration fill layer beneath it, <code>decl_ast</code> cloning every declaration's source bytes and <code>resolved_decl</code> cloning a sliced module per declaration, work that pays for itself across a build but was being paid in full on every keystroke. That layer was fixed; <code>resolved_decl</code> fell from about 15ms per call to 0.29ms, and the overlay shipped unchanged underneath it.</p>
-            <p>Measured back to back over the real protocol on the 2,205-line <code>minilang</code> example: the keystroke went from 15.96ms to 13.78ms, the editor burst from 64.38ms to 16.97ms, and a repeated workspace-wide references from 13.96ms to 1.44ms. The full per-file table is in <code>benchmarks/lsp-latency/README.md</code>, and the harness that produced it ships under <code>benchmarks/lsp-latency/</code> so the next measurement is a command rather than an excavation.</p>
-            <p class="rel-note">One number moved the wrong way: the keystroke's growth exponent, from n^1.49 to n^1.64, because the smallest file gains 30% and the largest gains 14%. Every measured size is faster than before; whether the exponent matters past 2,205 lines is not something this sweep can say.</p>
-            <p>Not breaking: 0.1.114 and 0.1.115 accept and reject the same programs, checked by running both.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and ships a language server, <code>glyph lsp</code>, for editor diagnostics, hover and find-references. Every request to that server, a keystroke, a hover, a find-references, re-ran the whole front end on a bare string: parse, symbol collection, prelude construction, resolution and type assignment, every time. A hover cost the same as a fresh diagnostics pass. The server now owns its own incremental compiler database, fed by the editor's buffers rather than disk, and a second request over an unchanged buffer executes zero queries.</p>
+            <p>Measured back to back over the LSP protocol on the 2,205-line <code>minilang</code> example:</p>
+            <ul>
+              <li>a keystroke, from 15.96 ms to 13.78 ms;</li>
+              <li>an editor burst, from 64.38 ms to 16.97 ms;</li>
+              <li>a repeated workspace-wide find-references, from 13.96 ms to 1.44 ms.</li>
+            </ul>
+            <p>On smaller files the burst fell from 6.86 ms to 1.93 ms (535 lines) and from 38.45 ms to 10.33 ms (1,652 lines). The full table is in <code>benchmarks/lsp-latency/README.md</code>, and the harness that produced it ships under <code>benchmarks/lsp-latency/</code>, so the next measurement is a command.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The compiler's MCP server had kept an incremental database since 0.1.103, while the language server, the thing that runs on every keystroke, kept none. The second compiler the release removes was literally there in the code: the server's document store was a plain map of strings, and every request rebuilt everything from one.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The language server never shares the MCP server's database. The MCP server answers from what is on disk, the language server from your unsaved buffer, and sharing would let an unsaved keystroke rewrite the input the disk answers are computed from. The two are peers over the same compiler, and neither is built on the other.</p>
+            <p>The first measurement showed a regression: a keystroke rose from 15.60 ms to 33.39 ms. The cause was the per-declaration layer beneath the new database, which cloned every declaration's source bytes and a sliced module per declaration. That work pays for itself across a build but was paid in full on every keystroke. The layer was fixed, its slowest call fell from about 15 ms to 0.29 ms, and the overlay shipped unchanged on top of it.</p>
+            <p>One number moved the wrong way: the keystroke's growth exponent, from n^1.49 to n^1.64, because the smallest file gained 30% and the largest 14%. Every measured size is faster than before. Whether the exponent matters past 2,205 lines is not something this sweep can say. The method is recorded with the numbers: three files of 535, 1,652 and 2,205 lines, a client speaking LSP over stdio, ten warm-up keystrokes and then 100 measured across three server processes.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Diagnostics and hover in your editor arrive faster, and much faster when you type in bursts or repeat a find-references. Nothing about how you configure the editor changes.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking: 0.1.114 and 0.1.115 accept and reject the same programs, checked by running both. No change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +420,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/releases/0.1.114/">Glyph 0.1.114</a></li>
+          <li><a href="/releases/0.1.103/">Glyph 0.1.103</a></li>
           <li><a href="/versions/2026-09/#0.1.115">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

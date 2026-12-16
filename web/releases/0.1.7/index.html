@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Works with React, speaks to agents · Glyph 0.1.7</title>
-    <meta name="description" content="Glyph 0.1.7: Works with React, speaks to agents. JSX fragments (&lt;&gt;...&lt;/&gt;) and member-expression tags (&lt;Ctx.Provider&gt;), so React Context and multi-child…" />
+    <title>JSX fragments, React Context, source maps and JSON errors · Glyph 0.1.7</title>
+    <meta name="description" content="Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.7/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.7/" />
-    <meta property="og:title" content="Works with React, speaks to agents · Glyph 0.1.7" />
-    <meta property="og:description" content="Glyph 0.1.7: Works with React, speaks to agents. JSX fragments (&lt;&gt;...&lt;/&gt;) and member-expression tags (&lt;Ctx.Provider&gt;), so React Context and multi-child…" />
+    <meta property="og:title" content="JSX fragments, React Context, source maps and JSON errors · Glyph 0.1.7" />
+    <meta property="og:description" content="Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.7/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.7","item":"https://glyphlang.io/releases/0.1.7/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.7/#article","headline":"Works with React, speaks to agents","description":"Glyph 0.1.7: Works with React, speaks to agents. JSX fragments (<>...<\/>) and member-expression tags (<Ctx.Provider>), so React Context and multi-child…","url":"https://glyphlang.io/releases/0.1.7/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.7/#breadcrumb"},"version":"0.1.7","datePublished":"2026-07-20"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.7/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.7","item":"https://glyphlang.io/releases/0.1.7/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.7/#article","headline":"JSX fragments, React Context, source maps and JSON errors","description":"Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks.","url":"https://glyphlang.io/releases/0.1.7/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.7/#breadcrumb"},"version":"0.1.7","datePublished":"2026-07-20"}]}</script>
 
   </head>
   <body>
@@ -378,21 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.7</p>
-      <h1 class="q-title">Works with React, speaks to agents</h1>
+      <h1 class="q-title">JSX fragments, React Context, source maps and JSON errors</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.7</span>
         <time class="rel-date" datetime="2026-07-20">20 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to readable TypeScript and React, with a checker that is stricter than <code>tsc</code>. 0.1.7 is a large release of fifteen items: enough JSX for everyday React code, output that tools can read, and several new checks.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> JSX fragments (<code>&lt;&gt;...&lt;/&gt;</code>) and member-expression tags (<code>&lt;Ctx.Provider&gt;</code>), so React Context and multi-child returns work.</li>
               <li><span class="tag added">Added</span> Machine-readable diagnostics (<code>glyph build --json</code>) and standard v3 source maps (<code>.ts.map</code>) on every emitted file.</li>
               <li><span class="tag added">Added</span> Bounded generics (<code>&lt;T: Bound&gt;</code>), a shared-state <code>std/store</code>, and <code>glyph regen</code> to refresh generated code from its spec.</li>
-              <li><span class="tag added">Added</span> A warning tier (unused import, unused binding, unreachable code) plus exhaustiveness for <code>number</code>/<code>string</code> matches (<code>E0218</code>) and real <code>@redact</code> PII masking (<code>E0219</code>).</li>
+              <li><span class="tag added">Added</span> A warning tier (unused import, unused binding, unreachable code) plus exhaustiveness for <code>number</code>/<code>string</code> matches (<code>E0218</code>) and working <code>@redact</code> PII masking (<code>E0219</code>).</li>
               <li><span class="tag added">Added</span> Discriminated-union generation from an OpenAPI <code>discriminator</code>, and <code>gen dts</code> on the TypeScript 7 native compiler.</li>
               <li><span class="tag fixed">Fixed</span> Template interpolations get distinct spans (go-to-definition works inside <code>"${x}"</code>), and a payload-carrying first union variant (<code>Wrap({...}) | Empty</code>) parses.</li>
             </ul>
+            <p>A few details. <code>--json</code> prints one object with each diagnostic's stable code, severity, message, file, line and column range, the compiler stage, and its help; <code>tsc</code> errors appear in it pointing at the Glyph source. The new warnings are E0106 (unused import), E0107 (unused <code>let</code>, with <code>_</code>-led names exempt) and E0108 (code after a <code>return</code>, <code>break</code> or <code>continue</code>). <code>glyph regen</code> reads the command each generated file records in its header and re-runs it. The type-name hint now also suggests <code>number</code> for <code>int</code> or <code>float</code>, <code>unknown</code> for <code>any</code>, and explains that an <code>async fn</code> returns its value rather than a <code>Promise</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Without fragments and dotted tags, a component could not return siblings or provide a React Context, which kept ordinary React code out of reach. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can never cover every value, and the emitter's <code>switch</code> default would throw at run time, so E0218 asks for an <code>else</code>. <code>@redact</code> (D24) had been accepted and ignored: naming a field it did not mask protected nothing, silently. The lints exposed a bug of their own: adjacent <code>${a} ${b}</code> interpolations got colliding spans, which dropped a name resolution and broke go-to-definition inside strings.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>Bounded generics lower to a TypeScript <code>extends</code> clause and leave the structural check to <code>tsc</code>, whose error is mapped back to the Glyph call site; one bound per parameter, no <code>+</code>. <code>std/store</code> relaxes no rule: the module-level <code>const</code> never moves (D20), no <code>mut</code> reassignment is involved (D5), and every write is a <code>.set</code> or <code>.update</code> call you can search for. <code>@redact</code> masks through an explicit <code>T.redact(value)</code> method on the type's descriptor; masking every serialization automatically would need a runtime type tag and was left for later. An unknown field in <code>@redact</code> is a hard error, E0219, because a mask on a missing field is a silent no-op.</p>
+            <p>Discriminated unions were generated as code rather than added to the language: a Glyph tagged union plus a <code>parse_&lt;Name&gt;</code> dispatcher that reads the discriminator through a new <code>json.discriminant</code>. <code>glyph regen</code> is the deterministic half of Q40; regenerating a function body from a prompt is not deterministic and stayed out of a tested command.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>React code with fragments and providers compiles, editors and scripts can read diagnostics as JSON, and a debugger can follow a source map back to <code>.glyph</code>. One caveat for this exact version: every release up to and including 0.1.7 was published with its binary missing the Unix execute bit, so running it through <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed that; use a later release.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show new errors: E0218 refuses a <code>number</code> or <code>string</code> match without a catch-all, and E0219 refuses an unknown field in <code>@redact</code>. A program that compiled under 0.1.6 with either of those is refused here; add an <code>else</code> arm, or fix the field name. The three new lints are warnings and do not fail a build.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +422,10 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
           <li><a href="/versions/2026-07/#0.1.7">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

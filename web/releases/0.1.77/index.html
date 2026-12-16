@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A lost update is now a compile error · Glyph 0.1.77</title>
-    <meta name="description" content="Glyph 0.1.77: A lost update is now a compile error. Two of these running at once both read 0, both write 1, and you get 1 instead of 2 — from a build…" />
+    <title>Lost update across await caught at compile time · Glyph 0.1.77</title>
+    <meta name="description" content="Glyph 0.1.77 adds E0225: a field of a parameter read before an await and written after it is a compile error, because another task can write in between." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.77/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.77/" />
-    <meta property="og:title" content="A lost update is now a compile error · Glyph 0.1.77" />
-    <meta property="og:description" content="Glyph 0.1.77: A lost update is now a compile error. Two of these running at once both read 0, both write 1, and you get 1 instead of 2 — from a build…" />
+    <meta property="og:title" content="Lost update across await caught at compile time · Glyph 0.1.77" />
+    <meta property="og:description" content="Glyph 0.1.77 adds E0225: a field of a parameter read before an await and written after it is a compile error, because another task can write in between." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.77/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.77","item":"https://glyphlang.io/releases/0.1.77/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.77/#article","headline":"A lost update is now a compile error","description":"Glyph 0.1.77: A lost update is now a compile error. Two of these running at once both read 0, both write 1, and you get 1 instead of 2 — from a build…","url":"https://glyphlang.io/releases/0.1.77/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.77/#breadcrumb"},"version":"0.1.77","datePublished":"2026-08-14"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.77/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.77","item":"https://glyphlang.io/releases/0.1.77/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.77/#article","headline":"Lost update across await caught at compile time","description":"Glyph 0.1.77 adds E0225: a field of a parameter read before an await and written after it is a compile error, because another task can write in between.","url":"https://glyphlang.io/releases/0.1.77/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.77/#breadcrumb"},"version":"0.1.77","datePublished":"2026-08-14"}]}</script>
 
   </head>
   <body>
@@ -378,26 +378,38 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.77</p>
-      <h1 class="q-title">A lost update is now a compile error</h1>
+      <h1 class="q-title">Lost update across await caught at compile time</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.77</span>
         <time class="rel-date" datetime="2026-08-14">14 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.77 adds E0225: a field of a parameter read before an await and written after it is a compile error, because another task can write in between.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Two of these running at once both read <code>0</code>, both write <code>1</code>, and you get <code>1</code> instead of <code>2</code> &mdash; from a build reporting no diagnostics and a clean <code>tsc --strict</code>.</p>
-            <div class="code">
-              <span class="cap">Rejected as of 0.1.77 (D43, E0225)</span>
-<pre><span class="k">async</span> <span class="k">fn</span> bump(c: <span class="t">Counter</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+            <p>Glyph is a statically typed language that compiles to TypeScript and refuses some programs that TypeScript accepts. This small release adds one of those refusals. Two calls to the function below running at once both read <code>0</code>, both write <code>1</code>, and you get <code>1</code> instead of <code>2</code>, from a build reporting no diagnostics and a clean <code>tsc --strict</code>.</p>
+            <p>Rejected as of 0.1.77 (D43, E0225):</p>
+<pre><code><span class="k">async</span> <span class="k">fn</span> bump(c: <span class="t">Counter</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
   <span class="k">let</span> before = c.n
-  <span class="k">await</span> timers.sleep(<span class="n">1</span>)     <span class="cm">// another task can run here</span>
-  <span class="k">mut</span> c.n = before + <span class="n">1</span>      <span class="cm">// and its write is silently discarded</span>
-}</pre>
-            </div>
+  <span class="k">await</span> timers.sleep(<span class="n">1</span>)     <span class="c">// another task can run here</span>
+  <span class="k">mut</span> c.n = before + <span class="n">1</span>      <span class="c">// and its write is silently discarded</span>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong>E0225</strong>: a field of a parameter read before an <code>await</code> and written after it. The fix is to move the read after the <code>await</code>, so the value written is the one that is current when it is written.</li>
+              <li><span class="tag added">Added</span> E0225: a field of a parameter read before an <code>await</code> and written after it. The fix is to move the read after the <code>await</code>, so the value written is the one that is current when it is written.</li>
             </ul>
-            <p><strong>The rule is narrow, and the narrowness is the design.</strong> It fires only through a <em>parameter</em>, which is the only thing a caller can also have handed to another task, and only on a field write, since rebinding a whole parameter changes this function&rsquo;s copy rather than the caller&rsquo;s record. A local counter across an <code>await</code> &mdash; <code>mut rounds = rounds + 1</code> in an async loop &mdash; cannot be raced by anything and is not reported. An earlier draft of the check flagged two such lines in a real app in this repo; a false positive on an ordinary counter is exactly what teaches people a check is noise, so it was narrowed until the whole example tree, 145 modules, was clean while the failing case still failed.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Calling <code>bump(c)</code> twice prints <code>expected 2, got 1</code>. Nothing about the source looks wrong, and no test catches it unless the test happens to interleave the two calls. A lost update that happens silently is the class of bug Glyph exists to remove. Of the language items reproduced on 2026-08-09, this one was ranked first because it was the silent one.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D43 states the rule: a <code>mut</code> whose read and write straddle an <code>await</code> is an error. It is local and decidable without whole-program analysis. Two alternatives were turned down. Forbidding <code>mut</code> on any binding captured by more than one live task needs escape analysis, and false positives on correct code would cost more than the rule is worth. An <code>owned</code>-style marker for shared mutable state is bigger, and stays available if the narrow rule proves too narrow.</p>
+            <p>The narrowing was found by running the rule. The first draft fired on any place read before an <code>await</code> and written after, which flagged <code>mut failures = failures + ...</code> and <code>mut rounds = rounds + 1</code> in the job-queue example: ordinary local counters that nothing else can reach. A false positive on an ordinary counter teaches people a check is noise. The rule now fires only when the write goes through a parameter and touches a field. A parameter is the only thing a caller can also have handed to another task, and rebinding a parameter whole changes this function's copy rather than the caller's record. With that, all 145 modules in the examples tree were clean and the failing case still failed. Six tests pin both directions, including the two false positives verbatim.</p>
+            <p>The check needed a walk over the syntax tree. Rather than a fourth hand-written copy of the 19-variant expression match, it went into a shared visitor with no wildcard arm, so a new syntax variant forces a decision in one place.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If an async function reads a field of a record it was passed, awaits, and then writes that field from the old value, Glyph now refuses it and tells you to read after the <code>await</code>. Local counters inside an async loop are not affected. The rule does not cover every way two tasks can share state; it covers the one that is decidable from the function alone.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. By what changed, E0225 refuses programs that 0.1.76 built. Each one had a lost-update race. Move the read of the field to after the <code>await</code>, or compute from a value that cannot change underneath you. <code>glyph --explain E0225</code> shows the before and after.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -410,6 +422,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/state/">How do I share mutable state between functions?</a><span class="rel-rel-desc">Glyph has no mutable globals. Shared state lives in a std/store: a module-level const whose get, set and update are the only writes, found in one search.</span></li>
+          <li><a href="/releases/0.1.76/">Glyph 0.1.76</a></li>
           <li><a href="/versions/2026-08/#0.1.77">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

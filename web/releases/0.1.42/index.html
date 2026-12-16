@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A <code>match</code> you assign is a switch, not a closure · Glyph 0.1.42</title>
-    <meta name="description" content="Glyph 0.1.42: A match you assign is a switch, not a closure. Glyph has no if, so match is the conditional, and in real code it is usually the right-hand…" />
+    <title>Fix TS1308 and TS7024 from await in an assigned match · Glyph 0.1.42</title>
+    <meta name="description" content="Glyph 0.1.42 compiles a match assigned to a let or mut as a flat switch, fixing await in an arm (TS1308), self-referencing accumulators and block arms." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.42/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.42/" />
-    <meta property="og:title" content="A &lt;code&gt;match&lt;/code&gt; you assign is a switch, not a closure · Glyph 0.1.42" />
-    <meta property="og:description" content="Glyph 0.1.42: A match you assign is a switch, not a closure. Glyph has no if, so match is the conditional, and in real code it is usually the right-hand…" />
+    <meta property="og:title" content="Fix TS1308 and TS7024 from await in an assigned match · Glyph 0.1.42" />
+    <meta property="og:description" content="Glyph 0.1.42 compiles a match assigned to a let or mut as a flat switch, fixing await in an arm (TS1308), self-referencing accumulators and block arms." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.42/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.42","item":"https://glyphlang.io/releases/0.1.42/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.42/#article","headline":"A match you assign is a switch, not a closure","description":"Glyph 0.1.42: A match you assign is a switch, not a closure. Glyph has no if, so match is the conditional, and in real code it is usually the right-hand…","url":"https://glyphlang.io/releases/0.1.42/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.42/#breadcrumb"},"version":"0.1.42","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.42/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.42","item":"https://glyphlang.io/releases/0.1.42/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.42/#article","headline":"Fix TS1308 and TS7024 from await in an assigned match","description":"Glyph 0.1.42 compiles a match assigned to a let or mut as a flat switch, fixing await in an arm (TS1308), self-referencing accumulators and block arms.","url":"https://glyphlang.io/releases/0.1.42/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.42/#breadcrumb"},"version":"0.1.42","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.42</p>
-      <h1 class="q-title">A <code>match</code> you assign is a switch, not a closure</h1>
+      <h1 class="q-title">Fix TS1308 and TS7024 from await in an assigned match</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.42</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.42 compiles a match assigned to a let or mut as a flat switch, fixing await in an arm (TS1308), self-referencing accumulators and block arms.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Glyph has no <code>if</code>, so <code>match</code> is the conditional, and in real code it is usually the right-hand side of a binding. The emitter had two ways to lower it, a flat <code>switch</code> and a closure for a <code>match</code> used inside a bigger expression, and it picked between them by asking whether any arm had a block body instead of whether the <code>match</code> was the whole value being assigned. Three unrelated-looking failures came out of that one condition, and all three passed <code>glyph build</code> and then failed at <code>tsc</code>. A Markdown link checker found them.</p>
+            <p>Glyph is a statically typed language with TypeScript's syntax and no <code>if</code>, so <code>match</code> is the conditional, and in everyday code it is usually the right-hand side of a binding. The emitter had two ways to lower it, a flat <code>switch</code> and a closure for a <code>match</code> used inside a bigger expression, and it picked between them by asking whether any arm had a block body instead of whether the <code>match</code> was the whole value being assigned. Three unrelated-looking failures came out of that one condition, and all three passed <code>glyph build</code> and then failed at <code>tsc</code>. A Markdown link checker found them.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> An <code>await</code> in a match arm no longer lands inside a synchronous arrow. <code>let cache = match args.offline { true =&gt; no_cache(), false =&gt; await fetch_all(urls), }</code> emits the <code>await</code> directly in the enclosing async function. It used to emit TS1308.</li>
               <li><span class="tag fixed">Fixed</span> An accumulator that reads the binding it assigns works. <code>mut in_fence = match fence { true =&gt; !in_fence, false =&gt; in_fence, }</code> inside a loop went through an untyped closure and TypeScript refused to infer a variable from itself (TS7024).</li>
@@ -395,6 +396,19 @@
               <li><span class="tag known">Known</span> Glyph does not check async context itself. <code>await</code> in a plain <code>fn</code> compiles here and is caught by <code>tsc</code> on the emitted TypeScript, one stage later than it should be.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/linkcheck/main.glyph</code>, the app that found it. It walks a directory of Markdown, pulls out inline links, reference definitions, autolinks, and image sources, skips anything inside a fenced block or a code span, resolves relative links on disk, checks <code>file.md#anchor</code> against the target's headings with GitHub's slug rules, and fetches external URLs once per unique URL through a bounded pool.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The question that decides correctness is "is this <code>match</code> the whole initializer?", and the emitter was asking a different one. Each symptom looked like its own bug. The link checker's one place where offline mode skips the network had exactly the <code>await</code> shape; its fenced-code tracking was the self-referencing accumulator. The <code>mut</code> case was G25, filed long before as a structural limit. Every one of them built clean and then failed at <code>tsc</code>, so on this path the compiler was not the source of truth it is meant to be.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The fix removes a special case rather than adding one. A <code>match</code> that is the whole value of a <code>let</code> or a <code>mut</code> assignment always lowers to the flat <code>switch</code>, which declares or reuses the binding and assigns it in each arm. The existing <code>default: throw</code> keeps TypeScript's definite-assignment analysis satisfied. The closure is used only where it is needed, a <code>match</code> nested inside a larger expression, and there an <code>await</code> in an arm makes it an awaited async arrow. Block arms stay refused on that nested path, because a <code>return</code> inside an arrow cannot mean what it says.</p>
+            <p>The link checker ships with all three workarounds deleted, and its offline output is byte-identical to what the workaround version produced.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can write <code>let x = match ...</code> or <code>mut x = match ...</code> with any kind of arm, including <code>await</code>, <code>break</code> and blocks, and get TypeScript that compiles. Keep a <code>match</code> with block arms at the top of a binding rather than inside a larger expression. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fixes make programs compile that failed at <code>tsc</code> or in the emitter under 0.1.41, so nothing that worked is refused. A <code>break</code> in an assigned arm now leaves the loop rather than only the <code>switch</code>; if a program depended on the old behaviour, it was depending on a bug.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -407,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.34/">Glyph 0.1.34</a></li>
           <li><a href="/versions/2026-08/#0.1.42">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

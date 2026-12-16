@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A literal can only name fields its type declares · Glyph 0.1.165</title>
-    <meta name="description" content="Glyph 0.1.165: A literal can only name fields its type declares. With type Opt = { name: string, nick?: string, }, writing { name: &quot;a&quot;, nik: &quot;b&quot;, } where…" />
+    <title>Excess property check: misspelled optional fields caught · Glyph 0.1.165</title>
+    <meta name="description" content="Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.165/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.165/" />
-    <meta property="og:title" content="A literal can only name fields its type declares · Glyph 0.1.165" />
-    <meta property="og:description" content="Glyph 0.1.165: A literal can only name fields its type declares. With type Opt = { name: string, nick?: string, }, writing { name: &quot;a&quot;, nik: &quot;b&quot;, } where…" />
+    <meta property="og:title" content="Excess property check: misspelled optional fields caught · Glyph 0.1.165" />
+    <meta property="og:description" content="Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.165/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.165","item":"https://glyphlang.io/releases/0.1.165/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.165/#article","headline":"A literal can only name fields its type declares","description":"Glyph 0.1.165: A literal can only name fields its type declares. With type Opt = { name: string, nick?: string, }, writing { name: \"a\", nik: \"b\", } where…","url":"https://glyphlang.io/releases/0.1.165/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.165/#breadcrumb"},"version":"0.1.165","datePublished":"2026-11-22"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.165/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.165","item":"https://glyphlang.io/releases/0.1.165/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.165/#article","headline":"Excess property check: misspelled optional fields caught","description":"Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped.","url":"https://glyphlang.io/releases/0.1.165/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.165/#breadcrumb"},"version":"0.1.165","datePublished":"2026-11-22"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.165</p>
-      <h1 class="q-title">A literal can only name fields its type declares</h1>
+      <h1 class="q-title">Excess property check: misspelled optional fields caught</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.165</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>With <code>type Opt = { name: string, nick?: string, }</code>, writing <code>{ name: "a", nik: "b", }</code> where an <code>Opt</code> is expected passed Glyph's own checker. The misspelled optional field was silently dropped. Only <code>tsc</code> caught it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through. Now a key that the declared record does not have is E0210, underlined at the key:</p>
-
+<p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with its own checker running ahead of <code>tsc</code>. TypeScript has an excess property check for object literals; this release gives Glyph's checker the same rule, in more places.</p>
+<p>With <code>type Opt = { name: string, nick?: string, }</code>, writing <code>{ name: "a", nik: "b", }</code> where an <code>Opt</code> is expected passed Glyph's own checker. The misspelled optional field was silently dropped. Only <code>tsc</code> caught it, so the editor, the MCP tools and the <code>applyEdit</code> gate let it through. Now a key that the declared record does not have is E0210, underlined at the key:</p>
 <pre class="wraps"><code><span class="e">[E0210]</span> type <span class="q">`Opt`</span> has no field <span class="q">`nik`</span>; did you mean <span class="q">`nick`</span>?</code></pre>
+<p>It is checked wherever a literal is written for a declared type: a <code>let</code> or <code>const</code> with an annotation, a <code>return</code>, a call argument, a variant payload, a <code>mut</code> assignment, nested fields, array elements, the arms of a <code>match</code> in one of those places, a lambda's return where its type is declared, a JSX component attribute, and inside <code>Some(...)</code>, <code>Ok(...)</code> and <code>Err(...)</code>. That last group goes beyond <code>tsc</code>, which lets an extra field through there because it infers the type parameter from the literal. Values written in those positions are compared too, so <code>Some({ name: 4, })</code> under <code>Option&lt;Opt&gt;</code> is refused.</p>
+<p><code>glyph fix</code> renames a key that is one letter away from a declared field, unless the literal already has that field, in which case the rename would write it twice and the fix declines.</p>
 
-            <p>It is checked wherever a literal is written for a declared type: a <code>let</code> or <code>const</code> with an annotation, a <code>return</code>, a call argument, a variant payload, a <code>mut</code> assignment, nested fields, array elements, the arms of a <code>match</code> in one of those places, a lambda's return where its type is declared, a JSX component attribute, and inside <code>Some(...)</code>, <code>Ok(...)</code> and <code>Err(...)</code>. That last group goes beyond <code>tsc</code>, which lets an extra field through there. Values written in those last positions are compared too, so <code>Some({ name: 4, })</code> under <code>Option&lt;Opt&gt;</code> is refused. Fields that come from a spread, a variable holding a wider record, and <code>Record&lt;K, V&gt;</code> are not judged.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>An optional field with a typo is the worst kind of typo: the object is still valid, the field is simply absent, and the default applies where you meant to override it (G273). TypeScript catches it on a direct assignment but not inside a generic wrapper such as <code>Some(...)</code>, and not in a lambda's returned literal.</p>
 
-            <p><code>glyph fix</code> renames a key that is one letter away from a declared field, unless the literal already has that field.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D57 is the rule, and D49 and D10 now point at it. Fields that come from a spread, a variable holding a wider record, and <code>Record&lt;K, V&gt;</code> are not judged, so width subtyping works as it does in <code>tsc</code>. A value is compared only where it is written out, not through a name, because a name's recorded type does not follow an <code>is</code> arm's narrowing; the corpus caught that case during the work. A constructor under a declared union is judged by what its name resolves to, so a local function named like a variant is not read as one. The value comparison was a gap found while building this and folded in rather than scheduled separately.</p>
+<h3>A safer glyph fix inside templates</h3>
+<p>An escape inside a <code>${}</code>, as in <code>"a${f(\"x\") + b.nik}"</code>, still shifts positions after it. Review of this release showed a fix could land on the wrong copy of identical text there, so every fix rule now declines in that region, using the lexer's record of where the escapes are. 0.1.169 makes those escapes a parse error (G441).</p>
 
-            <h3>A safer glyph fix inside templates</h3>
-            <p>An escape inside a <code>${}</code>, as in <code>"a${f(\"x\") + b.nik}"</code>, still shifts positions after it. Review of this release showed a fix could land on the wrong copy of identical text there, so every fix rule now declines in that region, using the lexer's record of where the escapes are. 0.1.168 makes those escapes a parse error.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A misspelled key in an options object, a config literal or a payload is caught in the editor, with a "did you mean" and a fix. If you build a record with extra keys on purpose, put the value in a variable of a wider type or declare the field.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. A literal with an undeclared key now fails <code>check --no-tsc</code>, and under full <code>check</code> too inside <code>Some</code>, <code>Ok</code> and <code>Err</code>: <code>let f: Option&lt;Opt&gt; = Some({ name: "x", extra: 6, })</code> exits 0 under 0.1.164 and 1 under 0.1.165. Across 383 tracked programs, nothing else changed.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. A literal with an undeclared key now fails <code>check --no-tsc</code>, and under full <code>check</code> too inside <code>Some</code>, <code>Ok</code> and <code>Err</code> and a lambda's return: <code>let f: Option&lt;Opt&gt; = Some({ name: "x", extra: 6, })</code> exits 0 under 0.1.164 and 1 under 0.1.165. Across 383 tracked programs, built one at a time under the published 0.1.164 and this build, exit codes and diagnostic codes are identical. Rename, delete or declare the key, as the help says.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
           <li><a href="/versions/2026-11/#0.1.165">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

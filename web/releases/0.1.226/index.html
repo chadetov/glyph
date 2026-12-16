@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>React 19's hooks are checked · Glyph 0.1.226</title>
-    <meta name="description" content="Glyph 0.1.226: React 19&#x27;s hooks are checked. Glyph has modelled React&#x27;s hooks for projects on @types/react 18, so a wrong useState setter call was…" />
+    <title>React 19 hook types checked: useState, useRef, useReducer · Glyph 0.1.226</title>
+    <meta name="description" content="Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.226/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.226/" />
-    <meta property="og:title" content="React 19&#x27;s hooks are checked · Glyph 0.1.226" />
-    <meta property="og:description" content="Glyph 0.1.226: React 19&#x27;s hooks are checked. Glyph has modelled React&#x27;s hooks for projects on @types/react 18, so a wrong useState setter call was…" />
+    <meta property="og:title" content="React 19 hook types checked: useState, useRef, useReducer · Glyph 0.1.226" />
+    <meta property="og:description" content="Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.226/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.226","item":"https://glyphlang.io/releases/0.1.226/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.226/#article","headline":"React 19's hooks are checked","description":"Glyph 0.1.226: React 19's hooks are checked. Glyph has modelled React's hooks for projects on @types/react 18, so a wrong useState setter call was…","url":"https://glyphlang.io/releases/0.1.226/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.226/#breadcrumb"},"version":"0.1.226","datePublished":"2026-12-10"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.226/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.226","item":"https://glyphlang.io/releases/0.1.226/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.226/#article","headline":"React 19 hook types checked: useState, useRef, useReducer","description":"Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type.","url":"https://glyphlang.io/releases/0.1.226/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.226/#breadcrumb"},"version":"0.1.226","datePublished":"2026-12-10"}]}</script>
 
   </head>
   <body>
@@ -378,15 +378,16 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.226</p>
-      <h1 class="q-title">React 19's hooks are checked</h1>
+      <h1 class="q-title">React 19 hook types checked: useState, useRef, useReducer</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.226</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-10">10 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph has modelled React's hooks for projects on <code>@types/react</code> 18, so a wrong <code>useState</code> setter call was Glyph's own error. A project created today installs React 19, and on 19 every hook was left to <code>tsc</code>: <code>check --no-tsc</code>, the editor and the agent tools accepted it. From 0.1.226 the same table covers 19:</p>
+            <p>Glyph is a typed language that compiles to TypeScript and checks React code with its own rules. Glyph has modelled React's hooks for projects on <code>@types/react</code> 18 since 0.1.206, so a wrong <code>useState</code> setter call was Glyph's own error. A project created today installs React 19, and on 19 every hook was left to <code>tsc</code>: <code>check --no-tsc</code>, the editor and the MCP tools accepted it. From 0.1.226 the same table covers 19:</p>
 <pre data-check="needs-react expect-error E0211"><code><span class="k">module</span> main
 
 <span class="k">import</span> react { useState }
@@ -397,11 +398,22 @@
 }
 <span class="c">// E0211: argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`:</span>
 <span class="c">// a `string` is neither a `number` nor a `fn(number) -&gt; number`</span></code></pre>
-            <p><code>useState</code>, <code>useReducer</code>, <code>useRef</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are checked against what each major declares. Where 19 differs, Glyph follows it: <code>useRef()</code> with no argument is E0213 on 19, as <code>tsc</code> refuses it there (TS2554), and stays accepted on 18. <code>check_react_model.py</code> now compares the table with both pinned majors, so a change in either one's types fails CI.</p>
-            <p>Two refusals <code>tsc</code> does not make are gone, on both majors: <code>useRef&lt;number&gt;(nullable.none())</code> (G687), and <code>useReducer</code> with a reducer that is not generic, such as <code>fn flip(m: Mode, a: Act) -&gt; Mode</code> (G688). React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, are not yet known to the rule that keeps hooks out of a <code>match</code> arm (G689, next release).</p>
+            <p><code>useState</code>, <code>useReducer</code>, <code>useRef</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are checked against what each major declares. Where 19 differs, Glyph follows it: <code>useRef()</code> with no argument is E0213 on 19, as <code>tsc</code> refuses it there (TS2554), and stays accepted on 18. 19's <code>useRef</code> returns a <code>RefObject&lt;T&gt;</code>, modelled as <code>{ current: T }</code>. Hover names the major a hook was checked against.</p>
+            <p>Two refusals <code>tsc</code> does not make are gone, on both majors: <code>useRef&lt;number&gt;(nullable.none())</code> (G687), and <code>useReducer</code> with a reducer that is not generic, such as <code>fn flip(m: Mode, a: Act) -&gt; Mode</code> (G688).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, for projects on React 19. Measured against 0.1.224, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1, because <code>tsc</code> already refused it (TS2345). One refusal is Glyph's own under full <code>check</code> as well (Glyph-only; 19's <code>tsc</code> accepts it): the element ref rule now applies on 19, so a ref made for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> is E0211, because React writes the section into it and <code>.value</code> reads <code>undefined</code>. Declare the ref for the tag it is attached to, or name both tags with <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. Projects on 18 only lose the two false refusals above. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G637. The typed hooks only helped projects pinned to React 18 types, and the default for anyone starting now is 19, so for a new project the checking in 0.1.206 was switched off. The two false refusals were found by running the release's probes on both majors: one rejected React's own <code>T | null</code> overload for <code>useRef</code>, the other widened a reducer's initial state to <code>string</code> and then refused it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D82 was amended: the table now lists the majors it models, 18 and 19, and each hook and type row names the majors it holds for. Where the two declare a hook the same way, one row serves both; <code>useReducer</code> and <code>useRef</code> have a row per major. A script compares the table with both pinned majors in CI, so a change in either one's types fails the build. Broken by hand in two ways during review, it failed naming both.</p>
+            <p>D85's element ref rule now applies on 19 as it did on 18. On both, <code>tsc</code> accepts an <code>&lt;input&gt;</code> ref on a <code>&lt;section&gt;</code>, because it reads the ref through a covariant <code>readonly current</code>; Glyph refuses it, because React writes the section into the ref. G637, G687 and G688 closed with this release.</p>
+            <p>Filed for the next release: React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, were not yet known to the rule that keeps hooks out of a <code>match</code> arm (G689), and a write to the <code>current</code> of a ref from React 18's <code>T | null</code> overload is no longer refused by Glyph (G741). Both were fixed in 0.1.227.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If your project is on React 19, which a new one is, Glyph now checks your hooks itself: wrong setter values, wrong reducer actions and refs on the wrong element are errors as you type. On React 18 nothing changes except that two false refusals are gone.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, for projects on React 19. Measured against 0.1.224 by running both versions (0.1.225 was not yet on npm), the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1, because <code>tsc</code> already refused it (TS2345). One refusal is Glyph's own under full <code>check</code> as well (Glyph-only; 19's <code>tsc</code> accepts it): the element ref rule now applies on 19, so a ref made for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> is E0211, because React writes the section into it and <code>.value</code> reads <code>undefined</code>. Declare the ref for the tag it is attached to, or name both tags with <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. Projects on 18 only lose the two false refusals above. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -414,6 +426,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/releases/0.1.206/">Glyph 0.1.206</a></li>
+          <li><a href="/releases/0.1.227/">Glyph 0.1.227</a></li>
           <li><a href="/versions/2026-12/#0.1.226">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

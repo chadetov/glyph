@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A type parameter no longer switches the checks off · Glyph 0.1.91</title>
-    <meta name="description" content="Glyph 0.1.91: A type parameter no longer switches the checks off. Add a &lt;K&gt; to a union and two things stopped working, both quietly. A nested pattern…" />
+    <title>Exhaustive match checks for generic tagged unions · Glyph 0.1.91</title>
+    <meta name="description" content="Glyph 0.1.91 checks a match on a generic union declared in your module for missing variants, and allows nested patterns under its payload." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.91/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.91/" />
-    <meta property="og:title" content="A type parameter no longer switches the checks off · Glyph 0.1.91" />
-    <meta property="og:description" content="Glyph 0.1.91: A type parameter no longer switches the checks off. Add a &lt;K&gt; to a union and two things stopped working, both quietly. A nested pattern…" />
+    <meta property="og:title" content="Exhaustive match checks for generic tagged unions · Glyph 0.1.91" />
+    <meta property="og:description" content="Glyph 0.1.91 checks a match on a generic union declared in your module for missing variants, and allows nested patterns under its payload." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.91/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.91","item":"https://glyphlang.io/releases/0.1.91/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.91/#article","headline":"A type parameter no longer switches the checks off","description":"Glyph 0.1.91: A type parameter no longer switches the checks off. Add a <K> to a union and two things stopped working, both quietly. A nested pattern…","url":"https://glyphlang.io/releases/0.1.91/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.91/#breadcrumb"},"version":"0.1.91","datePublished":"2026-08-27"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.91/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.91","item":"https://glyphlang.io/releases/0.1.91/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.91/#article","headline":"Exhaustive match checks for generic tagged unions","description":"Glyph 0.1.91 checks a match on a generic union declared in your module for missing variants, and allows nested patterns under its payload.","url":"https://glyphlang.io/releases/0.1.91/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.91/#breadcrumb"},"version":"0.1.91","datePublished":"2026-08-27"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,17 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.91</p>
-      <h1 class="q-title">A type parameter no longer switches the checks off</h1>
+      <h1 class="q-title">Exhaustive match checks for generic tagged unions</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.91</span>
         <time class="rel-date" datetime="2026-08-27">27 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.91 checks a match on a generic union declared in your module for missing variants, and allows nested patterns under its payload.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Add a <code>&lt;K&gt;</code> to a union and two things stopped working, both quietly. A nested pattern under one of its payloads was refused with <code>E0300</code>, so the rebalance arm 0.1.90 made writable had no spelling over a tree that carries a key type. And a <code>match</code> on that union was not checked for exhaustiveness at all: omit a variant and the program built, passed <code>tsc --strict</code>, and threw at run time, where the same program on <code>Tree</code> is <code>E0200</code>. One function answered both questions and it only looked at the bare form of the type, never the applied one. It unwraps the application now, so a union's arity stops being something an arm can feel.</p>
-            <div class="code">
-              <span class="cap">Nesting through a generic union's payload</span>
-<pre><span class="k">module</span> tree
+            <p>Glyph is a statically typed language that compiles to TypeScript and checks every <code>match</code> on a tagged union for missing variants. Add a <code>&lt;K&gt;</code> to a union and two things stopped working, both quietly. A nested pattern under one of its payloads was refused with <code>E0300</code>, so the rebalance arm 0.1.90 made writable had no spelling over a tree that carries a key type. And a <code>match</code> on that union was not checked for exhaustiveness at all: omit a variant and the program built, passed <code>tsc --strict</code>, and threw at run time, where the same program on <code>Tree</code> is <code>E0200</code>.</p>
+            <p>Nesting through a generic union's payload:</p>
+<pre><code><span class="k">module</span> tree
 
 <span class="k">type</span> <span class="t">Tree</span>&lt;<span class="t">K</span>&gt; =
   | <span class="t">Leaf</span>
@@ -396,16 +396,16 @@
 
 <span class="k">pub</span> <span class="k">fn</span> shape(t: <span class="t">Tree</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">string</span> {
   <span class="k">return</span> <span class="k">match</span> t {
-    <span class="t">Node</span>({ <span class="add">left: Node({ key: lk })</span>, key: k, right: r }) <span class="op">=&gt;</span> <span class="s">"deep:"</span> + lk + <span class="s">"/"</span> + k,
+    <span class="t">Node</span>({ left: <span class="t">Node</span>({ key: lk }), key: k, right: r }) <span class="op">=&gt;</span> <span class="s">"deep:"</span> + lk + <span class="s">"/"</span> + k,
     other <span class="op">=&gt;</span> <span class="s">"leaf"</span>,
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A nested pattern under a generic union's payload.</strong> The arm above was <code>E0300</code>, "cannot determine how this payload is stored". Nothing under the payload got a recorded type, because the lookup wanted a bare <code>Tree</code> and was handed <code>Tree&lt;string&gt;</code>, so the emitter had nothing to read back when it came to decide flat-versus-boxed. It refused rather than guessing, which was the right instinct and the wrong answer. The declaration's parameters are substituted into the payload now, the way a record's field types already were.</li>
-              <li><span class="tag changed">Changed</span> <strong>A match on a generic union is checked, and some that built now fail.</strong> Through 0.1.90 a <code>match</code> on a union your own module declares was checked for missing variants only when the union took no parameters. Add a parameter and the check was skipped entirely, so this built clean and threw <code>non-exhaustive match</code> on the first <code>Leaf</code>. It is <code>E0200</code> now. Add the arm:
-                <div class="code">
-<pre><span class="k">module</span> depth
+              <li><span class="tag fixed">Fixed</span> A nested pattern under a generic union's payload. The arm above was <code>E0300</code>, "cannot determine how this payload is stored". The lookup wanted a bare <code>Tree</code> and was handed <code>Tree&lt;string&gt;</code>, so nothing under the payload got a recorded type. The declaration's parameters are substituted into the payload now, the way a record's field types already were.</li>
+              <li><span class="tag changed">Changed</span> A match on a generic union is checked, and some that built now fail. Through 0.1.90 a <code>match</code> on a union your own module declares was checked for missing variants only when the union took no parameters. The program below built clean and threw <code>non-exhaustive match</code> on the first <code>Leaf</code>. It is <code>E0200</code> now; add the arm.</li>
+              <li><span class="tag fixed">Fixed</span> A generic union whose payload is itself a union reports the missing inner variant, which the local path could never reach before.</li>
+            </ul>
+<pre><code><span class="k">module</span> depth
 
 <span class="k">type</span> <span class="t">Tree</span>&lt;<span class="t">K</span>&gt; =
   | <span class="t">Leaf</span>
@@ -413,15 +413,24 @@
 
 <span class="k">pub</span> <span class="k">fn</span> depth(t: <span class="t">Tree</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">int</span> {
   <span class="k">return</span> <span class="k">match</span> t {
-    <span class="add"><span class="t">Leaf</span> <span class="op">=&gt;</span> <span class="n">0</span>,</span>
+    <span class="t">Leaf</span> <span class="op">=&gt;</span> <span class="n">0</span>,
     <span class="t">Node</span>({ left: l, key: k, right: r }) <span class="op">=&gt;</span> <span class="n">1</span> + depth(l),
   }
-}</pre>
-                </div>
-              </li>
-              <li><span class="tag fixed">Fixed</span> <strong>The recursion into a payload works too.</strong> A generic union whose payload is itself a union reports the missing inner variant, which the local path could never reach before: it needs the outer variant set to answer first, and for an applied type there was no variant set at all.</li>
-              <li><span class="tag known">Known</span> <strong>Move the union to another module and the coverage check goes away again.</strong> <code>match t { Node({ key: k }) =&gt; k, }</code> on an imported <code>Tree&lt;string&gt;</code> still builds, still passes <code>tsc --strict</code>, and still throws at run time; delete the <code>&lt;K&gt;</code> and it is <code>E0200</code>. An imported scrutinee goes down a separate, shallower path that this fix does not touch, and the applied form does not even reach it. That path has a second hole worth knowing about, and it has nothing to do with type parameters: it never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> instead of reporting the missing <code>Y</code>.</li>
-            </ul>
+}</code></pre>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A union's arity should not be something an arm can feel. One function answered both questions, how a payload is stored and which variants a union has, and it only looked at the bare form of the type, never the applied one. So a type parameter switched off exhaustiveness for every generic union a module declared: the most important check in the language, silently absent for one common shape.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>G141 is the nested-pattern half; it is the first half of G140, found while pinning 0.1.90. G142 turned up while reviewing that fix, on the caller two lines away, and the same missing unwrap was behind both. The unwrap was placed in the shared resolver rather than in the payload lookup, because both callers need it and one of them is the exhaustiveness check. Unwrapping also put a prelude <code>Result&lt;T, E&gt;</code> in front of that resolver for the first time, so it gained the guard against a prelude and module symbol-id collision that its neighbours already carried.</p>
+            <p>G142 shipped half closed. Move the union into a sibling module and <code>match t { Node({ key: k }) =&gt; k, }</code> on a <code>Tree&lt;string&gt;</code> still builds, passes <code>tsc --strict</code>, and throws at run time; delete the <code>&lt;K&gt;</code> and it is E0200. An imported generic scrutinee goes down a separate cross-module path that this fix does not reach, and widening that path was judged its own risk and parked with G143.</p>
+            <p>The release also added a check that a status document's test count matches the suite's real count, read from a suite log newer than every source file, and that no sentence promises something "in 0.1.N" after 0.1.N has shipped.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Generic unions you declare in a module get the same checks as non-generic ones. The imported path has a second hole that has nothing to do with type parameters: it never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> instead of reporting the missing <code>Y</code> (G143). Until those close, keep a generic union and the matches that must be exhaustive over it in the same module, or add the missing arms by hand.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but the notes say it: some matches that built now fail. A <code>match</code> on a module-local generic union that misses a variant is E0200 where 0.1.90 accepted it and threw at run time. Add the missing arm. The nested-pattern change accepts programs 0.1.90 refused.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -434,6 +443,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.90/">Glyph 0.1.90</a></li>
+          <li><a href="/releases/0.1.92/">Glyph 0.1.92</a></li>
           <li><a href="/versions/2026-08/#0.1.91">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

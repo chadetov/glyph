@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bytes · Glyph 0.1.78</title>
-    <meta name="description" content="Glyph 0.1.78: Bytes. Two applications written independently, one a PNG reader and one an authenticator, stopped on the same sentence: Glyph had no bytes.…" />
+    <title>Binary data in Glyph: std/bytes, byte files and HMAC keys · Glyph 0.1.78</title>
+    <meta name="description" content="Glyph 0.1.78 adds std/bytes, binary file reads and writes, and byte forms of every digest and HMAC, with decoders that report where malformed input failed." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.78/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.78/" />
-    <meta property="og:title" content="Bytes · Glyph 0.1.78" />
-    <meta property="og:description" content="Glyph 0.1.78: Bytes. Two applications written independently, one a PNG reader and one an authenticator, stopped on the same sentence: Glyph had no bytes.…" />
+    <meta property="og:title" content="Binary data in Glyph: std/bytes, byte files and HMAC keys · Glyph 0.1.78" />
+    <meta property="og:description" content="Glyph 0.1.78 adds std/bytes, binary file reads and writes, and byte forms of every digest and HMAC, with decoders that report where malformed input failed." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.78/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.78","item":"https://glyphlang.io/releases/0.1.78/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.78/#article","headline":"Bytes","description":"Glyph 0.1.78: Bytes. Two applications written independently, one a PNG reader and one an authenticator, stopped on the same sentence: Glyph had no bytes.…","url":"https://glyphlang.io/releases/0.1.78/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.78/#breadcrumb"},"version":"0.1.78","datePublished":"2026-08-14"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.78/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.78","item":"https://glyphlang.io/releases/0.1.78/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.78/#article","headline":"Binary data in Glyph: std/bytes, byte files and HMAC keys","description":"Glyph 0.1.78 adds std/bytes, binary file reads and writes, and byte forms of every digest and HMAC, with decoders that report where malformed input failed.","url":"https://glyphlang.io/releases/0.1.78/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.78/#breadcrumb"},"version":"0.1.78","datePublished":"2026-08-14"}]}</script>
 
   </head>
   <body>
@@ -378,33 +378,42 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.78</p>
-      <h1 class="q-title">Bytes</h1>
+      <h1 class="q-title">Binary data in Glyph: std/bytes, byte files and HMAC keys</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.78</span>
         <time class="rel-date" datetime="2026-08-14">14 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.78 adds std/bytes, binary file reads and writes, and byte forms of every digest and HMAC, with decoders that report where malformed input failed.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Two applications written independently, one a PNG reader and one an authenticator, stopped on the same sentence: Glyph had no bytes. Every boundary in the standard library was string-in, string-out, so a file whose first byte is <code>0x89</code> could not be read and an HMAC could not be given a real key.</p>
-            <div class="code">
-              <span class="cap">Now writable</span>
-<pre><span class="k">let</span> key = bytes.from_base32(secret)<span class="op">?</span>
+            <p>Glyph is a language that compiles to readable TypeScript, with a standard library whose boundaries until this release were all string-in, string-out. Two applications written independently, one a PNG reader and one an authenticator, stopped on the same sentence: Glyph had no bytes. A file whose first byte is <code>0x89</code> could not be read and an HMAC could not be given a binary key.</p>
+            <p>Now writable:</p>
+<pre><code><span class="k">let</span> key = bytes.from_base32(secret)<span class="op">?</span>
 <span class="k">let</span> mac = crypto.hmac_sha1_bytes(key, counter)
 <span class="k">let</span> png = fs.read_bytes(path)<span class="op">?</span>
-<span class="k">match</span> bytes.starts_with(png, signature) { <span class="cm">// 137 80 78 71 13 10 26 10</span>
+<span class="k">match</span> bytes.starts_with(png, signature) { <span class="c">// 137 80 78 71 13 10 26 10</span>
   <span class="k">true</span> <span class="op">=&gt;</span> read_chunks(png),
   <span class="k">false</span> <span class="op">=&gt;</span> <span class="t">Err</span>(<span class="s">"not a PNG"</span>),
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag added">Added</span> <strong><code>std/bytes</code></strong>: an immutable sequence of octets, a <code>Uint8Array</code> at run time so it hands to a host API unwrapped. The sequence operations take their names from this type&rsquo;s peers in <code>std/array</code> and <code>std/string</code>: <code>len</code>, <code>get</code>, <code>slice</code>, <code>concat</code>, <code>join</code>, <code>equals</code>, <code>index_of</code>, <code>starts_with</code>. Hex, base64, base64url and base32 codecs, and a UTF-8 bridge in both directions.</li>
-              <li><span class="tag added">Added</span> <strong><code>fs.read_bytes</code>, <code>write_bytes</code>, <code>append_bytes</code></strong>: a file read and written undecoded. <code>read_text</code> on a PNG replaces every byte that is not valid UTF-8 with U+FFFD and reports success.</li>
-              <li><span class="tag added">Added</span> <strong>A <code>_bytes</code> form of every digest and HMAC in <code>std/crypto</code></strong>, plus SHA-1 for the protocols that specify it, <code>hmac_sha512</code>, <code>random_bytes</code>, and <code>timing_safe_equal</code>. Which form you pick changes the answer: a key with a byte that is not valid UTF-8 loses that byte on the way through a string, so the text form of a real key computes a different MAC than the specification says.</li>
+              <li><span class="tag added">Added</span> <code>std/bytes</code>: an immutable sequence of octets, a <code>Uint8Array</code> at run time so it hands to a host API unwrapped. Twenty-one functions. The sequence operations take their names from this type's peers in <code>std/array</code> and <code>std/string</code>: <code>len</code>, <code>get</code>, <code>slice</code>, <code>concat</code>, <code>join</code>, <code>equals</code>, <code>index_of</code>, <code>starts_with</code>. Hex, base64, base64url and base32 codecs, and a UTF-8 bridge in both directions.</li>
+              <li><span class="tag added">Added</span> <code>fs.read_bytes</code>, <code>write_bytes</code>, <code>append_bytes</code>: a file read and written undecoded. <code>read_text</code> on a PNG replaces every byte that is not valid UTF-8 with U+FFFD and reports success.</li>
+              <li><span class="tag added">Added</span> A <code>_bytes</code> form of every digest and HMAC in <code>std/crypto</code>, plus SHA-1 for the protocols that specify it, <code>hmac_sha512</code>, <code>random_bytes</code>, and <code>timing_safe_equal</code>. Which form you pick changes the answer: a key with a byte that is not valid UTF-8 loses that byte on the way through a string, so the text form of a binary key computes a different MAC than the specification says.</li>
             </ul>
-            <p><strong>Every decode returns a <code>Result</code> that names the position it rejected.</strong> This is the expensive half and the reason to use the module. Node&rsquo;s <code>Buffer</code> is silent on malformed input: <code>Buffer.from("zz", "hex")</code> is an empty buffer and no error, base64 decoding skips any character outside the alphabet so a base64url string decodes to quietly wrong bytes, and <code>toString("utf8")</code> substitutes U+FFFD and reports success, which turns a truncated read into plausible-looking text. Every codec here is written out instead and refuses all three. <code>to_text</code> scans to find the first byte that cannot start or continue a valid sequence, so you get <code>not valid UTF-8 at 2</code> rather than a verdict.</p>
-            <p>Writing the codecs out bought something that was not the motive: the module reaches for no host API at all, only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> runs in a Web Worker.</p>
-            <p><strong>What a published vector proves is only what its inputs exercise.</strong> The codecs are pinned against RFC 4648 and the HMAC against RFC 6238. Breaking <code>hmac_sha1_bytes</code> on purpose, to route its key through a string, left the RFC 6238 assertion passing, because that vector&rsquo;s secret is ASCII and survives the trip unchanged. The test now also pins an HMAC over a key containing <code>0xff</code>, where the string route gives <code>4ab779f0&hellip;</code> instead of <code>c543ef42&hellip;</code>.</p>
-            <p>Reading a big-endian integer out of a header is still arithmetic you write, and hex literals still do not parse, which makes a 256-entry CRC32 table written in decimal hard to read. <code>std/websocket</code> still decodes a binary frame as text; the type it was missing now exists.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A missing type blocks whole classes of program: file formats, binary protocols, cryptography with binary keys. The arithmetic around the gap was fine, since base32 decoding and RFC 4226 truncation had both been written in ordinary Glyph over <code>Array&lt;int&gt;</code> and checked against published vectors. What was missing was a way to carry octets across the boundary. Both stopped programs are now compiler tests.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>This closes G102. The decision that cost the most was that every decode returns a <code>Result</code> naming the position it rejected. Node's <code>Buffer</code> is silent on malformed input: <code>Buffer.from("zz", "hex")</code> is an empty buffer and no error, base64 decoding skips any character outside the alphabet so a base64url string decodes to quietly wrong bytes, and <code>toString("utf8")</code> substitutes U+FFFD, which turns a truncated read into plausible-looking text. Delegating to <code>Buffer</code> would have been four lines per codec. Each is written out instead and refuses all three. <code>to_text</code> reports <code>not valid UTF-8 at 2</code> rather than a verdict, and <code>from_array</code> rejects anything outside 0..255, because a silent mask turns 256 into 0.</p>
+            <p>Writing the codecs out bought something that was not the motive: the module uses only <code>Uint8Array</code>, <code>TextEncoder</code> and <code>TextDecoder</code>, so a bundle that touches only <code>std/bytes</code> runs in a Web Worker. Base32 was not planned; it was added when the <code>std/crypto</code> TOTP documentation example could not be written without it.</p>
+            <p>A published vector proves only what its inputs exercise. Breaking <code>hmac_sha1_bytes</code> on purpose, to route its key through a string, left the RFC 6238 assertion passing, because that vector's secret is ASCII. The test now also pins an HMAC over a key containing <code>0xff</code>, where the string route gives <code>4ab779f0…</code> instead of <code>c543ef42…</code>. <code>Bytes</code> is a type-only export, so it emits with the <code>type</code> marker from <a href="/releases/0.1.75/">0.1.75</a>.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>You can read binary files, parse headers, decode base32 secrets and compute HMACs over binary keys, and a malformed input tells you where it went wrong. Left out on purpose: integer codecs such as <code>u32_be</code>, which are arithmetic over <code>bytes.get</code>, and hex literals, which still do not parse, so a 256-entry CRC32 table written in decimal is hard to read. <code>std/encoding</code>'s six older string functions are unchanged and still silent on bad input; their docs now point at <code>std/bytes</code>. <code>std/websocket</code> still decoded a binary frame as text in this version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The release only adds modules and functions; existing string-based <code>std/crypto</code> and <code>std/fs</code> functions are unchanged. If you hash or sign with a key that may contain non-UTF-8 bytes, move to the <code>_bytes</code> form, because the string form gives a different result for such a key.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -417,6 +426,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/binary/">Can I handle binary data, or is everything a string?</a><span class="rel-rel-desc">std/bytes gives Glyph an immutable byte sequence, with hex, base64 and base32 codecs that refuse malformed input, plus file I/O and HMACs over bytes.</span></li>
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/releases/0.1.77/">Glyph 0.1.77</a></li>
           <li><a href="/versions/2026-08/#0.1.78">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

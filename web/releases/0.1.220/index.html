@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>&&, || and ! take a bool · Glyph 0.1.220</title>
-    <meta name="description" content="Glyph 0.1.220: &amp;&amp;, || and ! take a bool. In JavaScript, &amp;&amp;, || and ! accept any value and test whether it is truthy. That is where a handful of familiar…" />
+    <title>No truthiness: logical operators that only take a boolean · Glyph 0.1.220</title>
+    <meta name="description" content="Glyph 0.1.220 makes &amp;&amp;, || and ! take a bool, so requested || 3 no longer replaces a real 0 and JSX cond &amp;&amp; el no longer renders a stray 0." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.220/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.220/" />
-    <meta property="og:title" content="&amp;&amp;, || and ! take a bool · Glyph 0.1.220" />
-    <meta property="og:description" content="Glyph 0.1.220: &amp;&amp;, || and ! take a bool. In JavaScript, &amp;&amp;, || and ! accept any value and test whether it is truthy. That is where a handful of familiar…" />
+    <meta property="og:title" content="No truthiness: logical operators that only take a boolean · Glyph 0.1.220" />
+    <meta property="og:description" content="Glyph 0.1.220 makes &amp;&amp;, || and ! take a bool, so requested || 3 no longer replaces a real 0 and JSX cond &amp;&amp; el no longer renders a stray 0." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.220/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.220","item":"https://glyphlang.io/releases/0.1.220/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.220/#article","headline":"&&, || and ! take a bool","description":"Glyph 0.1.220: &&, || and ! take a bool. In JavaScript, &&, || and ! accept any value and test whether it is truthy. That is where a handful of familiar…","url":"https://glyphlang.io/releases/0.1.220/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.220/#breadcrumb"},"version":"0.1.220","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.220/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.220","item":"https://glyphlang.io/releases/0.1.220/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.220/#article","headline":"No truthiness: logical operators that only take a boolean","description":"Glyph 0.1.220 makes &&, || and ! take a bool, so requested || 3 no longer replaces a real 0 and JSX cond && el no longer renders a stray 0.","url":"https://glyphlang.io/releases/0.1.220/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.220/#breadcrumb"},"version":"0.1.220","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,18 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.220</p>
-      <h1 class="q-title">&&, || and ! take a bool</h1>
+      <h1 class="q-title">No truthiness: logical operators that only take a boolean</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.220</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.220 makes &amp;&amp;, || and ! take a bool, so requested || 3 no longer replaces a real 0 and JSX cond &amp;&amp; el no longer renders a stray 0.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with a few rules TypeScript does not have. 0.1.220 adds one of them: the logical operators take a <code>bool</code>.</p>
             <p>In JavaScript, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> accept any value and test whether it is truthy. That is where a handful of familiar bugs come from. <code>requested || 3</code> replaces a real <code>0</code> with <code>3</code>. <code>!name</code> is true for an empty string. An <code>Option</code> is an object, so it is truthy even when it is <code>None</code>. In JSX, <code>{count &amp;&amp; &lt;p/&gt;}</code> renders a stray <code>0</code>.</p>
-            <p>From 0.1.220, Glyph requires a <code>bool</code> on each side (decision D99, error E0264). The help names the test the value stood for:</p>
+            <p>From 0.1.220, Glyph requires a <code>bool</code> on each side of <code>&amp;&amp;</code> and <code>||</code>, under <code>!</code>, and in the <code>cond</code> of an <code>&lt;if&gt;</code> (decision D99, error E0264). The help names the test the value stood for:</p>
 <pre data-check="expect-error E0264"><code><span class="k">module</span> main
 
 <span class="k">fn</span> price(requested: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
@@ -400,8 +402,21 @@
             <h3>Conditional rendering</h3>
             <p>A JSX child written as <code>{cond &amp;&amp; &lt;el/&gt;}</code> is refused whatever <code>cond</code> is, including a <code>bool</code>. A <code>bool</code> there is not wrong. The rule is about spelling: conditional rendering is written one way, <code>&lt;if cond={...}&gt;...&lt;/if&gt;</code>, so it can be found by searching for <code>&lt;if</code>. For a number the help writes <code>&lt;if cond={n != 0}&gt;</code>, which also stops the stray <code>0</code>. Inside an attribute value, such as <code>disabled={a &amp;&amp; b}</code>, <code>&amp;&amp;</code> is an ordinary operator.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under both <code>check --no-tsc</code> and full <code>check</code>. TypeScript accepts these programs, so each refusal is Glyph's own, made under D99. Measured against 0.1.219, the programs that change are the operators above with a non-<code>bool</code> operand and every JSX <code>{cond &amp;&amp; ...}</code> child. None of the example apps is affected. How to rewrite each kind of operand:</p>
+            <p>A parameter bounded by <code>bool</code> passes. A set of string literals with no <code>""</code> in it, such as a <code>Mode</code>, holds only strings JavaScript reads as true, so its help says the test passes whatever the value is and names <code>==</code>.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Truthiness bugs compile in TypeScript, pass review because the code reads naturally, and show up as a wrong default or a stray character on screen. Two gaps covered them. G386, planned since 0.1.159, was the operators: <code>requested || 3</code> and <code>!discount_pct</code> passed both checkers, and <code>glyph run</code> printed <code>3</code> and <code>90</code> where a <code>0</code> was meant. G442 was the JSX child <code>{cond &amp;&amp; &lt;el/&gt;}</code>, which the project's own guide already said Glyph did not use.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D99 is the rule, and E0264 its error. It is a Glyph-only rule: <code>tsc</code> accepts every program it refuses. Operands are read through second names and <code>where</code> refinements. An operand whose type Glyph cannot work out, such as a value from an npm package, is not judged, and full <code>check</code> still runs <code>tsc</code> over it. A pending async value is already E0238.</p>
+            <p>For JSX, a <code>bool</code> condition is refused too, which is a decision about spelling, not correctness: conditional rendering is written one way so that a search for <code>&lt;if</code> finds all of it. A child draws one diagnostic, not one for the child and another for its left operand. A <code>&amp;&amp;</code> inside an attribute value is an ordinary operator, judged by its operands.</p>
+            <p>The catch case for G386 became a refused case, <code>or-on-a-number</code>, so the site's catches page shows the TypeScript bug and the Glyph error side by side. G386 and G442 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>The defaulting, empty-string and stray-zero bugs above cannot be written in Glyph. Each place you relied on truthiness now gets an error whose help writes the explicit test, so the migration is mechanical. For defaults, Glyph's answer is a <code>Nullable</code> with <code>??</code>, which only replaces <code>null</code> and <code>undefined</code>.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Breaking, under both <code>check --no-tsc</code> and full <code>check</code>. TypeScript accepts these programs, so each refusal is Glyph's own, made under D99. Measured against 0.1.219 by running both versions, the programs that change are the operators above with a non-<code>bool</code> operand and every JSX <code>{cond &amp;&amp; ...}</code> child. Of the corpus script's 404 programs, only the two cases written for <code>requested || 3</code> move, and none of the 32 example apps is affected. How to rewrite each kind of operand:</p>
             <table>
               <thead><tr><th>Operand</th><th>Write instead</th></tr></thead>
               <tbody>
@@ -429,6 +444,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/diary/truthiness-and-bool-conditions/">Why Glyph refuses requested || 3 and a stray 0 in JSX</a><span class="rel-rel-desc">In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.</span></li>
+          <li><a href="/answers/react/">Does it work with React, hooks and Context?</a><span class="rel-rel-desc">React is built in: a component compiles to a function component, JSX lowers to React's jsx runtime as TSX does, and reducer actions match exhaustively.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
           <li><a href="/versions/2026-12/#0.1.220">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

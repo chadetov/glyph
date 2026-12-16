@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>An async callback passed where nothing will wait for it is an error · Glyph 0.1.159</title>
-    <meta name="description" content="Glyph 0.1.159: An async callback passed where nothing will wait for it is an error. ids.forEach(async fn(id) { await save(id) }) used to compile. forEach…" />
+    <title>Async callback in forEach is a compile error, with the fix · Glyph 0.1.159</title>
+    <meta name="description" content="Glyph 0.1.159 refuses ids.forEach(async fn ...) and other async callbacks nothing waits for (E0211), and suggests a for loop that awaits each call." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.159/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.159/" />
-    <meta property="og:title" content="An async callback passed where nothing will wait for it is an error · Glyph 0.1.159" />
-    <meta property="og:description" content="Glyph 0.1.159: An async callback passed where nothing will wait for it is an error. ids.forEach(async fn(id) { await save(id) }) used to compile. forEach…" />
+    <meta property="og:title" content="Async callback in forEach is a compile error, with the fix · Glyph 0.1.159" />
+    <meta property="og:description" content="Glyph 0.1.159 refuses ids.forEach(async fn ...) and other async callbacks nothing waits for (E0211), and suggests a for loop that awaits each call." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.159/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.159","item":"https://glyphlang.io/releases/0.1.159/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.159/#article","headline":"An async callback passed where nothing will wait for it is an error","description":"Glyph 0.1.159: An async callback passed where nothing will wait for it is an error. ids.forEach(async fn(id) { await save(id) }) used to compile. forEach…","url":"https://glyphlang.io/releases/0.1.159/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.159/#breadcrumb"},"version":"0.1.159","datePublished":"2026-11-21"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.159/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.159","item":"https://glyphlang.io/releases/0.1.159/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.159/#article","headline":"Async callback in forEach is a compile error, with the fix","description":"Glyph 0.1.159 refuses ids.forEach(async fn ...) and other async callbacks nothing waits for (E0211), and suggests a for loop that awaits each call.","url":"https://glyphlang.io/releases/0.1.159/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.159/#breadcrumb"},"version":"0.1.159","datePublished":"2026-11-21"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.159</p>
-      <h1 class="q-title">An async callback passed where nothing will wait for it is an error</h1>
+      <h1 class="q-title">Async callback in forEach is a compile error, with the fix</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.159</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.159 refuses ids.forEach(async fn ...) and other async callbacks nothing waits for (E0211), and suggests a for loop that awaits each call.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p><code>ids.forEach(async fn(id) { await save(id) })</code> used to compile. <code>forEach</code> does not wait for its callback, so every <code>save</code> ran on its own, the function returned before any of them finished, and a failure in one was lost. The same held for <code>timers.every</code>, a socket handler, or any parameter declared <code>fn(...) -> void</code>. Now an async function given where a sync <code>void</code> callback is declared is E0211:</p>
-
+<p>Glyph is a TypeScript-like language whose compiler checks more than <code>tsc</code> and then emits ordinary TypeScript. 0.1.154 refused an async call nobody awaits. This release finishes that work with the case it left out: an async function handed to something that will not wait for it.</p>
+<p><code>ids.forEach(async fn(id) { await save(id) })</code> used to compile. <code>forEach</code> does not wait for its callback, so every <code>save</code> ran on its own, the function returned before any of them finished, and a failure in one was lost. The same held for <code>timers.every</code>, a socket handler, or any parameter declared <code>fn(...) -&gt; void</code>. Now an async function given where a sync <code>void</code> callback is declared is E0211:</p>
 <pre class="wraps"><code><span class="e">[E0211]</span> <span class="q">`forEach`</span> calls its callback without waiting, so each call of this <span class="q">`async fn`</span> runs on its own and its errors are lost
 <span class="f">Help:</span> Await each call in order, so the code after it runs once they are done and a failure reaches you: <span class="q">`for id in ids { await save(id) }`</span>.</code></pre>
+<p>The help is worked out from the program. Inside an async function, a <code>forEach</code> becomes a <code>for</code> loop that awaits each call. Inside a sync function, the help says the function cannot wait, and offers to make it async or to start each call on purpose with <code>task.detach</code>. <code>map</code>, <code>filter</code> and <code>find</code> with an async callback get a help naming the call and the array to loop over. The array methods read the same callback slot that 0.1.158 uses to type a lambda's parameters, so the parameter in the suggested loop has the type you would expect.</p>
+<p>The other direction is covered too. A sync function given where an async one is declared, such as <code>task.detach(tick)</code> with a plain <code>fn tick()</code>, is E0211 before <code>tsc</code> runs, and the help writes the async wrapper for you.</p>
 
-            <p>The help is worked out from the program. Inside an async function, a <code>forEach</code> becomes a <code>for</code> loop that awaits each call. Inside a sync function, the help says the function cannot wait, and offers to make it async or to start each call on purpose with <code>task.detach</code>. <code>map</code>, <code>filter</code> and <code>find</code> with an async callback get a help naming the call and the array to loop over. The array methods read the same callback slot that 0.1.158 uses to type a lambda's parameters, so the parameter in the suggested loop has the type you'd expect.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>An async callback in <code>forEach</code> is one of the most common ways to lose an error in JavaScript, and TypeScript accepts it because a function returning a promise is assignable to one returning <code>void</code>. The repository's own catalogue of TypeScript mistakes carried it as an open case until this release. The two related gaps were G407 (an async lambda to <code>array.map</code> built an array of promises) and G408 (<code>task.detach(tick)</code> passed Glyph's checker and only <code>tsc</code> refused it).</p>
 
-            <p>The other direction is covered too. A sync function given where an async one is declared, such as <code>task.detach(tick)</code> with a plain <code>fn tick()</code>, is E0211 before <code>tsc</code> runs, and the help writes the async wrapper for you. Each mistake gets one diagnostic. An async callback inside <code>"${array.map(...)}"</code> no longer also draws a text-conversion error for the array of promises it would have produced. An unrelated error on the same line is still reported.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D40 is amended: two functions of different kinds are decided by kind alone. Async where sync is expected is refused unless the expected return is one the checker cannot read; sync where async is expected is refused whatever it returns. The <code>std/net</code> and <code>std/websocket</code> handlers are now modeled as sync <code>void</code> slots, so they are covered too.</p>
+<p>Each mistake gets one diagnostic. An async callback inside <code>"${array.map(...)}"</code> no longer also draws a text-conversion error for the array of promises it would have produced. A first version erased the whole call result, which hid an unrelated E0204 on the same line; the shipped rule erases only the part of the result the refused callback decides. The same pairing at a <code>let</code>, a <code>return</code>, a record field or a component prop is refused too, but with the general message rather than one that names the callee (G421). This closes G384, G407 and G408.</p>
 
-            <p>The same pairing at a <code>let</code>, a <code>return</code>, a record field or a component prop is refused too, but with the general message rather than one that names the callee (G421).</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>When you pass an async function somewhere, either the receiver waits for it or the compiler tells you, and the help gives a loop that awaits each call in order. If you meant to fire and forget, <code>task.detach</code> inside a sync callback says so on the page.</p>
 
-            <h3>Breaking</h3>
-            <p>A program that passes an async function to a sync <code>void</code> callback, binds one to a <code>fn(...) -> void</code>, gives a sync function where an async one is declared, or gives <code>array.map</code> an async lambda now fails to compile (0.1.158 exits 0, 0.1.159 exits 1). No tracked example app is affected: across the corpus the only new diagnostic is on the catch case for this mistake.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. A program that passes an async function to a sync <code>void</code> callback, binds one to a <code>fn(...) -&gt; void</code>, gives a sync function where an async one is declared, or gives <code>array.map</code> an async lambda now fails to compile. Measured against the published 0.1.158, each probe goes from exit 0 to exit 1; <code>task.detach(tick)</code> was already refused by full <code>check</code> through <code>tsc</code> (TS2345) and now fails <code>check --no-tsc</code> too. No tracked example app is affected: across the 440 units of the corpus the only new diagnostic is on the catch case for this mistake, and the emitted TypeScript is byte-identical.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/long-running/">Can I write a server, or does the process just exit?</a><span class="rel-rel-desc">A Glyph program can be a long-running server. main sets up and returns; the process stays alive while sockets and timers are pending, exactly as Node does.</span></li>
+          <li><a href="/releases/0.1.154/">Glyph 0.1.154</a></li>
           <li><a href="/versions/2026-11/#0.1.159">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

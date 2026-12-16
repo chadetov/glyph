@@ -433,7 +433,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.32/">0.1.32</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.32/">Fluent await and discriminated unions from a .d.ts</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.32/">await on a fluent chain, and discriminated unions from a .d.ts</a></p>
+          <p class="rel-sum">Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser.</p>
           <p class="rel-more"><a href="/releases/0.1.32/">What changed in 0.1.32 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.31">
@@ -441,7 +442,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.31/">0.1.31</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.31/">Taint tracking</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.31/">std/taint makes an unsanitized value at a SQL or shell sink a compile error</a></p>
+          <p class="rel-sum">Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile.</p>
           <p class="rel-more"><a href="/releases/0.1.31/">What changed in 0.1.31 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.30">
@@ -449,7 +451,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.30/">0.1.30</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.30/">Refinement types</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.30/">Refinement types with where, checked at the boundary</a></p>
+          <p class="rel-sum">Glyph 0.1.30 adds where refinement types. The predicate runs inside the type's validator, so Amount.parse(-1) is an Err at the boundary, not just a number.</p>
           <p class="rel-more"><a href="/releases/0.1.30/">What changed in 0.1.30 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.29">
@@ -457,7 +460,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.29/">0.1.29</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.29/">Exact large integers</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.29/">bigint, exact integers past 2^53</a></p>
+          <p class="rel-sum">Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared.</p>
           <p class="rel-more"><a href="/releases/0.1.29/">What changed in 0.1.29 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.28">
@@ -465,7 +469,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.28/">0.1.28</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.28/">Exact money math</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.28/">std/decimal, exact base-10 arithmetic for money</a></p>
+          <p class="rel-sum">Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN.</p>
           <p class="rel-more"><a href="/releases/0.1.28/">What changed in 0.1.28 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.27">
@@ -473,7 +478,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.27/">0.1.27</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.27/">Real database interop, and two bugs it surfaced</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.27/">@types packages resolve, std/sqlite checks under @types/node, and a databases guide</a></p>
+          <p class="rel-sum">Glyph 0.1.27 resolves @types companions so pg, react and express type-check instead of TS7016, fixes std/sqlite under @types/node, adds a DB guide.</p>
           <p class="rel-more"><a href="/releases/0.1.27/">What changed in 0.1.27 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.26">
@@ -481,7 +487,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.26/">0.1.26</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.26/">new for class-based npm clients</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.26/">new constructs class-based npm clients such as pg, mongodb and kafkajs</a></p>
+          <p class="rel-sum">Glyph 0.1.26 adds new for class-based npm clients such as pg's Pool and kafkajs's Kafka, checked by tsc against the package constructor. No class syntax.</p>
           <p class="rel-more"><a href="/releases/0.1.26/">What changed in 0.1.26 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.25">
@@ -489,7 +496,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.25/">0.1.25</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.25/">A persisted database, and a real app on it</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.25/">std/sqlite, and a persisted task API built on it</a></p>
+          <p class="rel-sum">Glyph 0.1.25 adds std/sqlite over Node's built-in SQLite, with rows returned as unknown so you validate them, and a persisted task API example built on it.</p>
           <p class="rel-more"><a href="/releases/0.1.25/">What changed in 0.1.25 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.24">
@@ -497,7 +505,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.24/">0.1.24</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.24/">Imported-union resolution and shift operators</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.24/">A match on an imported union is checked for exhaustiveness, and shifts arrive</a></p>
+          <p class="rel-sum">Glyph 0.1.24 holds a match on a union imported from another module to full exhaustiveness, and adds the shift operators &lt;&lt;, &gt;&gt; and &gt;&gt;&gt;.</p>
           <p class="rel-more"><a href="/releases/0.1.24/">What changed in 0.1.24 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.23">
@@ -514,7 +523,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.22/">0.1.22</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.22/">Interfaces as ordinary types</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.22/">A structural interface works as an ordinary type</a></p>
+          <p class="rel-sum">Glyph 0.1.22 is a small release: a structural interface now works as a parameter or return type, with member access and assignability checked.</p>
           <p class="rel-more"><a href="/releases/0.1.22/">What changed in 0.1.22 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.21">
@@ -522,7 +532,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.21/">0.1.21</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.21/">Cross-module payload-binding fix</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.21/">An imported union's payload binds as the whole object</a></p>
+          <p class="rel-sum">Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object.</p>
           <p class="rel-more"><a href="/releases/0.1.21/">What changed in 0.1.21 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.20">
@@ -530,7 +541,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.20/">0.1.20</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.20/">Bitwise operators</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.20/">Bitwise operators & | ^ ~</a></p>
+          <p class="rel-sum">Glyph 0.1.20 adds the bitwise operators &amp;, |, ^ and ~, emitted as written to TypeScript, and nine example programs written entirely in Glyph.</p>
           <p class="rel-more"><a href="/releases/0.1.20/">What changed in 0.1.20 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.19">
@@ -538,7 +550,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.19/">0.1.19</a></h3>
             <time class="rel-date" datetime="2026-07-26">26 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.19/">Dogfooding the stdlib in Glyph</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.19/">TypeScript reserved words as names are refused, and negative match patterns parse</a></p>
+          <p class="rel-sum">Glyph 0.1.19 refuses TypeScript reserved words such as class or eval as names with E0109, parses -1 as a match pattern, and adds five stdlib modules.</p>
           <p class="rel-more"><a href="/releases/0.1.19/">What changed in 0.1.19 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.18">
@@ -546,7 +559,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.18/">0.1.18</a></h3>
             <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.18/">Governance, distribution, and editor tooling</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.18/">Governance docs, glyph bench, and inlay hints in the language server</a></p>
+          <p class="rel-sum">Glyph 0.1.18 adds inlay type hints, lint warnings and an unused-import quick-fix to the language server, glyph bench, and the project's governance docs.</p>
           <p class="rel-more"><a href="/releases/0.1.18/">What changed in 0.1.18 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.17">
@@ -554,7 +568,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.17/">0.1.17</a></h3>
             <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.17/">Stdlib breadth, tooling, and docs</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.17/">Regex, set, path and crypto in the standard library, plus glyph fix</a></p>
+          <p class="rel-sum">Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide.</p>
           <p class="rel-more"><a href="/releases/0.1.17/">What changed in 0.1.17 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.16">
@@ -562,7 +577,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.16/">0.1.16</a></h3>
             <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.16/">Language-design completeness</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.16/">Private by default, structural interfaces, defer and std/task</a></p>
+          <p class="rel-sum">Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency.</p>
           <p class="rel-more"><a href="/releases/0.1.16/">What changed in 0.1.16 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.15">
@@ -570,7 +586,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.15/">0.1.15</a></h3>
             <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.15/">Materialize the types real SDKs actually ship</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.15/">gen dts materializes the types SDKs ship, and leaf values are validated</a></p>
+          <p class="rel-sum">Glyph 0.1.15 materializes namespaces, barrels and generics from a .d.ts, adds string-literal unions and int, and type-checks Node builtins with no install.</p>
           <p class="rel-more"><a href="/releases/0.1.15/">What changed in 0.1.15 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.14">
@@ -578,7 +595,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.14/">0.1.14</a></h3>
             <time class="rel-date" datetime="2026-07-24">24 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.14/">Use your npm dependencies without an adapter</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.14/">Use installed npm packages without writing an adapter</a></p>
+          <p class="rel-sum">Glyph 0.1.14 type-checks installed npm packages against their own types, adds JSX prop spread and gen dts by package name, and an extern_ts escape hatch.</p>
           <p class="rel-more"><a href="/releases/0.1.14/">What changed in 0.1.14 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.13">
@@ -586,7 +604,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.13/">0.1.13</a></h3>
             <time class="rel-date" datetime="2026-07-24">24 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.13/">Close the boundary</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.13/">The type check is no longer silently optional</a></p>
+          <p class="rel-sum">Glyph 0.1.13 stops run, build and publish when tsc is missing instead of skipping the check, and makes an unknown annotation such as @puer error E0221.</p>
           <p class="rel-more"><a href="/releases/0.1.13/">What changed in 0.1.13 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.12">
@@ -594,7 +613,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.12/">0.1.12</a></h3>
             <time class="rel-date" datetime="2026-07-23">23 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.12/">Docs: the README finds its agents</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.12/">The npm README documents the MCP server and the language server</a></p>
+          <p class="rel-sum">Glyph 0.1.12 is a documentation-only release: the npm README now covers glyph mcp and glyph lsp, which shipped in 0.1.11. The compiler is unchanged.</p>
           <p class="rel-more"><a href="/releases/0.1.12/">What changed in 0.1.12 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.11">
@@ -602,7 +622,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.11/">0.1.11</a></h3>
             <time class="rel-date" datetime="2026-07-23">23 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.11/">Wired into your agent</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.11/">An MCP server, and project-wide rename in the language server</a></p>
+          <p class="rel-sum">Glyph 0.1.11 adds glyph mcp, a Model Context Protocol server over the compiler's analysis, workspace-wide find-references and rename, and infer_output.</p>
           <p class="rel-more"><a href="/releases/0.1.11/">What changed in 0.1.11 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.10">
@@ -610,7 +631,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.10/">0.1.10</a></h3>
             <time class="rel-date" datetime="2026-07-21">21 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.10/">Types that keep their word</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.10/">Schema types derived from the shape, and generic types validated at runtime</a></p>
+          <p class="rel-sum">Glyph 0.1.10 derives a schema combinator's output type from its shape, validates generic records like Paginated&lt;User&gt; deeply, and catches more mismatches.</p>
           <p class="rel-more"><a href="/releases/0.1.10/">What changed in 0.1.10 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.9">
@@ -618,7 +640,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.9/">0.1.9</a></h3>
             <time class="rel-date" datetime="2026-07-21">21 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.9/">The trust release</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.9/">Signed releases, strict record validation, and a ten-minute start</a></p>
+          <p class="rel-sum">Glyph 0.1.9 signs its releases with npm provenance and SLSA attestations, makes record validators reject undeclared keys, and adds glyph doctor.</p>
           <p class="rel-more"><a href="/releases/0.1.9/">What changed in 0.1.9 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.8">
@@ -626,7 +649,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.8/">0.1.8</a></h3>
             <time class="rel-date" datetime="2026-07-20">20 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.8/">Install fix</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.8/">npx @glyphlang/glyph runs instead of failing with EACCES</a></p>
+          <p class="rel-sum">Glyph 0.1.8 is a one-fix hotfix: the published binary had lost its execute bit, so npx failed with EACCES. The launcher now restores the bit itself.</p>
           <p class="rel-more"><a href="/releases/0.1.8/">What changed in 0.1.8 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.7">
@@ -634,7 +658,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.7/">0.1.7</a></h3>
             <time class="rel-date" datetime="2026-07-20">20 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.7/">Works with React, speaks to agents</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.7/">JSX fragments and Context providers, JSON diagnostics, source maps, bounded generics</a></p>
+          <p class="rel-sum">Glyph 0.1.7 adds JSX fragments and Ctx.Provider tags, glyph build --json, v3 source maps, bounded generics, std/store and number and string match checks.</p>
           <p class="rel-more"><a href="/releases/0.1.7/">What changed in 0.1.7 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.6">
@@ -642,7 +667,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.6/">0.1.6</a></h3>
             <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.6/">Sharper errors and diagnostics</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.6/">tsc errors point at your Glyph source, and a dropped Result warns</a></p>
+          <p class="rel-sum">Glyph 0.1.6 maps tsc errors back onto your .glyph source, adds warnings with E0217 for a discarded Result, and fixes literal \${ and non-ASCII strings.</p>
           <p class="rel-more"><a href="/releases/0.1.6/">What changed in 0.1.6 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.5">
@@ -650,7 +676,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.5/">0.1.5</a></h3>
             <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.5/">Typed clients and servers from your API spec</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.5/">A typed client and server stubs generated from your OpenAPI spec</a></p>
+          <p class="rel-sum">Glyph 0.1.5 generates a typed std/http client and a routed server from OpenAPI, turns zod schemas into Glyph types, and types request headers as Option.</p>
           <p class="rel-more"><a href="/releases/0.1.5/">What changed in 0.1.5 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.4">
@@ -658,7 +685,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.4/">0.1.4</a></h3>
             <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.4/">TypeScript 7 compatibility for <code>glyph gen dts</code></a></p>
+          <p class="rel-headline"><a href="/releases/0.1.4/">glyph gen dts explains the TypeScript 7 compiler instead of crashing</a></p>
+          <p class="rel-sum">Glyph 0.1.4 is a one-fix release: glyph gen dts detects the TypeScript 7 native compiler and tells you to install typescript@6 instead of crashing.</p>
           <p class="rel-more"><a href="/releases/0.1.4/">What changed in 0.1.4 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.3">
@@ -666,7 +694,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.3/">0.1.3</a></h3>
             <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.3/">Generated types, not hand-written DTOs</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.3/">Generated types from OpenAPI and .d.ts instead of hand-written DTOs</a></p>
+          <p class="rel-sum">Glyph 0.1.3 adds glyph gen openapi and glyph gen dts: committed types from a schema or a declaration file, each with a runtime validator built in.</p>
           <p class="rel-more"><a href="/releases/0.1.3/">What changed in 0.1.3 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.2">
@@ -674,7 +703,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.2/">0.1.2</a></h3>
             <time class="rel-date" datetime="2026-07-18">18 Jul 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.2/">Correctness, JSX, and the guided site</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.2/">Match soundness fixes, npm package names in imports, and an HTTP server</a></p>
+          <p class="rel-sum">Glyph 0.1.2 closes match holes that ran the wrong arm, parses hyphenated and scoped npm imports, checks call arity and adds a server to std/http.</p>
           <p class="rel-more"><a href="/releases/0.1.2/">What changed in 0.1.2 &rarr;</a></p>
         </article>
         <p class="rel-empty" hidden>No release in July 2026 is marked Breaking.</p>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A value Glyph cannot type no longer decides a generic call · Glyph 0.1.221</title>
-    <meta name="description" content="Glyph 0.1.221: A value Glyph cannot type no longer decides a generic call. Some values have a type Glyph cannot see: an npm value, an extern_ts…" />
+    <title>Generic call with an any value inside Array, not refused · Glyph 0.1.221</title>
+    <meta name="description" content="Glyph 0.1.221 leaves a type parameter open when an npm or extern_ts value sits inside Array, Option or a callback return, removing a false refusal." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.221/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.221/" />
-    <meta property="og:title" content="A value Glyph cannot type no longer decides a generic call · Glyph 0.1.221" />
-    <meta property="og:description" content="Glyph 0.1.221: A value Glyph cannot type no longer decides a generic call. Some values have a type Glyph cannot see: an npm value, an extern_ts…" />
+    <meta property="og:title" content="Generic call with an any value inside Array, not refused · Glyph 0.1.221" />
+    <meta property="og:description" content="Glyph 0.1.221 leaves a type parameter open when an npm or extern_ts value sits inside Array, Option or a callback return, removing a false refusal." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.221/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.221","item":"https://glyphlang.io/releases/0.1.221/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.221/#article","headline":"A value Glyph cannot type no longer decides a generic call","description":"Glyph 0.1.221: A value Glyph cannot type no longer decides a generic call. Some values have a type Glyph cannot see: an npm value, an extern_ts…","url":"https://glyphlang.io/releases/0.1.221/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.221/#breadcrumb"},"version":"0.1.221","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.221/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.221","item":"https://glyphlang.io/releases/0.1.221/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.221/#article","headline":"Generic call with an any value inside Array, not refused","description":"Glyph 0.1.221 leaves a type parameter open when an npm or extern_ts value sits inside Array, Option or a callback return, removing a false refusal.","url":"https://glyphlang.io/releases/0.1.221/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.221/#breadcrumb"},"version":"0.1.221","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,13 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.221</p>
-      <h1 class="q-title">A value Glyph cannot type no longer decides a generic call</h1>
+      <h1 class="q-title">Generic call with an any value inside Array, not refused</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.221</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.221 leaves a type parameter open when an npm or extern_ts value sits inside Array, Option or a callback return, removing a false refusal.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs its own inference on generic calls, stepping aside for <code>tsc</code> where it cannot see a type. This is a small release that widens where it steps aside, and only removes refusals.</p>
             <p>Some values have a type Glyph cannot see: an npm value, an <code>extern_ts</code> expression, a <code>typeof</code> type. Since 0.1.214, when such a value is passed as an argument of type <code>T</code> to a generic function, Glyph leaves <code>T</code> undecided rather than guessing, and leaves the verdict to TypeScript. That only applied when the parameter was the whole argument type. When the undecided value sat inside the type, as in <code>Array&lt;T&gt;</code>, <code>Option&lt;T&gt;</code> or the return type of a callback, the other argument settled <code>T</code> instead. That produced a false refusal, present since 0.1.217:</p>
 <pre><code><span class="k">module</span> main
 
@@ -400,11 +402,21 @@
 <span class="c">// 0.1.220: E0204, expected `Array&lt;string&gt;`, found `Array&lt;unknown&gt;`</span>
 <span class="c">// 0.1.221: accepted, as TypeScript accepts it</span></code></pre>
             <p>0.1.221 applies the same rule wherever <code>T</code> appears, taking into account whether it sits in an argument or in a callback's parameter, so an argument Glyph can read still wins over one it cannot. The result of such a call is undecided too. It used to show the callee's own <code>T</code>, which names nothing in the caller.</p>
-            <p>When the value really is a bare <code>any</code> rather than an array, TypeScript infers <code>T</code> as <code>unknown</code> and still refuses the program under full <code>check</code>. That refusal is correct, and it stays.</p>
-            <p>One thing got worse: hovering over a value whose type is undecided now shows nothing, where it used to show a type that was wrong. Hover will say "not decided by Glyph" in a coming release (G677).</p>
+            <p>When the value is a bare <code>any</code> rather than an array, TypeScript infers <code>T</code> as <code>unknown</code> and still refuses the program under full <code>check</code>. That refusal is correct, and it stays.</p>
 
-            <h3>Breaking</h3>
-            <p>No. Measured against 0.1.220, every program that changes goes from refused to accepted. The 32 example apps and the corpus script's other programs are unchanged.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G676. A value from an npm package typed <code>any[]</code> concatenated into an <code>unknown</code> array is ordinary interop code, and Glyph refused it with a type TypeScript never infers there. A refusal based on a guess about a type Glyph cannot read is the kind of false error that makes people distrust the checker, and the earlier fix for the whole-argument case (G675, in 0.1.214) had left this nested case behind.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D92 was amended. An undecided argument makes undecided every type parameter its slot mentions, at that position's variance. An element of <code>Array&lt;T&gt;</code> or <code>Option&lt;T&gt;</code>, a record field, a variant payload and a callback's return are covariant; a callback's parameter is contravariant. The earlier ordering rule holds one level down: a decided covariant candidate is not displaced by an undecided contravariant one, so <code>ap(u, fn(x: Loose) { ... })</code> into a <code>string</code> is still refused, as <code>tsc</code> refuses it.</p>
+            <p>An array's own method, <code>u.concat(loose())</code>, was left out: its <code>T</code> belongs to the receiver, not to a call binding, and <code>tsc</code> types it as <code>unknown[]</code> either way. Signature search reflects the change: a candidate that held <code>T = unknown</code> is now UNDETERMINED with <code>T</code> undecided. G676 closed with this release.</p>
+            <p>One thing got worse, and it was filed as G677: hovering over a value whose type is undecided now shows nothing, where it used to show the callee's <code>T</code>, which was wrong.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Generic helpers that mix your typed values with values from npm or <code>extern_ts</code> no longer get a Glyph error based on a type it invented. <code>tsc</code> still checks those calls on a full build, so a mismatch is still caught. Expect an empty hover on such a call's result.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. Measured against 0.1.220 by running both versions, every program that changes goes from refused to accepted, and nothing goes the other way. The 32 example apps pass full <code>check</code> under both, and of the corpus script's 405 programs only the one added for this release changes. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -417,6 +429,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/vs-tooled-ts/">Why not tooled TypeScript: tsc, zod, eslint?</a><span class="rel-rel-desc">Tooled TypeScript gets far, but each guarantee is opt-in and an agent can route around it. In Glyph the strictness is the language, not a config file.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/releases/0.1.214/">Glyph 0.1.214</a></li>
           <li><a href="/versions/2026-12/#0.1.221">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

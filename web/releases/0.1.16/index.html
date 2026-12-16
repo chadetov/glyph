@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Language-design completeness · Glyph 0.1.16</title>
-    <meta name="description" content="Glyph 0.1.16: Language-design completeness. Structural interfaces and generic bounds (fn f&lt;T: Named&gt;(x: T)); module visibility (private by default, pub…" />
+    <title>Private-by-default modules, interfaces, defer, Promise.all · Glyph 0.1.16</title>
+    <meta name="description" content="Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.16/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.16/" />
-    <meta property="og:title" content="Language-design completeness · Glyph 0.1.16" />
-    <meta property="og:description" content="Glyph 0.1.16: Language-design completeness. Structural interfaces and generic bounds (fn f&lt;T: Named&gt;(x: T)); module visibility (private by default, pub…" />
+    <meta property="og:title" content="Private-by-default modules, interfaces, defer, Promise.all · Glyph 0.1.16" />
+    <meta property="og:description" content="Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.16/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.16","item":"https://glyphlang.io/releases/0.1.16/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.16/#article","headline":"Language-design completeness","description":"Glyph 0.1.16: Language-design completeness. Structural interfaces and generic bounds (fn f<T: Named>(x: T)); module visibility (private by default, pub…","url":"https://glyphlang.io/releases/0.1.16/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.16/#breadcrumb"},"version":"0.1.16","datePublished":"2026-07-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.16/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.16","item":"https://glyphlang.io/releases/0.1.16/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.16/#article","headline":"Private-by-default modules, interfaces, defer, Promise.all","description":"Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency.","url":"https://glyphlang.io/releases/0.1.16/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.16/#breadcrumb"},"version":"0.1.16","datePublished":"2026-07-25"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.16</p>
-      <h1 class="q-title">Language-design completeness</h1>
+      <h1 class="q-title">Private-by-default modules, interfaces, defer, Promise.all</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.16</span>
         <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.16 makes declarations private unless marked pub, adds structural interfaces as generic bounds, defer for cleanup, and std/task for concurrency.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a typed language with TypeScript's look that compiles to TypeScript, with fewer ways to write the same thing. 0.1.16 fills gaps a general-purpose language is expected to cover, each in a form that stays close to TypeScript.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> Structural <code>interface</code>s and generic bounds (<code>fn f&lt;T: Named&gt;(x: T)</code>); module visibility (private by default, <code>pub</code> to export, so the public API is <code>grep '^pub'</code>); digit separators in numeric literals; and <code>defer</code> for deterministic cleanup on every exit path.</li>
               <li><span class="tag added">Added</span> <code>std/task</code>: <code>all</code> (concurrent join, fail-fast), <code>race</code>, and <code>all_settled</code> over the promise model.</li>
             </ul>
+            <p>Some detail on each. An <code>interface</code> lists method signatures and fields, emits a TypeScript <code>interface</code>, and works as an ordinary type or as a bound, which <code>tsc</code> enforces through an <code>extends</code> clause. A declaration without <code>pub</code> is no longer exported, and importing it from another module is E0105 at the import. <code>defer &lt;expr&gt;</code> runs its expression when the enclosing block exits by any path, including a thrown error; several defers run last in, first out. Digit separators such as <code>1_000_000</code> already worked, but malformed ones like <code>1_</code> or <code>1__0</code> leaked a raw <code>tsc</code> error and are now E0001 from the lexer. <code>std/task</code> also exports a <code>Settled&lt;T&gt;</code> type for <code>all_settled</code>'s results.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A pass over the language against what a statically typed language is expected to carry turned up these five. Without visibility, every declaration was part of a module's public surface, and the only way to find the public API was to read everything. Without <code>defer</code>, cleanup on every exit path meant a hand-written <code>try</code>/<code>finally</code>. The same pass wrote into the spec the semantics Glyph inherits from JavaScript (evaluation order, value versus reference, <code>==</code> meaning <code>===</code>, the single-threaded garbage-collected model), so they are stated guarantees rather than accidents.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>D33 is module visibility, and the choice was private by default with <code>pub</code> to export, over public by default with a <code>priv</code> marker. It is safe by default, the public API is one search away, and it had to be decided before 1.0 froze the default. <code>fn main</code> is always exported because the runner imports it, so single-file programs are unaffected, and a private record's descriptor and a union's constructors follow the type's visibility.</p>
+            <p>D34 chose structural interfaces over a nominal <code>trait</code> with <code>impl</code> blocks, because Glyph's records are already structural and a second identity model would fight them. An interface has no runtime descriptor, like an imported <code>.d.ts</code> type. D35 chose <code>defer</code> over TypeScript's <code>using</code> binding: it works with any cleanup expression and the existing standard library with no <code>Symbol.dispose</code> retrofit, and it is easy to search for. <code>std/task</code> cannot force-cancel a running task, since JavaScript has no way to; a failure in <code>all</code> abandons the other results rather than stopping their work, and the module documents passing an <code>AbortSignal</code> for cooperative cancellation.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>The exported surface of a module is whatever carries <code>pub</code>, and cleanup code can sit next to the resource it releases. The E0105 message here said "not exported" for both a private name and a missing one; telling them apart was filed as follow-up work. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show that this release refuses programs 0.1.15 accepted. Any multi-module program that imports a declaration not marked <code>pub</code> now fails with E0105: add <code>pub</code> to every <code>fn</code>, <code>type</code>, <code>const</code>, <code>component</code> or <code>interface</code> another module imports. A numeric literal with a misplaced <code>_</code> is now E0001 rather than a <code>tsc</code> error; it failed before as well, just later.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
           <li><a href="/versions/2026-07/#0.1.16">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -92,13 +92,8 @@ block (`npx -y @glyphlang/glyph@<version> --version` and `npm install -D
 `related` pages, the release's month on /versions/, the /releases/ index),
 then links to the previous and next release.
 
-scripts/check_releases.py holds a release to this format when it is
-FORMAT_FROM or later, is listed in CONVERTED, or sets `title` or
-`description` (Release.in_format). The others, written before the format,
-are legacy and render with fallbacks: their headline as the title, a
-description built from the headline and the opening of the notes, and the
-notes under a single "What changed" heading. Writing the notes for a release
-is: add site/releases/0.1.N.html in this format, then run
+scripts/check_releases.py holds every release to this format. Writing the
+page for a release is: add site/releases/0.1.N.html in this format, then run
 `python3 scripts/build_site.py`. check_releases.py also fails when a version
 up to the one in glyph-compiler/Cargo.toml has no file, so a release cannot
 go out without notes. Nobody sets `Latest`: it goes on the highest version.
@@ -193,16 +188,6 @@ TITLE_LEN = (45, 60)          # plain-text characters of `title`
 DESCRIPTION_LEN = (120, 155)  # plain-text characters of `description`
 MIN_WORDS = 250               # prose words in the body, outside <pre>
 
-# The cutover. Every release from FORMAT_FROM on is held to the format, and so
-# is every release in CONVERTED and every file that sets `title` or
-# `description`. The others are LEGACY: written before the format, rendered
-# with fallbacks, and rewritten one by one. Converting one means rewriting its
-# file and adding its version to CONVERTED; check_releases.py says so when a
-# file is in the format and not listed. When LEGACY is empty, delete
-# FORMAT_FROM, CONVERTED and in_format() and hold every release to the format.
-FORMAT_FROM = "0.1.230"
-CONVERTED = {"0.1.23", "0.1.211"}
-
 MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December"]
 
@@ -245,14 +230,9 @@ class Release:
         return f"/versions/{self.month}/#{self.version}"
 
     @property
-    def in_format(self) -> bool:
-        return (self.key >= vkey(FORMAT_FROM) or self.version in CONVERTED
-                or self.title is not None or self.description is not None)
-
-    @property
     def stem(self) -> str:
         """The page's <h1> and the start of its <title>, HTML."""
-        return self.title if self.title else self.headline
+        return self.title or self.headline
 
     @property
     def page_title(self) -> str:
@@ -260,9 +240,8 @@ class Release:
 
     @property
     def summary(self) -> str:
-        """The meta description: `description`, or for a legacy release one
-        built from the headline and the opening of the notes."""
-        return self.description if self.description else fallback_description(self)
+        """The meta description, HTML. check_releases.py requires it."""
+        return self.description or ""
 
     @property
     def day(self) -> str:
@@ -391,23 +370,6 @@ def format_problems(r: Release) -> list[str]:
     if words < MIN_WORDS:
         out.append(f"the notes are {words} words outside <pre> blocks; the minimum is {MIN_WORDS}")
     return out
-
-
-def fallback_description(r: Release) -> str:
-    """A legacy release's meta description, from its headline and the
-    opening of its notes, cut at a word to at most DESCRIPTION_LEN[1]."""
-    head = plain(r.headline).rstrip(".")
-    text = f"Glyph {r.version}: {head}."
-    rest = plain(re.sub(r'<pre\b.*?</pre>|<h3\b.*?</h3>|<span class="tag\b[^"]*">.*?</span>', " ",
-                        r.body, flags=re.S))
-    if rest.startswith(head):
-        rest = rest[len(head):].lstrip(" .")
-    if rest:
-        text += " " + rest
-    limit = DESCRIPTION_LEN[1]
-    if len(text) > limit:
-        text = text[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    return esc(text)
 
 
 def derive_headline(body: str, where: str) -> tuple[str, str]:
@@ -752,17 +714,9 @@ EXECUTABLE_FROM = "0.1.8"
 
 
 def notes_html(r: Release) -> str:
-    """The notes as the release page shows them. A release in the format has
-    its five <h2> sections, which become the site's section headings (each
-    with an id and a "#" link). A legacy release's notes go under one "What
-    changed" heading, without a leading <h3> that is already the page's
-    title."""
-    if r.in_format:
-        return re.sub(r'<h2 id="([a-z-]+)">', r'<h2 class="block-label" id="\1">', r.body)
-    body = r.body
-    if r.headline_from == "h3":
-        body = re.sub(r"^\s*<h3>.*?</h3>\s*", "", body, count=1, flags=re.S)
-    return '<h2 class="block-label" id="what">What changed</h2>\n' + body
+    """The notes as the release page shows them: the five <h2> sections
+    become the site's section headings, each with an id and a "#" link."""
+    return re.sub(r'<h2 id="([a-z-]+)">', r'<h2 class="block-label" id="\1">', r.body)
 
 
 def try_html(r: Release) -> str:

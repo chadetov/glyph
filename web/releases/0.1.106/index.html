@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ask what an added variant would break, before you add it · Glyph 0.1.106</title>
-    <meta name="description" content="Glyph 0.1.106: Ask what an added variant would break, before you add it. The compiler worked out which match arms name which variants on every build and…" />
+    <title>What breaks if I add a union variant? glyph_variants · Glyph 0.1.106</title>
+    <meta name="description" content="Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.106/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.106/" />
-    <meta property="og:title" content="Ask what an added variant would break, before you add it · Glyph 0.1.106" />
-    <meta property="og:description" content="Glyph 0.1.106: Ask what an added variant would break, before you add it. The compiler worked out which match arms name which variants on every build and…" />
+    <meta property="og:title" content="What breaks if I add a union variant? glyph_variants · Glyph 0.1.106" />
+    <meta property="og:description" content="Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.106/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.106","item":"https://glyphlang.io/releases/0.1.106/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.106/#article","headline":"Ask what an added variant would break, before you add it","description":"Glyph 0.1.106: Ask what an added variant would break, before you add it. The compiler worked out which match arms name which variants on every build and…","url":"https://glyphlang.io/releases/0.1.106/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.106/#breadcrumb"},"version":"0.1.106","datePublished":"2026-09-03"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.106/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.106","item":"https://glyphlang.io/releases/0.1.106/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.106/#article","headline":"What breaks if I add a union variant? glyph_variants","description":"Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case.","url":"https://glyphlang.io/releases/0.1.106/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.106/#breadcrumb"},"version":"0.1.106","datePublished":"2026-09-03"}]}</script>
 
   </head>
   <body>
@@ -378,14 +378,15 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.106</p>
-      <h1 class="q-title">Ask what an added variant would break, before you add it</h1>
+      <h1 class="q-title">What breaks if I add a union variant? glyph_variants</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.106</span>
         <time class="rel-date" datetime="2026-09-03">3 Sep 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.106 keeps which match arms name which variants, and glyph_variants lists every match on a type, including those whose else arm hides a new case.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>The compiler worked out which match arms name which variants on every build and then threw the answer away. It keeps it now, and <code>glyph_variants</code> hands it to an agent.</p>
+            <p>Glyph is a typed language that compiles to readable TypeScript and checks that every <code>match</code> over a union handles every variant. To do that, the compiler works out which match arms name which variants on every build, and until this release it then threw the answer away. It keeps it now, and a new MCP tool, <code>glyph_variants</code>, returns it.</p>
             <div class="code">
               <span class="cap">glyph_variants { name: "Status" }</span>
 <pre>main::strict  line 16  <span class="add">exhaustive</span>       Open, Closed, Archived
@@ -395,9 +396,22 @@ main::label   line  8  <span class="del">has_catch_all</span>    Open, Closed, e
 main::strict  <span class="add">E0200: missing variants `Suspended`</span>
 main::label   <span class="del">compiles, and routes Suspended into else</span></pre>
             </div>
-            <p>The second one is why the distinction is worth having. A match that fails to compile tells you where to go. A match with a catch-all takes the new variant silently and does whatever the catch-all does, and there is nothing to see.</p>
-            <p>An answer names the declaration, the scrutinee as you wrote it, and the line. Sites the relation cannot key are listed rather than counted, because leaving one out would claim there is no relation when the truth is that the compiler could not tell.</p>
-            <p class="rel-note">The relation is called <code>mentions</code> rather than <code>covers</code>, and the difference is real: for most arms the compiler knows the arm names a variant without concluding it handles every value that variant can hold. No diagnostic changed in this release. Across 31 applications, the corpus, the negative tests and the paired demos, the compiler says exactly what it said before.</p>
+            <p>The second line is why the distinction is worth having. A match that fails to compile tells you where to go. A match with a catch-all takes the new variant silently and does whatever the catch-all does, and there is nothing to see. Asked before the edit, the tool shows both.</p>
+            <p>An answer names the declaration a match sits in, the scrutinee as you wrote it, and the line. Each site is in one of four states: exhaustive, has a catch-all, declined (the checker chose not to decide coverage), or scrutinee unresolved. Sites the relation cannot key are listed by name rather than counted.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Adding a variant to a union is the edit this compiler had got wrong most often: five separate gaps, G139, G141, G142, G143 and G148, were each a place where a check stopped applying, and each was found one at a time by someone noticing. Keeping the relation turns "what breaks if I add a variant" from a search through the code into a lookup.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The relation is called <code>mentions</code>, not <code>covers</code>, in the code, the schema and the tool's description. For most arms, 71.6% of top-level edges in the measured corpus, the compiler knows the arm names a variant without concluding it handles every value that variant can hold. Calling that <code>covers</code> would overclaim. For the same reason, a site the compiler could not index is named in the answer: leaving it out would say there is no relation, when the truth is the compiler could not tell. 128 corpus sites have a scrutinee that resolves to no type, which is why that fourth state exists.</p>
+            <p>Only scrutinees with a declaration someone could add a case to are indexed: unions and string-literal unions (D30), not booleans, numbers or arrays. The data lives in its own query rather than riding on the type map, because the type map is keyed by source spans and any keystroke would invalidate it. A match site carries no durable identity; the answer gives a descriptor to find it again, since a position pretending to be an identity is what 0.1.104 removed. An unreachable-arm edge was not kept: it occurred 0 times across 6,516 arms, since an unreachable arm is already an error.</p>
+            <p>G172 was filed: a file's <code>module</code> header and the path the project keys it by can disagree, and nothing compares them.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Before adding a variant to a shared union, ask <code>glyph_variants</code> for the type. The exhaustive sites will fail to compile and point you to them; the ones marked <code>has_catch_all</code> are the ones to read by hand.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. No diagnostic changed: across all 31 apps the compiler's output is byte-identical to 0.1.105, checked by hand. The release adds a side channel and changes nothing the compiler says. No change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -410,6 +424,9 @@ main::label   <span class="del">compiles, and routes Suspended into else</span><
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/impact/">Can the compiler tell me what a change will break?</a><span class="rel-rel-desc">glyph_impact takes the declaration you are about to change and the edit, and answers with a verdict and a reason for every site, before you touch the file.</span></li>
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
+          <li><a href="/releases/0.1.105/">Glyph 0.1.105</a></li>
           <li><a href="/versions/2026-09/#0.1.106">Every release of September 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

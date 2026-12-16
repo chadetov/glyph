@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Find an existing function by its signature · Glyph 0.1.203</title>
-    <meta name="description" content="Glyph 0.1.203: Find an existing function by its signature. Before writing a helper, it helps to know whether one already exists. glyph query signatures…" />
+    <title>Search functions by type signature before writing a helper · Glyph 0.1.203</title>
+    <meta name="description" content="Glyph 0.1.203 adds glyph query signatures: give it a function type, get the project and stdlib functions a call of that type would compile against." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.203/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.203/" />
-    <meta property="og:title" content="Find an existing function by its signature · Glyph 0.1.203" />
-    <meta property="og:description" content="Glyph 0.1.203: Find an existing function by its signature. Before writing a helper, it helps to know whether one already exists. glyph query signatures…" />
+    <meta property="og:title" content="Search functions by type signature before writing a helper · Glyph 0.1.203" />
+    <meta property="og:description" content="Glyph 0.1.203 adds glyph query signatures: give it a function type, get the project and stdlib functions a call of that type would compile against." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.203/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.203","item":"https://glyphlang.io/releases/0.1.203/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.203/#article","headline":"Find an existing function by its signature","description":"Glyph 0.1.203: Find an existing function by its signature. Before writing a helper, it helps to know whether one already exists. glyph query signatures…","url":"https://glyphlang.io/releases/0.1.203/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.203/#breadcrumb"},"version":"0.1.203","datePublished":"2026-12-07"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.203/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.203","item":"https://glyphlang.io/releases/0.1.203/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.203/#article","headline":"Search functions by type signature before writing a helper","description":"Glyph 0.1.203 adds glyph query signatures: give it a function type, get the project and stdlib functions a call of that type would compile against.","url":"https://glyphlang.io/releases/0.1.203/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.203/#breadcrumb"},"version":"0.1.203","datePublished":"2026-12-07"}]}</script>
 
   </head>
   <body>
@@ -378,25 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.203</p>
-      <h1 class="q-title">Find an existing function by its signature</h1>
+      <h1 class="q-title">Search functions by type signature before writing a helper</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.203</span>
         <time class="rel-date" datetime="2026-12-07">7 Dec 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.203 adds glyph query signatures: give it a function type, get the project and stdlib functions a call of that type would compile against.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Before writing a helper, it helps to know whether one already exists. <code>glyph query signatures</code> searches the project and the standard library for declarations that fit a function type:</p>
+            <p>Glyph is a typed language with TypeScript's look that compiles to TypeScript, and its compiler can be queried about the code it compiles. Before writing a helper, it helps to know whether one already exists. 0.1.203 adds <code>glyph query signatures</code>, which searches the project and the standard library for declarations that fit a function type:</p>
 <pre><code><span class="f">glyph</span> query signatures <span class="fl">--type</span> <span class="s">'fn(string) -&gt; string'</span> [--path src/main.glyph] [--limit N]</code></pre>
-            <p>The same search is available to agents as the MCP tool <code>glyph_signatures</code>, which brings the tool count to twelve.</p>
+            <p>The same search is available as the MCP tool <code>glyph_signatures</code>, which brings the server's tool count to twelve. Where <code>glyph_symbols</code> finds a declaration by name, this one finds it by type.</p>
 
             <p>Each match has a tier, not a score. <code>EXACT</code> means the declaration has exactly the queried type. <code>ASSIGNABLE</code> means a call with arguments of the queried parameter types type-checks and returns something the queried result accepts, with any type parameters filled in and shown. <code>UNDETERMINED</code> lists a candidate the checker cannot decide either way, with the reason. Every <code>EXACT</code> and <code>ASSIGNABLE</code> answer is a claim that the call compiles; in review, each one was written out and compiled under full <code>check</code>, and none failed.</p>
 
-            <p>A candidate with a bounded type parameter is checked against its bound: <code>fn by_name&lt;T: HasName&gt;</code> drops out of a query whose argument has no <code>name</code>. The query can name a type alias, which is read through to its function type, and a project type when <code>--path</code> says where to resolve it. A query for <code>Promise&lt;string&gt;</code> is refused with the reminder that an <code>async fn</code> returns its value directly.</p>
+            <p>A candidate with a bounded type parameter is checked against its bound: <code>fn by_name&lt;T: HasName&gt;</code> drops out of a query whose argument has no <code>name</code>. The query can name a type alias, which is read through to its function type, and a project type when <code>--path</code> says where to resolve it. A query for <code>Promise&lt;string&gt;</code> is refused with the reminder that an <code>async fn</code> returns its value directly. An async candidate fits only an async query, and the answer counts the candidates excluded for that reason so an empty result does not read as "nothing does this". With <code>--path</code>, each match also says whether it can be imported from that file.</p>
 
-            <p>Some answers are less complete than they could be. A record that satisfies an interface bound, an F-bound or an inline record parameter is reported as <code>UNDETERMINED</code> even when the call compiles (G705). A query that names a refined <code>where</code> type lists many unrelated candidates as undecided (G706). Generic signatures print without their type-parameter list (G707). The translated agents pages still say eleven tools.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>Duplicated helpers are a steady source of drift: two functions that trim and lowercase a string, fixed in one place and not the other. The release notes cite GitClear's data, in which the share of changed lines that were copied and pasted rose from about 8% to 12% between 2021 and 2024. A name search only helps if you guess the name the first author chose; a type search does not need the name.</p>
 
-            <h3>Breaking</h3>
-            <p>No. It adds a query and a tool, and changes no checker rule. The corpus script's programs give the same exit codes as under 0.1.202.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The answer is tiered rather than scored, because a score invites trusting a high number that the compiler cannot back. <code>ASSIGNABLE</code> uses the checker's own call rules: the arity limits, the call-site binder and the assignability rule per argument and on the result. A bound is checked as a call checks it, under D72 (G264), and a function-typed parameter is compared in full (G491), so neither leaves a candidate undecided. A named query is expanded with the same rule the checker uses for aliases (D46).</p>
+            <p>The search covers every top-level <code>fn</code> in the project, every <code>const</code> declared with a function type and every stdlib export with a complete signature. What it does not search is counted and named in the answer: built-in methods of <code>string</code>, <code>Array</code> and <code>number</code> (G561), components, local lambdas, npm values and files that do not parse.</p>
+            <p>Three gaps were filed from review. A record that satisfies an interface bound, an F-bound or an inline record parameter is reported as <code>UNDETERMINED</code> even when the call compiles (G705). A query that names a refined <code>where</code> type lists many unrelated candidates as undecided (G706). Generic signatures print without their type-parameter list (G707). G562 to G564 were filed for checker gaps that show up as undecided noise in a search.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Ask for <code>fn(string) -&gt; string</code> and you get the functions in your project and the standard library that a call of that shape compiles against, with where each lives, whether it is public, and its examples. Use it before adding a utility, or from an editor or review script through the MCP server.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. It adds a query and a tool, and changes no checker rule. The corpus script's programs give the same exit codes as under 0.1.202. The nine translated MCP pages on the site still said eleven tools when this shipped; the English page says twelve. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -409,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/ask-the-compiler/">Can my agent ask the compiler about a symbol first?</a><span class="rel-rel-desc">glyph_symbol answers in one call: a union's variants, a record's fields, a function's signature, and whether a match over it must be exhaustive.</span></li>
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/mcp/">Wire your agent into Glyph over MCP</a><span class="rel-rel-desc">glyph mcp runs an MCP server with twelve tools: what a symbol is, what a change breaks, diagnostics, references and more. Each is also a glyph query verb.</span></li>
           <li><a href="/versions/2026-12/#0.1.203">Every release of December 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

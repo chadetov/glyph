@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A value written by mut is checked against the place it goes into · Glyph 0.1.179</title>
-    <meta name="description" content="Glyph 0.1.179: A value written by mut is checked against the place it goes into. Glyph compared the value of let x: number = ... with its annotation, but…" />
+    <title>Reassignment type check: mut x = &quot;s&quot; on a number fails · Glyph 0.1.179</title>
+    <meta name="description" content="Glyph 0.1.179 checks a value written with mut against the variable, field, array element or map value it goes into, as a typed let checks its initializer." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.179/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.179/" />
-    <meta property="og:title" content="A value written by mut is checked against the place it goes into · Glyph 0.1.179" />
-    <meta property="og:description" content="Glyph 0.1.179: A value written by mut is checked against the place it goes into. Glyph compared the value of let x: number = ... with its annotation, but…" />
+    <meta property="og:title" content="Reassignment type check: mut x = &quot;s&quot; on a number fails · Glyph 0.1.179" />
+    <meta property="og:description" content="Glyph 0.1.179 checks a value written with mut against the variable, field, array element or map value it goes into, as a typed let checks its initializer." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.179/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.179","item":"https://glyphlang.io/releases/0.1.179/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.179/#article","headline":"A value written by mut is checked against the place it goes into","description":"Glyph 0.1.179: A value written by mut is checked against the place it goes into. Glyph compared the value of let x: number = ... with its annotation, but…","url":"https://glyphlang.io/releases/0.1.179/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.179/#breadcrumb"},"version":"0.1.179","datePublished":"2026-11-24"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.179/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.179","item":"https://glyphlang.io/releases/0.1.179/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.179/#article","headline":"Reassignment type check: mut x = \"s\" on a number fails","description":"Glyph 0.1.179 checks a value written with mut against the variable, field, array element or map value it goes into, as a typed let checks its initializer.","url":"https://glyphlang.io/releases/0.1.179/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.179/#breadcrumb"},"version":"0.1.179","datePublished":"2026-11-24"}]}</script>
 
   </head>
   <body>
@@ -378,27 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.179</p>
-      <h1 class="q-title">A value written by mut is checked against the place it goes into</h1>
+      <h1 class="q-title">Reassignment type check: mut x = &quot;s&quot; on a number fails</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.179</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.179 checks a value written with mut against the variable, field, array element or map value it goes into, as a typed let checks its initializer.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Glyph compared the value of <code>let x: number = ...</code> with its annotation, but a later <code>mut x = "s"</code> was never compared with anything. The same held for a field write, an array element write and a map write: <code>mut r.n = "x"</code>, <code>mut v[0] = 5</code> on an <code>Array&lt;string&gt;</code> and <code>mut m["k"] = 5</code> on a <code>Record&lt;string, string&gt;</code> all passed <code>check --no-tsc</code>, and only <code>tsc</code> caught them.</p>
+<p>Glyph is a statically typed language that compiles to readable TypeScript. Every change to a value is written <code>mut x = ...</code>, which makes changes easy to find. This release makes the checker compare what such a statement writes with the place it writes into.</p>
+<p>Glyph compared the value of <code>let x: number = ...</code> with its annotation, but a later <code>mut x = "s"</code> was never compared with anything. The same held for a field write, an array element write and a map write: <code>mut r.n = "x"</code>, <code>mut v[0] = 5</code> on an <code>Array&lt;string&gt;</code> and <code>mut m["k"] = 5</code> on a <code>Record&lt;string, string&gt;</code> all passed <code>check --no-tsc</code>, and only <code>tsc</code> caught them.</p>
+<p>Now <code>mut P = e</code> checks <code>e</code> against P's type exactly the way an annotated <code>let</code> checks its initializer, as E0204. A name holds its annotation, or the type of its initializer when it has none, so <code>let y = 1</code> followed by <code>mut y = "s"</code> is refused too. A field holds its declared type, an array element its element type, and a map value its value type. A <code>match</code> is checked arm by arm. The note says where the place's type came from, for example <code>`y` holds a `number`: the type of its initializer at line 9, and a `mut` does not change a binding's type</code>.</p>
+<p>One new refusal goes beyond <code>tsc</code>: <code>mut u[0] = 5</code> inside an <code>is Array&lt;string&gt;</code> arm, where <code>tsc</code> sees an <code>any[]</code> because that is what <code>Array.isArray</code> narrows to.</p>
 
-            <p>Now <code>mut P = e</code> checks <code>e</code> against P's type exactly the way an annotated <code>let</code> checks its initializer, as E0204. A name holds its annotation, or the type of its initializer when it has none, so <code>let y = 1</code> followed by <code>mut y = "s"</code> is refused too. A field holds its declared type, an array element its element type, and a map value its value type. A <code>match</code> is checked arm by arm. The note says where the place's type came from, for example <code>`y` holds a `number`: the type of its initializer at line 9, and a `mut` does not change a binding's type</code>.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>A declared type that later writes can ignore only holds for the first line (G501). With 0.1.175 narrowing <code>is Array</code> arms, it was also possible to narrow a value to <code>Array&lt;string&gt;</code> and then write a number into it with no check at all, from Glyph or from <code>tsc</code>.</p>
 
-            <p>A name whose type comes from somewhere else, such as a <code>for</code> binding, a <code>match</code> payload or a lambda parameter typed by its position, is not judged yet, and neither is a receiver the checker cannot type.</p>
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D5 now states that a value written by <code>mut</code> is compared with its place, and the new D66 states what an unannotated <code>let</code> holds. A name whose type comes from somewhere else, such as a <code>for</code> binding, a <code>match</code> payload or a lambda parameter typed by its position, is not judged yet, and neither is a receiver the checker cannot type. This fixes the index half of G471; writes through methods such as <code>push</code> are 0.1.181.</p>
+<h3>A <code>let</code> over a <code>const</code></h3>
+<p>Checking writes showed that <code>let dir = DEFAULT_DIR</code>, over an unannotated <code>const DEFAULT_DIR = "examples/apps/chat"</code>, held the exact literal type, where TypeScript widens it to <code>string</code> (G512). Without a fix, five of the example apps would have been refused for writing a different directory into <code>dir</code>. Such a <code>let</code> now holds a <code>string</code>, locally or through an import. An annotated <code>const</code> keeps its type.</p>
+<p>The key of an index expression is still not checked against the key type: <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code> passes, and <code>tsc</code> reports TS7053. That is G511, decided as E0204 at the key and scheduled for a later batch. This closes G501 and G512.</p>
 
-            <h3>A <code>let</code> over a <code>const</code></h3>
-            <p>Checking writes showed that <code>let dir = DEFAULT_DIR</code>, over an unannotated <code>const DEFAULT_DIR = "examples/apps/chat"</code>, held the exact literal type, where TypeScript widens it to <code>string</code>. Without a fix, five of the example apps would have been refused for writing a different directory into <code>dir</code>. Such a <code>let</code> now holds a <code>string</code>, locally or through an import. An annotated <code>const</code> keeps its type.</p>
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A variable, field or element keeps the type it was declared with through every write. If you want a binding to hold something of another type, bind a new name, as the help says.</p>
 
-            <p>The key of an index expression is still not checked against the key type: <code>mut m["exec"] = 2</code> on a <code>Record&lt;Mode, number&gt;</code> passes. That is G511, scheduled for the next batch.</p>
-
-            <h3>Breaking</h3>
-            <p>Yes. <code>let x: number = 1</code> followed by <code>mut x = "s"</code> exits 0 under 0.1.178's <code>check --no-tsc</code> and 1 under 0.1.179. Because of the <code>const</code> widening, passing such a <code>let</code> where a string-literal union is declared is now E0211, as <code>tsc</code> already reported it. Every new refusal is one <code>tsc</code> makes, apart from an element write inside an <code>is Array</code> arm, where <code>tsc</code> sees an <code>any[]</code>. Across the 375 programs the corpus script measures, the output is identical to 0.1.178.</p>
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. <code>let x: number = 1</code> followed by <code>mut x = "s"</code> exits 0 under the published 0.1.178's <code>check --no-tsc</code> and 1 under 0.1.179; full <code>check</code> exits 1 under both. Because of the <code>const</code> widening, passing such a <code>let</code> where a string-literal union is declared is now E0211, as <code>tsc</code> already reported it. Across the 375 programs the corpus script measures, nothing else moved.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -411,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/greppability/">Can an agent (or I) find where anything is defined?</a><span class="rel-rel-desc">Every construct in Glyph has one shape to search for, so grep (or an agent's search) lands on the one definition, not fifty near-misses.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/releases/0.1.160/">Glyph 0.1.160</a></li>
           <li><a href="/versions/2026-11/#0.1.179">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

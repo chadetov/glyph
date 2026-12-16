@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Stdlib breadth, tooling, and docs · Glyph 0.1.17</title>
-    <meta name="description" content="Glyph 0.1.17: Stdlib breadth, tooling, and docs. Four stdlib modules: std/regex, std/set, std/path, and std/crypto (sha256/512, HMAC, UUID); std/time…" />
+    <title>Regex, sets, paths and crypto in a typed TypeScript stdlib · Glyph 0.1.17</title>
+    <meta name="description" content="Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.17/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.17/" />
-    <meta property="og:title" content="Stdlib breadth, tooling, and docs · Glyph 0.1.17" />
-    <meta property="og:description" content="Glyph 0.1.17: Stdlib breadth, tooling, and docs. Four stdlib modules: std/regex, std/set, std/path, and std/crypto (sha256/512, HMAC, UUID); std/time…" />
+    <meta property="og:title" content="Regex, sets, paths and crypto in a typed TypeScript stdlib · Glyph 0.1.17" />
+    <meta property="og:description" content="Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.17/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.17","item":"https://glyphlang.io/releases/0.1.17/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.17/#article","headline":"Stdlib breadth, tooling, and docs","description":"Glyph 0.1.17: Stdlib breadth, tooling, and docs. Four stdlib modules: std/regex, std/set, std/path, and std/crypto (sha256/512, HMAC, UUID); std/time…","url":"https://glyphlang.io/releases/0.1.17/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.17/#breadcrumb"},"version":"0.1.17","datePublished":"2026-07-25"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.17/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.17","item":"https://glyphlang.io/releases/0.1.17/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.17/#article","headline":"Regex, sets, paths and crypto in a typed TypeScript stdlib","description":"Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide.","url":"https://glyphlang.io/releases/0.1.17/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.17/#breadcrumb"},"version":"0.1.17","datePublished":"2026-07-25"}]}</script>
 
   </head>
   <body>
@@ -378,17 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.17</p>
-      <h1 class="q-title">Stdlib breadth, tooling, and docs</h1>
+      <h1 class="q-title">Regex, sets, paths and crypto in a typed TypeScript stdlib</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.17</span>
         <time class="rel-date" datetime="2026-07-25">25 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.17 adds std/regex, std/set, std/path and std/crypto, ISO dates in std/time, the glyph fix autofix, init templates and a larger guide.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language that compiles to TypeScript, with its own standard library of small, typed wrappers over what Node already provides. 0.1.17 is a breadth release: no new syntax, just more of the things a program needs early.</p>
+            <ul class="changelist">
               <li><span class="tag added">Added</span> Four stdlib modules: <code>std/regex</code>, <code>std/set</code>, <code>std/path</code>, and <code>std/crypto</code> (sha256/512, HMAC, UUID); <code>std/time</code> gained <code>format_iso</code>/<code>parse_iso</code> and UTC calendar accessors.</li>
               <li><span class="tag added">Added</span> <code>glyph fix</code> (safe autofixes), <code>glyph init --template &lt;cli|web|lib&gt;</code>, diagnostics that link to the error-codes reference, and a large guide expansion.</li>
             </ul>
+            <p>The details. <code>std/regex</code> is stateless: each call builds a fresh <code>RegExp</code>, so there is no <code>lastIndex</code> carried between calls. <code>std/set</code> is a hash set with value semantics; maps stay <code>Record&lt;K, V&gt;</code>. <code>std/path</code> and <code>std/crypto</code> wrap Node's <code>path</code> and <code>crypto</code>, and <code>std/crypto</code> also produces random hex. In <code>std/time</code>, <code>parse_iso</code> returns an <code>Option</code> that is <code>None</code> for an invalid date, and <code>add_days</code>, <code>add_hours</code>, <code>year</code>, <code>month</code> and <code>day</code> work in UTC, with months numbered 1 to 12 rather than JavaScript's 0 to 11. <code>std/io</code> gained <code>inspect</code>, which prints any value as indented JSON to stderr, and <code>render</code>, which returns the same string.</p>
+            <p>The guide gained seven task-oriented pages: a mental model, a cookbook, troubleshooting, anti-patterns, performance, idioms, and migrating a TypeScript project, with a learning path through them.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>These are the gaps a program runs into in its first few lines: matching a pattern, hashing a value, joining a path, formatting a timestamp. Without them, a Glyph program had to import Node modules directly or fall back to <code>extern_ts</code>. Each diagnostic's new link to its section of the error-codes reference, and to <code>glyph --explain</code>, puts the explanation of a code one step away from the error.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>None of this needed new language surface, and no D-decision was added. The modules are thin wrappers over the platform, chosen so they carry little risk of their own. The UTC choice in <code>std/time</code> means a result does not change with the machine's time zone. <code>glyph fix</code> applies one rule at this point: it removes an import whose every name is unused (the E0106 warning). An import where only some names are unused is left alone, so the fix never changes what a program does. Each <code>glyph init</code> template (a command-line program, an HTTP server over <code>std/http</code>, and a library of <code>pub</code> functions with an <code>@example</code> and no <code>main</code>) is compiled by a test.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Common work such as validating input with a regular expression, computing an HMAC or parsing an ISO date stays inside typed Glyph code, and <code>glyph init --template web</code> gives you a server skeleton to start from. This is an old release; the standard library is much larger now, so use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show only new modules, functions and commands, and no new error, so nothing in them suggests a program that built under 0.1.16 is refused. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +417,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/start/">Start Here · your first Glyph program in 10 minutes</a><span class="rel-rel-desc">Scaffold a Glyph project with npx, run it, break it on purpose, read the compiler error and fix it. Ten minutes, nothing installed globally.</span></li>
+          <li><a href="/answers/tooling/">What's the editor, debugging, and error experience?</a><span class="rel-rel-desc">A language server for any editor, a VS Code extension, error messages with stable codes and glyph --explain. You debug the readable TypeScript it emits.</span></li>
           <li><a href="/versions/2026-07/#0.1.17">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

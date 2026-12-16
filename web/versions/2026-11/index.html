@@ -434,6 +434,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.198/">std/bigint converts between number and bigint</a></p>
+          <p class="rel-sum">Glyph 0.1.198 adds std/bigint with from_number and to_number, conversions that return a Result instead of throwing or silently losing precision.</p>
           <p class="rel-more"><a href="/releases/0.1.198/">What changed in 0.1.198 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.197" data-breaking>
@@ -443,6 +444,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.197/">An interface from another module is judged by its members</a></p>
+          <p class="rel-sum">Glyph 0.1.197 checks an interface imported from another module by its members, with the same verdict as a local one, under either import spelling.</p>
           <p class="rel-more"><a href="/releases/0.1.197/">What changed in 0.1.197 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.196" data-breaking>
@@ -452,6 +454,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.196/">A generic bound is checked where the type parameter is bound</a></p>
+          <p class="rel-sum">Glyph 0.1.196 checks a generic bound such as T: HasName at every call, explicit type argument, written type and component element, with the new E0251.</p>
           <p class="rel-more"><a href="/releases/0.1.196/">What changed in 0.1.196 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.195">
@@ -460,6 +463,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.195/">Stdlib functions with an optional parameter are published as their call forms</a></p>
+          <p class="rel-sum">Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form.</p>
           <p class="rel-more"><a href="/releases/0.1.195/">What changed in 0.1.195 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.194" data-breaking>
@@ -469,6 +473,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.194/">array.concat takes one element type, in both spellings</a></p>
+          <p class="rel-sum">Glyph 0.1.194 checks array.concat and xs.concat so both sides share one element type, and a generic call given two string literals joins them as tsc does.</p>
           <p class="rel-more"><a href="/releases/0.1.194/">What changed in 0.1.194 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.193" data-breaking>
@@ -478,6 +483,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.193/">process.exit returns never</a></p>
+          <p class="rel-sum">Glyph 0.1.193 types process.exit as never, so a match with one exiting arm keeps the type of its other arms and a misuse is caught before tsc.</p>
           <p class="rel-more"><a href="/releases/0.1.193/">What changed in 0.1.193 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.192" data-breaking>
@@ -487,6 +493,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.192/">E0225 looks inside async lambdas</a></p>
+          <p class="rel-sum">Glyph 0.1.192 runs E0225, its lost-update check across await, inside every async lambda, including JSX event handlers and callbacks held in a const.</p>
           <p class="rel-more"><a href="/releases/0.1.192/">What changed in 0.1.192 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.191">
@@ -495,6 +502,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.191/">E0225 fires only when a stale value reaches the write</a></p>
+          <p class="rel-sum">Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused.</p>
           <p class="rel-more"><a href="/releases/0.1.191/">What changed in 0.1.191 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.190" data-breaking>
@@ -504,6 +512,7 @@
             <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.190/">An interface value is judged the same however its type is written</a></p>
+          <p class="rel-sum">Glyph 0.1.190 judges an interface value the same whether its type is plain or generic, where a record, Record map, Option, Result or Array is declared.</p>
           <p class="rel-more"><a href="/releases/0.1.190/">What changed in 0.1.190 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.189">
@@ -512,6 +521,7 @@
             <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.189/">A type written with extern_ts or typeof is left to tsc</a></p>
+          <p class="rel-sum">Glyph 0.1.189 stops refusing a type written with extern_ts or typeof where a union, record or tagged union is declared, and lets tsc decide it.</p>
           <p class="rel-more"><a href="/releases/0.1.189/">What changed in 0.1.189 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.188" data-breaking>
@@ -521,6 +531,7 @@
             <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.188/">A generic interface's members are checked</a></p>
+          <p class="rel-sum">Glyph 0.1.188 checks member reads, method calls and assignments on generic interfaces, so an F-bound such as T: Cmp of T finally constrains callers.</p>
           <p class="rel-more"><a href="/releases/0.1.188/">What changed in 0.1.188 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.187" data-breaking>
@@ -530,6 +541,7 @@
             <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.187/">A project can ban an import path and name its own wrapper</a></p>
+          <p class="rel-sum">Glyph 0.1.187 lets package.json ban an import path, such as raw axios, and name the module to use instead. A banned import is a compile error.</p>
           <p class="rel-more"><a href="/releases/0.1.187/">What changed in 0.1.187 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.186">
@@ -538,6 +550,7 @@
             <time class="rel-date" datetime="2026-11-25">25 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.186/">Calls inside an @example are call sites</a></p>
+          <p class="rel-sum">Glyph 0.1.186 counts a call inside an @example or a runnable doc fence as a call site, so glyph_impact and glyph_references list it before a rename.</p>
           <p class="rel-more"><a href="/releases/0.1.186/">What changed in 0.1.186 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.185" data-breaking>
@@ -547,6 +560,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.185/">A function value's parameters are compared, and function types are printed</a></p>
+          <p class="rel-sum">Glyph 0.1.185 compares a callback's parameter types with the function type its slot declares, and error messages print both signatures and where they part.</p>
           <p class="rel-more"><a href="/releases/0.1.185/">What changed in 0.1.185 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.184" data-breaking>
@@ -556,6 +570,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.184/">An index read has its element's type</a></p>
+          <p class="rel-sum">Glyph 0.1.184 gives xs[i] on an Array&lt;E&gt; the type E in its own checker, so a wrong use or a misspelled member on an indexed element is caught without tsc.</p>
           <p class="rel-more"><a href="/releases/0.1.184/">What changed in 0.1.184 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.183" data-breaking>
@@ -565,6 +580,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.183/">bigint is its own type</a></p>
+          <p class="rel-sum">Glyph 0.1.183 types bigint as its own type, refuses it where a number is declared, and makes mixing bigint and number in one operator an error, E0258.</p>
           <p class="rel-more"><a href="/releases/0.1.183/">What changed in 0.1.183 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.182" data-breaking>
@@ -574,6 +590,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.182/">A primitive and an interface are compared</a></p>
+          <p class="rel-sum">Glyph 0.1.182 compares a string, number or array with an interface through its members, as TypeScript does, and refuses an interface as a primitive.</p>
           <p class="rel-more"><a href="/releases/0.1.182/">What changed in 0.1.182 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.181" data-breaking>
@@ -583,6 +600,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.181/">The arguments of a mut method call are checked</a></p>
+          <p class="rel-sum">Glyph 0.1.181 checks the arguments of mut v.push(5), splice and fill against the array's element type, as the same calls already were in value position.</p>
           <p class="rel-more"><a href="/releases/0.1.181/">What changed in 0.1.181 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.180" data-breaking>
@@ -592,6 +610,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.180/">A lost update across an await is caught on elements and map entries too</a></p>
+          <p class="rel-sum">Glyph 0.1.180 extends E0225, the read-await-write race check, from fields to array elements and map entries such as c[0] and m[&quot;k&quot;].</p>
           <p class="rel-more"><a href="/releases/0.1.180/">What changed in 0.1.180 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.179" data-breaking>
@@ -601,6 +620,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.179/">A value written by mut is checked against the place it goes into</a></p>
+          <p class="rel-sum">Glyph 0.1.179 checks a value written with mut against the variable, field, array element or map value it goes into, as a typed let checks its initializer.</p>
           <p class="rel-more"><a href="/releases/0.1.179/">What changed in 0.1.179 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.178">
@@ -609,6 +629,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.178/">A deprecated built-in method draws a warning with its replacement</a></p>
+          <p class="rel-sum">Glyph 0.1.178 warns on built-in methods TypeScript marks @deprecated, such as substr and trimLeft (E0244), and suggests the call that replaces them.</p>
           <p class="rel-more"><a href="/releases/0.1.178/">What changed in 0.1.178 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.177" data-breaking>
@@ -618,6 +639,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.177/">A sort of numbers needs a comparator</a></p>
+          <p class="rel-sum">Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you.</p>
           <p class="rel-more"><a href="/releases/0.1.177/">What changed in 0.1.177 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.176" data-breaking>
@@ -627,6 +649,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.176/">An unknown value is refused where another type is declared</a></p>
+          <p class="rel-sum">Glyph 0.1.176 refuses an unknown value where a string, record or other decided type is declared, so unchecked json.parse data cannot reach typed code.</p>
           <p class="rel-more"><a href="/releases/0.1.176/">What changed in 0.1.176 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.175" data-breaking>
@@ -636,6 +659,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.175/">is Array and is Record arms narrow their value</a></p>
+          <p class="rel-sum">Glyph 0.1.175 narrows a value inside an is Array&lt;X&gt; or is Record&lt;K, V&gt; arm, so v.lenght is caught there, and lets you read a map of unknown by key.</p>
           <p class="rel-more"><a href="/releases/0.1.175/">What changed in 0.1.175 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.174" data-breaking>
@@ -645,6 +669,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.174/">A block's last expression is checked against the declared return</a></p>
+          <p class="rel-sum">Glyph 0.1.174 checks a function's last expression against its declared return type, as it checks return, and compares each match arm on its own.</p>
           <p class="rel-more"><a href="/releases/0.1.174/">What changed in 0.1.174 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.173" data-breaking>
@@ -654,6 +679,7 @@
             <time class="rel-date" datetime="2026-11-24">24 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.173/">A generic bound is resolved, and a bounded T is checked as its bound</a></p>
+          <p class="rel-sum">Glyph 0.1.173 resolves the bound on a type parameter, so T: Nope is an error, and checks a bounded T as its bound inside the function that declares it.</p>
           <p class="rel-more"><a href="/releases/0.1.173/">What changed in 0.1.173 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.172" data-breaking>
@@ -663,6 +689,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.172/">Inside a generic function, its own T is a type of its own</a></p>
+          <p class="rel-sum">Glyph 0.1.172 holds a generic function to its own T, so return x with x: Array&lt;T&gt; under -&gt; Array&lt;string&gt; is caught without waiting for tsc.</p>
           <p class="rel-more"><a href="/releases/0.1.172/">What changed in 0.1.172 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.171">
@@ -671,6 +698,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.171/">Each type parameter knows the declaration it belongs to</a></p>
+          <p class="rel-sum">Glyph 0.1.171 compares type parameters by the declaration that owns them, so one generic function's T is never read as another's. No new refusals.</p>
           <p class="rel-more"><a href="/releases/0.1.171/">What changed in 0.1.171 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.170" data-breaking>
@@ -680,6 +708,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.170/">A second name for a type gives the same answer as the plain spelling</a></p>
+          <p class="rel-sum">Glyph 0.1.170 reads a type alias over a primitive or generic as its body when comparing types, removing false refusals and catching mismatches it hid.</p>
           <p class="rel-more"><a href="/releases/0.1.170/">What changed in 0.1.170 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.169" data-breaking>
@@ -689,6 +718,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.169/">An escape inside the ${} of a "..." string is a parse error</a></p>
+          <p class="rel-sum">Glyph 0.1.169 makes a backslash inside the ${} of a &quot;...&quot; string a parse error (E0002), with help to bind the value first or use a triple-quoted string.</p>
           <p class="rel-more"><a href="/releases/0.1.169/">What changed in 0.1.169 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.168" data-breaking>
@@ -698,6 +728,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.168/">A loop over an array literal binds the element type</a></p>
+          <p class="rel-sum">Glyph 0.1.168 fixes a for loop over an array literal, which typed for s in [seen] as a Set of Sets and refused valid calls like s.has(1).</p>
           <p class="rel-more"><a href="/releases/0.1.168/">What changed in 0.1.168 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.167" data-breaking>
@@ -707,6 +738,7 @@
             <time class="rel-date" datetime="2026-11-23">23 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.167/">Writes to a Set, Store or Deque are mut statements, like array writes</a></p>
+          <p class="rel-sum">Glyph 0.1.167 requires mut before seen.add, store.set and the other writing members of the stdlib Set, Store and Deque, as it does for array writes.</p>
           <p class="rel-more"><a href="/releases/0.1.167/">What changed in 0.1.167 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.166" data-breaking>
@@ -716,6 +748,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.166/">An unannotated const has the type of its value</a></p>
+          <p class="rel-sum">Glyph 0.1.166 gives an unannotated const the type tsc gives it, so ITEMS.push(3) needs mut and a wrong field read on a const is caught without tsc.</p>
           <p class="rel-more"><a href="/releases/0.1.166/">What changed in 0.1.166 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.165" data-breaking>
@@ -725,6 +758,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.165/">A literal can only name fields its type declares</a></p>
+          <p class="rel-sum">Glyph 0.1.165 refuses an object literal key its declared type does not have (E0210), so a misspelled optional field is no longer silently dropped.</p>
           <p class="rel-more"><a href="/releases/0.1.165/">What changed in 0.1.165 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.164">
@@ -733,6 +767,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.164/">Positions inside ${} point at the text they name</a></p>
+          <p class="rel-sum">Glyph 0.1.164 places every diagnostic, hover and fix inside a ${} on the text it names, and removes a crash on an error after an emoji in a template.</p>
           <p class="rel-more"><a href="/releases/0.1.164/">What changed in 0.1.164 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.163" data-breaking>
@@ -742,6 +777,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.163/">The stdlib Set, Store and Deque are typed, and an empty deque can't hand back undefined</a></p>
+          <p class="rel-sum">Glyph 0.1.163 types the stdlib Set, Store and Deque, so a wrong member or argument is caught without tsc, and a deque pop must handle None.</p>
           <p class="rel-more"><a href="/releases/0.1.163/">What changed in 0.1.163 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.162" data-breaking>
@@ -751,6 +787,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.162/">A ?? on an Option is refused, and glyph fix stops writing inside ${}</a></p>
+          <p class="rel-sum">Glyph 0.1.162 refuses ?? on an Option or Result (E0236), where the default never applies, and stops glyph fix from writing inside a template string.</p>
           <p class="rel-more"><a href="/releases/0.1.162/">What changed in 0.1.162 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.161" data-breaking>
@@ -760,6 +797,7 @@
             <time class="rel-date" datetime="2026-11-22">22 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.161/">A method that returns undefined when nothing is there is refused, and the Option form is named</a></p>
+          <p class="rel-sum">Glyph 0.1.161 refuses xs.find, xs.at and the other built-in methods that answer with undefined (E0242) and names the std function that returns an Option.</p>
           <p class="rel-more"><a href="/releases/0.1.161/">What changed in 0.1.161 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.160" data-breaking>
@@ -769,6 +807,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.160/">A call that changes an array is written as a mut statement</a></p>
+          <p class="rel-sum">Glyph 0.1.160 requires mut before push, sort, splice and the other array methods that change the array in place, so grep finds every write.</p>
           <p class="rel-more"><a href="/releases/0.1.160/">What changed in 0.1.160 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.159" data-breaking>
@@ -778,6 +817,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.159/">An async callback passed where nothing will wait for it is an error</a></p>
+          <p class="rel-sum">Glyph 0.1.159 refuses ids.forEach(async fn ...) and other async callbacks nothing waits for (E0211), and suggests a for loop that awaits each call.</p>
           <p class="rel-more"><a href="/releases/0.1.159/">What changed in 0.1.159 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.158" data-breaking>
@@ -787,6 +827,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.158/">A lambda parameter without an annotation takes its type from where the lambda is passed</a></p>
+          <p class="rel-sum">Glyph 0.1.158 types an unannotated lambda parameter from the slot it is passed into, so a field typo inside users.map(fn(p) ...) is caught by its checker.</p>
           <p class="rel-more"><a href="/releases/0.1.158/">What changed in 0.1.158 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.157" data-breaking>
@@ -796,6 +837,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.157/">A value with no text form can't be turned into text by accident</a></p>
+          <p class="rel-sum">Glyph 0.1.157 refuses a record, Option or array in a template literal, a string +, or string.from (E0237), so [object Object] cannot reach your output.</p>
           <p class="rel-more"><a href="/releases/0.1.157/">What changed in 0.1.157 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.156" data-breaking>
@@ -805,6 +847,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.156/">A lambda parameter has the type you wrote, and is arms narrow</a></p>
+          <p class="rel-sum">Glyph 0.1.156 keeps a lambda parameter written : unknown apart from an omitted one, and narrows a value inside a match arm with an is T pattern.</p>
           <p class="rel-more"><a href="/releases/0.1.156/">What changed in 0.1.156 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.155" data-breaking>
@@ -814,6 +857,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.155/">A SQL query's text has to be fixed when the program is written</a></p>
+          <p class="rel-sum">Glyph 0.1.155 refuses a SQLite query built from a run-time value (E0239) and suggests the ? parameter rewrite, so string interpolation cannot inject SQL.</p>
           <p class="rel-more"><a href="/releases/0.1.155/">What changed in 0.1.155 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.154" data-breaking>
@@ -823,6 +867,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.154/">An async call nothing waits for is refused, and task.detach starts work on purpose</a></p>
+          <p class="rel-sum">Glyph 0.1.154 refuses an async call nothing awaits (E0238), the floating promise bug, and adds task.detach for starting work on purpose.</p>
           <p class="rel-more"><a href="/releases/0.1.154/">What changed in 0.1.154 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.153" data-breaking>
@@ -832,6 +877,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.153/">A Record's key type has to match exactly</a></p>
+          <p class="rel-sum">Glyph 0.1.153 makes a Record key type invariant, so Record&lt;string, int&gt; no longer passes where Record&lt;Tier, int&gt; is declared, and std/record keeps the key.</p>
           <p class="rel-more"><a href="/releases/0.1.153/">What changed in 0.1.153 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.152" data-breaking>
@@ -841,6 +887,7 @@
             <time class="rel-date" datetime="2026-11-21">21 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.152/">A null in an optional field is refused, and the error names the type that accepts it</a></p>
+          <p class="rel-sum">Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable&lt;T&gt; accepts it.</p>
           <p class="rel-more"><a href="/releases/0.1.152/">What changed in 0.1.152 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.151" data-breaking>
@@ -850,6 +897,7 @@
             <time class="rel-date" datetime="2026-11-20">20 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.151/">A where refinement over a string-literal union is refused, with help built from your own types</a></p>
+          <p class="rel-sum">Glyph 0.1.151 refuses type Paid = Plan where value != &quot;free&quot; over a string union, which tsc and the runtime check read differently, and says how to fix it.</p>
           <p class="rel-more"><a href="/releases/0.1.151/">What changed in 0.1.151 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.150" data-breaking>
@@ -859,6 +907,7 @@
             <time class="rel-date" datetime="2026-11-20">20 Nov 2026</time>
           </div>
           <p class="rel-headline"><a href="/releases/0.1.150/">A check refuses a value nested more than 1000 deep instead of crashing</a></p>
+          <p class="rel-sum">Glyph 0.1.150 stops every generated check at 1000 levels of nesting and returns a depth issue, instead of throwing RangeError on hostile input.</p>
           <p class="rel-more"><a href="/releases/0.1.150/">What changed in 0.1.150 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.149" data-breaking>
@@ -867,7 +916,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.149/">A statement can no longer start on the line where the one before it ended.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.149/">Two statements on one line are a parse error</a></p>
+          <p class="rel-sum">Glyph 0.1.149 refuses a statement that starts on the line where another ended, so let s = &quot;a&quot; &quot;b&quot; and return x as User no longer compile silently.</p>
           <p class="rel-more"><a href="/releases/0.1.149/">What changed in 0.1.149 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.148" data-breaking>
@@ -876,7 +926,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.148/">A map's keys are checked at run time now.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.148/">A Record's keys are checked at run time</a></p>
+          <p class="rel-sum">Glyph 0.1.148 checks a Record's keys when it parses JSON: Record&lt;Tier, int&gt; needs exactly Tier's members, and int keys need a plain whole number.</p>
           <p class="rel-more"><a href="/releases/0.1.148/">What changed in 0.1.148 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.147" data-breaking>
@@ -885,7 +936,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.147/">A check that names a type parameter is now E0304, because a type parameter has no runtime check.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.147/">A runtime check on a type parameter is E0304</a></p>
+          <p class="rel-sum">Glyph 0.1.147 refuses is T, json.parse&lt;T&gt; and T.parse(v) on a type parameter, which used to run the check of a module type with the same name.</p>
           <p class="rel-more"><a href="/releases/0.1.147/">What changed in 0.1.147 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.146" data-breaking>
@@ -894,7 +946,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.146/">A <code>{</code> on the line where a statement just ended is now a parse error, E0013.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.146/">A brace on the line where a statement ended is a parse error</a></p>
+          <p class="rel-sum">Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs.</p>
           <p class="rel-more"><a href="/releases/0.1.146/">What changed in 0.1.146 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.145" data-breaking>
@@ -903,7 +956,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.145/"><code>is Record&lt;K, V&gt;</code> and <code>is Array&lt;X&gt;</code> now check what the container holds.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.145/">is Record and is Array check what the container holds</a></p>
+          <p class="rel-sum">Glyph 0.1.145 makes is Record&lt;K, V&gt; and is Array&lt;X&gt; check every value and element at run time, not only the shape, and refuses an unchecked part.</p>
           <p class="rel-more"><a href="/releases/0.1.145/">What changed in 0.1.145 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.144">
@@ -911,7 +965,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.144/">0.1.144</a></h3>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.144/">A generic record imported from another module is now judged by the module that declares it, the way an imported record already was.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.144/">An imported generic is judged by the module that declares it</a></p>
+          <p class="rel-sum">Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused.</p>
           <p class="rel-more"><a href="/releases/0.1.144/">What changed in 0.1.144 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.143" data-breaking>
@@ -920,7 +975,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.143/">An <code>is</code> pattern is now checked the same way <code>T.is(v)</code> is.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.143/">An is pattern is checked the way T.is(v) is</a></p>
+          <p class="rel-sum">Glyph 0.1.143 checks match v { is Doc =&gt; ... } with the same runtime walk as Doc.is(v), so an is arm no longer matches on an unchecked field (E0304).</p>
           <p class="rel-more"><a href="/releases/0.1.143/">What changed in 0.1.143 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.142" data-breaking>
@@ -929,7 +985,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.142/">Lint warnings (unused import, unused binding, unreachable code, unreachable module) now show up on a file that has a type error, as long as it parses and its names resolve.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.142/">Lint warnings appear on a file that has a type error</a></p>
+          <p class="rel-sum">Glyph 0.1.142 reports unused imports, unused bindings and unreachable code on a file that still has a type error, in check, build and the editor.</p>
           <p class="rel-more"><a href="/releases/0.1.142/">What changed in 0.1.142 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.141" data-breaking>
@@ -938,7 +995,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.141/"><code>json.parse</code> now checks a generic record's own fields and a union's variant payloads, and refuses with E0304 when one of them has no runtime check.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.141/">json.parse checks a generic record's fields and a union's payloads</a></p>
+          <p class="rel-sum">Glyph 0.1.141 makes json.parse check a generic record's own fields and a tagged union's variant payloads, and refuses a field it cannot check (E0304).</p>
           <p class="rel-more"><a href="/releases/0.1.141/">What changed in 0.1.141 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.140">
@@ -946,7 +1004,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.140/">0.1.140</a></h3>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.140/"><code>json.parse&lt;Rows&gt;</code> now works when <code>Rows</code> comes from another module and names a type that module imports.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.140/">json.parse follows a sibling's alias into the module that declares its names</a></p>
+          <p class="rel-sum">Glyph 0.1.140 lets json.parse validate against an alias imported from another module whose body names types that module imports, once refused.</p>
           <p class="rel-more"><a href="/releases/0.1.140/">What changed in 0.1.140 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.139" data-breaking>
@@ -955,7 +1014,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.139/">Reading a member off an <code>Option</code> or a <code>Result</code> is now checked.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.139/">The member set of an Option and a Result</a></p>
+          <p class="rel-sum">Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails.</p>
           <p class="rel-more"><a href="/releases/0.1.139/">What changed in 0.1.139 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.138" data-breaking>
@@ -964,7 +1024,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-18">18 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.138/">Two ways for <code>glyph fmt</code> to change what a program means are fixed, and the fuzzer now checks for that directly.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.138/">glyph fmt stops changing what a file says</a></p>
+          <p class="rel-sum">Glyph 0.1.138 fixes two ways glyph fmt could change what a program means, a ? chain and a union's where clause, and the fuzzer now compares syntax trees.</p>
           <p class="rel-more"><a href="/releases/0.1.138/">What changed in 0.1.138 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.137" data-breaking>
@@ -973,7 +1034,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-17">17 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.137/"><code>glyph fmt</code> no longer moves a comment.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.137/">glyph fmt refuses rather than moves a comment</a></p>
+          <p class="rel-sum">Glyph 0.1.137 makes glyph fmt refuse a file whose comment has no place in the canonical layout, rather than move it, and reports it as warning E0500.</p>
           <p class="rel-more"><a href="/releases/0.1.137/">What changed in 0.1.137 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.136">
@@ -981,7 +1043,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.136/">0.1.136</a></h3>
             <time class="rel-date" datetime="2026-11-17">17 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.136/"><code>glyph fmt</code> keeps a comment written between the steps of a method chain.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.136/">A member chain holds its comments</a></p>
+          <p class="rel-sum">Glyph 0.1.136 makes glyph fmt keep a comment written between the steps of a method chain, one step per line, instead of moving the comment away.</p>
           <p class="rel-more"><a href="/releases/0.1.136/">What changed in 0.1.136 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.135" data-breaking>
@@ -990,7 +1053,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-17">17 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.135/">JSX text is read as text.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.135/">JSX text is scanned as text</a></p>
+          <p class="rel-sum">Glyph 0.1.135 reads JSX text as text, so an apostrophe or non-ASCII character no longer breaks a component, and spaces between children follow Babel.</p>
           <p class="rel-more"><a href="/releases/0.1.135/">What changed in 0.1.135 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.134">
@@ -998,7 +1062,8 @@
             <h3 class="rel-ver"><a href="/releases/0.1.134/">0.1.134</a></h3>
             <time class="rel-date" datetime="2026-11-11">11 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.134/">This release changes how the parser reads a file and nothing about what a program means.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.134/">A cursor that lexes on demand</a></p>
+          <p class="rel-sum">Glyph 0.1.134 lexes on demand as the parser reads, so the first error in a file is the one reported. Output for programs that compile is unchanged.</p>
           <p class="rel-more"><a href="/releases/0.1.134/">What changed in 0.1.134 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.133" data-breaking>
@@ -1007,7 +1072,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-11">11 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.133/">This release finishes what 0.1.132 started on <code>json.parse</code>: it never casts now, however it is spelled or reached.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.133/">What 0.1.132's decisions deferred</a></p>
+          <p class="rel-sum">Glyph 0.1.133 stops json.parse ever compiling to a cast, refuses ?. on an Option or Result, types array and string methods, and checks edits project-wide.</p>
           <p class="rel-more"><a href="/releases/0.1.133/">What changed in 0.1.133 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.132" data-breaking>
@@ -1016,7 +1082,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-10">10 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.132/">This release removes places where a guarantee depended on how something was spelled, and closes more of the programs only <code>tsc</code> used to refuse.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.132/">What 0.1.131's fixes turned up</a></p>
+          <p class="rel-sum">Glyph 0.1.132 checks n?.name on a Nullable and stops its undefined escaping, makes a namespaced alias match its target, and validates json.parse.</p>
           <p class="rel-more"><a href="/releases/0.1.132/">What changed in 0.1.132 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.131" data-breaking>
@@ -1025,7 +1092,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-06">6 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.131/">Most of this release is programs that only <code>tsc</code> refused and Glyph's own checker now refuses too, so <code>glyph check --no-tsc</code>, the editor and the playground see them.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.131/">What 0.1.130's checks found next to them</a></p>
+          <p class="rel-sum">Glyph 0.1.131 lets you read a field named type, shows emitter errors in the editor, refuses an unverifiable json.parse, and uses explicit type arguments.</p>
           <p class="rel-more"><a href="/releases/0.1.131/">What changed in 0.1.131 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.130" data-breaking>
@@ -1034,7 +1102,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-06">6 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.130/">The preview announcement makes five claims of the form "TypeScript accepts this and Glyph refuses it".</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.130/">The announcement, and the checks it leans on</a></p>
+          <p class="rel-sum">Glyph 0.1.130 refuses an unverifiable parse across imports, catches a parse Result assigned to a record without tsc, and checks member names.</p>
           <p class="rel-more"><a href="/releases/0.1.130/">What changed in 0.1.130 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.129" data-breaking>
@@ -1043,7 +1112,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-02">2 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.129/">Before announcing a preview I had two agents start from <code>npx @glyphlang/glyph init</code> with nothing but the shipped docs, one building a small React page and one a Node CLI.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.129/">Toward a preview announcement</a></p>
+          <p class="rel-sum">Glyph 0.1.129 fails an @example that passed silently in a module importing npm, makes JSX case take a match pattern, and stops glyph fix guessing.</p>
           <p class="rel-more"><a href="/releases/0.1.129/">What changed in 0.1.129 &rarr;</a></p>
         </article>
         <article class="release" id="0.1.128" data-breaking>
@@ -1052,7 +1122,8 @@
             <span class="rel-tag breaking">Breaking</span>
             <time class="rel-date" datetime="2026-11-01">1 Nov 2026</time>
           </div>
-          <p class="rel-headline"><a href="/releases/0.1.128/">This release is about writing a React app in Glyph against real React.</a></p>
+          <p class="rel-headline"><a href="/releases/0.1.128/">React against real React</a></p>
+          <p class="rel-sum">Glyph 0.1.128 adds std/dom, std/storage, std/console and let [a, b] destructuring, so a React 18 todo app with hooks builds with Vite and runs.</p>
           <p class="rel-more"><a href="/releases/0.1.128/">What changed in 0.1.128 &rarr;</a></p>
         </article>
         <p class="rel-empty" hidden>No release in November 2026 is marked Breaking.</p>

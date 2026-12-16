@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A <code>{</code> on the line where a statement just ended is now a parse error, E0013. · Glyph 0.1.146</title>
-    <meta name="description" content="Glyph 0.1.146: A { on the line where a statement just ended is now a parse error, E0013. Before, return h() { k: 2 } compiled as return h() followed by…" />
+    <title>Parse error for an object literal after return on one line · Glyph 0.1.146</title>
+    <meta name="description" content="Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.146/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.146/" />
-    <meta property="og:title" content="A &lt;code&gt;{&lt;/code&gt; on the line where a statement just ended is now a parse error, E0013. · Glyph 0.1.146" />
-    <meta property="og:description" content="Glyph 0.1.146: A { on the line where a statement just ended is now a parse error, E0013. Before, return h() { k: 2 } compiled as return h() followed by…" />
+    <meta property="og:title" content="Parse error for an object literal after return on one line · Glyph 0.1.146" />
+    <meta property="og:description" content="Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.146/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.146","item":"https://glyphlang.io/releases/0.1.146/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.146/#article","headline":"A { on the line where a statement just ended is now a parse error, E0013.","description":"Glyph 0.1.146: A { on the line where a statement just ended is now a parse error, E0013. Before, return h() { k: 2 } compiled as return h() followed by…","url":"https://glyphlang.io/releases/0.1.146/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.146/#breadcrumb"},"version":"0.1.146","datePublished":"2026-11-19"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.146/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.146","item":"https://glyphlang.io/releases/0.1.146/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.146/#article","headline":"Parse error for an object literal after return on one line","description":"Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs.","url":"https://glyphlang.io/releases/0.1.146/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.146/#breadcrumb"},"version":"0.1.146","datePublished":"2026-11-19"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,35 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.146</p>
-      <h1 class="q-title">A <code>{</code> on the line where a statement just ended is now a parse error, E0013.</h1>
+      <h1 class="q-title">Parse error for an object literal after return on one line</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.146</span>
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-11-19">19 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>A <code>{</code> on the line where a statement just ended is now a parse error, E0013. Before, <code>return h() { k: 2 }</code> compiled as <code>return h()</code> followed by an object literal that never ran, and the only hint was an unreachable-code warning. The value the line was written to return was silently dropped.</p>
+<p>Glyph is a stricter, TypeScript-shaped language whose compiler emits ordinary TypeScript. Like TypeScript without semicolons, it ends a statement where its expression stops. This small release closes one place where that rule lost code without saying so.</p>
+<p>A <code>{</code> on the line where a statement just ended is now a parse error, E0013. Before, <code>return h() { k: 2 }</code> compiled as <code>return h()</code> followed by an object literal that never ran, and the only hint was an unreachable-code warning. The value the line was written to return was silently dropped.</p>
 
 <pre><span class="q">`{`</span> cannot begin a new statement on the line where <span class="q">`return h()`</span> ends</pre>
 
-            <p>The help gives the fix. Glyph has no <code>Order { … }</code> form, so write the literal on its own and put the type on the annotation, or drop the braces if they were not meant to be the value. <code>return Order { … }</code> now reports this error instead of E0228.</p>
+<p>The help gives the fix. Glyph has no <code>Order { … }</code> form, so write the literal on its own and put the type on the annotation, or drop the braces if they were not meant to be the value. <code>return Order { … }</code> now reports this error instead of E0228.</p>
+<p>Braces on their own line, a literal after <code>=</code> or <code>return</code>, and the brace a construct opens (<code>match x {</code>, <code>for</code>, <code>loop</code>, a function body) are unchanged.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran 0.1.145 and this build on each shape: <code>return h() { … }</code>, <code>let o = h() { … }</code> and a bare <code>h() { … }</code>, in a function, a match arm or a lambda, exited 0 before and exit 1 now, and <code>tsc</code> accepted all of them. <code>glyph fmt</code> refuses such a file instead of splitting it across two lines. On every other <code>.glyph</code> file in the repository and all 32 example apps, nothing changes.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+<p>The program compiled, ran, and returned something other than what the author wrote (G351). Code like this comes from TypeScript habits or from other languages that have a <code>TypeName { … }</code> literal. An earlier fix (G217) caught the case where the name before the brace was a type, because a type used as a value is an error on its own. Where it was a function call, nothing stopped it beyond a warning that is easy to miss.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+<p>D1 now states that a <code>{</code> cannot begin a statement on the line where the previous one ended, and D10 points <code>Order { … }</code> on one line at E0013. The lexer drops newlines inside brackets, so the check reads the source between the two tokens, and a <code>//</code> comment in the gap ends its line. E0228 stays for a type's name written as a value on its own.</p>
+<p>The first wording of the help told an author who meant the braces as a separate statement to move them to a new line, which would write an object literal with no effect. It was changed to say remove them. Two other statements on one line with nothing between them (<code>let a = 1 let b = 2</code>) still parse, as D1 allowed at the time; that became its own gap, G370, fixed in 0.1.149. This closes G351.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+<p>A line that looks like it returns a value either does, or fails to compile. If you are refused, the message quotes the statement, and the fix is one of the two the help names: <code>let o: Order = { … }</code> then <code>return o</code>, or remove the braces.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+<p>This release is Breaking. 0.1.145 and this build were run on each shape: <code>return h() { … }</code>, <code>let o = h() { … }</code> and a bare <code>h() { … }</code>, in a function, a match arm or a lambda, exited 0 before and exit 1 now, and <code>tsc</code> accepted all of them. <code>glyph fmt</code> refuses such a file instead of splitting it across two lines. Measured against 0.1.145, <code>check</code> and <code>fmt</code> are identical on 465 of 466 tracked files (the difference is a test fixture for this error), 324 builds and 2832 emitted files are identical, and all 32 apps check the same.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +419,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/parse-errors/">When a parse fails, do I find out why?</a><span class="rel-rel-desc">A failing parse names the field, says which rule the value broke, quotes the where predicate it violated, and tags the issue with a code you can branch on.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/from-typescript/">Coming from TypeScript · what changes in Glyph</a><span class="rel-rel-desc">Glyph reads almost like TypeScript and compiles to it. What changes: a few syntax deltas, no any, as or !, one greppable escape hatch, and how npm works.</span></li>
           <li><a href="/versions/2026-11/#0.1.146">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

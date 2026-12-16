@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The checker knows what the standard library returns · Glyph 0.1.53</title>
-    <meta name="description" content="Glyph 0.1.53: The checker knows what the standard library returns. Glyph&#x27;s typechecker modeled the standard library&#x27;s function signatures and nothing…" />
+    <title>Typed standard library returns and async function types · Glyph 0.1.53</title>
+    <meta name="description" content="Glyph 0.1.53 types what std/string, std/array and std/fs return, checks fs error matches for exhaustiveness, and adds an async function type." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.53/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.53/" />
-    <meta property="og:title" content="The checker knows what the standard library returns · Glyph 0.1.53" />
-    <meta property="og:description" content="Glyph 0.1.53: The checker knows what the standard library returns. Glyph&#x27;s typechecker modeled the standard library&#x27;s function signatures and nothing…" />
+    <meta property="og:title" content="Typed standard library returns and async function types · Glyph 0.1.53" />
+    <meta property="og:description" content="Glyph 0.1.53 types what std/string, std/array and std/fs return, checks fs error matches for exhaustiveness, and adds an async function type." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.53/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.53","item":"https://glyphlang.io/releases/0.1.53/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.53/#article","headline":"The checker knows what the standard library returns","description":"Glyph 0.1.53: The checker knows what the standard library returns. Glyph's typechecker modeled the standard library's function signatures and nothing…","url":"https://glyphlang.io/releases/0.1.53/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.53/#breadcrumb"},"version":"0.1.53","datePublished":"2026-08-06"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.53/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.53","item":"https://glyphlang.io/releases/0.1.53/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.53/#article","headline":"Typed standard library returns and async function types","description":"Glyph 0.1.53 types what std/string, std/array and std/fs return, checks fs error matches for exhaustiveness, and adds an async function type.","url":"https://glyphlang.io/releases/0.1.53/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.53/#breadcrumb"},"version":"0.1.53","datePublished":"2026-08-06"}]}</script>
 
   </head>
   <body>
@@ -378,22 +378,37 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.53</p>
-      <h1 class="q-title">The checker knows what the standard library returns</h1>
+      <h1 class="q-title">Typed standard library returns and async function types</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.53</span>
         <time class="rel-date" datetime="2026-08-06">6 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.53 types what std/string, std/array and std/fs return, checks fs error matches for exhaustiveness, and adds an async function type.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Glyph's typechecker modeled the standard library's function signatures and nothing about its types, so a value stopped having a type the moment it came out of <code>std/string</code>, <code>std/array</code> or <code>std/fs</code>. You noticed it as a loop index that was a string, or a <code>match</code> on a filesystem error that nothing checked.</p>
+            <p>Glyph is a TypeScript-shaped language with its own typechecker, and this release teaches that checker the standard library's return types. Before it, the checker modeled the library's function signatures and nothing about its types, so a value stopped having a type the moment it came out of <code>std/string</code>, <code>std/array</code> or <code>std/fs</code>. You noticed it as a loop index that was a string, or a <code>match</code> on a filesystem error that nothing checked.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> Return types for the fixed-arity half of <code>std/string</code> and <code>std/array</code>. <code>string.split</code> is an <code>Array&lt;string&gt;</code>, <code>string.starts_with</code> is a <code>bool</code>, <code>array.find</code> is an <code>Option&lt;T&gt;</code>, and the element type travels, so <code>array.filter(names, keep)</code> over an <code>Array&lt;string&gt;</code> stays one. The visible payoff is the loop: <code>for i, part in string.split(text, ",")</code> binds <code>i</code> as a number with no annotation, where before it took the record lowering and handed you a string key.</li>
               <li><span class="tag fixed">Fixed</span> A <code>match e.kind</code> on an <code>fs.FsError</code> is exhaustively checked. <code>fs.ErrorKind</code> is a closed set of six, and the checker now carries its variants and its payload, so covering all six needs no <code>else</code> arm, leaving one out is <code>E0200</code> naming <code>fs.ErrorKind</code>, and <code>fs.ErrorKind.Other({ code })</code> binds <code>code</code> as a string. A typo like <code>e.mesage</code> is <code>E0210</code> against your Glyph source instead of a <code>tsc</code> error against generated TypeScript. <code>fs.FsError</code> and <code>fs.FileInfo</code> have the same treatment.</li>
               <li><span class="tag added">Added</span> <code>async fn(A, B) -&gt; T</code> is a type you can write, wherever a type goes. It emits <code>(a0: A, a1: B) =&gt; Promise&lt;T&gt;</code>. Before this a function returning an async thunk or a record of async handlers could not be annotated at all, because a plain <code>fn() -&gt; T</code> emits <code>() =&gt; T</code> and an async body does not fit it. The two are held apart by Glyph, not by <code>tsc</code>: a plain function where an async one is expected is <code>E0204</code> at a return and <code>E0211</code> at a call argument.</li>
               <li><span class="tag fixed">Fixed</span> The spec now describes both string forms the compiler has always accepted. <code>"..."</code> decodes escapes, <code>"""..."""</code> does not, both interpolate, and <code>"""</code> is legal anywhere a string is rather than only after <code>@doc</code>. Nothing about the compiler changed here; the documentation was wrong about the language.</li>
-              <li><span class="tag known">Known</span> Six functions with an optional trailing argument (<code>array.slice</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>json.stringify</code>) plus <code>array.map</code>, <code>flat_map</code> and <code>zip</code> are still untyped, so a value straight out of one of those needs an annotation before you iterate it with an index. The arity check compares one number against one number and has to learn a range first.</li>
-              <li><span class="tag known">Known</span> Strings index by UTF-16 code unit and will keep doing so. There is no <code>chars</code> or <code>char_at</code> and none is planned, because an accessor that can return half of a surrogate pair is worse than no accessor. To walk codepoints, encode with <code>encoding.hex_encode</code> and read two hex digits at a time.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>A stdlib call typed as unknown gave the rest of the compiler nothing to work with. The sharpest case was the loop: a two-binding <code>for</code> over <code>string.split</code> lowered to <code>Object.entries</code> and bound a string index, which builds clean and prints the wrong answer. Four example apps carried annotations whose only job was to tell the emitter what it should have known.</p>
+            <p>The filesystem half matters for the same reason exhaustiveness matters anywhere: a <code>match</code> on an error kind that misses a case should fail at compile time, not throw at run time. Each item moves a check that <code>tsc</code> was doing, or that nothing was doing, into Glyph's own checker.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The release closes the remaining halves of G37 (the loop index) and G47 (stdlib named types), plus G45 and G61. D40 adds the <code>async fn</code> function type; the flag defaults to false, so no existing parse tree changes. D12 was rewritten to describe both string spellings the lexer accepts. Removing a form would have broken working code, so the spec was what changed.</p>
+            <p>The exhaustiveness claim holds only for the functions the table carries, and the first cut carried five of the seven <code>Result</code>-returning <code>std/fs</code> exports. <code>fs.append_text</code> and <code>fs.make_dir</code> typed as unknown, so a one-arm <code>match e.kind</code> on either built clean and threw <code>non-exhaustive match</code> at run time. Both are modeled now, and a test asserts that every <code>Result</code>-returning export is either in the table or on an exclusion list with its reason.</p>
+            <p>G50's codepoint half closed as a decision, not code. Glyph strings index by UTF-16 code unit and will keep doing so. <code>chars</code> and <code>char_at</code> are not shipping, because an accessor that can return half of a surrogate pair is worse than no accessor.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>Values from the string, array and filesystem modules carry their types into your code, so loops index by number, typos in field names are caught by Glyph, and an fs error match tells you which kind you forgot. You can annotate a handler map as a record of <code>async fn</code> types.</p>
+            <p>Some functions are still untyped: six with an optional trailing argument (<code>array.slice</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>json.stringify</code>) plus <code>array.map</code>, <code>flat_map</code> and <code>zip</code>. A value straight out of one of those needs an annotation before you iterate it with an index. To walk codepoints, encode with <code>encoding.hex_encode</code> and read two hex digits at a time.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. By what changed, some programs that built before are now refused: a <code>match</code> on <code>fs.ErrorKind</code> that misses a variant is E0200, a misspelled field on an fs type is E0210, and passing a plain function where an <code>async fn</code> type is expected is E0204 or E0211. Each of those was a bug that failed later. Annotations you added to work around untyped stdlib returns still compile and can be removed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -406,6 +421,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/language/">Is this a real language, or a toy with gaps?</a><span class="rel-rel-desc">Module visibility, structural interfaces for generic bounds, defer, structured concurrency and match as a value, and the JavaScript semantics it inherits.</span></li>
+          <li><a href="/releases/0.1.52/">Glyph 0.1.52</a></li>
           <li><a href="/versions/2026-08/#0.1.53">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

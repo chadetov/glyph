@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>std/bigint converts between number and bigint · Glyph 0.1.198</title>
-    <meta name="description" content="Glyph 0.1.198: std/bigint converts between number and bigint. Since 0.1.183 a bigint and a number are separate types, and Glyph had no way to convert one…" />
+    <title>Convert number to bigint safely, without BigInt() throwing · Glyph 0.1.198</title>
+    <meta name="description" content="Glyph 0.1.198 adds std/bigint with from_number and to_number, conversions that return a Result instead of throwing or silently losing precision." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.198/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.198/" />
-    <meta property="og:title" content="std/bigint converts between number and bigint · Glyph 0.1.198" />
-    <meta property="og:description" content="Glyph 0.1.198: std/bigint converts between number and bigint. Since 0.1.183 a bigint and a number are separate types, and Glyph had no way to convert one…" />
+    <meta property="og:title" content="Convert number to bigint safely, without BigInt() throwing · Glyph 0.1.198" />
+    <meta property="og:description" content="Glyph 0.1.198 adds std/bigint with from_number and to_number, conversions that return a Result instead of throwing or silently losing precision." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.198/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.198","item":"https://glyphlang.io/releases/0.1.198/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.198/#article","headline":"std/bigint converts between number and bigint","description":"Glyph 0.1.198: std/bigint converts between number and bigint. Since 0.1.183 a bigint and a number are separate types, and Glyph had no way to convert one…","url":"https://glyphlang.io/releases/0.1.198/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.198/#breadcrumb"},"version":"0.1.198","datePublished":"2026-11-26"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.198/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.198","item":"https://glyphlang.io/releases/0.1.198/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.198/#article","headline":"Convert number to bigint safely, without BigInt() throwing","description":"Glyph 0.1.198 adds std/bigint with from_number and to_number, conversions that return a Result instead of throwing or silently losing precision.","url":"https://glyphlang.io/releases/0.1.198/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.198/#breadcrumb"},"version":"0.1.198","datePublished":"2026-11-26"}]}</script>
 
   </head>
   <body>
@@ -378,26 +378,38 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.198</p>
-      <h1 class="q-title">std/bigint converts between number and bigint</h1>
+      <h1 class="q-title">Convert number to bigint safely, without BigInt() throwing</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.198</span>
         <time class="rel-date" datetime="2026-11-26">26 Nov 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.198 adds std/bigint with from_number and to_number, conversions that return a Result instead of throwing or silently losing precision.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-            <p>Since 0.1.183 a <code>bigint</code> and a <code>number</code> are separate types, and Glyph had no way to convert one into the other. JavaScript's <code>BigInt(n)</code> throws on a fraction, and <code>Number(b)</code> silently loses precision past <code>Number.MAX_SAFE_INTEGER</code>. Neither is available in Glyph.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript, keeps <code>number</code> and <code>bigint</code> as separate types, and has no implicit conversions between them. Since 0.1.183 that separation was enforced, and Glyph had no way to convert one into the other. JavaScript's <code>BigInt(n)</code> throws on a fraction, and <code>Number(b)</code> silently loses precision past <code>Number.MAX_SAFE_INTEGER</code>. Neither is available in Glyph.</p>
 
-            <p><code>std/bigint</code> adds two conversions that return a <code>Result</code> instead:</p>
+            <p>0.1.198 adds a new standard library module, <code>std/bigint</code>, with two conversions that return a <code>Result</code> instead:</p>
             <ul>
               <li><code>bigint.from_number(n)</code> is <code>Ok</code> for a whole number and <code>Err</code> for a fraction, <code>NaN</code> or an infinity. <code>-0</code> gives <code>0n</code>, and <code>1e21</code> gives its exact <code>bigint</code>.</li>
               <li><code>bigint.to_number(b)</code> is <code>Ok</code> from <code>-Number.MAX_SAFE_INTEGER</code> to <code>Number.MAX_SAFE_INTEGER</code> and <code>Err</code> outside that range, including at exactly 2<sup>53</sup>, which several larger values round to.</li>
             </ul>
-            <p>Nothing in the module throws. <code>bigint</code> still works as a type name next to the <code>bigint</code> namespace.</p>
+            <p>Nothing in the module throws, and each <code>Err</code> names the function and the value. Both functions are typed, so <code>bigint.from_number(5n)</code> is E0211 and a <code>match</code> on either result with no <code>Err</code> arm is E0200. <code>bigint</code> still works as a type name next to the <code>bigint</code> namespace.</p>
 
             <p>The help on the errors that led here now points at these functions. <code>BigInt(x)</code> and <code>Number(b)</code> are still E0103, with help that names <code>bigint.from_number</code> and <code>bigint.to_number</code>. The <code>Number</code> help also names <code>number.parse(s)</code> for text. Mixing a <code>bigint</code> and a <code>number</code> in one operator is still E0258, and its help now states the exact range <code>to_number</code> accepts. When the number is a fraction like <code>1.5</code>, the help says no <code>bigint</code> holds a fraction.</p>
 
-            <h3>Breaking</h3>
-            <p>No. A program that imports <code>std/bigint</code> was E0104 under 0.1.197 and checks under 0.1.198. No other exit code changes. Across the 379 programs the corpus script measures, only the module's own tests and the list of std modules in one E0104 message change.</p>
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The gap was G571. Once the two types were kept apart, a program that held an amount as a <code>bigint</code> and needed to show it, or took a <code>number</code> from JSON and needed a <code>bigint</code>, had no supported path, and E0258's help said so: Glyph had no conversion between the two. The JavaScript functions were not an option, because one throws and the other corrupts large values without a word.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The decision was a module of total functions that return a <code>Result</code>, and no bare <code>BigInt()</code> or <code>Number()</code> pass-through. A conversion that can fail says so in its type, and the caller decides what to do with the <code>Err</code>, usually with <code>?</code>.</p>
+            <p>The range for <code>to_number</code> is the safe-integer range on both sides. E0258's help used to say "within 2^53", which was wrong at the boundary, since 2<sup>53</sup> itself is <code>Err</code>. A test now holds the help text, the runtime's comparison and the boundary examples to the same bound. A <code>bigint</code> where an interface with <code>toFixed</code> or <code>length</code> is declared is still refused, and where an interface with only <code>toString</code> is declared it is accepted. G571 closed with this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you keep money, counters or IDs as <code>bigint</code>, you can now move between <code>bigint</code> and <code>number</code> without a runtime exception and without silent rounding. A failure is a value you handle, and the compiler makes you handle it.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Not breaking. This was measured by running both versions: a program that imports <code>std/bigint</code> was E0104 under 0.1.197 and checks under 0.1.198, while <code>BigInt(x)</code> and a mixed <code>id + n</code> exit 1 under both. No other exit code changes. Across the 379 programs the corpus script measures, only the module's own tests and the list of std modules in one E0104 message change.</p>
+            <p>No source change is needed. If you had a workaround for the missing conversion, you can replace it with <code>bigint.from_number</code> or <code>bigint.to_number</code>.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -410,6 +422,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/finance/">Can I trust it with money and untrusted input?</a><span class="rel-rel-desc">Money is exact (decimals and integers past 2^53), invariants are types the boundary enforces, and untrusted input cannot reach a SQL or shell sink unsanitized.</span></li>
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/upgrades/">Will a new Glyph release break my build?</a><span class="rel-rel-desc">A Glyph project pins its compiler exactly, so a release never reaches you by accident. glyph doctor tells you one exists and glyph upgrade moves you to it.</span></li>
           <li><a href="/versions/2026-11/#0.1.198">Every release of November 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TypeScript 7 compatibility for <code>glyph gen dts</code> · Glyph 0.1.4</title>
-    <meta name="description" content="Glyph 0.1.4: TypeScript 7 compatibility for glyph gen dts. glyph gen dts now detects the TypeScript 7 native compiler (the new default from npm install…" />
+    <title>glyph gen dts and TypeScript 7: a clear error, not a crash · Glyph 0.1.4</title>
+    <meta name="description" content="Glyph 0.1.4 is a one-fix release: glyph gen dts detects the TypeScript 7 native compiler and tells you to install typescript@6 instead of crashing." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.4/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.4/" />
-    <meta property="og:title" content="TypeScript 7 compatibility for &lt;code&gt;glyph gen dts&lt;/code&gt; · Glyph 0.1.4" />
-    <meta property="og:description" content="Glyph 0.1.4: TypeScript 7 compatibility for glyph gen dts. glyph gen dts now detects the TypeScript 7 native compiler (the new default from npm install…" />
+    <meta property="og:title" content="glyph gen dts and TypeScript 7: a clear error, not a crash · Glyph 0.1.4" />
+    <meta property="og:description" content="Glyph 0.1.4 is a one-fix release: glyph gen dts detects the TypeScript 7 native compiler and tells you to install typescript@6 instead of crashing." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.4/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.4","item":"https://glyphlang.io/releases/0.1.4/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.4/#article","headline":"TypeScript 7 compatibility for glyph gen dts","description":"Glyph 0.1.4: TypeScript 7 compatibility for glyph gen dts. glyph gen dts now detects the TypeScript 7 native compiler (the new default from npm install…","url":"https://glyphlang.io/releases/0.1.4/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.4/#breadcrumb"},"version":"0.1.4","datePublished":"2026-07-19"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.4/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.4","item":"https://glyphlang.io/releases/0.1.4/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.4/#article","headline":"glyph gen dts and TypeScript 7: a clear error, not a crash","description":"Glyph 0.1.4 is a one-fix release: glyph gen dts detects the TypeScript 7 native compiler and tells you to install typescript@6 instead of crashing.","url":"https://glyphlang.io/releases/0.1.4/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.4/#breadcrumb"},"version":"0.1.4","datePublished":"2026-07-19"}]}</script>
 
   </head>
   <body>
@@ -378,16 +378,33 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.4</p>
-      <h1 class="q-title">TypeScript 7 compatibility for <code>glyph gen dts</code></h1>
+      <h1 class="q-title">glyph gen dts and TypeScript 7: a clear error, not a crash</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.4</span>
         <time class="rel-date" datetime="2026-07-19">19 Jul 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.4 is a one-fix release: glyph gen dts detects the TypeScript 7 native compiler and tells you to install typescript@6 instead of crashing.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<ul class="changelist">
+            <p>Glyph is a statically typed language with TypeScript's syntax that compiles to TypeScript. 0.1.4 is a small release with one fix, to the <code>glyph gen dts</code> command added the same day in 0.1.3.</p>
+            <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>glyph gen dts</code> now detects the TypeScript 7 native compiler (the new default from <code>npm install typescript</code>), whose API it cannot use, and prints a clear message pointing you at <code>typescript@6</code> instead of crashing.</li>
             </ul>
+            <p><code>glyph gen dts</code> reads a declaration file through the TypeScript compiler's JavaScript API, using calls such as <code>ts.createSourceFile</code>. TypeScript 7 is the native port of the compiler, and its JavaScript surface does not expose that classic API. Installing <code>typescript</code> had started to give you 7.x, and against it the helper died with a <code>TypeError</code> that did not say what was wrong.</p>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The published 0.1.3 binary predated the fix, so anyone who installed the current TypeScript and tried the new command hit the crash. A release was the only way to get the clear message to them. The fix does not make <code>gen dts</code> work on TypeScript 7; it makes the failure say what to do about it.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The helper checks for the classic compiler API before using it, and when the API is missing it exits with a distinct status that the CLI turns into a diagnostic asking for <code>typescript@6</code>. The project's CI pins <code>typescript@6</code>, so its tests keep exercising the full generation path and keep <code>tsc --strict</code> on the classic checker. The version requirement was added to the typed-APIs guide. No D-decision or gap entry is attached to this release.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>If you used <code>glyph gen dts</code> on this line of releases and saw a <code>TypeError</code> from the helper, install <code>typescript@6</code> next to it. This is an old release; on the newest version, start from its own documentation for the TypeScript versions it supports.</p>
+
+            <p>One more thing about this exact version: every release through 0.1.7 was published with its binary missing the Unix execute bit, so running it with <code>npx</code> fails with <code>EACCES</code>. 0.1.8 fixed the packaging, and the launcher has restored the bit itself since then.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one has no Breaking marker either way. The change only replaces a crash with an error message in one command, so nothing that worked under 0.1.3 should behave differently. No source change is needed.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -401,6 +418,8 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/codegen/">Can I generate a typed client from my API spec?</a><span class="rel-rel-desc">Yes. glyph gen openapi turns a spec into a typed HTTP client or into server stubs with a router, and gen zod works from zod schemas. The output is plain Glyph.</span></li>
+          <li><a href="/releases/0.1.3/">Glyph 0.1.3</a></li>
           <li><a href="/versions/2026-07/#0.1.4">Every release of July 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A value that came out of a <code>match</code> keeps its type · Glyph 0.1.45</title>
-    <meta name="description" content="Glyph 0.1.45: A value that came out of a match keeps its type. Glyph has no if, so match is how you branch, and the type checker recorded nothing for it…" />
+    <title>Type inference for match expressions and T.parse results · Glyph 0.1.45</title>
+    <meta name="description" content="Glyph 0.1.45 gives a match the type its arms agree on and gives T.parse a signature, fixing a for loop that bound its index as the string 0 with no error." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.45/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.45/" />
-    <meta property="og:title" content="A value that came out of a &lt;code&gt;match&lt;/code&gt; keeps its type · Glyph 0.1.45" />
-    <meta property="og:description" content="Glyph 0.1.45: A value that came out of a match keeps its type. Glyph has no if, so match is how you branch, and the type checker recorded nothing for it…" />
+    <meta property="og:title" content="Type inference for match expressions and T.parse results · Glyph 0.1.45" />
+    <meta property="og:description" content="Glyph 0.1.45 gives a match the type its arms agree on and gives T.parse a signature, fixing a for loop that bound its index as the string 0 with no error." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.45/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.45","item":"https://glyphlang.io/releases/0.1.45/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.45/#article","headline":"A value that came out of a match keeps its type","description":"Glyph 0.1.45: A value that came out of a match keeps its type. Glyph has no if, so match is how you branch, and the type checker recorded nothing for it…","url":"https://glyphlang.io/releases/0.1.45/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.45/#breadcrumb"},"version":"0.1.45","datePublished":"2026-08-05"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.45/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.45","item":"https://glyphlang.io/releases/0.1.45/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.45/#article","headline":"Type inference for match expressions and T.parse results","description":"Glyph 0.1.45 gives a match the type its arms agree on and gives T.parse a signature, fixing a for loop that bound its index as the string 0 with no error.","url":"https://glyphlang.io/releases/0.1.45/","inLanguage":"en","dateModified":"2026-12-16","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.45/#breadcrumb"},"version":"0.1.45","datePublished":"2026-08-05"}]}</script>
 
   </head>
   <body>
@@ -378,20 +378,34 @@
     <main id="main">
     <article class="answer-page release-page">
       <p class="q-eyebrow"><a href="/releases/">Releases</a> &middot; Glyph 0.1.45</p>
-      <h1 class="q-title">A value that came out of a <code>match</code> keeps its type</h1>
+      <h1 class="q-title">Type inference for match expressions and T.parse results</h1>
       <div class="rel-meta">
         <span class="rel-meta-ver">Glyph 0.1.45</span>
         <time class="rel-date" datetime="2026-08-05">5 Aug 2026</time>
       </div>
+      <p class="short-answer">Glyph 0.1.45 gives a match the type its arms agree on and gives T.parse a signature, fixing a for loop that bound its index as the string 0 with no error.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
-<p>Glyph has no <code>if</code>, so <code>match</code> is how you branch, and the type checker recorded nothing for it: every <code>match</code> expression in every program typed as unknown. Bind one to a <code>let</code> and everything after that point was flying blind. A field typo on the binding came back as a <code>TS2339</code> on generated TypeScript instead of Glyph's own <code>E0210</code>, and a two-binding <code>for</code> over one of its fields picked the wrong lowering: <code>i</code> came out as the string <code>"0"</code>, the build was clean, <code>tsc --strict</code> was clean, and the program printed <code>01:a</code> where it should print <code>1:a</code>. An expense splitter found it, and was carrying an <code>Array&lt;T&gt;</code> annotation with a comment above it explaining why the annotation could not be deleted.</p>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has no <code>if</code>, so <code>match</code> is how you branch, and the type checker recorded nothing for it: every <code>match</code> expression in every program typed as unknown. Bind one to a <code>let</code> and everything after that point was flying blind. A field typo on the binding came back as a <code>TS2339</code> on generated TypeScript instead of Glyph's own <code>E0210</code>, and a two-binding <code>for</code> over one of its fields picked the wrong lowering: <code>i</code> came out as the string <code>"0"</code>, the build was clean, <code>tsc --strict</code> was clean, and the program printed <code>01:a</code> where it should print <code>1:a</code>. An expense splitter found it, and was carrying an <code>Array&lt;T&gt;</code> annotation with a comment above it explaining why the annotation could not be deleted.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> A <code>match</code> takes its arms' type when they agree. An arm ending in <code>return</code>, <code>break</code>, or <code>continue</code> diverges and does not vote; every other arm contributes the type of its value. Arms that disagree, or an arm the checker cannot decide, leave the result unknown exactly as before, so nothing that compiled stops compiling. There is no widening and no union of arm types.</li>
               <li><span class="tag fixed">Fixed</span> <code>T.parse</code> has a signature: <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>, for the record, tagged-union, and refined-primitive types that emit a runtime descriptor. This is the boundary between untrusted input and typed data, and it was opaque to the checker, which undid every inference downstream of it. A plain alias like <code>type Cents = int</code> emits no descriptor and still gets no <code>parse</code>.</li>
-              <li><span class="tag known">Known</span> An iterand whose type the checker really does not have, a call into a stdlib function it does not model such as <code>array.slice</code>, still binds a string index with no diagnostic. Keep the <code>let ys: Array&lt;T&gt; = ...</code> annotation there. A generic type's <code>parse</code> is also still untyped, because its descriptor takes one runtime checker per type parameter.</li>
+              <li><span class="tag known">Known</span> An iterand whose type the checker does not have, a call into a stdlib function it does not model such as <code>array.slice</code>, still binds a string index with no diagnostic. Keep the <code>let ys: Array&lt;T&gt; = ...</code> annotation there. A generic type's <code>parse</code> is also still untyped, because its descriptor takes one runtime checker per type parameter.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/settle/main.glyph</code>, the app that found it. Split group expenses evenly, by exact shares, or by weights, in whole cents, then settle everyone up in as few payments as possible.</li>
             </ul>
+
+<h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
+            <p>The wrong index came from the emitter asking whether the thing being iterated is an <code>Array</code> and, when the type was unknown, falling back to <code>Object.entries</code>, whose keys are strings. Nothing reported it. In the expense app, a ledger whose third entry had too many decimal places was reported as <code>expense 21</code>, the string <code>"2"</code> with <code>1</code> appended, instead of <code>expense 3</code>. The compiler already knew the type of each arm and threw it away.</p>
+
+<h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
+            <p>The join is equality and nothing more: no widening, no union, no subtyping, and no bottom type, which Glyph does not have. That is why nothing that compiled before stops compiling; a <code>match</code> whose arms disagree is still unknown. One prerequisite came with it: payload binding handled only unions declared in the same module, so <code>Ok(v)</code> over the built-in <code>Result</code> bound <code>v</code> to nothing. It now reads built-in payloads from the scrutinee's type arguments.</p>
+            <p>The <code>parse</code> signature is read off the shape the emitter writes, for the non-generic types that have a descriptor. A generic record's descriptor takes extra checker arguments, so it stays unknown for now. Rebuilding the examples tree produced byte-identical output except for the expense app, which lost its annotation and its explanatory comment.</p>
+
+<h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
+            <p>A value bound from a <code>match</code> or from <code>T.parse</code> carries its type, so a typo in a field name is caught by Glyph and a <code>for i, x</code> over its array gets a numeric index. Where the iterated value comes from an unmodelled call, keep an explicit <code>Array&lt;T&gt;</code> annotation. This is an old release; use the newest version.</p>
+
+<h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes say nothing that compiled stops compiling, since disagreeing arms stay unknown. A field typo that <code>tsc</code> used to report as TS2339 is now Glyph's E0210, so a script matching the old code needs updating, and the index of a two-binding <code>for</code> over such a value changes from a string to a number at run time, which is the fix.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>
@@ -404,6 +418,9 @@
       <section class="rel-related">
         <h2 class="block-label" id="related">Related<a class="h-anchor" href="#related" aria-label="Link to this section">#</a></h2>
         <ul class="rel-related-list">
+          <li><a href="/answers/verifiability/">What stops an agent from silently breaking my code?</a><span class="rel-rel-desc">Changes that compile and then break in TypeScript, like a missing case, an unhandled error or a renamed field, are compile errors in Glyph the agent must fix.</span></li>
+          <li><a href="/answers/early-errors/">Why does Glyph catch what tsc catches, but earlier?</a><span class="rel-rel-desc">Glyph reports await outside an async fn, a match arm that produces no value and a missing mut against your source, with the rule and the fix, before tsc.</span></li>
+          <li><a href="/releases/0.1.42/">Glyph 0.1.42</a></li>
           <li><a href="/versions/2026-08/#0.1.45">Every release of August 2026</a></li>
           <li><a href="/releases/">All releases, newest first</a></li>
         </ul>

@@ -2,21 +2,35 @@
 version: 0.1.82
 month: 2026-08
 date: 2026-08-24
+headline: The download runs, and the package carries its license
+title: Release tarball binary was not executable: fixed
+description: Glyph 0.1.82 fixes GitHub Release archives that shipped the binary without its execute bit, adds license files to npm packages, and hardens releases.
+related: /answers/tooling/, /answers/upgrades/, /releases/0.1.81/
 ---
-            <h3>The download runs, and the package carries its license</h3>
-            <p>If you installed from npm, none of this affected you. If you downloaded a tarball from the Releases page and followed the instructions on it, you got <code>permission denied</code>, because every archive we have ever published carried the binary without its execute bit. The npm packages were always correct, which is exactly why nobody caught it: the smoke test that runs before each release only exercises npm.</p>
-            <div class="code">
-              <span class="cap">What was in the tarball, and what is in it now</span>
-<pre><span class="cm">// before</span>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a checked language that compiles to TypeScript, distributed as an npm package and as per-platform binaries on its GitHub Releases page. This release changes nothing in the compiler. It fixes three defects in what gets handed to people. If you installed from npm, none of this affected you. If you downloaded a tarball from the Releases page and followed the instructions on it, you got <code>permission denied</code>, because every archive ever published carried the binary without its execute bit.</p>
+<pre>// before
 -rw-r--r--  glyph
 
-<span class="cm">// after</span>
+// after
 -rwxr-xr-x  glyph</pre>
-            </div>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>The binaries on the Releases page are executable.</strong> GitHub's artifact upload strips the Unix mode, and only the npm half of the pipeline restored it. The build now packs each binary into a tar before upload so the mode travels inside the archive, and the release job extracts a finished archive and checks the bit before publishing. Confirmed against v0.1.10, v0.1.80 and v0.1.81: all three shipped mode 0644.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>Every npm package ships its license text.</strong> All six declared <code>MIT OR Apache-2.0</code> and contained neither file.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>The reinstall hint names this package.</strong> When a platform package is missing, the launcher used to suggest <code>npm install glyph</code>. That is an unrelated static site generator. It now says <code>npm install @glyphlang/glyph</code>, with a test so it cannot drift back.</li>
-              <li><span class="tag changed">Changed</span> <strong>A release checks itself before it publishes.</strong> npm versions are immutable, so the pipeline now does everything checkable first: the tag must match every version string in the repo, the commit must be on <code>main</code> and have passed CI, each binary is run on its own platform and asked for its version, and all six packages are dry-run before the first real publish. Publishing to a version that already exists stops the release instead of half-completing it.</li>
-              <li><span class="tag known">Known</span> <strong>The x86-64 macOS binary is not executed by CI.</strong> The macOS runner is arm64, so running it there needs Rosetta, which the image does not guarantee. Its mode is checked like every other; nothing runs it.</li>
+              <li><span class="tag fixed">Fixed</span> The binaries on the Releases page are executable. GitHub's artifact upload strips the Unix mode, and only the npm half of the pipeline restored it. The build now packs each binary into a tar before upload so the mode travels inside the archive, and the release job extracts a finished archive and checks the bit before publishing. Confirmed against v0.1.10, v0.1.80 and v0.1.81: all three shipped mode 0644.</li>
+              <li><span class="tag fixed">Fixed</span> Every npm package ships its license text. All six declared <code>MIT OR Apache-2.0</code> and contained neither file.</li>
+              <li><span class="tag fixed">Fixed</span> The reinstall hint names this package. When a platform package is missing, the launcher used to suggest <code>npm install glyph</code>, which is an unrelated static site generator. It now says <code>npm install @glyphlang/glyph</code>, with a test so it cannot drift back.</li>
+              <li><span class="tag changed">Changed</span> A release checks itself before it publishes. The tag must match every version string in the repo, the commit must be on <code>main</code> and have passed CI, each binary is run on its own platform and asked for its version, and all six packages are dry-run before the first real publish. Publishing to a version that already exists stops the release instead of half-completing it.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The npm packages were always correct, which is why nobody caught the archive bug: the smoke test that runs before each release only exercises npm. The wrong-package hint was the worse of the small ones, because it is the one instruction someone gets at the moment their install is already broken, and it installed someone else's package. The launcher's own tests had only ever run in the release workflow, after the tag was pushed, so a broken launcher could merge clean and first execute on the way to the registry. They run in CI now.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The pipeline was rebuilt around one fact: npm versions are immutable. Everything checkable now happens before the first irreversible step, and the jobs form a chain (preflight, build, verify, publish, release) instead of two siblings that could succeed and fail independently. Nothing had compared the pushed tag to any version string, so a tag on the wrong commit would have built one version and named another; a version check now does that, parsed strictly so a typo cannot silently turn it off. A <code>skip_npm</code> input lets a half-failed publish still produce the archives.</p>
+            <p>The mode is put inside a tar in the build job, where the upload round trip cannot touch it, and the release job asserts it on the extracted archive rather than repairing it. The license files are copied into each package and listed explicitly, because npm's automatic inclusion matches <code>LICENSE</code> but not <code>LICENSE-MIT</code>.</p>
+            <p>This release has no gap or spec numbers; none of it is a language change.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>The tarballs on the Releases page run after extraction, the npm packages carry the license text they claim, and a broken install points you at the right package. One edge was left: the x86-64 macOS binary is not executed by CI, because the runner is arm64 and running it needs Rosetta, which the image does not guarantee. Its mode is checked like every other.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler is unchanged, so no program behaves differently. If you installed from a Releases archive before and had to <code>chmod +x</code> the binary, you no longer need to.</p>

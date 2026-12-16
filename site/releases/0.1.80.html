@@ -2,18 +2,20 @@
 version: 0.1.80
 month: 2026-08
 date: 2026-08-15
+headline: A server is a resource
+title: Stoppable HTTP and TCP servers, and a WebSocket server
+description: Glyph 0.1.80 replaces serve with listen, which returns a server you can stop, adds a WebSocket server and binary frames, and stops clients killing it.
+related: /answers/web-serving/, /answers/long-running/, /releases/0.1.79/
 ---
-            <h3>A server is a resource now</h3>
-            <p><strong>Breaking:</strong> <code>serve</code> is gone from <code>std/net</code> and <code>std/http</code>, replaced by <code>listen</code>. If you call it, this is the change to read.</p>
-            <div class="code">
-              <span class="cap">Before, and after</span>
-<pre><span class="cm">// before: resolved only when the server closed, and nothing could close one</span>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript, with HTTP, TCP and WebSocket support in its standard library. In this release <code>serve</code> is gone from <code>std/net</code> and <code>std/http</code>, replaced by <code>listen</code>. If you call it, this is the change to read.</p>
+<pre><code>// before: resolved only when the server closed, and nothing could close one
 match await http.serve(8080, handler) {
-  Ok(_) =&gt; 0,        <span class="cm">// this arm could never run, and you had to write it</span>
+  Ok(_) =&gt; 0,        // this arm could never run, and you had to write it
   Err(m) =&gt; 1,
 }
 
-<span class="cm">// after: resolves when the port is bound, and hands back the server</span>
+// after: resolves when the port is bound, and hands back the server
 match await http.listen("127.0.0.1", 8080, handler) {
   Ok(server) =&gt; io.println("on ${number.to_string(net.port(server))}"),
   Err(e) =&gt; match e.kind {
@@ -22,14 +24,25 @@ match await http.listen("127.0.0.1", 8080, handler) {
     "unavailable" =&gt; io.eprintln("no such address"),
     "other" =&gt; io.eprintln(e.message),
   },
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A client could kill your server by hanging up.</strong> A socket the server handed you, with a data handler and no error handler, ended the process on a peer reset. The example in our own reference was that exact shape, so the documented way to write a server was a remote kill switch. Every accepted connection now gets a default error handler before your handler runs.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A client could exhaust your server's memory by posting forever</strong>, and could strand a request permanently by disconnecting mid-body: the read waited only for an end that never came, so the request was retained for the life of the process with nothing in the log. Bodies are capped at 8 MB with a 413, and a disconnect now ends the request.</li>
-              <li><span class="tag added">Added</span> <strong>A WebSocket server</strong>, RFC 6455 over <code>std/net</code>: the handshake, masked frames, all three payload-length encodings, fragmented messages reassembled before delivery, ping answered with pong. A server connection is the same <code>Socket</code> a client is, so one vocabulary covers both ends.</li>
-              <li><span class="tag added">Added</span> <strong>Binary WebSocket frames</strong> (<code>on_binary</code>, <code>send_bytes</code>) and subprotocols (<code>connect_with</code>, <code>protocol</code>). <code>on_message</code> now delivers text frames only; a binary frame used to be decoded as UTF-8 and handed to it, which is right for JSON and silently corrupts everything else.</li>
-              <li><span class="tag improved">Improved</span> <strong>A bind failure is structured</strong>: <code>in_use</code>, <code>denied</code>, <code>unavailable</code> and <code>other</code> lead to different decisions, so none of them is a substring you scrape out of a message. <code>net.port(server)</code> means <code>listen(host, 0, ...)</code> is usable, and <code>host</code> has no default, because a standard library that will not ship a switch for turning off certificate checking should not quietly bind every interface either.</li>
+              <li><span class="tag fixed">Fixed</span> A client could kill your server by hanging up. A socket the server handed you, with a data handler and no error handler, ended the process on a peer reset. The example in Glyph's own reference was that exact shape, so the documented way to write a server was a remote kill switch. Every accepted connection now gets a default error handler before your handler runs.</li>
+              <li><span class="tag fixed">Fixed</span> A client could exhaust your server's memory by posting forever, and could strand a request permanently by disconnecting mid-body. Bodies are capped at 8 MB with a 413, counted in bytes, and a disconnect now ends the request.</li>
+              <li><span class="tag added">Added</span> A WebSocket server, RFC 6455 over <code>std/net</code>: the handshake, masked frames, all three payload-length encodings, fragmented messages reassembled before delivery, ping answered with pong. A server connection is the same <code>Socket</code> a client is.</li>
+              <li><span class="tag added">Added</span> Binary WebSocket frames (<code>on_binary</code>, <code>send_bytes</code>) and subprotocols (<code>connect_with</code>, <code>protocol</code>). <code>on_message</code> now delivers text frames only; a binary frame used to be decoded as UTF-8 and handed to it, which silently corrupts anything that is not text.</li>
+              <li><span class="tag improved">Improved</span> A bind failure is structured: <code>in_use</code>, <code>denied</code>, <code>unavailable</code> and <code>other</code>. <code>net.port(server)</code> makes <code>listen(host, 0, ...)</code> usable, and <code>host</code> has no default.</li>
             </ul>
-            <p><strong>Why <code>serve</code> was deleted rather than kept.</strong> Its <code>Ok</code> branch could never run, and Glyph has no <code>if</code>: a <code>match</code> on a <code>Result</code> must be exhaustive, so every caller was <em>forced</em> to write an arm that could not execute. Six programs in this repo did, one of them printing a line that would never print. A convenience that makes every user write dead code is not a convenience.</p>
-            <p>Most of this release came out of an adversarial review of the design before it shipped, and the worst thing it found was not the thing being reviewed: the process kill above was in code that had already been released. Four of its claims were reproduced against the compiler and node before any of them were acted on.</p>
+
+<h2 id="why">Why</h2>
+            <p><code>serve</code>'s <code>Ok</code> branch could never run, and Glyph has no <code>if</code>: a <code>match</code> on a <code>Result</code> must be exhaustive, so every caller was forced to write an arm that could not execute. Six programs in the repository did, one printing a line that would never print. A server that cannot be stopped also made graceful shutdown unwritable, which <a href="/releases/0.1.79/">0.1.79</a> recorded. <code>std/http</code> had a worse version: a failure after binding resolved <code>Err</code> while the server was still listening, and one example app worked around the missing bind signal with a 150ms sleep.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Most of the design changed after an adversarial review run before the release, and four of its claims were reproduced against the compiler and Node before any were acted on. The worst finding was in already-released code: the peer-reset process kill. Others: <code>stop</code> called twice fired <code>on_stop</code> twice, and <code>on_close(Socket | Server)</code> was not writable, because a bare name in union position declares a variant (D8).</p>
+            <p><code>serve</code> was deleted rather than kept as a convenience, because a convenience that makes every user write dead code is not one. <code>host</code> has no default because a standard library that will not ship a switch to turn off certificate checking should not quietly bind every interface either. The body cap closes G120 and is a constant, not a setting: a program needing more than 8 MB per request wants a streaming read, which did not exist yet (G105). G121, network <code>Bytes</code> being views onto Node's pooled 8 KiB buffers so a retained small frame pins 8 KiB, was documented rather than fixed.</p>
+            <p>A WebSocket server reads frames with their own boundaries, so it does not copy <code>net.on_text</code>'s per-socket decoder; what carries over is separate handlers per payload kind. <code>std/sse</code> was planned and moved to the next release, because holding this one for it would have left a remote process kill in the published package.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A server is a value you can stop, its port is readable, and a bind failure tells you which of four things went wrong. A misbehaving client can no longer crash the process by resetting a connection or exhaust its memory with an endless body. You can serve WebSockets and send binary frames.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so this one has no Breaking marker, but its notes called it breaking and it is: a program that calls <code>net.serve</code> or <code>http.serve</code> no longer compiles. Replace it with <code>listen</code>, pass the host explicitly (<code>"127.0.0.1"</code> for local only), handle <code>Ok(server)</code> as the bound server, and match on <code>e.kind</code> for the error. If you relied on <code>on_message</code> receiving binary frames as text, add an <code>on_binary</code> handler.</p>

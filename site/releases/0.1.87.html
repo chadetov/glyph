@@ -2,12 +2,15 @@
 version: 0.1.87
 month: 2026-08
 date: 2026-08-25
+headline: The exit code a program recorded
+title: CLI exit code reset to 0 when main returns void
+description: Glyph 0.1.87 stops the generated entrypoint overwriting an exit code set with process.set_exit_code when main returns void, so a failing CLI fails.
+related: /answers/interactive-cli/, /answers/long-running/, /releases/0.1.86/
 ---
-            <h3>The exit code your program recorded is the one it leaves with</h3>
-            <p>A CLI that computes a verdict inside <code>main</code> and records it, rather than returning it, exited 0 regardless. The wrapper we generate assigned <code>process.exitCode</code> unconditionally after <code>main</code> returned, so a <code>main</code> declared <code>-&gt; void</code> had whatever it recorded written back to zero on the way out. Every shell and CI check reading that code saw success.</p>
-            <div class="code">
-              <span class="cap">This exits 1 now, and used to exit 0</span>
-<pre>module audit
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs your <code>main</code> through a small generated entrypoint. This is a small release with one fix. A CLI that computed a verdict inside <code>main</code> and recorded it, rather than returning it, exited 0 regardless. The generated wrapper assigned <code>process.exitCode</code> unconditionally after <code>main</code> returned, so a <code>main</code> declared <code>-&gt; void</code> had whatever it recorded written back to zero on the way out. Every shell and CI check reading that code saw success.</p>
+            <p>This exits 1 now, and used to exit 0:</p>
+<pre><code>module audit
 
 import std/process
 import std/io
@@ -19,9 +22,20 @@ pub fn main(argv: Array&lt;string&gt;) -&gt; void {
     true =&gt; process.set_exit_code(1),
     false =&gt; {},
   }
-}</pre>
-            </div>
+}</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A recorded exit code survives a <code>void</code> return.</strong> The generated entrypoint only assigns <code>process.exitCode</code> when <code>main</code> actually produced a number. An unset code is still 0 to Node, so nothing else changes: a <code>main</code> that returns a number still wins over an earlier recorded one, and a program that records nothing still exits 0.</li>
-              <li><span class="tag note">Note</span> <strong>The doc said this worked.</strong> <code>set_exit_code</code>'s own comment described the program that computes a verdict inside <code>main</code> and records it. That program was the one that did not work, which is the kind of gap a doc cannot catch and an app does.</li>
+              <li><span class="tag fixed">Fixed</span> A recorded exit code survives a <code>void</code> return. The generated entrypoint only assigns <code>process.exitCode</code> when <code>main</code> produced a number. An unset code is still 0 to Node, so nothing else changes: a <code>main</code> that returns a number still wins over an earlier recorded one, and a program that records nothing still exits 0.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p><code>set_exit_code</code>, added in 0.1.66, exists so a program can record a failure without stopping. Its own doc comment described exactly the program above, one that computes a verdict inside <code>main</code> and records it. That program was the one that did not work, and nothing said so: no error code, no warning, no <code>tsc</code> error. A batch tool that rejected its input and recorded 1 reported success to whatever ran it. A doc comment cannot catch that kind of gap; an app that runs the program does.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G131. The generated line used to be <code>process.exitCode = typeof code === "number" ? code : 0</code>, run after every successful <code>main</code>. It now assigns only in the number case. The precedence follows "last verdict wins": a numeric <code>return</code> comes after any earlier <code>set_exit_code</code>, so it takes over, and a <code>void</code> return says nothing, so the recorded code stands. Three run-level tests cover the three outcomes, and a unit test pins the generated line.</p>
+            <p>The release also corrected the previous release's record. Its roadmap entry had described G130 as shipped because a plan was marked shipped without reading its body; G129 was what shipped in 0.1.86, and G130 was rescheduled.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A CLI or batch job written in Glyph can report failure with <code>process.set_exit_code(1)</code> and let <code>main</code> finish normally, and the shell will see the 1. If you returned a number from <code>main</code> to work around this, that still works.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. The run-time change is in exit codes: a <code>void</code> <code>main</code> that called <code>set_exit_code</code> now exits with that code instead of 0. If a CI step was passing only because of the old behaviour, it will start failing, which is the bug becoming visible.</p>

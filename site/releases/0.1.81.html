@@ -2,21 +2,38 @@
 version: 0.1.81
 month: 2026-08
 date: 2026-08-23
+headline: Generated output drops into a host project as-is
+title: Use compiled Glyph modules in a Vite and React app
+description: Glyph 0.1.81 emits relative std imports so its output compiles in a Vite or React app with no path aliases, types array.map, and removes the par global.
+related: /answers/embedding/, /answers/react/, /releases/0.1.80/
 ---
-            <h3>Generated output drops into your app as-is</h3>
-            <p>An outside engineer built a React Kanban board with the domain core in Glyph and the UI in TSX, and had to reverse-engineer two path aliases (one in <code>tsconfig.json</code>, one in <code>vite.config.ts</code>) before his app would compile the output. Nothing documented them. This release removes the need for both.</p>
-            <div class="code">
-              <span class="cap">Emitted imports, before and after</span>
-<pre><span class="cm">// before: resolved only under the generated tsconfig's paths map,</span>
-<span class="cm">// which your app's tsc and bundler never read</span>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and one way to use it is to write a domain core in Glyph and import the compiled modules from an ordinary TypeScript app. An outside engineer built a React Kanban board that way, with the domain core in Glyph and the UI in TSX, and had to reverse-engineer two path aliases (one in <code>tsconfig.json</code>, one in <code>vite.config.ts</code>) before his app would compile the output. Nothing documented them. This release removes the need for both.</p>
+<pre><code>// before: resolved only under the generated tsconfig's paths map,
+// which your app's tsc and bundler never read
 import { schema } from "std/schema";
 
-<span class="cm">// after: resolves anywhere, no configuration</span>
-import { schema } from "./.glyph-runtime/std/schema";</pre>
-            </div>
+// after: resolves anywhere, no configuration
+import { schema } from "./.glyph-runtime/std/schema";</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>Compiled modules import into a host project with zero config.</strong> Every <code>std/*</code> specifier in emitted code is relative to the bundled runtime, the same rule the bootstrap import has always used. Verified against the Kanban app's own modules: a stock Vite scaffold's <code>tsc --strict</code>, a real <code>vite build</code>, esbuild, and <code>tsx</code> all take the output untouched.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>The prelude types travel with the code.</strong> The bootstrap module every emitted file imports now carries a <code>/// &lt;reference&gt;</code> to the ambient prelude declarations, so <code>Issue</code> and <code>Schema</code> exist in whatever compilation includes your generated files, not just the compiler's own.</li>
-              <li><span class="tag added">Added</span> <strong>The hybrid layout is documented.</strong> The <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">deployment guide</a> covers embedding a Glyph domain core in an existing TypeScript app: the directory shape, the <code>pub</code> requirement, and the <code>@types/node</code> caveat for Node-flavored std modules. There's a new <a href="/answers/embedding/">answers page</a> for the question.</li>
+              <li><span class="tag fixed">Fixed</span> Compiled modules import into a host project with zero config. Every <code>std/*</code> specifier in emitted code is relative to the bundled runtime, the same rule the bootstrap import has always used. Verified against the Kanban app's own modules: a stock Vite scaffold's <code>tsc --strict</code>, a real <code>vite build</code>, esbuild, and <code>tsx</code> all take the output untouched.</li>
+              <li><span class="tag fixed">Fixed</span> The prelude types travel with the code. The bootstrap module every emitted file imports now carries a <code>/// &lt;reference&gt;</code> to the ambient prelude declarations, so <code>Issue</code> and <code>Schema</code> exist in whatever compilation includes your generated files.</li>
+              <li><span class="tag fixed">Fixed</span> <code>array.map</code>, <code>flat_map</code> and <code>zip</code> are typed. An <code>async fn</code> callback to them is E0211 at the argument instead of an array of promises that prints as <code>[object Promise]</code>. <code>task.all(array.map(items, task_for))</code> still compiles and runs.</li>
+              <li><span class="tag changed">Changed</span> The <code>par</code> prelude global is deleted, and <code>par.all_ok</code> moves to <code>std/result</code> as <code>result.all</code>.</li>
+              <li><span class="tag added">Added</span> The hybrid layout is documented. The <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md">deployment guide</a> covers embedding a Glyph domain core in an existing TypeScript app: the directory shape, the <code>pub</code> requirement, and the <code>@types/node</code> caveat for Node-flavored std modules. There is a new <a href="/answers/embedding/">answers page</a> for the question.</li>
             </ul>
-            <p>Old projects wired with the aliases keep working; the alias just goes unused. Hand-written <code>extern/*.ts</code> that imports <code>std/*</code> bare still compiles, because the generated tsconfig keeps its <code>paths</code> map. Not in this release: a watch mode, so a hybrid app still reruns <code>glyph build</code> after domain edits.</p>
+
+<h2 id="why">Why</h2>
+            <p>The Kanban author evaluated an old version, 0.1.3. Four of the five findings in their write-up were already closed and were re-verified rather than assumed. What survived was the seam their architecture stands on: generated output could not be dropped into a host project without hand-wired aliases. Their stated reason for embedding Glyph was exhaustive matching, a greppable <code>mut</code> and no casts for business rules inside a TypeScript app, so the seam mattered.</p>
+            <p>The <code>map</code> fix had been open for eight releases, and the reason is worth more than the fix: a doc comment described all three signatures as modeled, and described this bug in the past tense. None of the three existed. Anyone who checked read the comment and stopped checking.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G122 is the embedding seam. Relative specifiers were chosen over a documented alias recipe, an init template or a Vite plugin, on the bootstrap import's own precedent. The generated <code>tsconfig.json</code> keeps its <code>paths</code> map, so hand-written <code>extern/*.ts</code> that imports <code>std/*</code> bare still compiles. The conformance corpus re-pinned with only specifier lines changing.</p>
+            <p>G99 was not a design question. D40 had already answered what a pending value's type is: a thunk, <code>async fn() -&gt; T</code>, which <code>std/task</code> is typed for. What blocked the fix was <code>par.all</code>, typed as an array of values or promises, the one shape D40 refuses to name. <code>par</code> was deleted rather than deprecated, because carrying two concurrency APIs when one cannot be typed is worse than the break. <code>all_ok</code> was never about concurrency, since the array is already in hand, so it moved to <code>std/result</code>.</p>
+            <p>The round filed G123, no watch mode, and G124: a library module with no <code>pub</code> builds green and exports nothing, and the first tool that notices is the host's <code>tsc</code>.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>You can put a Glyph domain core under <code>src/glyph</code>, build it into <code>src/generated</code>, and import it from React components with no aliases. Old projects wired with the aliases keep working; the alias goes unused. A hybrid app still reruns <code>glyph build</code> after domain edits, since there was no watch mode.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker, but the release removed <code>par</code>, so a program using <code>par.all</code> or <code>par.all_ok</code> no longer compiles. Replace <code>par.all</code> with <code>task.all</code> over thunks and <code>par.all_ok</code> with <code>result.all</code>. An async callback passed to <code>array.map</code>, <code>flat_map</code> or <code>zip</code> is now E0211; those calls produced arrays of promises before. Emitted import lines change to relative paths.</p>

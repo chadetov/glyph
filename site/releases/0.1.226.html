@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-10
 tags: breaking
 headline: React 19's hooks are checked
+title: React 19 hook types checked: useState, useRef, useReducer
+description: Glyph 0.1.226 extends its React hook table to @types/react 19, the version a new project installs, so a wrong setter call is refused as you type.
+related: /answers/react/, /releases/0.1.206/, /releases/0.1.227/
 ---
-            <p>Glyph has modelled React's hooks for projects on <code>@types/react</code> 18, so a wrong <code>useState</code> setter call was Glyph's own error. A project created today installs React 19, and on 19 every hook was left to <code>tsc</code>: <code>check --no-tsc</code>, the editor and the agent tools accepted it. From 0.1.226 the same table covers 19:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript and checks React code with its own rules. Glyph has modelled React's hooks for projects on <code>@types/react</code> 18 since 0.1.206, so a wrong <code>useState</code> setter call was Glyph's own error. A project created today installs React 19, and on 19 every hook was left to <code>tsc</code>: <code>check --no-tsc</code>, the editor and the MCP tools accepted it. From 0.1.226 the same table covers 19:</p>
 <pre data-check="needs-react expect-error E0211"><code>module main
 
 import react { useState }
@@ -16,8 +20,19 @@ pub component Counter() {
 }
 // E0211: argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`:
 // a `string` is neither a `number` nor a `fn(number) -&gt; number`</code></pre>
-            <p><code>useState</code>, <code>useReducer</code>, <code>useRef</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are checked against what each major declares. Where 19 differs, Glyph follows it: <code>useRef()</code> with no argument is E0213 on 19, as <code>tsc</code> refuses it there (TS2554), and stays accepted on 18. <code>check_react_model.py</code> now compares the table with both pinned majors, so a change in either one's types fails CI.</p>
-            <p>Two refusals <code>tsc</code> does not make are gone, on both majors: <code>useRef&lt;number&gt;(nullable.none())</code> (G687), and <code>useReducer</code> with a reducer that is not generic, such as <code>fn flip(m: Mode, a: Act) -&gt; Mode</code> (G688). React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, are not yet known to the rule that keeps hooks out of a <code>match</code> arm (G689, next release).</p>
+            <p><code>useState</code>, <code>useReducer</code>, <code>useRef</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are checked against what each major declares. Where 19 differs, Glyph follows it: <code>useRef()</code> with no argument is E0213 on 19, as <code>tsc</code> refuses it there (TS2554), and stays accepted on 18. 19's <code>useRef</code> returns a <code>RefObject&lt;T&gt;</code>, modelled as <code>{ current: T }</code>. Hover names the major a hook was checked against.</p>
+            <p>Two refusals <code>tsc</code> does not make are gone, on both majors: <code>useRef&lt;number&gt;(nullable.none())</code> (G687), and <code>useReducer</code> with a reducer that is not generic, such as <code>fn flip(m: Mode, a: Act) -&gt; Mode</code> (G688).</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, for projects on React 19. Measured against 0.1.224, the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1, because <code>tsc</code> already refused it (TS2345). One refusal is Glyph's own under full <code>check</code> as well (Glyph-only; 19's <code>tsc</code> accepts it): the element ref rule now applies on 19, so a ref made for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> is E0211, because React writes the section into it and <code>.value</code> reads <code>undefined</code>. Declare the ref for the tag it is attached to, or name both tags with <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. Projects on 18 only lose the two false refusals above. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G637. The typed hooks only helped projects pinned to React 18 types, and the default for anyone starting now is 19, so for a new project the checking in 0.1.206 was switched off. The two false refusals were found by running the release's probes on both majors: one rejected React's own <code>T | null</code> overload for <code>useRef</code>, the other widened a reducer's initial state to <code>string</code> and then refused it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D82 was amended: the table now lists the majors it models, 18 and 19, and each hook and type row names the majors it holds for. Where the two declare a hook the same way, one row serves both; <code>useReducer</code> and <code>useRef</code> have a row per major. A script compares the table with both pinned majors in CI, so a change in either one's types fails the build. Broken by hand in two ways during review, it failed naming both.</p>
+            <p>D85's element ref rule now applies on 19 as it did on 18. On both, <code>tsc</code> accepts an <code>&lt;input&gt;</code> ref on a <code>&lt;section&gt;</code>, because it reads the ref through a covariant <code>readonly current</code>; Glyph refuses it, because React writes the section into the ref. G637, G687 and G688 closed with this release.</p>
+            <p>Filed for the next release: React 19's own hooks, <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, were not yet known to the rule that keeps hooks out of a <code>match</code> arm (G689), and a write to the <code>current</code> of a ref from React 18's <code>T | null</code> overload is no longer refused by Glyph (G741). Both were fixed in 0.1.227.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If your project is on React 19, which a new one is, Glyph now checks your hooks itself: wrong setter values, wrong reducer actions and refs on the wrong element are errors as you type. On React 18 nothing changes except that two false refusals are gone.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, for projects on React 19. Measured against 0.1.224 by running both versions (0.1.225 was not yet on npm), the example above goes from exit 0 to exit 1 under <code>check --no-tsc</code>; under full <code>check</code> both exit 1, because <code>tsc</code> already refused it (TS2345). One refusal is Glyph's own under full <code>check</code> as well (Glyph-only; 19's <code>tsc</code> accepts it): the element ref rule now applies on 19, so a ref made for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> is E0211, because React writes the section into it and <code>.value</code> reads <code>undefined</code>. Declare the ref for the tag it is attached to, or name both tags with <code>dom.HtmlElement&lt;"input" | "section"&gt;</code>. Projects on 18 only lose the two false refusals above. The corpus script's 404 programs give the same exit codes and the same emitted bytes on both versions, and the 32 example apps pass.</p>

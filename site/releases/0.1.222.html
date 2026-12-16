@@ -4,8 +4,12 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: Reading a field off an unknown value is an error
+title: Object is of type unknown: caught before tsc, with a fix
+description: Glyph 0.1.222 refuses a member read, index or call on a value declared unknown, such as untyped json.parse output, with help naming the check to make.
+related: /answers/early-errors/, /answers/typed-apis/, /catches/
 ---
-            <p><code>json.parse(text)</code> with no type argument gives back an <code>unknown</code>: the text could hold anything, so Glyph makes no claim about its shape. Until now you could still write <code>data.usr.name</code> on it, and Glyph's checker said nothing. The typo, or the missing check, only surfaced when <code>tsc</code> ran under full <code>check</code>, or as a crash at run time.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and has no <code>any</code>; a value of unknown shape is typed <code>unknown</code> and must be checked before use. <code>json.parse(text)</code> with no type argument gives back an <code>unknown</code>: the text could hold anything, so Glyph makes no claim about its shape. Until now you could still write <code>data.usr.name</code> on it, and Glyph's checker said nothing. The typo, or the missing check, only surfaced when <code>tsc</code> ran under full <code>check</code>, or as a crash at run time.</p>
             <p>From 0.1.222, reading a member, indexing, or calling a value declared <code>unknown</code> is error E0265, and the help shows how to check the value first:</p>
 <pre data-check="expect-error E0265"><code>module main
 
@@ -21,7 +25,17 @@ fn name(text: string) -&gt; string {
 // E0265: `data` is `unknown`, so `.usr` cannot be read off it
 // Help: check the value first: `json.parse&lt;T&gt;(text)` or `T.parse(value)`
 // gives a `T`, and a `match` arm with an `is` pattern narrows it</code></pre>
-            <p>This applies to values the program or the standard library declares <code>unknown</code>: the result of an untyped <code>json.parse</code>, a parameter or field typed <code>unknown</code>, a loop over one. It does not apply to values whose type Glyph simply cannot work out, such as an npm value or an <code>extern_ts</code> expression. Those are left to <code>tsc</code>, as before. A chain such as <code>data.usr.name</code> gets one error, at its first step.</p>
+            <p>This applies to values the program or the standard library declares <code>unknown</code>: the result of an untyped <code>json.parse</code>, a parameter or field typed <code>unknown</code>, an element of an <code>Array&lt;unknown&gt;</code>, a read from a <code>Record&lt;string, unknown&gt;</code>, a second name for <code>unknown</code>, a loop over one. It does not apply to values whose type Glyph simply cannot work out, such as an npm value or an <code>extern_ts</code> expression. Those are left to <code>tsc</code>, as before. A chain such as <code>data.usr.name</code> gets one error, at its first step.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> at the same place under full <code>check</code> on 0.1.221 (TS18046 or TS2571), so nothing that passed full <code>check</code> fails now. None of the example apps is affected. To fix one, parse into a declared type (<code>json.parse&lt;User&gt;(text)</code>), or narrow with an <code>is</code> arm before reading.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G381. Reading fields off unparsed JSON is the classic way a typo ships: TypeScript does refuse it under <code>strict</code>, with TS18046, but in Glyph that refusal waited for a full build, so the editor, the MCP server and any tool running Glyph's fast checks saw nothing. One of the site's catch cases, <code>typo-nobody-sees</code>, is exactly this program, and it is now refused by Glyph's own checker.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D65 was amended, and E0265 is new. The rule separates two things that both look untyped: the declared <code>unknown</code>, which is a claim the program makes, and a value Glyph has no type for, which is a gap in what the checker can read. Only the first is refused. Every program it refuses, <code>tsc</code> also refuses (TS18046, TS2571), so this moves an error earlier rather than adding one.</p>
+            <p>Two edge rules came with it. <code>n ?? loose()</code> with <code>n: Nullable&lt;unknown&gt;</code> and an undecided default is now undecided, because <code>tsc</code> types it as <code>any</code>, and refusing reads off it would have been a false E0265. An <code>unknown</code> operand of <code>&amp;&amp;</code> stays E0264's, and a read off one is E0265 alone, so one mistake draws one error. Binder changes were kept out of this release on purpose. G381 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Parse JSON into a declared type, <code>json.parse&lt;User&gt;(text)</code>, or validate with <code>User.parse(value)</code>, and you get a typed value with checked fields. If you parse without a type, Glyph now stops you at the first field you read and tells you which of those two to use, or to narrow with an <code>is</code> arm.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, under <code>check --no-tsc</code> only. Every program it now refuses was already refused by <code>tsc</code> at the same place under full <code>check</code> on 0.1.221 (TS18046 or TS2571), so nothing that passed full <code>check</code> fails now; this was measured by running both versions. Of the corpus script's 404 programs only the <code>typo-nobody-sees</code> catch case moves, and none of the 32 example apps is affected. To fix one, parse into a declared type (<code>json.parse&lt;User&gt;(text)</code>), or narrow with an <code>is</code> arm before reading.</p>

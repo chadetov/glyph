@@ -4,18 +4,29 @@ month: 2026-11
 date: 2026-11-21
 tags: breaking
 headline: A null in an optional field is refused, and the error names the type that accepts it
+title: Optional fields and null: JSON validation that refuses null
+description: Glyph 0.1.152 refuses a null in an optional field f?: T when parsing JSON, so a spread can no longer overwrite a default with null. Nullable&lt;T&gt; accepts it.
+related: /answers/typed-apis/, /answers/codegen/, /from-typescript/
 ---
-            <p>An optional field <code>f?: T</code> now means an absent key or a <code>T</code>. A key holding <code>null</code> is refused unless <code>T</code> is <code>Nullable</code>, and so is a key holding <code>undefined</code> from host code.</p>
-
-            <p>Before this release a <code>null</code> there passed the check and stayed in the value, while the type said <code>number</code>. With <code>type Opts = { timeout_ms?: number }</code>, decoding <code>{"timeout_ms": null}</code> succeeded, <code>{ timeout_ms: 5000, ...opts }</code> overwrote the default with <code>null</code>, and <code>cfg.timeout_ms * 2</code> came out as <code>0</code>. An <code>Option</code> field holding <code>null</code> decoded and then crashed in the first <code>match</code>. Now the decode fails at the field:</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a TypeScript-shaped language that compiles to TypeScript and generates a validator for every type you declare, so <code>json.parse&lt;Opts&gt;(text)</code> returns <code>Ok</code> only for a document that fits <code>Opts</code>.</p>
+<p>An optional field <code>f?: T</code> now means an absent key or a <code>T</code>. A key holding <code>null</code> is refused unless <code>T</code> is <code>Nullable</code>, and so is a key holding <code>undefined</code> from host code (<code>field `timeout_ms` is undefined; omit the key</code>).</p>
+<p>Before this release a <code>null</code> there passed the check and stayed in the value, while the type said <code>number</code>. With <code>type Opts = { timeout_ms?: number }</code>, decoding <code>{"timeout_ms": null}</code> succeeded, <code>{ timeout_ms: 5000, ...opts }</code> overwrote the default with <code>null</code>, and <code>cfg.timeout_ms * 2</code> came out as <code>0</code>. An <code>Option</code> field holding <code>null</code> decoded and then crashed in the first <code>match</code>. Now the decode fails at the field:</p>
 
 <pre><code>[{"path":["timeout_ms"],"message":"field `timeout_ms` is null; declare it `timeout_ms?: Nullable&lt;number&gt;` to accept null","code":"type"}]</code></pre>
 
-            <p>The suggested type always compiles. It follows aliases, so a field typed <code>MaybeInt</code> with <code>type MaybeInt = Option&lt;int&gt;</code> is told <code>Nullable&lt;int&gt;</code>, not the <code>Nullable&lt;MaybeInt&gt;</code> that Glyph would refuse. Where no spelling would work, the message says so instead of guessing. A test compiles every suggestion the suite produces.</p>
+<p>The suggested type always compiles. It follows aliases, so a field typed <code>MaybeInt</code> with <code>type MaybeInt = Option&lt;int&gt;</code> is told <code>Nullable&lt;int&gt;</code>, not the <code>Nullable&lt;MaybeInt&gt;</code> that Glyph would refuse. Where no spelling would work, the message says so instead of guessing. A test compiles every suggestion the suite produces.</p>
+<p>Every way of checking a value gives the same answer: <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>T.is</code>, an <code>is T</code> pattern, <code>T.schema</code> and <code>json.parse_with</code>, at any depth, in arrays, maps, generics and union payloads. To accept null, declare the field <code>f?: Nullable&lt;T&gt;</code>.</p>
 
-            <p>Every way of checking a value gives the same answer: <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>T.is</code>, an <code>is T</code> pattern, <code>T.schema</code> and <code>json.parse_with</code>, at any depth, in arrays, maps, generics and union payloads. To accept null, declare the field <code>f?: Nullable&lt;T&gt;</code>.</p>
+<h2 id="why">Why</h2>
+<p>A check that returns its input unchanged cannot treat <code>null</code> as absence: the <code>null</code> stays in a value whose type says <code>number</code> (G391). This reverses the 0.1.68 rule that read a <code>null</code> in an optional field as absence. Both reasons for that rule are gone: no generator writes a <code>?</code> field expecting null any more, and <code>Nullable</code> is the spelling for "absent, null or a value".</p>
 
-            <p>This reverses the 0.1.68 rule that read a <code>null</code> in an optional field as absence. Both reasons for it are gone: no generator writes a <code>?</code> field expecting null any more, and <code>Nullable</code> is the spelling for "absent, null or a value".</p>
+<h2 id="decisions">Decisions</h2>
+<p>D45 now says that <code>f?: T</code> is an absent own key or a <code>T</code>, that a JSON null there is refused, and that <code>f?: Nullable&lt;T&gt;</code> takes it; D49 points at that rule. One presence helper writes "present" as an own-property test, and every optional-field site uses it, so the routes cannot drift apart. Nothing is copied or mutated, and <code>Nullable</code>, the encoding of <code>Option</code>, required fields, <code>json.stringify</code> and the <code>gen</code> mappings are unchanged.</p>
+<p>The hint names <code>Nullable&lt;X&gt;</code> for a field that ends at <code>Option&lt;X&gt;</code>, because <code>Nullable</code> of an <code>Option</code> under any name is E0227. When the alias chain names a sibling module's own type, which this module may not be able to spell, the suggestion is left out. This closes G391.</p>
 
-            <h3>Breaking</h3>
-            <p>At run time only. <code>json.parse&lt;Opts&gt;("{\"timeout_ms\": null}")</code> is <code>Ok</code> in 0.1.151 and an <code>Err</code> at <code>["timeout_ms"]</code> here, and <code>is</code> answers <code>false</code> on the same input. <code>glyph check</code> gives the same exit code on every program. No file in the repository, none of the 32 example apps and neither outside app we test against decodes a null into an optional field.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>A decoded optional field is either missing or holds a value of its type, so spreading parsed options over defaults is safe again. If an API you consume sends <code>null</code> for missing values, declare those fields <code>Nullable</code>, and the error message tells you the exact spelling. Glyph's own checker still reads an optional field as its type without <code>tsc</code> (G393); this release changes only what the runtime check accepts.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking at run time only. <code>json.parse&lt;Opts&gt;("{\"timeout_ms\": null}")</code> is <code>Ok</code> in 0.1.151 and an <code>Err</code> at <code>["timeout_ms"]</code> here, and <code>is</code> answers <code>false</code> on the same input. <code>glyph check</code> gives the same exit code on every program. Across 15 routes, a <code>null</code>, a host <code>undefined</code>, an absent key and <code>5</code> give <code>Err Err Ok Ok</code>, where the older rule gave <code>Ok Ok Ok Ok</code>. No file in the repository, none of the 32 example apps and neither outside app tested against decodes a null into an optional field.</p>

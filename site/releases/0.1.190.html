@@ -4,18 +4,36 @@ month: 2026-11
 date: 2026-11-26
 tags: breaking
 headline: An interface value is judged the same however its type is written
+title: Interface vs Record assignability: one rule, any spelling
+description: Glyph 0.1.190 judges an interface value the same whether its type is plain or generic, where a record, Record map, Option, Result or Array is declared.
+related: /answers/verifiability/, /releases/0.1.188/, /releases/0.1.197/
 ---
-            <p>A value whose type is an interface reached two different checks depending on how its type was written. A plain interface (<code>HasV</code>) and a generic one applied to an argument (<code>Box&lt;number&gt;</code>) went down separate paths, and they often answered in opposite ways. <code>HasV</code> was refused where a record <code>Ord</code> was declared and passed where a <code>Record&lt;string, number&gt;</code> was. <code>Box&lt;number&gt;</code> did the reverse. The same kind of value got a different verdict because of its spelling.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a stricter TypeScript-like language that emits ordinary TypeScript, and it type-checks your code with its own rules before <code>tsc</code> runs. In 0.1.190 those rules stop giving an interface value two different verdicts depending on how its type is written.</p>
+            <p>A value whose type is an interface reached two different checks. A plain interface (<code>HasV</code>) and a generic one applied to an argument (<code>Box&lt;number&gt;</code>) went down separate paths, and they often answered in opposite ways. <code>HasV</code> was refused where a record <code>Ord</code> was declared and passed where a <code>Record&lt;string, number&gt;</code> was. <code>Box&lt;number&gt;</code> did the reverse. The same kind of value got a different verdict because of its spelling.</p>
 
             <p>Both spellings now go through one rule:</p>
             <ul>
               <li>Where a record with fields, a tagged union or a modeled stdlib type is declared, both are refused (D49). A record with no fields takes both.</li>
-              <li>Where a map with a <code>string</code>, <code>number</code> or <code>int</code> key is declared, both are refused, as <code>tsc</code> refuses them: an interface has no index signature. The exception is a value type Glyph cannot read, an <code>extern_ts</code> or <code>typeof</code> body, which <code>tsc</code> may read as <code>any</code>. That pairing is left to <code>tsc</code>.</li>
+              <li>Where a map with a <code>string</code>, <code>number</code> or <code>int</code> key is declared, both are refused, as <code>tsc</code> refuses them: an interface has no index signature. The exception is a value type Glyph cannot read, an <code>extern_ts</code> or <code>typeof</code> body, which <code>tsc</code> may read as <code>any</code>. That pairing is left to <code>tsc</code>. Under a string-literal union key such as <code>Record&lt;Mode, number&gt;</code>, an interface whose members cover every literal is accepted.</li>
               <li>Where <code>Option</code>, <code>Result</code> or <code>Array</code> is declared, both are refused (G586). <code>tsc</code> refuses these too.</li>
               <li>Where a <code>Nullable</code> is declared, the value is compared with what the <code>Nullable</code> holds. <code>Box&lt;number&gt;</code> where <code>Nullable&lt;Box&lt;number&gt;&gt;</code> is declared was a false refusal and now passes.</li>
             </ul>
 
             <p><code>glyph query assignable</code> gives the same answers. An interface imported from a sibling module is still not judged; that is G541, scheduled for 0.1.197.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. Returning a <code>HasV</code> where <code>Record&lt;string, number&gt;</code> or <code>Option&lt;number&gt;</code> is declared exits 0 under 0.1.189's <code>check --no-tsc</code> and 1 under 0.1.190. <code>tsc</code> already refused both on a full check. Returning a <code>Box&lt;number&gt;</code> where the record <code>Ord</code> is declared exits 0 under both of 0.1.189's checks and 1 now. That is Glyph's own rule for declared records (D49), which <code>tsc</code> does not apply. Across the 376 programs the corpus script measures, the output is identical to 0.1.189.</p>
+<h2 id="why">Why</h2>
+            <p>A type checker whose verdict depends on spelling is a checker you cannot reason about. Renaming <code>HasV</code> to a generic <code>Box&lt;number&gt;</code> should not change whether a program compiles, and here it changed it in both directions. The gap, G536, was filed with 0.1.188, when generic interfaces started being read through their arguments and the split between the two paths became visible. G586 was the same split where <code>Option</code> or <code>Result</code> is declared: <code>Box&lt;number&gt;</code> was refused and <code>HasV</code> passed, though <code>tsc</code> refuses both.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The decision was one rule for both spellings, applied before the name check or the structural walk. Limiting D49, Glyph's nominal rule for declared records, to plain interfaces only was turned down, since the verdict would still change with spelling.</p>
+            <p>Against a declared record, D49 refuses an interface value even where <code>tsc</code> would accept a structural match. That refusal is Glyph's own, kept because a declared record is a named type in Glyph and an interface is a different named type. Against a map, Glyph decides as <code>tsc</code> does. Against <code>Option</code>, <code>Result</code> and <code>Array</code>, both spellings are refused by class, because these are prelude containers. Comparing the interface's members against the <code>{ tag, value }</code> object that <code>Option</code> compiles to was rejected, because that encoding is not a contract (D18). A <code>Nullable</code> is compared through its argument, as D45 says.</p>
+            <p>G490's guard, from 0.1.189, runs before the new rule, so an opaque <code>extern_ts</code> name on either side stays undecided in both spellings. G536 and G586 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Whichever way you write an interface type, plain or generic, Glyph now gives the same answer when you pass its value somewhere. Most of the refusals it adds are ones <code>tsc</code> already made, so they now show up in the editor and under <code>--no-tsc</code> instead of at the end of a full build.</p>
+            <p>One refusal is Glyph's alone: an applied generic interface where a record with fields is declared. If you hit it, declare the parameter as the interface, or build the record from the interface's fields explicitly.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. This was measured by running both versions on the smallest programs. Returning a <code>HasV</code> where <code>Record&lt;string, number&gt;</code> or <code>Option&lt;number&gt;</code> is declared exits 0 under 0.1.189's <code>check --no-tsc</code> and 1 under 0.1.190. <code>tsc</code> already refused both on a full check. Returning a <code>Box&lt;number&gt;</code> where the record <code>Ord</code> is declared exits 0 under both of 0.1.189's checks and 1 now. That is Glyph's own rule for declared records (D49), which <code>tsc</code> does not apply. Across the 376 programs the corpus script measures, the output is identical to 0.1.189.</p>
+            <p>If an error appears, it is E0204 at the value. Change the declared type or the value's type so they agree.</p>

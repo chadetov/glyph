@@ -3,12 +3,28 @@ version: 0.1.191
 month: 2026-11
 date: 2026-11-26
 headline: E0225 fires only when a stale value reaches the write
+title: Lost update after await: fewer false alarms from E0225
+description: Glyph 0.1.191 narrows E0225, its lost-update check for async code, so a write that re-reads the value after the await is no longer refused.
+related: /answers/state/, /answers/verifiability/, /releases/0.1.192/
 ---
-            <p>E0225 catches a lost update in async code: a value is read from a place, the function waits on an <code>await</code>, and then the place is written with something computed from the old value. Anything that changed the place during the wait is overwritten. The rule fired whenever a place was read before an <code>await</code> and written after it, even when the written value did not come from that earlier read. <code>let now = c[0]</code> after the <code>await</code>, then <code>mut c[0] = now + f</code>, was refused, and so was <code>mut a.balance = a.balance + f</code> written entirely after the wait. Both read the place again after the <code>await</code>, so no update can be lost.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language you write like TypeScript and compile to TypeScript, and among the checks it adds is E0225, which catches a lost update in async code. This small release makes that check stop refusing correct programs.</p>
+            <p>The bug E0225 looks for: a value is read from a place, the function waits on an <code>await</code>, and then the place is written with something computed from the old value. Anything that changed the place during the wait is overwritten. The rule fired whenever a place was read before an <code>await</code> and written after it, even when the written value did not come from that earlier read. <code>let now = c[0]</code> after the <code>await</code>, then <code>mut c[0] = now + f</code>, was refused, and so was <code>mut a.balance = a.balance + f</code> written entirely after the wait. Both read the place again after the <code>await</code>, so no update can be lost.</p>
 
-            <p>Now E0225 fires only when the written value mentions something read from the place before the <code>await</code>, directly or through <code>let</code> bindings computed from it. <code>let first = c[0]</code>, <code>let x = first * 2</code>, <code>await</code>, <code>mut c[0] = x</code> is still refused through <code>x</code>, with the original read underlined. Every write the rule caught for a real reason before still fires.</p>
+            <p>Now E0225 fires only when the written value mentions something read from the place before the <code>await</code>, directly or through <code>let</code> bindings computed from it. <code>let first = c[0]</code>, <code>let x = first * 2</code>, <code>await</code>, <code>mut c[0] = x</code> is still refused through <code>x</code>, with the original read underlined. Every write the rule caught for a real reason before still fires, including the reads through <code>array.get</code> and <code>record.get</code>, and the one-statement form <code>mut c.n = await f(c.n)</code> is unchanged.</p>
 
-            <p>One miss is deliberate. A binding that some <code>mut</code> later reassigns carries no taint, so a stale value passed through one is not reported. The checker prefers missing that case to refusing correct code.</p>
+<h2 id="why">Why</h2>
+            <p>The fix E0225's own help suggests is to read the value again after the <code>await</code>. Before this release, doing exactly that still drew the error whenever the same place had also been read earlier in the function. A check that refuses its own suggested fix trains people to work around it, which defeats the point of having it.</p>
+            <p>The gap was G516. The field form of the rule had behaved this way since it shipped, and 0.1.180 carried the same behaviour to index writes like <code>c[0]</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>No. This release only removes refusals. The probe program exits 1 under 0.1.190's <code>check --no-tsc</code> and full <code>check</code>, and 0 under 0.1.191. Across the 376 programs the corpus script measures, the output is identical to the previous release.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D90 is the new rule, added under D43, the decision that introduced the lost-update check. The check now follows values, not places: a read of a place taints the <code>let</code> it initializes, and any <code>let</code> initialized from a tainted one. The write fires only when its value mentions a tainted binding whose read came before an <code>await</code>.</p>
+            <p>One miss is deliberate. A binding that some <code>mut</code> later reassigns carries no taint, so a stale value passed through one is not reported. The decision preferred missing that case to refusing correct code. A write still clears the place, so a value written twice is reported once.</p>
+            <p>This release removes refusals from a shipped rule, so it shipped on its own rather than alongside a change that adds refusals. G516 closed with it. The async-lambda case, where E0225 did not look inside a lambda at all, was left for G517 in the next release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write async code that reads shared state, waits, and writes it back, E0225 still stops you writing a stale value. When you fix the code by reading the value fresh after the <code>await</code>, the error now goes away, as it should. If you had worked around a false E0225 by restructuring a function, that workaround is no longer needed.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. This release only removes refusals. The probe program exits 1 under 0.1.189's <code>check --no-tsc</code> and full <code>check</code>, and 0 under 0.1.191; <code>tsc</code> reports nothing on it. No probe and no corpus program is refused here and accepted by the previous release. Across the 376 programs the corpus script measures, the output is identical.</p>
+            <p>No source change is needed.</p>

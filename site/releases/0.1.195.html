@@ -3,12 +3,28 @@ version: 0.1.195
 month: 2026-11
 date: 2026-11-26
 headline: Stdlib functions with an optional parameter are published as their call forms
+title: Optional parameters in stdlib signatures, as call forms
+description: Glyph 0.1.195 publishes eight stdlib functions that take an optional last argument, such as string.pad_end, as one signature per legal call form.
+related: /answers/generated-docs/, /answers/tooling/, /releases/0.1.194/
 ---
-            <p>A few stdlib functions take an optional last argument: <code>string.pad_end</code>, <code>pad_start</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>array.slice</code> and <code>json.stringify</code>, plus <code>set.create</code> and <code>collections.deque</code>. <code>glyph llms</code> and <code>AGENTS.md</code> printed each one with a single signature in which every parameter looked required. An agent reading <code>fn(string, number, string) -&gt; string</code> for <code>pad_end</code> had no way to know the third argument could be left out. Glyph's function types cannot spell an optional parameter, so no single signature was right.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-shaped language that compiles to TypeScript and ships a typed standard library, whose signatures it also publishes as data through <code>glyph llms</code>. This is a small release that corrects how eight of those signatures are published. No checking rule changed.</p>
+            <p>A few stdlib functions take an optional last argument: <code>string.pad_end</code>, <code>pad_start</code>, <code>string.slice</code>, <code>string.index_of</code>, <code>array.slice</code> and <code>json.stringify</code>, plus <code>set.create</code> and <code>collections.deque</code>. <code>glyph llms</code> and <code>AGENTS.md</code> printed each one with a single signature in which every parameter looked required. Someone reading <code>fn(string, number, string) -&gt; string</code> for <code>pad_end</code> had no way to know the third argument could be left out. Glyph's function types cannot spell an optional parameter, so no single signature was right.</p>
 
             <p>These eight rows now publish their call forms instead, shortest first. <code>pad_end</code> is listed as <code>fn(string, number) -&gt; string</code> and <code>fn(string, number, string) -&gt; string</code>. In <code>glyph llms --json</code> each row carries <code>call_forms</code>, <code>signature: null</code>, and a <code>signature_absent</code> sentence that says which parameter may be left out. <code>json.stringify</code> keeps its <code>?</code> slots and its <code>signature_partial</code> note.</p>
 
-            <p>The checker already enforced these rows: a missing or extra argument is E0213, and a <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is E0200. <code>AGENTS.md</code> still told agents the rows were untyped (G626), and that paragraph is rewritten to say they are modeled and to read <code>call_forms</code>.</p>
+            <p>The checker already enforced these rows: a missing or extra argument is E0213, and a <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is E0200. <code>AGENTS.md</code> still said the rows were untyped (G626), and that paragraph is rewritten to say they are modeled and to read <code>call_forms</code>. The same claim is corrected in the stdlib reference and the spec.</p>
 
-            <h3>Breaking</h3>
-            <p>No. No program changes its exit code. <code>pad_end(s, 4)</code> and <code>pad_end(s, 4, "-")</code> pass under 0.1.194 and 0.1.195 alike. Across the 376 programs the corpus script measures, the output is identical to 0.1.194. What changes is the published signature data for these eight rows.</p>
+<h2 id="why">Why</h2>
+            <p>The published signature is what a reader, or a tool built on <code>glyph llms --json</code>, uses to write a call without opening the source. A signature that marks an optional argument as required leads to calls that pass a needless value, and the old text claiming the rows were untyped told readers the compiler would not catch a misuse it does catch. The gap was G308: the display code dropped the optional flag because no Glyph function type can carry it.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D93 is the rule: a stdlib row with an optional trailing parameter publishes one complete function type per legal arity, rather than a single signature that would be wrong for one of them. Adding optional parameters to Glyph's function types just to print these rows was not the change made; the language stays as it is, and the data says what the type cannot.</p>
+            <p>A unit test reads the list of such rows off the checker's table and pins it, so a row that gains an optional parameter fails the test until it is named. The repository's signature check now treats such a row as its longest form with the omittable parameters optional, which is the row the checker enforces, so its seven exemptions for G308 are gone. Coverage counts did not move: a row is modeled when every form is complete. G308 and G626 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you read the generated stdlib reference or consume <code>glyph llms --json</code>, these eight functions now show every way they can be called. If you parse that JSON, expect <code>signature</code> to be <code>null</code> on these rows and read <code>call_forms</code> instead. Your Glyph code is unaffected.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. No program changes its exit code. <code>pad_end(s, 4)</code> and <code>pad_end(s, 4, "-")</code> pass under 0.1.194 and 0.1.195 alike, with <code>check --no-tsc</code> and full <code>check</code>, and the <code>index_of</code> match without <code>None</code> fails under both. Across the 376 programs the corpus script measures, the output is identical to 0.1.194. What changes is the published signature data for these eight rows: each loses its <code>signature</code> and gains <code>signature_absent</code> and <code>call_forms</code>.</p>
+            <p>Only a script that reads <code>signature</code> from <code>glyph llms --json</code> for one of these functions needs a change.</p>

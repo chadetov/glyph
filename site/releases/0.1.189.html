@@ -3,12 +3,30 @@ version: 0.1.189
 month: 2026-11
 date: 2026-11-25
 headline: A type written with extern_ts or typeof is left to tsc
+title: extern_ts and typeof types no longer refused against unions
+description: Glyph 0.1.189 stops refusing a type written with extern_ts or typeof where a union, record or tagged union is declared, and lets tsc decide it.
+related: /answers/vs-tooled-ts/, /answers/verifiability/, /releases/0.1.188/
 ---
-            <p>Glyph refused some programs that TypeScript accepts. With <code>type Raw = extern_ts("\"read\"")</code> and <code>type Mode = "read" | "write"</code>, returning a <code>Raw</code> where a <code>Mode</code> is declared was E0204. So was an <code>extern_ts("any")</code> where a record or a tagged union is declared. The refusal came from the rule that compares two declared types by name: it read <code>Raw</code> and <code>Mode</code> as two different declarations. But Glyph cannot see what an <code>extern_ts</code> or <code>typeof</code> body stands for, so it has no grounds to say they differ.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph compiles a TypeScript-like language with no <code>any</code> to plain TypeScript, and checks it with its own rules before <code>tsc</code> sees the output. This is a small release that removes a class of false errors from those rules.</p>
+            <p>Glyph refused some programs that TypeScript accepts. With <code>type Raw = extern_ts("\"read\"")</code> and <code>type Mode = "read" | "write"</code>, returning a <code>Raw</code> where a <code>Mode</code> is declared was E0204. So was an <code>extern_ts("any")</code> where a record or a tagged union is declared, a record where an <code>extern_ts</code> name was declared, and <code>Raw</code> where <code>extern_ts("string")</code> was declared. The refusal came from the rule that compares two declared types by name: it read <code>Raw</code> and <code>Mode</code> as two different declarations. But Glyph cannot see what an <code>extern_ts</code> or <code>typeof</code> body stands for, so it has no grounds to say they differ.</p>
 
             <p>Now any pairing with a name whose body is <code>extern_ts</code> or <code>typeof</code>, on either side, is left undecided, and <code>tsc</code> decides it on the full check. That holds at a <code>return</code>, an annotated <code>let</code>, an argument, and inside <code>Array&lt;...&gt;</code>. <code>glyph query assignable</code> and the <code>glyph_assignable</code> tool answer UNDETERMINED for these pairings, with a reason, where they answered WILL_FAIL.</p>
 
-            <p>A real <code>unknown</code> is not affected. <code>type U = unknown</code> where <code>Mode</code> or a record is declared is still E0204, and so is a <code>string</code> where <code>Mode</code> is declared.</p>
+            <p>A real <code>unknown</code> is not affected. <code>type U = unknown</code> where <code>Mode</code> or a record is declared is still E0204, and so is a <code>string</code> where <code>Mode</code> is declared, a literal that <code>Mode</code> does not hold, and a record where a tagged union is declared.</p>
 
-            <h3>Breaking</h3>
-            <p>No. This release only removes refusals. The probe program exits 1 under 0.1.188's <code>check --no-tsc</code> and 0 under 0.1.189. Across the 376 programs the corpus script measures, the only difference is this release's own test fixture, where two E0204s are gone.</p>
+<h2 id="why">Why</h2>
+            <p><code>extern_ts</code> is Glyph's escape hatch: a type or expression written in TypeScript and passed through unread. <code>typeof</code> derives a type from a value, as in <code>z.infer&lt;typeof schema&gt;</code>. Both exist so you can use real npm libraries without writing every type twice. A checker that refuses such a type on a guess makes the escape hatch unusable in exactly the places it is needed, and a refusal the compiler cannot justify teaches people to distrust its errors.</p>
+            <p>The gap, G490, was found while building an earlier release, when a test needed a value the checker could not decide other than <code>unknown</code>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D29 makes an <code>extern_ts</code> body opaque to Glyph's checker, and D32 does the same for a <code>typeof</code> type. The nominal rule, D49, compares two declared types by their names. Those two decisions had collided: D49 counted an opaque name as a declaration it could compare. The fix gives D29 and D32 priority. A pairing involving an opaque name is undecided by Glyph, as it already was against a primitive, and <code>tsc</code> gets the final word.</p>
+            <p>The refusal was first thought to come from the string-literal union rule. It came from the nominal rule, which reached further than the first report: records and tagged unions were affected too. All of those cases are fixed here. G490 closed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you use <code>extern_ts</code> to type something Glyph cannot express, or derive a type with <code>typeof</code>, values of that type now flow into your declared unions and records without a false E0204. <code>tsc</code> still checks them on a full <code>glyph check</code> or <code>glyph build</code>, so a mismatch is still caught, by the tool that can read the TypeScript.</p>
+            <p>Under <code>check --no-tsc</code> alone, these pairings are no longer checked at all. Glyph cannot read the type, so it does not judge it, and the query tools now say UNDETERMINED rather than guessing.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. This release only removes refusals. The probe program exits 1 under 0.1.188's <code>check --no-tsc</code> and 0 under 0.1.189; under full <code>check</code> it exits 1 on both, on this release for <code>tsc</code>'s own TS2322 on one line. Across the 376 programs the corpus script measures, the only difference is this release's own test fixture, where two E0204s are gone.</p>
+            <p>No source change is needed. Change the pinned version and reinstall.</p>

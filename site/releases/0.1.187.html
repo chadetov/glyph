@@ -4,10 +4,13 @@ month: 2026-11
 date: 2026-11-25
 tags: breaking
 headline: A project can ban an import path and name its own wrapper
+title: Ban an npm import in favour of your wrapper, in the compiler
+description: Glyph 0.1.187 lets package.json ban an import path, such as raw axios, and name the module to use instead. A banned import is a compile error.
+related: /answers/banned-imports/, /answers/imports/, /answers/upgrades/
 ---
-            <p>A team that wraps a library, say its own HTTP client with retries and auth over <code>axios</code>, had no way to stop an agent from importing the raw library next to the wrapper. The import compiled, and the only defence was a code review that noticed it.</p>
-
-            <p><code>package.json</code> can now say so under the <code>glyph</code> key:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that looks like TypeScript and compiles to it, with a stricter checker in front of <code>tsc</code>. From 0.1.187 a project can ban an import path in its <code>package.json</code> and name the module to use instead, and the compiler refuses the banned import.</p>
+            <p>The case it is for: a team that wraps a library, say its own HTTP client with retries and auth over <code>axios</code>, had no way to stop someone importing the raw library next to the wrapper. The import compiled, and the only defence was a code review that noticed it. <code>package.json</code> can now say so under the <code>glyph</code> key:</p>
 
             <pre><code>"glyph": {
   "src": "src",
@@ -17,12 +20,25 @@ headline: A project can ban an import path and name its own wrapper
   }
 }</code></pre>
 
-            <p>An import of <code>axios</code>, or of any path under it, outside <code>http/client</code> is E0115 at the import path, and so is <code>std/fs</code> outside <code>storage</code> and <code>migrations/</code>. The help names the module to import instead and the <code>glyph query exports --module</code> command that lists what it offers. It never suggests adding the importing file to <code>allow_in</code>. The same specifier quoted inside an <code>extern_ts</code> body is E0115 as well, so the escape hatch does not reopen the door. <code>check</code>, <code>build</code>, the language server and the MCP <code>glyph_diagnostics</code> tool all report it, and each re-reads the manifest after an edit without a restart.</p>
+            <p>An import of <code>axios</code>, or of any path under it, outside <code>http/client</code> is E0115 at the import path, and so is <code>std/fs</code> outside <code>storage</code> and <code>migrations/</code>. The help names the module to import instead and the <code>glyph query exports --module</code> command that lists what it offers. It never suggests adding the importing file to <code>allow_in</code>. The same specifier quoted inside an <code>extern_ts</code> body is E0115 as well, so the escape hatch does not reopen the door. A scoped package such as <code>@scope/pkg/sub</code> under a ban on <code>@scope/pkg</code>, and a Node builtin written by its bare name, are caught the same way.</p>
+            <p><code>check</code>, <code>build</code>, the language server and the MCP <code>glyph_diagnostics</code> tool all report it, and each re-reads the manifest after an edit without a restart.</p>
 
             <h3>The <code>glyph</code> key is now checked</h3>
-            <p>The <code>glyph</code> key used to accept anything. It is now a closed schema with four keys: <code>src</code>, <code>banned_imports</code>, and <code>glyph publish</code>'s <code>imports</code> and <code>audit</code>. An unknown key or field, a <code>src</code> that is not a string, a <code>use</code> that names no project module, <code>std/</code> module or declared dependency, a <code>use</code> that is itself banned, and an <code>allow_in</code> entry that names nothing are E0116. The error is reported in <code>package.json</code> at the key, with its JSON path.</p>
+            <p>The <code>glyph</code> key used to accept anything. It is now a closed schema with four keys: <code>src</code>, <code>banned_imports</code>, and <code>glyph publish</code>'s <code>imports</code> and <code>audit</code>. An unknown key or field, a <code>src</code> that is not a string, a <code>use</code> that names no project module, <code>std/</code> module or declared dependency, a <code>use</code> that is itself banned, and an <code>allow_in</code> entry that names nothing are E0116. The error is reported in <code>package.json</code> at the key, with its JSON path. A <code>glyph</code> key whose value Glyph does not read still marks the directory as a project, so <code>"src": 5</code> is E0116 rather than a warning that the directory stopped being a project.</p>
 
-            <p>Two edges are filed. A <code>package.json</code> that does not parse loses its bans along with the rest of the key (G551), and no query verb lists a project's bans yet (G552).</p>
+<h2 id="why">Why</h2>
+            <p>A wrapper is a decision the team already made: every request goes through retries and auth, every file write goes through one storage module. Nothing in TypeScript enforces that decision. A lint rule can, but it lives outside the type checker, it can be switched off per line, and it does not look inside the strings an escape hatch passes to TypeScript. Putting the rule in the compiler means the same check runs in the editor, in <code>glyph check</code> and in CI, and the message says what to import instead.</p>
+            <p>Closing the schema of the <code>glyph</code> key follows from the ban. A ban misspelled as <code>banned_import</code> would otherwise be ignored without a word, and the project would believe it had a rule it did not have.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes, for a project that writes a key under <code>glyph</code> that Glyph does not read. <code>"glyph": {"src": "src", "bogus": 1}</code> exits 0 under 0.1.186's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.187 with E0116. No tracked or outside <code>package.json</code> we test against writes one. Across the 376 programs the corpus script measures, the output is identical to 0.1.186.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D74 is the ban: a key bans its own path and every path under it, <code>use</code> names the replacement, <code>reason</code> is an optional line shown in the error, and <code>allow_in</code> lists the modules or directories that may still import the path. E0115 replaces the E0104 a missing package would also get, so one import draws one error.</p>
+            <p>The help never points at <code>allow_in</code>. Widening the exception is the one fix that defeats the rule, so the compiler only suggests the replacement. The set of known keys includes <code>glyph publish</code>'s <code>imports</code> and <code>audit</code>, which were left out of the first list; closing the schema without them would have refused a key that already shipped. A test holds the validator's key lists equal to the fields the configuration types read, in both directions, so the two cannot drift apart.</p>
+            <p>Two edges were filed. A <code>package.json</code> that does not parse loses its bans along with the rest of the key, and the build only warns (G551). No query verb lists a project's bans yet, so you learn them by reading the manifest or by meeting E0115 (G552).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If your codebase has a wrapper that everyone is supposed to use, you can write that rule down once in <code>package.json</code> and have the compiler hold it for every file, including files written in a hurry or generated by a tool. Someone who reaches for the raw library gets an error at the import, with the module to use instead and a command to see what that module exports.</p>
+            <p>If you keep notes or settings of your own under the <code>glyph</code> key, they now draw E0116, and they need to move somewhere else in the manifest.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, for a project that writes a key under <code>glyph</code> that Glyph does not read. This was measured by running both versions: <code>"glyph": {"src": "src", "bogus": 1}</code> exits 0 under 0.1.186's <code>check --no-tsc</code> and full <code>check</code>, and 1 under 0.1.187 with E0116. No tracked or outside <code>package.json</code> we test against writes one. Across the 376 programs the corpus script measures, the output is identical to 0.1.186.</p>
+            <p>To upgrade, remove any unknown key from the <code>glyph</code> object in <code>package.json</code>, then change the pinned version. Adding a ban is optional.</p>

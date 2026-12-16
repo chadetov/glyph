@@ -2,9 +2,13 @@
 version: 0.1.46
 month: 2026-08
 date: 2026-08-05
+headline: std/http can serve a web page, not just JSON
+title: Serve HTML, set headers and send a 302 redirect in std/http
+description: Glyph 0.1.46 gives std/http responses headers, adds html, redirect, with_header and form parsing, and strips header bytes that split or crash a response.
+related: /answers/web-serving/, /answers/typed-apis/, /releases/0.1.44/
 ---
-            <h3><code>std/http</code> can serve a web page, not just JSON</h3>
-            <p>A response was <code>{ status, body }</code> with nowhere to put a header, and the server chose the content type from the body's shape: a string went out as <code>text/plain</code>, anything else as JSON. So a 302 <code>Location</code> and a <code>text/html</code> page were both unspellable, and the only way to serve a browser was to write your own server on <code>node:http</code> in a hand-written <code>.ts</code> file, which puts your entire request path outside the type checker. A URL shortener in the repo was doing exactly that, in 121 lines it should never have had to write.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, with a small HTTP server in its standard library. Before 0.1.46 a response was <code>{ status, body }</code> with nowhere to put a header, and the server chose the content type from the body's shape: a string went out as <code>text/plain</code>, anything else as JSON. So a 302 <code>Location</code> and a <code>text/html</code> page were both unspellable, and the only way to serve a browser was to write your own server on <code>node:http</code> in a hand-written <code>.ts</code> file, which puts your entire request path outside the type checker. A URL shortener in the repository was doing exactly that, in 121 lines it should never have had to write.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>Response</code> carries <code>headers: Record&lt;string, string&gt;</code>, and three constructors build one: <code>html(status, body)</code>, <code>redirect(status, location)</code>, and <code>with_header(resp, name, value)</code>, which returns a new response because Glyph has no record-field mutation. The field is required rather than optional, so reading <code>resp.headers</code> never needs an absence check.</li>
               <li><span class="tag added">Added</span> <code>form(req)</code> parses an <code>x-www-form-urlencoded</code> body into a <code>Record&lt;string, string&gt;</code>, decoding <code>+</code> as a space along with percent escapes. It reads the raw body, so <code>req.body</code> is unchanged for handlers that parse it themselves.</li>
@@ -13,3 +17,16 @@ date: 2026-08-05
               <li><span class="tag known">Known</span> There is no percent encoding for building a URL, so the shortener still hand-writes <code>url_encode</code>. On the client side there is still no request timeout, no redirect policy, no <code>head</code>, and no final URL after a redirect.</li>
               <li><span class="tag added">Added</span> <code>examples/apps/shortlink/main.glyph</code> is rewritten with the shim deleted: 615 lines to 494, imports nothing outside <code>std</code>, and still serves the form, the HTML, and the 302.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>Serving a page, redirecting after a form post and setting a cookie are basic web work. When the standard library cannot express them, the server moves into hand-written TypeScript and everything it touches loses Glyph's checks. The emoji crash is a good example of why the boundary matters: Node's <code>writeHead</code> throws on characters it will not write, outside the server's error handling, so a redirect to a URL a user typed with an emoji in it brought the process down.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p><code>headers</code> is required because nothing in the repository built a <code>Response</code> literal directly, so the field could not be forgotten and never needs an absence check. <code>json</code> and <code>text</code> keep their signatures and set their own content type. Header values have every character outside tab, printable ASCII and Latin-1 removed: stripping only CR and LF would have closed response splitting and left the crash open. On the client side, response header names are now lowercased, which closes the visible half of G52. A key repeated in a form body keeps the last value.</p>
+            <p>The release describes its main gain as abstraction that buys verifiability: a boundary that had to be TypeScript moves back inside the checker, and a redirect or a content type has one spelling you can search for. <code>serve</code> stays pending while the server listens, so <code>main</code> needs no loop to stay alive, and a failure to bind comes back as an <code>Err</code>. An integration test drives a Glyph handler and checks the bytes on the wire, injected CR and LF and an emoji included.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A small web app with HTML pages, forms and redirects can be written entirely in Glyph. This is an old release; the HTTP client gained timeouts and a browser-safe version in later releases, so use the newest one.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Programs that built responses through <code>json</code> and <code>text</code> send the same bytes as before. Code that built a <code>Response</code> as a literal, or a hand-written server that declared its own, needs a <code>headers</code> field now; use the constructors instead.</p>

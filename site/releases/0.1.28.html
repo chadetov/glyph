@@ -2,8 +2,27 @@
 version: 0.1.28
 month: 2026-07
 date: 2026-07-26
+headline: std/decimal, exact base-10 arithmetic for money
+title: Exact decimal arithmetic for money where 0.1 + 0.2 is 0.3
+description: Glyph 0.1.28 adds std/decimal: exact base-10 fixed-point math over BigInt, so money never touches a float. Parsing returns a Result instead of a NaN.
+related: /answers/finance/, /answers/language/, /releases/0.1.29/
 ---
-            <h3>Exact money math</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, built to make mistakes visible to whoever reviews the code. 0.1.28 adds one standard-library module, <code>std/decimal</code>, for arithmetic that must be exact.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>std/decimal</code>, exact base-10 fixed-point over BigInt: <code>0.1 + 0.2</code> is exactly <code>0.3</code>, with no precision loss past 2^53. Construction validates and returns a <code>Result</code>; operations are methods (<code>price.add(tax)</code>). Money is never a float.</li>
             </ul>
+            <p>A <code>Decimal</code> is an arbitrary-precision integer together with a number of fractional digits. Addition, subtraction and multiplication are exact. Division takes the scale you want the result in and rounds half away from zero. <code>decimal("10.50")</code> parses a string and returns a <code>Result</code>, so bad input is an <code>Err</code> rather than a silent <code>NaN</code>. The module also has <code>from_int(units, scale)</code>, <code>round</code>, <code>neg</code>, <code>abs</code>, <code>cmp</code>, <code>eq</code>, <code>is_zero</code>, <code>is_negative</code>, <code>scale</code>, <code>to_string</code>, and a lossy <code>to_number</code> for display only.</p>
+
+<h2 id="why">Why</h2>
+            <p>JavaScript's <code>number</code> is a binary floating-point value. <code>0.1 + 0.2</code> is not <code>0.3</code>, and whole numbers lose precision past 2<sup>53</sup>. Neither is acceptable for money, and both are easy to miss in review because the code looks correct. Of the things that keep a language out of financial software, this was the purely technical one the project could fix itself.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Operations are methods, <code>price.add(tax)</code> rather than <code>price + tax</code>, because Glyph has no operator overloading and does not plan to add it. The rounding rule for division is fixed and stated, and the scale is always explicit, so a reader can see where precision is set. Construction returns a <code>Result</code> because a decimal parsed from user input can be malformed, and that should be handled, not discovered later as <code>NaN</code>. Correctness is checked in CI by a program that computes known results, including the float case, half-up rounding, negatives and values past 2<sup>53</sup>, and exits with its count of wrong answers. No D-decision was added; it is a library.</p>
+            <p>This was the first of a planned set of finance items. The next three releases added an exact <code>bigint</code> type (D38), refinement types with <code>where</code> (D39), and taint tracking.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Prices, balances and tax can be computed in Glyph without a float ever touching them, and without pulling in a third-party decimal library. Keep <code>to_number</code> for display; anything that feeds another calculation should stay a <code>Decimal</code>. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release only adds a module, so nothing in it refuses a program 0.1.27 accepted. No source change is needed.</p>

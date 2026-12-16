@@ -2,9 +2,29 @@
 version: 0.1.27
 month: 2026-07
 date: 2026-07-26
+headline: @types packages resolve, std/sqlite checks under @types/node, and a databases guide
+title: Fix TS7016 for pg, react and express: @types now resolve
+description: Glyph 0.1.27 resolves @types companions so pg, react and express type-check instead of TS7016, fixes std/sqlite under @types/node, adds a DB guide.
+related: /answers/imports/, /answers/typed-apis/, /releases/0.1.26/
 ---
-            <h3>Real database interop, and two bugs it surfaced</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and checks npm packages against the types they publish. 0.1.27 fixes two interop bugs that writing a databases guide turned up, and adds the guide.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>std/sqlite</code> is <code>tsc</code>-clean under <code>@types/node</code>, and a JS-only package's <code>@types/&lt;pkg&gt;</code> companion now resolves, so <code>pg</code>, <code>react</code>, and <code>express</code> type-check instead of reporting an implicit <code>any</code>.</li>
-              <li><span class="tag added">Added</span> A databases guide proving Postgres and MongoDB work end to end; every program in it was compiled against the real client types first.</li>
+              <li><span class="tag added">Added</span> A databases guide showing Postgres and MongoDB working end to end; every program in it was compiled against the published client types first.</li>
             </ul>
+            <p>The <code>@types</code> bug was in the <code>tsconfig</code> Glyph generates. Its <code>"*"</code> path listed the bare package before the <code>@types</code> companion, and TypeScript stops at the first candidate that resolves to a module, even one without types. A package that ships JavaScript and keeps its types in <code>@types/*</code> (<code>pg</code>, <code>react</code>, <code>express</code>, <code>lodash</code>) resolved to its untyped <code>.js</code>, and <code>tsc</code> reported TS7016. The <code>std/sqlite</code> bug was that the wrapper passed its parameters to <code>node:sqlite</code> as <code>ReadonlyArray&lt;unknown&gt;</code>, which the bundled declarations accepted and <code>@types/node</code> itself did not.</p>
+            <p>The guide covers SQLite through <code>std/sqlite</code>, Postgres with <code>new Pool</code> and validated rows, MongoDB with <code>new MongoClient</code> and validated documents, and the Redis and MySQL clients that are built by factory functions.</p>
+
+<h2 id="why">Why</h2>
+            <p>Both bugs hit common setups. Most projects install <code>@types/node</code>, so most projects using <code>std/sqlite</code> would have seen its emitted file fail <code>tsc</code>; it only passed in a project without it. And a large part of the npm ecosystem keeps its types in a separate <code>@types</code> package, so the path order made those packages look untyped. The guide was written to show the database story working rather than claim it, and it only describes what type-checks.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The <code>tsconfig</code> now tries <code>@types/&lt;pkg&gt;</code> first. A package that ships its own types has no <code>@types</code> entry, so it falls through to its own declarations as before. For <code>std/sqlite</code>, the parameters are asserted at the one place the wrapper meets the platform, so it checks the same against either set of declarations. Each fix has a regression test, including one that builds a typeless package with an <code>@types</code> companion and runs <code>tsc</code>. No D-decision was added.</p>
+            <p>The guide also documents a limit found while writing it: <code>await</code> applied to the innermost call of a chain, so a fluent call like MongoDB's <code>find(...).toArray()</code> needed the cursor on its own line first. Making <code>await</code> apply to the outermost promise-returning call was filed for later; 0.1.32 shipped it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you installed <code>@types/pg</code> or <code>@types/express</code> and still got TS7016 from a Glyph build, this is the fix. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. Both fixes make <code>tsc</code> accept code it rejected under 0.1.26. Once <code>@types</code> resolves, though, <code>tsc</code> checks your calls into those packages against their declared types instead of <code>any</code>, so a call that was wrong all along can now be reported. Fix the call it names.</p>

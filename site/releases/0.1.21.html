@@ -2,8 +2,28 @@
 version: 0.1.21
 month: 2026-07
 date: 2026-07-26
+headline: An imported union's payload binds as the whole object
+title: Fix TS2339 on .value when matching an imported union
+description: Glyph 0.1.21 is a small fix release: a Variant(v) pattern on a union imported from another module bound v.value and failed tsc. It now binds the object.
+related: /answers/verifiability/, /answers/imports/, /releases/0.1.23/
 ---
-            <h3>Cross-module payload-binding fix</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that reads like TypeScript and compiles to it, with tagged unions and exhaustive <code>match</code> built in. 0.1.21 is a small release with one compiler fix, to how a <code>match</code> on a union from another module binds its payload.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> A <code>Variant(v)</code> pattern that binds the whole payload emitted <code>v.value</code> and failed <code>tsc</code> when the union was imported from another module. The whole object now binds correctly across a module boundary.</li>
             </ul>
+            <p>Some background on why there are two shapes. A variant with a single value, such as <code>Ok(x)</code>, is emitted as an object with a <code>value</code> field. A variant whose payload is a record is emitted flat, as <code>{ tag, ...fields }</code>, so binding the whole payload to <code>v</code> must bind the object itself. Inside one module the emitter knew which shape a variant had. Across a module boundary it saw no concrete type for the union, fell back to the single-value shape, and wrote <code>v.value</code>, which <code>tsc</code> rejected with TS2339.</p>
+            <p>The release also added ten example programs written in Glyph alone: a URL parser, bignum and rational arithmetic, a UTF-8 codec, graph algorithms, edit distance, a precedence-climbing calculator, a binary heap, bit manipulation and a frequency counter. Several use the bitwise operators added in 0.1.20.</p>
+
+<h2 id="why">Why</h2>
+            <p>This was a miscompile of valid code: a program correct in Glyph produced TypeScript that did not type-check. It only appeared once a union was declared in one file and matched in another, which is the normal layout as soon as a project has more than one module. Writing the example programs is what turned it up.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The build now collects a project-wide list of record-payload variants, keyed by module and variant name. When the emitter meets an imported variant, it follows the import back to the module that declares it and looks the variant up there, so it binds the whole object. A cross-module regression test covers it. No D-decision was added; the behaviour is the one already specified for record payloads.</p>
+            <p>This was one of several bugs with the same root: in a consuming module, an imported union's type was not known. 0.1.23 fixed two more of them in <code>match</code>, and later releases gave imported types a proper identity.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you matched an imported union with <code>Variant(v)</code> and got TS2339 on <code>.value</code>, this release fixes it. Before it, destructuring the fields (<code>Variant({ a, b })</code>) was the workaround. This is an old release; use the newest version for a project today.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The fix changes only the TypeScript emitted for code that failed <code>tsc</code> under 0.1.20, so it accepts programs rather than refusing them. No source change is needed.</p>

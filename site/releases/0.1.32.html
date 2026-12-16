@@ -2,9 +2,29 @@
 version: 0.1.32
 month: 2026-07
 date: 2026-07-26
+headline: await on a fluent chain, and discriminated unions from a .d.ts
+title: Await a fluent chain like MongoDB find().toArray()
+description: Glyph 0.1.32 awaits the async end of a fluent chain such as cursor.find().to_array(), and generates discriminated unions from a .d.ts with a parser.
+related: /answers/typed-apis/, /answers/codegen/, /releases/0.1.27/
 ---
-            <h3>Fluent await and discriminated unions from a .d.ts</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and works with npm packages through their own types. 0.1.32 fixes two items that had been deferred: how <code>await</code> applies to a chain of calls, and discriminated unions in <code>glyph gen dts</code>.</p>
             <ul class="changelist">
               <li><span class="tag fixed">Fixed</span> <code>await</code> on a fluent chain awaits the async terminal: <code>await cursor.find({}).to_array()</code> awaits <code>to_array</code>, so the mongodb cursor pattern no longer needs a split line.</li>
               <li><span class="tag added">Added</span> A TypeScript <code>.d.ts</code> union of variants that share a string-literal tag materializes as a Glyph tagged union plus a <code>parse_&lt;Name&gt;</code> dispatcher that reads the tag and validates into the right variant.</li>
             </ul>
+            <p>For the union, a declaration such as <code>{ petType: "cat"; ... } | { petType: "dog"; ... }</code> used to become <code>type X = unknown</code> with a note. It now becomes a tagged union of generated records, one per variant, and a <code>parse_Pet</code> that reads <code>petType</code>. It was checked end to end: the parser accepts a valid cat and dog, rejects a cat with the wrong shape, rejects an unknown tag, and the module passes <code>tsc --strict</code>.</p>
+            <p>The release also added a conformance corpus: one program per language feature, keyed to its D-decision, with the exact TypeScript the compiler emits for it pinned as a snapshot, so a change to what a feature compiles to fails the build until someone approves the diff.</p>
+
+<h2 id="why">Why</h2>
+            <p><code>await</code> applied to the innermost call of a chain. That is right for the common <code>Result</code> pattern, <code>await load(p).map_err(f)</code>, where the call to await comes first. It was wrong for a fluent API whose synchronous call comes before the async one: MongoDB's <code>await cursor.find({}).to_array()</code> awaited <code>find</code> and left a promise for <code>to_array</code>. The databases guide in 0.1.27 had to tell readers to split the line. The union gap meant a common TypeScript pattern lost all validation when materialized.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Glyph does not mark which functions are async at the call, so the two <code>await</code> cases are told apart by shape rather than by type. If the chain starts with a method on a value (<code>coll.find(...)</code>), it is fluent and the whole chain is awaited. If it starts with a plain or namespaced function (<code>load(...)</code>, <code>http.get(...)</code>), the head call is awaited, as before.</p>
+            <p>The union generator reuses the dispatch code built for OpenAPI discriminators in 0.1.7. The new part detects the tag in a bare union: a property present in every variant whose type is a different single string literal in each. A union of primitives still becomes <code>unknown</code>, with a test to hold that. A <code>glyph fmt --migrate</code> command was considered alongside the conformance corpus and deferred until there is a breaking change to migrate.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Fluent database and query-builder calls read in one line, and an SDK's tagged unions arrive as Glyph unions you can <code>match</code> on exhaustively. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The <code>await</code> change alters the emitted code for a chain that starts with a method on a value: under 0.1.31 such a chain awaited only its first call, which left a pending promise where a value was expected. Code written with the split-line workaround from the databases guide is unaffected and can be joined back into one line.</p>

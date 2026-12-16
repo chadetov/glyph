@@ -2,8 +2,27 @@
 version: 0.1.29
 month: 2026-07
 date: 2026-07-26
+headline: bigint, exact integers past 2^53
+title: bigint for exact large integers like account IDs past 2^53
+description: Glyph 0.1.29 adds the bigint type with 123n literals, kept apart from number, and validators that reject a JSON number where a bigint is declared.
+related: /answers/finance/, /answers/language/, /releases/0.1.28/, /releases/0.1.30/
 ---
-            <h3>Exact large integers</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and generates runtime validators from the types you write. 0.1.29 is a one-feature release: a <code>bigint</code> type for whole numbers too large for a JavaScript <code>number</code> to hold exactly.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> The <code>bigint</code> prelude type, literals <code>123n</code>, kept distinct from <code>number</code> by <code>tsc</code> (no mixed arithmetic). A <code>bigint</code> field's descriptor rejects a JSON number rather than truncating an account id past 2^53.</li>
             </ul>
+            <p><code>bigint</code> emits as TypeScript's <code>bigint</code>. The lexer accepts the <code>n</code> suffix on an integer literal, separators included (<code>1_000n</code>), and never on a fractional or exponent form, so <code>1.5n</code> does not take the <code>n</code>; that matches JavaScript. A record field typed <code>bigint</code> is validated with <code>typeof x === "bigint"</code>, so a value that arrives as a JSON number fails <code>.parse</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>A JavaScript <code>number</code> loses precision past 2<sup>53</sup>, so an account id, a ledger sequence number or a large counter can silently change value when it passes through one. <code>std/decimal</code> in 0.1.28 covered fractional money; this release covers large whole numbers, and together they complete the exact-numbers part of the finance work. The validator matters as much as the type: without it, a large id sent as a JSON number would be truncated on the way in and nothing would complain.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D38 adds <code>bigint</code> as a prelude type. It is different from <code>int</code> (D31) on purpose: <code>int</code> is a <code>number</code> with an integer check at the boundary, while <code>bigint</code> is a separate runtime type that holds any size exactly. Glyph's own checker treats <code>bigint</code> permissively, as it does <code>int</code>, and leaves the separation from <code>number</code> to <code>tsc</code>, which refuses mixed arithmetic. Exactness is checked in CI by a program that adds and multiplies values past 2<sup>53</sup> and exits clean only if every result is right, along with lexer tests for the suffix and an emit test for the type and its validator.</p>
+            <p>The next planned items were refinement types with <code>where</code> and taint tracking, shipped in 0.1.30 and 0.1.31.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Declare an id as <code>bigint</code> and the compiler keeps it out of float arithmetic, while the validator refuses a payload that would have lost digits. Your API has to send such values as something JSON can carry exactly, since a JSON number fails the check. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release adds a type and a literal form, so nothing in it refuses a program 0.1.28 accepted. No source change is needed.</p>

@@ -2,8 +2,27 @@
 version: 0.1.31
 month: 2026-07
 date: 2026-07-26
+headline: std/taint makes an unsanitized value at a SQL or shell sink a compile error
+title: Catch SQL injection at compile time with Tainted and Trusted
+description: Glyph 0.1.31 adds std/taint: Tainted and Trusted types, so passing unsanitized input to a SQL or shell function typed Trusted fails to compile.
+related: /answers/finance/, /answers/typed-apis/, /releases/0.1.30/
 ---
-            <h3>Taint tracking</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, meant to make the risky parts of a program easy to find and hard to get wrong. 0.1.31 adds one standard-library module, <code>std/taint</code>, which uses the type system to keep untrusted input away from dangerous functions.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>std/taint</code>: <code>Tainted&lt;T&gt;</code> and <code>Trusted&lt;T&gt;</code> are structurally distinct, so a sink typed <code>Trusted&lt;string&gt;</code> (a SQL runner, a shell command) cannot receive a <code>Tainted&lt;string&gt;</code> without going through <code>sanitize</code> first. A SQL injection path becomes a compile error.</li>
             </ul>
+            <p>The module's functions are <code>taint</code> (wrap input you do not trust), <code>sanitize(t, clean)</code> (escape or validate, then trust), <code>trust_unchecked</code> (mark a literal or constant as trusted, and easy to search for), <code>expose</code> (unwrap at the sink) and <code>reveal_tainted</code> (read the raw value to inspect it). Hand a tainted value to a function whose parameter is <code>Trusted&lt;string&gt;</code> and <code>tsc</code> refuses the call with <code>TS2345: 'Tainted&lt;string&gt;' is not assignable to 'Trusted&lt;string&gt;'</code>. At run time either one is just <code>{ value }</code>; the brand exists only in the types.</p>
+
+<h2 id="why">Why</h2>
+            <p>Injection bugs happen when a string from a request reaches a query, a shell command or an HTML renderer without being escaped. In ordinary TypeScript the raw string and the safe string have the same type, so nothing tells them apart at the call. With two distinct types, the place where a value becomes safe is a visible <code>sanitize</code> call, and every exception is a <code>trust_unchecked</code> a reviewer can search for.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is the first form of Q33 (taint tracking) and it is a discipline enforced by types, not flow analysis. You opt in by typing a sink's parameter <code>Trusted&lt;...&gt;</code>; the compiler does not work out on its own which values are tainted across the program. What it guarantees is narrower and dependable: a call into a sink typed this way cannot take an unsanitized value. A run-based test checks both directions, that the sanitized path passes <code>tsc</code> and that a tainted value at the sink fails it. No D-decision was added, since the module is ordinary library code over existing types.</p>
+            <p>With this, the planned finance and correctness set was complete: <code>std/decimal</code> (0.1.28), <code>bigint</code> (0.1.29), <code>where</code> refinements (0.1.30) and taint.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Type your database and shell helpers' parameters as <code>Trusted&lt;string&gt;</code>, wrap request input with <code>taint</code>, and the compiler shows you every path that skips sanitizing. A sink you leave typed as plain <code>string</code> is not protected. This is an old release; later versions also check that a SQL query's text is fixed when the program is written (D52), so use the newest one.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The release only adds a module, so nothing in it refuses a program 0.1.30 accepted. No source change is needed.</p>

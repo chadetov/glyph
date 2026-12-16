@@ -2,8 +2,27 @@
 version: 0.1.30
 month: 2026-07
 date: 2026-07-26
+headline: Refinement types with where, checked at the boundary
+title: Refinement types: type Amount = int where value &gt;= 0
+description: Glyph 0.1.30 adds where refinement types. The predicate runs inside the type's validator, so Amount.parse(-1) is an Err at the boundary, not just a number.
+related: /answers/typed-apis/, /answers/finance/, /releases/0.1.29/, /releases/0.1.31/
 ---
-            <h3>Refinement types</h3>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and each type you declare comes with a runtime validator. 0.1.30 is a one-feature release: a type can now carry a condition, and its validator enforces it.</p>
             <ul class="changelist">
               <li><span class="tag added">Added</span> <code>where</code> refinements: <code>type Amount = int where value &gt;= 0</code>, <code>type Rating = int where value &gt;= 1 &amp;&amp; value &lt;= 5</code>. The predicate is woven into the descriptor, so <code>Amount.parse(-1)</code> is an <code>Err</code> at the boundary, not just "is a number".</li>
             </ul>
+            <p>The predicate is a boolean expression over a bound name, <code>value</code>. <code>type NonEmpty = string where value.length &gt; 0</code> works the same way. Both <code>Amount.parse(x)</code> and <code>Amount.is(x)</code> run the base type's check first and then the predicate, so the predicate always sees a value of the base type and the emitted code stays clean under <code>tsc</code>. A test checks that <code>Amount.parse(-1)</code>, <code>Rating.parse(6)</code> and <code>Amount.parse(3.5)</code> are refused while valid values pass.</p>
+
+<h2 id="why">Why</h2>
+            <p>An invariant such as "never negative" or "between 1 and 5" usually lives in a check that every caller has to remember to make. Writing it into the type means it is enforced where untrusted data enters, by the same <code>parse</code> call that already checks the shape. For money in particular, a negative amount where only positive ones make sense is exactly the kind of value that should never get past the boundary.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D39 adds <code>where</code>. The refined name behaves like a new name for its base type: Glyph's checker treats an <code>Amount</code> as an <code>int</code> for assignment, the same way it treats <code>int</code> as a <code>number</code>, and the predicate is enforced by the validator at <code>.parse</code> and <code>.is</code>. That is the form the open questions had reserved for refinements.</p>
+            <p>The base must be a primitive with a runtime check: <code>int</code>, <code>number</code>, <code>string</code>, <code>bool</code> or <code>bigint</code>. A <code>where</code> on a record or union is E0300 rather than being silently dropped; invariants across fields, such as <code>value.paid &lt;= value.total</code>, were planned as a later extension. A first cut of the formatter dropped the predicate, and a round-trip test now covers it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Constraints you would otherwise write as <code>if (x &lt; 0) throw</code> in every handler can sit on the type, and a request with a bad value is refused by <code>parse</code>. The predicate is checked when data is parsed or tested with <code>is</code>; a value you compute inside the program is not re-checked on assignment. This is an old release; use the newest version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way. The notes show a new keyword, <code>where</code>, so a program that used <code>where</code> as a name could fail to parse here; rename it. Otherwise the release only adds syntax.</p>

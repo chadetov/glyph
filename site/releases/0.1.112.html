@@ -2,9 +2,13 @@
 version: 0.1.112
 month: 2026-09
 date: 2026-09-05
+headline: Ask what one change breaks, across every relation that carries it
+title: Change impact analysis for renames, fields and variants
+description: Glyph 0.1.112 adds glyph_impact: name an entity and a change, such as a rename or a new variant, and get each affected site with WILL_FAIL or ABSORBS.
+related: /answers/impact/, /mcp/, /releases/0.1.110/
 ---
-            <h3>Ask what one change breaks, across every relation that carries it</h3>
-            <p><code>glyph_impact</code> takes an entity and a change, not just an entity. That is the design: a verdict is a fact about an edit, and with no edit named every answer degrades into a list of things that mention something.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and lets you query its compiler over MCP. 0.1.110 could tell you what adding a variant to a union would break. This release generalizes that into <code>glyph_impact</code>, which takes an entity and a change, not just an entity.</p>
             <div class="code">
               <span class="cap">glyph_impact { entity: "value::Value", change: { kind: "add_variant", variant: "Blob" } }</span>
 <pre><span class="del">WILL_FAIL</span>  value::render         value.glyph:18     E0200
@@ -14,8 +18,20 @@ date: 2026-09-05
 <span class="add">ABSORBS</span>    render::literal_text  render.glyph:128
 <span class="dim">8 WILL_FAIL, 2 ABSORBS, across 4 files</span></pre>
             </div>
-            <p>That is the set the compiler reports when the case is actually added, and a committed benchmark checks the two against each other on every run.</p>
-            <h3>What it refuses to say</h3>
-            <p>Six change kinds, each mapped to the one relation that carries it. The mapping was measured rather than chosen: seven change kinds were probed and every diagnostic landed at a site naming the changed entity, none a hop further, because Glyph never infers a declaration's type from its body. A request for a second hop is answered with the exact first-hop result and a <code>next_query</code> naming the question that would also be exact.</p>
-            <p>Changing a parameter's type returns nothing but <code>NOT_INDEXED</code>. Passing a declared union where a <code>string</code> is expected produces no diagnostic, where passing a <code>bool</code> does, because the checker reports only a mismatch it can prove. Those call sites are neither broken nor safe, and claiming either would be asserting something the compiler never established.</p>
-            <p class="rel-note">Building the gate for this found a live defect. <code>UNDETERMINED</code> was returned for any match site with an arm the checker does not model, on the reasoning that the unread arm might absorb the new case. It cannot: such an arm never counts as covering anything, so a case no arm names is missing regardless. Those sites fail to compile and now say so. A verdict meaning "I could not decide" is useful only while it stays rare, and it had begun collecting cases the compiler decides plainly.</p>
+            <p>That is the set the compiler reports when the case is added, and a committed benchmark checks the two against each other on every run.</p>
+            <p>There are six change kinds, each mapped to the relation that carries it. Adding or removing a variant reads match sites over the union. Renaming or removing a declaration, or changing its arity, reads calls and references. Changing a field reads field accesses. Changing a parameter's type is accepted and answers only <code>NOT_INDEXED</code>.</p>
+            <p>The relation names are now one closed set used the same way everywhere: <code>CALLS</code>, <code>REFERENCES</code>, <code>MATCH_SITES</code>, <code>FIELD_ACCESS</code> and <code>GENERATED_FROM</code>. Before, <code>glyph_references</code> spelled two of them and <code>glyph_variants</code> named none, telling its lists apart by position.</p>
+
+<h2 id="why">Why</h2>
+            <p>The change is required because a verdict is a fact about an edit. With no edit named, every answer degrades into a list of things that mention something, which is a reference search with a new name. A program deciding what to change next needs to know which of those places will break.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The mapping from change to relation was measured, not chosen. Seven change kinds were probed and every diagnostic landed at a site naming the changed entity, none a hop further, because Glyph never infers a declaration's type from its body; the signature stops the spread. A request for a second hop is answered with the exact first-hop result and a <code>next_query</code> naming the question that would also be exact. Coverage is stated per search, not once for the whole reply, because one coverage line over mixed edges cannot say for which relation it is complete.</p>
+            <p>Changing a parameter's type returns nothing but <code>NOT_INDEXED</code>, with G201 named. Passing a declared union where a <code>string</code> is expected produces no diagnostic, while passing a <code>bool</code> produces <code>E0211</code>, because the checker reports only a mismatch it can prove. Those call sites are neither broken nor safe, and claiming either would assert something the compiler never established.</p>
+            <p>Building the gate found a defect in the shipped tool. <code>UNDETERMINED</code> was returned for any match site with an arm the checker does not model, on the reasoning that the unread arm might absorb the new case. It cannot: such an arm never counts as covering anything, so a variant no arm names is missing regardless. All three shapes were run and each reports <code>E0200</code>, so those sites now say <code>WILL_FAIL</code>. A verdict meaning "could not decide" is useful only while it stays rare.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Before a rename, a removal or a new variant, ask <code>glyph_impact</code> with the change spelled out. Act on <code>WILL_FAIL</code> and <code>ABSORBS</code>; treat <code>NOT_INDEXED</code> as "read these yourself".</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>No Breaking marker, and the compiler's verdicts on programs did not change. Two things a tool consuming the MCP answers may notice: some sites that <code>glyph_variants</code> called <code>UNDETERMINED</code> are now <code>WILL_FAIL</code>, which is what the compiler reports for them, and relation names in replies come from the closed set above. Adjust any code that matched the old positional keys.</p>

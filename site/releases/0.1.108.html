@@ -3,16 +3,19 @@ version: 0.1.108
 month: 2026-09
 date: 2026-09-04
 tags: breaking
+headline: The JSON surface stopped saying a broken project was fine
+title: glyph check --json passed a project with failing examples
+description: Glyph 0.1.108 runs the @example gate under glyph check --json, which reported ok on a failing project, and gives each declaration one spelling everywhere.
+related: /answers/verifiability/, /answers/generated-docs/, /releases/0.1.107/
 ---
-            <h3>The JSON surface stopped saying a broken project was fine</h3>
-            <p><code>glyph check --json</code> ran no <code>@example</code> gate at all. The same project, the same flags, two answers:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs the <code>@example</code> lines written above a function as tests during <code>check</code> and <code>build</code>. Until this release, <code>glyph check --json</code> ran no <code>@example</code> gate at all. The same project, the same flags, two answers:</p>
             <div class="code">
               <span class="cap">0.1.107</span>
 <pre>glyph check src --no-tsc          <span class="del">example failed: main::add example #1</span>   exit 1
 glyph check src --no-tsc --json   <span class="add">{"ok": true, "errors": 0}</span>            exit 0</pre>
             </div>
-            <p>The gate ran on the path a person reads and not on the path a tool reads. <code>glyph check</code>'s promise is that it cannot report a clean tree that <code>build</code> would fail, and under <code>--json</code> it did exactly that. This is why the release is marked breaking: a project whose example was failing silently now fails out loud, so a green build can go red on upgrade. That is the fix working.</p>
-            <p>Two more holes of the same shape went with it. A project whose augmented copy would not compile reported "1 example(s) passed" and exited 0. A malformed <code>@example</code> was reported as a missing <code>tsx</code> install. Failures now carry structure rather than prose: a code, the declaration they belong to, and the detail, taken from values the compiler already had instead of parsed back out of its own output.</p>
+            <p>The gate ran on the path a person reads and not on the path a tool reads. <code>glyph check</code> promises it cannot report a clean tree that <code>build</code> would fail, and under <code>--json</code> it did exactly that. Two more holes of the same shape went with it: a project whose augmented copy would not compile reported "1 example(s) passed" and exited 0, and a malformed <code>@example</code> was reported as a missing <code>tsx</code> install. Failures now carry structure, a code, the declaration they belong to and the detail, taken from values the compiler already had.</p>
             <h3>One declaration, one spelling</h3>
             <p>0.1.107 gave every diagnostic the declaration it sits in, and gave it three spellings, because three surfaces measured the module half from three different roots. On the layout <code>glyph init</code> writes:</p>
             <div class="code">
@@ -23,7 +26,18 @@ glyph_diagnostics    <span class="del">src/a::f</span></pre>
 <pre>glyph check --json   <span class="add">a::f</span>
 glyph_diagnostics    <span class="add">a::f</span></pre>
             </div>
-            <p>The rule now lives in one place: a declaration's module half is measured from its project, and from its own directory when no project marks it. Neither answer changes with where you ran the tool from, which was the whole defect. The fallbacks disagreed too, and a comment claimed they could not.</p>
-            <h3>A diagnostic the compiler could place no longer says it cannot</h3>
-            <p>An annotation's text sits in the gap before a declaration starts, so the walk that assigns a declaration found nothing for an unknown-annotation error and reported none. But the checker raises that error while holding the declaration. It carries the name now, from where it was already known. Absence of an answer is supposed to mean there is no answer, not that we computed one and dropped it.</p>
-            <p class="rel-note">The example gate also left a copy of your project in the temp directory on every run, since it removed that copy only on the way in and never on the way out. Four thousand had built up on one machine. It surfaced as a flaky test: with that many orphans around, the operating system reuses a process id and a new run collides with a directory left days earlier.</p>
+            <p>A declaration's module half is now measured from its project, and from its own directory when no project marks it, in one function. Neither answer changes with where you ran the tool from. An unknown-annotation error, which the checker raises while holding the declaration, now carries its name too; before, the annotation's text sat in the gap before the declaration's span and the error reported none. And a missing declaration is spelled one way on both surfaces, where one used to omit it and the other wrote <code>null</code>.</p>
+            <p>The example gate also left a copy of your project in the temp directory on every run. Four thousand had built up on one machine, and it surfaced as a flaky test when the operating system reused a process id and a new run collided with a directory left days earlier.</p>
+
+<h2 id="why">Why</h2>
+            <p>Anyone with <code>glyph check --json</code> in CI had been getting green results that stood for nothing. A tool reading the JSON output has to get the same verdict a person reading the text gets, or the JSON output is worse than nothing. The identity fix came first on purpose: the impact query planned next names this field as a prerequisite, and an identity with two spellings would make it confidently wrong.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G180 (three spellings), G181 (diagnostics the checker could place and did not), G183 (the JSON surface with no example gate), G184 (absence spelled two ways) and G185 (the leaked project copies). G182 was also closed: the release workflow named a runner retired months earlier, so the Intel Mac binary was executed nowhere.</p>
+            <p>Declaration spans were deliberately left alone. They feed rename, references, the per-declaration fingerprint and the formatter, and widening them to cover annotations would have moved fingerprints for every annotated declaration to fix one diagnostic field. Attributing an offset in the gap to the next declaration was turned down because it is a guess by proximity, and the rule is that absence means absence, never a guess.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If your CI runs <code>glyph check --json</code>, it now fails when an example fails, as the text output always did. Tools that key on <code>module::name</code> get one spelling from the CLI and the MCP server alike.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, established by running both binaries rather than reading the diff. A project with a failing <code>@example</code> exits 0 from <code>glyph check --json</code> on 0.1.107 and 1 on 0.1.108; a clean project exits 0 on both. If your build goes red, the example it names was already failing; fix the function or the example. If a script parsed the <code>src/</code>-prefixed spelling from <code>glyph_diagnostics</code>, drop the prefix.</p>

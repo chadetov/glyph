@@ -2,18 +2,32 @@
 version: 0.1.113
 month: 2026-09
 date: 2026-09-05
+headline: The playground was showing you different TypeScript
+title: Browser playground emitted a weaker validator than build
+description: Glyph 0.1.113 makes the playground and glyph build share one emit scan, so the playground stops showing a validator that accepts values its type forbids.
+related: /start/, /answers/verifiability/
 ---
-            <h3>The playground was showing you different TypeScript</h3>
-            <p>The compiler and the playground assembled the emit context separately, and the playground assembled an empty one. The same source file produced three differences, and one of them mattered:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to readable TypeScript, and the website has a playground that compiles Glyph in your browser through WebAssembly. The compiler and the playground assembled their emit context separately, and the playground assembled an empty one. The same source file produced three differences, and one of them mattered:</p>
             <div class="code">
               <span class="cap">Row.is, from glyph build</span>
 <pre>(value as Record&lt;string, unknown&gt;).kind === "red" || ... === "blue"</pre>
               <span class="cap">Row.is, from the playground</span>
 <pre><span class="del">(value as Record&lt;string, unknown&gt;).kind !== undefined</span></pre>
             </div>
-            <p>The page was showing a validator that accepts <code>{ kind: 42 }</code> for a type whose declaration forbids it, and <code>Row.parse</code> had no rejecting branch at all. For a language, that is not a rendering difference.</p>
-            <h3>One scan, and an honest note where it cannot reach</h3>
-            <p>The scan behind the six emit tables now lives in one place and both surfaces use it. The emitted bytes are unchanged on both sides, and the compiler lost its hand-rolled copy.</p>
-            <p>That does not make the two outputs identical, and it cannot. Every one of those tables is keyed by the source module of an imported name, so all six answer questions about sibling files, and the playground holds one file. The obstacle was never the database: the scan is a pass over parsed syntax and takes none. It is that the other files are not in your browser.</p>
-            <p>So the playground names what it is assuming. Every import that is not <code>std</code> or <code>extern</code> is listed, with what <code>glyph build</code> would write instead. A module that imports only <code>std</code> lists nothing and the notice does not appear, because absence has to mean absence here too.</p>
-            <p class="rel-note">The diagnostic half is fixed outright rather than disclosed: the playground runs the same lints and reads severity from each diagnostic, so an unused import arrives as a warning the way it does from <code>glyph check</code>. Two comments that claimed the playground ran the same front end as <code>glyph build</code> now say what is actually true.</p>
+            <p>The page was showing a validator that accepts <code>{ kind: 42 }</code> for a type whose declaration forbids it, and <code>Row.parse</code> had no rejecting branch at all. The third difference was a type import that a type stripper could not link.</p>
+            <p>The scan behind the six emit tables now lives in one place and both surfaces use it. The emitted bytes are unchanged on both sides, and the CLI lost its hand-rolled copy. The playground also runs the same lints as <code>glyph check</code> and reads severity from each diagnostic, so an unused import arrives as a warning, as it does on the command line. This is a small release: that one change, done carefully.</p>
+
+<h2 id="why">Why</h2>
+            <p>Two surfaces that emit TypeScript from the same Glyph must emit the same TypeScript. A program that compiles to different output depending on which tool you asked is two languages with one name, and the playground is often the first thing a visitor runs. Two comments in the code claimed the playground ran the same front end as <code>glyph build</code>; they now say what is true.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>Sharing the scan does not make the two outputs identical, and it cannot. Every one of those tables is keyed by the source module of an imported name, so all six answer questions about sibling files, and the playground holds one file. The obstacle was never the compiler's database, since the scan is a pass over parsed syntax and takes none. It is that the other files are not in your browser.</p>
+            <p>So the playground names what it is assuming. Every import that is not <code>std</code> or <code>extern</code> is listed, with what <code>glyph build</code> would write instead. A module that imports only <code>std</code> lists nothing and the notice does not appear, because absence has to mean absence. Closing the remaining difference would need a multi-file playground, which is a product decision rather than a compiler one; the shared scan already accepts many modules.</p>
+            <p>This closes the emit and diagnostic halves of G170 as far as one file allows. A regression was caught during the work: deriving the module set only from files that parsed meant a syntax error in one file silently rewrote another file's import path. An unparseable file now stays in the set. G202, the playground's build steps pinning a different <code>wasm-bindgen-cli</code> from its manifest, was filed with this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>What the playground shows for a single file is what <code>glyph build</code> writes, and where it has to guess about another module, it tells you. To see the exact output for a multi-file program, run <code>glyph build</code> locally.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>No Breaking marker. The command-line compiler's output is byte-identical to 0.1.112's for the same input, so nothing in a project changes. Only the playground's output and warnings differ, and they now match the CLI.</p>

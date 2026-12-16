@@ -2,12 +2,31 @@
 version: 0.1.115
 month: 2026-09
 date: 2026-09-06
+headline: The language server stopped running a second compiler
+title: Faster language server: incremental analysis per keystroke
+description: Glyph 0.1.115 gives glyph lsp its own incremental database over editor buffers, cutting an editing burst on a 2,205-line file from 64ms to 17ms.
+related: /answers/tooling/, /releases/0.1.114/, /releases/0.1.103/
 ---
-            <h3>The language server stopped running a second compiler</h3>
-            <p>Every request to <code>glyph lsp</code>, a keystroke, a hover, a find-references, re-ran the whole front end on a bare string: parse, symbol collection, prelude construction, resolution, and type assignment, every time. A hover cost the same as a fresh diagnostics pass. The server now owns its own <code>CompilerDb</code>, fed by the editor's buffers rather than disk, and a second request over an unchanged buffer executes zero queries.</p>
-            <p>The server never shares the MCP server's database. Sharing would let an unsaved keystroke rewrite the input the agent's disk-truth answers are computed from, and buffer state and disk state are kept apart on purpose.</p>
-            <h3>A regression, found before anyone else could</h3>
-            <p>The first measurement of the overlay showed a keystroke getting slower, not faster: 15.60ms rose to 33.39ms. The cause was the per-declaration fill layer beneath it, <code>decl_ast</code> cloning every declaration's source bytes and <code>resolved_decl</code> cloning a sliced module per declaration, work that pays for itself across a build but was being paid in full on every keystroke. That layer was fixed; <code>resolved_decl</code> fell from about 15ms per call to 0.29ms, and the overlay shipped unchanged underneath it.</p>
-            <p>Measured back to back over the real protocol on the 2,205-line <code>minilang</code> example: the keystroke went from 15.96ms to 13.78ms, the editor burst from 64.38ms to 16.97ms, and a repeated workspace-wide references from 13.96ms to 1.44ms. The full per-file table is in <code>benchmarks/lsp-latency/README.md</code>, and the harness that produced it ships under <code>benchmarks/lsp-latency/</code> so the next measurement is a command rather than an excavation.</p>
-            <p class="rel-note">One number moved the wrong way: the keystroke's growth exponent, from n^1.49 to n^1.64, because the smallest file gains 30% and the largest gains 14%. Every measured size is faster than before; whether the exponent matters past 2,205 lines is not something this sweep can say.</p>
-            <p>Not breaking: 0.1.114 and 0.1.115 accept and reject the same programs, checked by running both.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and ships a language server, <code>glyph lsp</code>, for editor diagnostics, hover and find-references. Every request to that server, a keystroke, a hover, a find-references, re-ran the whole front end on a bare string: parse, symbol collection, prelude construction, resolution and type assignment, every time. A hover cost the same as a fresh diagnostics pass. The server now owns its own incremental compiler database, fed by the editor's buffers rather than disk, and a second request over an unchanged buffer executes zero queries.</p>
+            <p>Measured back to back over the LSP protocol on the 2,205-line <code>minilang</code> example:</p>
+            <ul>
+              <li>a keystroke, from 15.96 ms to 13.78 ms;</li>
+              <li>an editor burst, from 64.38 ms to 16.97 ms;</li>
+              <li>a repeated workspace-wide find-references, from 13.96 ms to 1.44 ms.</li>
+            </ul>
+            <p>On smaller files the burst fell from 6.86 ms to 1.93 ms (535 lines) and from 38.45 ms to 10.33 ms (1,652 lines). The full table is in <code>benchmarks/lsp-latency/README.md</code>, and the harness that produced it ships under <code>benchmarks/lsp-latency/</code>, so the next measurement is a command.</p>
+
+<h2 id="why">Why</h2>
+            <p>The compiler's MCP server had kept an incremental database since 0.1.103, while the language server, the thing that runs on every keystroke, kept none. The second compiler the release removes was literally there in the code: the server's document store was a plain map of strings, and every request rebuilt everything from one.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The language server never shares the MCP server's database. The MCP server answers from what is on disk, the language server from your unsaved buffer, and sharing would let an unsaved keystroke rewrite the input the disk answers are computed from. The two are peers over the same compiler, and neither is built on the other.</p>
+            <p>The first measurement showed a regression: a keystroke rose from 15.60 ms to 33.39 ms. The cause was the per-declaration layer beneath the new database, which cloned every declaration's source bytes and a sliced module per declaration. That work pays for itself across a build but was paid in full on every keystroke. The layer was fixed, its slowest call fell from about 15 ms to 0.29 ms, and the overlay shipped unchanged on top of it.</p>
+            <p>One number moved the wrong way: the keystroke's growth exponent, from n^1.49 to n^1.64, because the smallest file gained 30% and the largest 14%. Every measured size is faster than before. Whether the exponent matters past 2,205 lines is not something this sweep can say. The method is recorded with the numbers: three files of 535, 1,652 and 2,205 lines, a client speaking LSP over stdio, ten warm-up keystrokes and then 100 measured across three server processes.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Diagnostics and hover in your editor arrive faster, and much faster when you type in bursts or repeat a find-references. Nothing about how you configure the editor changes.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking: 0.1.114 and 0.1.115 accept and reject the same programs, checked by running both. No change is needed.</p>

@@ -7,11 +7,11 @@
     "bundle": "glyph build . --out gen && vite build"
   },
   "dependencies": {
-    "react": "^18.3.1",
+    "react": "^19.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^18.3.1",
     "playwright": "1.59.1",
     "vite": "^6.4.6"

@@ -2,11 +2,29 @@
 version: 0.1.72
 month: 2026-08
 date: 2026-08-10
+headline: a typo answers in Glyph's own voice
+title: A misspelled stdlib function caught by Glyph, not tsc
+description: Glyph 0.1.72 checks a namespace member read like string.repeeat against the module's exports, and reports an async callback to array.filter as E0211.
+related: /answers/early-errors/, /answers/imports/, /releases/0.1.71/
 ---
-            <h3>A typo answers in Glyph&rsquo;s own voice</h3>
-            <p>The same misspelling used to get two different answers depending on which way you had written the import.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs <code>tsc</code> as a last check, but aims to report your mistakes itself, against your own source. This is a small release. Before it, the same misspelling got two different answers depending on which way you had written the import.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <code>string.repeeat(s, 2)</code> is <code>[E0105] import: `repeeat` is not exported by `std/string`</code>. Writing <code>import std/string { repeeat }</code> had always been that error, because a named import is checked against the module&rsquo;s export list; reading the same name off a namespace was left to the back end, which answered <code>TS2551</code> about a property. Namespace member reads are recorded during resolution now and held to the same list. Turning it on found a test fixture that had been calling <code>fs.write</code> for months, where the function is <code>write_text</code>: it ran with type-checking off, and nothing else looked.</li>
+              <li><span class="tag fixed">Fixed</span> <code>string.repeeat(s, 2)</code> is <code>[E0105] import: `repeeat` is not exported by `std/string`</code>. Writing <code>import std/string { repeeat }</code> had always been that error, because a named import is checked against the module's export list; reading the same name off a namespace was left to the back end, which answered <code>TS2551</code> about a property. Namespace member reads are recorded during resolution now and held to the same list.</li>
               <li><span class="tag improved">Improved</span> Passing an <code>async fn</code> where <code>array.filter</code>, <code>find</code>, <code>any</code>, <code>sort</code>, or <code>fold</code> want a callback is <code>E0211</code> pointing at the callback, instead of a TypeScript error about <code>Promise&lt;boolean&gt;</code> pointing at the whole statement.</li>
             </ul>
-            <p><strong>One known edge, written down rather than papered over.</strong> <code>array.map</code>, <code>flat_map</code>, and <code>zip</code> still accept an <code>async</code> callback and hand back an array of pending values, which prints as <code>[object Promise]</code>. The modeling that would stop it also rejects <code>par.all(array.map(items, async fn ...))</code>, Glyph&rsquo;s own way of running work concurrently, because an array of pending values has no spelling in the language. That is a decision about the type system, not a missing table entry, so it is open.</p>
+
+<h2 id="why">Why</h2>
+            <p>A <code>tsc</code> error is still an error, so the misspelling never shipped. But it arrived in TypeScript's vocabulary, about a property on an object, rather than in Glyph's, about a name a module does not export. The fix also turned up something nobody had looked at: a test fixture had been calling <code>fs.write</code> for months, where the function is <code>write_text</code>. It ran with type-checking off, and nothing else checked.</p>
+            <p>The callback case is the same idea. An async predicate passed to <code>filter</code> returns a <code>Promise</code>, which is always truthy, so the filter keeps everything. <code>tsc</code> did catch it, but it pointed at the whole statement instead of the callback.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This closes G27. The export list in the resolver is now the authority for both import spellings, so the release added a gate that keeps that list in step with the runtime. A name added to the runtime without an entry fails the build, rather than quietly becoming an E0105 for anyone who uses it.</p>
+            <p>The predicate callbacks follow up on the previous release, which had to leave <code>array.map</code>, <code>flat_map</code> and <code>zip</code> unmodeled. Callbacks that must return a plain value, such as a boolean for <code>filter</code> or a comparison for <code>sort</code>, could be modeled safely, because no legitimate program passes an async function there.</p>
+            <p><code>map</code>, <code>flat_map</code> and <code>zip</code> stayed open. They still accept an <code>async</code> callback and hand back an array of pending values, which prints as <code>[object Promise]</code>. The modeling that would stop that also rejects <code>par.all(array.map(items, async fn ...))</code>, Glyph's own way of running work concurrently, because an array of pending values had no spelling in the language. That is a decision about the type system, not a missing table entry.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A typo in a standard-library call is reported by Glyph with the module name and the missing export, whichever import form you use. An async function passed where a predicate belongs is flagged at the callback. Be careful with async callbacks to <code>array.map</code> in this version: the result is an array of promises, and you need <code>par.all</code> to wait for them.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. Both changes move an error that <code>tsc</code> already reported into Glyph's own checker, so a program that built on 0.1.71 still builds. A build run with the <code>tsc</code> stage switched off (<code>--no-tsc</code>) could previously pass with a misspelled namespace member or an async predicate, and now fails, as the <code>fs.write</code> fixture did.</p>

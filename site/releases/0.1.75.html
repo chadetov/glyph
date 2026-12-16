@@ -2,11 +2,28 @@
 version: 0.1.75
 month: 2026-08
 date: 2026-08-14
+headline: The emitted imports survive having their types stripped
+title: Type-only imports broke node --strip-types and Bun builds
+description: Glyph 0.1.75 marks type-only names in emitted imports with import type, so output links under swc, node --strip-types, Bun and verbatimModuleSyntax.
+related: /answers/codegen/, /answers/embedding/, /releases/0.1.74/
 ---
-            <h3>The emitted imports survive having their types stripped</h3>
-            <p>Found by an application built outside this project: a tic-tac-toe game whose engine and AI are 3,377 lines of Glyph running in a Web Worker.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to plain TypeScript modules, and those modules have to work with whatever tool turns TypeScript into JavaScript. This small release fixes one defect found by an application built outside the project: a tic-tac-toe game whose engine and AI are 3,377 lines of Glyph running in a Web Worker.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A name with no runtime binding is no longer emitted as a value import.</strong> <code>import std/option { Option, Some, None }</code> emitted <code>import { Option, Some, None }</code>, and <code>Option</code> is a type: it has nothing behind it at run time. <code>tsc</code> quietly drops such a name, which is why every build was green. A type <em>stripper</em> does not, and the import then fails to link against a module that genuinely has no such export. Every emitted import now marks those names <code>import { type Option, Some, None }</code>, which is the spelling a tool with no type information can act on.</li>
+              <li><span class="tag fixed">Fixed</span> A name with no runtime binding is no longer emitted as a value import. <code>import std/option { Option, Some, None }</code> emitted <code>import { Option, Some, None }</code>, and <code>Option</code> is a type: it has nothing behind it at run time. <code>tsc</code> quietly drops such a name, which is why every build was green. A type stripper does not, and the import then fails to link against a module that has no such export. Every emitted import now marks those names <code>import { type Option, Some, None }</code>, which is the spelling a tool with no type information can act on.</li>
             </ul>
-            <p>This affected two kinds of name. The standard library declares 25 of them across 16 modules, and a table now lists them with a check that fails in both directions: a name missing from it emits unmarked and will not link, and a value name wrongly added would be dropped and take a binding the program needs with it. The second kind was missed on the first attempt and found by re-testing against the application rather than the reduced case: a Glyph <strong>plain alias</strong> like <code>type Board = Array&lt;Cell&gt;</code> emits a type and nothing else, where a record or tagged union also ships a validator under the same name.</p>
-            <p>If you build with a bundler that already elides unused type imports, such as esbuild, nothing changes for you. If you use a stripper (<code>swc</code>, <code>node --strip-types</code>, Bun) or set <code>verbatimModuleSyntax</code>, this is the difference between an output that links and one that does not. The whole emitted tree, runtime included, is now clean under <code>verbatimModuleSyntax</code>.</p>
+            <p>Two kinds of name were affected. The standard library declares 25 of them across 16 modules. The second kind was a Glyph plain alias like <code>type Board = Array&lt;Cell&gt;</code>, which emits a type and nothing else, where a record or tagged union also ships a validator under the same name.</p>
+
+<h2 id="why">Why</h2>
+            <p>The outside app came back with 198 passing examples and a 487-line build tool it had written to get its output into a browser. Every step in that file is something the compiler did not do, and this was the step that was a defect rather than a missing feature: a hard ESM link error at run time from a build that type-checked. It is also error <code>TS1484</code> under <code>verbatimModuleSyntax</code>, and the runtime's own sources had the same problem.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G114. Emitting <code>import type</code> for a name the source module exports only as a type is the fix. The standard library's type-only names are kept in a table with a check that fails in both directions: a name missing from the table emits unmarked and will not link, and a value name wrongly added would be dropped and take a binding the program needs with it.</p>
+            <p>The fix took two passes. The plain-alias case was missed on the first attempt and found by re-testing against the application rather than the reduced case. The runtime's own sources were fixed too, so <code>verbatimModuleSyntax</code> is clean over the whole emitted tree.</p>
+            <p>G115 is not in this release. A program importing five stdlib modules got 31 in its output, including <code>sqlite</code>, <code>http</code> and <code>fs</code>, which a browser worker must not carry, and the runtime lands in <code>.glyph-runtime</code>, a path most static hosts hide. Pruning the stdlib and emitting relative-specifier ESM is a <code>--target browser</code>, which is a feature rather than a fix, and it was kept out of a fix release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you build with a bundler that already elides unused type imports, such as esbuild, nothing changes for you. If you use a stripper (<code>swc</code>, <code>node --strip-types</code>, Bun) or set <code>verbatimModuleSyntax</code>, this is the difference between an output that links and one that does not. A browser target in this version still needs a bundler or your own step to prune unused stdlib modules.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. The compiler accepts the same programs. The emitted TypeScript changes: import lists gain <code>type</code> markers on type-only names. <code>tsc</code> treats the output the same, so a build that was green stays green, and a pipeline that strips types starts working. If you diff generated output, expect those lines to change.</p>

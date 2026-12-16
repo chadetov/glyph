@@ -2,12 +2,55 @@
 version: 0.1.71
 month: 2026-08
 date: 2026-08-10
+headline: The any the manifesto forbids
+title: Optional arguments in stdlib signatures close a match hole
+description: Glyph 0.1.71 types six stdlib functions with optional arguments, so a match on string.index_of with no None arm is a compile error, not a run-time throw.
+related: /answers/verifiability/, /catches/, /releases/0.1.70/
 ---
-            <h3>The last place a type went missing</h3>
-            <p>One shape built with <code>0 error(s)</code> and threw at run time, and it had been there since the standard library was first modeled.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a TypeScript-family language with no <code>any</code>: every value has a type its checker can reason about. One shape broke that rule. It built with <code>0 error(s)</code> and threw at run time, and it had been there since the standard library was first modeled.</p>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> A <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is a compile error. It used to build clean and throw <code>non-exhaustive match</code> on the first input that did not contain the search string, because the function could not be modeled and its result was therefore untyped, so the exhaustiveness check never ran. Six standard-library functions were in that position for the same reason: each takes a trailing argument the caller may omit, and the arity check compared one number against one number, so modeling them would have reported an error on every call that omitted it. Parameters can be optional now and the check reads a minimum and a maximum, so <code>string.index_of</code>, <code>string.slice</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>array.slice</code> and <code>json.stringify</code> all carry their real return types.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> on <code>string.index_of</code> with no <code>None</code> arm is a compile error. It used to build clean and throw <code>non-exhaustive match</code> on the first input that did not contain the search string, because the function could not be modeled and its result was therefore untyped, so the exhaustiveness check never ran. Six standard-library functions were in that position for the same reason: each takes a trailing argument the caller may omit, and the arity check compared one number against one number. Parameters can be optional now and the check reads a minimum and a maximum, so <code>string.index_of</code>, <code>string.slice</code>, <code>string.pad_start</code>, <code>string.pad_end</code>, <code>array.slice</code> and <code>json.stringify</code> all carry their return types.</li>
               <li><span class="tag improved">Improved</span> Diagnostics render through ariadne 0.6. The location header gains spaces inside its brackets; nothing else about the output changes.</li>
-              <li><span class="tag fixed">Fixed</span> Two concurrency defects, both found by running the tests on a slower machine than a laptop. A helper script was named from the process id alone, so parallel <code>gen</code> calls shared one file and the first to finish deleted it out from under the next. And a concurrent <code>run</code> of the same program could report a directory swap as an IO error, when the directory it was writing to had been correct when it chose it.</li>
+              <li><span class="tag fixed">Fixed</span> Two concurrency defects, both found by running the tests on a slower machine than a laptop. A helper script was named from the process id alone, so parallel <code>gen</code> calls shared one file and the first to finish deleted it out from under the next. And a concurrent <code>run</code> of the same program could report a directory swap as an IO error.</li>
             </ul>
-            <p><strong>Nothing behaves differently at run time.</strong> Every one of the 124 modules in the examples tree builds unchanged; what changed is that four call shapes that used to reach run time now stop at the compiler.</p>
+            <p>The shape, run on this release and the one before it:</p>
+<pre><code>module find
+
+import std/string
+
+pub fn where_x(s: string) -&gt; number {
+  return match string.index_of(s, "x") {
+    Some(i) =&gt; i,
+  }
+}</code></pre>
+<pre>$ npx -y @glyphlang/glyph@0.1.70 check --no-tsc src/find.glyph
+glyph check: 1 module(s) checked, no diagnostics.
+
+$ npx -y @glyphlang/glyph@0.1.71 check --no-tsc src/find.glyph
+[E0200] Error: typecheck: non-exhaustive match on `Option`: missing variants `None`
+   ╭─[ find:6:10 ]
+   │
+ 6 │ ╭─▶   return match string.index_of(s, "x") {
+   ┆ ┆
+ 8 │ ├─▶   }
+   │ │
+   │ ╰───────── non-exhaustive match on `Option`: missing variants `None`
+   │
+   │     Help: Add an arm for each missing variant, or an `else` arm to catch the rest.
+   ...
+glyph check: 1 error(s) across 1 module(s)</pre>
+
+<h2 id="why">Why</h2>
+            <p>The gap entry, G39, described the problem as unchecked member access in general. Reproducing it narrowed the danger a long way. A misspelled <code>array.lenn</code>, <code>s.slyce</code> or <code>string.repeeat</code> does not build: <code>tsc</code> catches all three with TS2551. That is a back-end error rather than a Glyph one, worth fixing but not urgent. The urgent case was the one that builds clean and fails at run time, and it existed only because an unmodeled function returned an untyped value, so D9's exhaustiveness rule had nothing to check.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is phase 2 of G39. The surface was exactly nine functions: the six above, plus <code>array.map</code>, <code>flat_map</code> and <code>zip</code>, which take their element type from a callback the checker did not walk into. The six shipped. All 124 modules in the examples tree still build, which was the risk: modeling these could have produced a false arity error on every call that omits the last argument, and did not.</p>
+            <p><code>map</code>, <code>flat_map</code> and <code>zip</code> were attempted and reverted. A callback modeled as <code>fn(T) -&gt; U</code> rejects <code>array.map(items, async fn(n: number) -&gt; number { ... })</code>, which is legitimate and appears in the examples, because assignability compares whether a function is async (D40). Closing them needs a callback type that admits a sync and an async function alike, which is a decision about async through a callback, not more table entries. It was moved to the next release.</p>
+            <p>This was the first release to go through the pull-request workflow end to end. The required checks blocked two merges on the temp-file race above and held back the ariadne bump until it compiled.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Results from these six functions are typed, so matches on them are checked, loops over their arrays index by number, and passing the wrong type is a Glyph error. If you annotated a value from one of them to get a type, the annotation still works and can be removed. Values from <code>array.map</code>, <code>flat_map</code> and <code>zip</code> were still untyped in this version.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured as a rule, so this one has no Breaking marker. The example above does show one program that 0.1.70 accepted and 0.1.71 refuses: a <code>match</code> on one of the six functions that misses a variant. Every one of the 124 modules in the examples tree builds unchanged, and nothing behaves differently at run time. If you hit E0200 after upgrading, add the missing arm; the program would have thrown on that input.</p>

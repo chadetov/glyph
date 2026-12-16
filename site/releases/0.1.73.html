@@ -2,13 +2,31 @@
 version: 0.1.73
 month: 2026-08
 date: 2026-08-14
+headline: A project changes compiler on purpose
+title: Pin the compiler version and upgrade it on purpose
+description: Glyph 0.1.73 pins the compiler exactly in new projects, adds glyph upgrade to move the pin, and makes glyph doctor report when a newer release exists.
+related: /answers/upgrades/, /answers/tooling/, /releases/0.1.72/
 ---
-            <h3>A project changes compiler on purpose</h3>
-            <p>A new release could reach your build through an <code>npm install</code> you ran for something else. Now it cannot, and you can still find out one exists.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a programming language that compiles to TypeScript and is installed from npm as <code>@glyphlang/glyph</code>. Until this release, a new compiler could reach your build through an <code>npm install</code> you ran for something else. Now it cannot, and you can still find out that a new one exists.</p>
             <ul class="changelist">
-              <li><span class="tag changed">Changed</span> <code>glyph init</code> pins the compiler exactly, with no <code>^</code>. On a <code>0.x</code> version a caret still floats the patch, so <code>^0.1.72</code> accepted every later 0.1.x &mdash; and a 0.1.x release may add a diagnostic that rejects code which compiled yesterday, which is usually the point of the release. Those two together meant a green build could go red without a line of your source changing.</li>
+              <li><span class="tag changed">Changed</span> <code>glyph init</code> pins the compiler exactly, with no <code>^</code>. On a <code>0.x</code> version a caret still floats the patch, so <code>^0.1.72</code> accepted every later 0.1.x, and a 0.1.x release may add a diagnostic that rejects code which compiled yesterday, which is usually the point of the release. Together those meant a green build could go red without a line of your source changing.</li>
               <li><span class="tag added">Added</span> <code>glyph upgrade</code> moves the pin and runs <code>npm install</code>. <code>--dry-run</code> shows what would change, <code>--to &lt;version&gt;</code> names one (including an older one), <code>--no-install</code> leaves the install to you. It reads a caret as well as an exact pin, so a project scaffolded before this release can be moved onto one.</li>
               <li><span class="tag added">Added</span> <code>glyph doctor</code> reports this compiler against the published one and links the release notes. Finding a newer release never changes its exit code, so it stays safe in CI, and <code>--offline</code> skips the lookup entirely.</li>
               <li><span class="tag added">Added</span> <code>glyph init</code> says to commit your <code>package-lock.json</code>, because an exact pin only buys a reproducible build if the lockfile is committed too.</li>
             </ul>
-            <p><strong>No network dependency was added to the compiler, and that was the constraint.</strong> It has never had an HTTP client and still does not: npm is already required to install Glyph at all, so <code>npm view</code> answers the one registry question without pulling a TLS stack into a compiler that had none. Retries are off and the timeout is three seconds, because npm&rsquo;s defaults would leave an offline <code>doctor</code> waiting most of a minute. Only <code>doctor</code> and <code>upgrade</code> ever look; <code>build</code>, <code>run</code> and <code>check</code> never do.</p>
+
+<h2 id="why">Why</h2>
+            <p>It was found by reading an app written outside the project. Its <code>package.json</code> said <code>"@glyphlang/glyph": "^0.1.72"</code>, which Glyph's own <code>glyph init</code> had written, and the project's stability document says a 0.1.x release "may reject code that previously compiled (that is usually the point)". The scaffold was arranging for that app's build to break on an unrelated install. It also had no committed lockfile, because nothing said to commit one, and no way to learn a release had happened, because nothing in the CLI had ever mentioned one.</p>
+            <p>Those are one failure: there was no path from "a new Glyph exists" to "this project is on it". Fixing some of the links would have left the chain broken, so all of them landed together.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>No HTTP client was added to the compiler, and that was the constraint. It has never had a network dependency. npm is already required to install Glyph, so <code>npm view</code> answers the one registry question without pulling a TLS stack into the compiler. Retries are off and the fetch timeout is three seconds, because npm's defaults would leave an offline <code>doctor</code> waiting most of a minute. Measured: npm absent reports in 9ms, an unreachable registry in 0.93s, both exit 0. Only <code>doctor</code> and <code>upgrade</code> ever look; <code>build</code>, <code>run</code> and <code>check</code> never do.</p>
+            <p><code>glyph upgrade</code> rewrites the pin as text rather than re-serializing the manifest, so the change is a one-line diff: <code>package.json</code> belongs to the developer. On the outside app it moved <code>^0.1.72</code> to an exact pin in one line, <code>npm install</code> wrote the lockfile it had never had, and the pinned compiler built it green. A test asserts that the scaffold's pin is exact and that it is not a range, because the second is the thing that regresses silently.</p>
+            <p>Cutting the release found a defect in the feature itself. A build ahead of the registry was classified as current, so every development build claimed to be "the newest published release". There is now an ahead state naming the version the registry has, with all four orderings pinned by a test that was watched failing first.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A new project builds with the same compiler until you decide otherwise. Run <code>glyph doctor</code> to see whether a newer release exists and where its notes are, and <code>glyph upgrade</code> to move to it. If your project was scaffolded earlier with a caret, <code>glyph upgrade</code> converts it to an exact pin. Commit the lockfile.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured against the previous release, so there is no Breaking marker. Nothing here changes what the compiler accepts. Existing projects keep whatever range they have until you run <code>glyph upgrade</code>; only newly scaffolded projects get the exact pin.</p>

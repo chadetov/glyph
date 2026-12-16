@@ -4,16 +4,25 @@ month: 2026-11
 date: 2026-11-24
 tags: breaking
 headline: A sort of numbers needs a comparator
+title: JavaScript sort() sorts numbers as strings: now an error
+description: Glyph 0.1.177 refuses sort() and toSorted() without a comparator on numbers, records and other non-text arrays (E0243), and writes the comparator for you.
+related: /catches/, /answers/verifiability/, /releases/0.1.160/
 ---
-            <p>JavaScript's <code>sort()</code> with no comparator compares elements as strings, so <code>[100, 9, 25].sort()</code> gives <code>[100, 25, 9]</code>. <code>tsc</code> accepts it and so did Glyph. It is one of the easiest bugs for an agent to write and one of the hardest to spot in review, because the call looks right.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript and refuses a set of mistakes <code>tsc</code> accepts. This release adds one of the oldest in JavaScript.</p>
+<p>JavaScript's <code>sort()</code> with no comparator compares elements as strings, so <code>[100, 9, 25].sort()</code> gives <code>[100, 25, 9]</code>. <code>tsc</code> accepts it and so did Glyph. It is easy to write and hard to spot in review, because the call looks right.</p>
+<p>Now <code>sort()</code> and <code>toSorted()</code> with no comparator are E0243 unless the elements are text: a <code>string</code>, a string-literal union, a refined string, or an alias of one. Numbers, <code>int</code>, <code>bigint</code>, <code>bool</code>, records, unions, <code>Option</code> and an unbounded type parameter are all refused. A generic <code>T: string</code> sorts as text; <code>T: Named</code> is refused. <code>array.sort</code> already required a comparator and is unchanged.</p>
+<p>The help writes the comparator for you in the form you used: <code>mut xs.sort(fn(a: number, b: number) -&gt; number { return a - b })</code> for numbers, the same with <code>int</code>, and a named <code>cmp</code> with its type for anything else, negative when <code>a</code> comes first. For <code>toSorted</code> it suggests <code>array.sort(xs, ...)</code>, because the TypeScript target Glyph emits (es2022) has no <code>toSorted</code> and <code>tsc</code> refuses it (TS2550).</p>
 
-            <p>Now <code>sort()</code> and <code>toSorted()</code> with no comparator are E0243 unless the elements are text: a <code>string</code>, a string-literal union, a refined string, or an alias of one. Numbers, <code>int</code>, <code>bigint</code>, records, unions, <code>Option</code> and an unbounded type parameter are all refused. A generic <code>T: string</code> sorts as text; <code>T: Named</code> is refused. <code>array.sort</code> already required a comparator and is unchanged.</p>
+<h2 id="why">Why</h2>
+<p>The default sort order is correct only for strings, and nothing in the call says which order you get (G388). The repository's catalogue of TypeScript mistakes carried this as a case: a list of numbers sorted as text, with <code>tsc --strict</code> passing it. With this release that case is refused.</p>
 
-            <p>The help writes the comparator for you in the form you used: <code>mut xs.sort(fn(a: number, b: number) -&gt; number { return a - b })</code> for numbers, the same with <code>int</code>, and a named <code>cmp</code> with its type for anything else. For <code>toSorted</code> it suggests <code>array.sort(xs, ...)</code>, because the TypeScript target Glyph emits (es2022) has no <code>toSorted</code> and <code>tsc</code> refuses it.</p>
+<h2 id="decisions">Decisions</h2>
+<p>The rule lives in E0243. A receiver the checker cannot type is not judged, and a bounded type parameter is read through its bound (0.1.173), so <code>T: Tier</code> sorts as text. A <code>bigint</code> gets the named-<code>cmp</code> help rather than <code>a - b</code>, since subtracting two of them does not give a <code>number</code>. A <code>.slice()</code> before the sort is dropped from the suggested copy, since <code>array.sort</code> copies already. A test applies every help for every refused type and runs the full check, <code>tsc</code> included.</p>
+<p>E0240, which asks for <code>mut</code> on a sort in place, now suggests the comparator form too, and <code>glyph fix</code> no longer adds the <code>mut</code> on its own there, since that would leave a sort E0243 refuses. Glyph's checker still typed a <code>bigint</code> as <code>number</code> in this release; that was filed as G500 and fixed in 0.1.183. This closes G388.</p>
 
-            <p>E0240, which asks for <code>mut</code> on a sort in place, now suggests the comparator form too, and <code>glyph fix</code> no longer adds the <code>mut</code> on its own there, since that would leave a sort E0243 refuses.</p>
+<h2 id="for-you">What it means for you</h2>
+<p>Every sort of numbers, dates or records in your code states its order. Strings still sort with a bare <code>sort()</code>, which is the one case where the default does what it looks like.</p>
 
-            <p>Glyph's checker still types a <code>bigint</code> as <code>number</code>. That is G500.</p>
-
-            <h3>Breaking</h3>
-            <p>Yes. <code>mut scores.sort()</code> on <code>[100, 9, 25]</code> exits 0 under 0.1.176 with <code>check --no-tsc</code> and with full <code>check</code>, and 1 under 0.1.177. Across 286 tracked programs the only change is the catch case written to show this bug, which is now refused.</p>
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. <code>mut scores.sort()</code> on <code>[100, 9, 25]</code> exits 0 under the published 0.1.173 (and 0.1.171 and 0.1.170) with <code>check --no-tsc</code> and with full <code>check</code>, and 1 under 0.1.177. Across 286 tracked programs the only change is the catch case written to show this bug, which is now refused. Paste the comparator the help writes.</p>

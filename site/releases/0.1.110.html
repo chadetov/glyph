@@ -2,9 +2,13 @@
 version: 0.1.110
 month: 2026-09
 date: 2026-09-04
+headline: Ask what a change breaks, before you make it
+title: Impact analysis before adding a union variant: WILL_FAIL
+description: Glyph 0.1.110 says what adding a variant breaks: each match site is WILL_FAIL or ABSORBS, so a catch-all that would hide the new case shows up first.
+related: /answers/impact/, /mcp/, /releases/0.1.106/
 ---
-            <h3>Ask what a change breaks, before you make it</h3>
-            <p>Until now you could ask which match sites exist over a union. You can now ask what happens if you add a case to it, which is the question anyone actually has.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript, and its compiler answers questions about a codebase over MCP. Since 0.1.106 you could ask which match sites exist over a union. You can now ask what happens if you add a case to it, which is the question anyone has before making that edit.</p>
             <div class="code">
               <span class="cap">glyph_variants { name: "PaymentResult", proposed_variant: "Pending" }</span>
 <pre>PaymentResult
@@ -17,10 +21,22 @@ date: 2026-09-04
 <span class="del">WILL_FAIL</span>    billing::report    src/billing.glyph:20</pre>
             </div>
             <p>The second line is the one that matters. <code>billing::audit</code> has a catch-all, so it keeps compiling and routes <code>Pending</code> wherever that arm points. No build, no test and no type error will mention it. Fix the two failures and stop, and you have a green tree and a live bug.</p>
-            <p>Four words, each meaning one thing. <code>WILL_FAIL</code>, <code>ABSORBS</code>, <code>NOT_INDEXED</code> for a site the compiler could not key, and <code>UNDETERMINED</code> for one it keyed but drew no conclusion about. That last word was not in the original design and it earns its place: a site with an arm the checker read nothing from is keyed, so calling it not-indexed would state something false.</p>
-            <h3>The answer stays honest when the program is not</h3>
-            <p>A diagnostic now carries the union it is about and the variants it leaves unmentioned as fields, beside the prose rather than instead of it. Getting from an error to the next question no longer means running a regex over an error message.</p>
-            <p>Asking about a record used to answer with an empty site list, which is shaped exactly like a union nothing matches on. "The question does not apply" and "nothing is affected" were spelled the same way. And <code>glyph check --no-tsc</code> reported no diagnostics on a program importing a module that does not exist, while the impact surface, asked about the same file, correctly said it could not resolve the type. One unresolvable name, two surfaces, one admitting it did not know and one saying everything was fine.</p>
-            <h3>Relations that answer the same way whichever way you spell the question</h3>
-            <p><code>glyph_references</code> dropped a namespace-qualified call: <code>import render { label }</code> found three sites, <code>import render</code> with <code>render.label(s)</code> found one. Not an empty answer, which would have been visibly wrong, but a short one that looked complete. <code>CALLS</code> is now distinct from <code>REFERENCES</code>, an edge the compiler proved is kept apart from one a <code>.d.ts</code> asserted, and a record field is addressable as <code>module::Type.field</code> so renaming a field has an impact set.</p>
-            <p class="rel-note">The exact-or-absent gate went from five invariants with two known failures to thirteen with none. It fails when a known failure starts passing, so neither of those could be fixed without promoting its case to a hard assertion in the same change. What is not here: the tests that prove the repair loop closes, and the demonstration as something you can run rather than read. Both move to the next release.</p>
+            <p>There are four consequences, each meaning one thing: <code>WILL_FAIL</code>, <code>ABSORBS</code>, <code>NOT_INDEXED</code> for a site the compiler could not key, and <code>UNDETERMINED</code> for one it keyed but drew no conclusion about. A proposed name the union already has is refused.</p>
+            <h3>Answers that stay correct when the program is broken</h3>
+            <p>A diagnostic now carries the union it is about and the variants it leaves unmentioned as fields, beside the prose. Getting from an error to the next question no longer means a regex over the message. Asking about a record used to return an empty site list, shaped exactly like a union nothing matches on; "the question does not apply" now reads differently from "nothing is affected". And <code>glyph check --no-tsc</code> reported no diagnostics on a program importing a module that does not exist, while the impact surface said it could not resolve the type. That is fixed.</p>
+            <h3>The same answer whatever the import spelling</h3>
+            <p><code>glyph_references</code> dropped a namespace-qualified call: <code>import render { label }</code> found three sites, <code>import render</code> with <code>render.label(s)</code> found one. Not an empty answer, which would have been visibly wrong, but a short one that looked complete. Calls are now a relation distinct from references, an edge the compiler proved is kept apart from one a <code>.d.ts</code> asserted, and a record field is addressable as <code>module::Type.field</code>, so renaming a field has an impact set.</p>
+
+<h2 id="why">Why</h2>
+            <p>The difference between a site that stops compiling and one that silently absorbs a new case is the whole reason to ask before editing. The compiler finds the first kind for you after the edit; nothing finds the second. Walked by hand against 0.1.108, the loop closes: add a variant, <code>glyph check --json</code> names two broken declarations, and the query names a third that the diagnostics never mention because it still compiles. The only step that needed text parsing was getting the union's name out of the error message, which is why the diagnostic now carries it as a field (G195).</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G187 (asking as a change rather than a lookup), G188 (an answer that states a consequence), G189 (the missing module that checked clean), G190 (the record that answered with an empty list) and G195 (structured fields on diagnostics). <code>UNDETERMINED</code> was not in the original design: a site with an arm the checker read nothing from is keyed, so calling it not-indexed would have stated something false.</p>
+            <p>The reference fix applies a rule this project has settled several times, in 0.1.56 and 0.1.57, in G75 and in 0.1.108: a guarantee must not change with how something is spelled. Keeping calls apart from references matters because only a call breaks when a signature changes. An object literal gets no expected type from the checker, so its keys are not joined to a record's fields, and the field answer says so rather than omitting those sites. A test corpus now builds five degenerate conditions, and the gate on them went from five invariants with two known failures to thirteen with none.</p>
+            <p>Not here, though planned: tests proving the repair loop closes end to end, tests of <code>glyph mcp</code> over stdio as a client speaks to it (G196, G197), totals on each answer, and the demonstration as something you can run. Those moved to 0.1.111.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Before adding a variant, pass <code>proposed_variant</code> to <code>glyph_variants</code> and read the <code>ABSORBS</code> lines: those are the places the compiler will not stop you.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. The proposed-variant argument is optional, and without it the lookup answer is byte-identical, which a test asserts; running both binaries on a project that uses neither gives the same result. One fix can surface a new error: a program importing a module that does not exist now fails <code>check --no-tsc</code>, as it already failed under <code>tsc</code>.</p>

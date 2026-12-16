@@ -3,9 +3,13 @@ version: 0.1.116
 month: 2026-09
 date: 2026-09-06
 tags: breaking
+headline: The checker stops accepting five things it shouldn't
+title: Passing a union where a string is expected is now an error
+description: Glyph 0.1.116 catches a union passed as a string, a wrong-union match arm and a const that disagrees with its annotation, all of which used to check clean.
+related: /answers/impact/, /answers/verifiability/, /answers/upgrades/
 ---
-            <h3>The checker stops accepting five things it shouldn't</h3>
-            <p>Passing a value of a declared union or record where a <code>string</code>, <code>number</code> or <code>bool</code> is declared drew nothing from <code>glyph check --no-tsc</code>, while the same call with a <code>bool</code> argument was <code>E0211</code>. Only <code>tsc</code> caught the union:</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and runs its own type checker first, so errors appear in the editor and under <code>glyph check --no-tsc</code>. This release closes five places where that checker said nothing. The first: passing a value of a declared union or record where a <code>string</code>, <code>number</code> or <code>bool</code> is declared drew nothing, while the same call with a <code>bool</code> argument was <code>E0211</code>. Only <code>tsc</code> caught the union:</p>
             <div class="code">
               <span class="cap">main.glyph</span>
 <pre>type PaymentResult = | Settled | Declined
@@ -21,7 +25,7 @@ fn main(r: PaymentResult) -> string {
 <span class="add">// 0.1.116: [E0211] argument type mismatch: expected `string`, found `PaymentResult`</span></pre>
             </div>
             <p>The reverse direction is caught too: a <code>string</code>, <code>number</code> or <code>bool</code> passed where a locally declared union or record is expected. The one exclusion is the zero-field record <code>type T = { }</code>, which TypeScript lets a plain string satisfy, so Glyph does not disagree with a program <code>tsc --strict</code> accepts.</p>
-            <p>A bare PascalCase match arm naming a variant of the wrong imported union used to escape as a resolver error rather than a checker one:</p>
+            <p>A bare PascalCase match arm naming a variant of the wrong imported union used to pass the checker:</p>
             <div class="code">
               <span class="cap">app.glyph, matching an Answer imported from model</span>
 <pre>match a {
@@ -32,12 +36,20 @@ fn main(r: PaymentResult) -> string {
 <span class="del">// 0.1.115: glyph check --no-tsc says nothing.</span>
 <span class="add">// 0.1.116: [E0220] `Zed` is not a variant of `Answer`; did you mean `Yes`?</span></pre>
             </div>
-            <p>That is the same diagnostic the module-local check has always raised for an unknown arm head; the imported path now raises it too, with the same nearest-variant suggestion.</p>
-            <p>Two positions around module-level <code>const</code> are checked for the first time. An annotated const is typed by its annotation, so a wrong field on it is now <code>E0210</code> the way the identical program with a <code>let</code> already was. And a const's own initializer is checked against that annotation, so <code>const LIMIT: number = "ten"</code> is <code>E0204</code> instead of compiling clean and only failing under <code>tsc</code>.</p>
-            <p class="rel-note"><strong>Breaking, and deliberately so.</strong> Each of these starts catching a program the checker used to wave through, so a green build can go red on upgrade. Established by running the published 0.1.115 and this release on the same four programs, under an isolated <code>HOME</code>: the union argument, the const initializer, and the wrong-union match arm each go from exit 0 to exit 1; a fourth program using the same union correctly stays exit 0 on both.</p>
-            <h3>What a signature change breaks, for every argument</h3>
-            <p><code>glyph_impact</code>'s <code>change_signature_type</code> used to answer every call site <code>NOT_INDEXED</code>, because the checker itself drew no conclusion for a named type against a primitive. Now that the checker compares that pairing, the tool answers per argument: <code>WILL_FAIL</code> with <code>E0211</code> where the checker's own rules would reject the call, <code>UNDETERMINED</code> with a stated reason where they don't (a type declared in another module, an argument the checker holds no type for, the empty-record exclusion), and <code>NOT_INDEXED</code> only for a function read as a value rather than called. A site is the weakest of its arguments.</p>
-            <h3>What a file's address is, decided</h3>
-            <p>A file's own <code>module</code> line and the path the project keys it by could disagree with nothing saying so, and in shipped code that silently misdirected an exact-or-absent answer to the wrong file's declaration. The ruling: the path is authoritative, and a disagreeing header is not a key. The diagnostic that enforces this inside a marked project is recorded as owed work, not shipped in this release.</p>
-            <p>A positional variant pattern such as <code>Node(c, k)</code> is rejected in the parser now, sharing <code>E0010</code> with the declaration spelling, so the emitter can no longer call the same shape unimplemented one line after the parser called it nonexistent. Not breaking: the program was rejected before and is rejected now, with a diagnostic that says why.</p>
-            <p>The site gained a new answer page, <a href="/answers/impact/">what a change will break before you make it</a>, and deepened the existing one on silent breakage with the two holes this release closed.</p>
+            <p>That is the diagnostic the module-local check has always raised for an unknown arm head, with the same nearest-variant suggestion.</p>
+            <p>Two positions around module-level <code>const</code> are checked for the first time. An annotated const is typed by its annotation, so a wrong field on it is <code>E0210</code>, as it already was with a <code>let</code>. And a const's initializer is checked against the annotation, so <code>const LIMIT: number = "ten"</code> is <code>E0204</code> instead of compiling clean and failing only under <code>tsc</code>. Finally, a positional variant pattern such as <code>Node(c, k)</code> is rejected in the parser with <code>E0010</code>, the code the declaration spelling already used.</p>
+            <h3>What a signature change breaks, per argument</h3>
+            <p><code>glyph_impact</code>'s <code>change_signature_type</code> used to answer every call site <code>NOT_INDEXED</code>, because the checker drew no conclusion for a named type against a primitive. Now it answers per argument: <code>WILL_FAIL</code> with <code>E0211</code> where the checker's rules reject the call, <code>UNDETERMINED</code> with a stated reason where they do not (a type declared in another module, an argument with no known type, the empty-record exclusion), and <code>NOT_INDEXED</code> only for a function read as a value. A site is the weakest of its arguments.</p>
+
+<h2 id="why">Why</h2>
+            <p>Each of these is the compiler staying silent where it could speak. A union passed as a string is caught eventually by <code>tsc</code>, but late, against generated code, and never in the editor. The wrong-union arm was worse: the checker accepted it without complaint. The positional pattern was rejected before too, but the parser called it nonexistent while the emitter called it unimplemented one line later.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G201 (union or record against a primitive), G169 (the imported wrong-union arm), G204 (the const initializer) and G135 (the positional pattern, on D8). The corpus was swept first for G204: 50 annotated consts, none flagged. G39 was narrowed, not closed. Its annotated-const position is fixed, but member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code>, since Glyph deliberately permits raw JavaScript members there; modelling each primitive's members is a larger standard-library question that was deferred.</p>
+            <p>G172 was decided: a file's path is authoritative, and a disagreeing <code>module</code> header is not a key. Two files claiming one header made <code>glyph_variants</code> return a site from the wrong file as a proven edge, so the fix mattered. It needed no migration, because build and emit already keyed by path. A disagreeing header is to become a warning inside a marked project, not an error; an error was turned down on four verified false positives, among them names like <code>01_validator</code> that cannot be spelled as a module. That warning was recorded as owed and is not in this release. A file with no <code>module</code> line still defaults to its path.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>More type errors show up as you type, with Glyph's message, instead of at the end of the build. If you used a module-level <code>const</code> with an annotation, it now behaves like an annotated <code>let</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, deliberately. Each fix catches a program the checker used to accept, so a green build can go red. Established by running the published 0.1.115 and this release on the same four programs under an isolated <code>HOME</code>: the union argument, the const initializer and the wrong-union arm each go from exit 0 to exit 1, and a fourth program using the union correctly stays at exit 0 on both. Most of these programs already failed under <code>tsc</code>; the wrong-union arm is the one to read carefully. Fix the type the message names.</p>

@@ -2,9 +2,13 @@
 version: 0.1.109
 month: 2026-09
 date: 2026-09-04
+headline: The folds you were writing by hand
+title: max_by, min_by, max, min and sum for arrays in std/array
+description: Glyph 0.1.109 adds max, min, sum, max_by and min_by to std/array. Four return Option, as an empty array has no maximum, and ties return the first.
+related: /answers/language/, /releases/0.1.108/
 ---
-            <h3>The folds you were writing by hand</h3>
-            <p><code>std/array</code> gains <code>max</code>, <code>min</code>, <code>sum</code>, <code>max_by</code> and <code>min_by</code>. Picking the highest-scoring element is the core operation of every search, ranking and scheduler, and until now it was a four-line fold each time. One application in this repository wrote it five times in one file.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a language with TypeScript's look and a stricter checker, compiled to TypeScript and shipped with its own standard library. In this small release, <code>std/array</code> gains <code>max</code>, <code>min</code>, <code>sum</code>, <code>max_by</code> and <code>min_by</code>. Picking the highest-scoring element is the core operation of every search, ranking and scheduler, and until now it was a four-line fold each time. One application in this repository wrote it five times in one file.</p>
             <div class="code">
               <span class="cap">before</span>
 <pre>let best = array.fold(moves, None, fn(acc, m) {
@@ -16,5 +20,17 @@ date: 2026-09-04
               <span class="cap">now</span>
 <pre>let best = array.max_by(moves, fn(m) { return m.score })</pre>
             </div>
-            <p>Four of the five return <code>Option</code>, because an empty array has no maximum and answering 0 or negative infinity is the kind of quiet wrong answer this language exists to prevent. <code>sum</code> returns a plain number: the sum of no numbers is 0, which is a real answer rather than a stand-in. On a tie, <code>max_by</code> and <code>min_by</code> return the first element, and that is documented rather than incidental.</p>
-            <p class="rel-note">The hand-written version was never wrong, just long, and long is what gets mistyped. Every one of those folds type-checks whether or not its seed and its comparison direction are right, so the compiler could not help you with the version you were writing before. Nothing that compiled on 0.1.108 stops compiling here.</p>
+            <p>Four of the five return <code>Option</code>, so the empty case has to be handled where you use the result. <code>sum</code> returns a plain number. On a tie, <code>max_by</code> and <code>min_by</code> return the first element, and the documentation says so.</p>
+
+<h2 id="why">Why</h2>
+            <p>The hand-written version was never wrong, just long, and long is what gets mistyped. Every one of those folds type-checks whether or not its seed and its comparison direction are right, so the compiler could not help with the version you were writing before. A named function with a documented result moves that risk out of every call site. The gap, G100, had been reproduced against several releases: each of the five names was <code>E0105 not exported by std/array</code>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>An empty array has no maximum, and answering 0 or negative infinity is the kind of quiet wrong answer the language is built to prevent, so <code>max</code>, <code>min</code>, <code>max_by</code> and <code>min_by</code> return <code>Option</code>. The sum of no numbers is 0, which is a correct answer rather than a stand-in, so <code>sum</code> does not wrap its result. The tie rule is documented because a caller who does not know it cannot rely on it, and it was checked by breaking it: changing the comparison to include equality moves <code>max_by</code> from the first tied element to the second, and the test fails.</p>
+            <p>This release was chosen over more of the compiler-query work planned around it, on the argument above: it removes code the compiler cannot check. That work moved to 0.1.110.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Replace hand-rolled folds that pick a best element with <code>array.max_by</code> or <code>array.min_by</code>, and handle the <code>None</code> arm the compiler asks for. If you were summing with a fold seeded at 0, <code>array.sum</code> does the same thing in one call.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking, established by running both binaries. A program using the new functions exits 1 on 0.1.108, where they did not exist, and compiles on 0.1.109; a project not using them exits 0 on both. The change is purely additive, and nothing needs to change in existing code.</p>

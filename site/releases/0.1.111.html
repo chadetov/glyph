@@ -2,11 +2,28 @@
 version: 0.1.111
 month: 2026-09
 date: 2026-09-04
+headline: The loop is proven, not asserted
+title: From compiler error to every affected site, now tested
+description: Glyph 0.1.111 tests the full repair loop over a spawned glyph mcp process, gives answers its totals, and adds a runnable benchmark on an eleven-file app.
+related: /answers/impact/, /mcp/, /benchmarks/
 ---
-            <h3>The loop is proven, not asserted</h3>
-            <p>An agent adds a case to a union, the compiler names what broke, a query names a site the compiler never mentioned because it keeps compiling, and the tree goes green after the named sites are fixed. That had been walked once by hand and tested nowhere. It is six tests now, over the real process.</p>
-            <p>The loop test was the one easy to write dishonestly, so the honesty is structural rather than a promise. Its fixture hands back paths and counts and nothing else, so a test cannot spell the union, its module, or the variant: those names are not in scope. They also carry a per-run suffix, so a hard-coded one fails instead of passing quietly. Each hop is fed from the previous answer.</p>
-            <p>Three deliberate breakages prove it bites. The one that matters: repair only the sites the compiler reported, and the tree still goes green, but the test fails because the edits did not go where the answer pointed. A test asserting only that the build passes would have missed it, and that silent site is the entire reason for this work.</p>
-            <h3>The surface an agent talks to, tested for the first time</h3>
-            <p>Every test called the server in process, so the transport was never exercised. The <code>instructions</code> string shipped in 0.1.107 appeared in no assertion at all, which was checked by deleting it and watching 1312 tests pass. The handshake is now exercised as an ordered exchange over a spawned process, and three kinds of line that are not requests get no answer while the server stays up.</p>
-            <p class="rel-note">The demonstration is a committed benchmark rather than a story. On a CSV query engine in this repository, eleven files, adding one case to the union at its centre: ten match sites across four files, eight that fail and two that absorb, and the compiler afterwards reporting exactly those eight. A text search asked the same question finds twenty catch-all arms, two of them relevant, and says nothing about the eight that break.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and whose compiler can be asked, over MCP, what a change will affect. 0.1.110 shipped that question. This release tests the loop it is part of: add a case to a union, the compiler names what broke, a query names a site the compiler never mentioned because it keeps compiling, and the tree goes green after the named sites are fixed. That had been walked once by hand and tested nowhere. It is six tests now, over a spawned process.</p>
+            <p>A loop test like this is easy to write so that it passes for the wrong reason, so the fixture rules that out. The fixture hands back paths and counts and nothing else, so a test cannot spell the union, its module or the variant; those names are not in scope. They also carry a per-run suffix, so a hard-coded name fails instead of passing quietly. Each step is fed from the previous answer.</p>
+            <p>Three deliberate breakages prove it bites. Hard-coding the union name fails. Inserting at the answered line instead of after it fails. And repairing only the sites the compiler reported still turns the tree green, but the test fails, because the edits did not go where the answer pointed. A test asserting only that the build passes would have missed that, and the silent site is the reason for this work.</p>
+            <h3>The MCP transport, tested for the first time</h3>
+            <p>Every MCP test called the server in process, so the transport was never exercised. The <code>instructions</code> string shipped in 0.1.107 appeared in no assertion: deleting it left all 1,312 tests passing. The handshake now runs as an ordered exchange with a spawned <code>glyph mcp</code> process, <code>instructions</code> is asserted to name the update commands, and three kinds of line that are not requests get no answer while the server stays up.</p>
+            <p>Each answer also carries its own totals, and states what it could not count.</p>
+
+<h2 id="why">Why</h2>
+            <p>A claim that you can go from an error to the exact sites without searching is only worth something if a test fails when it stops being true. A number reads as more authoritative than a list, so a total that quietly excluded the sites the compiler could not key would be the most convincing form of a partial answer presented as complete. That is why the totals name what they left out.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The release closes G196 (no test that the loop closes), G197 (no test of the surface a client talks to) and G198 (answers with no totals). The demonstration is a committed benchmark rather than a transcript. On csvql, a CSV query engine of eleven files in this repository, adding one case to its <code>Value</code> union gives ten match sites across four files: eight that fail and two that absorb, and the compiler afterwards reports exactly those eight. A text search asked the same question finds twenty catch-all arms, two of them in a <code>Value</code> site, and says nothing about the eight that break.</p>
+            <p>The record-field answer from 0.1.110 was also tightened. Each of its limits is now keyed to the record it belongs to and the opaque site is named, because "the checker never joins an object literal's keys to a declaration" is a general fact and "this site could not be read" is a specific one, and merging them let the general excuse cover a specific gap. The exact-or-absent gate grew to fourteen invariants.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you drive <code>glyph mcp</code> from your own tooling, the stdio transport and handshake are now under test, and answers include totals you can display without counting. The benchmark lives in the repository and can be re-run.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>No Breaking marker. The release adds tests, totals and a benchmark; the language and the compiler's verdicts are unchanged by its notes. Answers from <code>glyph_variants</code> gain fields, which a strict JSON consumer may need to allow. Nothing else needs to change.</p>

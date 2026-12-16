@@ -2,12 +2,15 @@
 version: 0.1.92
 month: 2026-08
 date: 2026-08-27
+headline: The derived-type cast reaches every return
+title: Schema combinator failed tsc when it returned a match
+description: Glyph 0.1.92 fixes a TS2322 on a schema combinator built with infer_output when a match or a tail ? sat in return position, by casting at every return.
+related: /answers/typed-apis/, /answers/codegen/, /releases/0.1.91/
 ---
-            <h3>A derived return type survives a <code>match</code></h3>
-            <p>When a combinator&rsquo;s return type is derived from the argument you passed it, as <code>Schema&lt;infer_output&lt;Shape&gt;&gt;</code> is, the compiler inserts one cast at the return, because the body assembles a value the type system cannot prove carries the shape-derived type. The cast lived in one place, and two ways of writing a return went around it. A <code>match</code> in return position becomes a <code>switch</code> whose arms carry their own <code>return</code>, and a tail <code>E?</code> returns the unwrapped payload directly. Either one dropped the cast, so a function that compiled as <code>return { name: "object", parse: ... }</code> stopped compiling the moment a <code>match</code> sat between the <code>return</code> and the value. What you saw was a <code>TS2322</code> against the generated TypeScript, on well-formed Glyph the compiler had already accepted. Both sites go through the same return now.</p>
-            <div class="code">
-              <span class="cap">schema.glyph</span>
-<pre>module schema
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript and can derive a record type from a record of parsers with <code>infer_output&lt;S&gt;</code>, the way <code>z.infer</code> does. This is a small release with one fix. When a combinator's return type is derived from the argument you passed it, as <code>Schema&lt;infer_output&lt;Shape&gt;&gt;</code> is, the compiler inserts one cast at the return, because the body assembles a value the type system cannot prove carries the shape-derived type. The cast lived in one place, and two ways of writing a return went around it.</p>
+            <p>A <code>match</code> in return position becomes a <code>switch</code> whose arms carry their own <code>return</code>, and a tail <code>E?</code> returns the unwrapped payload directly. Either one dropped the cast, so a function that compiled as <code>return { name: "object", parse: ... }</code> stopped compiling the moment a <code>match</code> sat between the <code>return</code> and the value.</p>
+<pre><code>module schema
 
 import std/result { Result, Ok, Err }
 
@@ -26,9 +29,9 @@ fn number_schema() -&gt; Schema&lt;number&gt; {
 }
 
 fn object_schema&lt;Shape: Record&lt;string, Schema&lt;unknown&gt;&gt;&gt;(shape: Shape, strict: bool) -&gt; Schema&lt;infer_output&lt;Shape&gt;&gt; {
-  <span class="add">return match strict {
+  return match strict {
     else =&gt; { name: "object", parse: fn(input) { Err("unimplemented") } },
-  }</span>
+  }
 }
 
 type Point = {
@@ -36,10 +39,22 @@ type Point = {
   y: number,
 }
 
-pub const point_schema: Schema&lt;Point&gt; = object_schema({ x: number_schema(), y: number_schema() }, true)</pre>
-            </div>
+pub const point_schema: Schema&lt;Point&gt; = object_schema({ x: number_schema(), y: number_schema() }, true)</code></pre>
             <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> <strong>A <code>match</code> in return position keeps the derived-type cast.</strong> The program above built clean and then failed <code>tsc</code> with a <code>TS2322</code>: the value the arm returned was not assignable to the shape-derived type the signature declares. Delete the <code>match</code>, return the same object directly, and it compiled. That is the tell. The cast was attached to one spelling of <code>return</code> rather than to returning, and every <code>return</code> a <code>switch</code> arm emits carries it now.</li>
-              <li><span class="tag fixed">Fixed</span> <strong>A tail <code>E?</code> does too.</strong> The other lowering that wrote its own <code>return</code>. In a function whose return type mentions <code>infer_output</code>, a body ending in <code>r?</code> returns the unwrapped <code>Ok</code> payload, and that return went out uncast for the same reason.</li>
-              <li><span class="tag added">Added</span> <strong>The corpus combinator is checked against <code>tsc</code> with a <code>match</code> in it.</strong> The end-to-end test builds <code>object_schema</code> the way an application writes it and runs <code>tsc --strict</code> over the output, so the failure this started as is what fails if it comes back. Two emitter tests pin the cast in the generated TypeScript for both lowerings.</li>
+              <li><span class="tag fixed">Fixed</span> A <code>match</code> in return position keeps the derived-type cast. The program above built clean under 0.1.91 and then failed <code>tsc</code> with a <code>TS2322</code>: <code>Record&lt;string, unknown&gt;</code> not assignable to the shape-derived type. Under 0.1.92 it builds and passes <code>tsc --strict</code>.</li>
+              <li><span class="tag fixed">Fixed</span> A tail <code>E?</code> does too. In a function whose return type mentions <code>infer_output</code>, a body ending in <code>r?</code> returns the unwrapped <code>Ok</code> payload, and that return went out uncast for the same reason.</li>
             </ul>
+
+<h2 id="why">Why</h2>
+            <p>The failure surfaced as a TypeScript error against generated code, not as a Glyph diagnostic, which is the worst place for it: the program was well-formed Glyph and the compiler had said so. The tell was that deleting the <code>match</code> and returning the same object directly made it compile. The cast was attached to one spelling of <code>return</code> rather than to returning.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>This is G144, found by an app round, reproduced against 0.1.91 and fixed in the same round. D28 gives such a combinator a compiler-inserted boundary cast. The spec had said a combinator carries one cast, which read as one per function; it is one per return, and the D28 write-up was corrected to say so.</p>
+            <p>The fix is two lines and no new mechanism: both arm-return sites in the emitter call the shared return path instead of writing <code>return</code> themselves, so the cast follows the return. Three tests cover it: two pin the cast in the generated TypeScript for both lowerings, and one builds the corpus combinator with a <code>match</code> around its body and runs <code>tsc --strict</code> over the output, so the end-to-end failure is what gets watched.</p>
+            <p>The rest of the plan for this version did not ship here. G130 went out in <a href="/releases/0.1.93/">0.1.93</a>; G138 and the namespace half of G140 moved later, unchanged.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write schema combinators with <code>infer_output</code>, you can branch with a <code>match</code> in return position or end with <code>?</code>, and the output type-checks. The linux-x64 tarball on the release page was also checked to extract to an executable binary matching its checksum.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not measured as a rule, so there is no Breaking marker. The release notes did run the program above under both versions: it fails <code>tsc</code> under 0.1.91 and passes under 0.1.92. The change only adds casts the compiler was already meant to insert, so it accepts more programs and refuses none.</p>

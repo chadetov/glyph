@@ -3,17 +3,34 @@ version: 0.1.204
 month: 2026-12
 date: 2026-12-07
 headline: A build rewrites only the files that changed
+title: Watch mode that stops Vite full reloads on every save
+description: Glyph 0.1.204 writes a build output file only when its bytes change, so a save rewrites one module, not every file, and Vite stops forcing full reloads.
+related: /answers/react/, /answers/react-not-yet/, /answers/tooling/
 ---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript files you can feed to any TypeScript tool, Vite included. This is a small release about how <code>glyph build</code> writes those files.</p>
             <p><code>glyph build</code> used to write every output file on every build, whether or not its contents changed. In watch mode that meant one edit rewrote the whole output directory, runtime files included, and any tool watching that directory (a dev server, a test runner, a file sync) saw every file change at once.</p>
 
-            <p>A build now compares what it would write with what is already on disk and writes a file only when its bytes differ. With the todo example's sources, which build to 19 files:</p>
+            <p>A build now compares what it would write with what is already on disk and writes a file only when its bytes differ, leaving an identical file's modification time alone. That covers each module's <code>.ts</code> and <code>.ts.map</code>, the generated <code>tsconfig.json</code>, the bundled runtime and the staged type copies. With the todo example's sources, which build to 19 files:</p>
             <ul>
               <li>a rebuild with no changes touches none of them, where 0.1.203 rewrote all 19;</li>
               <li>changing one string in <code>app.glyph</code> rewrites only <code>gen/app.ts</code> and its source map, under <code>glyph build</code> and under <code>--watch</code>.</li>
             </ul>
             <p>The output itself is byte-identical to 0.1.203's.</p>
 
-            <p>The documented layout for a page now builds to <code>gen/</code> instead of <code>dist/gen/</code>. The "React: not yet" page is updated: watch mode no longer reloads because every file changed, but an emitted module still does not import React's JSX runtime, so a change still reloads the page instead of hot-swapping the component (G609).</p>
+            <p>The documented layout for a page now builds to <code>gen/</code> instead of <code>dist/gen/</code>, and a plain <code>vite build</code> bundles into <code>dist/</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>No. Only which files get written changes. The corpus script's 381 programs give the same exit codes as under 0.1.203.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G444. Beside a Vite dev server, saving <code>app.glyph</code> in the todo app rewrote all 19 output files. Vite saw the generated <code>tsconfig.json</code> change, cleared its cache and forced a full reload, then logged a page reload for each runtime file. Component state was lost on every save, where a <code>.tsx</code> edit in the same page hot-swapped and kept it. After this release the same save rewrites two files and Vite logs one page reload.</p>
+            <p>The layout move fixes a second problem in the same gap. Vite's dev server does not watch its own build directory, and <code>dist/gen</code> sits inside <code>dist/</code>, so output built there never reached a page served by <code>vite</code>: the rebuild landed and the page stayed as it was.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D87 records the rule: every write into a build's output directory compares bytes first. It applies to one-shot builds and to watch mode alike, so the two never differ in what they leave on disk. Hot-swapping a component with its state kept was left to a separate Vite plugin, because an emitted module still does not import React's JSX runtime; that is G609 (also filed as G638). G444 closed with this release.</p>
+            <p>The layout change touched the guide, the deployment docs, the React answer page and its translations, the todo app's bundle script and README, and the check that renders the todo app, so nothing documented points at <code>dist/gen</code> any more.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you run <code>glyph build --watch</code> beside a dev server or a test watcher, a save now changes only the files it affects, and the watcher reacts to those. With Vite, a save reloads the page once instead of forcing a full reload. A change still reloads the page rather than hot-swapping the component, as the "React: not yet" page says.</p>
+            <p>If your project followed the old layout, change <code>--out dist/gen</code> to <code>--out gen</code> and import from there.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Not breaking. Only which files get written changes. The todo app exits 0 under <code>check --no-tsc</code> and full <code>check</code> with both 0.1.203 and 0.1.204, and the corpus script's 381 programs give the same exit codes as under 0.1.203. The layout move is a documentation change; an existing <code>--out</code> path keeps working, though Vite will not watch it if it sits inside <code>dist/</code>.</p>

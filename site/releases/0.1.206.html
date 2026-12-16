@@ -4,19 +4,34 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: React hooks are typed by Glyph
+title: Typed React hooks: useState setter checked as you type
+description: Glyph 0.1.206 types useState, useReducer, useMemo, useCallback, useRef and effect hooks itself, so a setter given the wrong type is refused while you type.
+related: /answers/react/, /answers/react-not-yet/, /releases/0.1.226/
 ---
-            <p>Until now, Glyph left React's hooks to <code>tsc</code>. <code>let [count, set_count] = useState(0)</code> compiled, but Glyph did not know <code>count</code> was a <code>number</code> or what <code>set_count</code> accepts. A mistake like <code>set_count("a")</code> passed <code>check --no-tsc</code> and the editor said nothing until a full build ran <code>tsc</code>.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and can write React components with JSX. Until now, Glyph left React's hooks to <code>tsc</code>. <code>let [count, set_count] = useState(0)</code> compiled, but Glyph did not know <code>count</code> was a <code>number</code> or what <code>set_count</code> accepts. A mistake like <code>set_count("a")</code> passed <code>check --no-tsc</code> and the editor said nothing until a full build ran <code>tsc</code>.</p>
 
-            <p>With <code>@types/react</code> 18 installed, Glyph now types <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> from a table that CI holds to the installed React types. That gives you:</p>
+            <p>With <code>@types/react</code> 18 installed, Glyph now types <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> from a table that CI holds to the installed React types, under a named import and through <code>import react</code> alike. That gives you:</p>
             <ul>
               <li>refusals at the line <code>tsc</code> would report, in Glyph's own words:
 <pre><code>error[E0211]: argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`: a `string` is neither a `number` nor a `fn(number) -&gt; number`</code></pre></li>
               <li>hover that answers: <code>count</code> is <code>number</code>, <code>set_count</code> is <code>Dispatch&lt;SetStateAction&lt;number&gt;&gt;</code>;</li>
               <li>a destructuring of the wrong length, <code>let [a, b, c] = useState(0)</code>, refused with E0230.</li>
             </ul>
+            <p><code>Dispatch</code>, <code>SetStateAction</code> and <code>MutableRefObject</code> can be imported from <code>react</code> and written in annotations. A wrong annotation (<code>let n: string = count</code>) is E0204 and a member typo (<code>count.lenght</code>) is E0210.</p>
             <p>It also fixes a false refusal: a hook pair passed through a generic function and destructured afterwards was refused in 0.1.205, and is accepted now.</p>
 
-            <p>Some uses of a hook pair are still left to <code>tsc</code>. Reading it by index (<code>useState(0)[0]</code>) is not typed yet, and <code>p.push(1)</code> on a pair is not refused yet. Both are scheduled for 0.1.225 (G591, G592). Under <code>@types/react</code> 19 Glyph does not type hooks at all; hover says so. Support for 19 is scheduled for 0.1.224.</p>
+<h2 id="why">Why</h2>
+            <p>Hooks are where most of the state in a React component lives, and Glyph's own checker could see none of it. Hover on a hook result showed nothing useful, and a mistake that <code>tsc</code> would refuse waited for a full build. The gap was G257. Typing hooks from a table, rather than reading React's declarations at compile time, keeps Glyph's own checker fast and in its own words, and the CI check holds the table to the real types.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>set_count("a")</code> on a <code>useState(0)</code> pair exits 0 under 0.1.205's <code>check --no-tsc</code> and 1 under 0.1.206. Full <code>check</code> already exited 1 on it through <code>tsc</code>. The todo example and <code>03_react_component</code> pass under both versions.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D82 is the decision: Glyph types React's hooks from a modeled table when the project's installed <code>@types/react</code> has major version 18. A script reads the pinned <code>@types/react</code> 18.3 through the TypeScript API in CI and fails when a modeled hook's overloads, arity, type parameters or tuple return disagree with the declarations. Every refusal the table produces is one <code>tsc</code> makes.</p>
+            <p>Some forms were left to <code>tsc</code> and named: <code>useState()</code> and <code>useRef()</code> with no argument, and <code>useReducer</code>'s three-argument and one-parameter-reducer forms. Under <code>@types/react</code> 19 or none, Glyph does not type hooks at all, and hover says a hook is typed by <code>tsc</code> only, and why.</p>
+            <p>G257 closed with this release. Three follow-ups were filed. Reading a hook pair by index (<code>useState(0)[0]</code>) was undecided rather than typed (G591), and <code>p.push(1)</code> on a pair was not refused (G592); both were fixed in 0.1.227. A pair used as a value against a written type was left undecided (G593). Support for <code>@types/react</code> 19 came in 0.1.226.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>In a Glyph React component, hover on a hook's result tells you its type, and calling a setter with the wrong value is an error at the argument as you type, with a message that says what the setter accepts. If you are on React 18 types, you get this with no configuration.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. This was measured by running both versions: <code>set_count("a")</code> on a <code>useState(0)</code> pair exits 0 under 0.1.205's <code>check --no-tsc</code> and 1 under 0.1.206. Full <code>check</code> already exited 1 on it through <code>tsc</code> (TS2345). The todo example and <code>03_react_component</code> pass full <code>check</code> under both versions. The corpus has no <code>@types/react</code>, so those two programs are the measure.</p>
+            <p>A new error here is one <code>tsc</code> already reported on a full build. Fix the value passed to the hook or the annotation.</p>

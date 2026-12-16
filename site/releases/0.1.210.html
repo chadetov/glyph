@@ -4,19 +4,32 @@ month: 2026-12
 date: 2026-12-07
 tags: breaking
 headline: Element refs are checked against the element
+title: Typed useRef for DOM elements: a ref checked against its tag
+description: Glyph 0.1.210 adds dom.HtmlElement and checks a ref attribute against the element its tag renders, so an input ref on a section element is refused.
+related: /answers/react/, /answers/react-not-yet/, /releases/0.1.209/
 ---
-            <p>A <code>ref</code> on a DOM element hands React a box to put that element in. Glyph had no way to write the element's type, and left <code>ref</code> to <code>tsc</code>, so a ref meant for an <code>&lt;input&gt;</code> could be attached to a <code>&lt;section&gt;</code> and nothing in Glyph's own check noticed.</p>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a typed language that compiles to TypeScript, with React components and JSX as part of the language. A <code>ref</code> on a DOM element hands React a box to put that element in. Glyph had no way to write the element's type, and left <code>ref</code> to <code>tsc</code>, so a ref meant for an <code>&lt;input&gt;</code> could be attached to a <code>&lt;section&gt;</code> and nothing in Glyph's own check noticed.</p>
 
             <p>Glyph now has a type for the element a tag renders, <code>dom.HtmlElement&lt;"input"&gt;</code>, and checks a <code>ref</code> attribute against it:</p>
 <pre><code>let input_ref = useRef(nullable.none&lt;dom.HtmlElement&lt;"input"&gt;&gt;())
 ...
 &lt;input ref={input_ref} /&gt;       // accepted
 &lt;section ref={input_ref} /&gt;     // E0211: `&lt;section&gt;` writes an `HTMLElement`; this ref holds an `HTMLInputElement`</code></pre>
-            <p>A ref that holds a number or a string, such as <code>useRef(0)</code>, is refused on any element. A ref whose value can be absent (<code>Nullable</code>) is accepted, which is what React hands a ref before the element mounts, and a callback ref's parameter is typed from the tag.</p>
+            <p>A ref that holds a number or a string, such as <code>useRef(0)</code>, is refused on any element. A ref whose value can be absent (<code>Nullable</code>) is accepted, which is what React hands a ref before the element mounts, and a callback ref's parameter is typed from the tag. Two tags that render the same interface share refs, so <code>&lt;h1 ref={h2_ref}&gt;</code> is accepted.</p>
+            <p><code>dom.HtmlElement&lt;Tag&gt;</code> emits as TypeScript's <code>HTMLElementTagNameMap[Tag]</code>, and hover names the interface. <code>std/nullable</code> gains <code>none&lt;T&gt;()</code> and <code>of&lt;T&gt;(value)</code> to build the initial value.</p>
 
-            <p>Glyph is stricter than TypeScript in one place: a ref for a more specific element on a more general one (an <code>&lt;input&gt;</code> ref on a <code>&lt;section&gt;</code>) is refused, because what React puts in that ref will not be an input. <code>tsc</code> accepts it. Under React 19's types Glyph does not judge refs yet.</p>
+<h2 id="why">Why</h2>
+            <p>The gap was G630, listed on the "React: not yet" page: element refs and the <code>ref</code> attribute could not be written in Glyph's own types. Refs are how a component focuses an input, measures a box or hands a node to a library, and an input ref attached to the wrong element fails at run time: <code>input_ref.current.value</code> is <code>undefined</code> on a section.</p>
 
-            <p>Reading a ref through an index, <code>r["current"]</code>, is not typed like <code>r.current</code> yet; <code>tsc</code> checks it on a full build. An unknown tag name in <code>dom.HtmlElement&lt;"zzz"&gt;</code> is caught only by <code>tsc</code> (G599).</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D85 is the ref rule. A <code>ref</code> on an intrinsic tag must be a ref object or a callback for an element of the same interface the tag renders; anything else is E0211 at the attribute. Either may itself be <code>Nullable</code>, which React reads as no ref, and the help then says the <code>null</code> case is fine and names the inner ref as what does not fit. The list of tags and their interfaces is generated from TypeScript 6.0.3 and checked in CI (G600). An element's members are not typed, and two element types are never refused against each other in general, since <code>tsc</code> compares the host interfaces by shape.</p>
+            <p>Glyph is stricter than TypeScript in one place: a ref for a more specific element on a more general one (an <code>&lt;input&gt;</code> ref on a <code>&lt;section&gt;</code>) is refused, because what React puts in that ref will not be an input. <code>tsc</code> accepts it, because it reads the ref through a covariant <code>readonly current</code>. The one sound program this refuses is a narrower element's ref on a wider tag, which can be written <code>dom.HtmlElement&lt;"span" | "section"&gt;</code>. The rule applies where React 18's hooks are modeled (D82); under React 16, 17 and 19 types, Glyph does not judge refs yet.</p>
+            <p>Left to <code>tsc</code>: an unknown tag name in <code>dom.HtmlElement&lt;"zzz"&gt;</code> (G599), and reading a ref through an index, <code>r["current"]</code>, which is not typed like <code>r.current</code>. G601 is the rule itself; G630 closed and its row left the "React: not yet" page.</p>
 
-            <h3>Breaking</h3>
-            <p>Yes. <code>&lt;section ref={useRef(0)} /&gt;</code> passes 0.1.208's <code>check --no-tsc</code> and is refused (E0211) by 0.1.210. The rendered HTML is unchanged, and the corpus script's 395 programs give the same exit codes as the 0.1.209 build.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>You can type a DOM ref in Glyph and have it checked where you attach it, including the case <code>tsc</code> lets through. Hover on the ref shows the element interface, so <code>input_ref.current</code> is an <code>HTMLInputElement</code> once you have checked it is present.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking. This was measured by running both versions: <code>&lt;section ref={useRef(0)} /&gt;</code> passes 0.1.208's <code>check --no-tsc</code> and is refused (E0211) by 0.1.210; under 0.1.209 full <code>check</code> already failed it through <code>tsc</code>. The rendered HTML is unchanged, the emitted TypeScript is byte-identical to the 0.1.209 build's across the corpus, and the corpus script's 395 programs give the same exit codes.</p>
+            <p>To fix a new E0211 on <code>ref</code>, give the ref the element type of the tag it is attached to.</p>

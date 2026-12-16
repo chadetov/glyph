@@ -2,9 +2,24 @@
 version: 0.1.144
 month: 2026-11
 date: 2026-11-18
+headline: An imported generic is judged by the module that declares it
+title: Parsing JSON into an imported generic with private fields
+description: Glyph 0.1.144 judges an imported generic record by its own module, so a field typed by a private record is checked at run time instead of refused.
+related: /answers/typed-apis/, /answers/imports/, /releases/0.1.141/
 ---
-            <p>A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If <code>Page&lt;T&gt;</code> has a field typed by a record its module keeps private, <code>json.parse&lt;Page&lt;User&gt;&gt;</code>, <code>Page.parse&lt;User&gt;</code>, <code>is Page&lt;User&gt;</code> and the other uses of <code>Page</code> now compile and check that field at run time. 0.1.141 to 0.1.143 refused them with E0304 and suggested marking the record <code>pub</code>; that is no longer needed.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language with TypeScript's look that compiles to TypeScript, and each record type you declare comes with a runtime check used by <code>json.parse</code>, <code>.parse</code> and <code>is</code> patterns. This is a small release that removes a false refusal introduced three releases earlier.</p>
+<p>A generic record imported from another module is now judged by the module that declares it, the way an imported record already was. If <code>Page&lt;T&gt;</code> has a field typed by a record its module keeps private, <code>json.parse&lt;Page&lt;User&gt;&gt;</code>, <code>Page.parse&lt;User&gt;</code>, <code>is Page&lt;User&gt;</code> and the other uses of <code>Page</code> now compile and check that field at run time. 0.1.141 to 0.1.143 refused them with E0304 and suggested marking the record <code>pub</code>; that is no longer needed.</p>
+<p>A private record that holds a field nothing can check at run time is still refused, and the message now names that field (for example <code>`Page`'s field `meta.h` has type `H`</code>) instead of the record's privacy.</p>
 
-            <p>A private record that holds a field nothing can check at run time is still refused, and the message now names that field instead of the record's privacy.</p>
+<h2 id="why">Why</h2>
+<p>0.1.141 started walking a generic record's own fields when you parse into it. An imported generic was read through what its module exports, so a field typed by a private record could not be seen into, and the compiler refused it even though <code>Page.is</code> in its own module checked that field (G350). An imported plain record was already judged by its declaring module's walk and accepted, so the same field got two different answers depending on whether the type around it was generic.</p>
 
-            <p>This release is not breaking: nothing that compiled before stops compiling. We ran 0.1.143 and this build on every <code>.glyph</code> file in the repository and on all 32 example apps, and found no differences.</p>
+<h2 id="decisions">Decisions</h2>
+<p>Each module now records the walk of every generic record it declares, private ones included, in the project's tables next to the record walks. Type parameters count as checked, and a field that applies another generic is recorded as a step and followed when a use is judged. That way the tables need no module order, and a cycle of generics across modules ends on the judging stack. Every path that trusts a generic's check reads this walk: <code>json.parse</code>, <code>G.parse</code> and <code>G.is</code>, record fields at any depth, <code>Option</code>, <code>Array</code> and <code>Record</code> wrappers, a generic call's type argument and an <code>is</code> pattern. This closes G350.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>You can keep helper records private in a library module and still parse into the public generic that uses them. If you added <code>pub</code> to a record only to get past the 0.1.141 refusal, you can take it off again.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>Not breaking: no program goes from exit 0 to exit 1. Measured against 0.1.143, <code>check</code> and <code>fmt</code> are identical on all 466 tracked files, 324 builds and 2832 emitted files are identical, and all 32 apps check the same. The only visible change for a program that was already refused is the message wording. No source change is needed.</p>

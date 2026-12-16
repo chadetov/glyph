@@ -3,10 +3,25 @@ version: 0.1.149
 month: 2026-11
 date: 2026-11-19
 tags: breaking
+headline: Two statements on one line are a parse error
+title: One statement per line: no silent as casts or dropped values
+description: Glyph 0.1.149 refuses a statement that starts on the line where another ended, so let s = &quot;a&quot; &quot;b&quot; and return x as User no longer compile silently.
+related: /answers/parse-errors/, /from-typescript/, /releases/0.1.146/
 ---
-            <p>A statement can no longer start on the line where the one before it ended. <code>let s = "a" "b"</code> used to bind <code>"a"</code> and drop <code>"b"</code>, <code>let x = h() g</code> bound <code>h()</code>, and <code>return x as User</code> was three statements, since Glyph has no cast. All of them compiled, and <code>tsc</code> accepted them.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a TypeScript-like language with a compiler that refuses more than <code>tsc</code> and emits TypeScript you can read. It has no semicolons: inside a block, a statement ends where its expression stops (D1).</p>
+<p>A statement can no longer start on the line where the one before it ended. <code>let s = "a" "b"</code> used to bind <code>"a"</code> and drop <code>"b"</code>, <code>let x = h() g</code> bound <code>h()</code>, and <code>return x as User</code> was three statements, since Glyph has no cast. All of them compiled, and <code>tsc</code> accepted them.</p>
+<p>Each is now E0013, with help that fits what came second: Glyph has no <code>as</code> (use <code>T.parse</code>), adjacent strings are not joined (write <code>"a" + "b"</code>), or the statement needs its own line. After a <code>?</code> the help names TypeScript's conditional and points at <code>match cond { true =&gt; a, false =&gt; b, }</code>. <a href="/releases/0.1.146/">0.1.146</a> did this for <code>{</code>; this release does it for everything else. One-line bodies like <code>fn f() -&gt; int { return 1 }</code> and <code>for x in xs { f(x) }</code>, one-line matches, record literals and trailing comments are unaffected.</p>
 
-            <p>Each is now E0013, with help that fits what came second: Glyph has no <code>as</code>, adjacent strings are not joined (write <code>"a" + "b"</code>), or the statement needs its own line. 0.1.146 did this for <code>{</code>; this release does it for everything else. One-line bodies like <code>fn f() -&gt; int { return 1 }</code> and <code>for x in xs { f(x) }</code> are unaffected.</p>
+<h2 id="why">Why</h2>
+<p>Each of those lines compiled to something other than what it says (G370). <code>let s = "a" "b"</code> is easy to write when you split a long string and forget the <code>+</code>. <code>x as User</code> is a TypeScript habit, and here it did not cast anything; it left <code>as</code> and <code>User</code> as dead statements. At most a warning appeared, and <code>tsc --strict</code> passed the emitted code. With this rule, D1's "statements end at significant newlines" is literally true inside blocks.</p>
 
-            <h3>Breaking</h3>
-            <p>Programs with two statements on one line inside a block no longer compile. On every <code>.glyph</code> file in the repository and all 32 example apps, the only changes are three files that were already refused (two test fixtures and a benchmark that demonstrates a refusal, which still passes), and the emitted TypeScript is identical.</p>
+<h2 id="decisions">Decisions</h2>
+<p>Every token that can begin a statement now gets E0013 when it follows another statement on the same line. A token that cannot begin a statement (<code>)</code>, <code>,</code>, <code>=</code>, a binary operator) keeps the error it already had.</p>
+<p>In a few places E0013 would have replaced an error that said more, so those stand. <code>const y = 1</code> and <code>var y = 1</code> in a block keep E0008 with its help to write <code>let</code>; <code>throw</code>, <code>typeof</code>, <code>delete</code> and <code>yield</code> keep E0103; a same-line <code>if</code> keeps E0006, <code>const [</code> keeps E0230, and <code>@</code>, <code>$</code> and a <code>name:</code> label keep E0003. Top-level declarations on one line (<code>pub fn a() {} pub fn b() {}</code>) still parse; that is G379. This closes G370.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>If your code has two statements on one line inside a block, the compiler now stops and quotes the first one. Put the second on its own line, or apply the fix the help names: <code>+</code> for strings, <code>T.parse</code> instead of a cast. <code>glyph fmt</code> refuses such a file rather than splitting it, so fix it by hand first.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. <code>let x = h() g</code>, <code>let s = "a" "b"</code>, <code>let a = 1 let b = 2</code>, and a statement after a one-line <code>for</code>, <code>match</code>, <code>loop</code>, lambda or JSX element go from exit 0 to exit 1 under <code>check --no-tsc</code> and full <code>check</code>, and <code>tsc</code> accepted all of them. <code>return h() as R</code> was already refused and now reports E0013 alone. Measured against the 0.1.148 code, <code>check</code> and <code>fmt</code> are identical on 464 of 467 tracked files (two test fixtures' message text and one benchmark that demonstrates a refusal), 324 builds and 2832 emitted files are identical, and all 32 apps check the same.</p>

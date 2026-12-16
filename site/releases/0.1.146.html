@@ -3,12 +3,29 @@ version: 0.1.146
 month: 2026-11
 date: 2026-11-19
 tags: breaking
+headline: A brace on the line where a statement ended is a parse error
+title: Parse error for an object literal after return on one line
+description: Glyph 0.1.146 makes return h() { k: 2 } a parse error, E0013, instead of compiling it as return h() followed by an object literal that never runs.
+related: /answers/parse-errors/, /answers/early-errors/, /from-typescript/
 ---
-            <p>A <code>{</code> on the line where a statement just ended is now a parse error, E0013. Before, <code>return h() { k: 2 }</code> compiled as <code>return h()</code> followed by an object literal that never ran, and the only hint was an unreachable-code warning. The value the line was written to return was silently dropped.</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a stricter, TypeScript-shaped language whose compiler emits ordinary TypeScript. Like TypeScript without semicolons, it ends a statement where its expression stops. This small release closes one place where that rule lost code without saying so.</p>
+<p>A <code>{</code> on the line where a statement just ended is now a parse error, E0013. Before, <code>return h() { k: 2 }</code> compiled as <code>return h()</code> followed by an object literal that never ran, and the only hint was an unreachable-code warning. The value the line was written to return was silently dropped.</p>
 
 <pre>`{` cannot begin a new statement on the line where `return h()` ends</pre>
 
-            <p>The help gives the fix. Glyph has no <code>Order { … }</code> form, so write the literal on its own and put the type on the annotation, or drop the braces if they were not meant to be the value. <code>return Order { … }</code> now reports this error instead of E0228.</p>
+<p>The help gives the fix. Glyph has no <code>Order { … }</code> form, so write the literal on its own and put the type on the annotation, or drop the braces if they were not meant to be the value. <code>return Order { … }</code> now reports this error instead of E0228.</p>
+<p>Braces on their own line, a literal after <code>=</code> or <code>return</code>, and the brace a construct opens (<code>match x {</code>, <code>for</code>, <code>loop</code>, a function body) are unchanged.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran 0.1.145 and this build on each shape: <code>return h() { … }</code>, <code>let o = h() { … }</code> and a bare <code>h() { … }</code>, in a function, a match arm or a lambda, exited 0 before and exit 1 now, and <code>tsc</code> accepted all of them. <code>glyph fmt</code> refuses such a file instead of splitting it across two lines. On every other <code>.glyph</code> file in the repository and all 32 example apps, nothing changes.</p>
+<h2 id="why">Why</h2>
+<p>The program compiled, ran, and returned something other than what the author wrote (G351). Code like this comes from TypeScript habits or from other languages that have a <code>TypeName { … }</code> literal. An earlier fix (G217) caught the case where the name before the brace was a type, because a type used as a value is an error on its own. Where it was a function call, nothing stopped it beyond a warning that is easy to miss.</p>
+
+<h2 id="decisions">Decisions</h2>
+<p>D1 now states that a <code>{</code> cannot begin a statement on the line where the previous one ended, and D10 points <code>Order { … }</code> on one line at E0013. The lexer drops newlines inside brackets, so the check reads the source between the two tokens, and a <code>//</code> comment in the gap ends its line. E0228 stays for a type's name written as a value on its own.</p>
+<p>The first wording of the help told an author who meant the braces as a separate statement to move them to a new line, which would write an object literal with no effect. It was changed to say remove them. Two other statements on one line with nothing between them (<code>let a = 1 let b = 2</code>) still parse, as D1 allowed at the time; that became its own gap, G370, fixed in 0.1.149. This closes G351.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>A line that looks like it returns a value either does, or fails to compile. If you are refused, the message quotes the statement, and the fix is one of the two the help names: <code>let o: Order = { … }</code> then <code>return o</code>, or remove the braces.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. 0.1.145 and this build were run on each shape: <code>return h() { … }</code>, <code>let o = h() { … }</code> and a bare <code>h() { … }</code>, in a function, a match arm or a lambda, exited 0 before and exit 1 now, and <code>tsc</code> accepted all of them. <code>glyph fmt</code> refuses such a file instead of splitting it across two lines. Measured against 0.1.145, <code>check</code> and <code>fmt</code> are identical on 465 of 466 tracked files (the difference is a test fixture for this error), 324 builds and 2832 emitted files are identical, and all 32 apps check the same.</p>

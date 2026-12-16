@@ -3,8 +3,14 @@ version: 0.1.141
 month: 2026-11
 date: 2026-11-18
 tags: breaking
+headline: json.parse checks a generic record's fields and a union's payloads
+title: Runtime JSON validation for generic records and unions
+description: Glyph 0.1.141 makes json.parse check a generic record's own fields and a tagged union's variant payloads, and refuses a field it cannot check (E0304).
+related: /answers/typed-apis/, /answers/verifiability/, /releases/0.1.144/
 ---
-            <p><code>json.parse</code> now checks a generic record's own fields and a union's variant payloads, and refuses with E0304 when one of them has no runtime check. Before, such a field was only tested for being present, so a document with the wrong value in it came back <code>Ok</code>:</p>
+<h2 id="what">What changed</h2>
+<p>Glyph is a statically typed language that compiles to readable TypeScript, and every record type you declare gets a runtime check, so <code>json.parse&lt;User&gt;(body)</code> returns a <code>Result</code> that is <code>Ok</code> only when the document has the shape the type says. This release closes two holes in that check.</p>
+<p><code>json.parse</code> now checks a generic record's own fields and a union's variant payloads, and refuses with E0304 when one of them has no runtime check. Before, such a field was only tested for being present, so a document with the wrong value in it came back <code>Ok</code>:</p>
 
             <div class="code">
               <span class="cap">page.glyph</span>
@@ -15,9 +21,20 @@ let page = json.parse&lt;Page&lt;User&gt;&gt;(body)</pre>
 
 <pre>cannot validate `Page&lt;User&gt;`: `Page`'s field `h` has type `Handle`, which has no runtime check</pre>
 
-            <p>Here <code>Handle</code> is an <code>extern_ts</code> type, which Glyph cannot check at run time. A record with the same field was already refused; a generic one and a union variant carrying it now get the same answer, whether you call <code>json.parse</code>, <code>Page.parse</code>, <code>U.is</code> or <code>json.parse_with</code> with its <code>schema</code>, put the type inside another record, an <code>Option</code> or an <code>Array</code>, pass it as a generic's type argument, or reach it through another module.</p>
+<p>Here <code>Handle</code> is an <code>extern_ts</code> type, which Glyph cannot check at run time. A plain record with the same field was already refused. A generic one, and a union variant carrying it, now get the same answer, whether you call <code>json.parse</code>, <code>Page.parse</code>, <code>U.is</code> or <code>json.parse_with</code> with its <code>schema</code>, put the type inside another record, an <code>Option</code> or an <code>Array</code>, pass it as a generic's type argument (<code>Page.parse&lt;U&gt;(v)</code>), or reach it through another module. For a union the message names the variant too: <code>field `h` of variant `A` has type `H`</code>.</p>
+<p>The emitted TypeScript does not change. Only the compiler's verdict reads the new walk, so a record that holds such a generic or union emits the same descriptor as before.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran 0.1.140 and this build on each refused shape: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them. One case is refused although it was safe: an imported generic whose field is a record its module keeps private. This module cannot see into that record, so it refuses rather than guess; the message says so, and marking the record <code>pub</code> fixes it. 0.1.144 will judge it from the module that declares it instead. Nothing else changes. On every <code>.glyph</code> file in the repository and all 32 example apps, <code>glyph check</code>, <code>glyph fmt</code> and the emitted TypeScript are identical to 0.1.140.</p>
+<h2 id="why">Why</h2>
+<p>A runtime check that says <code>Ok</code> without looking is worse than no check, because the code after it trusts the value. With <code>type Page&lt;T&gt; = { items: Array&lt;T&gt;, h: H }</code>, the document <code>{ "items": [], "h": 5 }</code> parsed as a <code>Page&lt;User&gt;</code> with a number where a handle should be (G347). A tagged union <code>A({ h: H }) | B</code> accepted <code>{"tag":"A","h":5}</code> the same way (G348). <code>tsc</code> accepts all of these programs, since the validation is Glyph's own job, so nothing downstream would have caught it.</p>
 
-            <p>A <code>match</code> arm written <code>is Page</code> is not covered by this check yet; that is 0.1.143.</p>
+<h2 id="decisions">Decisions</h2>
+<p>One rule now covers both gaps: every field and every variant payload a descriptor checks is walked on every path that trusts it. A generic record's type parameters count as checked, because whatever type is passed for them is judged on its own. A union's walk is a record's walk over each variant's payload fields. This closes G347 and G348.</p>
+<p>An imported generic is read through what its module exports. That leaves one false refusal: a field typed by a record the other module keeps private cannot be judged from the importer, so it is refused even when that private record checks every field. From outside, a private record that checks everything and one that only tests for presence look the same, so the compiler refuses rather than guesses. The message says so and names the fix: mark the record <code>pub</code>, or read with <code>json.parse_with</code> and a schema. G350 lifts the refusal in <a href="/releases/0.1.144/">0.1.144</a> by judging the field through the declaring module's own walk.</p>
+<p>A <code>match</code> arm written <code>is Page</code> is not covered by this walk yet. That is G349, fixed in 0.1.143.</p>
+
+<h2 id="for-you">What it means for you</h2>
+<p>If you parse JSON into generic wrappers such as a page, an envelope or a response type, or into tagged unions, a successful parse now means every field was checked. If one of those types holds an <code>extern_ts</code> type or something else with no runtime check, the compiler tells you which field it is, instead of letting the document through. The usual fixes are to give that field a type Glyph can check, or to parse it with a schema you write.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+<p>This release is Breaking. Each refused shape was run under 0.1.140 and 0.1.141: every one exited 0 before and exits 1 now, with and without <code>tsc</code>, and <code>tsc</code> accepts all of them. That covers the generic parsed directly, through <code>.parse</code>, imported by name, as a record field and inside <code>Option</code>, <code>Array</code> or <code>Record</code>, and the union through <code>U.is</code> and its <code>schema</code>.</p>
+<p>Nothing else changed. On all 466 tracked <code>.glyph</code> files and the 32 example apps, <code>glyph check</code>, <code>glyph fmt</code> and the emitted TypeScript are identical to 0.1.140. If you hit the private-record case, add <code>pub</code> to the record or move to 0.1.144.</p>

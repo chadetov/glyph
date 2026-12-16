@@ -3,22 +3,31 @@ version: 0.1.139
 month: 2026-11
 date: 2026-11-18
 tags: breaking
+headline: The member set of an Option and a Result
+title: Reading .value off a Result is now a compile error
+description: Glyph 0.1.139 checks member reads on Option and Result: an Option has none and a Result has map and map_err, so r.value, which gave the error, fails.
+related: /answers/verifiability/, /answers/upgrades/, /releases/0.1.133/
 ---
-            <p>Reading a member off an <code>Option</code> or a <code>Result</code> is now checked. An <code>Option</code> has no members, and a <code>Result</code> has two, <code>map</code> and <code>map_err</code>. Anything else is E0210, and the message says which members exist:</p>
-
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and uses <code>Option</code> and <code>Result</code> instead of <code>null</code> and exceptions. Reading a member off one of them is now checked. An <code>Option</code> has no members, and a <code>Result</code> has two, <code>map</code> and <code>map_err</code>. Anything else is <code>E0210</code>, and the message says which members exist:</p>
 <pre>type `Result&lt;Note, string&gt;` has no field `value`: a `Result`'s only members are `map` and `map_err`</pre>
-
-            <p>Before, <code>r.value</code>, <code>r.tag</code> and <code>o.tag</code> passed <code>glyph check</code> and the full build, because they are how the emitted TypeScript stores the value and <code>tsc</code> could see them. They are not part of the language: reading <code>r.value</code> on an <code>Err</code> gives you the error where you expected the success value, and nothing warns you. Open the value with <code>match</code>, or bind a <code>Result</code> with <code>?</code> first and read the field after:</p>
-
+            <p>Before, <code>r.value</code>, <code>r.tag</code> and <code>o.tag</code> passed <code>glyph check</code> and the full build, because they are how the emitted TypeScript stores the value and <code>tsc</code> could see them. Open the value with <code>match</code>, or bind a <code>Result</code> with <code>?</code> first and read the field after:</p>
             <div class="code">
               <span class="cap">note.glyph</span>
 <pre>let note = load()?
 return Ok(note.name)</pre>
             </div>
+            <p>A misspelled method gets a suggestion: <code>r.mapp(f)</code> points at <code>map</code>. <code>.map_err(f)?</code>, the most common way to use a <code>Result</code>, is unchanged, and so is <code>r.map(f)</code>. This is a small release: one check, done consistently.</p>
 
-            <p>A misspelled method gets a suggestion (<code>r.mapp(f)</code> points at <code>map</code>). <code>.map_err(f)?</code>, the most common way to use a <code>Result</code>, is unchanged.</p>
+<h2 id="why">Why</h2>
+            <p><code>tag</code> and <code>value</code> are not part of the language. Reading <code>r.value</code> on an <code>Err</code> gives you the error where you expected the success value, and nothing warns you; the type system that is supposed to make you handle both cases has been stepped around by a field read. 0.1.133 closed the same hole for <code>?.</code>, which reads off the wrapper without propagating anything, and left the plain dot for this release.</p>
 
-            <p>The check needs to know the value is an <code>Option</code> or a <code>Result</code>. A value built with <code>Ok(x)</code> or <code>Some(x)</code> and never annotated is not typed that way yet, so <code>let r = Ok(x)</code> followed by <code>r.value</code> still passes, and so does <code>r["value"]</code>. Both are on the list.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>This closes G311. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> are the runtime encoding described in D49, not members, and <code>glyph --explain E0210</code> says so. D18 was restated: it had said <code>result?.field</code> is a syntax error, when it is <code>E0236</code>, and it now names the member set too. A near miss is suggested only for a called name, not a field read. The refused read is typed unknown, so no further errors cascade from it. The test for whether a receiver is an <code>Option</code> or <code>Result</code> is now one shared function for <code>E0236</code> and <code>E0210</code>, so a generic alias, a sibling's alias and every import spelling get the same answer, and a user type named <code>Option</code> is not mistaken for one.</p>
+            <p>What it does not reach: a value built with <code>Ok(x)</code> or <code>Some(x)</code> and never annotated is not typed that way yet, so <code>let r = Ok(x)</code> followed by <code>r.value</code> still passes (G344). An index such as <code>r["value"]</code>, a spread, an array element and an untyped lambda parameter are not checked either (G345). <code>E0210</code>'s help on an <code>Option</code> method points at the payload (G346). Typing what <code>map</code> and <code>map_err</code> return was left as the next item, because it turns on error-type checks at every <code>.map_err(f)?</code>.</p>
 
-            <h3>Breaking</h3>
-            <p>We ran the published 0.1.137 and this build on the same programs. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> passed <code>glyph check</code> with <code>tsc</code> and now fail. Other reads, such as <code>o.name</code> or <code>r.unwrap()</code>, were already refused by <code>tsc</code> in a full check and are now also caught under <code>--no-tsc</code>, in the editor and over MCP. On every <code>.glyph</code> file in the repository except the two test files added to be refused, and on all 32 example apps, <code>glyph check</code> gives the same result as before, and the emitted TypeScript is identical.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>Replace <code>r.value</code> and <code>o.tag</code> with a <code>match</code>, or bind with <code>?</code> and read the field from the result. The compiler now stops the read that gives you the error value by mistake.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, established by running the published 0.1.137 and this build on the same programs. <code>o.tag</code>, <code>r.tag</code> and <code>r.value</code> passed <code>glyph check</code> with <code>tsc</code> and now fail. Other reads such as <code>o.name</code> or <code>r.unwrap()</code> were already refused by <code>tsc</code> and are now also caught under <code>--no-tsc</code>, in the editor and over MCP. On all 464 tracked files except the two test files added to be refused, and on all 32 example apps, <code>glyph check</code> gives the same result as before, and the 2,832 emitted files are identical.</p>

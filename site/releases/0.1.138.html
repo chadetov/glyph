@@ -3,11 +3,14 @@ version: 0.1.138
 month: 2026-11
 date: 2026-11-18
 tags: breaking
+headline: glyph fmt stops changing what a file says
+title: Formatter bugs that changed program meaning, fixed
+description: Glyph 0.1.138 fixes two ways glyph fmt could change what a program means, a ? chain and a union's where clause, and the fuzzer now compares syntax trees.
+related: /answers/diff-stability/, /releases/0.1.137/, /releases/0.1.136/
 ---
-            <p>Two ways for <code>glyph fmt</code> to change what a program means are fixed, and the fuzzer now checks for that directly.</p>
-
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to TypeScript and ships a formatter, <code>glyph fmt</code>, meant to be safe to run on any file. Two ways for it to change what a program means are fixed, and the fuzzer now checks for that directly.</p>
             <p>The first is G335. Inside a block, a line that starts with <code>(</code> continues the line above. 0.1.137 printed <code>load()?</code> followed by <code>.run()</code> as <code>(load()?).run()</code>, so after <code>let a = 1</code> the formatted file meant <code>let a = 1(…).run()</code>. The formatter now keeps the step on its own line:</p>
-
             <div class="code">
               <span class="cap">job.glyph</span>
 <pre>pub fn f() -&gt; Result&lt;number, string&gt; {
@@ -17,14 +20,17 @@ tags: breaking
   return Ok(a)
 }</pre>
             </div>
-
             <p>It also stops adding parentheses around a <code>?</code> that the source did not need: <code>f()?(x)</code>, <code>f()?[0]</code> and <code>f()? ?</code> are written as they are. The two <code>?</code> in the last one are a space apart, because <code>??</code> is the nullish operator. Inside an expression, <code>(f()?).name</code> keeps its parentheses, since <code>f()?.name</code> is optional chaining.</p>
+            <p>The second is G338. A <code>where</code> refinement on a union type was dropped, so a program <code>glyph check</code> refused with <code>E0300</code> came out of the formatter as one it accepted. The refinement now prints on its own line after the last variant, and the error stays. A method chain with two <code>?</code> in a row can also hold comments between its steps now, where 0.1.137 refused such a file.</p>
 
-            <p>The second is G338. A <code>where</code> refinement on a union type was dropped, so a program <code>glyph check</code> refused (E0300) came out of the formatter as one it accepted. The refinement now prints on its own line after the last variant and the error stays.</p>
+<h2 id="why">Why</h2>
+            <p>A formatter that changes meaning undoes the reason to have one. G335 was found while testing 0.1.136 and G338 while testing 0.1.137, both by the fuzzer, and both had been present for at least a release. The fuzzer used to check only that formatting twice gives the same text, which a meaning-changing layout passes easily, because the second pass sees the already-changed program.</p>
 
-            <p>The fuzzer used to check that formatting twice gives the same text. It now also parses the formatted file and compares the syntax tree with the original's, so a layout that changes what a file means fails on the first run. A test runs the same comparison over every example and test file in the repository.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>The fuzzer now parses the formatted file and compares its syntax tree with the original's, so a layout that changes what a file means fails on the first run. A test runs the same comparison over every example and test file in the repository. Keeping the step of a chain on its own line follows D1, which exists to stop a line beginning with a bracket from continuing the line above. A related case was found on the way and filed as G343: a statement headed by a lambda call, <code>fn() { return 1 }()</code>, after another statement.</p>
 
-            <p>A method chain with two <code>?</code> in a row can now hold comments between its steps, like any other chain. 0.1.137 refused such a file.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>Run <code>glyph fmt</code> once after upgrading if your code uses <code>?</code> followed by a call, an index or another <code>?</code>. The workaround from 0.1.136, binding the <code>?</code> result before calling a method on it, is no longer needed.</p>
 
-            <h3>Breaking</h3>
-            <p>Only for <code>glyph fmt --check</code>. We ran the published 0.1.137 and this build on each layout the formatter now writes differently: <code>(e?)(x)</code> and <code>(e?)[i]</code> become <code>e?(x)</code> and <code>e?[i]</code>, <code>(e?)?</code> becomes <code>e? ?</code> wherever it appears, and a statement that starts with <code>(e?).f</code>, including the body of a one-line lambda, is split across two lines. A file containing one of these passed <code>fmt --check</code> under 0.1.137 and fails it now; running <code>glyph fmt</code> once fixes it. No program's meaning changes, and <code>glyph check</code>, <code>glyph build</code> and the emitted TypeScript are the same. On every <code>.glyph</code> file in the repository and all 32 example apps, the only formatting changes are on the two new test files, and no file that 0.1.137 had already formatted is touched.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>Breaking, only for <code>glyph fmt --check</code>. The published 0.1.137 and this build were run on each layout the formatter now writes differently: <code>(e?)(x)</code> and <code>(e?)[i]</code> become <code>e?(x)</code> and <code>e?[i]</code>, <code>(e?)?</code> becomes <code>e? ?</code>, and a statement starting with <code>(e?).f</code>, including the body of a one-line lambda, is split across two lines. A file containing one of these passed <code>fmt --check</code> under 0.1.137 and fails it now; running <code>glyph fmt</code> once fixes it. No program's meaning changes, and <code>glyph check</code>, <code>glyph build</code> and the emitted TypeScript are the same. Across the repository and all 32 example apps, the only formatting changes are on two new test files.</p>

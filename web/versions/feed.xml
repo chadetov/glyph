@@ -12,7 +12,7 @@
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.230/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.230</id>
     <updated>2026-12-16T00:00:00Z</updated>
-    <summary>Generic calls bind the type tsc binds</summary>
+    <summary>Glyph 0.1.230 infers a generic call's type parameters the way tsc does, from every argument at once, so fewer calls that tsc accepts are refused.</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.229 (breaking)</title>
@@ -145,7 +145,7 @@
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.211/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.211</id>
     <updated>2026-12-07T00:00:00Z</updated>
-    <summary>std/fetch, an HTTP client that also runs in a page</summary>
+    <summary>Glyph 0.1.211 adds std/fetch, a typed HTTP client built on the host's fetch. A page bundles it with Vite and glyph run runs the same code on Node.</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.210 (breaking)</title>

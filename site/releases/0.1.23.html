@@ -2,8 +2,53 @@
 version: 0.1.23
 month: 2026-07
 date: 2026-07-26
+headline: Imported-union match fixes
+title: Match fixes: empty arms and imported union variants
+description: Glyph 0.1.23, a small fix release: an empty match arm no longer falls through to the next case, and imported union variants match without a false error.
+related: /answers/verifiability/, /answers/imports/
 ---
-            <h3>Imported-union match fixes</h3>
-            <ul class="changelist">
-              <li><span class="tag fixed">Fixed</span> An empty-block match arm no longer falls through into the next case, and an imported tagged union's no-payload variant match lowers to a real <code>case</code> instead of a binding catch-all.</li>
-            </ul>
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. Its <code>match</code> expression usually becomes a <code>switch</code> in the TypeScript it writes. 0.1.23 is a small release with two fixes to that path.</p>
+            <p>First, a <code>match</code> arm whose body is an empty block, such as <code>true =&gt; {}</code>, became a <code>case</code> with no closing statement, so control fell through into the next case and ran its body. An empty-block arm now ends in <code>break</code> in any <code>switch</code>. This is 0.1.23 building the program that exposed it:</p>
+<pre><code>module countdown
+
+pub fn f(n: number) -&gt; void {
+  return match n &gt;= 3 {
+    true =&gt; {},
+    false =&gt; f(n + 1),
+  }
+}</code></pre>
+<pre>npx -y @glyphlang/glyph@0.1.23 build --no-check --out out src
+glyph build: 1 module(s) checked, no diagnostics; 1 TypeScript file(s) emitted.</pre>
+            <p>The emitted <code>out/countdown.ts</code>, as written:</p>
+<pre><code>import "./.glyph-runtime/glyph-bootstrap";
+
+export function f(n: number): void {
+  const __m0 = (n &gt;= 3);
+  switch (__m0) {
+    case true: {
+      break;
+    }
+    case false: {
+      return f((n + 1));
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+}
+
+//# sourceMappingURL=countdown.ts.map</code></pre>
+            <p>Second, matching the no-payload variants of a tagged union imported from another module drew a false E0216 (unreachable arm) and then an E0300 from the emitter. Those arms now become a <code>case</code> on the union's tag, and the arms after them stay reachable.</p>
+            <p>The release also added seven Glyph programs to the repository's example corpus: a line diff, number theory, two string hashes, ISO-8601 formatting, IPv4 and CIDR handling, structured logging, and case conversion.</p>
+
+<h2 id="why">Why</h2>
+            <p>Both bugs turned up while writing those programs. The fall-through is the worse of the two: the program compiled and ran the wrong arm, with nothing reported. In the case converter that exposed it, the result was unbounded recursion. The imported-union bug was the opposite kind, a false error that refused a correct program as soon as its union lived in another file.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The imported-union fix applies the rule D9 states: a PascalCase name at the head of a <code>match</code> arm is a reference to a variant, never a fresh binding. The resolver already worked that way. The checker and the emitter did not, because in a consuming module an imported union's type was unknown, its list of variants was empty, and a bare <code>Loading</code> arm read as a catch-all. Both now follow the resolver. This was the third bug traced to that unknown imported type, and the release notes named a pass that resolves imported union types properly as the candidate fix for the cause.</p>
+            <p>For the empty arm, the <code>break</code> is written whether the <code>match</code> stands as a statement or is returned, since a void arm has no value to return either way. The path that lowers a <code>match</code> to an <code>if</code> chain never breaks and was left alone.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>This is an old release, and if you are starting today you should take the newest one instead. If you are reading this because an empty arm in your own code ran the next case, or an imported union's variant was reported unreachable, these are the two fixes that shipped here.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>Releases before 0.1.99 were not run against the release before them, so this one carries no Breaking marker either way: it was not tested, rather than found safe. Going by what changed, the imported-union fix accepts programs 0.1.22 refused, and the empty-arm fix changes the emitted TypeScript of a program that relied on the fall-through, which was the bug. No source change is needed.</p>

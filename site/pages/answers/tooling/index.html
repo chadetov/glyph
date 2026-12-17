@@ -115,11 +115,9 @@ A file that doesn't parse is skipped, so a rename won't reach references inside 
         embedded), so a debugger or a bundler that chains maps steps back into your
         <code>.glyph</code> line numbers.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        <code>glyph run</code>'s
-own crash stack still prints <code>.ts</code> lines, because <code>tsx</code> doesn't chain
-        the map through its transform. Remapping that stack is next.
-      </p></div>
+      <p>
+        A crash under <code>glyph run</code> prints a stack with <code>.glyph</code> line numbers too.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Asking &ldquo;does this compile?&rdquo; without running it<a class="ak-anchor" href="#checking-without-running" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -229,7 +227,6 @@ code doesn't have.
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> On the way</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapping <code>glyph run</code>'s own crash stack, since <code>tsx</code> does not chain the emitted map through its transform, so that stack still names the emitted <code>.ts</code>.</span></span></li>
           </ul>
         </section>
       </div>

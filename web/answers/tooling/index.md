@@ -49,7 +49,7 @@ You debug the emitted TypeScript with the tools you already use, like Node's ins
 
 Every build ships a standard v3 source map beside each `.ts` (with the Glyph source embedded), so a debugger or a bundler that chains maps steps back into your `.glyph` line numbers.
 
-`glyph run`'s own crash stack still prints `.ts` lines, because `tsx` doesn't chain the map through its transform. Remapping that stack is next.
+A crash under `glyph run` prints a stack with `.glyph` line numbers too.
 
 ## Asking “does this compile?” without running it
 
@@ -114,6 +114,5 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 ### On the way
 
 - Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).
-- Remapping `glyph run`'s own crash stack, since `tsx` does not chain the emitted map through its transform, so that stack still names the emitted `.ts`.
 
 Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -705,7 +705,11 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.231/</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/releases/0.1.230/</loc>
@@ -1651,15 +1655,15 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/teams/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/teams/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/teams/" />
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-12/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/versions/2026-11/</loc>

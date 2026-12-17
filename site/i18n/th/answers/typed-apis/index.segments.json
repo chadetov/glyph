@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "th",
-  "source_hash": "64d129a6fd44091b",
+  "source_hash": "cf12da9984108baf",
   "segments": [
     {
       "id": "title",
@@ -479,6 +479,30 @@
       "tr": "type ของ key ที่ refine ด้วย <code>where</code> รัน predicate กับทุก key และ key แบบ <code>int</code> ต้องเป็นการเขียนจำนวนเต็มแบบธรรมดา <code>\"01\"</code> และ <code>\"1.5\"</code> จึงถูกปฏิเสธ <code>Record&lt;string, V&gt;</code> ถูกตรวจเหมือนเดิมทุกประการ <code>where</code> refine union ของ string literal ไม่ได้ (<code>type T2 = Tier where value != \"pro\"</code> เป็น <code>E0300</code> ตั้งแต่ 0.1.152) ให้เขียนสมาชิกที่คุณต้องการเป็น union ของมันเอง <code>type T2 = \"free\"</code> แล้วมันจะเป็น key ของ <code>Record</code> พร้อมการตรวจ key ให้ตรงเป๊ะแบบเดียวกัน ตั้งแต่ 0.1.153 ตัวตรวจของ Glyph เองก็ยึด key ของค่าที่คุณเขียนในโค้ดด้วย: <code>Record&lt;string, int&gt;</code> ใช้แทนที่ที่ประกาศเป็น <code>Record&lt;Tier, int&gt;</code> ไม่ได้ และกลับกันก็ไม่ได้ การข้ามไปมาจึงต้องผ่าน <code>json.parse</code> หรือ arm <code>is Record&lt;Tier, int&gt;</code> และ <code>record.set</code> รักษา key ที่ได้รับไว้ record แบบ generic ที่ใช้ type parameter ของตัวเองเป็น key จะถูกปฏิเสธ เว้นแต่ parameter นั้นเป็น <code>string</code>"
     },
     {
+      "id": "h-45b34bd1",
+      "kind": "html",
+      "en": "Since 0.1.232 the checker also holds an <code>int</code> key apart from a <code>number</code> key in code. A map keyed by <code>number</code> can hold the key <code>\"1.5\"</code>, and the <code>int</code> validator refuses it. So <code>Record&lt;number, int&gt;</code> passed where <code>Record&lt;int, int&gt;</code> is declared is <code>E0211</code> at the argument, and <code>E0204</code> at a <code>let</code> or a <code>return</code>. The other direction is refused the same way.",
+      "tr": "ตั้งแต่ 0.1.232 ตัวตรวจแยก key แบบ <code>int</code> ออกจาก key แบบ <code>number</code> ในโค้ดด้วย map ที่ใช้ <code>number</code> เป็น key เก็บ key <code>\"1.5\"</code> ได้ และ validator ของ <code>int</code> ปฏิเสธ key นี้ ดังนั้นการส่ง <code>Record&lt;number, int&gt;</code> ไปยังที่ที่ประกาศ <code>Record&lt;int, int&gt;</code> จะเป็น <code>E0211</code> ที่ argument และเป็น <code>E0204</code> ที่ <code>let</code> หรือ <code>return</code> ทิศทางกลับกันก็ถูกปฏิเสธแบบเดียวกัน"
+    },
+    {
+      "id": "h-4cd1a17c",
+      "kind": "html",
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "ถ้าจะเปลี่ยนจาก key แบบ <code>number</code> เป็น key แบบ <code>int</code> ให้ตรวจ map ด้วย arm <code>is Record&lt;int, V&gt;</code> หรือด้วย <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code> ถ้าจะเปลี่ยนจาก <code>int</code> เป็น <code>number</code> ให้คง key แบบ <code>int</code> ไว้ หรือเขียน type argument เอง เช่น <code>keyed&lt;number&gt;(3)</code>"
+    },
+    {
+      "id": "h-ed9fa87a",
+      "kind": "html",
+      "en": "A written literal that is not whole is refused where the type is <code>int</code>. <code>let a: int = 1.5</code> is <code>E0204</code>, because no <code>int</code> holds it. <code>3.0</code> and <code>1e3</code> are whole, so they pass.",
+      "tr": "literal ที่เขียนไว้และไม่ใช่จำนวนเต็มจะถูกปฏิเสธในที่ที่ type เป็น <code>int</code> <code>let a: int = 1.5</code> เป็น <code>E0204</code> เพราะไม่มี <code>int</code> ตัวไหนเก็บค่านี้ได้ <code>3.0</code> และ <code>1e3</code> เป็นจำนวนเต็ม จึงผ่าน"
+    },
+    {
+      "id": "h-8bcae41a",
+      "kind": "html",
+      "en": "glyph check, 0.1.232",
+      "tr": "glyph check, 0.1.232"
+    },
+    {
       "id": "h-efd6b0f9",
       "kind": "html",
       "en": "If I parse a date, do I get a real date?",
@@ -809,10 +833,10 @@
       "tr": "สถานะตอนนี้"
     },
     {
-      "id": "h-79cfac13",
+      "id": "h-d6fe9a5c",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">10</span>",
-      "tr": "ใช้ได้วันนี้ <span class=\"count\">10</span>"
+      "en": "Shipping today <span class=\"count\">11</span>",
+      "tr": "ใช้ได้วันนี้ <span class=\"count\">11</span>"
     },
     {
       "id": "h-3e77e7bf",
@@ -849,6 +873,12 @@
       "kind": "html",
       "en": "<code>json.parse&lt;T&gt;</code> validates JSON",
       "tr": "<code>json.parse&lt;T&gt;</code> validate JSON"
+    },
+    {
+      "id": "h-f4e3b6cc",
+      "kind": "html",
+      "en": "A <code>Record</code> keyed by <code>int</code> and one keyed by <code>number</code> are two types, in code and at <code>parse</code>",
+      "tr": "<code>Record</code> ที่ใช้ <code>int</code> เป็น key กับอันที่ใช้ <code>number</code> เป็น key เป็นสอง type ที่ต่างกัน ทั้งในโค้ดและตอน <code>parse</code>"
     },
     {
       "id": "h-d8236d9b",
@@ -923,10 +953,10 @@
       "tr": "primitive ของขอบเขตที่เล็กกว่ารักษาเส้นเดียวกัน: <code>time.parse_iso</code> รับ ISO-8601 และคืน <code>None</code> สำหรับข้อความรูปแบบอิสระ วันที่เป็นไปไม่ได้ และ datetime ที่ไม่มี offset ซึ่งไม่อย่างนั้นจะถูกอ่านตาม timezone ท้องถิ่นของ host"
     },
     {
-      "id": "h-50fb9df6",
+      "id": "h-55648f95",
       "kind": "html",
-      "en": "On the way <span class=\"count\">3</span>",
-      "tr": "กำลังมา <span class=\"count\">3</span>"
+      "en": "On the way <span class=\"count\">4</span>",
+      "tr": "กำลังมา <span class=\"count\">4</span>"
     },
     {
       "id": "h-b84bd62f",
@@ -963,6 +993,18 @@
       "kind": "html",
       "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
       "tr": "เรื่องวันที่ ความเข้มงวดหยุดที่การ parse: <code>parse_iso</code> คืนค่าเป็นมิลลิวินาทีนับจาก epoch timestamp กับ duration จึงเป็น <code>number</code> ทั้งคู่ และไม่มีอะไรห้ามคุณบวกตัวหนึ่งเข้ากับอีกตัว type วันที่แยกต่างหากเป็นการตัดสินใจที่ใหญ่กว่า และเก็บไว้ทีหลัง"
+    },
+    {
+      "id": "h-8ebd0799",
+      "kind": "html",
+      "en": "An <code>int</code> is still a <code>number</code> in a value position",
+      "tr": "ในตำแหน่งของค่า <code>int</code> ยังเป็น <code>number</code> อยู่"
+    },
+    {
+      "id": "h-7af39657",
+      "kind": "html",
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> ผ่านเมื่อ <code>n</code> เป็น <code>number</code> แม้จะเก็บ <code>3.5</code> ไว้ก็ตาม การตรวจที่ขอบเขตจะจับได้ทีหลัง การคำนวณกับ <code>int</code> ยังไม่มี type จนถึง 0.1.233 <code>std/math</code> และ <code>number.parse</code> คืน <code>number</code>"
     }
   ]
 }

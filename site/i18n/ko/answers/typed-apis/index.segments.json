@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "ko",
-  "source_hash": "64d129a6fd44091b",
+  "source_hash": "cf12da9984108baf",
   "segments": [
     {
       "id": "title",
@@ -194,17 +194,13 @@
       "id": "h-893f49e0",
       "kind": "html",
       "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.",
-      "tr": "대부분의 TypeScript 스택에서 모든 페이로드는 <em>두 번</em> 기술됩니다. 한 번은 컴파일러를 위한 <code>type</code>으로, 또 한 번은 값이 런타임에 그 모양인지 검사하는 직접 작성한 검증기로.",
-      "was_en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
-      "was_tr": "대부분의 TypeScript 스택에서 모든 페이로드는 <em>두 번</em> 기술됩니다. 한 번은 컴파일러를 위한 <code>type</code>으로, 또 한 번은 값이 런타임에 실제로 그 모양이 되도록 직접 작성한 검증기로."
+      "tr": "대부분의 TypeScript 스택에서 모든 페이로드는 <em>두 번</em> 기술됩니다. 한 번은 컴파일러를 위한 <code>type</code>으로, 또 한 번은 값이 런타임에 그 모양인지 검사하는 직접 작성한 검증기로."
     },
     {
       "id": "h-9100d031",
       "kind": "html",
       "en": "The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "tr": "둘은 어긋나고, 잘못된 데이터는 그 어긋남으로 들어옵니다. Glyph는 둘을 선언 하나로 합칩니다. 타입이 검증기를 <em>만들어</em> 내므로 서로 다를 수 없습니다.",
-      "was_en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "was_tr": "둘은 어긋나고, 잘못된 데이터가 들어오는 곳이 바로 그 어긋남입니다. Glyph는 둘을 선언 하나로 합칩니다. 타입이 검증기를 <em>만들어</em> 내므로 서로 다를 수 없습니다."
+      "tr": "둘은 어긋나고, 잘못된 데이터는 그 어긋남으로 들어옵니다. Glyph는 둘을 선언 하나로 합칩니다. 타입이 검증기를 <em>만들어</em> 내므로 서로 다를 수 없습니다."
     },
     {
       "id": "h-90eb7554",
@@ -264,9 +260,7 @@
       "id": "h-74b7ebd7",
       "kind": "html",
       "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "tr": "<code>T.parse</code>의 타입은 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>이고, arm이 일치하는 <code>match</code>는 그 타입을 가집니다. 그래서 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code>는 함수의 나머지에서 <code>NewTask</code>를 주며, 필드 이름은 Glyph가 검사합니다. 0.1.45에 들어왔고, 그 전에는 값이 <code>match</code>를 나오면 타입을 잃었습니다. 아직 그렇지 않은 것은 제네릭 타입의 <code>parse</code>입니다. 그 디스크립터는 타입 매개변수마다 런타임 검사기를 받기 때문입니다.",
-      "was_en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "was_tr": "<code>T.parse</code>의 타입은 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>이고 arm이 일치하는 <code>match</code>는 그 타입을 가지므로, <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code>는 함수의 나머지에서 <code>NewTask</code>를 주며, 필드 이름은 생성된 TypeScript에 대한 <code>tsc</code>가 아니라 Glyph가 검사합니다. 0.1.45에 들어왔고, 그 전에는 값이 <code>match</code>를 나오면 타입을 잃었습니다. 아직 그렇지 않은 것은 제네릭 타입의 <code>parse</code>입니다. 그 디스크립터는 타입 매개변수마다 런타임 검사기를 받기 때문입니다."
+      "tr": "<code>T.parse</code>의 타입은 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>이고, arm이 일치하는 <code>match</code>는 그 타입을 가집니다. 그래서 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code>는 함수의 나머지에서 <code>NewTask</code>를 주며, 필드 이름은 Glyph가 검사합니다. 0.1.45에 들어왔고, 그 전에는 값이 <code>match</code>를 나오면 타입을 잃었습니다. 아직 그렇지 않은 것은 제네릭 타입의 <code>parse</code>입니다. 그 디스크립터는 타입 매개변수마다 런타임 검사기를 받기 때문입니다."
     },
     {
       "id": "h-fcc2b50a",
@@ -338,9 +332,7 @@
       "id": "h-508bc4bb",
       "kind": "html",
       "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "tr": "끌어낸 타입은 조합자가 어떻게 반환하든 성립합니다. <code>infer_output</code>은 함수 경계에서 캐스트 하나가 필요합니다. 본문이 만드는 값이 모양에서 끌어낸 타입을 가진다는 것을 타입 시스템이 증명할 수 없기 때문입니다. 컴파일러가 그 캐스트를 대신 씁니다. 0.1.91까지는 평범한 <code>return &lt;value&gt;</code>에 붙었습니다. <code>return</code>과 값 사이에 <code>match</code>를 두거나 본문을 <code>r?</code>로 끝내면 같은 함수가 컴파일되지 않았습니다. 컴파일러가 이미 받아들인 Glyph에 대해, 생성된 TypeScript 기준의 <code>TS2322</code>가 났습니다. 0.1.92부터 캐스트는 어떤 표기든 return을 따라갑니다. 그래서 <code>return match strict { ... }</code>는 같은 본문을 단일 <code>return</code>으로 쓴 것과 똑같이 타입 검사를 통과합니다.",
-      "was_en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "was_tr": "끌어낸 타입은 조합자가 어떻게 반환하든 성립합니다. <code>infer_output</code>은 함수 경계에서 캐스트 하나가 필요합니다. 본문이 만드는 값이 모양에서 끌어낸 타입을 가진다는 것을 타입 시스템이 증명할 수 없기 때문이며, 컴파일러가 그 캐스트를 대신 씁니다. 0.1.91까지는 평범한 <code>return &lt;value&gt;</code>에 붙었습니다. <code>return</code>과 값 사이에 <code>match</code>를 두거나 본문을 <code>r?</code>로 끝내면 같은 함수가 컴파일되지 않았습니다. 컴파일러가 이미 받아들인 Glyph에 대해, 생성된 TypeScript 기준의 <code>TS2322</code>였습니다. 0.1.92부터 캐스트는 표기가 아니라 return을 따라가므로, <code>return match strict { ... }</code>는 같은 본문을 단일 <code>return</code>으로 쓴 것과 똑같이 타입 검사를 통과합니다."
+      "tr": "끌어낸 타입은 조합자가 어떻게 반환하든 성립합니다. <code>infer_output</code>은 함수 경계에서 캐스트 하나가 필요합니다. 본문이 만드는 값이 모양에서 끌어낸 타입을 가진다는 것을 타입 시스템이 증명할 수 없기 때문입니다. 컴파일러가 그 캐스트를 대신 씁니다. 0.1.91까지는 평범한 <code>return &lt;value&gt;</code>에 붙었습니다. <code>return</code>과 값 사이에 <code>match</code>를 두거나 본문을 <code>r?</code>로 끝내면 같은 함수가 컴파일되지 않았습니다. 컴파일러가 이미 받아들인 Glyph에 대해, 생성된 TypeScript 기준의 <code>TS2322</code>가 났습니다. 0.1.92부터 캐스트는 어떤 표기든 return을 따라갑니다. 그래서 <code>return match strict { ... }</code>는 같은 본문을 단일 <code>return</code>으로 쓴 것과 똑같이 타입 검사를 통과합니다."
     },
     {
       "id": "h-78df86c8",
@@ -487,6 +479,30 @@
       "tr": "<code>where</code>로 정제한 키 타입은 모든 키에 조건식을 실행하고, <code>int</code> 키는 정수의 평범한 표기여야 하므로 <code>\"01\"</code>과 <code>\"1.5\"</code>는 거부됩니다. <code>Record&lt;string, V&gt;</code>는 이전과 똑같이 검사됩니다. <code>where</code>로 문자열 리터럴 유니언을 정제할 수는 없습니다(0.1.152부터 <code>type T2 = Tier where value != \"pro\"</code>는 <code>E0300</code>입니다). 원하는 멤버를 별도의 유니언 <code>type T2 = \"free\"</code>로 작성하면, 같은 정확한 키 검사로 <code>Record</code>의 키가 됩니다. 0.1.153부터는 Glyph 자체 검사기가 코드에 작성한 값의 키도 지킵니다. <code>Record&lt;string, int&gt;</code>는 <code>Record&lt;Tier, int&gt;</code>로 선언된 자리에 올 수 없고 그 반대도 마찬가지이므로, 둘 사이를 건너는 길은 <code>json.parse</code>나 <code>is Record&lt;Tier, int&gt;</code> arm이며, <code>record.set</code>은 받은 키를 유지합니다. 자신의 타입 매개변수를 키로 하는 제네릭 레코드는 그 매개변수가 <code>string</code>이 아니면 거부됩니다."
     },
     {
+      "id": "h-45b34bd1",
+      "kind": "html",
+      "en": "Since 0.1.232 the checker also holds an <code>int</code> key apart from a <code>number</code> key in code. A map keyed by <code>number</code> can hold the key <code>\"1.5\"</code>, and the <code>int</code> validator refuses it. So <code>Record&lt;number, int&gt;</code> passed where <code>Record&lt;int, int&gt;</code> is declared is <code>E0211</code> at the argument, and <code>E0204</code> at a <code>let</code> or a <code>return</code>. The other direction is refused the same way.",
+      "tr": "0.1.232부터 검사기는 코드에서도 <code>int</code> 키와 <code>number</code> 키를 구분합니다. <code>number</code>를 키로 하는 맵은 <code>\"1.5\"</code>라는 키를 가질 수 있습니다. <code>int</code> 검증기는 이 키를 거부합니다. 그래서 <code>Record&lt;int, int&gt;</code>로 선언된 자리에 <code>Record&lt;number, int&gt;</code>를 넘기면 인자에서는 <code>E0211</code>이고, <code>let</code>이나 <code>return</code>에서는 <code>E0204</code>입니다. 반대 방향도 같은 방식으로 거부됩니다."
+    },
+    {
+      "id": "h-4cd1a17c",
+      "kind": "html",
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "<code>number</code> 키에서 <code>int</code> 키로 가려면 <code>is Record&lt;int, V&gt;</code> arm이나 <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>로 맵을 검사합니다. <code>int</code>에서 <code>number</code>로 가려면 <code>int</code> 키를 그대로 두거나, <code>keyed&lt;number&gt;(3)</code>처럼 타입 인자를 적습니다."
+    },
+    {
+      "id": "h-ed9fa87a",
+      "kind": "html",
+      "en": "A written literal that is not whole is refused where the type is <code>int</code>. <code>let a: int = 1.5</code> is <code>E0204</code>, because no <code>int</code> holds it. <code>3.0</code> and <code>1e3</code> are whole, so they pass.",
+      "tr": "정수가 아닌 리터럴을 적으면 타입이 <code>int</code>인 자리에서 거부됩니다. <code>let a: int = 1.5</code>는 <code>E0204</code>입니다. 이 값을 담을 수 있는 <code>int</code>가 없기 때문입니다. <code>3.0</code>과 <code>1e3</code>은 정수이므로 통과합니다."
+    },
+    {
+      "id": "h-8bcae41a",
+      "kind": "html",
+      "en": "glyph check, 0.1.232",
+      "tr": "glyph check, 0.1.232"
+    },
+    {
       "id": "h-efd6b0f9",
       "kind": "html",
       "en": "If I parse a date, do I get a real date?",
@@ -514,9 +530,7 @@
       "id": "h-509d7e99",
       "kind": "html",
       "en": "The last one surprises people. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "tr": "마지막 것이 사람들을 놀라게 합니다. <code>Z</code>도 <code>+HH:MM</code> 오프셋도 없는 날짜시간은 ECMAScript 문법상 로컬 시간입니다. 이를 받아들이면 같은 문자열이 프로그램을 실행한 컴퓨터에 따라 다른 날짜를 가리키게 됩니다.",
-      "was_en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "was_tr": "마지막 것이 사람들을 놀라게 하는데, 그것이 핵심입니다. <code>Z</code>도 <code>+HH:MM</code> 오프셋도 없는 날짜시간은 ECMAScript 문법상 로컬 시간이므로, 이를 받아들이면 같은 문자열이 프로그램을 실행한 컴퓨터에 따라 다른 날짜를 가리키게 됩니다."
+      "tr": "마지막 것이 사람들을 놀라게 합니다. <code>Z</code>도 <code>+HH:MM</code> 오프셋도 없는 날짜시간은 ECMAScript 문법상 로컬 시간입니다. 이를 받아들이면 같은 문자열이 프로그램을 실행한 컴퓨터에 따라 다른 날짜를 가리키게 됩니다."
     },
     {
       "id": "h-77b099e1",
@@ -534,9 +548,7 @@
       "id": "h-db172dea",
       "kind": "html",
       "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.",
-      "tr": "Glyph의 달력 접근자(<code>time.year</code>, <code>time.month</code>, <code>time.day</code>)는 UTC이며 그렇다고 밝힙니다. 호스트의 시간대를 조용히 가져오는 검증기는 이들이 거짓말하게 만들 것입니다. 그래서 문자열을 거부하고, 그것이 무엇을 뜻했는지는 여러분이 정합니다.",
-      "was_en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
-      "was_tr": "Glyph의 달력 접근자(<code>time.year</code>, <code>time.month</code>, <code>time.day</code>)는 UTC이며 그렇다고 밝힙니다. 호스트의 시간대를 조용히 가져오는 검증기는 이들이 거짓말하게 만들 것입니다. 그래서 문자열을 거부하고, 그것이 무엇을 뜻했는지는 여러분이 정합니다."
+      "tr": "Glyph의 달력 접근자(<code>time.year</code>, <code>time.month</code>, <code>time.day</code>)는 UTC이며 그렇다고 밝힙니다. 호스트의 시간대를 조용히 가져오는 검증기는 이들이 거짓말하게 만들 것입니다. 그래서 문자열을 거부하고, 그것이 무엇을 뜻했는지는 여러분이 정합니다."
     },
     {
       "id": "h-43b29fed",
@@ -590,9 +602,7 @@
       "id": "h-534aeaa7",
       "kind": "html",
       "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable <code>type</code> declarations, each with its descriptor:",
-      "tr": "모양이 이미 OpenAPI 명세나 TypeScript 선언 파일에 있다면 거기서 Glyph 타입을 생성하세요. 커밋되고 grep할 수 있는 <code>type</code> 선언이며, 각각 디스크립터를 가집니다.",
-      "was_en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
-      "was_tr": "모양이 이미 OpenAPI 명세나 TypeScript 선언 파일에 있다면 거기서 Glyph 타입을 생성하세요. 추론된 유령이 아니라, 각각 디스크립터를 가진 실제로 커밋되고 grep할 수 있는 <code>type</code> 선언입니다."
+      "tr": "모양이 이미 OpenAPI 명세나 TypeScript 선언 파일에 있다면 거기서 Glyph 타입을 생성하세요. 커밋되고 grep할 수 있는 <code>type</code> 선언이며, 각각 디스크립터를 가집니다."
     },
     {
       "id": "h-9b46e0d2",
@@ -712,33 +722,25 @@
       "id": "h-ab5a9ca6",
       "kind": "html",
       "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em>. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "tr": "현재 실체화되는 것: <code>gen dts</code>는 패키지가 export하는 <code>interface</code>와 <code>type</code> 선언을 읽습니다. <code>declare namespace</code> 트리 안의 것(단순 상호 참조는 스코프를 통해 해석됩니다)과 <code>index</code> barrel이 재export하는 형제 파일의 것(진입 <code>.d.ts</code>와 상대 경로로 import된 모든 <code>.d.ts</code>를 순회합니다)도 포함합니다. 제네릭은 일급으로 유지됩니다. <code>interface Page&lt;T&gt;</code>는 <code>type Page&lt;T&gt;</code>로 실체화되고, 각 항목을 타입 인자로서 검증하는 디스크립터를 받습니다. 별칭과 <code>export * as</code> 재export는 파일별 바인딩 맵으로 해석됩니다. 안전하게 만들 수 없는 경우는 하나, 닿을 수 있는 두 파일에서 충돌하는 타입 이름이며, 이는 <em>안내와 함께 표시</em>합니다. 실체화기가 닿지 못하는 것은 경계에서 쓰는 모양을 직접 작성하거나 <code>extern_ts</code> 탈출구를 쓰세요.",
-      "was_en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "was_tr": "현재 실체화되는 것: <code>gen dts</code>는 패키지가 export하는 <code>interface</code>와 <code>type</code> 선언을 읽으며, <code>declare namespace</code> 트리 안의 것(단순 상호 참조는 스코프를 통해 해석됩니다)과 <code>index</code> barrel이 재export하는 형제 파일의 것(진입 <code>.d.ts</code>와 상대 경로로 import된 모든 <code>.d.ts</code>를 순회합니다)도 포함합니다. 제네릭은 일급으로 유지됩니다. <code>interface Page&lt;T&gt;</code>는 <code>type Page&lt;T&gt;</code>로 실체화되고, 각 항목이 있는지만이 아니라 타입 인자로서 검증하는 디스크립터를 받습니다. 별칭과 <code>export * as</code> 재export는 파일별 바인딩 맵으로 해석됩니다. 안전하게 만들 수 없는 경우 하나, 즉 닿을 수 있는 두 파일에서 충돌하는 타입 이름은 잘못된 모양을 조용히 바인딩하는 대신 <em>안내와 함께 표시</em>합니다. 실체화기가 닿지 못하는 것은 경계에서 쓰는 모양을 직접 작성하거나 <code>extern_ts</code> 탈출구를 쓰세요."
+      "tr": "현재 실체화되는 것: <code>gen dts</code>는 패키지가 export하는 <code>interface</code>와 <code>type</code> 선언을 읽습니다. <code>declare namespace</code> 트리 안의 것(단순 상호 참조는 스코프를 통해 해석됩니다)과 <code>index</code> barrel이 재export하는 형제 파일의 것(진입 <code>.d.ts</code>와 상대 경로로 import된 모든 <code>.d.ts</code>를 순회합니다)도 포함합니다. 제네릭은 일급으로 유지됩니다. <code>interface Page&lt;T&gt;</code>는 <code>type Page&lt;T&gt;</code>로 실체화되고, 각 항목을 타입 인자로서 검증하는 디스크립터를 받습니다. 별칭과 <code>export * as</code> 재export는 파일별 바인딩 맵으로 해석됩니다. 안전하게 만들 수 없는 경우는 하나, 닿을 수 있는 두 파일에서 충돌하는 타입 이름이며, 이는 <em>안내와 함께 표시</em>합니다. 실체화기가 닿지 못하는 것은 경계에서 쓰는 모양을 직접 작성하거나 <code>extern_ts</code> 탈출구를 쓰세요."
     },
     {
       "id": "h-e798d408",
       "kind": "html",
       "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em>, so the validator still accepts valid data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "tr": "다시 생성하는 것은 멱등이므로 명세 변경은 깔끔하고 리뷰할 수 있는 diff입니다. 생성은 <strong>전송 형식에 충실</strong>합니다. 문자열 enum은 문자열 리터럴 유니언(<code>\"free\" | \"pro\"</code>)으로 실체화되므로 <code>parse</code>는 멤버십을 검사하고, 그에 대한 <code>match</code>는 <code>else</code> 없이 망라적입니다. <code>integer</code> 필드는 <code>int</code>가 되므로, 평범한 숫자라면 통과했을 전송된 <code>3.5</code>가 <code>parse</code>에서 실패합니다. 정확한 Glyph 형태가 없는 구문(판별자 없는 유니언)은 좁히고 <em>안내를 출력</em>하므로, 검증기는 올바른 데이터를 계속 받아들입니다. 생성된 레코드에는 <code>@open</code>도 붙습니다. 그래서 <code>parse</code>는 선언한 모든 필드를 검증하면서도 API가 나중에 추가하는 필드를 허용합니다. <code>additionalProperties: false</code>를 설정한 스키마는 엄격하게 유지됩니다. Glyph에서 레코드는 기본적으로 엄격합니다. 이 표시는 직접 작성한 레코드가 쓰는 것과 같은 grep할 수 있는 선언 위치의 표시이므로, 레코드의 의미는 바뀌지 않습니다.",
-      "was_en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "was_tr": "다시 생성하는 것은 멱등이므로 명세 변경은 깔끔하고 리뷰할 수 있는 diff입니다. 생성은 <strong>전송 형식에 충실</strong>합니다. 문자열 enum은 문자열 리터럴 유니언(<code>\"free\" | \"pro\"</code>)으로 실체화되므로 <code>parse</code>는 값이 문자열인지만이 아니라 멤버십을 검사하고, 그에 대한 <code>match</code>는 <code>else</code> 없이 망라적입니다. <code>integer</code> 필드는 <code>int</code>가 되므로, 평범한 숫자라면 통과했을 전송된 <code>3.5</code>가 <code>parse</code>에서 실패합니다. 정확한 Glyph 형태가 없는 구문(판별자 없는 유니언)은 실제 데이터를 거부할 검증기를 생성하는 대신 좁히고 <em>안내를 출력</em>합니다. 생성된 레코드에는 <code>@open</code>도 붙으므로, <code>parse</code>는 선언한 모든 필드를 검증하면서도 API가 나중에 추가하는 필드를 허용합니다. <code>additionalProperties: false</code>를 설정한 스키마는 엄격하게 유지됩니다. Glyph에서 레코드는 기본적으로 엄격하고, 이는 직접 작성한 레코드가 쓰는 것과 같은 grep할 수 있는 선언 위치의 표시이므로, 레코드의 의미는 바뀌지 않습니다."
+      "tr": "다시 생성하는 것은 멱등이므로 명세 변경은 깔끔하고 리뷰할 수 있는 diff입니다. 생성은 <strong>전송 형식에 충실</strong>합니다. 문자열 enum은 문자열 리터럴 유니언(<code>\"free\" | \"pro\"</code>)으로 실체화되므로 <code>parse</code>는 멤버십을 검사하고, 그에 대한 <code>match</code>는 <code>else</code> 없이 망라적입니다. <code>integer</code> 필드는 <code>int</code>가 되므로, 평범한 숫자라면 통과했을 전송된 <code>3.5</code>가 <code>parse</code>에서 실패합니다. 정확한 Glyph 형태가 없는 구문(판별자 없는 유니언)은 좁히고 <em>안내를 출력</em>하므로, 검증기는 올바른 데이터를 계속 받아들입니다. 생성된 레코드에는 <code>@open</code>도 붙습니다. 그래서 <code>parse</code>는 선언한 모든 필드를 검증하면서도 API가 나중에 추가하는 필드를 허용합니다. <code>additionalProperties: false</code>를 설정한 스키마는 엄격하게 유지됩니다. Glyph에서 레코드는 기본적으로 엄격합니다. 이 표시는 직접 작성한 레코드가 쓰는 것과 같은 grep할 수 있는 선언 위치의 표시이므로, 레코드의 의미는 바뀌지 않습니다."
     },
     {
       "id": "h-bea50ab0",
       "kind": "html",
       "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "tr": "제네릭 타입도 검증됩니다. <code>Paginated&lt;T&gt;</code>는 <code>parse</code>가 타입 인자를 받는 디스크립터를 가집니다. <code>Paginated.parse&lt;User&gt;(body)</code>는 모든 <code>items</code> 항목을 <em><code>User</code>로서</em> 검사하고, <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code>도 같은 방식으로 좁힙니다. 이는 모듈 경계를 넘어서도 성립합니다. 한 파일에서 <code>Paginated&lt;T&gt;</code>를 정의하고 다른 파일로 <code>import</code>해도, 거기서 <code>Paginated.parse&lt;User&gt;(body)</code>와 <code>is Paginated&lt;User&gt;</code> 모두 각 요소를 <code>User</code>로 검사합니다. 컴파일러는 호출 위치의 타입 인자로 요소별 검사를 만듭니다. 그래서 제네릭 타입이 어느 파일에 있든 검증되는 내용은 같습니다.",
-      "was_en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "was_tr": "제네릭 타입도 검증됩니다. <code>Paginated&lt;T&gt;</code>는 <code>parse</code>가 타입 인자를 받는 디스크립터를 가집니다. <code>Paginated.parse&lt;User&gt;(body)</code>는 모든 <code>items</code> 항목이 있는지만이 아니라 <em><code>User</code>로서</em> 검사하고, <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code>도 같은 방식으로 좁힙니다. 이는 모듈 경계를 넘어서도 성립합니다. 한 파일에서 <code>Paginated&lt;T&gt;</code>를 정의하고 다른 파일로 <code>import</code>해도, 거기서 <code>Paginated.parse&lt;User&gt;(body)</code>와 <code>is Paginated&lt;User&gt;</code> 모두 각 요소를 <code>User</code>로 검사합니다. 컴파일러는 호출 위치의 타입 인자로 요소별 검사를 만들므로, 제네릭 타입이 어느 파일에 있는지는 무엇이 검증되는지와 상관없습니다."
+      "tr": "제네릭 타입도 검증됩니다. <code>Paginated&lt;T&gt;</code>는 <code>parse</code>가 타입 인자를 받는 디스크립터를 가집니다. <code>Paginated.parse&lt;User&gt;(body)</code>는 모든 <code>items</code> 항목을 <em><code>User</code>로서</em> 검사하고, <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code>도 같은 방식으로 좁힙니다. 이는 모듈 경계를 넘어서도 성립합니다. 한 파일에서 <code>Paginated&lt;T&gt;</code>를 정의하고 다른 파일로 <code>import</code>해도, 거기서 <code>Paginated.parse&lt;User&gt;(body)</code>와 <code>is Paginated&lt;User&gt;</code> 모두 각 요소를 <code>User</code>로 검사합니다. 컴파일러는 호출 위치의 타입 인자로 요소별 검사를 만듭니다. 그래서 제네릭 타입이 어느 파일에 있든 검증되는 내용은 같습니다."
     },
     {
       "id": "h-983d8936",
       "kind": "html",
       "en": "Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.",
-      "tr": "디스크립터는 대부분의 페이로드를 이루는 모양을 다룹니다. 객체, 원시 타입, 배열, 참조, 선택 및 nullable 필드, 그리고 이제 주어진 인스턴스화에서의 제네릭 타입입니다. Glyph가 생성하지 않은 타입(import만 하는 외부 패키지나 <code>.d.ts</code>)은 타입 검사는 되지만 실체화하기 전까지 디스크립터가 없습니다. 실체화는 이제 설치된 패키지에 대한 명령 하나입니다(<code>glyph gen dts &lt;package&gt;</code>, 패키지가 export하는 최상위 인터페이스와 타입 별칭 대상). 이 경계는 의도한 것입니다. Glyph가 생성하지 않은 타입은 런타임 검증을 약속할 수 없습니다. 그래서 패키지마다 직접 선택하고 결과를 커밋합니다.",
-      "was_en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
-      "was_tr": "한계: 디스크립터는 대부분의 페이로드를 이루는 모양을 다룹니다. 객체, 원시 타입, 배열, 참조, 선택 및 nullable 필드, 그리고 이제 주어진 인스턴스화에서의 제네릭 타입입니다. Glyph가 생성하지 않은 타입(import만 하는 외부 패키지나 <code>.d.ts</code>)은 타입 검사는 되지만 실체화하기 전까지 디스크립터가 없으며, 실체화는 이제 설치된 패키지에 대한 명령 하나입니다(<code>glyph gen dts &lt;package&gt;</code>, 패키지가 export하는 최상위 인터페이스와 타입 별칭 대상). 이 경계는 의도한 것입니다. Glyph가 생성하지 않은 타입은 런타임 검증을 약속할 수 없으므로, 패키지마다 직접 선택하고, 결과는 빌드할 때마다 만들어지는 것이 아니라 커밋되고 grep할 수 있습니다."
+      "tr": "디스크립터는 대부분의 페이로드를 이루는 모양을 다룹니다. 객체, 원시 타입, 배열, 참조, 선택 및 nullable 필드, 그리고 이제 주어진 인스턴스화에서의 제네릭 타입입니다. Glyph가 생성하지 않은 타입(import만 하는 외부 패키지나 <code>.d.ts</code>)은 타입 검사는 되지만 실체화하기 전까지 디스크립터가 없습니다. 실체화는 이제 설치된 패키지에 대한 명령 하나입니다(<code>glyph gen dts &lt;package&gt;</code>, 패키지가 export하는 최상위 인터페이스와 타입 별칭 대상). 이 경계는 의도한 것입니다. Glyph가 생성하지 않은 타입은 런타임 검증을 약속할 수 없습니다. 그래서 패키지마다 직접 선택하고 결과를 커밋합니다."
     },
     {
       "id": "h-babaa99b",
@@ -750,9 +752,7 @@
       "id": "h-8b5289f5",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 요청 본문에 쓰는 것과 같은 <code>.parse</code>로 행을 검증합니다.",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "was_tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 요청 본문에 쓰는 것과 같은 <code>.parse</code>로 행을 검증합니다."
+      "tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 요청 본문에 쓰는 것과 같은 <code>.parse</code>로 행을 검증합니다."
     },
     {
       "id": "h-92b13790",
@@ -770,17 +770,13 @@
       "id": "h-82de5e70",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 데이터베이스 스키마와 코드가 생각하는 행이 다를 수 있고, 캐스트(<code>row as Task</code>)가 이를 덮습니다. Node 내장 SQLite 위의 DB 모듈인 <code>std/sqlite</code>는 이 점을 적극 활용합니다. 쿼리는 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>를 반환하므로, 검증하지 않고는 행을 <code>Task</code>로 다룰 방법이 없습니다.",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "was_tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 데이터베이스 스키마와 코드가 생각하는 행이 다를 수 있고, 캐스트(<code>row as Task</code>)가 이를 덮습니다. Node 내장 SQLite 위의 DB 모듈인 <code>std/sqlite</code>는 이 점을 적극 활용합니다. 쿼리는 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>를 반환하므로, 검증하지 않고는 행을 <code>Task</code>로 다룰 방법이 없습니다."
+      "tr": "데이터베이스에서 읽은 행은 요청 본문과 똑같이 신뢰할 수 없습니다. 데이터베이스 스키마와 코드가 생각하는 행이 다를 수 있고, 캐스트(<code>row as Task</code>)가 이를 덮습니다. Node 내장 SQLite 위의 DB 모듈인 <code>std/sqlite</code>는 이 점을 적극 활용합니다. 쿼리는 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>를 반환하므로, 검증하지 않고는 행을 <code>Task</code>로 다룰 방법이 없습니다."
     },
     {
       "id": "h-8d2ae1fb",
       "kind": "html",
       "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:",
-      "tr": "이는 사람들이 끊임없이 배포하는 버그를 잡습니다. SQLite에는 불리언 타입이 없으므로 <code>done</code> 열은 정수 <code>0</code>이나 <code>1</code>로 돌아옵니다. 행을 <code>bool</code> 필드가 있는 레코드로 캐스트하면 <code>task.done === true</code>는 조용히 절대 참이 되지 않습니다. Glyph에서는 저장 모양과 도메인 모양이 별개의 타입이고, 둘 사이의 매핑은 읽을 수 있는 한 줄입니다.",
-      "was_en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
-      "was_tr": "이는 사람들이 끊임없이 배포하는 버그를 잡습니다. SQLite에는 불리언 타입이 없으므로 <code>done</code> 열은 정수 <code>0</code>이나 <code>1</code>로 돌아옵니다. 행을 <code>bool</code> 필드가 있는 레코드로 캐스트하면 <code>task.done === true</code>는 조용히 절대 참이 되지 않습니다. Glyph에서는 저장 모양과 도메인 모양이 별개의 타입이고, 둘 사이의 매핑은 실제로 보이는 한 줄입니다."
+      "tr": "이는 사람들이 끊임없이 배포하는 버그를 잡습니다. SQLite에는 불리언 타입이 없으므로 <code>done</code> 열은 정수 <code>0</code>이나 <code>1</code>로 돌아옵니다. 행을 <code>bool</code> 필드가 있는 레코드로 캐스트하면 <code>task.done === true</code>는 조용히 절대 참이 되지 않습니다. Glyph에서는 저장 모양과 도메인 모양이 별개의 타입이고, 둘 사이의 매핑은 읽을 수 있는 한 줄입니다."
     },
     {
       "id": "h-bdebab37",
@@ -837,10 +833,10 @@
       "tr": "현재 상태"
     },
     {
-      "id": "h-79cfac13",
+      "id": "h-d6fe9a5c",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">10</span>",
-      "tr": "지금 제공되는 것 <span class=\"count\">10</span>"
+      "en": "Shipping today <span class=\"count\">11</span>",
+      "tr": "지금 제공되는 것 <span class=\"count\">11</span>"
     },
     {
       "id": "h-3e77e7bf",
@@ -877,6 +873,12 @@
       "kind": "html",
       "en": "<code>json.parse&lt;T&gt;</code> validates JSON",
       "tr": "<code>json.parse&lt;T&gt;</code>가 JSON을 검증합니다"
+    },
+    {
+      "id": "h-f4e3b6cc",
+      "kind": "html",
+      "en": "A <code>Record</code> keyed by <code>int</code> and one keyed by <code>number</code> are two types, in code and at <code>parse</code>",
+      "tr": "<code>int</code>를 키로 하는 <code>Record</code>와 <code>number</code>를 키로 하는 것은 코드에서도, <code>parse</code>에서도 서로 다른 타입입니다"
     },
     {
       "id": "h-d8236d9b",
@@ -951,10 +953,10 @@
       "tr": "더 작은 경계 기본 요소도 같은 선을 지킵니다. <code>time.parse_iso</code>는 ISO-8601을 받고, 자유 형식 텍스트, 불가능한 날짜, 그리고 오프셋이 없어서 그렇지 않으면 호스트의 로컬 시간대로 읽힐 날짜시간에 대해서는 <code>None</code>을 반환합니다."
     },
     {
-      "id": "h-50fb9df6",
+      "id": "h-55648f95",
       "kind": "html",
-      "en": "On the way <span class=\"count\">3</span>",
-      "tr": "앞으로 할 것 <span class=\"count\">3</span>"
+      "en": "On the way <span class=\"count\">4</span>",
+      "tr": "앞으로 할 것 <span class=\"count\">4</span>"
     },
     {
       "id": "h-b84bd62f",
@@ -990,9 +992,19 @@
       "id": "h-dbaace93",
       "kind": "html",
       "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
-      "tr": "날짜에서는 엄격함이 파싱에서 멈춥니다. <code>parse_iso</code>는 epoch 밀리초를 돌려주므로 타임스탬프와 기간이 둘 다 <code>number</code>이고, 하나를 다른 것에 더하는 것을 막는 것은 없습니다. 별도의 날짜 타입은 더 큰 결정이며, 나중으로 미뤘습니다.",
-      "was_en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
-      "was_tr": "날짜에서는 엄격함이 기능의 전부이고, 파싱에서 멈춥니다. <code>parse_iso</code>는 epoch 밀리초를 돌려주므로 타임스탬프와 기간이 둘 다 <code>number</code>이고, 하나를 다른 것에 더하는 것을 막는 것은 없습니다. 별도의 날짜 타입은 나중에 내릴 결정이며, 작은 결정이 아닙니다."
+      "tr": "날짜에서는 엄격함이 파싱에서 멈춥니다. <code>parse_iso</code>는 epoch 밀리초를 돌려주므로 타임스탬프와 기간이 둘 다 <code>number</code>이고, 하나를 다른 것에 더하는 것을 막는 것은 없습니다. 별도의 날짜 타입은 더 큰 결정이며, 나중으로 미뤘습니다."
+    },
+    {
+      "id": "h-8ebd0799",
+      "kind": "html",
+      "en": "An <code>int</code> is still a <code>number</code> in a value position",
+      "tr": "값 위치에서 <code>int</code>는 여전히 <code>number</code>입니다"
+    },
+    {
+      "id": "h-7af39657",
+      "kind": "html",
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>n</code>이 <code>number</code>이면 <code>3.5</code>를 담고 있어도 <code>let x: int = n</code>은 통과합니다. 나중에 경계 검사가 이를 잡습니다. <code>int</code>의 산술은 0.1.233까지 타입이 없습니다. <code>std/math</code>와 <code>number.parse</code>는 <code>number</code>를 반환합니다."
     }
   ]
 }

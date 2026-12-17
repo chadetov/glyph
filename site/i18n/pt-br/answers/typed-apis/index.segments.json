@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/typed-apis/index.html",
   "locale": "pt-br",
-  "source_hash": "64d129a6fd44091b",
+  "source_hash": "cf12da9984108baf",
   "segments": [
     {
       "id": "title",
@@ -479,6 +479,30 @@
       "tr": "Um tipo de chave refinado com <code>where</code> roda o predicado em cada chave, e uma chave <code>int</code> precisa ser a escrita simples de um número inteiro, então <code>\"01\"</code> e <code>\"1.5\"</code> são recusados. Um <code>Record&lt;string, V&gt;</code> é verificado exatamente como antes. Um <code>where</code> não pode refinar uma union de string literals (<code>type T2 = Tier where value != \"pro\"</code> é <code>E0300</code> desde a 0.1.152); escreva os membros que você quer como uma union própria, <code>type T2 = \"free\"</code>, e ela serve de chave para um <code>Record</code> com a mesma verificação de chaves exatas. Desde a 0.1.153 o verificador do próprio Glyph também cobra a chave de um valor que você escreve no código: um <code>Record&lt;string, int&gt;</code> não serve onde um <code>Record&lt;Tier, int&gt;</code> está declarado, nem o contrário, então a passagem é um <code>json.parse</code> ou um braço <code>is Record&lt;Tier, int&gt;</code>, e <code>record.set</code> mantém a chave que recebeu. Um record genérico com chaves do seu próprio parâmetro de tipo é recusado, a menos que esse parâmetro seja <code>string</code>."
     },
     {
+      "id": "h-45b34bd1",
+      "kind": "html",
+      "en": "Since 0.1.232 the checker also holds an <code>int</code> key apart from a <code>number</code> key in code. A map keyed by <code>number</code> can hold the key <code>\"1.5\"</code>, and the <code>int</code> validator refuses it. So <code>Record&lt;number, int&gt;</code> passed where <code>Record&lt;int, int&gt;</code> is declared is <code>E0211</code> at the argument, and <code>E0204</code> at a <code>let</code> or a <code>return</code>. The other direction is refused the same way.",
+      "tr": "Desde a 0.1.232, o verificador também separa uma chave <code>int</code> de uma chave <code>number</code> no código. Um mapa com chaves <code>number</code> pode conter a chave <code>\"1.5\"</code>, e o validador de <code>int</code> a recusa. Por isso, passar um <code>Record&lt;number, int&gt;</code> onde se declara <code>Record&lt;int, int&gt;</code> dá <code>E0211</code> no argumento, e <code>E0204</code> num <code>let</code> ou num <code>return</code>. A direção oposta é recusada do mesmo jeito."
+    },
+    {
+      "id": "h-4cd1a17c",
+      "kind": "html",
+      "en": "To go from <code>number</code> keys to <code>int</code> keys, check the map with an <code>is Record&lt;int, V&gt;</code> arm or <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. To go from <code>int</code> to <code>number</code>, keep the <code>int</code> key, or write the type argument, as in <code>keyed&lt;number&gt;(3)</code>.",
+      "tr": "Para passar de chaves <code>number</code> para chaves <code>int</code>, verifique o mapa com um braço <code>is Record&lt;int, V&gt;</code> ou com <code>json.parse&lt;Record&lt;int, V&gt;&gt;</code>. Para passar de <code>int</code> para <code>number</code>, mantenha a chave <code>int</code> ou escreva o argumento de tipo, como em <code>keyed&lt;number&gt;(3)</code>."
+    },
+    {
+      "id": "h-ed9fa87a",
+      "kind": "html",
+      "en": "A written literal that is not whole is refused where the type is <code>int</code>. <code>let a: int = 1.5</code> is <code>E0204</code>, because no <code>int</code> holds it. <code>3.0</code> and <code>1e3</code> are whole, so they pass.",
+      "tr": "Um literal escrito que não é inteiro é recusado onde o tipo é <code>int</code>. <code>let a: int = 1.5</code> dá <code>E0204</code>, porque nenhum <code>int</code> guarda esse valor. <code>3.0</code> e <code>1e3</code> são inteiros, então passam."
+    },
+    {
+      "id": "h-8bcae41a",
+      "kind": "html",
+      "en": "glyph check, 0.1.232",
+      "tr": "glyph check, 0.1.232"
+    },
+    {
       "id": "h-efd6b0f9",
       "kind": "html",
       "en": "If I parse a date, do I get a real date?",
@@ -809,10 +833,10 @@
       "tr": "Situação atual"
     },
     {
-      "id": "h-79cfac13",
+      "id": "h-d6fe9a5c",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">10</span>",
-      "tr": "Disponível hoje <span class=\"count\">10</span>"
+      "en": "Shipping today <span class=\"count\">11</span>",
+      "tr": "Disponível hoje <span class=\"count\">11</span>"
     },
     {
       "id": "h-3e77e7bf",
@@ -849,6 +873,12 @@
       "kind": "html",
       "en": "<code>json.parse&lt;T&gt;</code> validates JSON",
       "tr": "<code>json.parse&lt;T&gt;</code> valida JSON"
+    },
+    {
+      "id": "h-f4e3b6cc",
+      "kind": "html",
+      "en": "A <code>Record</code> keyed by <code>int</code> and one keyed by <code>number</code> are two types, in code and at <code>parse</code>",
+      "tr": "Um <code>Record</code> com chaves <code>int</code> e um com chaves <code>number</code> são dois tipos, no código e no <code>parse</code>"
     },
     {
       "id": "h-d8236d9b",
@@ -923,10 +953,10 @@
       "tr": "As primitivas de fronteira menores seguem a mesma regra: <code>time.parse_iso</code> aceita ISO-8601 e retorna <code>None</code> para texto livre, para um dia impossível e para um datetime sem offset, que de outra forma seria lido no fuso horário local da máquina."
     },
     {
-      "id": "h-50fb9df6",
+      "id": "h-55648f95",
       "kind": "html",
-      "en": "On the way <span class=\"count\">3</span>",
-      "tr": "A caminho <span class=\"count\">3</span>"
+      "en": "On the way <span class=\"count\">4</span>",
+      "tr": "A caminho <span class=\"count\">4</span>"
     },
     {
       "id": "h-b84bd62f",
@@ -963,6 +993,18 @@
       "kind": "html",
       "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
       "tr": "Em datas, o rigor para no parse: <code>parse_iso</code> devolve milissegundos desde a epoch, então um timestamp e uma duração são ambos <code>number</code> e nada impede você de somar um ao outro. Um tipo de data distinto é uma decisão maior, deixada para depois."
+    },
+    {
+      "id": "h-8ebd0799",
+      "kind": "html",
+      "en": "An <code>int</code> is still a <code>number</code> in a value position",
+      "tr": "Um <code>int</code> ainda é um <code>number</code> em posição de valor"
+    },
+    {
+      "id": "h-7af39657",
+      "kind": "html",
+      "en": "<code>let x: int = n</code> passes when <code>n</code> is a <code>number</code>, even one holding <code>3.5</code>. A boundary check catches it later. Arithmetic on <code>int</code> is untyped until 0.1.233. <code>std/math</code> and <code>number.parse</code> return <code>number</code>.",
+      "tr": "<code>let x: int = n</code> passa quando <code>n</code> é um <code>number</code>, mesmo que guarde <code>3.5</code>. Uma verificação de fronteira pega isso depois. A aritmética com <code>int</code> não é tipada até a 0.1.233. <code>std/math</code> e <code>number.parse</code> retornam <code>number</code>."
     }
   ]
 }

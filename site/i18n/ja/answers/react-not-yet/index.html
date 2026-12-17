@@ -1,0 +1,100 @@
+---
+title: React で Glyph がまだできないことは？ · Glyph
+description: Glyph がまだ扱えない React のパターンを、ギャップ番号ごとに 1 行で示し、当面の書き方を添えます。各行は、それを解決するリリースで削除されます。
+source_hash: 4d55e07e71b04416
+prev: /answers/react/ | &larr; 前へ | React で使えるか。コンポーネント、フック、Context は？
+next: /answers/state/ | 次へ &rarr; | 関数の間で可変の状態をどう共有するか
+---
+      <p class="q-eyebrow">14 &middot; React：未対応</p>
+      <h1 class="q-title">React で Glyph がまだできないことは？</h1>
+
+      <p class="short-answer">
+        下の表のとおりです。いくつかの行は一つの事実に行き着きます。Glyph 自身のチェッカーは、<code>@types/react</code> 18 と 19 向けにモデル化したフックと <code>createContext</code> を除き、React から来るものに型を付けません。そのため、こうした誤りはフルビルドでは <code>tsc</code> が検出しますが、エディタと <code>check --no-tsc</code> では検出されません。いくつかのパターンは別の書き方が必要です。Fast Refresh はまだ動きません。2 つの機能は予定がありません。どの行にもギャップ番号があり、ギャップを解決するリリースでその行を削除します。
+      </p>
+
+      <nav class="ak-toc" aria-label="このページの内容">
+        <p>このページの内容</p>
+        <ol>
+          <li><a href="#the-list">一覧</a></li>
+          <li><a href="#the-spellings-that-work">動く書き方</a></li>
+          <li><a href="#how-the-list-is-kept">一覧の管理方法</a></li>
+          <li><a href="#where-it-stands">現状</a></li>
+        </ol>
+      </nav>
+
+      <h2 class="ak-h" id="the-list">一覧<a class="ak-anchor" href="#the-list" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        各行は、React 18 と <code>@types/react</code> 18 を入れたプロジェクトで、公開済みのコンパイラを使って再現しました。正確なプログラムはギャップのエントリにあります。
+      </p>
+      <table class="ref-table">
+        <thead><tr><th>内容</th><th>現在</th><th>当面の対処</th><th>ギャップ</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What">forwardRef</td><td data-label="Today"><code>component</code> に <code>ref</code> を付けると E0210 になります。これは React 18 と同じです。<code>forwardRef(fn(props: { label: string }, ref) { ... })</code> はコンパイルできますが、返されるコンポーネントの props をチェックするのは <code>tsc</code> だけです。</td><td data-label="Meanwhile"><code>forwardRef</code> を使い、props はフルチェックに任せます。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G634</a></td></tr>
+          <tr><td data-label="What">Context とカスタムフック</td><td data-label="Today"><code>createContext</code>、<code>&lt;Theme.Provider&gt;</code>、<code>useContext</code> には Glyph のチェッカーが型を付けます。<code>@types/react</code> 18 では、context をそれ自体として描画する <code>&lt;Theme value="dark"&gt;</code>（19 だけが許す書き方）を検出するのは <code>tsc</code> だけです。<code>Theme.Consumer</code> の描画関数をチェックするのも <code>tsc</code> だけです。Glyph にはタプル型がないので、カスタムフックの戻り値の型に <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> とは書けません。</td><td data-label="Meanwhile"><code>&lt;Theme.Provider&gt;</code> と書き、<code>useContext</code> で読みます。カスタムフックからはレコード <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code> を返します。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G695</a>, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G694</a></td></tr>
+          <tr><td data-label="What">その他のフック</td><td data-label="Today">Glyph のチェッカーは、<code>@types/react</code> 18 と 19 で React のフックのうち 13 個に型を付けます。<code>useContext</code>、<code>useId</code>、<code>useTransition</code> もその中にあります。<code>useDebugValue</code>、<code>useInsertionEffect</code>、19 の <code>useActionState</code>、<code>useOptimistic</code>、<code>useEffectEvent</code> に型を付けるのは <code>tsc</code> だけです。ただし Glyph はこれらにもフックの呼び出し順のルール（E0262）を適用します。<code>Array&lt;number&gt;</code> と宣言された場所にフックのペアを渡す誤りを検出するのは <code>tsc</code> だけです。</td><td data-label="Meanwhile">TypeScript と同じように呼びます。フルチェックが対象にします。ペアはそのまま渡さず、分割代入します。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G593</a></td></tr>
+          <tr><td data-label="What">Fast Refresh</td><td data-label="Today">Vite の開発サーバーの横で <code>glyph build --watch</code> を動かし、<code>.glyph</code> ファイルを保存すると、ページがリロードされ、コンポーネントの state は失われます。<code>@vitejs/plugin-react</code> を使っても同じです。watch モードは変更したモジュールだけを書き直すようになりました。しかし出力されたモジュールは React の JSX ランタイムをインポートしません。プラグインが <code>.ts</code> ファイルをホットスワップするにはそれが必要なので、その 1 つの変更でもページはリロードされます。</td><td data-label="Meanwhile">保存のたびにフルリロードされる前提で使います。<code>vite build</code> には影響しません。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G638</a>（修正は G609 として起票）</td></tr>
+          <tr><td data-label="What">クラスコンポーネント</td><td data-label="Today">予定なし。Glyph にはクラスがないので、<code>class Old extends Component</code> は E0003 です。</td><td data-label="Meanwhile">関数コンポーネントを書きます。npm のクラスコンポーネントは描画できます。<code>react-error-boundary</code> の <code>ErrorBoundary</code> は要素としてフルチェックを通ります。React がクラスでしか提供していないエラーバウンダリもこれで扱えます。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G639</a></td></tr>
+          <tr><td data-label="What">サーバーコンポーネント</td><td data-label="Today">1.0 より前の予定はありません。モジュールを <code>"use client"</code> で始めることはできず（E0003）、コンポーネントを <code>async</code> にすることもできません（E0002）。</td><td data-label="Meanwhile">ディレクティブが必要なファイルは TypeScript のままにし、そこから出力された Glyph をインポートします。<a href="/answers/embedding/">組み込みの回答</a>に書いてあるとおりです。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G640</a></td></tr>
+        </tbody>
+      </table>
+      <p>
+        スプレッドの中の <code>key</code> は、Glyph のチェッカーがスプレッドに型を付けられる場合は E0211 です。スプレッドが型を付けられない npm の値の場合、コンポーネントでは代わりに <code>tsc</code> が <code>key</code> を TS2769 として拒否します。<code>&lt;li&gt;</code> のような DOM 要素では何も拒否せず、React の開発ビルドが実行時に警告します。どちらの場合も <code>key={...}</code> は独立した属性として書きます。
+      </p>
+
+      <h2 class="ak-h" id="the-spellings-that-work">動く書き方<a class="ak-anchor" href="#the-spellings-that-work" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        1 つのモジュールに 3 つの書き方があります。省略可能な <code>children</code>、<code>-&gt; void</code> と注釈したエフェクト、コールバック ref です。React 18 に対して <code>tsc --strict</code> 付きの <code>glyph check</code> を通り、サイトのビルドが毎回もう一度コンパイルします。
+      </p>
+      <div class="code">
+        <span class="cap">app.glyph</span>
+<pre data-check="needs-react">module app
+
+import react { useEffect, ReactNode }
+import std/dom
+import std/nullable
+import std/option { Some, None }
+
+component Card(props: { title: string, children?: ReactNode }) {
+  return &lt;section&gt;
+    &lt;h2&gt;{props.title}&lt;/h2&gt;
+    {props.children}
+  &lt;/section&gt;
+}
+
+pub component SignIn() {
+  useEffect(fn() -&gt; void { dom.set_title("Sign in") }, [])
+  return &lt;Card title="Sign in"&gt;
+    &lt;input ref={fn(el) {
+      match nullable.to_option(el) {
+        Some(input) =&gt; input.focus(),
+        None =&gt; {},
+      }
+    }} /&gt;
+  &lt;/Card&gt;
+}</pre>
+      </div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>コールバックの中の要素はタグから型 <code>Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;</code> を受け取り、<code>tsc</code> はこれを <code>HTMLInputElement | null</code> と読みます。そのため <code>focus()</code> の前に <code>nullable.to_option</code> を通します。Glyph のチェッカーは要素のメンバーに型を付けないので、そこでメソッド名を間違えると <code>tsc</code> のエラーになります。</p></div>
+
+      <h2 class="ak-h" id="how-the-list-is-kept">一覧の管理方法<a class="ak-anchor" href="#how-the-list-is-kept" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        行は、そのギャップを解決するプルリクエストでこのページから消えます。そのため、問題が解決した後にページが残ることはありません。未解決の各行の計画は<a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">リリースロードマップ</a>にあり、現在動くものは<a href="/answers/react/">React の回答</a>にあります。
+      </p>
+
+      <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">コンポーネント、JSX、名前でインポートする React のフック、Context、props のスプレッド。React が宣言するものはすべて <code>tsc</code> がチェックします。<a href="/answers/react/">React の回答</a>を参照してください。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 18 と React 19 のどちらでもビルドできます。</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 予定</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Fast Refresh 付きの Vite プラグイン（G638）。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">予定なし：クラスコンポーネント（G639）、1.0 より前のサーバーコンポーネント（G640）。</span></span></li>
+          </ul>
+        </section>
+      </div>

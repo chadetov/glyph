@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "ja",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "Glyph のメンテナー：ガバナンスとセキュリティ · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "Glyph を誰がメンテナンスしているか、リーダーが離れたらどうなるか、決定の方法、セキュリティ問題の報告方法、リリースと非推奨の扱いを説明します。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "次に読むもの"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "おすすめ"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "チーム向け"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "コンパイラが保証すること、導入のコスト、やめるときの方法。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "読む"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "コントリビュート"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "コンパイラの作り方と、issue とプルリクエストの進め方。"
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "リリースノート"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "すべてのリリース。Breaking なものには印が付いています。"
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "メンテナー"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "Glyph を誰がメンテナンスしているか、やめたらどうなるか"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "現在、Glyph をメンテナンスしているのは 1 人です。プロジェクトリーダーが言語設計、コンパイラ、リリースを担当しています。プロジェクトが止まっても、ビルドが出力した TypeScript は Glyph に依存せず <code>tsc</code> でコンパイルできます。ライセンスは MIT または Apache-2.0 なので、誰でもフォークできます。"
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "メンテナー"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "分野"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "プロジェクトリーダー"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "言語設計、コンパイラ、リリース"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "この表は <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a> です。このページでは、それと他のプロジェクト文書が約束していることを説明します。メンテナーはプルリクエストをレビューしてマージし、issue をトリアージし、RFC を取りまとめ、リリースを作り、<a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">行動規範</a>を守らせます。"
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "バス係数"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "バス係数は 1 です。メンテナーを増やすことは目標として掲げていますが、まだ実現していません。プロジェクトが止まった場合のコストは、次の 3 点で抑えられます。"
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "出力はあなたのものです。<code>glyph build</code> は <code>tsc --strict</code> を通る素の TypeScript を書き出し、それをコミットします。Glyph がなくても、コードは <code>tsc</code> でビルドできます。"
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "ライセンスは MIT または Apache-2.0 から選べます。誰でもコンパイラをフォークして続けられます。"
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "<code>glyph init</code> はコンパイラを正確なバージョンに固定します。公開済みの npm のバージョンは取り下げられません。そのため、今あるビルドはテストしたときのコンパイラを使い続けます。"
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "リーダーが離れた場合"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> は、リポジトリ、<code>glyphlang.io</code> ドメイン、npm の org を個人ではなくプロジェクトの資産として扱います。現在は 1 人のメンテナーが 3 つすべてのアクセス権を持っています。アクセス権を持つ 2 人目のメンテナーを加えることが、後継計画の最初の段階です。メンテナーが複数になれば、リーダーが不在になったときは他のメンテナーが多数決で新しいリーダーを選びます。それまでは、出力された TypeScript、ライセンス、公開済みの npm のバージョンが削除されないことが継続性を支えます。"
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "メンテナーは、既存のメンテナーの招待で加わります。良いコントリビューションとレビューの実績があり、プロジェクトの方向性に同意していることが条件です。人数の枠はありません。コントリビュートしていて、メンテナンスを手伝いたい場合は、<a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a> でスレッドを立ててください。"
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "決定の方法"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "言語設計と方向性はプロジェクトリーダーが最終決定し、レビュー、トリアージ、マージはメンテナーで分担する形です。コントリビューターが増えるにつれて、運営委員会に移行する意向を表明しています。"
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "バグ修正、ドキュメント、診断、サンプル、ツールは、通常のプルリクエストのレビューを通ります。マージの前に 3 つの CI チェックを通る必要があります。バージョンの一貫性、サンプルの型チェックを含むテストスイート、サイトのリンク、HTML、サブナビです。レビューは必須ではありません。GitHub では作者が自分のプルリクエストを承認できないので、メンテナーが 1 人だと、必須のレビューはすべてのマージを止めるか、管理者による回避が必要になります。2 人目のメンテナーが加わったら、最初に見直す設定です。"
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "言語の構文や意味論の変更は <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC プロセス</a>を通ります。書面の提案、公開の議論、RFC に記録されるメンテナーの決定です。判断基準は<a href=\"/design/\">4 つの柱</a>で、「制約こそが目的」は却下の正当な理由になります。放棄した、注釈の多い方向性を再び持ち出す提案は、却下を前提に検討します。"
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "メンテナーの意見が分かれたときは、すべての反対意見に書面で答えられるよう、提案を少なくとも 1 週間開いておきます。それでも合意できなければ、リーダーが決定し、その理由を issue か RFC に記録します。異論のある言語の変更は、既定ではリリースしません。リリース済みの構文の決定を覆すのはコストが高いからです。"
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "ガバナンス文書の変更もそれ自体が RFC で、その履歴はリポジトリにあります。"
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "セキュリティ問題の報告"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "非公開で報告してください。リポジトリの<a href=\"https://github.com/chadetov/glyph/security/advisories/new\">非公開のセキュリティアドバイザリ</a>を使うか、<code>security@glyphlang.io</code> にメールします。説明、影響を受けるバージョン、あれば再現手順を添えてください。トリアージが済み、修正が出るまでは、公開の issue を立てないでください。"
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> は、数日以内の受領連絡と、深刻度および影響を受けるバージョンの評価を約束しています。修正は深刻度に応じた速さでリリースされ、<a href=\"/versions/\">リリースノート</a>に記載されます。匿名を希望しない限り、アドバイザリにクレジットが載ります。"
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "対象：コンパイラと CLI（<code>@glyphlang/glyph</code> とそのプラットフォーム別パッケージ）、同梱の標準ライブラリのランタイム、<code>glyph gen</code>、そして Glyph が安全でない TypeScript を出力したり、ビルド中に信頼できない入力を実行したりする経路すべて。対象外：自分でインストールした npm パッケージの脆弱性（上流に報告します）と、すでに侵害された開発マシンを前提とする問題。公開済みの npm パッケージには provenance の証明が付いています。Cargo のバージョンと npm パッケージのバージョンが食い違うと CI が失敗します。"
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "リリースの頻度"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "リリースは作業が入った時点で作られ、0.1.x 系は速く進みます。マイナーバージョンの更新（0.2.0、0.3.0）はマイルストーンの到達を示します。どのリリースも publish ワークフローを起動する <code>v*</code> の git タグなので、npm のバージョンとタグ付けされたソースは常に一致します。前のバージョンが受け入れたプログラムを拒否するリリースには Breaking の印が付きます。それが実際に何を意味してきたかは<a href=\"/teams/\">チーム向けページ</a>に、すべてのバージョンは<a href=\"/versions/\">リリースノート</a>にあります。"
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "非推奨のポリシー"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "構文や標準ライブラリの名前を廃止するとき："
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "あるリリースで、代わりのものを示す警告を付けて非推奨にし、リリースノートにも書きます。"
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "警告が最初に出てから少なくとも 0.1.x のもう 1 リリースは動き続けます。そのため、先にアップグレードして、後から警告を直せます。"
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "移行が機械的にできる場合は、<code>glyph fmt</code> か codemod が書き換えます。"
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "このポリシーは名前の削除を対象にします。新しい診断は対象外です。1.0 より前は、以前コンパイルできたコードを非推奨期間なしに拒否するリリースがありえます。潜在的なバグを検出することが、たいていその変更の目的だからです。1.0 以降は期間が長くなり、破壊的な言語の変更にはメジャーバージョンが必要です。1.0 より前のポリシーの全体は <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> にあります。"
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "利用者"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "企業での利用や本番環境での導入は記録されておらず、事例紹介もまだありません。プロジェクトと関係のない作者による 2 つのアプリケーションを読み、リポジトリに記録しています。<a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a> は三目並べのゲームで、エンジン、HTTP サーバー、ターミナルクライアントが Glyph です。<a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a> は React のカンバンボードで、ドメインの中核は 292 行の Glyph です。これを Vite 上の手書きの TSX がインポートしています。それぞれが見つけたことは<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">ギャップログ</a>にあります。"
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+---
+title: Glyph は React 19、Context、カスタムフックをどうチェックするか · Glyph
+description: Glyph は React のフックを表で知っています。React 19 のプロジェクトがチェックされなかった理由、Context に型が付いた経緯、カスタムフックにキーワードが要らない理由を説明します。
+source_hash: 1e5d28ac698ca38c
+next_steps: |
+  次に読むもの
+  おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
+  /diary/ | file | 日記の他の記事 | 設計判断ごとに 1 本、新しい順。
+  /versions/2026-12/#0.1.228 | file | 0.1.228 のリリースノート | Context、プロバイダ、破壊的変更の測定。
+---
+      <p class="q-eyebrow">日記 &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Glyph は React 19、Context、カスタムフックをどうチェックするか</h1>
+
+      <p class="short-answer">
+        Glyph 自身のチェッカーは <code>.d.ts</code> ファイルを読みません。React のフックは小さな表で知っていて、その表は CI で <code>@types/react</code> と照合されます。0.1.226 までは、その表は React 18 向けに書かれていました。そのため、今の React 19 で作ったプロジェクトでは、フックをチェックするのは <code>tsc</code> だけでした。この記事では、表が 19 とさらに 6 つのフックに対応した経緯、0.1.228 で <code>createContext</code> に型が付いた経緯、<code>Context.Consumer</code> を意図的に外した理由、カスタムフックに新しい構文がまったく要らなかった理由を説明します。
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">なぜ表なのか、表の外には何があるか</h2>
+        <p>
+          Glyph は TypeScript にコンパイルされ、<code>glyph check</code> は出力に対して <code>tsc --strict</code> を実行します。そのため、フックの誤った呼び出しはフルビルドでは必ず検出されます。しかしチェックのかなりの部分は <code>tsc</code> なしで行われます。<code>glyph check --no-tsc</code>、エディタの言語サーバー、Glyph の MCP ツールです。これらは Glyph 自身のチェッカーで動き、その中に TypeScript はありません。React については、配列のメンバーを持つのと同じように、フックのシグネチャの表を持っています。インストールされた <code>@types/react</code> のメジャーバージョンが表の対象であれば、それを使います。
+        </p>
+        <p>
+          それ以外のバージョンでは、Glyph のチェッカーは何もしません。次は、<code>@types/react</code> 17 と現在のリリース 0.1.229 で、<code>useState</code> のセッターを誤った型で呼んだ例です。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">counter.glyph</span>
+<pre data-check="needs-react expect-error E0211">module counter
+
+import react { useState }
+
+pub component Counter() {
+  let [count, set_count] = useState(0)
+  return &lt;button onClick={fn() -&gt; void { set_count("x") }}&gt;{count}&lt;/button&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.229、glyph check --no-tsc（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.229、glyph check（exit 1）</span>
+<pre>[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'SetStateAction&lt;number&gt;'.
+   ╭─[ counter:7:52 ]
+   │
+ 7 │   return &lt;button onClick={fn() -&gt; void { set_count("x") }}&gt;{count}&lt;/button&gt;
+   │                                                    ─┬─  
+   │                                                     ╰─── Argument of type 'string' is not assignable to parameter of type 'SetStateAction&lt;number&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.226 までは、React 19 もそうした「それ以外のバージョン」の一つでした。これは見た目以上に重要でした。今は <code>npm install react</code> で 19 がインストールされ（この記事の時点で 19.3.1）、バージョンを固定しないテンプレートも同じだからです。<code>@types/react</code> 19.3.3 で同じファイルを試すと次のようになります。
+        </p>
+      </div>
+
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.225、glyph check --no-tsc（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.226、glyph check --no-tsc（exit 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`: a `string` is neither a `number` nor a `fn(number) -&gt; number`
+   ╭─[ counter:7:52 ]
+   │
+ 7 │   return &lt;button onClick={fn() -&gt; void { set_count("x") }}&gt;{count}&lt;/button&gt;
+   │                                                    ─┬─  
+   │                                                     ╰─── argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`: a `string` is neither a `number` nor a `fn(number) -&gt; number`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>@types/react</code> 18.3.32 では、0.1.225 でもすでにその E0211 が出ていました。2 つのプロジェクトの違いは、インストールした <code>@types/react</code> のメジャーバージョンだけでした。
+        </p>
+
+        <h2 class="block-label">宣言が異なるメジャーバージョンごとに 1 行</h2>
+        <p>
+          ほとんどのフックは 18 と 19 で同じように宣言されているので、ほとんどの行には両方が載っています。19 で宣言が変わったものは、メジャーバージョンごとに行があり、それぞれ CI で行に書かれた <code>@types/react</code> のバージョンと照合されます。固定したバージョンのどちらかを表と合わない形で変えると、ビルドはその行を示して失敗します。違いの一例：19 は引数なしの <code>useRef()</code> を宣言していません。そのため Glyph は 19 ではこれを拒否し（<code>tsc</code> と同じく E0213）、18 では受け入れます。
+        </p>
+        <p>
+          0.1.227 では、どちらのメジャーバージョンでも表になかった 6 つのフックを追加しました。<code>useContext</code>、<code>useId</code>、<code>useTransition</code>、<code>useDeferredValue</code>、<code>useSyncExternalStore</code>、<code>useImperativeHandle</code> です。これでメジャーバージョンごとに 13 個になりました。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">useid.glyph</span>
+<pre data-check="needs-react expect-error E0204">module useid
+
+import react { useId }
+
+pub component Field() {
+  let id: number = useId()
+  return &lt;label htmlFor={"${id}"}&gt;name&lt;/label&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.226、glyph check --no-tsc（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.227、glyph check --no-tsc（exit 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ useid:6:20 ]
+   │
+ 6 │   let id: number = useId()
+   │                    ───┬───  
+   │                       ╰───── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Context</h2>
+        <p>
+          0.1.227 の <code>useContext</code> は <code>Context&lt;T&gt;</code> を読めましたが、<code>createContext</code> は表にありませんでした。そのため、通常の方法で作った context には既知の型がなく、誤った型に読み込んでも通っていました。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">theme.glyph</span>
+<pre data-check="needs-react expect-error E0204">module theme
+
+import react { createContext, useContext }
+
+const Theme = createContext("light")
+
+pub component Badge() {
+  let size: number = useContext(Theme)
+  return &lt;span&gt;{size}&lt;/span&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.227、glyph check --no-tsc（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228、glyph check --no-tsc（exit 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ theme:8:22 ]
+   │
+ 8 │   let size: number = useContext(Theme)
+   │                      ────────┬────────  
+   │                              ╰────────── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.228 は <code>createContext(default)</code> を <code>Context&lt;T&gt;</code> と型付けします。これはフックの横にある専用の表で扱います。これはフックではなく、フックの呼び出しを条件の外に置くルールがこれをフックと数えてはいけないからです。リテラルの既定値は、<code>tsc</code> が <code>T</code> を推論するときと同じように拡大されます。そのため <code>createContext("light")</code> は <code>Context&lt;"light"&gt;</code> ではなく <code>Context&lt;string&gt;</code> です。型引数を書けば、それが <code>T</code> を決めます。妥当な既定値がない context は <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code> と書きます。
+        </p>
+        <p>
+          プロバイダは、props が <code>{ value: T, children?: ReactNode }</code> のコンポーネントとして判定されます。そのため、誤った <code>value</code> はその値の位置でエラーになります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">provider.glyph</span>
+<pre data-check="needs-react expect-error E0211">module provider
+
+import react { createContext, useContext }
+
+const Theme = createContext("light")
+
+component Label() {
+  let theme = useContext(Theme)
+  return &lt;span&gt;{theme}&lt;/span&gt;
+}
+
+pub component App() {
+  return &lt;Theme.Provider value={5}&gt;
+    &lt;Label /&gt;
+  &lt;/Theme.Provider&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.227、glyph check（exit 1）</span>
+<pre>[TS2769] Error: tsc: No overload matches this call.
+    ╭─[ provider:13:10 ]
+    │
+ 13 │ ╭─▶   return &lt;Theme.Provider value={5}&gt;
+    ┆ ┆   
+ 15 │ ├─▶   &lt;/Theme.Provider&gt;
+    │ │                         
+    │ ╰───────────────────────── No overload matches this call.
+    │     
+    │     Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+────╯
+  Overload 1 of 2, '(type: Intrinsic, props: SVGProps&lt;SVGSymbolElement&gt; | DetailedHTMLProps&lt;ObjectHTMLAttributes&lt;HTMLObjectElement&gt;, HTMLObjectElement&gt; | ... 121 more ... | SVGProps&lt;...&gt;, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following error.
+    Argument of type 'Provider&lt;string&gt;' is not assignable to parameter of type 'Intrinsic'.
+  Overload 2 of 2, '(type: JSXElementConstructor&lt;ProviderProps&lt;string&gt;&gt;, props: ProviderProps&lt;string&gt; &amp; { key?: undefined; }, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following error.
+    Type 'number' is not assignable to type 'string'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228、glyph check --no-tsc（exit 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `string`, found `number`
+    ╭─[ provider:13:33 ]
+    │
+ 13 │   return &lt;Theme.Provider value={5}&gt;
+    │                                 ┬  
+    │                                 ╰── argument type mismatch: expected `string`, found `number`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          2 つのメッセージを比べてください。0.1.227 でも <code>tsc</code> は正しく検出していましたが、理由はオーバーロードの一覧の最後の行にあります。context をそれ自体のプロバイダとして描画できる React 19 では、<code>&lt;Theme value={5}&gt;</code> も同じように判定されます。
+        </p>
+
+        <h2 class="block-label"><code>Consumer</code> を外した理由</h2>
+        <p>
+          React には context を読む 2 つ目の方法があります。関数を子に持つ <code>&lt;Theme.Consumer&gt;</code> です。React のドキュメントはこれを古い方法として説明し、<code>useContext</code> を勧めています。私たちはこれをモデル化しないことにしました。Glyph は一つのことに一つの書き方を保とうとします。そうすれば、<code>useContext</code> で検索すると、コンポーネントが context を読む箇所がすべて見つかります。<code>Consumer</code> に型を付けると、サポートされた 2 つ目の書き方になってしまいます。そのため <code>tsc</code> に任せています。フルの <code>check</code> では誤りは引き続き検出されます。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">consumer.glyph</span>
+<pre data-check="needs-react expect-error TS2769">module consumer
+
+import react { createContext }
+
+const Theme = createContext("light")
+
+pub component Label() {
+  return &lt;Theme.Consumer&gt;
+    {fn(theme: number) { &lt;span&gt;{theme}&lt;/span&gt; }}
+  &lt;/Theme.Consumer&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.228、glyph check --no-tsc（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228、glyph check（exit 1）</span>
+<pre>[TS2769] Error: tsc: No overload matches this call.
+    ╭─[ consumer:8:10 ]
+    │
+  8 │ ╭─▶   return &lt;Theme.Consumer&gt;
+    ┆ ┆   
+ 10 │ ├─▶   &lt;/Theme.Consumer&gt;
+    │ │                         
+    │ ╰───────────────────────── No overload matches this call.
+    │     
+    │     Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+────╯
+  Overload 1 of 2, '(type: Intrinsic, props: SVGProps&lt;SVGSymbolElement&gt; | DetailedHTMLProps&lt;ObjectHTMLAttributes&lt;HTMLObjectElement&gt;, HTMLObjectElement&gt; | ... 121 more ... | SVGProps&lt;...&gt;, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following error.
+    Argument of type 'Consumer&lt;string&gt;' is not assignable to parameter of type 'Intrinsic'.
+  Overload 2 of 2, '(type: JSXElementConstructor&lt;ConsumerProps&lt;string&gt;&gt;, props: ConsumerProps&lt;string&gt; &amp; { key?: undefined; }, key?: Key | undefined): ReactElement&lt;...&gt;', gave the following error.
+    Type '(theme: number) =&gt; React.ReactElement&lt;unknown, string | React.JSXElementConstructor&lt;any&gt;&gt;' is not assignable to type '(value: string) =&gt; ReactNode'.
+      Types of parameters 'theme' and 'value' are incompatible.
+        Type 'string' is not assignable to type 'number'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">カスタムフックは、フックを呼ぶ関数</h2>
+        <p>
+          React の開発者が Glyph について最初に尋ねた質問の一つは、カスタムフックと context だらけの大きなアプリが Glyph でどう動くかでした。この質問は 2 つのことを前提にしていました。Glyph には関数をフックとして示す方法が必要だということ、そして JSX から呼ぶには関数に注釈が必要だということです。答える段になった時点で、どちらも当てはまりませんでした。
+        </p>
+        <p>
+          React 自身の慣習では、フックは名前で示します。<code>use</code> で始まる名前です。私たちは命名規則を採用せず、キーワードも追加しませんでした。Glyph の関数名は <code>snake_case</code> で、接頭辞は意図についての推測にすぎません。書き方で答えが変わるチェックは、私たちが何リリースもかけて取り除いてきた欠陥そのものです。チェッカーは呼び出しから判断します。本体でフックを呼ぶ <code>fn</code> はフックです。インポートの書き方にかかわらず、モジュールをまたいでも同じです。このルールは 0.1.228 より前から、フックが 1 回の描画でちょうど 1 回実行されることを確かめるチェックの一部としてありました。次のファイルは 0.1.227 でも 0.1.228 でも同じエラーになります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">hook.glyph</span>
+<pre data-check="needs-react expect-error E0262">module hook
+
+import react { useState, Dispatch, SetStateAction }
+
+type Counter = { count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt; }
+
+fn counter() -&gt; Counter {
+  let [count, set_count] = useState(0)
+  return { count: count, set_count: set_count }
+}
+
+pub component Clicks(props: { live: bool }) {
+  let count = match props.live {
+    true =&gt; counter().count,
+    false =&gt; 0,
+  }
+  return &lt;span&gt;{count}&lt;/span&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228、glyph check --no-tsc（exit 1）</span>
+<pre>[E0262] Error: typecheck: `counter` calls the hook `useState` and is called inside a `match` arm, so it runs on some renders and not others; React matches hook calls by their order
+    ╭─[ hook:14:13 ]
+    │
+ 14 │     true =&gt; counter().count,
+    │             ────┬────  
+    │                 ╰────── `counter` calls the hook `useState` and is called inside a `match` arm, so it runs on some renders and not others; React matches hook calls by their order
+    │ 
+    │ Help: call it at the top of `Clicks` and use its value inside the arm
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0262 (or run `glyph --explain E0262`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>counter</code> には何の印もありませんが、エラーは呼んでいるフックの名前を示します。そのため 0.1.228 ではカスタムフックのためのコードは追加していません。答えを D100 として仕様に書き、JSX から呼ぶ関数は <code>@pure</code> でなければならないという一文を削除しました。その一文を強制するルールはありませんでした。
+        </p>
+        <p>
+          途中で一つギャップが見つかりました。<code>useState</code> のペアを返すカスタムフックは、それを戻り値の型に書けません。Glyph にはまだタプル型がないからです。回避策はレコードで、セッターはレコード越しでもチェックされます。どちらのバージョンでも同じです。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">hook2.glyph</span>
+<pre data-check="needs-react expect-error E0211">module hook2
+
+import react { useState, Dispatch, SetStateAction }
+
+type Counter = { count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt; }
+
+fn counter() -&gt; Counter {
+  let [count, set_count] = useState(0)
+  return { count: count, set_count: set_count }
+}
+
+pub component Clicks() {
+  let c = counter()
+  return &lt;button onClick={fn() -&gt; void { c.set_count("x") }}&gt;{c.count}&lt;/button&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.228、glyph check --no-tsc（exit 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`: a `string` is neither a `number` nor a `fn(number) -&gt; number`
+    ╭─[ hook2:14:54 ]
+    │
+ 14 │   return &lt;button onClick={fn() -&gt; void { c.set_count("x") }}&gt;{c.count}&lt;/button&gt;
+    │                                                      ─┬─  
+    │                                                       ╰─── argument type mismatch: expected `SetStateAction&lt;number&gt;`, found `string`: a `string` is neither a `number` nor a `fn(number) -&gt; number`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">コスト</h2>
+        <p>
+          3 つのリリースはすべて Breaking と印を付けています。新しい拒否のほとんどは、<code>tsc</code> がすでに出していたものです。ビルドで <code>tsc</code> を実行するプロジェクトでは、それらのプログラムは以前から失敗していました。変わったのは、エディタと <code>check --no-tsc</code> がそれと一致するようになったことです。React 19 の <code>counter.glyph</code> は、0.1.225 の <code>check --no-tsc</code> で exit 0、0.1.226 では exit 1 で、フルの <code>check</code> ではどちらも exit 1 です。<code>theme.glyph</code> も 0.1.227 と 0.1.228 の間で同じ結果です。
+        </p>
+        <p>
+          いくつかの拒否は Glyph 独自のもので、成功していたフルビルドを失敗させることがあります。0.1.226 では、要素の ref のルールが React 19 にも適用されました。<code>&lt;input&gt;</code> 用に宣言して <code>&lt;section&gt;</code> に付けた ref は <code>tsc</code> を通りますが、React はそこに section を書き込みます。<code>.value</code> を読むコードは <code>undefined</code> を受け取ります。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">ref.glyph</span>
+<pre data-check="needs-react expect-error E0211">module ref
+
+import react { useRef }
+import std/dom
+import std/nullable
+
+pub component Search() {
+  let input = useRef&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;(nullable.none())
+  return &lt;section ref={input}&gt;
+    &lt;input /&gt;
+  &lt;/section&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.225、glyph check（exit 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.226、glyph check（exit 1）</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;`, found `RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;`: `&lt;section&gt;` writes an `HTMLElement`; this ref holds an `HTMLInputElement`
+   ╭─[ ref:9:24 ]
+   │
+ 9 │   return &lt;section ref={input}&gt;
+   │                        ──┬──  
+   │                          ╰──── argument type mismatch: expected `RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;`, found `RefObject&lt;Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;&gt;`: `&lt;section&gt;` writes an `HTMLElement`; this ref holds an `HTMLInputElement`
+   │ 
+   │ Help: React writes the `&lt;section&gt;`'s `HTMLElement` into its ref. Declare the ref for the element it is attached to: `let r = useRef&lt;Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;&gt;(nullable.none())`, then `&lt;section ref={r}&gt;`. A ref declared for another tag that renders an `HTMLElement` fits too, and a callback ref takes a `Nullable&lt;dom.HtmlElement&lt;"section"&gt;&gt;`. To attach one ref to both elements, name every tag it is attached to: `dom.HtmlElement&lt;"input" | "section"&gt;`.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          直し方は、ref を付ける先のタグで宣言するか、両方のタグを <code>dom.HtmlElement&lt;"input" | "section"&gt;</code> と書くことです。0.1.227 は配列のルールをフックのペアにも適用したので、<code>mut</code> なしの <code>pair.push(1)</code> は拒否されます。また React 19 の <code>useActionState</code>、<code>useOptimistic</code>、<code>useEffectEvent</code> をフックと数えるようにしたので、<code>match</code> のアームの中でそれらを呼ぶと拒否されます。React の <code>use</code> は数えません。React が条件の中での使用を許しているからです。0.1.228 で Glyph だけが出す拒否は、同じ ref のルールだけです。対象は React 19 で <code>useRef&lt;T&gt;(nullable.none())</code> で作った ref です。
+        </p>
+        <p>
+          各リリースのリリースノートには、この測定のためにプロジェクトが持つ 404 個のテストプログラムでの実行結果が記録されています。どちらのバージョンでも exit コードは同じで、出力された TypeScript はバイト単位で同一でした。32 個のサンプルアプリケーションはどちらのバージョンでも通りました。
+        </p>
+
+        <h2 class="block-label">まだ残っている課題</h2>
+        <ul>
+          <li>最初の例のとおり、<code>@types/react</code> 17 以前は表の対象外です。そこでフックをチェックするのは <code>tsc</code> だけです。</li>
+          <li>React 18 では context はコンポーネントではなく、<code>tsc</code> は <code>&lt;Theme value="dark"&gt;</code> を拒否します。Glyph には、タグがコンポーネントでない要素に対するエラーがないので、<code>--no-tsc</code> では通ります。</li>
+          <li>Glyph にタプル型ができるまで、フックのペアは戻り値の型に書けません。上のようにレコードを返します。</li>
+          <li><code>const M: Mode = "a"</code> と書くと、<code>tsc</code> は <code>M</code> を <code>"a"</code> に絞り込みます。そのため <code>createContext(M)</code> は <code>tsc</code> にとっては <code>Context&lt;"a"&gt;</code>、Glyph にとっては <code>Context&lt;Mode&gt;</code> です。プロバイダの値が <code>"b"</code> だと、<code>--no-tsc</code> は通り、フルチェックは失敗します。</li>
+          <li><code>useQuery</code> のような npm ライブラリのフックは、1 回の描画で 1 回のルールではフックと数えられません。数えられるのは React 自身のフックと Glyph の関数だけです。</li>
+        </ul>
+        <p>
+          最初と最後の項目は、現時点で線を引いている場所です。真ん中の 3 つはバグで、それぞれリリースロードマップに載っています。ルールは<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">仕様</a>の D82（表）、D84（何をフックと数えるか）、D100（context とカスタムフック）です。<a href="/versions/2026-12/#0.1.226">0.1.226</a>、<a href="/versions/2026-12/#0.1.227">0.1.227</a>、<a href="/versions/2026-12/#0.1.228">0.1.228</a> のリリースノートに、各リリースで変わったことが書いてあります。上の出力はすべて、公開済みのパッケージを <code>npx -y @glyphlang/glyph@0.1.N</code> と <code>tsc</code> 6.0.3 で実行して得たものです。キャプションや本文に断りがない限り、<code>@types/react</code> 19.3.3 に対して実行しました。
+        </p>
+      </div>

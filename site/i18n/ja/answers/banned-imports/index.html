@@ -1,0 +1,109 @@
+---
+title: エージェントがライブラリを直接インポートするのを止められるか · Glyph
+description: package.json でインポートパスを禁止し、代わりに使うモジュールを指定します。そのパスをインポートするとコンパイルエラーになり、エラーはラッパーを示します。extern_ts も対象です。
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; 前へ | エージェントが読むドキュメントは生成されたものですか。それとも手書きで、内容が古くなっていますか。
+next: /answers/tooling/ | 次へ &rarr; | エディタ、デバッグ、エラーの使い勝手はどうですか？
+---
+      <p class="q-eyebrow">26 &middot; ガード付きライブラリ</p>
+      <h1 class="q-title">ラッパーがあるのに、エージェントがライブラリを直接インポートするのを止められますか？</h1>
+
+      <p class="short-answer">
+        はい。<code>package.json</code> の <code>glyph.banned_imports</code> にインポートパスを書き、代わりに使うモジュールを指定します。それ以外の場所でそのパスをインポートすると、Glyph はエラー <code>E0115</code> で拒否します。ヘルプにはラッパーの名前が出ます。このチェックは <code>glyph check</code>、<code>glyph build</code>、エディタ、MCP サーバーで動きます。
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>ルールはプロジェクト自身のマニフェストに書きます。エラーは代わりに何を書くかを示します。</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        多くのコードベースには、決まった使い方をするライブラリがいくつかあります。HTTP クライアントは、リトライして認証情報を付けるラッパーを通します。データベースドライバはクエリ層を通します。ファイルへの直接アクセスはストレージモジュールを通し、テストで差し替えられるようにします。
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>人間は最初のコードレビューでこれを覚えます。エージェントは覚えません。<code>axios</code> を直接呼ぶプロジェクトを何千も見てきたので、そのとおりに書きます。結果はコンパイルが通り、テストも通り、リトライの処理を飛ばします。禁止を設定すると、この慣習はコンパイルエラーになります。エージェントは他のエラーと同じループでそれを読みます。</p></div>
+
+      <h2 class="ak-h" id="what-you-write">書くもの<a class="ak-anchor" href="#what-you-write" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        各エントリは、禁止するインポートパスを代わりのモジュールに対応させます。理由と、引き続き使ってよいモジュールのリストは任意で付けられます。
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>キーはその下のパスも対象にする</b><code>axios</code> は <code>axios/lib/core</code> も禁止し、<code>axios-retry</code> は禁止しません。キーには npm パッケージ、<code>std/</code> モジュール、自分のモジュールを指定できます。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>ラッパーは使える</b><code>use</code> に指定したモジュールは、禁止されたパスをいつでもインポートできます。<code>allow_in</code> で他のモジュールを追加できます。<code>/</code> で終わるエントリはディレクトリ全体を対象にします。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>ヘルプが対処法を示す</b>ヘルプは代わりのモジュールと、そのエクスポートを一覧するクエリを示します。<code>allow_in</code> には触れません。禁止の外し方をエージェントに教えると、禁止の意味がなくなるからです。</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">抜け道も塞がれている<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code> を使うと、モジュールから生の TypeScript を書けます。そのため禁止を回避する手段として真っ先に思いつきます。<code>extern_ts</code> の本体の中に同じ指定子を書いても、やはり <code>E0115</code> になります。
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>パッケージがインストールされていない場合も、出るエラーは <code>E0115</code> だけです。通常の「未解決のインポート」エラーはインストールを勧めますが、それは誤ったアドバイスです。</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">タイプミスははっきり失敗する<a class="ak-anchor" href="#typos-fail-loudly" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>glyph</code> キーのスキーマは閉じています。未知のキーやフィールドはエラー <code>E0116</code> になり、<code>package.json</code> のそのキーの位置に JSON パス付きで報告されます。そのため <code>banned_import</code> や <code>alow_in</code> と書き間違えても、誰にも気づかれずにポリシーが無効になることはありません。
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p>モジュールを指定しない <code>use</code>、それ自体が禁止されている <code>use</code>、存在しないモジュールを指定した <code>allow_in</code> のエントリも、すべて <code>E0116</code> です。詳しくは<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">設定ガイド</a>にあります。</p>
+
+      <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph check</code>、<code>glyph build</code>、言語サーバー、MCP の <code>glyph_diagnostics</code> ツールで <code>E0115</code> と <code>E0116</code> が出ます。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">エディタと MCP サーバーは、<code>package.json</code> が変わると再起動なしで読み直します。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">独自のマーカーを持つ入れ子のプロジェクトは、そのプロジェクト自身のキーに従います。禁止は継承されません。</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">生の TypeScript の中で計算される指定子（<code>extern_ts("require(name)")</code>）は検出されません。これらは <code>grep extern_ts</code> でレビューします。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ハイブリッドプロジェクトの手書きの <code>.ts</code> ファイルと、そのパッケージ自体をインポートする npm のコードは、Glyph がコンパイルする範囲の外です。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">パースできない <code>package.json</code> はプロジェクトのマーカーにならないので、その禁止は適用されません。これをエラーにする件は起票済みです。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">プロジェクトの禁止を一覧するクエリはまだありません。エージェントは <code>package.json</code> を読むか、<code>E0115</code> として禁止に出会います。クエリの動詞は起票済みです。</span></span></li>
+          </ul>
+        </section>
+      </div>

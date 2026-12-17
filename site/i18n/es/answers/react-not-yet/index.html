@@ -1,0 +1,100 @@
+---
+title: ¿Qué no hace Glyph todavía con React? · Glyph
+description: Los patrones de React que Glyph aún no maneja, una fila por número de gap, con qué escribir mientras tanto. Cada fila se quita en la versión que la cierra.
+source_hash: 4d55e07e71b04416
+prev: /answers/react/ | &larr; Anterior | ¿Funciona con React: componentes, hooks y Context?
+next: /answers/state/ | Siguiente &rarr; | ¿Cómo comparto estado mutable entre funciones?
+---
+      <p class="q-eyebrow">14 &middot; React: todavía no</p>
+      <h1 class="q-title">¿Qué no hace Glyph todavía con React?</h1>
+
+      <p class="short-answer">
+        Las filas de abajo. Varias se reducen a un hecho: fuera de los hooks y de <code>createContext</code>, que modela para <code>@types/react</code> 18 y 19, el checker de Glyph no tipa lo que viene de React. Por eso <code>tsc</code> detecta esos errores en un build completo, y el editor y <code>check --no-tsc</code> no. Algunos patrones se escriben de otra forma, Fast Refresh aún no funciona y dos funcionalidades no están previstas. Cada fila tiene un número de gap, y la versión que cierra un gap quita su fila.
+      </p>
+
+      <nav class="ak-toc" aria-label="En esta página">
+        <p>En esta página</p>
+        <ol>
+          <li><a href="#the-list">La lista</a></li>
+          <li><a href="#the-spellings-that-work">Las formas que funcionan</a></li>
+          <li><a href="#how-the-list-is-kept">Cómo se mantiene la lista</a></li>
+          <li><a href="#where-it-stands">Dónde está</a></li>
+        </ol>
+      </nav>
+
+      <h2 class="ak-h" id="the-list">La lista<a class="ak-anchor" href="#the-list" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Cada fila se reprodujo con el compilador publicado en un proyecto con React 18 y <code>@types/react</code> 18. Las entradas de gap contienen los programas exactos.
+      </p>
+      <table class="ref-table">
+        <thead><tr><th>Qué</th><th>Hoy</th><th>Mientras tanto</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What">forwardRef</td><td data-label="Today"><code>ref</code> en un <code>component</code> es E0210, igual que en React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compila, pero solo <code>tsc</code> comprueba las props del componente que devuelve.</td><td data-label="Meanwhile">Usa <code>forwardRef</code> y deja sus props a la comprobación completa.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G634</a></td></tr>
+          <tr><td data-label="What">Context y hooks propios</td><td data-label="Today">El checker de Glyph tipa <code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> y <code>useContext</code>. Con <code>@types/react</code> 18, un contexto renderizado como sí mismo, <code>&lt;Theme value="dark"&gt;</code>, que solo permite la 19, lo detecta solo <code>tsc</code>. La función de render de <code>Theme.Consumer</code> la comprueba solo <code>tsc</code>. Un hook propio no puede escribir <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> como tipo de retorno, porque Glyph no tiene tipo tupla.</td><td data-label="Meanwhile">Escribe <code>&lt;Theme.Provider&gt;</code> y lee con <code>useContext</code>. Devuelve un record desde un hook propio, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G695</a>, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G694</a></td></tr>
+          <tr><td data-label="What">Otros hooks</td><td data-label="Today">El checker de Glyph tipa trece hooks de React con <code>@types/react</code> 18 y 19, entre ellos <code>useContext</code>, <code>useId</code> y <code>useTransition</code>. <code>useDebugValue</code>, <code>useInsertionEffect</code> y los <code>useActionState</code>, <code>useOptimistic</code> y <code>useEffectEvent</code> de la 19 los tipa solo <code>tsc</code>, aunque Glyph les exige el orden de los hooks (E0262). El par de un hook pasado donde se declara <code>Array&lt;number&gt;</code> lo detecta solo <code>tsc</code>.</td><td data-label="Meanwhile">Llámalos como en TypeScript; la comprobación completa los cubre. Desestructura el par en lugar de pasarlo tal cual.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G593</a></td></tr>
+          <tr><td data-label="What">Fast Refresh</td><td data-label="Today">Guardar un archivo <code>.glyph</code> con <code>glyph build --watch</code> junto a un servidor de desarrollo de Vite recarga la página, y el estado de los componentes se pierde, incluso con <code>@vitejs/plugin-react</code>. El modo watch ya reescribe solo el módulo que cambiaste. Pero un módulo emitido no importa el runtime JSX de React, que el plugin necesita antes de intercambiar en caliente un archivo <code>.ts</code>, así que ese cambio todavía recarga la página.</td><td data-label="Meanwhile">Cuenta con una recarga completa en cada guardado. <code>vite build</code> no se ve afectado.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G638</a> (su arreglo lo registra como G609)</td></tr>
+          <tr><td data-label="What">Componentes de clase</td><td data-label="Today">No previsto. Glyph no tiene clases, así que <code>class Old extends Component</code> es E0003.</td><td data-label="Meanwhile">Escribe componentes de función. Un componente de clase de npm sigue renderizando: el <code>ErrorBoundary</code> de <code>react-error-boundary</code> pasa una comprobación completa como elemento y cubre los error boundaries, que React solo ofrece como clase.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G639</a></td></tr>
+          <tr><td data-label="What">Server components</td><td data-label="Today">No previsto antes de 1.0. Un módulo no puede empezar con <code>"use client"</code> (E0003), y un componente no puede ser <code>async</code> (E0002).</td><td data-label="Meanwhile">Deja en TypeScript los archivos que necesitan una directiva e importa desde ellos el Glyph emitido, como describe <a href="/answers/embedding/">la respuesta sobre integración</a>.</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G640</a></td></tr>
+        </tbody>
+      </table>
+      <p>
+        Una <code>key</code> dentro de un spread es E0211 cuando el checker de Glyph puede tipar el spread. Cuando el spread es un valor de npm que no puede tipar, <code>tsc</code> rechaza la <code>key</code>, como TS2769, en un componente. En un elemento del DOM como <code>&lt;li&gt;</code> nada la rechaza, y el build de desarrollo de React avisa en tiempo de ejecución. En ambos casos, escribe <code>key={...}</code> como atributo propio.
+      </p>
+
+      <h2 class="ak-h" id="the-spellings-that-work">Las formas que funcionan<a class="ak-anchor" href="#the-spellings-that-work" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Tres formas en un módulo: un <code>children</code> opcional, un efecto anotado <code>-&gt; void</code> y un callback ref. Pasa <code>glyph check</code> con <code>tsc --strict</code> contra React 18, y el build del sitio lo vuelve a compilar en cada ejecución.
+      </p>
+      <div class="code">
+        <span class="cap">app.glyph</span>
+<pre data-check="needs-react">module app
+
+import react { useEffect, ReactNode }
+import std/dom
+import std/nullable
+import std/option { Some, None }
+
+component Card(props: { title: string, children?: ReactNode }) {
+  return &lt;section&gt;
+    &lt;h2&gt;{props.title}&lt;/h2&gt;
+    {props.children}
+  &lt;/section&gt;
+}
+
+pub component SignIn() {
+  useEffect(fn() -&gt; void { dom.set_title("Sign in") }, [])
+  return &lt;Card title="Sign in"&gt;
+    &lt;input ref={fn(el) {
+      match nullable.to_option(el) {
+        Some(input) =&gt; input.focus(),
+        None =&gt; {},
+      }
+    }} /&gt;
+  &lt;/Card&gt;
+}</pre>
+      </div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>El elemento del callback toma su tipo de la etiqueta, <code>Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;</code>, que <code>tsc</code> lee como <code>HTMLInputElement | null</code>. Por eso pasa por <code>nullable.to_option</code> antes de <code>focus()</code>. El checker de Glyph no tipa los miembros de un elemento, así que un método mal escrito ahí es un error de <code>tsc</code>.</p></div>
+
+      <h2 class="ak-h" id="how-the-list-is-kept">Cómo se mantiene la lista<a class="ak-anchor" href="#how-the-list-is-kept" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Una fila sale de esta página en el mismo pull request que cierra su gap, así que la página no sobrevive al problema. El plan de cada fila abierta está en <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">el roadmap de versiones</a>, y lo que funciona hoy está en <a href="/answers/react/">la respuesta sobre React</a>.
+      </p>
+
+      <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Componentes, JSX, los hooks de React importados por nombre, Context y spread de props, con <code>tsc</code> comprobando todo lo que React declara. Consulta <a href="/answers/react/">la respuesta sobre React</a>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 18 y React 19 compilan.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> En camino</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Un plugin de Vite con Fast Refresh (G638).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">No previsto: componentes de clase (G639), y server components antes de 1.0 (G640).</span></span></li>
+          </ul>
+        </section>
+      </div>

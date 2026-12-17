@@ -128,8 +128,6 @@
     "The design": "El diseño",
     "The four pillars and what was left out on purpose": "Los cuatro pilares y lo que se dejó fuera a propósito",
     "Glyph vs Effect": "Glyph frente a Effect",
-    "Why not ReScript, Gleam or Elm?": "¿Por qué no ReScript, Gleam o Elm?",
-    "Three typed languages that compile to JavaScript": "Tres lenguajes tipados que compilan a JavaScript",
     "A language and a library, compared": "Un lenguaje y una biblioteca, comparados",
     "Glyph vs tooled TypeScript": "Glyph frente a TypeScript con todas las herramientas",
     "What strict tsc, zod and eslint still let through": "Lo que tsc estricto, zod y eslint siguen dejando pasar",
@@ -142,7 +140,6 @@
     "Questions engineers ask, with worked examples": "Preguntas que hacen los ingenieros, con ejemplos resueltos",
     "Contribute": "Contribuir",
     "How the compiler is built and how to help": "Cómo está hecho el compilador y cómo ayudar",
-    "Reference": "Referencia",
     "Language reference": "Referencia del lenguaje",
     "The full spec, on GitHub": "La especificación completa, en GitHub",
     "llms.txt for agents": "llms.txt para agentes",
@@ -168,7 +165,11 @@
     "Ask the compiler": "Pregunta al compilador",
     "Look up a symbol, a type or a change before editing": "Consulta un símbolo, un tipo o un cambio antes de editar",
     "The four pillars": "Los cuatro pilares",
-    "Verifiability, greppability, abstraction, diff stability": "Verificabilidad, buscabilidad, abstracción, diffs estables"
+    "Verifiability, greppability, abstraction, diff stability": "Verificabilidad, buscabilidad, abstracción, diffs estables",
+    "Diary": "Diario",
+    "How each decision was made, and what it cost": "Cómo se tomó cada decisión y cuánto costó",
+    "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart y más, lado a lado",
+    "TypeScript alternatives compared": "Alternativas a TypeScript comparadas"
   },
   "subnav": {
     "/answers/ai-authoring/": "Escrito por IA",
@@ -188,6 +189,7 @@
     "/answers/greppability/": "Encontrar cosas",
     "/answers/repair-protocol/": "Arreglar un build en rojo",
     "/pillars/greppability/": "Buscabilidad",
+    "/answers/banned-imports/": "Bibliotecas protegidas",
     "/answers/embedding/": "Dentro de tu aplicación",
     "/answers/finance/": "Dinero y seguridad",
     "/answers/interactive-cli/": "Programas interactivos",

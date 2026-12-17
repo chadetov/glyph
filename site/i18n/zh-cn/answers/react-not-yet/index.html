@@ -1,0 +1,100 @@
+---
+title: Glyph 在 React 上还有哪些做不到？ · Glyph
+description: Glyph 目前还不支持的 React 写法，每个缺口编号一行，并写明在此期间怎么写。关闭缺口的那个版本会删掉对应的行。
+source_hash: 4d55e07e71b04416
+prev: /answers/react/ | &larr; 上一篇 | 能和 React 一起用吗：组件、hooks 和 Context？
+next: /answers/state/ | 下一篇 &rarr; | 怎样在函数之间共享可变状态？
+---
+      <p class="q-eyebrow">14 &middot; React：尚未支持</p>
+      <h1 class="q-title">Glyph 在 React 上还有哪些做不到？</h1>
+
+      <p class="short-answer">
+        见下面各行。其中几行归结为同一个事实：除了 hooks 和 <code>createContext</code>（Glyph 针对 <code>@types/react</code> 18 和 19 对它们建模），Glyph 自己的检查器不会为来自 React 的东西推断类型。所以这些错误在完整构建中由 <code>tsc</code> 发现，编辑器和 <code>check --no-tsc</code> 发现不了。有几种写法需要换个写法，Fast Refresh 目前还不能用，有两个特性不在计划中。每一行都有缺口编号，关闭缺口的版本会删掉对应的行。
+      </p>
+
+      <nav class="ak-toc" aria-label="本页内容">
+        <p>本页内容</p>
+        <ol>
+          <li><a href="#the-list">清单</a></li>
+          <li><a href="#the-spellings-that-work">可行的写法</a></li>
+          <li><a href="#how-the-list-is-kept">清单如何维护</a></li>
+          <li><a href="#where-it-stands">当前状态</a></li>
+        </ol>
+      </nav>
+
+      <h2 class="ak-h" id="the-list">清单<a class="ak-anchor" href="#the-list" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        每一行都在一个使用 React 18 和 <code>@types/react</code> 18 的项目里，用已发布的编译器复现过。缺口条目里有完整的程序。
+      </p>
+      <table class="ref-table">
+        <thead><tr><th>内容</th><th>现状</th><th>在此期间</th><th>缺口</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What">forwardRef</td><td data-label="Today">在 <code>component</code> 上写 <code>ref</code> 是 E0210，这与 React 18 一致。<code>forwardRef(fn(props: { label: string }, ref) { ... })</code> 能编译，但它返回的组件的 props 只有 <code>tsc</code> 检查。</td><td data-label="Meanwhile">使用 <code>forwardRef</code>，它的 props 交给完整检查。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G634</a></td></tr>
+          <tr><td data-label="What">Context 和自定义 hooks</td><td data-label="Today"><code>createContext</code>、<code>&lt;Theme.Provider&gt;</code> 和 <code>useContext</code> 由 Glyph 的检查器推断类型。在 <code>@types/react</code> 18 下，把 context 本身当作组件渲染（<code>&lt;Theme value="dark"&gt;</code>，只有 19 允许）只有 <code>tsc</code> 能发现。<code>Theme.Consumer</code> 的渲染函数只由 <code>tsc</code> 检查。自定义 hook 不能把返回类型写成 <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code>，因为 Glyph 没有元组类型。</td><td data-label="Meanwhile">写 <code>&lt;Theme.Provider&gt;</code>，用 <code>useContext</code> 读取。自定义 hook 返回一个记录：<code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G695</a>, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G694</a></td></tr>
+          <tr><td data-label="What">其他 hooks</td><td data-label="Today">在 <code>@types/react</code> 18 和 19 下，Glyph 的检查器为 React 的十三个 hooks 推断类型，包括 <code>useContext</code>、<code>useId</code> 和 <code>useTransition</code>。<code>useDebugValue</code>、<code>useInsertionEffect</code> 以及 19 的 <code>useActionState</code>、<code>useOptimistic</code> 和 <code>useEffectEvent</code> 只由 <code>tsc</code> 推断类型，不过 Glyph 会要求它们遵守 hooks 的调用顺序（E0262）。把 hook 返回的二元组传到声明为 <code>Array&lt;number&gt;</code> 的地方，只有 <code>tsc</code> 能发现。</td><td data-label="Meanwhile">像在 TypeScript 里一样调用它们，完整检查会覆盖它们。二元组要解构后再用，不要整体传下去。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G593</a></td></tr>
+          <tr><td data-label="What">Fast Refresh</td><td data-label="Today">在 Vite 开发服务器旁运行 <code>glyph build --watch</code> 时，保存 <code>.glyph</code> 文件会重新加载页面，组件状态会丢失，即使用了 <code>@vitejs/plugin-react</code> 也一样。监听模式现在只重写你改动的模块。但生成的模块不导入 React 的 JSX 运行时，而插件在热替换 <code>.ts</code> 文件之前需要它，所以这一处改动仍然会重新加载页面。</td><td data-label="Meanwhile">每次保存都会完整重新加载。<code>vite build</code> 不受影响。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G638</a>（修复登记为 G609）</td></tr>
+          <tr><td data-label="What">类组件</td><td data-label="Today">不在计划中。Glyph 没有类，所以 <code>class Old extends Component</code> 是 E0003。</td><td data-label="Meanwhile">写函数组件。来自 npm 的类组件仍然可以渲染：<code>react-error-boundary</code> 的 <code>ErrorBoundary</code> 作为元素能通过完整检查，它也覆盖了错误边界，而 React 只以类的形式提供错误边界。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G639</a></td></tr>
+          <tr><td data-label="What">服务端组件</td><td data-label="Today">1.0 之前不在计划中。模块不能以 <code>"use client"</code> 开头（E0003），组件不能是 <code>async</code>（E0002）。</td><td data-label="Meanwhile">需要指令的文件保留为 TypeScript，在其中导入生成的 Glyph 代码，做法见<a href="/answers/embedding/">嵌入那篇问答</a>。</td><td data-label="Gap"><a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">G640</a></td></tr>
+        </tbody>
+      </table>
+      <p>
+        当 Glyph 的检查器能推断展开对象的类型时，展开中的 <code>key</code> 是 E0211。如果展开的是来自 npm、它无法推断类型的值，在组件上由 <code>tsc</code> 拒绝这个 <code>key</code>，错误是 TS2769。在 <code>&lt;li&gt;</code> 这样的 DOM 元素上没有任何检查会拒绝它，React 的开发构建会在运行时给出警告。无论哪种情况，都把 <code>key={...}</code> 写成单独的属性。
+      </p>
+
+      <h2 class="ak-h" id="the-spellings-that-work">可行的写法<a class="ak-anchor" href="#the-spellings-that-work" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 18 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。
+      </p>
+      <div class="code">
+        <span class="cap">app.glyph</span>
+<pre data-check="needs-react">module app
+
+import react { useEffect, ReactNode }
+import std/dom
+import std/nullable
+import std/option { Some, None }
+
+component Card(props: { title: string, children?: ReactNode }) {
+  return &lt;section&gt;
+    &lt;h2&gt;{props.title}&lt;/h2&gt;
+    {props.children}
+  &lt;/section&gt;
+}
+
+pub component SignIn() {
+  useEffect(fn() -&gt; void { dom.set_title("Sign in") }, [])
+  return &lt;Card title="Sign in"&gt;
+    &lt;input ref={fn(el) {
+      match nullable.to_option(el) {
+        Some(input) =&gt; input.focus(),
+        None =&gt; {},
+      }
+    }} /&gt;
+  &lt;/Card&gt;
+}</pre>
+      </div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>回调中的元素从标签获得类型，<code>Nullable&lt;dom.HtmlElement&lt;"input"&gt;&gt;</code>，<code>tsc</code> 把它读作 <code>HTMLInputElement | null</code>。所以要先经过 <code>nullable.to_option</code> 再调用 <code>focus()</code>。Glyph 的检查器不推断元素成员的类型，所以那里拼错的方法是 <code>tsc</code> 错误。</p></div>
+
+      <h2 class="ak-h" id="how-the-list-is-kept">清单如何维护<a class="ak-anchor" href="#how-the-list-is-kept" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        某一行会在关闭其缺口的同一个 pull request 中从本页删除，所以本页不会比问题存在得更久。每个未关闭行的计划在<a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">版本路线图</a>里，目前能用的功能见<a href="/answers/react/">React 那篇问答</a>。
+      </p>
+
+      <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">组件、JSX、按名字导入的 React hooks、Context 和 prop 展开，React 声明的一切都由 <code>tsc</code> 检查。见<a href="/answers/react/">React 那篇问答</a>。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">React 18 和 React 19 都能构建。</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 正在进行</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">支持 Fast Refresh 的 Vite 插件（G638）。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">不在计划中：类组件（G639），以及 1.0 之前的服务端组件（G640）。</span></span></li>
+          </ul>
+        </section>
+      </div>

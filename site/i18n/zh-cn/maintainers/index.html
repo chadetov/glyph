@@ -1,0 +1,116 @@
+---
+title: 谁在维护 Glyph：治理与安全 · Glyph
+description: 谁在维护 Glyph，负责人离开后会怎样，决策如何做出，如何报告安全问题，以及版本发布和弃用如何进行。
+source_hash: 6eae48f8bb3362f6
+next_steps: |
+  接下来去哪里
+  推荐 | /teams/ | teams | 面向团队 | 编译器保证什么，引入它的成本是什么，以及如何退出。 | 阅读
+  /contribute/ | contribute | 参与贡献 | 编译器是怎么实现的，issue 和 pull request 如何处理。
+  /versions/ | versions | 版本说明 | 每个版本，并标出哪些是 Breaking。
+---
+      <p class="q-eyebrow">谁在维护</p>
+      <h1 class="q-title">谁在维护 Glyph，如果他们停下来会怎样</h1>
+
+      <p class="short-answer">
+        目前 Glyph 由一个人维护：项目负责人，负责语言设计、编译器和版本发布。如果项目停止，你的构建生成的 TypeScript 仍然可以用 <code>tsc</code> 编译，不依赖 Glyph。MIT 或 Apache-2.0 许可证允许任何人 fork 它。
+      </p>
+
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th>维护者</th><th>方面</th><th>GitHub</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Maintainer">项目负责人</td><td data-label="Area">语言设计、编译器、版本发布</td><td data-label="GitHub"><a href="https://github.com/chadetov">@chadetov</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="detail">
+        <p>
+          这张表就是 <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a>，本页说明它和其他项目文档承诺了什么。维护者负责审查和合并 pull request、分类 issue、推进 RFC、发布版本，并维护<a href="https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md">行为准则</a>。
+        </p>
+
+        <h2 class="block-label">巴士系数</h2>
+        <p>
+          巴士系数是一。扩大维护者名单是明确的目标，但还没有实现。有三点限制了项目停滞会给你带来的代价：
+        </p>
+        <ul>
+          <li>
+            输出归你所有。<code>glyph build</code> 写出能通过 <code>tsc --strict</code> 的普通 TypeScript，由你提交。没有 Glyph，你的代码仍然可以用 <code>tsc</code> 构建。
+          </li>
+          <li>
+            许可证是 MIT 或 Apache-2.0，由你选择，所以任何人都可以 fork 编译器并继续开发。
+          </li>
+          <li>
+            <code>glyph init</code> 把编译器固定到确切的版本，已发布的 npm 版本永远不会被撤回，所以你现在的构建会一直使用测试时的那个编译器。
+          </li>
+        </ul>
+
+        <h2 class="block-label">如果负责人离开</h2>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md">GOVERNANCE.md</a> 把仓库、<code>glyphlang.io</code> 域名和 npm 组织视为项目资产，而非个人资产。目前一位维护者持有这三者的访问权限。继任计划的第一步是增加第二位有访问权限的维护者。有了不止一位维护者之后，如果负责人无法履职，其他维护者以多数票选出新的负责人。在那之前，延续性依靠生成的 TypeScript、许可证，以及已发布的 npm 版本永远不会被删除这一事实。
+        </p>
+        <p>
+          新维护者由现有维护者邀请加入，依据是良好的贡献和审查记录，以及对项目方向的认同。没有名额限制。如果你一直在贡献并想参与维护，请在 <a href="https://github.com/chadetov/glyph/discussions">Discussions</a> 中发起讨论。
+        </p>
+
+        <h2 class="block-label">决策如何做出</h2>
+        <p>
+          模式是：项目负责人对语言设计和方向有最终决定权，审查、分类和合并由维护者共同承担。明确的意图是随着贡献者增多，逐步转向指导委员会。
+        </p>
+        <ul>
+          <li>
+            bug 修复、文档、诊断信息、示例和工具走普通的 pull request 审查。合并前必须通过三项 CI 检查：版本一致性、测试套件（含示例的类型检查），以及网站的链接、HTML 和子导航。不要求审查批准。GitHub 不允许作者批准自己的 pull request，所以只有一位维护者时，强制审查会阻塞每次合并，或者需要管理员绕过。有第二位维护者加入时，这是第一个要重新考虑的设置。
+          </li>
+          <li>
+            对语言语法或语义的改动要走 <a href="https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md">RFC 流程</a>：书面提案、公开讨论，以及记录在 RFC 上的维护者决定。<a href="/design/">四大支柱</a>是评判标准，“约束本身就是目的”是拒绝提案的正当理由。重新开启已放弃的、注解繁重的方向的提案，默认答案是否定的。
+          </li>
+          <li>
+            维护者意见不一致时，提案至少保持开放一周，让每条反对意见都得到书面回复。如果仍然没有共识，由负责人决定，并在 issue 或 RFC 上记录理由。有争议的语言改动默认不发布，因为撤回已发布的语法决定代价很高。
+          </li>
+          <li>
+            对治理文档的改动本身也是一个 RFC，它的历史记录在仓库中。
+          </li>
+        </ul>
+
+        <h2 class="block-label">报告安全问题</h2>
+        <p>
+          请私下报告：通过仓库上的<a href="https://github.com/chadetov/glyph/security/advisories/new">私密安全公告</a>，或发邮件到 <code>security@glyphlang.io</code>，附上描述、受影响的版本，如果有的话再附上复现方法。在问题完成分类并有修复可用之前，请不要提交公开 issue。
+        </p>
+        <p>
+          <a href="https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md">SECURITY.md</a> 承诺在几天内确认收到，并评估严重程度和受影响的版本。修复会按严重程度尽快发布，并写进<a href="/versions/">版本说明</a>。除非你希望匿名，公告中会注明你的贡献。
+        </p>
+        <p>
+          范围内：编译器和 CLI（<code>@glyphlang/glyph</code> 及其平台包）、内置的标准库运行时、<code>glyph gen</code>，以及 Glyph 可能生成不安全的 TypeScript 或在构建期间运行不可信输入的任何途径。范围外：你自己安装的 npm 包中的漏洞（应报告给上游），以及需要开发者机器已经被攻破的问题。已发布的 npm 包带有来源证明（provenance attestation），Cargo 版本与 npm 包版本不一致时 CI 会失败。
+        </p>
+
+        <h2 class="block-label">发布节奏</h2>
+        <p>
+          工作合入后就发布版本，0.1.x 版本线推进得很快。次版本号升级（0.2.0、0.3.0）标志着达到一个里程碑。每个版本都是一个触发发布工作流的 <code>v*</code> git 标签，所以 npm 版本和打标签的源代码始终一致。如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。<a href="/teams/">团队页面</a>说明了这在实践中意味着什么，<a href="/versions/">版本说明</a>列出了每个版本。
+        </p>
+
+        <h2 class="block-label">弃用策略</h2>
+        <p>
+          当某个语法结构或标准库名称要被移除时：
+        </p>
+        <ol>
+          <li>
+            某个版本会把它标记为已弃用，给出写明替代项的警告，版本说明中也会写明。
+          </li>
+          <li>
+            警告首次出现后，它至少在下一个 0.1.x 版本中继续可用，所以你可以先升级，再修复警告。
+          </li>
+          <li>
+            如果迁移是机械性的，由 <code>glyph fmt</code> 或 codemod 完成改写。
+          </li>
+        </ol>
+        <p>
+          这项策略针对被移除的名称，不针对新的诊断。在 1.0 之前，一个版本可以拒绝之前能编译的代码，没有弃用期，因为发现潜在 bug 通常正是这次改动的目的。1.0 之后弃用期会延长，破坏性的语言改动需要主版本号升级。完整的 1.0 前策略见 <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a>。
+        </p>
+
+        <h2 class="block-label">谁在使用</h2>
+        <p>
+          目前没有任何公司或生产部署的记录，也还没有案例研究。有两个与项目无关的作者写的应用，已经被阅读并记录在仓库中：<a href="https://github.com/canpolatoral/glyph-hello">glyph-hello</a>，一个井字棋游戏，引擎、HTTP 服务器和终端客户端都用 Glyph 写成；<a href="https://github.com/yildizadem/glyph-kanban">glyph-kanban</a>，一个 React 看板，领域核心是 292 行 Glyph，由 Vite 下手写的 TSX 导入。各自发现的问题记录在<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">缺口日志</a>中。
+        </p>
+      </div>

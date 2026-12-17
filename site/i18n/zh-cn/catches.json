@@ -30,6 +30,14 @@
       "page_note": {
         "en": "TypeScript's <code>Record&lt;string, string&gt;</code> claims every possible key has a string. Glyph treats it as a map, where a lookup can find nothing, so it refuses the correctly spelled <code>row.name</code> too.",
         "tr": "TypeScript 的 <code>Record&lt;string, string&gt;</code> 声称每个可能的键都有一个字符串。Glyph 把它当作 map，查找可能什么都找不到，所以连拼写正确的 <code>row.name</code> 也会被拒绝。"
+      },
+      "search_title": {
+        "en": "noUncheckedIndexedAccess: missing key is undefined",
+        "tr": "noUncheckedIndexedAccess：缺失的键是 undefined"
+      },
+      "search_description": {
+        "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
+        "tr": ""
       }
     },
     "array-covariance": {
@@ -60,6 +68,14 @@
       "page_note": {
         "en": "TypeScript lets <code>Dog[]</code> stand in for <code>Animal[]</code> even when the function adds to it.",
         "tr": "即使函数会往数组里添加元素，TypeScript 也允许用 <code>Dog[]</code> 代替 <code>Animal[]</code>。"
+      },
+      "search_title": {
+        "en": "Dog[] as Animal[], then TypeError: is not a function",
+        "tr": "把 Dog[] 当作 Animal[]，然后 TypeError: is not a function"
+      },
+      "search_description": {
+        "en": "TypeScript accepts Dog[] where Animal[] is expected even when the function adds a cat, so d.bark is not a function at run time. Glyph refuses the call.",
+        "tr": "即使函数往数组里加了一只猫，TypeScript 也接受把 Dog[] 传给需要 Animal[] 的地方，所以运行时 d.bark is not a function。Glyph 拒绝这个调用。"
       }
     },
     "arrow-function-returns-nothing": {
@@ -90,6 +106,14 @@
       "page_note": {
         "en": "To return an object from a TypeScript arrow function, the braces need parentheses: <code>u =&gt; ({ ... })</code>.",
         "tr": "要在 TypeScript 箭头函数里返回对象，花括号外面需要加括号：<code>u =&gt; ({ ... })</code>。"
+      },
+      "search_title": {
+        "en": "Arrow function returning an object gives undefined",
+        "tr": "返回对象的箭头函数得到 undefined"
+      },
+      "search_description": {
+        "en": "(u) => { label: u.name } is a function body with a statement label, so map returns [ undefined ]. Glyph does not accept the ambiguous form.",
+        "tr": "(u) => { label: u.name } 是一个带语句标签的函数体，所以 map 返回 [ undefined ]。Glyph 不接受这种有歧义的写法。"
       }
     },
     "as-unknown-as": {
@@ -120,6 +144,14 @@
       "page_note": {
         "en": "<code>as unknown as T</code> is how agents silence a type error they can't fix.",
         "tr": "智能体修不好类型错误时，就用 <code>as unknown as T</code> 让它闭嘴。"
+      },
+      "search_title": {
+        "en": "as unknown as T compiles, then crashes at run time",
+        "tr": "as unknown as T 能编译，运行时崩溃"
+      },
+      "search_description": {
+        "en": "A double cast silences tsc, then the value throws Cannot read properties of undefined (reading 'length'). Glyph has no cast to write.",
+        "tr": "双重类型断言让 tsc 不再报错，之后这个值抛出 Cannot read properties of undefined (reading 'length')。Glyph 没有可写的类型断言。"
       }
     },
     "change-hidden-in-a-helper": {
@@ -150,6 +182,14 @@
       "page_note": {
         "en": "Glyph does not forbid the change. It makes it visible: searching for <code>mut</code> lists every field a function writes.",
         "tr": "Glyph 并不禁止这种修改，而是让它可见：搜索 <code>mut</code> 就能列出函数写入的每个字段。"
+      },
+      "search_title": {
+        "en": "Function mutates its argument object in TypeScript",
+        "tr": "TypeScript 中函数修改了传入的参数对象"
+      },
+      "search_description": {
+        "en": "A helper renames the user it was given, and nothing at the call site says so. Glyph requires mut to change a field, so a search for mut finds every write.",
+        "tr": "一个辅助函数改了传给它的用户的名字，调用处没有任何迹象。Glyph 修改字段必须写 mut，所以搜索 mut 就能找到每一处写入。"
       }
     },
     "code-after-return": {
@@ -180,6 +220,14 @@
       "page_note": {
         "en": "TypeScript only shows unreachable code as a faded hint in the editor by default.",
         "tr": "默认情况下，TypeScript 只在编辑器里把不可达代码显示成淡色提示。"
+      },
+      "search_title": {
+        "en": "allowUnreachableCode: code after return never runs",
+        "tr": "allowUnreachableCode：return 之后的代码永远不会运行"
+      },
+      "search_description": {
+        "en": "A tax line after return never runs, and TypeScript only fades it in the editor by default. Glyph warns about the unreachable line (E0108).",
+        "tr": "return 之后的一行税费计算永远不会运行，TypeScript 默认只在编辑器里把它变淡。Glyph 对这行不可达代码给出警告（E0108）。"
       }
     },
     "comparing-records-with-triple-equals": {
@@ -210,6 +258,14 @@
       "page_note": {
         "en": "This is JavaScript working as designed: <code>===</code> on objects compares identity, and comparing data needs a helper such as lodash's <code>isEqual</code>. The mistake is reaching for <code>===</code> when the data was meant. In Glyph <code>==</code> on records compares the data, so the obvious spelling is the right one.",
         "tr": "这是 JavaScript 的设计本意：对象上的 <code>===</code> 比较的是引用，比较数据需要 lodash 的 <code>isEqual</code> 之类的辅助函数。错误在于本想比较数据，却用了 <code>===</code>。在 Glyph 中，记录上的 <code>==</code> 比较的是数据，所以最直观的写法就是正确的写法。"
+      },
+      "search_title": {
+        "en": "=== on two objects is false for the same data",
+        "tr": "对两个对象用 ===，数据相同也是 false"
+      },
+      "search_description": {
+        "en": "=== compares object identity, so two objects with the same fields are not equal and the save runs every time. In Glyph == on records compares the data.",
+        "tr": "=== 比较的是对象身份，所以字段相同的两个对象不相等，保存每次都会执行。在 Glyph 中，记录上的 == 比较的是数据。"
       }
     },
     "computed-value-never-used": {
@@ -240,6 +296,14 @@
       "page_note": {
         "en": "<code>noUnusedLocals</code> is not part of <code>--strict</code>, so TypeScript says nothing by default.",
         "tr": "<code>noUnusedLocals</code> 不属于 <code>--strict</code>，所以 TypeScript 默认什么也不说。"
+      },
+      "search_title": {
+        "en": "Value computed but never used: noUnusedLocals",
+        "tr": "计算了却从未使用的值：noUnusedLocals"
+      },
+      "search_description": {
+        "en": "A cleaned input is computed and the original returned, so the cleaning never happens, and noUnusedLocals is not in --strict. Glyph warns (E0107).",
+        "tr": "代码计算了清理后的输入，返回的却是原始值，所以清理从未生效，而 noUnusedLocals 不在 --strict 里。Glyph 会给出警告（E0107）。"
       }
     },
     "config-with-a-setting-missing": {
@@ -270,6 +334,14 @@
       "page_note": {
         "en": "<code>Record&lt;Plan, number&gt;</code> promises a value for every plan, and <code>as</code> never looks. Glyph requires every key in the type and refuses extra ones.",
         "tr": "<code>Record&lt;Plan, number&gt;</code> 承诺每个套餐都有值，而 <code>as</code> 从来不检查。Glyph 要求类型里的每个键都存在，并拒绝多余的键。"
+      },
+      "search_title": {
+        "en": "Record<Plan, number> missing a key gives NaN",
+        "tr": ""
+      },
+      "search_description": {
+        "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
+        "tr": ""
       }
     },
     "connection-left-open": {
@@ -300,6 +372,14 @@
       "page_note": {
         "en": "This check applies to values declared <code>owned</code>. A resource without it is not tracked.",
         "tr": "这项检查只针对声明为 <code>owned</code> 的值。没有声明的资源不会被跟踪。"
+      },
+      "search_title": {
+        "en": "Connection leak on early return in TypeScript",
+        "tr": "TypeScript 中提前 return 导致连接泄漏"
+      },
+      "search_description": {
+        "en": "An early return skips closeConn, so every rejected request leaks a connection. Glyph makes every path close a value declared owned.",
+        "tr": "提前 return 跳过了 closeConn，所以每个被拒绝的请求都会泄漏一个连接。Glyph 要求每条路径都关闭声明为 owned 的值。"
       }
     },
     "data-from-outside-the-program": {
@@ -330,6 +410,14 @@
       "page_note": {
         "en": "<code>as User</code> does not check anything. It tells the compiler to trust you. Glyph has no <code>as</code>.",
         "tr": "<code>as User</code> 什么都不检查，只是让编译器相信你。Glyph 没有 <code>as</code>。"
+      },
+      "search_title": {
+        "en": "JSON.parse as User validates nothing in TypeScript",
+        "tr": "TypeScript 中 JSON.parse as User 什么都不验证"
+      },
+      "search_description": {
+        "en": "JSON.parse(body) as User compiles, and a body with no plan prints \"invoice for the undefined plan\". Glyph has no as; a bad body is an Err.",
+        "tr": "JSON.parse(body) as User 能编译，没有 plan 的 body 会打印 \"invoice for the undefined plan\"。Glyph 没有 as，格式错误的 body 是一个 Err。"
       }
     },
     "duplicate-case": {
@@ -360,6 +448,14 @@
       "page_note": {
         "en": "tsc does not flag a <code>case</code> label that appears twice.",
         "tr": "tsc 不会标出出现两次的 <code>case</code> 标签。"
+      },
+      "search_title": {
+        "en": "Duplicate case label in switch: tsc doesn't flag it",
+        "tr": "switch 中重复的 case 标签：tsc 不报错"
+      },
+      "search_description": {
+        "en": "A case label written twice makes the second rule dead, and tsc --strict says nothing. Glyph refuses an arm that can never run (E0305).",
+        "tr": "一个 case 标签写了两次，第二条规则成了死代码，tsc --strict 什么也不说。Glyph 拒绝永远不会运行的分支（E0305）。"
       }
     },
     "error-nobody-looked-at": {
@@ -390,6 +486,14 @@
       "page_note": {
         "en": "A warning, not an error. To drop it on purpose, say so: <code>let _ = save(user)</code>.",
         "tr": "这是警告，不是错误。要有意丢弃，就明确写出来：<code>let _ = save(user)</code>。"
+      },
+      "search_title": {
+        "en": "Ignored { ok: false } result, no TypeScript warning",
+        "tr": "忽略了 { ok: false } 结果，TypeScript 没有警告"
+      },
+      "search_description": {
+        "en": "save(user) returns { ok: false }, the code reports \"done\" anyway, and tsc says nothing. Glyph warns about a discarded Result (E0217).",
+        "tr": "save(user) 返回 { ok: false }，代码照样报告 \"done\"，tsc 什么也不说。Glyph 对被丢弃的 Result 给出警告（E0217）。"
       }
     },
     "error-the-signature-hides": {
@@ -420,6 +524,14 @@
       "page_note": {
         "en": "A TypeScript function's type lists what it returns, never what it throws. In Glyph, failure is part of the return type, so every caller can see it.",
         "tr": "TypeScript 函数的类型只列出它返回什么，从不列出它抛出什么。在 Glyph 中，失败是返回类型的一部分，每个调用方都能看到。"
+      },
+      "search_title": {
+        "en": "TypeScript function types don't say what they throw",
+        "tr": "TypeScript 的函数类型不写它会抛出什么"
+      },
+      "search_description": {
+        "en": "loadConfig(): Config can throw, and a caller with no try gets no warning. In Glyph failure is part of the return type, so every caller has to handle it.",
+        "tr": "loadConfig(): Config 可能抛出异常，没有 try 的调用方得不到任何警告。在 Glyph 中，失败是返回类型的一部分，所以每个调用方都必须处理它。"
       }
     },
     "filter-that-keeps-everyone": {
@@ -450,54 +562,20 @@
       "page_note": {
         "en": "An async function returns a Promise, and any Promise counts as true. A permission filter built this way lets everyone through.",
         "tr": "异步函数返回 Promise，而任何 Promise 都算作 true。这样写的权限过滤器会放所有人通过。"
-      }
-    },
-    "gap-g380-mutation-without-mut": {
-      "summary": {
-        "en": "<code>xs.sort(...)</code> inside a helper reorders the caller's array, and no <code>mut</code> marks it.",
-        "tr": "辅助函数里的 <code>xs.sort(...)</code> 会重排调用方的数组，却没有 <code>mut</code> 标记。"
+      },
+      "search_title": {
+        "en": "Array filter with an async callback keeps everything",
+        "tr": "用 async 回调的数组 filter 保留了所有元素"
+      },
+      "search_description": {
+        "en": "names.filter(async (n) => await isActive(n)) keeps every name, because a Promise is truthy. tsc --strict accepts it; Glyph refuses the async predicate.",
+        "tr": "names.filter(async (n) => await isActive(n)) 保留了每个名字，因为 Promise 是真值。tsc --strict 接受它，Glyph 拒绝 async 谓词。"
       }
     },
     "gap-g382-string-plus-number": {
       "summary": {
         "en": "<code>input + 1</code> on a string, returned as a number, is caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss it.",
         "tr": "对字符串做 <code>input + 1</code> 并作为数字返回，只有 <code>tsc</code> 步骤能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具会漏掉它。"
-      }
-    },
-    "gap-g384-dropped-async-call": {
-      "summary": {
-        "en": "<code>forEach(async ...)</code> drops every promise, so the work finishes after the code that depends on it, and nothing warns.",
-        "tr": "<code>forEach(async ...)</code> 会丢掉每个 promise，于是这些工作在依赖它的代码之后才完成，而且没有任何警告。"
-      }
-    },
-    "gap-g385-record-in-template": {
-      "summary": {
-        "en": "<code>\"Welcome back, ${user}!\"</code> with a record prints <code>[object Object]</code>.",
-        "tr": "把记录放进 <code>\"Welcome back, ${user}!\"</code> 会打印出 <code>[object Object]</code>。"
-      }
-    },
-    "gap-g387-sql-by-interpolation": {
-      "summary": {
-        "en": "A SQL query built with <code>${name}</code> is accepted by <code>std/sqlite</code>.",
-        "tr": "用 <code>${name}</code> 拼出来的 SQL 查询会被 <code>std/sqlite</code> 接受。"
-      }
-    },
-    "gap-g388-sort-as-text": {
-      "summary": {
-        "en": "<code>.sort()</code> on numbers sorts them as text: <code>100,25,9</code>.",
-        "tr": "对数字调用 <code>.sort()</code> 会按文本排序：<code>100,25,9</code>。"
-      }
-    },
-    "gap-g391-null-in-optional-field": {
-      "summary": {
-        "en": "A JSON <code>null</code> in an optional field survives the check, so a spread over a default leaves <code>null</code> behind.",
-        "tr": "可选字段里的 JSON <code>null</code> 能通过检查，所以用展开覆盖默认值时会留下 <code>null</code>。"
-      }
-    },
-    "gap-g392-find-method-option": {
-      "summary": {
-        "en": "<code>input + 1</code> on a string, <code>users.find(...).name</code>, and a field read on <code>unknown</code> are caught only by the <code>tsc</code> step, not by Glyph's own checker, so the editor and agent tools miss them.",
-        "tr": "对字符串做 <code>input + 1</code>、<code>users.find(...).name</code>，以及在 <code>unknown</code> 上读取字段，这些只有 <code>tsc</code> 这一步能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具都会漏掉。"
       }
     },
     "invalid-date": {
@@ -528,6 +606,14 @@
       "page_note": {
         "en": "JavaScript's <code>Date</code> turns February 30 into March 2 without complaint. Glyph has no <code>Date</code>; <code>time.parse_iso</code> returns <code>None</code>.",
         "tr": "JavaScript 的 <code>Date</code> 会把 2 月 30 日一声不吭地变成 3 月 2 日。Glyph 没有 <code>Date</code>；<code>time.parse_iso</code> 返回 <code>None</code>。"
+      },
+      "search_title": {
+        "en": "new Date('2025-02-30') silently becomes March 2",
+        "tr": "new Date('2025-02-30') 悄悄变成 3 月 2 日"
+      },
+      "search_description": {
+        "en": "JavaScript's Date rolls February 30 over to March 2, and text it can't read throws RangeError: Invalid time value. Glyph's time.parse_iso returns None.",
+        "tr": "JavaScript 的 Date 把 2 月 30 日顺延到 3 月 2 日，读不懂的文本会抛出 RangeError: Invalid time value。Glyph 的 time.parse_iso 返回 None。"
       }
     },
     "lost-update-across-await": {
@@ -558,6 +644,14 @@
       "page_note": {
         "en": "While one call waits on <code>fee()</code>, another can update the balance. The first then writes back a stale value.",
         "tr": "一个调用在等待 <code>fee()</code> 时，另一个调用可能更新了余额。随后第一个调用写回的是过期的值。"
+      },
+      "search_title": {
+        "en": "TypeScript race condition: update lost across await",
+        "tr": "TypeScript 竞态条件：跨 await 丢失更新"
+      },
+      "search_description": {
+        "en": "Read a balance, await a fee, write it back: of two concurrent charges one is lost, and tsc --strict says nothing. Glyph flags the read-then-write (E0225).",
+        "tr": "读取余额，await 手续费，再写回：两笔并发扣款中有一笔会丢失，tsc --strict 什么也不说。Glyph 会标出这种先读后写（E0225）。"
       }
     },
     "median-with-a-fractional-index": {
@@ -588,6 +682,14 @@
       "page_note": {
         "en": "Glyph checks every array index when the code runs. This one is not caught at build time.",
         "tr": "Glyph 在代码运行时检查每个数组下标。这个问题在构建时发现不了。"
+      },
+      "search_title": {
+        "en": "Array index 1.5 returns undefined, then NaN",
+        "tr": "数组索引 1.5 返回 undefined，然后得到 NaN"
+      },
+      "search_description": {
+        "en": "sorted[sorted.length / 2] reads index 1.5 on an odd-length list, gets undefined, and the result is NaN. Glyph checks every array index at run time.",
+        "tr": "在长度为奇数的列表上，sorted[sorted.length / 2] 读取索引 1.5，得到 undefined，结果是 NaN。Glyph 在运行时检查每个数组索引。"
       }
     },
     "method-forgets-its-object": {
@@ -618,6 +720,14 @@
       "page_note": {
         "en": "A TypeScript method depends on the object it is called on (<code>this</code>). Taken out of <code>name.toUpperCase()</code> as a value, it no longer knows which string to use.",
         "tr": "TypeScript 的方法依赖于调用它的对象（<code>this</code>）。从 <code>name.toUpperCase()</code> 中取出来当值用时，它就不知道该用哪个字符串了。"
+      },
+      "search_title": {
+        "en": "Unbound method: called on null or undefined",
+        "tr": "未绑定的方法：called on null or undefined"
+      },
+      "search_description": {
+        "en": "Passing name.toUpperCase as a value throws String.prototype.toUpperCase called on null or undefined. Glyph requires a method to be called where it is read.",
+        "tr": "把 name.toUpperCase 当作值传递，会抛出 String.prototype.toUpperCase called on null or undefined。Glyph 要求方法在读取它的地方调用。"
       }
     },
     "negative-age": {
@@ -648,6 +758,14 @@
       "page_note": {
         "en": "In TypeScript, a rule like \"never negative\" lives in a comment or a separate validator. In Glyph it is part of the type, so every check of the type enforces it.",
         "tr": "在 TypeScript 中，“不能为负”这样的规则只能写在注释或单独的校验器里。在 Glyph 中它是类型的一部分，所以每次对该类型的检查都会执行它。"
+      },
+      "search_title": {
+        "en": "TypeScript type for a non-negative number",
+        "tr": "TypeScript 中表示非负数的类型"
+      },
+      "search_description": {
+        "en": "TypeScript has no type for never negative, so an age of -5 gets through and the rule lives in a comment. In Glyph the rule is part of the type.",
+        "tr": "TypeScript 没有表示“永不为负”的类型，所以 -5 岁的年龄也能通过，规则只写在注释里。在 Glyph 中，规则是类型的一部分。"
       }
     },
     "non-exhaustive-match": {
@@ -678,6 +796,14 @@
       "page_note": {
         "en": "TypeScript checks that a <code>switch</code> covers every case only when the function returns a value from every branch, or with the <code>assertNever</code> idiom. A handler that returns nothing gets neither. In Glyph every <code>match</code> must cover every case, so adding a variant lists each place that has to change.",
         "tr": "只有当函数在每个分支都返回值，或者使用 <code>assertNever</code> 惯用法时，TypeScript 才会检查 <code>switch</code> 是否覆盖了每种情况。不返回任何值的处理函数两者都得不到。在 Glyph 中每个 <code>match</code> 都必须覆盖所有情况，所以新增一个变体就会列出每个需要修改的地方。"
+      },
+      "search_title": {
+        "en": "TypeScript switch misses a union case with no error",
+        "tr": "TypeScript 的 switch 漏掉联合类型的分支却不报错"
+      },
+      "search_description": {
+        "en": "Add \"archived\" to a union and a void switch over it logs nothing, with no tsc error. In Glyph every match covers every case, so the build names the gap.",
+        "tr": "给联合类型加上 \"archived\"，对它做的 void switch 什么也不记录，tsc 也不报错。在 Glyph 中，每个 match 都覆盖所有情况，所以构建会指出漏掉的分支。"
       }
     },
     "number-accepted-as-enum": {
@@ -708,6 +834,14 @@
       "page_note": {
         "en": "Any number is assignable to a numeric enum in TypeScript, even one with no matching member.",
         "tr": "在 TypeScript 中，任何数字都能赋给数字枚举，即使没有对应的成员。"
+      },
+      "search_title": {
+        "en": "TypeScript numeric enum accepts any number",
+        "tr": "TypeScript 数字枚举接受任何数字"
+      },
+      "search_description": {
+        "en": "A status code read from the database is passed as a numeric enum, and a code with no member becomes a real status. In Glyph a number is not a Status.",
+        "tr": "从数据库读出的状态码被当作数字枚举传递，没有对应成员的状态码也成了一个真实的状态。在 Glyph 中，number 不是 Status。"
       }
     },
     "number-that-is-not-a-number": {
@@ -738,6 +872,14 @@
       "page_note": {
         "en": "The error points at this line, before <code>total</code> is ever called. To compile, the code has to say what a bad input means: <code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>",
         "tr": "错误指向这一行，那时 <code>total</code> 还根本没被调用。要通过编译，代码必须写明错误输入意味着什么：<code>match number.parse(input) { Ok(qty) =&gt; qty * 10, Err(_) =&gt; 0, }</code>"
+      },
+      "search_title": {
+        "en": "parseInt returns NaN and TypeScript says nothing",
+        "tr": "parseInt 返回 NaN，TypeScript 什么也不说"
+      },
+      "search_description": {
+        "en": "parseInt(input) is typed number, so bad input becomes NaN and spreads through every sum. Glyph's number.parse returns a Result: a number or why it failed.",
+        "tr": "parseInt(input) 的类型是 number，所以错误的输入变成 NaN，并扩散到每个求和中。Glyph 的 number.parse 返回 Result：一个数字，或者失败的原因。"
       }
     },
     "one-function-many-names": {
@@ -768,6 +910,14 @@
       "page_note": {
         "en": "This is what lets an agent change a function safely: it can find every place that uses it with a plain text search.",
         "tr": "正是这一点让智能体能安全地修改函数：用普通文本搜索就能找到每个用到它的地方。"
+      },
+      "search_title": {
+        "en": "grep misses callers of a renamed default export",
+        "tr": "grep 找不到被改名导入的默认导出的调用方"
+      },
+      "search_description": {
+        "en": "A default export imported as getUser, fetchUser and load hides two of three callers from grep getUser. Glyph has no default exports or renamed imports.",
+        "tr": "一个默认导出分别被导入为 getUser、fetchUser 和 load，grep getUser 就漏掉了三个调用方中的两个。Glyph 没有默认导出，也没有改名导入。"
       }
     },
     "one-step-past-the-end": {
@@ -798,6 +948,14 @@
       "page_note": {
         "en": "Out-of-range reads return <code>undefined</code> in TypeScript, and arithmetic turns that into <code>NaN</code>.",
         "tr": "在 TypeScript 中，越界读取返回 <code>undefined</code>，算术运算再把它变成 <code>NaN</code>。"
+      },
+      "search_title": {
+        "en": "Off-by-one for loop with <= gives NaN in TypeScript",
+        "tr": "TypeScript 中用 <= 的 for 循环差一，得到 NaN"
+      },
+      "search_description": {
+        "en": "for (let i = 0; i <= prices.length; i++) reads one past the end, gets undefined and sums to NaN. Glyph has no C-style for, and reading past the end stops.",
+        "tr": "for (let i = 0; i <= prices.length; i++) 多读了末尾之后的一个元素，得到 undefined，求和为 NaN。Glyph 没有 C 风格的 for，越过末尾的读取会停止程序。"
       }
     },
     "quantity-of-one-and-a-half": {
@@ -828,6 +986,14 @@
       "page_note": {
         "en": "TypeScript has one <code>number</code> type for whole numbers and fractions alike. Glyph has <code>int</code>, and checks it when the data arrives.",
         "tr": "TypeScript 的整数和小数共用一个 <code>number</code> 类型。Glyph 有 <code>int</code>，并在数据到达时检查它。"
+      },
+      "search_title": {
+        "en": "TypeScript has no integer type: 1.5 items ship",
+        "tr": "TypeScript 没有整数类型：发货 1.5 件"
+      },
+      "search_description": {
+        "en": "number covers whole numbers and fractions, so an order line of 1.5 passes. Glyph has int as its own type and checks it when the data arrives.",
+        "tr": "number 同时包括整数和小数，所以数量为 1.5 的订单行也能通过。Glyph 有单独的 int 类型，并在数据进入时检查。"
       }
     },
     "split-into-a-pair": {
@@ -858,6 +1024,14 @@
       "page_note": {
         "en": "<code>split</code> can return one piece. TypeScript types <code>host</code> as <code>string</code> anyway.",
         "tr": "<code>split</code> 可能只返回一段。TypeScript 却照样把 <code>host</code> 的类型定为 <code>string</code>。"
+      },
+      "search_title": {
+        "en": "const [user, host] = s.split() gives undefined",
+        "tr": "const [user, host] = s.split() 得到 undefined"
+      },
+      "search_description": {
+        "en": "Destructuring split(\"@\") types host as string, so an address with no @ prints \"nobody at undefined\". Glyph makes the missing part a case to handle.",
+        "tr": "解构 split(\"@\") 时 host 的类型是 string，所以没有 @ 的地址会打印 \"nobody at undefined\"。Glyph 把缺失的部分作为必须处理的情况。"
       }
     },
     "switch-fallthrough": {
@@ -888,6 +1062,14 @@
       "page_note": {
         "en": "<code>noFallthroughCasesInSwitch</code> is not part of <code>--strict</code>.",
         "tr": "<code>noFallthroughCasesInSwitch</code> 不属于 <code>--strict</code>。"
+      },
+      "search_title": {
+        "en": "Missing break in switch: noFallthroughCasesInSwitch",
+        "tr": "switch 中漏写 break：noFallthroughCasesInSwitch"
+      },
+      "search_description": {
+        "en": "A missing break runs the next case, so pro gets the team discount, and noFallthroughCasesInSwitch is not in --strict. Glyph's match never falls through.",
+        "tr": "漏写 break 会执行下一个 case，于是 pro 套餐得到了团队折扣，而 noFallthroughCasesInSwitch 不在 --strict 里。Glyph 的 match 从不贯穿。"
       }
     },
     "template-prints-undefined": {
@@ -918,6 +1100,14 @@
       "page_note": {
         "en": "<code>?.</code> stops the crash, but the <code>undefined</code> it produces still gets printed.",
         "tr": "<code>?.</code> 能避免崩溃，但它产生的 <code>undefined</code> 照样会被打印出来。"
+      },
+      "search_title": {
+        "en": "Template literal prints undefined in TypeScript",
+        "tr": "TypeScript 模板字符串打印出 undefined"
+      },
+      "search_description": {
+        "en": "`Reports to: ${e.manager?.name}` prints \"Reports to: undefined\", and tsc --strict accepts it. Glyph refuses the optional value until it has a default.",
+        "tr": "`Reports to: ${e.manager?.name}` 打印 \"Reports to: undefined\"，tsc --strict 接受它。在可选值有默认值之前，Glyph 拒绝使用它。"
       }
     },
     "trap-array-holes": {
@@ -978,6 +1168,14 @@
       "page_note": {
         "en": "Without the <code>!</code>, <code>tsc --strict</code> refuses this line. The <code>!</code> is what switches that check off, and it does nothing at run time. Glyph has no <code>!</code>.",
         "tr": "没有 <code>!</code> 时，<code>tsc --strict</code> 会拒绝这一行。正是 <code>!</code> 关掉了这项检查，而它在运行时什么也不做。Glyph 没有 <code>!</code>。"
+      },
+      "search_title": {
+        "en": "find()! then Cannot read properties of undefined",
+        "tr": "find()! 之后 Cannot read properties of undefined"
+      },
+      "search_description": {
+        "en": "users.find(...)! compiles, then throws Cannot read properties of undefined (reading 'name'). Glyph's find returns an Option and has no ! to skip it.",
+        "tr": "users.find(...)! 能编译，然后抛出 Cannot read properties of undefined (reading 'name')。Glyph 的 find 返回 Option，也没有能跳过它的 !。"
       }
     },
     "two-types-same-shape": {
@@ -1008,6 +1206,14 @@
       "page_note": {
         "en": "TypeScript compares object types by shape, so same-shaped types are interchangeable whatever they are called.",
         "tr": "TypeScript 按结构比较对象类型，所以结构相同的类型无论叫什么名字都可以互换。"
+      },
+      "search_title": {
+        "en": "Same-shape types are interchangeable in TypeScript",
+        "tr": "TypeScript 中结构相同的类型可以互换"
+      },
+      "search_description": {
+        "en": "UnverifiedEmail and VerifiedEmail have the same shape, so tsc lets an unverified address receive the invoice. In Glyph two named types are different types.",
+        "tr": "UnverifiedEmail 和 VerifiedEmail 结构相同，所以 tsc 允许未验证的地址收到发票。在 Glyph 中，两个具名类型是不同的类型。"
       }
     },
     "type-guard-that-checks-less": {
@@ -1038,6 +1244,14 @@
       "page_note": {
         "en": "TypeScript trusts a <code>x is User</code> function completely, whatever its body actually checks.",
         "tr": "TypeScript 完全信任 <code>x is User</code> 函数，不管它的函数体到底检查了什么。"
+      },
+      "search_title": {
+        "en": "TypeScript type guard passes, then undefined crash",
+        "tr": "TypeScript 类型守卫通过，然后因 undefined 崩溃"
+      },
+      "search_description": {
+        "en": "An x is User guard that checks one field lets a bad body through, then Cannot read properties of undefined. Glyph's User.is checks every field.",
+        "tr": "只检查一个字段的 x is User 守卫放过了格式错误的 body，随后出现 Cannot read properties of undefined。Glyph 的 User.is 检查每个字段。"
       }
     },
     "typo-in-an-options-object": {
@@ -1068,6 +1282,14 @@
       "page_note": {
         "en": "TypeScript only checks for unknown keys on a literal written directly in the call, not on one built in a variable first.",
         "tr": "TypeScript 只对直接写在调用里的字面量检查未知的键，对先在变量里构造好的对象不检查。"
+      },
+      "search_title": {
+        "en": "Excess property check misses a typo in a variable",
+        "tr": "多余属性检查漏掉了变量里的拼写错误"
+      },
+      "search_description": {
+        "en": "Options built in a variable with timeoutMS misspelled pass tsc, and the default 30000 applies. Glyph refuses the unknown field wherever it is built.",
+        "tr": "在变量中构建的选项把 timeoutMS 拼错了，却能通过 tsc，于是使用了默认的 30000。无论在哪里构建，Glyph 都拒绝未知字段。"
       }
     },
     "typo-nobody-sees": {
@@ -1098,6 +1320,14 @@
       "page_note": {
         "en": "<code>any</code> switches type checking off for everything it touches, and it spreads: <code>data.usr</code> is <code>any</code> too. Glyph has no <code>any</code>. Glyph's own checker refuses the read (E0265), so the editor and agent tools see it too, and the help points at <code>json.parse&lt;User&gt;</code>.",
         "tr": "<code>any</code> 会关掉它碰到的一切的类型检查，而且会扩散：<code>data.usr</code> 也是 <code>any</code>。Glyph 没有 <code>any</code>。Glyph 自己的检查器会拒绝这次读取（E0265），所以编辑器和智能体工具也能看到，帮助信息指向 <code>json.parse&lt;User&gt;</code>。"
+      },
+      "search_title": {
+        "en": "res.json() is any, so a field typo goes unchecked",
+        "tr": "res.json() 是 any，字段拼写错误不受检查"
+      },
+      "search_description": {
+        "en": "await res.json() is any, so data.usr.name compiles and throws Cannot read properties of undefined. Glyph has no any, and refuses the read (E0265).",
+        "tr": "await res.json() 是 any，所以 data.usr.name 能编译，然后抛出 Cannot read properties of undefined。Glyph 没有 any，会拒绝这次读取（E0265）。"
       }
     },
     "unvalidated-boundary-read": {
@@ -1128,6 +1358,14 @@
       "page_note": {
         "en": "Writing <code>const user: User</code> looks like a check and is not one. In Glyph, <code>json.parse&lt;User&gt;(body)</code> checks the body and returns a <code>Result</code> to match on.",
         "tr": "写 <code>const user: User</code> 看起来像检查，其实不是。在 Glyph 中，<code>json.parse&lt;User&gt;(body)</code> 会检查请求体，并返回一个可以 match 的 <code>Result</code>。"
+      },
+      "search_title": {
+        "en": "const user: User = JSON.parse() checks nothing",
+        "tr": "const user: User = JSON.parse() 什么都不检查"
+      },
+      "search_description": {
+        "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
+        "tr": ""
       }
     },
     "unverifiable-parse": {
@@ -1158,6 +1396,14 @@
       "page_note": {
         "en": "Split the wire type from the domain type: parse the fields that can be checked, then build the record around the socket.",
         "tr": "把传输类型和领域类型分开：先解析能检查的字段，再围绕 socket 构造记录。"
+      },
+      "search_title": {
+        "en": "Type guard says net.Socket but accepts a string",
+        "tr": "类型守卫声称是 net.Socket，却接受字符串"
+      },
+      "search_description": {
+        "en": "A hand-written guard checks only that sock exists and calls the value a Conn, so a string passes as a socket. Glyph refuses Conn.parse for a socket field.",
+        "tr": "手写的守卫只检查 sock 是否存在，就把这个值称为 Conn，所以一个字符串也能当作 socket 通过。对于 socket 字段，Glyph 拒绝 Conn.parse。"
       }
     },
     "value-outside-the-list": {
@@ -1188,6 +1434,14 @@
       "page_note": {
         "en": "In TypeScript a union like <code>\"active\" | \"banned\"</code> exists only while compiling. At run time nothing stops a third value. Glyph checks it when the data comes in.",
         "tr": "在 TypeScript 中，<code>\"active\" | \"banned\"</code> 这样的联合类型只在编译时存在。运行时没有任何东西能阻止第三个值。Glyph 在数据进来时检查它。"
+      },
+      "search_title": {
+        "en": "TypeScript string union not checked at run time",
+        "tr": "TypeScript 字符串联合类型在运行时不受检查"
+      },
+      "search_description": {
+        "en": "An API sends \"deleted\" to a field typed \"active\" | \"banned\", and the code treats it as one of the two. Glyph checks the listed values when data comes in.",
+        "tr": "API 给类型为 \"active\" | \"banned\" 的字段发送了 \"deleted\"，代码把它当作两者之一处理。Glyph 在数据进入时检查列出的值。"
       }
     }
   }

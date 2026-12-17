@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 01 · The core promise
 
@@ -74,7 +74,7 @@ glyph check --no-tsc, 0.1.229 (excerpt)
     │ Help: Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional.
 ```
 
-You silence it deliberately with `let _ = ...`, never by accident.
+To silence it, write `let _ = ...`.
 
 ## The standard library's unions are sealed too
 
@@ -84,9 +84,9 @@ E0200 missing kind E0210 unknown field E0218 needs else
 
 **Details field typos, return types, number and string matches **
 
-`e.mesage` is `E0210` rather than something `tsc` catches downstream. Return types travel too: `string.split(text, ",")` is an `Array<string>`, so `for i, part in string.split(text, ",")` binds `i` as a number instead of the string key you'd get from an untyped iterand.
+Glyph reports `e.mesage` as `E0210` itself. Return types travel too: `string.split(text, ",")` is an `Array<string>`, so `for i, part in string.split(text, ",")` binds `i` as a number.
 
-Exhaustiveness isn't just for unions. A `match` on a `number` or `string` with only literal arms can't cover an unbounded domain, so Glyph requires an `else` (`E0218`) rather than letting the uncovered value fall through to a runtime throw.
+Exhaustiveness isn't just for unions. A `match` on a `number` or `string` with only literal arms can't cover an unbounded domain, so Glyph requires an `else` (`E0218`).
 
 The rule is the same everywhere: a `match` that doesn't account for a case doesn't compile.
 
@@ -116,7 +116,7 @@ glyph build
 
 **History what older Glyph did with the typo **
 
-A capitalized arm head is a **reference to a variant**, not a fresh binding, so if you misspell `Loading` as `Loadign`, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with `E0220` and points at the nearest real name, and the variant you actually skipped still shows up as `E0200` right next to it.
+A capitalized arm head is a **reference to a variant**, not a fresh binding, so if you misspell `Loading` as `Loadign`, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with `E0220` and points at the nearest real name, and the variant you skipped still shows up as `E0200` right next to it.
 
 ## Variants inside a payload
 
@@ -140,9 +140,9 @@ E0305 duplicate case label
 
 `Err(Blank)` beside `Err(e)` reads as "ignore a blank line, print every other parse error", and until 0.1.93 it compiled to two `case "Err":` labels on the outer tag whose first bound the whole payload under the name `Blank`. Every error took the first arm, the second was dead code, and nothing said so: Glyph reported no diagnostics and `tsc --strict` accepts a duplicate case label. The arm now dispatches on the payload's own tag, whatever the outer variant is, and the compiler reads the name the way the typechecker does: the payload union's own variant list decides, and only when that list is out of reach does the name's shape decide. For a union declared in the same file the capitalization no longer matters. For one imported from another module the variant list is out of reach today, so a capitalized variant dispatches and a lowercase one stops the build.
 
-It stops because the switch is guarded now. Two arms that would write the same `case` label are `E0305`, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.
+It stops because the switch is guarded now. Two arms that would write the same `case` label are `E0305`. A lowering that reaches for the same tag twice now fails the build.
 
-## Import spelling never turns the check off
+## Every import spelling keeps the check
 
 How the union got into scope doesn't change any of this. Glyph lets you write a variant arm two ways, and both are checked the same: `import model { Cond, Yes, No }` with bare arms, or `import model` (or `import model as m`) with `model.Yes(_)`.
 
@@ -178,11 +178,11 @@ That holds for the standard library's unions too, so `match o { option.Some(s) =
 
 A string enum crosses the boundary too. `type ColType = "text" | "int" | "real" | "bool"` declared in `catalog.glyph` and imported into another module keeps its four values, so a match covering all four compiles with no `else`, and dropping one is `E0200` naming the value you dropped. Until 0.1.57 it was `E0218`, with help text telling you to add an `else` arm. That help was wrong about the code in front of it, and taking it turned a compile error into a runtime fallthrough. All three import spellings work: `import catalog { ColType }`, `import catalog` with `catalog.ColType`, and `import catalog as c` with `c.ColType`.
 
-That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a `grep` for `Equals` finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.
+That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a `grep` for `Equals` finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.
 
 ## Imported records keep their fields
 
-Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is `E0210` naming the record rather than a `tsc` error about an anonymous shape.
+Records cross too, since 0.1.58. A record keeps its field set, and a bad field is `E0210` naming the record.
 
 glyph build, on a typo'd field of an imported record
 
@@ -215,27 +215,27 @@ for i, raw_row in sheet.rows {
 
 **Details the line 11 bug, what tsc misses, how identity crosses **
 
-A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so `sheet.rowz` fell through to `tsc` and came back as a TypeScript message about a shape you never wrote. And `for i, r in sheet.rows` could not tell that `rows` was an array, so it emitted `Object.entries(sheet.rows)` rather than `sheet.rows.entries()`. That binds `i` to the string `"0"`. `i + 1` then concatenates instead of adding, and a row that should be reported as `line 2` reports as `line 11`.
+A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so `sheet.rowz` fell through to `tsc` and came back as a TypeScript message about a shape you never wrote. And `for i, r in sheet.rows` could not tell that `rows` was an array, so it emitted `Object.entries(sheet.rows)`. That binds `i` to the string `"0"`. `i + 1` then concatenates instead of adding, and a row that should be reported as `line 2` reports as `line 11`.
 
-The part worth knowing is which half `tsc` catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a `record.get` key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.
+What matters is which half `tsc` catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a `record.get` key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.
 
 An imported type now carries an identity across the boundary, keyed on the module that declares it and the name it declares, so all three import spellings resolve to the same type. The declaration itself is fetched on demand and lowered on the declaring module's side, which is the half a consumer cannot do: resolution runs over spans, and an imported declaration's spans belong to another file.
 
 The query engine in `examples/apps/csvql` is where this surfaced. It carried three `let` hoists whose only job was to restate an imported field's type for the emitter, under a four-line comment explaining that without them the row and column numbers in an error message come out wrong. All three are deleted and the app prints byte-identical output for all twelve queries.
 
-One thing still stops at the boundary. Passing a `catalog.Sheet` where a `table.Row` is expected is E0211 naming both types, but an `interface`'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.
+One thing still stops at the boundary. Passing a `catalog.Sheet` where a `table.Row` is expected is E0211 naming both types, but an `interface`'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.
 
 ## PII masking lives on the type
 
-The same "make it type-level, not convention" instinct covers PII. Put `@redact fields: [ssn, dob]` on a type and the compiler generates a `redact()` on its descriptor that masks those fields, so `json.stringify(User.redact(u))` can't leak them.
+PII masking lives on the type too. Put `@redact fields: [ssn, dob]` on a type and the compiler generates a `redact()` on its descriptor that masks those fields, so `json.stringify(User.redact(u))` can't leak them.
 
 E0219 unknown field in @redact
 
-Name a field the type doesn't have and it's a compile error (`E0219`), not a redaction that silently does nothing.
+Name a field the type doesn't have and it's a compile error (`E0219`).
 
 ## Refinements are checked all the way down
 
-A descriptor is only worth anything if it's the check the type declares, all the way down. A `where` refinement runs its predicate wherever the type appears, not just at a direct `Instant.parse`: as a record field, as an `Array` element, as an `Option` payload, inside a union variant, and through `json.parse<T>`.
+A descriptor is only worth anything if it's the check the type declares, all the way down. A `where` refinement runs its predicate wherever the type appears: at a direct `Instant.parse`, as a record field, as an `Array` element, as an `Option` payload, inside a union variant, and through `json.parse<T>`.
 
 1. Calendar
 2. Array<WireParticipant>
@@ -298,7 +298,7 @@ example failed: bracket example #16:
 
 A false one fails the build the same way a type error does, which is the point: an agent rewriting a function body cannot pass the build by leaving the assertion behind. `--no-test` opts out and prints how many tests it skipped, so the bypass is visible in the log.
 
-The JSON output agents read reports the same verdict. `glyph build --json` carries an `examples` object next to the diagnostics, and a failing example makes `ok` false and the exit code non-zero. Until 0.1.43 the examples ran only under `--test`, and the JSON path returned before they ran at all, so the one channel an agent can read printed `"ok": true` on a project whose own assertion was false. If `tsx` isn't on `PATH` the build fails instead of reporting a pass it never checked.
+The JSON output agents read reports the same verdict. `glyph build --json` carries an `examples` object next to the diagnostics, and a failing example makes `ok` false and the exit code non-zero. Until 0.1.43 the examples ran only under `--test`, and the JSON path returned before they ran at all, so the one channel an agent can read printed `"ok": true` on a project whose own assertion was false. If `tsx` isn't on `PATH`, the build fails.
 
 The bracket app below carries 23 of these. `seed_order` builds standard bracket order by doubling, which is the kind of function that is easy to get subtly wrong and easy to describe exactly. Change the doubling rule and the build stops, without a test file, a runner, or a flag.
 
@@ -306,7 +306,7 @@ Found by building with it
 
 ## Four more, found by building with it
 
-Each of these compiled clean and passed `tsc --strict`, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.
+Each of these compiled clean and passed `tsc --strict`, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.
 
 ### Reading a key that may not be there
 
@@ -371,7 +371,7 @@ for t in tiers {
 }
 ```
 
-It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.
+It now names the variant you have not handled.
 
 **History the catch-all advice it used to give **
 
@@ -432,7 +432,7 @@ Holding a socket in a record is ordinary and still compiles. Validating one is n
 
 Every record type carries a runtime descriptor. For a field whose type the compiler cannot see into, a socket or anything reached through `extern_ts`, the generated check was "is it present" while the reported message read field `sock` must be Socket. A boolean that is always true is useless. One that is always true under a message naming a type nothing checked is worse, because `parse` is the thing a boundary is told to trust.
 
-The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. `unknown` is not caught by this, because it claims nothing and presence really is the whole check.
+The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. `unknown` is not caught by this, because it claims nothing and presence is the whole check.
 
 ## A signature change, invisible at the call site: closed in 0.1.116
 
@@ -523,9 +523,9 @@ Matching
 
 - Exhaustive `match` over sealed unions: yours or a sibling module's, generic or not, and the standard library's, such as `fs.ErrorKind` E0200
 - Exhaustive `match` over `number`/`string` E0218
-- A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all E0220
+- A typo'd variant arm caught as a compile error, with a nearest-variant suggestion E0220
 - A variant in payload position dispatching on the payload's own tag rather than binding it
-- Two arms that would answer the same tag refused as `E0305` instead of one silently winning
+- Two arms that would answer the same tag refused as `E0305`
 - A `for` binding that keeps its element type
 - An index read, `xs[i]`, typed as its element, so its uses are checked
 
@@ -574,7 +574,7 @@ Matching
 
   **Details**
 
-  A type parameter used to switch the check off: through 0.1.90 a `match` on `Tree<K>` could omit a variant, build clean, pass `tsc --strict`, and throw at run time, where the same match on `Tree` was `E0200`. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so `B(X)` over an imported union whose payload is itself a union matches every `B` rather than reporting the missing `Y`, and no type parameter is involved. That is the next thing to deepen.
+  A type parameter used to switch the check off: through 0.1.90 a `match` on `Tree<K>` could omit a variant, build clean, pass `tsc --strict`, and throw at run time, where the same match on `Tree` was `E0200`. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so `B(X)` over an imported union whose payload is itself a union matches every `B`, so the missing `Y` goes unreported. No type parameter is involved. That is the next thing to deepen.
 
 - A lowercase payload variant of an imported union stops the build E0305
 
@@ -617,7 +617,7 @@ Data boundaries
 
   **Details**
 
-  A type imported from another Glyph module now validates through its own descriptor, as does a `where` refinement in field position; a type imported from a plain `.d.ts` has no descriptor to validate through, and `parse` on a record holding one is now refused (`E0304`) rather than reporting a success it did not check; materialize it with `glyph gen dts` to get a type that validates.
+  A type imported from another Glyph module now validates through its own descriptor, as does a `where` refinement in field position; a type imported from a plain `.d.ts` has no descriptor to validate through, and `parse` on a record holding one is now refused (`E0304`). Materialize it with `glyph gen dts` to get a type that validates.
 
 Tooling and the standard library
 
@@ -625,13 +625,13 @@ Tooling and the standard library
 
   **Details**
 
-  Member access and calls on `string`, `number`, `bool` and `Array<T>` are left to `tsc` by design, not by gap; Glyph permits raw JS members there, so `s.length` and `xs.length` compile and pass `tsc --strict`, and what stays missing is a diagnostic for the four surfaces that never run `tsc`: `glyph check --no-tsc`, the language server, the MCP server, and the playground.
+  Member access and calls on `string`, `number`, `bool` and `Array<T>` are left to `tsc` by design. Glyph permits raw JS members there, so `s.length` and `xs.length` compile and pass `tsc --strict`, and what stays missing is a diagnostic for the four surfaces that never run `tsc`: `glyph check --no-tsc`, the language server, the MCP server, and the playground.
 
 - An offline build with examples needs `tsx` or `--no-test`
 
   **Details**
 
-  The example runner shells out to `tsx`, so a project that has examples and no `tsx` on `PATH` fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs `tsx` installed or `--no-test`.
+  The example runner shells out to `tsx`, so a project that has examples and no `tsx` on `PATH` fails the build. That is deliberate, and it means an offline build needs `tsx` installed or `--no-test`.
 
 - An `await` in a plain `fn` is caught against your own source E0222
 
@@ -641,4 +641,4 @@ Tooling and the standard library
 
 Why this is the first of Glyph's four pillars, and where its guarantee stops, is on the [verifiability pillar page](https://glyphlang.io/pillars/verifiability/).
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

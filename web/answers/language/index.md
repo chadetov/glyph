@@ -1,10 +1,10 @@
-<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 16 · Language completeness
 
 # Is this a real language, or a toy with gaps?
 
-Glyph has the things you reach for in a real codebase: **module visibility**, **interfaces** to constrain generics, **defer** for cleanup, and **concurrency** helpers. Where it leans on JavaScript, it says so instead of pretending otherwise.
+Glyph has the things you reach for in a real codebase: **module visibility**, **interfaces** to constrain generics, **defer** for cleanup, and **concurrency** helpers. Where it leans on JavaScript, it says so.
 
 visibility: private by default
 
@@ -14,7 +14,7 @@ pub fn charge(cents: int) -> Result<Receipt, string> { validate(cents)? ... }
 fn validate(cents: int) -> Result<int, string> { ... }  # module-private; importing it elsewhere is an error
 ```
 
-Declarations are private to their module until you mark them `pub`, so the public surface is one search (`grep '^pub'`) and a helper never leaks by accident.
+Declarations are private to their module until you mark them `pub`, so the public surface is one search (`grep '^pub'`).
 
 ## Why it matters
 
@@ -25,7 +25,7 @@ A language you can write one file in but not structure a project in isn't one yo
 - **Cleanup** Can I release a file handle on every exit path?
 - **Concurrency** Can I run two things at once and wait for both?
 
-Glyph answers those four, and it does it without reopening the annotation-heavy direction it deliberately dropped.
+Glyph answers those four.
 
 ## Interfaces constrain generics
 
@@ -45,7 +45,7 @@ pub fn label<T: Named>(x: T) -> string {
 
 ## `defer` and structured concurrency
 
-`defer` runs cleanup when the block exits, on every path, including an early return or a thrown error. And `std/task` joins concurrent work with one lifetime instead of leaving detached promises.
+`defer` runs cleanup when the block exits, on every path, including an early return or a thrown error. And `std/task` joins concurrent work under one lifetime.
 
 defer + structured concurrency
 
@@ -61,7 +61,7 @@ Multiple defers run last-in-first-out, and it composes with `owned` handles.
 
 ## What it inherits from JavaScript
 
-Glyph compiles to TypeScript and runs on a JavaScript engine, so it inherits evaluation order, reference semantics for mutation, and the single-threaded garbage-collected model. The spec states these as guarantees rather than leaving you to find out.
+Glyph compiles to TypeScript and runs on a JavaScript engine, so it inherits evaluation order, reference semantics for mutation, and the single-threaded garbage-collected model. The spec states these as guarantees.
 
 Equality is where it differs: `==` compares values, records field by field, where JavaScript's `===` compares references.
 
@@ -69,7 +69,7 @@ Manual memory and a non-GC model aren't on a roadmap; they're outside what a tra
 
 ## There's no `if`, so `match` has to carry everything
 
-The first thing a TypeScript developer asks after the exhaustiveness pitch is whether `match` is really a general-purpose conditional or just a nice way to destructure a union. It's the former, and the place that proves it is assignment.
+The first thing a TypeScript developer asks after the exhaustiveness pitch is whether `match` is a general-purpose conditional or just a nice way to destructure a union. It's the former, and the place that proves it is assignment.
 
 A `match` that is the whole value of a `let` or a `mut` takes anything a statement takes: an arm can be a block, an arm can `await`, an arm can `break` out of the surrounding loop, and an arm can read the binding it is assigning, which is how you fold state through a loop without an `if`.
 
@@ -118,19 +118,19 @@ match t {
 
 Until 0.1.90 the field position took a name and nothing else: you could rename it, and that was all. Matching a tag there was a compile error, and a nested constructor fell off the parser. The workaround was to bind every field and write a nested `match` per level, which for anything like a red-black tree rebalance is a different program: the arms stop lining up with the cases and each level re-threads the bindings above it.
 
-There is a consequence worth knowing before you write one. A field that tests a value can fail, so the arm no longer counts as covering its variant, and a match whose only `Node` arm is `Node({ color: Red, ... })` is reported non-exhaustive until a sibling arm or an `else` takes the rest.
+A field that tests a value can fail, so the arm no longer counts as covering its variant, and a match whose only `Node` arm is `Node({ color: Red, ... })` is reported non-exhaustive until a sibling arm or an `else` takes the rest.
 
 **Details why it asks for the catch-all, and the array position **
 
 The checker proves coverage over a set of tags, not over a product of fields, so it will not work out that a `Red` arm and a `Black` arm together exhaust `Node`. Asking for the catch-all is the reading that cannot let a match fall off its end at run time. The same applies where there are no variants to count at all: a match on a plain record whose every arm tests a field needs an `else` behind it.
 
-One place this reaches that you may not expect is the array position. `[Black]` as a whole arm used to count as matching any one-element array, so a match that leaned on it certified as exhaustive and then took that arm for `[Red]` as well. A PascalCase element is a variant reference here too, so such a match is now `E0208` on arrays of length 1. Bind the element and match it on its own. The lowering underneath is still the old one, which is why the check is the half that shipped first.
+It reaches the array position too. `[Black]` as a whole arm used to count as matching any one-element array, so a match that leaned on it certified as exhaustive and then took that arm for `[Red]` as well. A PascalCase element is a variant reference here too, so such a match is now `E0208` on arrays of length 1. Bind the element and match it on its own. The lowering underneath is still the old one, which is why the check is the half that shipped first.
 
 E0208
 
 ## And the compiler knows what the `match` produced
 
-The follow-up question is the one that decides whether any of this is load-bearing: once you bind a value out of a branch, does Glyph know its type, or does it shrug and let `tsc` sort it out later? A `match` now takes its arms' type when they agree, and `T.parse` is known to return `Result<T, Array<Issue>>`, which is the shape most real code branches on.
+The follow-up question is the one that decides whether any of this is load-bearing: once you bind a value out of a branch, does Glyph know its type, or does it shrug and let `tsc` sort it out later? A `match` now takes its arms' type when they agree, and `T.parse` is known to return `Result<T, Array<Issue>>`, which is the shape most code branches on.
 
 from the expense splitter: no annotation, and `i` is a number
 
@@ -153,9 +153,9 @@ Until 0.1.45 it shrugged. Every `match` expression typed as unknown, so a value 
 
 **Details what went wrong quietly, and how the join works **
 
-Both halves of that are things that used to go wrong quietly. The loop emits `wire.expenses.entries()`; when the iterand's type is unknown it emits `Object.entries(...)` instead and `i` is the *string* `"0"`, which is legal TypeScript, so the build was clean and the program printed `01:a` where it meant `1:a`. And `wire.expensez` is now `[E0210] type WireLedger has no field expensez` from Glyph, on the `.glyph` line, rather than a `TS2339` on generated TypeScript.
+Both halves of that are things that used to go wrong quietly. The loop emits `wire.expenses.entries()`; when the iterand's type is unknown it emits `Object.entries(...)` instead and `i` is the *string* `"0"`, which is legal TypeScript, so the build was clean and the program printed `01:a` where it meant `1:a`. And `wire.expensez` is now `[E0210] type WireLedger has no field expensez` from Glyph, on the `.glyph` line.
 
-The join is equality at the head: an arm that ends in `return` doesn't vote, and arms whose types disagree leave the result unknown the way it was before. It looks one level deeper only at a type argument, so `None => []` agrees with an `Array<string>` arm instead of sinking the whole `match`, and the loop after it still binds a number. The same chain over `record.get` works for the same reason: all six `std/record` functions carry the value type off the record you pass. The snippet is from [`examples/apps/settle/main.glyph`](https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph), which carried the annotation this deleted.
+The join is equality at the head: an arm that ends in `return` doesn't vote, and arms whose types disagree leave the result unknown the way it was before. It looks one level deeper only at a type argument, so `None => []` agrees with an `Array<string>` arm, and the loop after it still binds a number. The same chain over `record.get` works for the same reason: all six `std/record` functions carry the value type off the record you pass. The snippet is from [`examples/apps/settle/main.glyph`](https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph), which carried the annotation this deleted.
 
 ### A lookup with an empty fallback
 
@@ -181,7 +181,7 @@ Until 0.1.55 they were compared for equality, `[]` counted as a disagreement, an
 
 ## Do I have to write `pad_start` myself?
 
-The gap you hit first in a real program isn't a type-system feature. It's reaching for `string.slice` and finding nothing there.
+The first gap you hit in a program is not in the type system. It's reaching for `string.slice` and finding nothing there.
 
 what landed
 
@@ -212,13 +212,13 @@ Three of them part ways with their TypeScript namesakes on purpose.
 
 ### Why `fold` matters
 
-`fold` is the one that buys a pillar rather than saving typing. `mut` is the greppable record of every place state changes, and with no fold, `grep mut` comes back full of counting loops that mutate nothing a reviewer cares about.
+`fold` is the one that serves a pillar. `mut` is the greppable record of every place state changes, and with no fold, `grep mut` comes back full of counting loops that mutate nothing a reviewer cares about.
 
 Deleting the hand-rolled versions took `examples/apps/` from 192 mutation sites to 161.
 
 **Details how the rewrite was checked **
 
-The rewrite was checked by output, not by review: all seven apps ran against fixed inputs before and after, 26 files of stdout, exit codes, and HTTP responses, all byte-identical.
+The rewrite was checked by output: all seven apps ran against fixed inputs before and after, 26 files of stdout, exit codes, and HTTP responses, all byte-identical.
 
 ## Can I walk a directory and tell what broke?
 
@@ -236,7 +236,7 @@ The link checker in this repo reached past the stdlib into node's `readdirSync`,
 
 ### Failures have names
 
-The failure side changed more. Now the five kinds a program actually recovers from have names, and an errno with no name arrives intact on the `Other` tail.
+The failure side changed more. Now the five kinds a program recovers from have names, and an errno with no name arrives intact on the `Other` tail.
 
 The checker knows that taxonomy is closed, so a `match` on `err.kind` is held to the same bar as a union you declared yourself: cover the six and you need no `else`, leave one out and the build fails with `E0200` naming `fs.ErrorKind`.
 
@@ -271,7 +271,7 @@ match err.kind {                        # no else arm: E0200 if you miss one
 
 `FsError.kind` was `{ tag: string }` with `NotFound` as the whole taxonomy, so telling “that path is a directory” from “that path is missing” meant comparing an errno string.
 
-`fs.FsError` and `fs.FileInfo` have checked fields too, so `err.mesage` is `E0210` against your Glyph source rather than a `tsc` error against generated TypeScript.
+`fs.FsError` and `fs.FileInfo` have checked fields too, so `err.mesage` is `E0210` against your Glyph source.
 
 That check is live. Delete the `PermissionDenied` arm from the `match` above and `glyph check --no-tsc` stops with `E0200`: non-exhaustive match on `fs.ErrorKind`, missing variants `PermissionDenied`. When the stdlib model was first written it covered return types only, and a match like this one compiled clean and threw at run time; the field and variant shapes of `fs.FsError`, `fs.FileInfo` and `fs.ErrorKind` are modeled now.
 
@@ -290,7 +290,7 @@ A library function that ships and a workaround that outlives it are different cl
 
 ### Two behaviour changes, measured
 
-Two of those deletions changed what the program does, and the difference was measured rather than argued.
+Two of those deletions changed what the program does, and we measured the difference.
 
 - **An unreadable directory** Point the old and new versions at a tree containing a directory you cannot read: the new one prints `permission denied` and counts the path as unreadable, and the old one, which could only ask whether the errno was `EISDIR`, left it out of the report entirely.
 - **A failing URL** Make one of three URLs throw: `pool_settled` printed all three rows and named the failure, and `pool` printed nothing and died on an unhandled rejection, taking the two good results with it.
@@ -345,13 +345,13 @@ async fn dispatch(routes: Record<string, Handler>, name: string, arg: string) ->
 
 **Details how Glyph tells plain and async functions apart **
 
-Glyph holds the two apart itself rather than leaving it to `tsc`: a plain function where an async one is expected is `E0204` at a return and `E0211` at a call argument, and the message names both sides.
+Glyph holds the two apart itself: a plain function where an async one is expected is `E0204` at a return and `E0211` at a call argument, and the message names both sides.
 
 The one case it doesn't judge is a `void` return, where TypeScript lets any function stand.
 
 ## A recursive type, matched all the way down
 
-A union can name itself inside its own payload, with its type parameters, and a match arm can nest a constructor pattern inside another constructor pattern’s field. Put those together and the balancing rules of a red-black tree are four arms: each one names the exact shape it rewrites, and the compiler is the thing checking the shape rather than a comment above it claiming it.
+A union can name itself inside its own payload, with its type parameters, and a match arm can nest a constructor pattern inside another constructor pattern’s field. Put those together and the balancing rules of a red-black tree are four arms: each one names the exact shape it rewrites, and the compiler checks the shape.
 
 one of the four rotation cases
 
@@ -375,7 +375,7 @@ fn balance<K, V>(t: Tree<K, V>) -> Tree<K, V> {
 }
 ```
 
-`examples/apps/leaderboard/main.glyph` is the whole program, a leaderboard that keeps every score in the tree and answers rank, top-N and range queries by walking it instead of re-sorting a log.
+`examples/apps/leaderboard/main.glyph` is the whole program, a leaderboard that keeps every score in the tree and answers rank, top-N and range queries by walking it.
 
 ## Where it stands
 
@@ -435,7 +435,7 @@ Visibility
 
   **Details**
 
-  Visibility is checked on type annotations, not on values read through a namespace: `lib.helper()` where `helper` is private is still a `tsc` error rather than a Glyph one.
+  Visibility is checked on type annotations. Reading a private value through a namespace, as in `lib.helper()`, is still a `tsc` error.
 
 Async
 
@@ -465,7 +465,7 @@ Inferred types
 
   **Details**
 
-  Members and call arity against a value the checker couldn't type are still unchecked at that boundary rather than being an error.
+  Members and call arity against a value the checker couldn't type are still unchecked at that boundary.
 
 Library
 
@@ -501,8 +501,8 @@ Patterns
 
   **Details**
 
-  One thing about an imported union's coverage is still worth knowing before you lean on it: its variant payloads are never checked either, so `B(X)` where `X` is a variant of the payload's own union matches every `B` instead of reporting the missing `Y`, and that one has nothing to do with generics.
+  Coverage of an imported union does not check its variant payloads. `B(X)`, where `X` is a variant of the payload's own union, matches every `B`, so the missing `Y` goes unreported. That has nothing to do with generics.
 
   Binding a field, or matching a tag with no payload in one, works in every case.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

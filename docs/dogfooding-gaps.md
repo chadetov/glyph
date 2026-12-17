@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-616 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+617 entries, 439 are fixed, 11 are partly fixed, 19 are decided or resolved, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19595,6 +19595,21 @@ and is the owner's to confirm.
   *Reproduced against 0.1.231 (the published package) and 0.1.232 (the dev
   build): `ar3` and `nests` exit 1 under `check --no-tsc` with those
   refusals.*
+
+- **G754. In a JSX `<match>`, E0218's help names an `else` arm, and a stray
+  `<else>` child draws no message of its own.** The catch-all inside
+  `<match value={v}>` is `<case else>` (the spec's D-decision on JSX
+  `match`); `<else>` belongs to `<if>`. A `<match>` on a `number` with
+  `<case 0>` and an `<else>` child is E0218 "non-exhaustive match on
+  `number`" with the help "Add an `else` arm", which in JSX is not the
+  spelling that compiles, and nothing says the `<else>` child is not a
+  `<match>` arm. The help should name `<case else>` in JSX, and a stray
+  `<else>` inside `<match>` should be refused with a message that names
+  `<case else>`. Found while re-reproducing G445 for 0.1.232.
+
+  *Reproduced against 0.1.232 (the dev build): the program above is E0218
+  with "Add an `else` arm", and `<case else>` in place of `<else>` checks
+  clean.*
 
 - **G702. E0013 has no `glyph fix` repair, and `glyph fmt` cannot apply
   one.** Since 0.1.229 a top-level item, or the `module` header's first

@@ -37,7 +37,7 @@
       },
       "search_description": {
         "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
-        "tr": ""
+        "tr": "Record<string, string> tipa toda chave como string, então um campo mal escrito imprime undefined sem noUncheckedIndexedAccess. O Glyph lê isso como busca."
       }
     },
     "array-covariance": {
@@ -337,11 +337,11 @@
       },
       "search_title": {
         "en": "Record<Plan, number> missing a key gives NaN",
-        "tr": ""
+        "tr": "Record<Plan, number> sem uma chave dá NaN"
       },
       "search_description": {
         "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
-        "tr": ""
+        "tr": "Uma config com cast para Record<Plan, number> sem um plano lê undefined, e a conta imprime NaN. O Glyph exige toda chave e recusa as que sobram."
       }
     },
     "connection-left-open": {
@@ -1365,7 +1365,7 @@
       },
       "search_description": {
         "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
-        "tr": ""
+        "tr": "JSON.parse devolve any, então anotar o resultado como User aceita um body de qualquer forma. No Glyph, json.parse<User> verifica o body e devolve Result."
       }
     },
     "unverifiable-parse": {

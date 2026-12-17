@@ -1,0 +1,50 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/index.html",
+  "locale": "de",
+  "source_hash": "1184def4e3b94387",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Diary · how Glyph's design decisions were made · Glyph",
+      "tr": "Tagebuch · wie Glyphs Designentscheidungen getroffen wurden · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.",
+      "tr": "Ein Beitrag pro Designentscheidung in Glyph, für TypeScript-Engineers geschrieben: das TypeScript-Verhalten, die Optionen, was verworfen wurde und warum, und was es kostete."
+    },
+    {
+      "id": "h-bc64125d",
+      "kind": "html",
+      "en": "Diary",
+      "tr": "Tagebuch"
+    },
+    {
+      "id": "h-c1202c9b",
+      "kind": "html",
+      "en": "How the decisions <span class=\"accent\">were made</span>.",
+      "tr": "Wie die Entscheidungen <span class=\"accent\">getroffen wurden</span>."
+    },
+    {
+      "id": "h-d28ce7bf",
+      "kind": "html",
+      "en": "Each post follows one decision from the TypeScript behavior it starts from to what shipped: the options we had, the one we turned down and why, whether it broke anyone's build, and what is still open. A post can span several releases; it says which ones. You don't need to know Glyph to read them.",
+      "tr": "Jeder Beitrag verfolgt eine Entscheidung vom TypeScript-Verhalten, von dem sie ausgeht, bis zu dem, was ausgeliefert wurde: die Optionen, die wir hatten, die Option, die wir abgelehnt haben, und warum, ob sie jemandes Build gebrochen hat und was noch offen ist. Ein Beitrag kann mehrere Releases umfassen. Er sagt, welche. Du musst Glyph nicht kennen, um sie zu lesen."
+    },
+    {
+      "id": "h-64fc284e",
+      "kind": "html",
+      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "Die Aufzeichnung Release für Release steht unter <a href=\"/versions/\">Versionen</a>. Die Beiträge gibt es auch als <a href=\"/diary/feed.xml\">Atom-Feed</a>."
+    },
+    {
+      "id": "h-89a55f4d",
+      "kind": "html",
+      "en": "Posts, newest first",
+      "tr": "Beiträge, neueste zuerst"
+    }
+  ]
+}

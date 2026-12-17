@@ -128,8 +128,8 @@
     "The design": "Das Design",
     "The four pillars and what was left out on purpose": "Die vier Säulen und was bewusst weggelassen wurde",
     "Glyph vs Effect": "Glyph im Vergleich zu Effect",
-    "Why not ReScript, Gleam or Elm?": "Warum nicht ReScript, Gleam oder Elm?",
-    "Three typed languages that compile to JavaScript": "Drei typisierte Sprachen, die zu JavaScript kompilieren",
+    "TypeScript alternatives compared": "TypeScript-Alternativen im Vergleich",
+    "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart und mehr, nebeneinander",
     "A language and a library, compared": "Eine Sprache und eine Bibliothek im Vergleich",
     "Glyph vs tooled TypeScript": "Glyph im Vergleich zu TypeScript mit vollem Tooling",
     "What strict tsc, zod and eslint still let through": "Was striktes tsc, zod und eslint trotzdem durchlassen",
@@ -142,7 +142,8 @@
     "Questions engineers ask, with worked examples": "Fragen von Entwicklern, mit durchgearbeiteten Beispielen",
     "Contribute": "Mitmachen",
     "How the compiler is built and how to help": "Wie der Compiler aufgebaut ist und wie du helfen kannst",
-    "Reference": "Referenz",
+    "Diary": "Tagebuch",
+    "How each decision was made, and what it cost": "Wie jede Entscheidung getroffen wurde und was sie kostete",
     "Language reference": "Sprachreferenz",
     "The full spec, on GitHub": "Die vollständige Spezifikation, auf GitHub",
     "llms.txt for agents": "llms.txt für Agenten",
@@ -209,6 +210,7 @@
     "/answers/vs-tooled-ts/": "Warum nicht TS mit Tooling",
     "/answers/human-value/": "Ohne KI",
     "Working with an agent": "Mit einem Agenten arbeiten",
-    "/answers/imports/": "Deine Bibliotheken"
+    "/answers/imports/": "Deine Bibliotheken",
+    "/answers/banned-imports/": "Geschützte Bibliotheken"
   }
 }

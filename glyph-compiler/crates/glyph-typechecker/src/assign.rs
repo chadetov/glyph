@@ -7621,13 +7621,11 @@ impl Assigner<'_> {
                 ImportedTypeVisibility::Visible => {}
             }
             // The message names the type hover shows for the scrutinee
-            // (record 251, G734): `Nullable<?>`, `Loose` or a `typeof` name
-            // is not a `string`, even where its arms are string literals.
-            // Only a scrutinee with no type at all is named by its arms.
-            let shown = match scrutinee_ty {
-                Ty::Unknown => kind.to_string(),
-                other => crate::display_ty(other),
-            };
+            // (records 251 and 252, G734): `Nullable<?>`, `Loose` or a
+            // `typeof` name is not a `string`, even where its arms are string
+            // literals, and a scrutinee with no type at all is `?`. The arms'
+            // kind still picks the domain and the help.
+            let shown = crate::display_ty(scrutinee_ty);
             let nullable = self.nullable_inner(scrutinee_ty).is_some();
             self.check_value_exhaustiveness(kind, &shown, nullable, scrutinee, arms, match_span);
             return;
@@ -32845,6 +32843,29 @@ pub fn f() -> number {
             ],
             "{:?}",
             r251_diags(&src)
+        );
+        // Record 252 (U1 to U3): a scrutinee Glyph has no type for is `?`,
+        // never the arms' kind. `extern_ts("1")` is a number to `tsc`.
+        let src = "module x\n\
+                   fn g<T>(p0: T) -> T {\n  return p0\n}\n\
+                   pub fn u1() -> number {\n  return match extern_ts(\"1\") {\n    \"a\" => 0,\n    \"b\" => 1,\n  }\n}\n\
+                   pub fn u2() -> number {\n  return match nope {\n    \"a\" => 0,\n    \"b\" => 1,\n  }\n}\n\
+                   pub fn u3() -> number {\n  return match g(extern_ts(\"1\")) {\n    \"a\" => 0,\n    \"b\" => 1,\n  }\n}\n";
+        let unknown: Vec<(usize, String)> = r251_diags(src)
+            .into_iter()
+            .filter(|(_, c, _)| *c == "E0218")
+            .map(|(l, _, m)| (l, m))
+            .collect();
+        let want = "non-exhaustive match on `?`: no catch-all for the other values".to_string();
+        assert_eq!(
+            unknown,
+            vec![
+                (line_of(src, "pub fn u1") + 1, want.clone()),
+                (line_of(src, "pub fn u2") + 1, want.clone()),
+                (line_of(src, "pub fn u3") + 1, want),
+            ],
+            "{:?}",
+            r251_diags(src)
         );
     }
 

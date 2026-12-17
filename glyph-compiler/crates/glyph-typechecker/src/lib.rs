@@ -1216,9 +1216,9 @@ pub enum TypeError {
     /// makes `match` the only conditional, so an open value match is a real gap.
     /// `type_name` is the scrutinee's own type as hover shows it (record
     /// 251): `number` or `string`, a declared name over one (`Loose`, a
-    /// `typeof` name), or a `Nullable`, and the kind the arms imply only for
-    /// a scrutinee with no type at all. `others` says which values no arm
-    /// takes: null first, for a `Nullable` scrutinee.
+    /// `typeof` name), a `Nullable`, or `?` for a scrutinee with no type at
+    /// all (record 252), never the kind the arms imply. `others` says which
+    /// values no arm takes: null first, for a `Nullable` scrutinee.
     #[error("non-exhaustive match on `{type_name}`: no catch-all for {others}")]
     ///
     /// `widened_let` is the help for a scrutinee that is a name whose

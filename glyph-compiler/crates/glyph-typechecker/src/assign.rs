@@ -2244,6 +2244,7 @@ impl Assigner<'_> {
                             missing_fields: r.missing_fields,
                             no_common_field: r.no_common_field,
                             record_key: r.record_key,
+                            non_whole: r.non_whole,
                             unknown_value: r.unknown_value,
                             place: None,
                             interface_reason: r.interface_reason,
@@ -3049,6 +3050,7 @@ impl Assigner<'_> {
                     missing_fields: r.missing_fields,
                     no_common_field: r.no_common_field,
                     record_key: r.record_key,
+                    non_whole: r.non_whole,
                     unknown_value: r.unknown_value,
                     place: None,
                     interface_reason: r.interface_reason,
@@ -3284,6 +3286,7 @@ impl Assigner<'_> {
                             missing_fields: r.missing_fields,
                             no_common_field: r.no_common_field,
                             record_key: r.record_key,
+                            non_whole: r.non_whole,
                             unknown_value: r.unknown_value,
                             place: None,
                             interface_reason: r.interface_reason,
@@ -3553,6 +3556,7 @@ impl Assigner<'_> {
                 missing_fields: r.missing_fields,
                 no_common_field: r.no_common_field,
                 record_key: r.record_key,
+                non_whole: r.non_whole,
                 unknown_value: r.unknown_value,
                 interface_reason: r.interface_reason,
                 fn_cause: r.fn_cause,
@@ -4636,6 +4640,7 @@ impl Assigner<'_> {
                                 no_common_field: r.no_common_field,
                                 sql_escape,
                                 record_key: r.record_key,
+                                non_whole: r.non_whole,
                                 unknown_value: r.unknown_value,
                                 interface_reason: r.interface_reason,
                                 fn_cause: r.fn_cause,
@@ -5359,6 +5364,7 @@ impl Assigner<'_> {
                     no_common_field: r.no_common_field,
                     sql_escape: false,
                     record_key: r.record_key,
+                    non_whole: r.non_whole,
                     unknown_value: r.unknown_value,
                     interface_reason: r.interface_reason,
                     fn_cause: r.fn_cause,
@@ -5446,6 +5452,7 @@ impl Assigner<'_> {
                 no_common_field: r.no_common_field,
                 sql_escape: false,
                 record_key: r.record_key,
+                non_whole: r.non_whole,
                 unknown_value: r.unknown_value,
                 interface_reason: r.interface_reason,
                 fn_cause: r.fn_cause,
@@ -5643,6 +5650,7 @@ impl Assigner<'_> {
             fn_cause: None,
             kind_help: None,
             bound: None,
+            non_whole: None,
             span: j.name_span,
         });
     }
@@ -7244,6 +7252,7 @@ impl Assigner<'_> {
                 missing_fields: r.missing_fields,
                 no_common_field: r.no_common_field,
                 record_key: r.record_key,
+                non_whole: r.non_whole,
                 unknown_value: r.unknown_value,
                 place: None,
                 interface_reason: r.interface_reason,
@@ -10955,6 +10964,16 @@ impl Assigner<'_> {
                 return None;
             }
         }
+        // G752 (D31 as amended for 0.1.232, record 254). A numeric literal
+        // whose value is not whole, where the type is `int`: no descriptor of
+        // the type accepts it. Decided by the value, so `3.0` and `1e3` pass.
+        if let Some(lit) = non_whole_literal(value) {
+            if matches!(self.canonicalize_aliases(expected), Ty::Prim(Primitive::Int)) {
+                let mut r = self.refusal(expected, ty_display(found), value.span());
+                r.non_whole = Some(lit);
+                return Some(r);
+            }
+        }
         let refusal = self.value_refusal_by_type(value, found, expected);
         // G387, D52. A `sqlite.Sql` slot takes a string only when its text is
         // fixed when the program is written. Judged once the type is accepted,
@@ -11133,6 +11152,7 @@ impl Assigner<'_> {
             fn_cause: self.fn_cause(found, &slot),
             kind_help: self.fn_kind_help(callee, args, arg, found, &slot),
             bound: None,
+            non_whole: None,
             span: arg.span(),
         })
     }
@@ -11188,6 +11208,7 @@ impl Assigner<'_> {
             fn_cause: self.fn_cause(&found, &slot),
             kind_help: Some(help),
             bound: None,
+            non_whole: None,
             span: arg.span(),
         })
     }
@@ -11639,6 +11660,7 @@ impl Assigner<'_> {
                     bound: ty_display(&params_by_name(&bound)),
                     missing,
                 })),
+                non_whole: None,
                 span: arg.span(),
             });
         }
@@ -11912,6 +11934,7 @@ impl Assigner<'_> {
             unknown_value: false,
             interface_reason: None,
             fn_cause: None,
+            non_whole: None,
             span,
         }
     }
@@ -12264,6 +12287,7 @@ impl Assigner<'_> {
                 no_common_field: r.no_common_field,
                     sql_escape: false,
                 record_key: r.record_key,
+                non_whole: r.non_whole,
                 unknown_value: r.unknown_value,
                 interface_reason: r.interface_reason,
                 fn_cause: r.fn_cause,
@@ -12279,6 +12303,7 @@ impl Assigner<'_> {
                 missing_fields: r.missing_fields,
                 no_common_field: r.no_common_field,
                 record_key: r.record_key,
+                non_whole: r.non_whole,
                 unknown_value: r.unknown_value,
                 place: None,
                 interface_reason: r.interface_reason,
@@ -14843,6 +14868,9 @@ struct Refusal {
     /// sentence the message adds after both signatures (G434). `None` for
     /// every other refusal.
     fn_cause: Option<String>,
+    /// G752: the value is a non-whole numeric literal where `int` is the
+    /// type, as written.
+    non_whole: Option<String>,
     span: Span,
 }
 
@@ -15679,6 +15707,25 @@ fn number_literal_primitive(raw: &str) -> Primitive {
     } else {
         Primitive::Number
     }
+}
+
+/// The text of `value` when it is a numeric literal, `-` included, whose
+/// value is not a whole number as JavaScript reads it (`_` separators and
+/// exponents too): `1.5`, `-0.5`, `1e-3`. `3.0`, `1e3` and `1e21` are whole.
+fn non_whole_literal(value: &Expr) -> Option<String> {
+    let (raw, sign) = match value {
+        Expr::Number { raw, .. } => (raw, ""),
+        Expr::Unary { op: glyph_ast::UnaryOp::Neg, operand, .. } => match operand.as_ref() {
+            Expr::Number { raw, .. } => (raw, "-"),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    if raw.ends_with('n') {
+        return None;
+    }
+    let v: f64 = raw.replace('_', "").parse().ok()?;
+    (!(v.is_finite() && v.fract() == 0.0)).then(|| format!("{sign}{raw}"))
 }
 
 /// The primitive of `-<literal>`, when `operand` is a written number literal

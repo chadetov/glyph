@@ -213,6 +213,7 @@ impl Assigner<'_> {
                     "{nullable}React writes the `<{tag}>`'s `{interface}` into its ref. Declare the ref for the element it is attached to: `let r = useRef<{element}>(nullable.none())`, then `<{tag} ref={{r}}>`. A ref declared for another tag that renders an `{interface}` fits too, and a callback ref takes a `{element}`.{shared}"
                 )),
                 bound: None,
+                non_whole: None,
                 span,
             });
         }

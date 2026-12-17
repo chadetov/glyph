@@ -15753,20 +15753,22 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
         (Expr::Call { span, .. }, Ty::Prim(Primitive::Int)) if !top && tm.is_literal_bound_call(*span) => {
             Ty::Prim(Primitive::Number)
         }
-        (Expr::Match { arms, .. }, _) if top => {
-            let mut joined: Option<Ty> = None;
+        // A `match` is read through each arm its value ends in, a block arm
+        // through its tail: at the top of the value, and at an element's or
+        // a field's depth inside a literal (records 256 and 257).
+        (Expr::Match { arms, .. }, _) => {
+            let mut widened = Vec::with_capacity(arms.len());
             for a in arms {
-                let MatchArmBody::Expr(e) = &a.body else { return ty };
-                let t = widen_int_literals_in(e, tm.get(e.span()).clone(), tm, true);
-                joined = Some(match joined {
-                    None => t,
-                    Some(prev) => join_ty(&prev, &t),
-                });
+                let e = match &a.body {
+                    MatchArmBody::Expr(e) => e,
+                    MatchArmBody::Block(b) => match b.stmts.last() {
+                        Some(Stmt::Expr(e)) => e,
+                        _ => continue,
+                    },
+                };
+                widened.push(widen_int_literals_in(e, tm.get(e.span()).clone(), tm, top));
             }
-            match joined {
-                Some(j) if !j.is_unknown() && j != ty && widen_int(&j) == widen_int(&ty) => j,
-                _ => ty,
-            }
+            merge_int_widening(&ty, &widened)
         }
         (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
             fields: fields
@@ -15782,24 +15784,68 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
                 .collect(),
         },
         (Expr::Array { elements, .. }, Ty::App { base, args }) if args.len() == 1 && !elements.is_empty() => {
-            let mut joined: Option<Ty> = None;
+            let mut widened = Vec::with_capacity(elements.len());
             for el in elements {
                 let ArrayElem::Expr(e) = el else { return ty };
-                let t = widen_int_literals_in(e, tm.get(e.span()).clone(), tm, false);
-                joined = Some(match joined {
-                    None => t,
-                    Some(prev) => join_ty(&prev, &t),
-                });
+                widened.push(widen_int_literals_in(e, tm.get(e.span()).clone(), tm, false));
             }
-            match joined {
-                Some(j) if !j.is_unknown() && j != args[0] && widen_int(&j) == widen_int(&args[0]) => Ty::App {
-                    base: base.clone(),
-                    args: vec![j],
-                },
-                _ => ty,
+            Ty::App {
+                base: base.clone(),
+                args: vec![merge_int_widening(&args[0], &widened)],
             }
         }
         _ => ty,
+    }
+}
+
+/// `recorded`, the joined type of a literal's elements or a `match`'s arms,
+/// with each `int` read as `number` where any of the `widened` types has a
+/// `number` at that position, at any depth (D92: `int` joined with `number`
+/// is `number`). Records are matched field by field by name, applications
+/// argument by argument. Nothing else changes, so a position the elements
+/// disagree on in another way (`s: "a"` against `s: "b"`) keeps what the
+/// recorded type says there, and a declared `int` alone stays `int`.
+fn merge_int_widening(recorded: &Ty, widened: &[Ty]) -> Ty {
+    match recorded {
+        Ty::Prim(Primitive::Int) if widened.iter().any(|t| matches!(t, Ty::Prim(Primitive::Number))) => {
+            Ty::Prim(Primitive::Number)
+        }
+        Ty::Record { fields } => Ty::Record {
+            fields: fields
+                .iter()
+                .map(|f| {
+                    let at: Vec<Ty> = widened
+                        .iter()
+                        .filter_map(|w| match w {
+                            Ty::Record { fields: wf } => wf.iter().find(|g| g.name == f.name).map(|g| g.ty.clone()),
+                            _ => None,
+                        })
+                        .collect();
+                    RecordField {
+                        ty: merge_int_widening(&f.ty, &at),
+                        ..f.clone()
+                    }
+                })
+                .collect(),
+        },
+        Ty::App { base, args } => Ty::App {
+            base: base.clone(),
+            args: args
+                .iter()
+                .enumerate()
+                .map(|(i, a)| {
+                    let at: Vec<Ty> = widened
+                        .iter()
+                        .filter_map(|w| match w {
+                            Ty::App { args: wa, .. } if wa.len() == args.len() => Some(wa[i].clone()),
+                            _ => None,
+                        })
+                        .collect();
+                    merge_int_widening(a, &at)
+                })
+                .collect(),
+        },
+        _ => recorded.clone(),
     }
 }
 

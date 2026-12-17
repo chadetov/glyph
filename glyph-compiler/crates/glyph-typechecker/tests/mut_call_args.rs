@@ -64,12 +64,12 @@ fn every_mutating_array_call_in_the_probe_is_checked() {
     assert_eq!(
         diags(src),
         vec![
-            ("E0211", 5, mismatch("string", "number")),
-            ("E0211", 6, mismatch("string", "number")),
-            ("E0211", 7, mismatch("string", "number")),
+            ("E0211", 5, mismatch("string", "int")),
+            ("E0211", 6, mismatch("string", "int")),
+            ("E0211", 7, mismatch("string", "int")),
             ("E0211", 8, mismatch("number", "string")),
             ("E0211", 9, mismatch("number", "string")),
-            ("E0211", 10, mismatch("string", "number")),
+            ("E0211", 10, mismatch("string", "int")),
             ("E0211", 11, mismatch("number", "string")),
             (
                 "E0211",
@@ -79,7 +79,7 @@ fn every_mutating_array_call_in_the_probe_is_checked() {
                     mismatch("fn(string, string) -> number", "fn(number, number) -> number")
                 )
             ),
-            ("E0211", 13, mismatch("string", "number")),
+            ("E0211", 13, mismatch("string", "int")),
         ]
     );
 }
@@ -123,7 +123,7 @@ fn a_push_into_a_narrowed_array_is_checked() {
                \x20   else => 0,\n\
                \x20 }\n\
                }\n";
-    assert_eq!(diags(src), vec![("E0211", 5, mismatch("string", "number"))]);
+    assert_eq!(diags(src), vec![("E0211", 5, mismatch("string", "int"))]);
 }
 
 /// D31 makes `int` and `number` assignable both ways, so pushing `1.5` onto
@@ -150,7 +150,7 @@ fn a_rest_parameter_checks_each_argument() {
                }\n";
     let got = diags(src);
     assert_eq!(got.len(), 2, "{got:?}");
-    assert_eq!(got[0], ("E0211", 3, mismatch("string", "number")));
+    assert_eq!(got[0], ("E0211", 3, mismatch("string", "int")));
     assert_eq!((got[1].0, got[1].1), ("E0211", 4));
 }
 
@@ -264,7 +264,7 @@ fn an_index_read_receiver_is_judged() {
         vec![(
             "E0211",
             3,
-            "argument type mismatch: expected `string`, found `number`".to_string()
+            "argument type mismatch: expected `string`, found `int`".to_string()
         )]
     );
 }

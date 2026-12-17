@@ -117,7 +117,7 @@ fn the_eight_lines_tsc_refuses_are_refused_without_tsc() {
     let setter = &diags[2].2;
     assert!(setter.contains("expected `SetStateAction<number>`, found `string`"), "{setter}");
     assert!(setter.contains("a `string` is neither a `number` nor a `fn(number) -> number`"), "{setter}");
-    assert!(diags[4].2.contains("expected `Act`, found `number`"), "{}", diags[4].2);
+    assert!(diags[4].2.contains("expected `Act`, found `int`"), "{}", diags[4].2);
 }
 
 /// The record's probe under `@types/react` 19 (G637): the same eight lines,
@@ -1017,7 +1017,7 @@ pub component C() {
         assert!(diags[0].2.contains("expected `Mode`, found `\"c\"`"), "{}", diags[0].2);
         assert!(diags[2].2.contains("expected `number`, found `string`"), "{}", diags[2].2);
         assert!(diags[3].2.contains("expected `\"light\"`, found `string`"), "{}", diags[3].2);
-        assert!(diags[4].2.contains("expected `string`, found `number`"), "{}", diags[4].2);
+        assert!(diags[4].2.contains("expected `string`, found `int`"), "{}", diags[4].2);
     }
 }
 

@@ -589,7 +589,7 @@ fn a_lone_child_of_the_wrong_type_is_refused() {
     assert_eq!(errs.len(), 1, "{v:#}");
     assert_eq!(errs[0]["code"], "E0211", "{v:#}");
     assert_eq!(errs[0]["expected"], "string", "{v:#}");
-    assert_eq!(errs[0]["actual"], "number", "{v:#}");
+    assert_eq!(errs[0]["actual"], "int", "{v:#}");
 }
 
 /// The other two spellings React code uses, both compiled under `tsc

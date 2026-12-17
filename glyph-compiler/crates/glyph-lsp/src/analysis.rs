@@ -2278,6 +2278,22 @@ impl Analysis {
                         let vs = l.value.span();
                         if let Some(ty) = self.type_of_exact(vs) {
                             if let Some(pos) = let_name_end(text, l, name) {
+                                // A written `int` literal widens to `number`
+                                // at the `let` (record 254), so the hint is
+                                // the binding's type, which hover on the
+                                // name answers, not the literal's.
+                                let ty = match ty.as_str() {
+                                    "int" => hover_at(
+                                        self.module(),
+                                        self.resolution(),
+                                        &self.prelude,
+                                        self.type_map(),
+                                        text,
+                                        pos - name.as_ref().len(),
+                                    )
+                                    .unwrap_or(ty),
+                                    _ => ty,
+                                };
                                 out.push((pos, format!(": {ty}")));
                             }
                         }
@@ -2791,7 +2807,7 @@ mod tests {
         let text = "module x\nfn f() -> number {\n  let n = 41\n  return n\n}\n";
         let a = analyze_full(text).expect("parses");
         let off = text.find("41").unwrap();
-        assert_eq!(a.hover(text, off), Some("number".to_string()));
+        assert_eq!(a.hover(text, off), Some("int".to_string()));
     }
 
     /// G644 (D95): in a module with its own `Issue`, hover names the prelude

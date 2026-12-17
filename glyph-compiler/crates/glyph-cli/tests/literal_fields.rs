@@ -386,7 +386,7 @@ fn values_at_the_added_positions_are_compared() {
             .collect();
         assert_eq!(errors.len(), 1, "{name}: one refusal, not two: {out}");
         assert_eq!(errors[0]["code"], *code, "{name}: {out}");
-        assert_eq!(errors[0]["actual"], "number", "{name}: {out}");
+        assert_eq!(errors[0]["actual"], "int", "{name}: {out}");
         let _ = std::fs::remove_dir_all(&dir);
     }
     for (name, f) in [

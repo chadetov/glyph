@@ -341,6 +341,48 @@ crosses a module edge under both import spellings; that needs two modules, so
 `an_imported_named_union_joins_under_both_import_spellings` in
 `glyph-cli/tests/literal_join.rs` pins it.
 
+An `int` and a `number` join the same way a literal and its base type do: the
+join is the `number`, in either order and at any depth, so `pair(a, n)` and
+`pair(n, a)` with `a: int` and `n: number` both bind `number`, and
+`pair([a], [n])` binds `Array<number>`. Only `int` candidates bind `int`, and
+a written integer literal is one (rule 5), so `pair(a, 3)` is an `int` (D31,
+record 254). The relation lets a `number` stand where an `int` is declared,
+but that is D31's permission in a value position, not a supertype, so the
+leftmost-candidate choice never picks `int` because of it.
+
+```glyph
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn either(a: int, n: number) -> number {
+  let x = pair(n, a)
+  let y = pair(a, n)
+  mut x = 0.5
+  mut y = 0.5
+  return x
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+fn pair<T>(a: T, b: T) -> T {
+  return b
+}
+
+pub fn ints(a: int) -> string {
+  let s: string = pair(a, 3)
+  return s
+}
+```
+
+Glyph: E0204, "expected `string`, found `int`". `tsc`: TS2322.
+
 ## 3. Undecided arguments
 
 A candidate the checker has no type for (an `extern_ts` or `typeof` value, an
@@ -547,6 +589,50 @@ React's `useMemo` follows the same rule; that needs React's types, so
 `glyph-cli/tests/react_rules.rs` pins it.
 
 ## 5. Widening
+
+A written number literal has a type of its own, as a written string does: a
+literal in D13's integer form (`3`, `-3`, `1_000`) is an `int`, and one written
+with a fraction or an exponent (`3.0`, `1e3`) is a `number` (D31, record 254).
+It widens to `number` exactly where a string literal widens to `string`: at an
+unannotated `let`, at a lambda's inferred return, and at an unannotated `let`
+reading a generic call that took it, or an unannotated `const` that holds it.
+So `let i = 0` is a `number` and `mut i = 0.5` is accepted, while `const N = 3`
+is an `int`, and so is `id(3)` read by an annotation or under `T: number`.
+
+```glyph
+module main
+
+fn id<T>(x: T) -> T {
+  return x
+}
+
+const N = 3
+
+pub fn widened() -> number {
+  let i = 0
+  mut i = 0.5
+  let j = id(3)
+  mut j = 0.5
+  let k = N
+  mut k = 0.5
+  return i + j + k
+}
+```
+
+Glyph: exit 0. `tsc`: accepts.
+
+```glyph expect-error E0204
+module main
+
+const N = 3
+
+pub fn kept() -> string {
+  let s: string = N
+  return s
+}
+```
+
+Glyph: E0204, "expected `string`, found `int`". `tsc`: TS2322.
 
 An unannotated `let` widens the literals a generic call took from written
 literals, as TypeScript's `let` does: `let j = pair("a", "b")` is a `string`.

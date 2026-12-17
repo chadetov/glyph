@@ -2709,12 +2709,13 @@ pub mod tests {
         let types = type_map(&db, file);
         assert!(!types.type_map().is_empty());
         // Find the `42` literal's span by walking the parsed AST and assert
-        // its type entry is Ty::Prim(Number) — not just "has an entry".
+        // its type entry is Ty::Prim(Int) — not just "has an entry". A
+        // literal in integer form is an `int` (record 254).
         let parsed = parse_module(&db, file);
         let module = parsed.module().expect("parse should succeed");
         let span = literal_42_span(module).expect("AST should contain `42` literal");
         assert!(
-            matches!(types.type_map().get(span), Ty::Prim(Primitive::Number)),
+            matches!(types.type_map().get(span), Ty::Prim(Primitive::Int)),
             "got {:?}",
             types.type_map().get(span)
         );
@@ -3105,16 +3106,16 @@ fn ident(x: string) -> string { return x }
         let mut db = CompilerDb::with_default_stdlib();
         // Edit `helper`'s body `a + 1` → `1 + a`. Same length, same set of
         // expression spans — every TypeMap key is preserved across the edit
-        // and every Ty value (`Number` for both `a` and `1`, `Unknown` for
+        // and every Ty value (`Int` for both `a` and `1`, `Unknown` for
         // the binary op) is unchanged. `use_helper`'s body is untouched.
         let src_before = r#"module x
-fn helper(a: number) -> number { return a + 1 }
+fn helper(a: int) -> number { return a + 1 }
 fn use_helper(x: number) -> number { return helper(x) }
 "#;
         let file = new_file(&db, "calls.glyph", src_before);
         let before = type_map(&db, file);
         let src_after = r#"module x
-fn helper(a: number) -> number { return 1 + a }
+fn helper(a: int) -> number { return 1 + a }
 fn use_helper(x: number) -> number { return helper(x) }
 "#;
         file.set_text(&mut db).to(src_after.to_string());

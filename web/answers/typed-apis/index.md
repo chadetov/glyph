@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-11. -->
+<!-- Markdown copy of https://glyphlang.io/answers/typed-apis/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 11 · Data boundaries
 
@@ -18,9 +18,9 @@ One declaration, one check. The descriptor is generated from the type, so the tw
 
 ## Why it matters
 
-In most TypeScript stacks every payload is described *twice*: once as a `type` for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.
+In most TypeScript stacks every payload is described *twice*: once as a `type` for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.
 
-The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type *produces* the validator, so they cannot disagree.
+The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type *produces* the validator, so they cannot disagree.
 
 ## See it
 
@@ -80,7 +80,7 @@ since 0.1.45 generic types: not yet
 
 **Details how the type is carried, and the generic exception **
 
-`T.parse` is typed as `Result<T, Array<Issue>>` and a `match` whose arms agree carries their type, so `let task = match NewTask.parse(req.body) { Ok(t) => t, Err(issues) => { return bad_request(issues) }, }` gives you a `NewTask` for the rest of the function, with field names checked by Glyph rather than by `tsc` on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the `match`. A generic type's `parse` is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.
+`T.parse` is typed as `Result<T, Array<Issue>>` and a `match` whose arms agree carries their type, so `let task = match NewTask.parse(req.body) { Ok(t) => t, Err(issues) => { return bad_request(issues) }, }` gives you a `NewTask` for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the `match`. A generic type's `parse` is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.
 
 ## The parse result is an ordinary `Result`
 
@@ -180,7 +180,7 @@ type User = { name: string; age: number };
 
 Sometimes you want a `zod`-style combinator: build a validator by composing smaller ones. The trap in TypeScript is that the combinator's *output type* and the *shape* you passed it drift apart. You write the shape, then repeat yourself in a second type parameter, and nothing checks that they agree.
 
-The derived type holds however the combinator returns. `infer_output` needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain `return <value>`. Put a `match` between the `return` and the value, or end the body in `r?`, and the same function stopped compiling: a `TS2322` against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so `return match strict { ... }` type-checks the same as the single `return` spelling of the identical body.
+The derived type holds however the combinator returns. `infer_output` needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain `return <value>`. Put a `match` between the `return` and the value, or end the body in `r?`, and the same function stopped compiling: a `TS2322` against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so `return match strict { ... }` type-checks the same as the single `return` spelling of the identical body.
 
 ## The rest of the untrusted boundary
 
@@ -242,13 +242,13 @@ None, every one of them
 "2026-01-03T10:00" // no offset
 ```
 
-The last one is the one that surprises people, and it is the whole point. A datetime with no `Z` and no `+HH:MM` offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.
+The last one surprises people. A datetime with no `Z` and no `+HH:MM` offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.
 
 **Details what Date.parse does instead, and why UTC **
 
 That is a stronger claim than JavaScript's `Date.parse`, which takes free-form text (`"January 5 2026"`), reads an unpadded date like `"2026-1-3"` in whatever timezone the process happens to run in, and reports an impossible day as a success by rolling it forward: `"2026-02-31"` becomes March 3, and you get a number back with no indication anything happened.
 
-Glyph's calendar accessors (`time.year`, `time.month`, `time.day`) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.
+Glyph's calendar accessors (`time.year`, `time.month`, `time.day`) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.
 
 ### The guard moved into the primitive
 
@@ -296,7 +296,7 @@ This one came out of writing an [expense-report CLI in Glyph](https://github.com
 
 ## You don't even have to write the types
 
-If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable `type` declarations, each with its descriptor, not an inferred phantom:
+If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable `type` declarations, each with its descriptor:
 
 from an OpenAPI / JSON Schema spec
 
@@ -342,17 +342,17 @@ Generation is **wire-faithful**: what the spec says about a value is what `parse
 
 Point `glyph gen dts` at a `.d.ts` file, or, as above, at an installed npm package by name: it resolves the package's own declaration entry from `node_modules` and writes committed types you import.
 
-What materializes today: `gen dts` reads the `interface` and `type` declarations a package exports, including those inside a `declare namespace` tree (bare cross-references resolve through the scope) and those in sibling files an `index` barrel re-exports (the entry `.d.ts` plus every relatively-imported `.d.ts` is walked). A generic is kept first-class: `interface Page<T>` materializes as `type Page<T>` and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and `export * as` re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it *flags with a note* rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the `extern_ts` escape hatch.
+What materializes today: `gen dts` reads the `interface` and `type` declarations a package exports, including those inside a `declare namespace` tree (bare cross-references resolve through the scope) and those in sibling files an `index` barrel re-exports (the entry `.d.ts` plus every relatively-imported `.d.ts` is walked). A generic is kept first-class: `interface Page<T>` materializes as `type Page<T>` and gets a descriptor that validates each item as its type argument. Aliased and `export * as` re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it *flags with a note*. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the `extern_ts` escape hatch.
 
-Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is **wire-faithful**: a string enum materializes as a string-literal union (`"free" | "pro"`), so `parse` checks membership, not just that the value is a string, and a `match` over it is exhaustive without an `else`. An `integer` field becomes `int`, so a wire `3.5` fails `parse` where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and *prints a note* rather than emit a validator that would reject real data. Generated records also carry `@open`, so `parse` tolerates a field the API adds later while still validating every field it declares; a schema that sets `additionalProperties: false` stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.
+Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is **wire-faithful**: a string enum materializes as a string-literal union (`"free" | "pro"`), so `parse` checks membership, and a `match` over it is exhaustive without an `else`. An `integer` field becomes `int`, so a wire `3.5` fails `parse` where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and *prints a note*, so the validator still accepts valid data. Generated records also carry `@open`, so `parse` tolerates a field the API adds later while still validating every field it declares; a schema that sets `additionalProperties: false` stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.
 
-Generic types validate too. A `Paginated<T>` gets a descriptor whose `parse` takes the type argument: `Paginated.parse<User>(body)` checks every `items` entry *as a `User`*, not just for presence, and `match v { is Paginated<User> => ... }` narrows the same way. This holds across module boundaries: define `Paginated<T>` in one file, `import` it into another, and both `Paginated.parse<User>(body)` and `is Paginated<User>` there still check each element as a `User`. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.
+Generic types validate too. A `Paginated<T>` gets a descriptor whose `parse` takes the type argument: `Paginated.parse<User>(body)` checks every `items` entry *as a `User`*, and `match v { is Paginated<User> => ... }` narrows the same way. This holds across module boundaries: define `Paginated<T>` in one file, `import` it into another, and both `Paginated.parse<User>(body)` and `is Paginated<User>` there still check each element as a `User`. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.
 
-Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or `.d.ts` you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (`glyph gen dts <package>`, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.
+Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or `.d.ts` you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (`glyph gen dts <package>`, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.
 
 ## The database is a boundary too
 
-A row read out of a database is untrusted in exactly the way a request body is. The same `.parse` you use on a request body validates a row.
+A row read out of a database is untrusted in the same way a request body is. The same `.parse` you use on a request body validates a row.
 
 tasks.glyph
 
@@ -389,9 +389,9 @@ if (row.done === true) { ... }   // never runs
 
 **Details std/sqlite, and the 0-or-1 boolean **
 
-A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (`row as Task`) papers over it. `std/sqlite`, the DB module over Node's built-in SQLite, leans into that. A query returns `Array<Record<string, unknown>>`, so there is no way to treat a row as a `Task` without validating it first.
+A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (`row as Task`) papers over it. `std/sqlite`, the DB module over Node's built-in SQLite, leans into that. A query returns `Array<Record<string, unknown>>`, so there is no way to treat a row as a `Task` without validating it first.
 
-This catches a bug people ship constantly. SQLite has no boolean type, so a `done` column comes back as the integer `0` or `1`. Cast the row to a record with a `bool` field and `task.done === true` is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:
+This catches a bug people ship constantly. SQLite has no boolean type, so a `done` column comes back as the integer `0` or `1`. Cast the row to a record with a `bool` field and `task.done === true` is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:
 
 The whole thing is a working example: [`examples/apps/tasks/main.glyph`](https://github.com/chadetov/glyph/blob/main/examples/apps/tasks/main.glyph) is a persisted task API, `std/sqlite` for storage and `std/http` for routes, with data that survives a restart and validation on both the wire and the database side. No hand-written validators anywhere in it.
 
@@ -501,6 +501,6 @@ Boundaries
 
   **Details**
 
-  On dates, the strictness is the whole feature and it stops at the parse: `parse_iso` hands back epoch milliseconds, so a timestamp and a duration are both `number` and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.
+  On dates, the strictness stops at the parse: `parse_iso` hands back epoch milliseconds, so a timestamp and a duration are both `number` and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 11 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -17,8 +17,7 @@ head: |
         Glyph has the things you reach for in a real codebase: <strong>module
         visibility</strong>, <strong>interfaces</strong> to constrain generics,
         <strong>defer</strong> for cleanup, and <strong>concurrency</strong>
-        helpers. Where it leans on JavaScript, it says so instead of pretending
-        otherwise.
+        helpers. Where it leans on JavaScript, it says so.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -30,7 +29,7 @@ head: |
         </div>
         <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Declarations are private to their module until you mark them
           <code>pub</code>, so the public surface is one search
-          (<code>grep '^pub'</code>) and a helper never leaks by accident.</span></figcaption>
+(<code>grep '^pub'</code>).</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="On this page">
@@ -64,8 +63,7 @@ head: |
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Cleanup</b>Can I release a file handle on every exit path?</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>Concurrency</b>Can I run two things at once and wait for both?</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph answers those four, and it does it without reopening
-          the annotation-heavy direction it deliberately dropped.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph answers those four.</p></div>
 
       <h2 class="ak-h" id="interfaces">Interfaces constrain generics<a class="ak-anchor" href="#interfaces" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -94,8 +92,7 @@ pub fn label&lt;T: <span class="add">Named</span>&gt;(x: T) -&gt; string {
       <p class="ak-lede">
         <code>defer</code> runs cleanup when the block exits, on every path,
           including an early return or a thrown error. And
-          <code>std/task</code> joins concurrent work with one lifetime instead
-          of leaving detached promises.
+          <code>std/task</code> joins concurrent work under one lifetime.
       </p>
       <div class="code">
         <span class="cap">defer + structured concurrency</span>
@@ -115,7 +112,7 @@ let both = await task.<span class="add">all</span>([fn() { fetch_a() }, fn() { f
         Glyph compiles to TypeScript and runs on a JavaScript engine, so it
           inherits evaluation order, reference semantics for mutation, and the
           single-threaded garbage-collected model. The spec states
-          these as guarantees rather than leaving you to find out.
+these as guarantees.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Equality is where it differs:
           <code>==</code> compares values, records field by field, where
@@ -127,8 +124,8 @@ let both = await task.<span class="add">all</span>([fn() { fetch_a() }, fn() { f
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything">There's no <code>if</code>, so <code>match</code> has to carry everything<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         The first thing a TypeScript developer asks after the exhaustiveness
-          pitch is whether <code>match</code> is really a general-purpose
-          conditional or just a nice way to destructure a union. It's the former,
+          pitch is whether <code>match</code> is a general-purpose
+conditional or just a nice way to destructure a union. It's the former,
           and the place that proves it is assignment.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>A <code>match</code> that is
@@ -196,8 +193,7 @@ match t {
           with the cases and each level re-threads the bindings above it.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>There is a consequence
-          worth knowing before you write one. A field that tests a value can fail,
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A field that tests a value can fail,
           so the arm no longer counts as covering its variant, and a match whose
           only <code>Node</code> arm is <code>Node({ color: Red, ... })</code> is
           reported non-exhaustive until a sibling arm or an <code>else</code> takes
@@ -213,7 +209,7 @@ match t {
           <code>else</code> behind it.
         </p>
         <p>
-          One place this reaches that you may not expect is the array position.
+          It reaches the array position too.
           <code>[Black]</code> as a whole arm used to count as matching any
           one-element array, so a match that leaned on it certified as exhaustive
           and then took that arm for <code>[Red]</code> as well. A PascalCase
@@ -232,7 +228,7 @@ match t {
           type, or does it shrug and let <code>tsc</code> sort it out later? A <code>match</code> now takes its arms'
           type when they agree, and <code>T.parse</code> is known to return
           <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>, which is the shape most
-          real code branches on.
+code branches on.
       </p>
       <div class="code">
         <span class="cap">from the expense splitter: no annotation, and <code>i</code> is a number</span>
@@ -264,8 +260,7 @@ for i, w in wire.expenses {        <span class="cm"># i is 0, 1, 2 ... not "0", 
           TypeScript, so the build was clean and the program printed
           <code>01:a</code> where it meant <code>1:a</code>. And
           <code>wire.expensez</code> is now <code>[E0210] type WireLedger has no
-          field expensez</code> from Glyph, on the <code>.glyph</code> line, rather
-          than a <code>TS2339</code> on generated TypeScript.
+          field expensez</code> from Glyph, on the <code>.glyph</code> line.
         </p>
         <p>
           The join is equality
@@ -273,7 +268,7 @@ for i, w in wire.expenses {        <span class="cm"># i is 0, 1, 2 ... not "0", 
           arms whose types disagree leave the result unknown the way it was
           before. It looks one level deeper only at a type argument, so
           <code>None =&gt; []</code> agrees with an <code>Array&lt;string&gt;</code>
-          arm instead of sinking the whole <code>match</code>, and the loop after
+arm, and the loop after
           it still binds a number. The same chain over <code>record.get</code>
           works for the same reason: all six <code>std/record</code> functions
           carry the value type off the record you pass. The snippet is from
@@ -315,7 +310,7 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Do I have to write <code>pad_start</code> myself?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        The gap you hit first in a real program isn't a type-system feature.
+        The first gap you hit in a program is not in the type system.
           It's reaching for <code>string.slice</code> and finding nothing there.
       </p>
       <div class="code">
@@ -357,8 +352,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </ul>
       <h3 class="ak-h3" id="fold">Why <code>fold</code> matters<a class="ak-anchor" href="#fold" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code> is the one that buys a pillar rather than saving
-          typing. <code>mut</code> is the greppable record of every place state
+        <code>fold</code> is the one that serves a pillar. <code>mut</code> is the greppable record of every place state
           changes, and with no fold, <code>grep mut</code> comes back full of
           counting loops that mutate nothing a reviewer cares about.
       </p>
@@ -367,7 +361,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
           sites to 161.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how the rewrite was checked</span></summary><div class="body">
         <p>
-          The rewrite was checked by output, not by review: all
+          The rewrite was checked by output: all
           seven apps ran against fixed inputs before and after, 26 files of stdout,
           exit codes, and HTTP responses, all byte-identical.
         </p>
@@ -399,7 +393,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </div></details>
       <h3 class="ak-h3" id="fs-errors">Failures have names<a class="ak-anchor" href="#fs-errors" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        The failure side changed more. Now the five kinds a program actually recovers from have names, and an
+        The failure side changed more. Now the five kinds a program recovers from have names, and an
           errno with no name arrives intact on the <code>Other</code> tail.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>The checker knows that taxonomy is closed, so a <code>match</code> on
@@ -441,8 +435,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
         <p>
           <code>fs.FsError</code> and
           <code>fs.FileInfo</code> have checked fields too, so
-          <code>err.mesage</code> is <code>E0210</code> against your Glyph source
-          rather than a <code>tsc</code> error against generated TypeScript.
+          <code>err.mesage</code> is <code>E0210</code> against your Glyph source.
         </p>
         <p>
           That check is live. Delete the <code>PermissionDenied</code> arm from the
@@ -482,8 +475,8 @@ match err.<span class="add">kind</span> {                        <span class="cm
           122 lines came out.</p></div>
       <h3 class="ak-h3" id="measured">Two behaviour changes, measured<a class="ak-anchor" href="#measured" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Two of those deletions changed what the program does, and the
-          difference was measured rather than argued.
+        Two of those deletions changed what the program does, and we
+measured the difference.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>An unreadable directory</b>Point the old and new
@@ -576,8 +569,7 @@ async fn dispatch(routes: Record&lt;string, Handler&gt;, name: string, arg: stri
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how Glyph tells plain and async functions apart</span></summary><div class="body">
         <p>
-          Glyph holds the two apart itself rather than leaving it to
-          <code>tsc</code>: a plain function where an async one is expected is
+          Glyph holds the two apart itself: a plain function where an async one is expected is
           <code>E0204</code> at a return and <code>E0211</code> at a call argument,
           and the message names both sides.
         </p>
@@ -591,8 +583,7 @@ async fn dispatch(routes: Record&lt;string, Handler&gt;, name: string, arg: stri
           parameters, and a match arm can nest a constructor pattern inside
           another constructor pattern&rsquo;s field. Put those together and the
           balancing rules of a red-black tree are four arms: each one names the
-          exact shape it rewrites, and the compiler is the thing checking the
-          shape rather than a comment above it claiming it.
+exact shape it rewrites, and the compiler checks the shape.
       </p>
       <div class="code">
         <span class="cap">one of the four rotation cases</span>
@@ -616,7 +607,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> is the whole program, a
           leaderboard that keeps every score in the tree and answers rank,
-          top-N and range queries by walking it instead of re-sorting a log.</p></div>
+          top-N and range queries by walking it.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Where it stands<a class="ak-anchor" href="#where-it-stands" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -679,7 +670,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A private value read through a namespace is a <code>tsc</code> error, not a Glyph one</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Visibility is checked on type annotations, not on values read through a namespace: <code>lib.helper()</code> where <code>helper</code> is private is still a <code>tsc</code> error rather than a Glyph one.</p>
+                <p>Visibility is checked on type annotations. Reading a private value through a namespace, as in <code>lib.helper()</code>, is still a <code>tsc</code> error.</p>
               </div></details>
             </li>
           </ul>
@@ -708,7 +699,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Members and call arity against a value the checker couldn't type are unchecked</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Members and call arity against a value the checker couldn't type are still unchecked at that boundary rather than being an error.</p>
+                <p>Members and call arity against a value the checker couldn't type are still unchecked at that boundary.</p>
               </div></details>
             </li>
           </ul>
@@ -742,7 +733,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Coverage of an imported union never checks its variant payloads</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>One thing about an imported union's coverage is still worth knowing before you lean on it: its variant payloads are never checked either, so <code>B(X)</code> where <code>X</code> is a variant of the payload's own union matches every <code>B</code> instead of reporting the missing <code>Y</code>, and that one has nothing to do with generics.</p>
+                <p>Coverage of an imported union does not check its variant payloads. <code>B(X)</code>, where <code>X</code> is a variant of the payload's own union, matches every <code>B</code>, so the missing <code>Y</code> goes unreported. That has nothing to do with generics.</p>
                 <p>Binding a field, or matching a tag with no payload in one, works in every case.</p>
               </div></details>
             </li>

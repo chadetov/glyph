@@ -7648,8 +7648,23 @@ fn decided_cell(
 }
 
 /// The sentences here write "a `{ty}`"; an `int` (record 254) takes "an".
+/// Only the word "a" is rewritten, never the tail of a longer word.
 fn int_article(why: String) -> String {
-    why.replace("a `int`", "an `int`")
+    const FROM: &str = "a `int`";
+    let mut out = String::with_capacity(why.len() + 4);
+    let mut rest = why.as_str();
+    while let Some(i) = rest.find(FROM) {
+        let word_start = out
+            .chars()
+            .chain(rest[..i].chars())
+            .last()
+            .is_none_or(|c| !c.is_alphanumeric() && c != '_');
+        out.push_str(&rest[..i]);
+        out.push_str(if word_start { "an `int`" } else { FROM });
+        rest = &rest[i + FROM.len()..];
+    }
+    out.push_str(rest);
+    out
 }
 
 fn decided_cell_text(
@@ -20942,5 +20957,14 @@ pub fn f() -> number {
             vec![site("main::Card", 1, "main::Badge", "ABSORBS", "REFERENCES")],
             "{answer}"
         );
+    }
+
+    /// F9 of record 255: the article fix rewrites the word "a" only.
+    #[test]
+    fn int_article_rewrites_the_word_a_only() {
+        assert_eq!(super::int_article("accepts a `int` value".to_string()), "accepts an `int` value");
+        assert_eq!(super::int_article("a `int` first".to_string()), "an `int` first");
+        assert_eq!(super::int_article("the data `int` field".to_string()), "the data `int` field");
+        assert_eq!(super::int_article("a `int`, a `int`".to_string()), "an `int`, an `int`");
     }
 }

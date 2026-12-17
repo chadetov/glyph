@@ -37,7 +37,7 @@
       },
       "search_description": {
         "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
-        "tr": ""
+        "tr": "Record<string, string> กำหนดให้ทุก key เป็น string field ที่สะกดผิดจึงพิมพ์ undefined ถ้าไม่ได้เปิด noUncheckedIndexedAccess Glyph อ่านมันเป็นการค้นหา"
       }
     },
     "array-covariance": {
@@ -337,11 +337,11 @@
       },
       "search_title": {
         "en": "Record<Plan, number> missing a key gives NaN",
-        "tr": ""
+        "tr": "Record<Plan, number> ที่ขาด key ได้ NaN"
       },
       "search_description": {
         "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
-        "tr": ""
+        "tr": "config ที่ cast เป็น Record<Plan, number> แต่ขาด plan หนึ่งอ่านได้ undefined และการคำนวณพิมพ์ NaN Glyph บังคับให้มีทุก key และปฏิเสธ key ที่เกิน"
       }
     },
     "connection-left-open": {
@@ -1365,7 +1365,7 @@
       },
       "search_description": {
         "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
-        "tr": ""
+        "tr": "JSON.parse คืน any การระบุชนิดผลลัพธ์เป็น User จึงรับ body รูปร่างใดก็ได้ ใน Glyph json.parse<User> ตรวจ body และคืน Result"
       }
     },
     "unverifiable-parse": {

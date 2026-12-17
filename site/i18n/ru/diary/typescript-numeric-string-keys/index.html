@@ -1,0 +1,594 @@
+---
+title: Почему TypeScript принимает v["1e+21"] и отклоняет v["1e21"] · Glyph
+description: Массив в TypeScript принимает строковый ключ, только если String(Number(s)) === s. Как Glyph сам проверяет ключи индекса и от какого отказа на чтение он отказался.
+source_hash: efdce863a3ca1b3d
+next_steps: |
+  Куда дальше
+  Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
+  /diary/ | file | Ещё из дневника | По посту на каждое проектное решение, сначала новые.
+  /versions/2026-12/#0.1.199 | file | Заметки к выпуску 0.1.199 | Что вышло, с пробами и измерением ломающих изменений.
+---
+      <p class="q-eyebrow">Дневник &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Почему TypeScript принимает <code>v["1e+21"]</code> и отклоняет <code>v["1e21"]</code></h1>
+
+      <p class="short-answer">
+        TypeScript разрешает индексировать массив строкой, только если эта строка в точности совпадает с тем, как JavaScript печатает соответствующее число. Glyph компилируется в TypeScript и раньше оставлял ключи индекса на суд <code>tsc</code>. С 0.1.199 он сам проверяет каждый ключ индекса, при чтении и записи, по тому же правилу. Этот пост о том, как было установлено это правило, о варианте, от которого мы отказались, и об исправлении сгенерированного кода в 0.1.200.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Правило, которое использует TypeScript</h2>
+        <p>
+          Вот девять записей в <code>string[]</code>, проверенных <code>tsc</code> 6.0.3 с <code>--strict</code>. Первые пять принимаются. Последние четыре дают TS7015.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">keys.ts</span>
+<pre>const v: string[] = ["a", "b"];
+
+v["0"] = "x";
+v["1.5"] = "x";
+v["1e+21"] = "x";
+v["NaN"] = "x";
+v["Infinity"] = "x";
+
+v["01"] = "x";
+v["1e3"] = "x";
+v["-0"] = "x";
+v["1e21"] = "x";</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 keys.ts (exit 2)</span>
+<pre>ts/keys.ts(9,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(10,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(11,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(12,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Строковый ключ массива считается числовым индексом, если это числовое имя: превратите его в число и обратно в строку, и получится та же строка. В коде это <code>String(Number(s)) === s</code>. Node показывает этот круговой путь для каждого ключа выше:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">каждый ключ, затем String(Number(key)), затем совпадают ли они</span>
+<pre>"0"         -&gt; 0         true
+"1.5"       -&gt; 1.5       true
+"1e+21"     -&gt; 1e+21     true
+"NaN"       -&gt; NaN       true
+"Infinity"  -&gt; Infinity  true
+"01"        -&gt; 1         false
+"1e3"       -&gt; 1000      false
+"-0"        -&gt; 0         false
+"1e21"      -&gt; 1e+21     false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>"1e21"</code> не проходит, потому что JavaScript печатает это число как <code>"1e+21"</code>. <code>"-0"</code> не проходит, потому что <code>String(-0)</code> это <code>"0"</code>. <code>"NaN"</code> и <code>"Infinity"</code> проходят, потому что именно эти строки JavaScript печатает для этих значений. Ошибки TypeScript здесь нет. Ключ объекта во время выполнения всегда строка. <code>v["1e+21"]</code> и <code>v[1e21]</code> обозначают одно и то же свойство, а <code>v["1e21"]</code> другое.
+        </p>
+        <p>
+          Для словаря, ключи которого это объединение строк, проверка проще: ключ должен быть одной из них.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mode.ts</span>
+<pre>type Mode = "read" | "write";
+const m: Record&lt;Mode, number&gt; = { read: 0, write: 0 };
+
+m["write"] = 1;
+m["exec"] = 1;</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 mode.ts (exit 2)</span>
+<pre>ts/mode.ts(5,1): error TS7053: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Почему Glyph проверяет ключ сам</h2>
+        <p>
+          Glyph это язык, который компилируется в TypeScript. <code>glyph build</code> и <code>glyph check</code> запускают <code>tsc --strict</code> на результате, поэтому неверный ключ в конце концов всегда ловился. Вот та же запись в словарь на Glyph в 0.1.198, последнем выпуске, который оставлял ключ на <code>tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">perms.glyph</span>
+<pre data-check="expect-error E0204">module perms
+
+type Mode = "read" | "write"
+
+pub fn grant(m: Record&lt;Mode, number&gt;) -&gt; void {
+  mut m["exec"] = 2
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (код выхода 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.198, glyph check (код выхода 1)</span>
+<pre>[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   ╭─[ perms:6:7 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │       ┬  
+   │       ╰── Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Оставались две проблемы. Первая: не каждая проверка запускает <code>tsc</code>. <code>glyph check --no-tsc</code> существует, потому что он быстрый, и языковой сервер в редакторе тоже проверяет без <code>tsc</code>. Оба здесь молчали. Вторая: <code>tsc</code> судит TypeScript, который генерирует Glyph, поэтому его сообщение описывает тот код. На чтении это видно яснее, чем на записи:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">settings.glyph</span>
+<pre data-check="expect-error E0204">module settings
+
+type Mode = "read" | "write"
+
+pub fn lookup(u: Record&lt;Mode, unknown&gt;) -&gt; unknown {
+  return u["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.198, glyph check (код выхода 1; с --no-tsc код выхода 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   ╭─[ settings:6:12 ]
+   │
+ 6 │   return u["exec"]
+   │            ───┬──  
+   │               ╰──── Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          В той строке нет никакого аргумента. Glyph компилирует чтение по индексу в вызов <code>__glyph_index(u, "exec")</code>. Так чтение за концом массива бросает <code>RangeError</code> с указанием индекса. Обычный JavaScript вернул бы <code>undefined</code> и упал бы где-нибудь позже. <code>tsc</code> прав, что ключ неверный, но описывает ошибку в терминах функции, которую вы не писали.
+        </p>
+        <p>
+          Чтобы проверять ключи самим, сначала нужна была одна вещь. До 0.1.184 собственная проверка Glyph вообще не знала тип чтения по индексу, поэтому ключ или элемент не с чем было сравнивать. Это компилировалось с <code>--no-tsc</code> в 0.1.183:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">names.glyph</span>
+<pre data-check="expect-error E0204">module names
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  return xs[0]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.183, glyph check --no-tsc (код выхода 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.184, glyph check --no-tsc (код выхода 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ names:4:10 ]
+   │
+ 4 │   return xs[0]
+   │          ──┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.184 дал <code>xs[i]</code> на <code>Array&lt;E&gt;</code> тип <code>E</code>, а <code>m[k]</code> на <code>Record&lt;K, V&gt;</code> тип <code>V</code>. Проверка ключей в 0.1.199 построена на том же коде.
+        </p>
+
+        <h2 class="block-label">Какую ошибку сообщать</h2>
+        <p>
+          В Glyph уже была ошибка о чтении из словаря. E0224 отклоняет <code>m[k]</code> на <code>Record&lt;K, V&gt;</code>, потому что ключа может не быть, и направляет к <code>record.get</code>, который возвращает <code>Option</code>. Первым вариантом было включить неверные ключи в E0224, и мы от него отказались. Ключ, которого может не быть, и ключ вне типа ключей словаря это разные ошибки с разными исправлениями. Вторым вариантом был новый код ошибки. От него тоже отказались, потому что исправление такое же, как при любом другом несовпадении типов: передать значение объявленного типа. Поэтому неверный ключ даёт E0204, ошибку несовпадения типов. Она подчёркивает ключ и добавляет примечание с типом ключа.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc perms.glyph (код выхода 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ perms:6:9 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Это относится и к ключу в переменной, и к литералу. <code>string</code>, пришедший снаружи, не является <code>Mode</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flags.glyph</span>
+<pre data-check="expect-error E0204">module flags
+
+type Mode = "read" | "write"
+
+pub fn set_from_input(m: Record&lt;Mode, number&gt;, key: string) -&gt; void {
+  mut m[key] = 1
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (код выхода 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `string`
+   ╭─[ flags:6:9 ]
+   │
+ 6 │   mut m[key] = 1
+   │         ─┬─  
+   │          ╰─── type mismatch: expected `Mode`, found `string`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Когда чтение неверно в обоих смыслах, сообщаются обе ошибки, потому что исправлений два:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+type Mode = "read" | "write"
+
+pub fn count(m: Record&lt;Mode, number&gt;) -&gt; number {
+  return m["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (код выхода 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ both:6:12 ]
+   │
+ 6 │   return m["exec"]
+   │            ───┬──  
+   │               ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+[E0224] Error: typecheck: `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   ╭─[ both:6:10 ]
+   │
+ 6 │   return m["exec"]
+   │          ────┬────  
+   │              ╰────── `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   │ 
+   │ Help: Use `record.get(map, "key")`, which returns `Option&lt;V&gt;` so the absent case has somewhere to go. `record.has` tests for the key alone.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0224 (or run `glyph --explain E0224`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Совпадение с tsc ключ в ключ</h2>
+        <p>
+          Проверка, которая работает до <code>tsc</code>, должна с ним соглашаться. Если она отклоняет ключ, который <code>tsc</code> принимает, она ломает правильную программу. Если она пропускает ключ, который <code>tsc</code> отклоняет, вы снова получаете сообщение о вспомогательной функции. Поэтому для массивов вопрос был в том, какие строки считаются числами.
+        </p>
+        <p>
+          Первая версия проверки спрашивала, разбирается ли строка как конечное число. Это неверно в обе стороны. Она отклоняет <code>"Infinity"</code> и <code>"NaN"</code>, которые <code>tsc</code> принимает, и пропускает <code>"01"</code>, <code>"1e3"</code> и <code>"-0"</code>, которые <code>tsc</code> отклоняет. Мы заменили её собственным тестом TypeScript, <code>String(Number(s)) === s</code>. Для этого компилятор должен форматировать число в точности как JavaScript (где начинается экспонента, <code>+</code> в <code>1e+21</code>). Форматирование чисел с плавающей точкой в Rust следует другим правилам, поэтому компилятор несёт свою копию правил JavaScript. Табличный тест хранит каждый ключ из первого раздела рядом с вердиктом, который даёт ему <code>tsc</code> 6.0.3.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cells.glyph</span>
+<pre data-check="expect-error E0204">module cells
+
+pub fn fill(v: Array&lt;string&gt;) -&gt; void {
+  mut v["1e+21"] = "x"
+  mut v["1e21"] = "x"
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (код выхода 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check --no-tsc (код выхода 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ cells:5:9 ]
+   │
+ 5 │   mut v["1e21"] = "x"
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Index an array with a number. To look a value up by a string, keep it in a `Record` map.
+   │ 
+   │ Note: an array is indexed by a number
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Строка 4 проходит, строка 5 отклоняется, так же как делит их <code>tsc</code>. Массив также принимает строку с именем одного из своих членов, например <code>v["length"]</code>, потому что так делает <code>tsc</code>.
+        </p>
+
+        <h2 class="block-label">Один ключ, два вердикта</h2>
+        <p>
+          Работа над проверкой ключей выявила проблему, которая существовала и раньше. Вспомогательная функция, в которую компилируется чтение, объявлена так:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph-prelude.d.ts, как его генерирует 0.1.199</span>
+<pre>/// A bounds-checked read (G30). Typed to preserve exactly what `c[k]` would
+/// have, so wrapping an index changes when it fails and not what it is.
+declare function __glyph_index&lt;C, K extends keyof C&gt;(container: C, index: K): C[K];</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Комментарий верен не для каждого ключа. <code>keyof string[]</code> не содержит числовых строк, а <code>keyof Record&lt;string, V&gt;</code> это <code>string</code> без <code>number</code>. Поэтому чтение через вспомогательную функцию отклоняет ключи, которые прямое <code>c[k]</code> принимает. Запись генерируется как обычное присваивание, и такой проблемы у неё нет. Тот же ключ в том же массиве, сначала запись, потом чтение:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+pub fn put(v: Array&lt;string&gt;) -&gt; void {
+  mut v["0"] = "x"
+}
+
+pub fn get(v: Array&lt;string&gt;) -&gt; unknown {
+  return v["0"]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">TypeScript, который для этого генерирует 0.1.199</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return __glyph_index(v, "0");
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (код выхода 1; с --no-tsc код выхода 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   ╭─[ rows:8:12 ]
+   │
+ 8 │   return v["0"]
+   │            ─┬─  
+   │             ╰─── Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Обычный TypeScript принимает оба, а также числовой ключ на <code>Record&lt;string, V&gt;</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">direct.ts: tsc --strict --noEmit --target es2022 direct.ts завершается с кодом 0 без вывода</span>
+<pre>const v: string[] = ["a"];
+const rs: Record&lt;string, unknown&gt; = {};
+
+v["0"] = "x";
+const a: string = v["0"];
+rs[1] = "y";
+const b: unknown = rs[1];
+console.log(a, b);</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Сделать это согласованным можно было двумя способами. Первый: пусть проверка Glyph отклоняет эти ключи при чтении, чтобы ошибка хотя бы появлялась рано, на ключе, в редакторе. Это меньшее изменение, и мы от него отказались. Тот же ключ в том же массиве тогда принимался бы при записи и отклонялся при чтении. И этот отказ не соответствовал бы ничему, что отклоняет TypeScript. Его единственной причиной была бы наша собственная вспомогательная функция. Мы потратили 0.1.56 и 0.1.57 на удаление проверок, результат которых зависел от того, как вы импортировали union. Правило, ответ которого зависит от того, читаете вы ячейку или пишете в неё, это дефект того же рода.
+        </p>
+        <p>
+          Второй способ вышел в 0.1.200: исправить вспомогательную функцию. Перед тем как её писать, мы поставили четыре условия:
+        </p>
+        <ul>
+          <li>Сгенерированное чтение принимает в точности те ключи, которые принимает <code>c[k]</code> с <code>--strict</code>, и имеет тот же тип.</li>
+          <li><code>c</code> и <code>k</code> вычисляются по одному разу, в порядке исходного кода.</li>
+          <li>Проверка границ массивов по-прежнему выполняется.</li>
+          <li>Тест прогоняет таблицу контейнеров (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, тип записи) и ключей через <code>tsc</code> дважды: как прямое <code>c[k]</code> и как сгенерированное чтение. Он требует от обоих одинакового вердикта и типа. <code>"exec"</code> на <code>Record&lt;Mode, V&gt;</code> есть в таблице и должен оставаться отклонённым.</li>
+        </ul>
+        <p>
+          Было две реализации-кандидата: перегрузки вспомогательной функции или передача ключа через отдельную функцию проверки. Сначала попробовали перегрузки, и таблица их отвергла. Они принимали <code>"exec"</code> на <code>Record&lt;Mode, V&gt;</code> и <code>v["01"]</code> на массиве, а прямое чтение отклоняет оба. Поэтому 0.1.200 генерирует чтение как прямое чтение, и через проверку проходит только ключ. Проверка возвращает его с его собственным типом. Тогда <code>tsc</code> судит чтение в точности так же, как <code>c[k]</code>, и тот же файл проходит:
+        </p>
+      </div>
+
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">TypeScript, который 0.1.200 генерирует для rows.glyph</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return v[__glyph_key(v, "0")];
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (код выхода 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Таблица выросла до 7 контейнеров на 31 ключ, среди контейнеров есть кортеж и <code>ReadonlyArray</code>. Она запускается в наборе тестов. Если позднее изменение вспомогательной функции даст любой ячейке другой вердикт, сборка упадёт.
+        </p>
+
+        <h2 class="block-label">Чего это стоило</h2>
+        <p>
+          0.1.199 помечен Breaking: он отклоняет программы, которые принимал 0.1.198. Мы устанавливаем это, запуская обе версии на одном файле. <code>perms.glyph</code> выше завершается с кодом 0 в <code>check --no-tsc</code> выпуска 0.1.198 и с кодом 1 в 0.1.199. При полном <code>check</code> код 1 в обоих: TS7053 до и E0204 после. Значит, проект, сборка которого запускает <code>tsc</code>, на этих программах уже был красным. Изменилось то, что быстрая проверка и редактор теперь говорят об этом, и ошибка указывает на ключ. Заметки к выпуску фиксируют прогон по 379 тестовым программам, которые проект держит для этой цели. Ни одна программа не изменила код выхода между двумя версиями.
+        </p>
+        <p>
+          0.1.184, который типизировал чтение по индексу, был ломающим так же, только для <code>--no-tsc</code>. 0.1.200 расширил то, что принимает чтение, и прогон обеих версий нашёл одну программу, которую он отклоняет, а 0.1.199 принимал. Старая вспомогательная функция пропускала литеральный индекс за концом кортежа, а прямое чтение нет:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error TS2493">module pair
+
+type Pair = extern_ts("[number, string]")
+
+pub fn third(t: Pair) -&gt; unknown {
+  return t[2]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (код выхода 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (код выхода 1)</span>
+<pre>[TS2493] Error: tsc: Tuple type 'Pair' of length '2' has no element at index '2'.
+   ╭─[ pair:6:12 ]
+   │
+ 6 │   return t[2]
+   │            ┬  
+   │            ╰── Tuple type 'Pair' of length '2' has no element at index '2'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Поэтому 0.1.200 тоже помечен Breaking, только для этого случая. <code>check --no-tsc</code> даёт одинаковый ответ в обеих версиях.
+        </p>
+        <p>
+          У него был и побочный эффект, который мы не поймали до выхода. Когда чтение генерируется напрямую, <code>xs["push"](4)</code> выполнялся как метод и менял <code>xs</code> без <code>mut</code>. В 0.1.199 вспомогательная функция возвращала метод без привязки, и его вызов бросал <code>TypeError</code>. Ни одна из проверок не сообщала об этом ни в одной версии. 0.1.202 отклоняет вызов метода через строковый индекс (E0234), так что у метода одна запись.
+        </p>
+
+        <h2 class="block-label">Что ещё открыто</h2>
+        <p>
+          Некоторые ключи не проверяются вовсе. Словарь с ключом уточнённого типа или параметра типа, тип ключа, который проверка не может прочитать, и ключ, тип которого проверка не знает, остаются на <code>tsc</code>.
+        </p>
+
+        <h2 class="block-label">Попробуйте</h2>
+        <p>
+          Словарь с ключами из union, запись через функцию и напрямую, затем вывод:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/io
+
+type Mode = "read" | "write"
+
+fn grant(counts: Record&lt;Mode, number&gt;, mode: Mode) -&gt; void {
+  mut counts[mode] = 1
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let counts: Record&lt;Mode, number&gt; = { read: 0, write: 0 }
+  grant(counts, "write")
+  mut counts["read"] = 2
+  for mode, n in counts {
+    io.println("${mode} = ${n}")
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 0)</span>
+<pre>read = 2
+write = 1</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Добавьте <code>mut counts["exec"] = 1</code> после строки с <code>"read"</code> и запустите снова:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+    ╭─[ main:15:14 ]
+    │
+ 15 │   mut counts["exec"] = 1
+    │              ───┬──  
+    │                 ╰──── type mismatch: expected `Mode`, found `"exec"`
+    │ 
+    │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+    │ 
+    │ Note: `counts`'s keys are `Mode`
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph run: build failed; 1 diagnostic(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph run</code> требует установленных <code>tsx</code> и <code>typescript</code>. Шаги установки есть на странице <a href="/start/">Начать здесь</a>. Заметки к выпускам <a href="/versions/2026-11/#0.1.184">0.1.184</a>, <a href="/versions/2026-12/#0.1.199">0.1.199</a>, <a href="/versions/2026-12/#0.1.200">0.1.200</a> и <a href="/versions/2026-12/#0.1.202">0.1.202</a> говорят, что изменил каждый выпуск. Само правило описано как D79 в <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">спецификации</a>.
+        </p>
+      </div>

@@ -1,0 +1,50 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/index.html",
+  "locale": "ru",
+  "source_hash": "1184def4e3b94387",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Diary · how Glyph's design decisions were made · Glyph",
+      "tr": "Дневник · как принимались проектные решения Glyph · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "One post per design decision in Glyph, written for TypeScript engineers: the TypeScript behavior it starts from, the options, what was rejected and why, and what it cost.",
+      "tr": "По посту на каждое проектное решение Glyph для инженеров TypeScript: исходное поведение TypeScript, варианты, что отклонили и почему, и чего это стоило."
+    },
+    {
+      "id": "h-bc64125d",
+      "kind": "html",
+      "en": "Diary",
+      "tr": "Дневник"
+    },
+    {
+      "id": "h-c1202c9b",
+      "kind": "html",
+      "en": "How the decisions <span class=\"accent\">were made</span>.",
+      "tr": "Как <span class=\"accent\">принимались</span> решения."
+    },
+    {
+      "id": "h-d28ce7bf",
+      "kind": "html",
+      "en": "Each post follows one decision from the TypeScript behavior it starts from to what shipped: the options we had, the one we turned down and why, whether it broke anyone's build, and what is still open. A post can span several releases; it says which ones. You don't need to know Glyph to read them.",
+      "tr": "Каждый пост прослеживает одно решение от поведения TypeScript, с которого оно начинается, до того, что вышло. В нём есть варианты, которые у нас были, вариант, который мы отклонили, и почему. Сказано, сломало ли решение чью-то сборку и что ещё открыто. Пост может охватывать несколько выпусков и называет их. Чтобы читать посты, знать Glyph не нужно."
+    },
+    {
+      "id": "h-64fc284e",
+      "kind": "html",
+      "en": "The release-by-release record is on <a href=\"/versions/\">Versions</a>. Posts are also in an <a href=\"/diary/feed.xml\">Atom feed</a>.",
+      "tr": "Запись по каждому выпуску есть на странице <a href=\"/versions/\">Версии</a>. Посты также доступны в <a href=\"/diary/feed.xml\">ленте Atom</a>."
+    },
+    {
+      "id": "h-89a55f4d",
+      "kind": "html",
+      "en": "Posts, newest first",
+      "tr": "Посты, сначала новые"
+    }
+  ]
+}

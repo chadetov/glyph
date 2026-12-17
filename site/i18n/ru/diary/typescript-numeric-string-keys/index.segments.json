@@ -1,0 +1,440 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/typescript-numeric-string-keys/index.html",
+  "locale": "ru",
+  "source_hash": "efdce863a3ca1b3d",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why TypeScript accepts v[\"1e+21\"] and rejects v[\"1e21\"] · Glyph",
+      "tr": "Почему TypeScript принимает v[\"1e+21\"] и отклоняет v[\"1e21\"] · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.",
+      "tr": "Массив в TypeScript принимает строковый ключ, только если String(Number(s)) === s. Как Glyph сам проверяет ключи индекса и от какого отказа на чтение он отказался."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Куда дальше"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Рекомендуем"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Установите Glyph и запустите программу"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "Начать здесь"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "Ещё из дневника"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "По посту на каждое проектное решение, сначала новые."
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.title",
+      "kind": "ns.title",
+      "en": "The 0.1.199 release notes",
+      "tr": "Заметки к выпуску 0.1.199"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "kind": "ns.desc",
+      "en": "What shipped, with the probes and the breaking-change measurement.",
+      "tr": "Что вышло, с пробами и измерением ломающих изменений."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "Дневник &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-b69632ad",
+      "kind": "html",
+      "en": "Why TypeScript accepts <code>v[\"1e+21\"]</code> and rejects <code>v[\"1e21\"]</code>",
+      "tr": "Почему TypeScript принимает <code>v[\"1e+21\"]</code> и отклоняет <code>v[\"1e21\"]</code>"
+    },
+    {
+      "id": "h-0a4f2b66",
+      "kind": "html",
+      "en": "TypeScript lets you index an array with a string only when that string is exactly how JavaScript prints the number it stands for. Glyph compiles to TypeScript and used to leave index keys for <code>tsc</code> to judge. Since 0.1.199 it checks every index key itself, on reads and writes, by the same rule. This post is about how that rule was settled, an option we turned down, and the fix to the emitted code that followed in 0.1.200.",
+      "tr": "TypeScript разрешает индексировать массив строкой, только если эта строка в точности совпадает с тем, как JavaScript печатает соответствующее число. Glyph компилируется в TypeScript и раньше оставлял ключи индекса на суд <code>tsc</code>. С 0.1.199 он сам проверяет каждый ключ индекса, при чтении и записи, по тому же правилу. Этот пост о том, как было установлено это правило, о варианте, от которого мы отказались, и об исправлении сгенерированного кода в 0.1.200."
+    },
+    {
+      "id": "h-3c9ac1b1",
+      "kind": "html",
+      "en": "The rule TypeScript uses",
+      "tr": "Правило, которое использует TypeScript"
+    },
+    {
+      "id": "h-54a2c8d6",
+      "kind": "html",
+      "en": "Here are nine writes into a <code>string[]</code>, checked with <code>tsc</code> 6.0.3 under <code>--strict</code>. The first five are accepted. The last four are TS7015.",
+      "tr": "Вот девять записей в <code>string[]</code>, проверенных <code>tsc</code> 6.0.3 с <code>--strict</code>. Первые пять принимаются. Последние четыре дают TS7015."
+    },
+    {
+      "id": "h-be6cb5cd",
+      "kind": "html",
+      "en": "A string key on an array counts as a numeric index when it is a numeric name: turn it into a number and back into a string, and you get the same string. In code, <code>String(Number(s)) === s</code>. Node shows the round trip for each key above:",
+      "tr": "Строковый ключ массива считается числовым индексом, если это числовое имя: превратите его в число и обратно в строку, и получится та же строка. В коде это <code>String(Number(s)) === s</code>. Node показывает этот круговой путь для каждого ключа выше:"
+    },
+    {
+      "id": "h-d40f691b",
+      "kind": "html",
+      "en": "each key, then String(Number(key)), then whether they match",
+      "tr": "каждый ключ, затем String(Number(key)), затем совпадают ли они"
+    },
+    {
+      "id": "h-ff2d75f5",
+      "kind": "html",
+      "en": "<code>\"1e21\"</code> fails because JavaScript prints that number as <code>\"1e+21\"</code>. <code>\"-0\"</code> fails because <code>String(-0)</code> is <code>\"0\"</code>. <code>\"NaN\"</code> and <code>\"Infinity\"</code> pass, because those are the strings JavaScript prints for those values. None of this is a mistake on TypeScript's part: an object key is always a string at runtime, and <code>v[\"1e+21\"]</code> and <code>v[1e21]</code> name the same property while <code>v[\"1e21\"]</code> names another one.",
+      "tr": "<code>\"1e21\"</code> не проходит, потому что JavaScript печатает это число как <code>\"1e+21\"</code>. <code>\"-0\"</code> не проходит, потому что <code>String(-0)</code> это <code>\"0\"</code>. <code>\"NaN\"</code> и <code>\"Infinity\"</code> проходят, потому что именно эти строки JavaScript печатает для этих значений. Ошибки TypeScript здесь нет. Ключ объекта во время выполнения всегда строка. <code>v[\"1e+21\"]</code> и <code>v[1e21]</code> обозначают одно и то же свойство, а <code>v[\"1e21\"]</code> другое."
+    },
+    {
+      "id": "h-e928f2bb",
+      "kind": "html",
+      "en": "On a map whose keys are a union of strings, the check is simpler: the key has to be one of them.",
+      "tr": "Для словаря, ключи которого это объединение строк, проверка проще: ключ должен быть одной из них."
+    },
+    {
+      "id": "h-eabaf78c",
+      "kind": "html",
+      "en": "Why Glyph checks the key itself",
+      "tr": "Почему Glyph проверяет ключ сам"
+    },
+    {
+      "id": "h-da88f75b",
+      "kind": "html",
+      "en": "Glyph is a language that compiles to TypeScript. <code>glyph build</code> and <code>glyph check</code> run <code>tsc --strict</code> on the output, so a bad key was always caught in the end. Here is the same map write in Glyph under 0.1.198, the last release that left the key to <code>tsc</code>:",
+      "tr": "Glyph это язык, который компилируется в TypeScript. <code>glyph build</code> и <code>glyph check</code> запускают <code>tsc --strict</code> на результате, поэтому неверный ключ в конце концов всегда ловился. Вот та же запись в словарь на Glyph в 0.1.198, последнем выпуске, который оставлял ключ на <code>tsc</code>:"
+    },
+    {
+      "id": "h-b300a79e",
+      "kind": "html",
+      "en": "0.1.198, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.198, glyph check --no-tsc (код выхода 0)"
+    },
+    {
+      "id": "h-4dfa637b",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1)",
+      "tr": "0.1.198, glyph check (код выхода 1)"
+    },
+    {
+      "id": "h-767ee469",
+      "kind": "html",
+      "en": "That left two problems. The first is that not every check runs <code>tsc</code>. <code>glyph check --no-tsc</code> exists because it is fast, and the language server in your editor checks without <code>tsc</code> too. Both said nothing here. The second is that <code>tsc</code> judges the TypeScript Glyph emits, so its message describes that code. A read shows it more plainly than a write:",
+      "tr": "Оставались две проблемы. Первая: не каждая проверка запускает <code>tsc</code>. <code>glyph check --no-tsc</code> существует, потому что он быстрый, и языковой сервер в редакторе тоже проверяет без <code>tsc</code>. Оба здесь молчали. Вторая: <code>tsc</code> судит TypeScript, который генерирует Glyph, поэтому его сообщение описывает тот код. На чтении это видно яснее, чем на записи:"
+    },
+    {
+      "id": "h-8896dbfb",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.198, glyph check (код выхода 1; с --no-tsc код выхода 0)"
+    },
+    {
+      "id": "h-74b5713c",
+      "kind": "html",
+      "en": "There is no argument in that line. Glyph compiles an index read to a call, <code>__glyph_index(u, \"exec\")</code>, so that a read past the end of an array throws a <code>RangeError</code> naming the index, where plain JavaScript would hand back <code>undefined</code> and fail somewhere later. <code>tsc</code> is right that the key is wrong, and it describes the mistake in terms of a function you never wrote.",
+      "tr": "В той строке нет никакого аргумента. Glyph компилирует чтение по индексу в вызов <code>__glyph_index(u, \"exec\")</code>. Так чтение за концом массива бросает <code>RangeError</code> с указанием индекса. Обычный JavaScript вернул бы <code>undefined</code> и упал бы где-нибудь позже. <code>tsc</code> прав, что ключ неверный, но описывает ошибку в терминах функции, которую вы не писали."
+    },
+    {
+      "id": "h-139065e8",
+      "kind": "html",
+      "en": "Checking keys ourselves needed one thing first. Until 0.1.184, Glyph's own checker did not know the type of an index read at all, so there was nothing to compare a key or an element against. This compiled under <code>--no-tsc</code> in 0.1.183:",
+      "tr": "Чтобы проверять ключи самим, сначала нужна была одна вещь. До 0.1.184 собственная проверка Glyph вообще не знала тип чтения по индексу, поэтому ключ или элемент не с чем было сравнивать. Это компилировалось с <code>--no-tsc</code> в 0.1.183:"
+    },
+    {
+      "id": "h-b41fb138",
+      "kind": "html",
+      "en": "0.1.183, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.183, glyph check --no-tsc (код выхода 0)"
+    },
+    {
+      "id": "h-f18c89ee",
+      "kind": "html",
+      "en": "0.1.184, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.184, glyph check --no-tsc (код выхода 1)"
+    },
+    {
+      "id": "h-62d5b831",
+      "kind": "html",
+      "en": "0.1.184 gave <code>xs[i]</code> on an <code>Array&lt;E&gt;</code> the type <code>E</code>, and <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> the type <code>V</code>. The key check in 0.1.199 is built on the same code.",
+      "tr": "0.1.184 дал <code>xs[i]</code> на <code>Array&lt;E&gt;</code> тип <code>E</code>, а <code>m[k]</code> на <code>Record&lt;K, V&gt;</code> тип <code>V</code>. Проверка ключей в 0.1.199 построена на том же коде."
+    },
+    {
+      "id": "h-a4215270",
+      "kind": "html",
+      "en": "Which error to report",
+      "tr": "Какую ошибку сообщать"
+    },
+    {
+      "id": "h-a624ebb0",
+      "kind": "html",
+      "en": "Glyph already had an error about map reads. E0224 refuses <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> because the key may not be there, and points you at <code>record.get</code>, which returns an <code>Option</code>. Folding wrong keys into E0224 was the first option, and we turned it down: a key that may be absent and a key outside the map's key type are different mistakes with different fixes. A new error code was the second option, also turned down, because the fix is the same as for any other type mismatch: pass a value of the declared type. So a wrong key is E0204, the type mismatch error, underlined at the key, with a note that names the key type.",
+      "tr": "В Glyph уже была ошибка о чтении из словаря. E0224 отклоняет <code>m[k]</code> на <code>Record&lt;K, V&gt;</code>, потому что ключа может не быть, и направляет к <code>record.get</code>, который возвращает <code>Option</code>. Первым вариантом было включить неверные ключи в E0224, и мы от него отказались. Ключ, которого может не быть, и ключ вне типа ключей словаря это разные ошибки с разными исправлениями. Вторым вариантом был новый код ошибки. От него тоже отказались, потому что исправление такое же, как при любом другом несовпадении типов: передать значение объявленного типа. Поэтому неверный ключ даёт E0204, ошибку несовпадения типов. Она подчёркивает ключ и добавляет примечание с типом ключа."
+    },
+    {
+      "id": "h-09491803",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc perms.glyph (exit 1)",
+      "tr": "0.1.199, glyph check --no-tsc perms.glyph (код выхода 1)"
+    },
+    {
+      "id": "h-5b02577d",
+      "kind": "html",
+      "en": "It applies to a key held in a variable as well as to a literal. A <code>string</code> coming in from outside is not a <code>Mode</code>:",
+      "tr": "Это относится и к ключу в переменной, и к литералу. <code>string</code>, пришедший снаружи, не является <code>Mode</code>:"
+    },
+    {
+      "id": "h-46f2bb61",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.199, glyph check --no-tsc (код выхода 1)"
+    },
+    {
+      "id": "h-6e9e5f2c",
+      "kind": "html",
+      "en": "When a read is wrong both ways, both errors are reported, since there are two fixes to make:",
+      "tr": "Когда чтение неверно в обоих смыслах, сообщаются обе ошибки, потому что исправлений два:"
+    },
+    {
+      "id": "h-ff208c3c",
+      "kind": "html",
+      "en": "Matching tsc key for key",
+      "tr": "Совпадение с tsc ключ в ключ"
+    },
+    {
+      "id": "h-001003dc",
+      "kind": "html",
+      "en": "A check that runs before <code>tsc</code> has to agree with it. If it refuses a key <code>tsc</code> accepts, it breaks a correct program. If it lets through a key <code>tsc</code> refuses, you are back to the message about the helper. So for arrays the question was which strings count as numbers.",
+      "tr": "Проверка, которая работает до <code>tsc</code>, должна с ним соглашаться. Если она отклоняет ключ, который <code>tsc</code> принимает, она ломает правильную программу. Если она пропускает ключ, который <code>tsc</code> отклоняет, вы снова получаете сообщение о вспомогательной функции. Поэтому для массивов вопрос был в том, какие строки считаются числами."
+    },
+    {
+      "id": "h-3b6805e1",
+      "kind": "html",
+      "en": "The first version of the check asked whether the string parses as a finite number. That is wrong in both directions. It refuses <code>\"Infinity\"</code> and <code>\"NaN\"</code>, which <code>tsc</code> accepts, and it lets through <code>\"01\"</code>, <code>\"1e3\"</code> and <code>\"-0\"</code>, which <code>tsc</code> refuses. We replaced it with TypeScript's own test, <code>String(Number(s)) === s</code>. Doing that in the compiler means formatting a number exactly the way JavaScript does (where the exponent starts, the <code>+</code> in <code>1e+21</code>). Rust's float formatting follows different rules, so the compiler carries its own copy of JavaScript's. A table test holds every key from the first section next to the verdict <code>tsc</code> 6.0.3 gives it.",
+      "tr": "Первая версия проверки спрашивала, разбирается ли строка как конечное число. Это неверно в обе стороны. Она отклоняет <code>\"Infinity\"</code> и <code>\"NaN\"</code>, которые <code>tsc</code> принимает, и пропускает <code>\"01\"</code>, <code>\"1e3\"</code> и <code>\"-0\"</code>, которые <code>tsc</code> отклоняет. Мы заменили её собственным тестом TypeScript, <code>String(Number(s)) === s</code>. Для этого компилятор должен форматировать число в точности как JavaScript (где начинается экспонента, <code>+</code> в <code>1e+21</code>). Форматирование чисел с плавающей точкой в Rust следует другим правилам, поэтому компилятор несёт свою копию правил JavaScript. Табличный тест хранит каждый ключ из первого раздела рядом с вердиктом, который даёт ему <code>tsc</code> 6.0.3."
+    },
+    {
+      "id": "h-e7f68082",
+      "kind": "html",
+      "en": "Line 4 passes and line 5 is refused, the same split <code>tsc</code> makes. An array also accepts a string naming one of its own members, such as <code>v[\"length\"]</code>, because <code>tsc</code> does.",
+      "tr": "Строка 4 проходит, строка 5 отклоняется, так же как делит их <code>tsc</code>. Массив также принимает строку с именем одного из своих членов, например <code>v[\"length\"]</code>, потому что так делает <code>tsc</code>."
+    },
+    {
+      "id": "h-8999e2a7",
+      "kind": "html",
+      "en": "One key, two verdicts",
+      "tr": "Один ключ, два вердикта"
+    },
+    {
+      "id": "h-122c2574",
+      "kind": "html",
+      "en": "Building the key check turned up a problem that predates it. The helper a read compiles to is declared like this:",
+      "tr": "Работа над проверкой ключей выявила проблему, которая существовала и раньше. Вспомогательная функция, в которую компилируется чтение, объявлена так:"
+    },
+    {
+      "id": "h-984ca237",
+      "kind": "html",
+      "en": "glyph-prelude.d.ts, as emitted by 0.1.199",
+      "tr": "glyph-prelude.d.ts, как его генерирует 0.1.199"
+    },
+    {
+      "id": "h-61afcdbb",
+      "kind": "html",
+      "en": "The comment is not true for every key. <code>keyof string[]</code> holds no numeric strings, and <code>keyof Record&lt;string, V&gt;</code> is <code>string</code> with no <code>number</code> in it. So a read through the helper refuses keys that a direct <code>c[k]</code> accepts. A write is emitted as a plain assignment and has no such problem. The same key on the same array, written and then read:",
+      "tr": "Комментарий верен не для каждого ключа. <code>keyof string[]</code> не содержит числовых строк, а <code>keyof Record&lt;string, V&gt;</code> это <code>string</code> без <code>number</code>. Поэтому чтение через вспомогательную функцию отклоняет ключи, которые прямое <code>c[k]</code> принимает. Запись генерируется как обычное присваивание, и такой проблемы у неё нет. Тот же ключ в том же массиве, сначала запись, потом чтение:"
+    },
+    {
+      "id": "h-53a6ee3a",
+      "kind": "html",
+      "en": "the TypeScript 0.1.199 emits for it",
+      "tr": "TypeScript, который для этого генерирует 0.1.199"
+    },
+    {
+      "id": "h-15440795",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.199, glyph check (код выхода 1; с --no-tsc код выхода 0)"
+    },
+    {
+      "id": "h-e424b0f4",
+      "kind": "html",
+      "en": "Plain TypeScript accepts both, along with a number key on a <code>Record&lt;string, V&gt;</code>:",
+      "tr": "Обычный TypeScript принимает оба, а также числовой ключ на <code>Record&lt;string, V&gt;</code>:"
+    },
+    {
+      "id": "h-4c877919",
+      "kind": "html",
+      "en": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts exits 0 with no output",
+      "tr": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts завершается с кодом 0 без вывода"
+    },
+    {
+      "id": "h-128b316c",
+      "kind": "html",
+      "en": "There were two ways to make this consistent. The first was to have Glyph's checker refuse these keys on reads, so the error would at least come early, at the key, in the editor. It is the smaller change, and we turned it down. The same key on the same array would then be accepted when written and refused when read, and the refusal would not correspond to anything TypeScript refuses; its only cause would be our own helper. We spent 0.1.56 and 0.1.57 removing checks whose result depended on how you happened to import a union. A rule whose answer depends on whether you read or write the slot is the same kind of defect.",
+      "tr": "Сделать это согласованным можно было двумя способами. Первый: пусть проверка Glyph отклоняет эти ключи при чтении, чтобы ошибка хотя бы появлялась рано, на ключе, в редакторе. Это меньшее изменение, и мы от него отказались. Тот же ключ в том же массиве тогда принимался бы при записи и отклонялся при чтении. И этот отказ не соответствовал бы ничему, что отклоняет TypeScript. Его единственной причиной была бы наша собственная вспомогательная функция. Мы потратили 0.1.56 и 0.1.57 на удаление проверок, результат которых зависел от того, как вы импортировали union. Правило, ответ которого зависит от того, читаете вы ячейку или пишете в неё, это дефект того же рода."
+    },
+    {
+      "id": "h-6b43d497",
+      "kind": "html",
+      "en": "The second way, which shipped in 0.1.200, was to fix the helper. Before writing it we set four conditions it had to meet:",
+      "tr": "Второй способ вышел в 0.1.200: исправить вспомогательную функцию. Перед тем как её писать, мы поставили четыре условия:"
+    },
+    {
+      "id": "h-29473ce2",
+      "kind": "html",
+      "en": "The emitted read accepts exactly the keys <code>c[k]</code> accepts under <code>--strict</code>, and has the same type.",
+      "tr": "Сгенерированное чтение принимает в точности те ключи, которые принимает <code>c[k]</code> с <code>--strict</code>, и имеет тот же тип."
+    },
+    {
+      "id": "h-b0d0cd19",
+      "kind": "html",
+      "en": "<code>c</code> and <code>k</code> are each evaluated once, in source order.",
+      "tr": "<code>c</code> и <code>k</code> вычисляются по одному разу, в порядке исходного кода."
+    },
+    {
+      "id": "h-b351c39d",
+      "kind": "html",
+      "en": "The bounds check on arrays still runs.",
+      "tr": "Проверка границ массивов по-прежнему выполняется."
+    },
+    {
+      "id": "h-bee1b22e",
+      "kind": "html",
+      "en": "A test runs a table of containers (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, a record type) and keys through <code>tsc</code> twice, as a direct <code>c[k]</code> and as the emitted read, and requires the same verdict and type from both. <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> is in the table and has to stay refused.",
+      "tr": "Тест прогоняет таблицу контейнеров (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, тип записи) и ключей через <code>tsc</code> дважды: как прямое <code>c[k]</code> и как сгенерированное чтение. Он требует от обоих одинакового вердикта и типа. <code>\"exec\"</code> на <code>Record&lt;Mode, V&gt;</code> есть в таблице и должен оставаться отклонённым."
+    },
+    {
+      "id": "h-e0024f99",
+      "kind": "html",
+      "en": "There were two candidate implementations: overloads on the helper, or passing the key through a separate check function. Overloads were tried first, and the table rejected them: they accepted <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> and <code>v[\"01\"]</code> on an array, both of which a direct read refuses. So 0.1.200 emits a read as the direct read, and only the key goes through the check, which hands it back with its own type. <code>tsc</code> then judges the read exactly as it judges <code>c[k]</code>, and the same file passes:",
+      "tr": "Было две реализации-кандидата: перегрузки вспомогательной функции или передача ключа через отдельную функцию проверки. Сначала попробовали перегрузки, и таблица их отвергла. Они принимали <code>\"exec\"</code> на <code>Record&lt;Mode, V&gt;</code> и <code>v[\"01\"]</code> на массиве, а прямое чтение отклоняет оба. Поэтому 0.1.200 генерирует чтение как прямое чтение, и через проверку проходит только ключ. Проверка возвращает его с его собственным типом. Тогда <code>tsc</code> судит чтение в точности так же, как <code>c[k]</code>, и тот же файл проходит:"
+    },
+    {
+      "id": "h-f23efcbe",
+      "kind": "html",
+      "en": "the TypeScript 0.1.200 emits for rows.glyph",
+      "tr": "TypeScript, который 0.1.200 генерирует для rows.glyph"
+    },
+    {
+      "id": "h-0dcd9bf0",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 0)",
+      "tr": "0.1.200, glyph check (код выхода 0)"
+    },
+    {
+      "id": "h-815b6d38",
+      "kind": "html",
+      "en": "The table grew to 7 containers by 31 keys, a tuple and a <code>ReadonlyArray</code> among them, and it runs in the test suite, so a later change to the helper that gives any cell a different verdict fails the build.",
+      "tr": "Таблица выросла до 7 контейнеров на 31 ключ, среди контейнеров есть кортеж и <code>ReadonlyArray</code>. Она запускается в наборе тестов. Если позднее изменение вспомогательной функции даст любой ячейке другой вердикт, сборка упадёт."
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "Чего это стоило"
+    },
+    {
+      "id": "h-7adf366e",
+      "kind": "html",
+      "en": "0.1.199 is marked Breaking: it refuses programs that 0.1.198 accepted. We establish that by running both versions on the same file. <code>perms.glyph</code> above exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199's. Under the full <code>check</code> it exits 1 under both, TS7053 before and E0204 after. So a project whose build runs <code>tsc</code> was already red on these programs. What changed is that the fast check and the editor now say so, and the error points at the key. The release notes record a run over the 379 test programs the project keeps for this purpose, with no program changing its exit status between the two versions.",
+      "tr": "0.1.199 помечен Breaking: он отклоняет программы, которые принимал 0.1.198. Мы устанавливаем это, запуская обе версии на одном файле. <code>perms.glyph</code> выше завершается с кодом 0 в <code>check --no-tsc</code> выпуска 0.1.198 и с кодом 1 в 0.1.199. При полном <code>check</code> код 1 в обоих: TS7053 до и E0204 после. Значит, проект, сборка которого запускает <code>tsc</code>, на этих программах уже был красным. Изменилось то, что быстрая проверка и редактор теперь говорят об этом, и ошибка указывает на ключ. Заметки к выпуску фиксируют прогон по 379 тестовым программам, которые проект держит для этой цели. Ни одна программа не изменила код выхода между двумя версиями."
+    },
+    {
+      "id": "h-774ed652",
+      "kind": "html",
+      "en": "0.1.184, which typed index reads, was breaking the same way, under <code>--no-tsc</code> only. 0.1.200 widened what a read accepts, and running both versions found one program it refuses that 0.1.199 accepted. The old helper let a literal index past the end of a tuple through, and a direct read does not:",
+      "tr": "0.1.184, который типизировал чтение по индексу, был ломающим так же, только для <code>--no-tsc</code>. 0.1.200 расширил то, что принимает чтение, и прогон обеих версий нашёл одну программу, которую он отклоняет, а 0.1.199 принимал. Старая вспомогательная функция пропускала литеральный индекс за концом кортежа, а прямое чтение нет:"
+    },
+    {
+      "id": "h-0dc94b26",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 0)",
+      "tr": "0.1.199, glyph check (код выхода 0)"
+    },
+    {
+      "id": "h-d9ef9975",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 1)",
+      "tr": "0.1.200, glyph check (код выхода 1)"
+    },
+    {
+      "id": "h-8716d569",
+      "kind": "html",
+      "en": "So 0.1.200 is marked Breaking too, for that case only; <code>check --no-tsc</code> gives the same answer under both versions.",
+      "tr": "Поэтому 0.1.200 тоже помечен Breaking, только для этого случая. <code>check --no-tsc</code> даёт одинаковый ответ в обеих версиях."
+    },
+    {
+      "id": "h-6106d282",
+      "kind": "html",
+      "en": "It also had a side effect we did not catch before it shipped. With the read emitted directly, <code>xs[\"push\"](4)</code> ran as the method, so it changed <code>xs</code> with no <code>mut</code>. Under 0.1.199 the helper handed back the bare method, and calling it threw a <code>TypeError</code>. Neither checker said anything in either version. 0.1.202 refuses calling a method through a string index (E0234), so a method has one spelling.",
+      "tr": "У него был и побочный эффект, который мы не поймали до выхода. Когда чтение генерируется напрямую, <code>xs[\"push\"](4)</code> выполнялся как метод и менял <code>xs</code> без <code>mut</code>. В 0.1.199 вспомогательная функция возвращала метод без привязки, и его вызов бросал <code>TypeError</code>. Ни одна из проверок не сообщала об этом ни в одной версии. 0.1.202 отклоняет вызов метода через строковый индекс (E0234), так что у метода одна запись."
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "Что ещё открыто"
+    },
+    {
+      "id": "h-1e64a000",
+      "kind": "html",
+      "en": "Some keys are not judged at all. A map keyed by a refined type or a type parameter, a key type the checker cannot read, and a key whose type the checker does not know are left to <code>tsc</code>.",
+      "tr": "Некоторые ключи не проверяются вовсе. Словарь с ключом уточнённого типа или параметра типа, тип ключа, который проверка не может прочитать, и ключ, тип которого проверка не знает, остаются на <code>tsc</code>."
+    },
+    {
+      "id": "h-fe695111",
+      "kind": "html",
+      "en": "Try it",
+      "tr": "Попробуйте"
+    },
+    {
+      "id": "h-a666ff69",
+      "kind": "html",
+      "en": "A map keyed by a union, written through a function and directly, then printed:",
+      "tr": "Словарь с ключами из union, запись через функцию и напрямую, затем вывод:"
+    },
+    {
+      "id": "h-478a6016",
+      "kind": "html",
+      "en": "Add <code>mut counts[\"exec\"] = 1</code> after the <code>\"read\"</code> line and run it again:",
+      "tr": "Добавьте <code>mut counts[\"exec\"] = 1</code> после строки с <code>\"read\"</code> и запустите снова:"
+    },
+    {
+      "id": "h-f0e42520",
+      "kind": "html",
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code> требует установленных <code>tsx</code> и <code>typescript</code>. Шаги установки есть на странице <a href=\"/start/\">Начать здесь</a>. Заметки к выпускам <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> и <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> говорят, что изменил каждый выпуск. Само правило описано как D79 в <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">спецификации</a>."
+    }
+  ]
+}

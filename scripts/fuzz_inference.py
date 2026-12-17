@@ -75,7 +75,11 @@ How each program is classified (record 236)
 An allowlisted `match` exhaustiveness code (E0200, E0218) counts only when
 nothing at the call is refused and Glyph's type for the call is `tsc`'s; a
 probe in the projection holds the hover type and `tsc`'s type to each other
-(record 237, choice 3).
+(record 237, choice 3). Record 251 adds two rows: E0235 through the
+`Nullable` a callee's `-> Nullable<T>` declares (D45), and E0218 over a call
+Glyph leaves undecided, counted only where `tsc`'s own type for the call,
+read from the projection by assigning the call to a `never` binding, is not a
+set of string literals the arms name in full (D9).
 
 The allowlist and the known-findings table live in
 scripts/fixtures/fuzz-inference/. Known findings are one row per program of
@@ -940,6 +944,9 @@ class Verdict:
     binding_probe: str = ""
     probe_relation: str | None = None  # equal, tsc-wider, glyph-wider, different
     probe_tsc_type: str | None = None
+    # `tsc`'s type for the call, read without the hover (record 251): asked
+    # only for a refused `match` whose hover is undecided.
+    call_tsc_type: str | None = None
     plain_tsc: list[Diag] | None = None
 
 
@@ -1109,6 +1116,35 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
                 else f"{v.probe_relation}: Glyph {json.dumps(v.hover)}, tsc {json.dumps(v.probe_tsc_type)}"
             )
 
+    # 5b. For a refused `match` whose hover on the call is undecided, `tsc`'s
+    # own type for the call, read from the projection with no hover to
+    # write (record 251): the call assigned to a `never` binding, whose
+    # TS2322 names the type. It decides whether E0218 over an undecided
+    # scrutinee is D9's rule judging a value the arms do not cover.
+    never_probes = {}
+    for m, v in verdicts.items():
+        p = by_mod[m]
+        if p.site == "match" and v.hover_asked and undecided(v.hover) and any(d.code == "E0218" for d in v.glyph):
+            never_probes[m] = never_probe_program(p)
+    if never_probes:
+        d = work / "never"
+        write_project(d, {m: t for m, (t, _) in never_probes.items()})
+        errs = errors_by_module(run_check(glyph, d, tsc=True))
+        if any(dg.stage != "tsc" for ds in errs.values() for dg in ds):
+            errs = {}
+            for m, (t, _) in never_probes.items():
+                dd = work / "never1" / m
+                write_project(dd, {m: t})
+                errs.update(errors_by_module(run_check(glyph, dd, tsc=True)))
+        for m, (_, line) in never_probes.items():
+            ds = errs.get(m, [])
+            if any(dg.stage != "tsc" for dg in ds):
+                continue
+            for dg in ds:
+                hit = re.match(r"Type '(.*)' is not assignable to type 'never'\.?$", dg.message)
+                if dg.line == line and hit:
+                    verdicts[m].call_tsc_type = hit.group(1)
+
     # 6. Long runs: tsc on the plain-TypeScript rendering of each program
     # Glyph refuses, to hold the projection to it.
     if cross_check:
@@ -1118,9 +1154,6 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
             for p in refused:
                 verdicts[p.module].plain_tsc = plain.get(p.module, [])
     return verdicts
-
-
-MATCH_CODES = ("E0200", "E0218")
 
 
 def display_to_ts(h: str) -> str | None:
@@ -1185,6 +1218,40 @@ def probe_program(p: Program, hover: object) -> tuple[str, tuple[int, int, int]]
         ]
         first = len(head) + 3
     return "\n".join(head + body) + "\n", (first, first + 1, first + 2)
+
+
+def never_probe_program(p: Program) -> tuple[str, int]:
+    """The projection with the site replaced by the call assigned to a
+    `never` binding, so `tsc`'s TS2322 there names its type for the call
+    with nothing of Glyph's written in (record 251); -> (text, that line,
+    1-based). `any` is not assignable to `never`, so it is named too."""
+    lines = p.projection.rstrip("\n").split("\n")
+    start = next(i for i, l in enumerate(lines) if re.match(r"pub (async )?fn site\(", l))
+    head = lines[:start]
+    if not p.needs_async:
+        body = [
+            f"const PROBE_P = {p.call_text}",
+            'const PROBE_N: extern_ts("never") = extern_ts("(undefined as any as typeof PROBE_P)")',
+        ]
+        line = len(head) + 2
+    else:
+        body = [
+            "pub async fn probe_site() -> void {",
+            f"  let probe_p = {p.call_text}",
+            '  let _n: extern_ts("never") = extern_ts("(undefined as any as typeof probe_p)")',
+            "}",
+        ]
+        line = len(head) + 3
+    return "\n".join(head + body) + "\n", line
+
+
+def string_literal_arms(t: str) -> set[str] | None:
+    """The members of `t` when it is a union of string literals, else
+    None."""
+    parts = [x.strip() for x in t.split(" | ")]
+    if not parts or not all(re.fullmatch(r'"[^"]*"', x) for x in parts):
+        return None
+    return {x[1:-1] for x in parts}
 
 
 def _bare(t: str | None) -> str | None:
@@ -1270,6 +1337,17 @@ def allowed(d: Diag, prog: Program, v: "Verdict", allow: list[dict]) -> dict | N
             # (record 237, choice 3).
             at_call = [x for x in v.glyph if x.code in ("E0211", "E0204") and role_of(prog, x.line, False) == "call"]
             if at_call or v.binding_matches is not True:
+                continue
+        if row.get("requires") == "undecided-uncovered":
+            # D9 over an undecided scrutinee (record 251): Glyph's binding is
+            # undecided, and `tsc`'s own type for the call is not a set of
+            # string literals the arms name in full, so the emitted default
+            # can run. A type the arms do cover is G734's true residue and
+            # stays a failure.
+            if not undecided(v.hover) or v.call_tsc_type is None:
+                continue
+            members = string_literal_arms(v.call_tsc_type)
+            if members is not None and members <= set(prog.extra.split(",")):
                 continue
         if all(
             any(re.fullmatch(a, prog.signature().get(k, "")) for a in (w if isinstance(w, list) else [w]))
@@ -1367,10 +1445,6 @@ D40_MESSAGE = "the function is `async` and the slot is not"
 ARG_CODES = {"TS2345", "TS2322", "TS2353", "TS2739", "TS2740", "TS2741"}
 
 
-def _plain_into_nullable(p: Program) -> bool:
-    return any(q.shape == "nullable" and a.form == "direct" for q, a in zip(p.params, p.args))
-
-
 def _has_callback(p: Program) -> bool:
     return any(q.shape == "cb" for q in p.params)
 
@@ -1424,27 +1498,11 @@ def _g744(o: "Outcome", hover: str | None) -> list[str] | None:
     return ["G744"] + (["G724"] if any(a.form == "field" for a in p.args) else [])
 
 
-def _g745(o: "Outcome") -> bool:
-    """Record 249: a false refusal under a bound, with an `any` callback
-    parameter, where every E0211 names the bound: `tsc` falls back to the
-    callback's `any` when the covariant choice fails the bound (G745)."""
-    p, v = o.prog, o.verdict
-    if o.kind != "false-refusal" or p.bound == "none":
-        return False
-    if not any(a.form == "annotated-callback" and a.value in ("any", "any_arr") for a in p.args):
-        return False
-    bound = BOUND_TY[p.bound].glyph()
-    texts = {bound} | ({"record"} if p.bound == "record" else set())
-    e0211 = [d for d in v.glyph if d.code == "E0211"]
-    return bool(e0211) and all(_expected(d) in texts for d in e0211)
-
-
-def _binding_gap(o: "Outcome", names_nullable: bool) -> list[str] | None:
+def _binding_gap(o: "Outcome") -> list[str] | None:
     """The predicates for a binding disagreement, in record 238's order,
-    with record 249's G744 and G724-alone ahead of G726 and G725."""
+    with record 249's G744 and G724-alone ahead of G726 and G725. G680's
+    branch left with G680 (record 251)."""
     p, v = o.prog, o.verdict
-    if names_nullable and _plain_into_nullable(p):
-        return ["G680"]
     hover = v.hover if isinstance(v.hover, str) else None
     g744 = _g744(o, hover)
     if g744:
@@ -1574,32 +1632,29 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
             return ["G733"], "F1: D40 refusal plus its `void` cascade"
         gaps, why = _false_refusal(o, hover, rest)
         return gaps, f"F0: D40 + {why}"
-    codes = {d.code for d in diags}
-    f2_hover = (hover is None or bool(UNDECIDED_MARK.search(hover)) or leaked(hover))
-    # F2
-    match = [d for d in diags if d.code in MATCH_CODES]
-    if match:
-        named = {_first_backticked(d.message, "match on") for d in match}
-        if f2_hover or named != {hover}:
-            add = ["G734"]
-            if hover is not None and leaked(hover):
-                shapes = {q.shape for q in p.params}
-                add += [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
-            others = [d for d in diags if d not in match]
-            if not others:
-                return add, "F2: exhaustiveness judged on a type that is not the call's binding"
-            gaps, why = _false_refusal(o, hover, others)
-            return ((gaps + [g for g in add if g not in gaps]) if gaps else None), f"{why}; F2 adds G734"
-    # F3
-    e0235 = [d for d in diags if d.code == "E0235"
-             and (t := _first_backticked(d.message, "through")) and t.startswith("Nullable<")
-             and UNDECIDED_MARK.search(t)]
-    if e0235:
-        others = [d for d in diags if d not in e0235]
-        if not others:
-            return ["G727"], "F3: E0235 through an undecided Nullable"
-        gaps, why = _false_refusal(o, hover, others)
-        return ((gaps + ["G727"]) if gaps else None), f"{why}; F3 adds G727"
+    # F2' (record 251, where F2 and F3 were): an E0218 or E0235 one of
+    # record 251's allowlist rows takes is D9's or D45's own rule; what
+    # remains is classified on its own.
+    allow = [r for r in load_table(ALLOWLIST, "allow") if "record 251" in r.get("cite", "")]
+    own = [d for d in diags if allowed(d, p, v, allow)]
+    if own:
+        rest = [d for d in diags if d not in own]
+        if not rest:
+            return None, "F2': D9 or D45 alone (allowlisted, record 251)"
+        gaps, why = _false_refusal(o, hover, rest)
+        return gaps, f"F2': record 251's rule + {why}"
+    # F2'b (record 251): an E0218 over a call whose hover answers the
+    # callee's own parameter is the unbound call's cascade, filed by slot kind
+    # as M5 files the call (G724 for a `Box<T>` field); F2 added it before.
+    e0218 = [d for d in diags if d.code == "E0218"]
+    if e0218 and hover is not None and leaked(hover):
+        add = [g for g, sh in (("G724", "box"),) if sh in {q.shape for q in p.params}]
+        rest = [d for d in diags if d not in e0218]
+        if add and not rest:
+            return add, "F2'b: exhaustiveness over an unbound call, by slot kind"
+        if add:
+            gaps, why = _false_refusal(o, hover, rest)
+            return ((gaps + [g for g in add if g not in gaps]) if gaps else None), f"{why}; F2'b adds {add}"
     # F4
     if any(a.value in ("any", "any_arr") and a.form == "field" for a in p.args):
         return ["G724"], "F4: an `any` inside a record field"
@@ -1619,20 +1674,11 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
     if in_list and not f7_shaped and all(
             d.code in ("E0211", "E0204") and _at_result_site(p, d) for d in rest):
         idx = [_arg_at(p, d) for d in in_list]
-        g721 = any(_g721_shape(p, _expected(d)) for d in diags)
         gap = None
-        if any(p.params[i].shape == "nullable" and VALUES[p.args[i].value][2] == "array" for i in idx):
-            gap, why = "G738", "F5'a: an array refused against a Nullable slot"
-        elif any("Nullable<" in d.message for d in in_list) and any(
-                q.shape == "nullable" and a.form == "direct" and VALUES[a.value][2] != "array"
-                for q, a in zip(p.params, p.args)):
-            gap, why = "G680", "F5'b: a plain value refused against a Nullable slot"
-        if gap:
-            return [gap] + (["G721"] if g721 else []) + field, why + (" (adds G721)" if g721 else "")
+        # F5'a, F5'b (G738, G680) and F5'g745 (G745) left with their gaps
+        # (record 251): a recurrence is unmatched, not filed under a closed gap.
         if any(_g721_shape(p, _expected(d)) for d in in_list):
             return ["G721"] + field, "F5'a': a literal kept where tsc widens it"
-        if _g745(o):
-            return ["G745"], "F5'g745: the covariant choice fails the bound beside an `any` callback"
         if _g724_alone(o):
             return ["G724"], "F5'g724: every refusal in the list is at a record field"
         g744 = _g744(o, hover)
@@ -1660,8 +1706,7 @@ def _false_refusal(o: "Outcome", hover: str | None, diags: list[Diag]) -> tuple[
         return ["G736"], "F7: an omitted lambda parameter typed from a later argument"
     # F8
     if v.probe_relation not in (None, "equal"):
-        names = any("Nullable<" in d.message for d in diags)
-        g = _binding_gap(o, names)
+        g = _binding_gap(o)
         if g:
             return g, f"F8: binding disagreement ({v.probe_relation})"
     return None, f"F9: false refusal, probe {v.probe_relation or v.binding_probe}"
@@ -1679,7 +1724,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
         return None, "harness"
     if kind == "unbound":  # M5
         shapes = {q.shape for q in p.params}
-        gaps = [g for g, sh in (("G724", "box"), ("G680", "nullable")) if sh in shapes]
+        gaps = [g for g, sh in (("G724", "box"),) if sh in shapes]
         return (gaps or None), "unbound: by slot kind"
     hover = v.hover if isinstance(v.hover, str) else None
     if kind == "false-refusal":
@@ -1737,7 +1782,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
             return gaps, "M3: types equal"
         # M4
         if v.probe_relation is not None:
-            g = _binding_gap(o, True)
+            g = _binding_gap(o)
             if g:
                 return g, f"M4: binding disagreement ({v.probe_relation})"
         return None, f"M: missed refusal, probe {v.probe_relation or v.binding_probe}"

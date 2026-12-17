@@ -1,5 +1,5 @@
 {
-  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule. `requires: binding-matches-tsc` holds a row to programs where Glyph's type for the call equals tsc's (record 237, choice 3).",
+  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule. `requires: binding-matches-tsc` holds a row to programs where Glyph's type for the call equals tsc's (record 237, choice 3). `requires: undecided-uncovered` holds a row to programs where hover on the call is undecided and tsc's own type for the call, read without the hover, is not a union of string literals the match's arms name in full (record 251).",
   "allow": [
     {
       "code": "E0218",
@@ -12,6 +12,12 @@
       "cite": "D9",
       "note": "A match over a tagged union or a string-literal union missing a member. The same exhaustiveness rule as E0218, over a bounded set; tsc does not check it. Counted only when nothing at the call is refused (E0211, E0204) and Glyph's type for the call is tsc's, checked by a probe (record 237).",
       "requires": "binding-matches-tsc"
+    },
+    {
+      "code": "E0218",
+      "cite": "D9, D92, record 251",
+      "note": "A literal-only match with no `else` over a call whose binding Glyph leaves undecided. No type Glyph can read shows the arms cover it, and in every such program tsc's own type for the call (`any`, `unknown`, `string`, a `Nullable`, a record) has values no arm names, so the emitted default throws at run time. Counted only where tsc's type is not a set of string literals the arms name in full; one the arms do cover is G734's residue and stays a failure.",
+      "requires": "undecided-uncovered"
     },
     {
       "code": "E0234",
@@ -28,6 +34,15 @@
       "message": "the function is `async` and the slot is not",
       "cite": "D40",
       "note": "An async function where a sync function type is declared. D40 holds `fn() -> T` and `async fn() -> T` apart; tsc binds `T` to the `Promise` instead."
+    },
+    {
+      "code": "E0235",
+      "message": "reads through a `Nullable<",
+      "cite": "D45, record 251",
+      "note": "A plain-dot read through the `Nullable` the callee's `-> Nullable<T>` declares, whatever `T` binds: the value may be null. tsc accepts it only where `any | null` collapses to `any`. The repair is `?.` with `??`.",
+      "when": {
+        "return": "nullable:.*"
+      }
     }
   ]
 }

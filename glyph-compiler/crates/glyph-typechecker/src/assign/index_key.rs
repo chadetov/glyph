@@ -111,6 +111,7 @@ impl Assigner<'_> {
             found: r.found,
             accepted,
             map,
+            non_whole: r.non_whole,
             span: index.span(),
         });
     }

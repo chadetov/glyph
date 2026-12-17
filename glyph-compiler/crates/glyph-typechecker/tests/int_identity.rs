@@ -296,3 +296,60 @@ fn the_key_refusal_says_what_to_write() {
         "Keep the key `int`: declare this position `Record<int, number>`, or write the type argument: `keyed<number>(3)`."
     );
 }
+
+/// G752 (D31 as amended): a numeric literal whose value is not whole, where
+/// the type is `int`, declared or recorded, is refused, E0211 at an argument
+/// and E0204 elsewhere. Decided by the value: `3.0`, `1e3`, `1e21` and
+/// `1_000` pass.
+#[test]
+fn a_non_whole_literal_where_int_is_the_type_is_refused() {
+    let src = "module m\n\
+               type Count = int\n\
+               type Box = { n: int, }\n\
+               const C: int = 2.5\n\
+               fn take(i: int) -> int {\n  return i\n}\n\
+               fn one() -> int {\n  return 1\n}\n\
+               pub fn f(r: Record<int, int>) -> int {\n\
+               \x20 let a: int = 1.5\n\
+               \x20 let b = take(-0.5)\n\
+               \x20 let c: Count = 1e-3\n\
+               \x20 let xs: Array<int> = [1, 1.5]\n\
+               \x20 let bx: Box = { n: 0.25, }\n\
+               \x20 let x = one()\n\
+               \x20 mut x = 0.5\n\
+               \x20 mut r[1.5] = 7\n\
+               \x20 let ok: int = 3.0\n\
+               \x20 let ok2: int = 1e3\n\
+               \x20 let ok3: int = 1e21\n\
+               \x20 let ok4: int = 1_000\n\
+               \x20 let i = 0\n\
+               \x20 mut i = 0.5\n\
+               \x20 let n: number = 1.5\n\
+               \x20 return 1.5\n\
+               }\n";
+    let (_, errs) = check(src);
+    let errs: Vec<_> = errs.iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+    let line = |e: &TypeError| src[..e.span().start as usize].matches('\n').count() + 1;
+    let at: Vec<(&str, usize)> = errs.iter().map(|e| (e.code(), line(e))).collect();
+    assert_eq!(
+        at,
+        vec![
+            ("E0204", 4),
+            ("E0204", 12),
+            ("E0211", 13),
+            ("E0204", 14),
+            ("E0204", 15),
+            ("E0204", 16),
+            ("E0204", 18),
+            ("E0204", 19),
+            ("E0204", 27),
+        ],
+        "{errs:?}"
+    );
+    for e in &errs {
+        let note = e.note().unwrap_or_default();
+        assert!(note.ends_with("is not a whole number, and an `int` holds only whole numbers (D31)"), "{note}");
+        assert_eq!(e.help().unwrap(), "Declare the position `number`, or write a whole number.");
+    }
+    assert!(errs[2].note().unwrap().starts_with("`-0.5`"), "{:?}", errs[2]);
+}

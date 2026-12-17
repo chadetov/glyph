@@ -176,6 +176,9 @@ impl MutPlace {
     }
 }
 
+/// The help on a non-whole numeric literal where `int` is declared (G752).
+pub const NON_WHOLE_HELP: &str = "Declare the position `number`, or write a whole number.";
+
 /// The help on a value a `mut` writes that its place does not hold (G501).
 pub const MUT_PLACE_HELP: &str =
     "Write a value of that type, or bind the new value to a new name.";
@@ -730,6 +733,10 @@ pub enum TypeError {
         /// do not join and is held to that type's return (D98, record 229).
         /// Named in the note. `None` everywhere else.
         lambda_slot: Option<String>,
+        /// G752 (D31 as amended for 0.1.232): the value is a numeric literal
+        /// whose value is not a whole number, written where the type is
+        /// `int`. Holds the literal as written. `None` everywhere else.
+        non_whole: Option<String>,
         span: Span,
     },
 
@@ -748,6 +755,8 @@ pub enum TypeError {
         /// The map as written (`m`, `cfg.modes`) whose key type `expected`
         /// is; `None` on an array, which is indexed by a number.
         map: Option<String>,
+        /// Same rule as `TypeMismatch::non_whole`.
+        non_whole: Option<String>,
         span: Span,
     },
 
@@ -991,6 +1000,8 @@ pub enum TypeError {
         /// parameter. `expected` is then the bound with the binding put in,
         /// and the note says which parameter took which type here.
         bound: Option<Box<BoundBinding>>,
+        /// Same rule as `TypeMismatch::non_whole`.
+        non_whole: Option<String>,
         span: Span,
     },
 
@@ -2417,6 +2428,12 @@ impl TypeError {
                 ),
             }));
         }
+        if let TypeError::TypeMismatch { non_whole: Some(_), .. }
+        | TypeError::ArgumentTypeMismatch { non_whole: Some(_), .. }
+        | TypeError::IndexKeyMismatch { non_whole: Some(_), .. } = self
+        {
+            return Some(Cow::Borrowed(NON_WHOLE_HELP));
+        }
         if let TypeError::TypeMismatch { record_key: Some(k), .. }
         | TypeError::ArgumentTypeMismatch { record_key: Some(k), .. } = self
         {
@@ -2860,13 +2877,21 @@ impl TypeError {
     /// The note as a renderer holding the file shows it: [`Self::note`],
     /// except where the note names a line, which only the file can give.
     pub fn note_in(&self, source: &str) -> Option<Cow<'static, str>> {
-        if let TypeError::TypeMismatch { place: Some(p), record_key: None, .. } = self {
+        if let TypeError::TypeMismatch { place: Some(p), record_key: None, non_whole: None, .. } = self {
             return Some(Cow::Owned(p.note(source)));
         }
         self.note()
     }
 
     pub fn note(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::TypeMismatch { non_whole: Some(lit), .. }
+        | TypeError::ArgumentTypeMismatch { non_whole: Some(lit), .. }
+        | TypeError::IndexKeyMismatch { non_whole: Some(lit), .. } = self
+        {
+            return Some(Cow::Owned(format!(
+                "`{lit}` is not a whole number, and an `int` holds only whole numbers (D31)"
+            )));
+        }
         if let TypeError::TypeMismatch { lambda_slot: Some(f), .. } = self {
             return Some(Cow::Owned(format!(
                 "the lambda returns values of more than one type, and its position declares `{f}`, \

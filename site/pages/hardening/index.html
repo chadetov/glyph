@@ -9,9 +9,9 @@ nav: evidence
         <h1>Agents try to break it, <span class="accent">and we keep what they find</span>.</h1>
         <p class="lede">
           A language that says your agents can't quietly break it has to be tested against
-          that. We run AI agents that role-play skeptical engineers (a frustrated React
-          developer, a backend contrarian, a safety adversary), have them build apps and try
-          to break the guarantees, then fix what they find or file it as an open gap. Here is
+          that. We run AI agents that role-play skeptical engineers: a frustrated React
+          developer, a backend contrarian, a safety adversary. They build apps and try to
+          break the guarantees. We fix what they find or file it as an open gap. Here is
           that loop, and what it found.
         </p>
       </header>
@@ -26,14 +26,14 @@ nav: evidence
           every one and fails if either half stops behaving, so a guarantee that
           quietly disappears takes the build with it. The table lists the
           {{catches:refused}} of the {{catches:count}} TypeScript cases on
-          <a href="/catches/">the catches page</a> that are refused this way; the
-          page has the rest, which Glyph checks when the data arrives, warns
+          <a href="/catches/">the catches page</a> that are refused this way. The
+          page has the rest: cases Glyph checks when the data arrives, warns
           about, or stops at run time. {{catches:breakdown}}
         </p>
 {{catches:refused-table}}
         <p class="group-sub" style="margin-top:24px">
           Cases that turned out to be caught by TypeScript too, or whose two
-          halves were not the same program, were deleted rather than softened;
+          halves were not the same program, were deleted.
           <code>catches/README.md</code> lists each one and why.
         </p>
         <p class="group-sub">
@@ -173,7 +173,7 @@ nav: evidence
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">First-contact friction, removed</h2>
-        <p class="group-sub">The small things that made a bad first impression, none of which served any purpose.</p>
+        <p class="group-sub">Small things that made a bad first impression.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Fixed</span>
@@ -205,7 +205,7 @@ nav: evidence
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Still open: on the record</h2>
-        <p class="group-sub">Hardening means naming what isn't done, too. These are known and tracked, not hidden.</p>
+        <p class="group-sub">These are known, and each one is tracked.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Deliberately deferred or awaiting a design decision:</strong></p>
           <p style="margin:0;">

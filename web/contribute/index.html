@@ -482,8 +482,8 @@
         <p>
           Rust 1.95 is pinned in <code>rust-toolchain.toml</code>. Some tests shell out to
           <code>tsc</code> and <code>tsx</code>, so install those too. CI runs clippy with warnings
-          as errors, and neither <code>cargo build</code> nor <code>cargo test</code> runs it, so
-          run the script before you push.
+          as errors. <code>cargo build</code> and <code>cargo test</code> do not run it, so run the
+          script before you push.
         </p>
       </div>
 
@@ -511,7 +511,7 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
           <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a>
           is the release roadmap: what each shipped release did and what the next ones are for.
           <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>
-          is the gap ledger, every limitation found by building real apps, each numbered
+          is the gap ledger, every limitation found by building apps, each numbered
           (<code>G</code> plus a number) with a status marker. An open gap with a reproduction is a
           good place to start.
         </p>
@@ -520,7 +520,7 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
         <p>
           Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A
           change to syntax or semantics starts with an issue, and larger ones go through the RFC
-          process in <code>docs/rfcs/</code>; a PR that relaxes a rule "to be helpful" will
+          process in <code>docs/rfcs/</code>. A PR that relaxes a rule "to be helpful" will
           probably be declined, because the restriction is the point. Keep a pull request to one
           gap, usually one to three commits, and sign each commit (<code>git commit -s</code>).
           <code>main</code> is protected and merges are rebase-only.

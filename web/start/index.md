@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/start/, generated from the same source as the page. Last changed 2026-11-24. -->
+<!-- Markdown copy of https://glyphlang.io/start/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 Start here · ~10 minutes
 
@@ -31,7 +31,7 @@ cd hello
 
 ## 2 · Look at what it made
 
-`glyph init` creates a runnable starter: `src/main.glyph`, `src/.types/README.md` explaining that a typed npm package needs nothing there and the directory is for one that ships no types, a `package.json`, a `.gitignore`, a `.vscode/extensions.json` that makes VS Code offer the Glyph extension when you open the folder, and two files coding agents read on their own: `AGENTS.md`, which points at `glyph llms` for the full language reference, and `.mcp.json`, which registers `glyph mcp` so an agent can ask the compiler for types and references instead of searching for them. In a project you already have, `glyph agents` writes those two. The `package.json` pins the compiler, `typescript` and `tsx` in `devDependencies`, so anyone who clones the project can build it with `npm install` and no global install.
+`glyph init` creates a runnable starter: `src/main.glyph`, `src/.types/README.md`, a `package.json`, a `.gitignore`, a `.vscode/extensions.json`, and two files coding agents read on their own. The `src/.types/` directory is for an npm package that ships no types; the README explains that a typed package needs nothing there. The `.vscode/extensions.json` makes VS Code offer the Glyph extension when you open the folder. `AGENTS.md` points at `glyph llms` for the full language reference, and `.mcp.json` registers `glyph mcp` so an agent can ask the compiler for types and references. In a project you already have, `glyph agents` writes those two. The `package.json` pins the compiler, `typescript` and `tsx` in `devDependencies`, so anyone who clones the project can build it with `npm install` and no global install.
 
 Open `src/main.glyph`. It's a hello-world:
 
@@ -144,7 +144,7 @@ npx glyph run
 hold: refunded, nothing to ship
 ```
 
-That's the core loop: write, run, and when something's wrong the compiler tells you exactly what and how, before your code ships, not after.
+That's the core loop: write and run. When something is wrong, the compiler tells you what and how before your code ships.
 
 ## From here
 

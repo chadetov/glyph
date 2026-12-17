@@ -129,8 +129,6 @@ impl TypeMap {
         self.declared_returns.insert((span.start, span.end), ty);
     }
 
-    /// The return the callable whose body is at `span` declares, when it
-    /// writes one (or is a component).
     /// Record that the call at `span` took a literal from a written one.
     pub fn insert_literal_bound_call(&mut self, span: Span) {
         self.literal_bound_calls.insert((span.start, span.end));
@@ -152,6 +150,8 @@ impl TypeMap {
         self.let_bindings.get(&(span.start, span.end))
     }
 
+    /// The return the callable whose body is at `span` declares, when it
+    /// writes one (or is a component).
     pub fn declared_return(&self, span: Span) -> Option<&Ty> {
         self.declared_returns.get(&(span.start, span.end))
     }

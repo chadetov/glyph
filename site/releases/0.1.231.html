@@ -1,0 +1,73 @@
+---
+version: 0.1.231
+month: 2026-12
+date: 2026-12-17
+tags: breaking
+headline: A Nullable parameter binds its type like any other
+title: Nullable generic parameters that infer types like tsc
+description: Glyph 0.1.231 infers T from a value passed where a Nullable&lt;T&gt; is expected, and accepts an array where a Nullable array is declared, as tsc does.
+related: /releases/0.1.230/, /answers/verifiability/, /from-typescript/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript. It checks your program with its own rules first, and then runs <code>tsc --strict</code> on what it emits. This release continues the work 0.1.230 started: making Glyph's inference of a generic call agree with <code>tsc</code>'s, this time for parameters written as <code>Nullable&lt;T&gt;</code>, Glyph's spelling of <code>T | null</code>.</p>
+            <p>Until now, a plain value passed where a <code>Nullable&lt;T&gt;</code> was expected told the checker nothing about <code>T</code>. Another argument decided <code>T</code>, and then the plain value was refused against it. This call, which <code>tsc</code> accepts, was refused by 0.1.230 with <code>E0211 expected `Nullable&lt;Mode&gt;`, found `string`</code>:</p>
+<pre><code>module main
+
+type Mode = "light" | "dark"
+
+fn or_default&lt;T&gt;(value: Nullable&lt;T&gt;, fallback: T) -&gt; T {
+  return value ?? fallback
+}
+
+pub fn theme(saved: string, fallback: Mode) -&gt; string {
+  return or_default(saved, fallback)
+}</code></pre>
+            <p>From 0.1.231 the value in a <code>Nullable&lt;T&gt;</code> slot is a candidate for <code>T</code>, the whole value and never its element, and the candidates are joined the way 0.1.230 joins them. Here <code>T</code> is <code>string</code> and the call passes, under <code>check --no-tsc</code> and full <code>check</code> alike.</p>
+            <p>An array or a map is now accepted where a <code>Nullable</code> of it is declared. 0.1.230 refused this with <code>E0204 expected `Nullable&lt;Array&lt;string&gt;&gt;`, found `Array&lt;string&gt;`</code>; it passes now, as it does under <code>tsc</code>:</p>
+<pre><code>module main
+
+pub fn tags(names: Array&lt;string&gt;) -&gt; Nullable&lt;Array&lt;string&gt;&gt; {
+  let found: Nullable&lt;Array&lt;string&gt;&gt; = names
+  return found
+}</code></pre>
+            <p>Two smaller changes. A bounded type parameter whose arguments fail the bound, where the only other candidate is a callback parameter the checker has no type for, is now left undecided instead of refused, which is what <code>tsc</code> does when it reads that parameter as <code>any</code>. And the non-exhaustive match error, E0218, names the type the value has. Matching string literals over a <code>Nullable</code> of an undecided type used to say <code>non-exhaustive match on `string`</code>; it now says <code>non-exhaustive match on `Nullable&lt;?&gt;`: no catch-all for null and the other values</code>, and a value with no type at all is shown as <code>?</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph's own checks run in the editor and under <code>glyph check --no-tsc</code>, before <code>tsc</code> is involved. When they disagree with <code>tsc</code> in the refusing direction, a correct program is rejected and people learn to doubt the checker. When they disagree in the other direction, a call goes unjudged until <code>tsc</code> runs.</p>
+            <p>The <code>Nullable&lt;T&gt;</code> slot did both. It caused false refusals like the one above, and where nothing else decided <code>T</code>, it left the call unbound, so Glyph's checks said nothing about it. Glyph runs a generator that writes random generic calls and compares Glyph's verdict with <code>tsc</code>'s. On a run of 50,000 programs, this release takes the false refusals from 842 to 322 and the unbound calls from 1,107 to 541. The gaps closed are G680 (a <code>Nullable&lt;T&gt;</code> slot gave no candidate), G738 (an array refused where a <code>Nullable</code> of it is declared) and G745 (the bound fallback).</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D92, the decision on how a type parameter binds, now says a <code>Nullable&lt;T&gt;</code> slot contributes the whole argument as a candidate, at every depth the binder walks. D45, the decision on <code>Nullable</code>, now says an <code>Array</code> or a <code>Record</code> stands where a <code>Nullable</code> of it is declared. Other generic types in that position, such as a <code>Box&lt;number&gt;</code> record, are still refused and filed as G748.</p>
+            <p>Two gaps on the list for this release were closed without a code change, because the refusals turned out to be right. G727: reading <code>.name</code> through a <code>Nullable</code> of an undecided type is E0235, and it stays E0235. The value may be null whatever its inner type is, and the same read is already refused when the type is written out. <code>tsc</code> accepts it only because it collapses <code>any | null</code> to <code>any</code>, and through a <code>typeof</code> value <code>tsc</code> refuses it too (TS2531). G734: a literal-only <code>match</code> over such a value is E0218, because the emitted default branch would throw at run time. Dropping either refusal would make a guarantee depend on how a value happens to be spelled. What was wrong was the message, which named a type the value does not have, and that is fixed.</p>
+            <p>Binding the <code>Nullable&lt;T&gt;</code> slot exposes two open gaps in a few programs. Where the slot's binding meets a <code>Box&lt;T&gt;</code> field, which still gives no candidate (G724), or a literal <code>tsc</code> would widen (G721), the call is now refused where <code>tsc</code> accepts it. Each such program is refused exactly as 0.1.230 already refused it when the slot was written <code>T</code> instead of <code>Nullable&lt;T&gt;</code>: same code, same line, same message. The fix removes a split by spelling rather than adding a rule, so it ships, and the programs are listed as known instances of G724 and G721. Three of the 17 programs from the 50,000-program run (18691, 34100 and 34808) are the same twin-identical residue: each is refused exactly as 0.1.230 refuses its <code>T</code>-spelled twin, and the generator's classifier labels them G725 and G726. Those gaps are not reopened.</p>
+            <p>Three new gaps were filed while building this release. G747: <code>nullable.none()</code> passed to a <code>Nullable&lt;T&gt;</code> slot leaves <code>T</code> undecided where <code>tsc</code> binds it from the other arguments. G748: a generic type other than an array or a map, such as <code>Box&lt;number&gt;</code>, is still refused where a <code>Nullable</code> of it is declared. G749: an <code>Option</code> passed to a <code>Nullable&lt;T&gt;</code> slot is refused; the decision is to accept it as <code>tsc</code> does, and it will be built together with G748.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write small helpers over optional values, the kind that take a <code>Nullable&lt;T&gt;</code> and a default, they now infer like the TypeScript you would have written, and you stop having to spell the type argument to get past the checker. Returning or storing an array where a nullable array is declared works without a cast.</p>
+            <p>Calls that used to be skipped are now checked. If one of them was wrong, you see it in the editor with a Glyph error at the argument, instead of a TS error after emission. When a match is not exhaustive, the error tells you the real type of the value, so the fix it suggests (an <code>else</code> arm, or handling null) matches what you are looking at.</p>
+            <p>If you hit one of the G724 cases, a call mixing a <code>Box&lt;T&gt;</code> field with a <code>Nullable&lt;T&gt;</code> slot, the repair is to write the type argument <code>tsc</code> infers, for example <code>g&lt;unknown&gt;({ v: u, }, x)</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is Breaking, measured by running 0.1.230 and 0.1.231 on the same programs. A <code>Nullable&lt;T&gt;</code> slot now binds <code>T</code> from its argument as a <code>T</code> slot does (G680), so calls that bound nothing are judged. This program exits 0 under <code>check --no-tsc</code> on 0.1.230 and 1 on 0.1.231. Under full <code>check</code> both exit 1, since <code>tsc</code> already refused it (TS2345):</p>
+<pre data-check="expect-error E0211"><code>module main
+
+type Mode = "light" | "dark"
+type User = { id: number, }
+
+fn saved_mode&lt;T: Mode&gt;(value: Nullable&lt;T&gt;) -&gt; Nullable&lt;T&gt; {
+  return value
+}
+
+pub fn load(user: User) -&gt; number {
+  let mode = saved_mode(user)
+  return 1
+}
+// E0211: argument type mismatch: expected `Mode`, found `User`</code></pre>
+            <p>The full list of what moved:</p>
+            <ul>
+              <li>Under <code>--no-tsc</code>, refusals <code>tsc</code> already makes now appear: <code>let k = g(o)</code> under <code>T: Mode</code>; <code>let k: number = n1(s)</code>; <code>let o: Option&lt;number&gt; = nullable.to_option(s)</code>; 66 programs of the generator's CI seed.</li>
+              <li>Under full <code>check</code> too, for one family: where the slot's new binding meets another argument that an open gap judges wrongly, the call is refused exactly as 0.1.230 already refused it with the slot written <code>T</code>, and <code>tsc</code> accepts it. The open gaps are a <code>Box&lt;T&gt;</code> field the binder does not collect (G724) and a literal <code>tsc</code> widens (G721). These are CI seed programs 3136 and 3982 (known rows, G724) and 17 of the 50,000-program run. The repair is the type argument <code>tsc</code> infers, for example <code>g&lt;unknown&gt;({ v: u, }, jn(m, "c"))</code>.</li>
+              <li>Under <code>--no-tsc</code> only, some refusals become <code>tsc</code>'s alone: Glyph no longer refuses them under <code>--no-tsc</code>, and full <code>check</code> still refuses each through <code>tsc</code>. These are refusals 0.1.230 made for a wrong reason (<code>expected `Nullable&lt;?&gt;`, found `Array&lt;string&gt;`</code>): 21 CI programs (16 now undecided; 2410, 2704, 3810, 4071 and 4324 now bind and are known rows of G725, G728, G729 and G735), and 186 + 43 in the 50,000-program run counting the next item. And calls whose only contravariant candidate is a <code>typeof</code> or <code>extern_ts</code> callback parameter (G745): <code>g(fn(x: Seed) { }, r, u)</code> under <code>T: Mode</code>, CI 1651, 3107, 3871, 3910 and 4547, and 24 + 4 in the 50,000-program run. Glyph does not read <code>extern_ts</code> bodies, so it cannot tell <code>any</code> from <code>any[]</code> there.</li>
+              <li>E0218 names the scrutinee's own type (<code>Nullable&lt;?&gt;</code>, <code>Loose</code>, <code>?</code>) where it said <code>string</code>. Tools that match on the message text see the change.</li>
+            </ul>
+            <p>No program in Glyph's 404-unit corpus and none of its 32 example apps changed outcome, and the emitted TypeScript is byte-identical across the corpus. The release removes 520 false refusals and 566 unbound calls in the 50,000-program run. To upgrade, run <code>glyph check</code> and fix what it reports; the errors name the argument and the expected type.</p>

@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2026-12-16T00:00:00Z</updated>
+  <updated>2026-12-17T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.231 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.231/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.231</id>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <summary>Glyph 0.1.231 infers T from a value passed where a Nullable&lt;T&gt; is expected, and accepts an array where a Nullable array is declared, as tsc does.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.230 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.230/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.202</id>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>Glyph 0.1.202 refuses a built-in method called through a string key, which since 0.1.200 could change a let array with no mut and no error at all.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.201</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.201/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.201</id>
-    <updated>2026-12-06T00:00:00Z</updated>
-    <summary>Glyph 0.1.201 adds change_behavior to glyph query impact: every caller a function change reaches, the examples that cover each, and the callers none do.</summary>
   </entry>
 </feed>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントはまずシンボルについてコンパイラに聞けますか？","item":"https://glyphlang.io/ja/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#article","headline":"エージェントはまずシンボルについてコンパイラに聞けますか？","description":"glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。","url":"https://glyphlang.io/ja/answers/ask-the-compiler/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"エージェントはまずシンボルについてコンパイラに聞けますか？","item":"https://glyphlang.io/ja/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#article","headline":"エージェントはまずシンボルについてコンパイラに聞けますか？","description":"glyph_symbol は 1 回の呼び出しで答えます。ユニオンのバリアント、レコードのフィールド、関数のシグネチャ、そしてそれに対する match が網羅的でなければならないかどうかです。","url":"https://glyphlang.io/ja/answers/ask-the-compiler/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -547,7 +546,7 @@
       <p class="ak-lede">
         一部省略しています。実際の回答には <code>generics</code>、<code>parameters</code>、<code>returns</code>、<code>members</code>、<code>literals</code>、<code>owner</code>、<code>async</code>、<code>examples</code> も含まれます。どれもペアになっています。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>キーが null になるのは、その理由を述べる <code>&lt;key&gt;_absent</code> の文が横にあるときだけです。そのため、答えがないことが「シンボルにそれがない」のか「ツールが調べなかった」のかを、エージェントが推測する必要はありません。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>キーが null になるのは、その理由を述べる <code>&lt;key&gt;_absent</code> の文が横にあるときだけです。そのため、答えがないのは「シンボルにそれがない」からか「ツールが調べなかった」からかを、エージェントは見分けられます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">型注釈のない const</span></summary><div class="body">
         <p>
           型注釈のない <code>const</code> は、初期化式の型を報告します。その名前の使用箇所はすべて、この型に対して検査されます。チェッカーが初期化式に型を付けられない場合（npm の値や <code>extern_ts</code> の結果）、キーは null になり、理由にそう書かれます。
@@ -604,7 +603,7 @@
           両辺はそれぞれ <code>module::name</code> か Glyph の型表記で、指定したファイルのスコープで読まれます。判定結果は、3 つのうちどれが起きたかを示します。
         </p>
         <p>
-          語は <code>SAFE</code> ではなく <code>COMPATIBLE</code> です。この違いは一言説明しておく価値があります。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある特定の箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集も含まれません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。値を返す関数が宣言されている場所に <code>void</code> を返す関数を置くとこの判定になります。関係が <code>void</code> の戻り値を飛ばすからです。そこで何も言わないことは受け入れたことを意味せず、ツールもそれを受け入れとして報告しません。それ以外では、0.1.185 から 2 つの関数型は種類、引数の数、各引数、戻り値まですべて比較されます。
+          判定の名前が <code>COMPATIBLE</code> なのは、<code>SAFE</code> がすでに別の意味を持つからです。<code>SAFE</code> は <code>glyph_impact</code> の用語で、ある箇所が特定の編集のあとも正しいままであることを意味します。こちらの回答は 2 つの型についてのもので、問いには箇所も編集もありません。3 つ目の判定は <code>UNDETERMINED</code> で、その組み合わせを扱うルールがないときに返ります。値を返す関数が宣言されている場所に <code>void</code> を返す関数を置くと、この判定になります。関係が <code>void</code> の戻り値を飛ばすからです。それ以外では、0.1.185 から 2 つの関数型を完全に比較します。種類、引数の数、各引数、戻り値の順です。
         </p>
       </div></details>
 
@@ -644,12 +643,12 @@
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">逆方向：これは何に依存していて、あのモジュールは何を提供しているのか<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        import を書こうとしているエージェントは、ファイルを開かずに向こう側に何があるかを聞けます。
+        import を書こうとしているエージェントは、向こう側に何があるかをコンパイラに聞けます。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> は、誰がシンボルを使っているかに答えます。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code> は同じテーブルを反対側から読んだものです。1 つの宣言が何に依存しているか、つまりそのソースが名前を挙げているすべての宣言を、<code>CALLS</code>、<code>REFERENCES</code>、<code>FIELD_ACCESS</code> に分けて返します。各エッジは両端と、その位置を持っています。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> は、モジュールが import する側に何を公開しているかに答えます。スキャンではなくコンパイラ自身の export クエリから求め、すべての <code>pub</code> 宣言と、<code>pub</code> なユニオンが引き上げるすべてのバリアントを、識別子、種類、シグネチャ付きのエントリとして返します。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> は、モジュールが import する側に何を公開しているかに答えます。答えはコンパイラ自身の export クエリから求めます。すべての <code>pub</code> 宣言と、<code>pub</code> なユニオンが引き上げるすべてのバリアントを、識別子、種類、シグネチャ付きのエントリとして返します。</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">ミラーが捕まえた PROVED のバグ</span></summary><div class="body">
         <p>
@@ -680,7 +679,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> は識別子でも位置でも答え、持っていない事実はすべて、その理由を述べる文の横で null になります。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">識別子は stdlib にも届く：<code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>識別子は stdlib にも届きます。prelude の <code>Result</code> は <code>std/result::Result</code> で、これはリゾルバがそれを登録するモジュールであり、エミッタが import を書き出すモジュールでもあります。そのため <code>glyph query symbol --entity std/result::Result</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>glyph query exports --module std/result</code> は公開されているものを一覧し、それに関する <code>E0200</code> は <code>cause</code> にその識別子を持ちます。背後に Glyph のソースはないので、<code>path</code> と <code>range</code> は欠けているのではなく、その理由付きで null になります。</p>
+                <p>識別子は stdlib にも届きます。prelude の <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールから import を書き出します。そのため <code>glyph query symbol --entity std/result::Result</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>glyph query exports --module std/result</code> は公開されているものを一覧し、それに関する <code>E0200</code> は <code>cause</code> にその識別子を持ちます。背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由付きで null になります。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hover は調べた 14 か所のすべてに答える</span></span>
@@ -703,10 +702,10 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 限界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ここにあるツールはどれも書き込みません。リネームも、編集の適用もありません。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを比較せず、代わりにその数を数えます。</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> は <code>s.trim()</code> のような組み込みメソッドを数えますが、比較はしません。</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">書き込み側は <code>glyph fix</code> で、修復するのは 3 つのことだけ</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>書き込み側はコマンドラインの <code>glyph fix</code> で、頼んだことを何でも直すわけではなく、3 つのことだけを修復します。未使用の import、チェッカーが候補をちょうど 1 つだけ持っているアームの先頭、そして宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。</p>
+                <p>書き込み側はコマンドラインの <code>glyph fix</code> で、3 つのことを修復します。未使用の import、チェッカーが候補をちょうど 1 つ持っているアームの先頭、宣言されたフィールドのうちちょうど 1 つと 1 文字違いのフィールド名です。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">一部の stdlib の export は <code>kind: null</code> を返す</span></span>
@@ -716,13 +715,13 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code> は <code>glyph check</code> が行う検査のうち 3 つを省き、それを <code>not_run</code> に挙げる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph_diagnostics</code> は、<code>glyph check</code> が行う検査のうち 3 つを省きます。<code>tsc</code>、どのモジュールも指していない import に対する <code>E0104</code> の検査（ビルドから見た <code>node_modules</code> が必要です）、そして失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトを実行する必要があります）です。これらを実行したかのように答えるのではなく、3 つとも <code>not_run</code> に挙げます。</p>
+                <p><code>glyph_diagnostics</code> は、<code>glyph check</code> が行う検査のうち 3 つを省きます。<code>tsc</code>、どのモジュールも指していない import に対する <code>E0104</code> の検査（ビルドから見た <code>node_modules</code> が必要です）、失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトの実行が必要です）です。3 つとも <code>not_run</code> に挙げます。</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/impact/">
           <span class="dir">&larr; 前へ</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/web-serving/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?","item":"https://glyphlang.io/th/answers/web-serving/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/web-serving/#article","headline":"ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?","description":"std/http ให้บริการหน้า HTML, redirect, response header แบบกำหนดเอง และ form post ไม่ใช่แค่ JSON โดยที่ type checker รู้จัก response header","url":"https://glyphlang.io/th/answers/web-serving/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/web-serving/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/web-serving/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?","item":"https://glyphlang.io/th/answers/web-serving/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/web-serving/#article","headline":"ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?","description":"std/http ให้บริการหน้า HTML, redirect, response header แบบกำหนดเอง และ form post ไม่ใช่แค่ JSON โดยที่ type checker รู้จัก response header","url":"https://glyphlang.io/th/answers/web-serving/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/web-serving/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/web-serving/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/web-serving/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fanswers%2Fweb-serving%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fanswers%2Fweb-serving%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fweb-serving%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/answers/web-serving/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -554,11 +553,11 @@
 
       <h2 class="ak-h" id="every-response-carries-headers">ทุก response มี header<a class="ak-anchor" href="#every-response-carries-headers" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> มี <code>headers: Record&lt;string, string&gt;</code> ที่บังคับ บังคับ ไม่ใช่ไม่บังคับ: ทุก constructor ใส่ให้ การอ่าน <code>resp.headers</code> จึงไม่ต้องตรวจว่ามีหรือไม่ และช่องทางนี้ถูกลืมไม่ได้
+        <code>Response</code> มี <code>headers: Record&lt;string, string&gt;</code> ที่บังคับ ทุก constructor ใส่ให้ การอ่าน <code>resp.headers</code> จึงไม่ต้องตรวจว่ามีหรือไม่
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>response ใหม่ ไม่ใช่การแก้ตัวเดิม</b><code>with_header(resp, "cache-control", "no-store")</code> คืน response ใหม่แทนที่จะแก้ตัวเดิม เพราะ Glyph ไม่มีการแก้ field ของ record</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจใน Glyph</b>type checker รู้ว่า constructor ทั้งสามคืน <code>Response</code> handler ที่ประกาศ return type ว่า <code>Result&lt;Response, string&gt;</code> จึงถูกตรวจใน Glyph ไม่ใช่โดย <code>tsc</code> บน output ที่ generate</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจใน Glyph</b>type checker รู้ว่า constructor ทั้งสามคืน <code>Response</code> handler ที่ประกาศ return type ว่า <code>Result&lt;Response, string&gt;</code> จึงถูกตรวจใน Glyph</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">สองรายละเอียดที่ถ้าทำเองมักทำผิด<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -575,7 +574,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code> และ <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">response header ถูกส่งจริงบน wire โดยอนุมาน content type เฉพาะเมื่อคุณไม่ได้ตั้งเอง</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">request header, query parameter, path segment และ body ดิบฝั่งขาเข้า</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">client รายงาน response header ที่ได้รับ</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">client คือ <code>std/fetch</code> ซึ่งโหลดได้ทั้งในหน้าเบราว์เซอร์และภายใต้ node มี deadline ทุก request และให้ response header ที่ได้รับ <code>std/http</code> ยังใช้ชื่อ client เดิมสำหรับโปรแกรมที่เขียนไว้แล้ว</span></span></li>
           </ul>
         </section>
 
@@ -587,12 +586,12 @@
                 <p>percent encoding คือช่องว่างที่โค้ดข้างบนแสดงให้เห็น: <code>form</code> ถอด body ของฟอร์มได้ แต่ไม่มี <code>encode_component</code> สำหรับสร้าง URL ตัวย่อ URL จึงเขียนเอง</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ฝั่ง client ยังขาด: timeout, นโยบาย redirect, <code>head</code> และ URL สุดท้ายที่ redirect ไปถึง</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ยังไม่มีแอปตัวอย่างที่อ่านข้อมูลผ่าน <code>std/fetch</code> ในเบราว์เซอร์ แอปอ้างอิง React ที่จะทำเช่นนั้นยังไม่อยู่ใน repository</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ไม่มี server สำหรับไฟล์ static และไม่มี template engine และไม่มีแผนจะทำทั้งสองอย่าง</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.231 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.231 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-17">17 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/finance/">
           <span class="dir">&larr; ก่อนหน้า</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich ihm Geld und nicht vertrauenswürdige Eingaben anvertrauen?","item":"https://glyphlang.io/de/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/finance/#article","headline":"Kann ich ihm Geld und nicht vertrauenswürdige Eingaben anvertrauen?","description":"Geld ist exakt (Dezimalzahlen und Ganzzahlen jenseits von 2^53), Invarianten sind Typen, die an der Systemgrenze durchgesetzt werden, und nicht vertrauenswürdige Eingaben können ein SQL- oder Shell-Ziel nicht unbereinigt erreichen.","url":"https://glyphlang.io/de/answers/finance/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/finance/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Kann ich ihm Geld und nicht vertrauenswürdige Eingaben anvertrauen?","item":"https://glyphlang.io/de/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/finance/#article","headline":"Kann ich ihm Geld und nicht vertrauenswürdige Eingaben anvertrauen?","description":"Geld ist exakt (Dezimalzahlen und Ganzzahlen jenseits von 2^53), Invarianten sind Typen, die an der Systemgrenze durchgesetzt werden, und nicht vertrauenswürdige Eingaben können ein SQL- oder Shell-Ziel nicht unbereinigt erreichen.","url":"https://glyphlang.io/de/answers/finance/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/finance/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/finance/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/finance/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fanswers%2Ffinance%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fanswers%2Ffinance%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ffinance%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/answers/finance/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst, keine Konvention, an die sich jemand drei Funktionen weiter erinnern muss.
+        Ja. In Glyph ist Geld <strong>exakt</strong>, eine Invariante wie nicht negativ ist ein <strong>Typ, den die Grenze durchsetzt</strong>, und unvertrauenswürdige Eingaben <strong>erreichen keine SQL- oder Shell-Senke</strong>, ohne bereinigt zu sein. Jedes davon ist ein Kompilier- oder Parse-Fehler, wenn du es falsch machst.
       </p>
 
       <figure class="ak-hero">
@@ -610,13 +609,13 @@ run_query(sanitize(input, escape))   <span class="cm"># ok</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Eine <code>where</code>-Verfeinerung deckt heute primitive Basistypen ab; Invarianten über Records und mehrere Felder (<code>where value.paid &lt;= value.total</code>) sind als Erweiterung geplant.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Taint ist eine Disziplin, für die du dich entscheidest, indem du ein Ziel als <code>Trusted</code> typisierst, keine automatische Flussanalyse</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Taint ist eine Disziplin, für die du dich entscheidest, indem du ein Ziel als <code>Trusted</code> typisierst, keine automatische Flussanalyse: Der Compiler setzt die Grenze durch, die du deklarierst, er leitet Taint nicht für dich über das ganze Programm ab.</p>
+                <p>Taint ist eine Disziplin, für die du dich entscheidest, indem du eine Senke als <code>Trusted</code> typisierst. Der Compiler setzt die Grenze durch, die du deklarierst, und leitet Taint nicht über das Programm ab.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.231 geprüft. Zuletzt geändert: <time datetime="2026-12-12">12. Dez. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.231 geprüft. Zuletzt geändert: <time datetime="2026-12-17">17. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/language/">
           <span class="dir">&larr; Zurück</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли доверить ему деньги и недоверенный ввод?","item":"https://glyphlang.io/ru/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/finance/#article","headline":"Можно ли доверить ему деньги и недоверенный ввод?","description":"Деньги считаются точно (десятичные числа и целые больше 2^53), инварианты это типы, которые проверяются на границе, а недоверенный ввод не может попасть в SQL или shell без очистки.","url":"https://glyphlang.io/ru/answers/finance/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/finance/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли доверить ему деньги и недоверенный ввод?","item":"https://glyphlang.io/ru/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/finance/#article","headline":"Можно ли доверить ему деньги и недоверенный ввод?","description":"Деньги считаются точно (десятичные числа и целые больше 2^53), инварианты это типы, которые проверяются на границе, а недоверенный ввод не может попасть в SQL или shell без очистки.","url":"https://glyphlang.io/ru/answers/finance/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/finance/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/finance/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/finance/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Ffinance%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Ffinance%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ffinance%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/finance/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора, а не соглашением, которое кто-то должен помнить через три функции.
+        Да. В Glyph деньги <strong>точны</strong>, инвариант вроде неотрицательности это <strong>тип, который проверяет граница</strong>, а недоверенный ввод <strong>не доходит до SQL или shell</strong>, пока его не очистили. Каждое из этого при ошибке становится ошибкой компиляции или разбора.
       </p>
 
       <figure class="ak-hero">
@@ -610,13 +609,13 @@ run_query(sanitize(input, escape))   <span class="cm"># ok</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Уточнение <code>where</code> сегодня работает для примитивных базовых типов; инварианты записей и связи между полями (<code>where value.paid &lt;= value.total</code>) это запланированное расширение.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>, а не автоматический анализ потоков: компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе за вас.</p>
+                <p>Taint это дисциплина, которую вы включаете сами, объявляя тип приёмника <code>Trusted</code>. Компилятор обеспечивает объявленную вами границу и не выводит taint по всей программе.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/language/">
           <span class="dir">&larr; Назад</span>

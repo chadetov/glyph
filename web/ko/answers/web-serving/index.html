@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/web-serving/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?","item":"https://glyphlang.io/ko/answers/web-serving/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/web-serving/#article","headline":"웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?","description":"std/http는 JSON만이 아니라 HTML 페이지, 리다이렉트, 사용자 지정 응답 헤더, 폼 전송을 처리하며, 응답 헤더는 타입 검사기가 모델링합니다.","url":"https://glyphlang.io/ko/answers/web-serving/","inLanguage":"ko","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/web-serving/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/web-serving/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?","item":"https://glyphlang.io/ko/answers/web-serving/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/web-serving/#article","headline":"웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?","description":"std/http는 JSON만이 아니라 HTML 페이지, 리다이렉트, 사용자 지정 응답 헤더, 폼 전송을 처리하며, 응답 헤더는 타입 검사기가 모델링합니다.","url":"https://glyphlang.io/ko/answers/web-serving/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/web-serving/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/web-serving/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/web-serving/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fweb-serving%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fweb-serving%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fweb-serving%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/web-serving/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -554,11 +553,11 @@
 
       <h2 class="ak-h" id="every-response-carries-headers">모든 응답에는 헤더가 있습니다<a class="ak-anchor" href="#every-response-carries-headers" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code>에는 필수 필드 <code>headers: Record&lt;string, string&gt;</code>가 있습니다. 선택이 아니라 필수입니다. 모든 생성자가 이를 채우므로 <code>resp.headers</code>를 읽을 때 없는지 확인할 필요가 없고, 이 채널을 잊을 수도 없습니다.
+        <code>Response</code>에는 필수 필드 <code>headers: Record&lt;string, string&gt;</code>가 있습니다. 모든 생성자가 이를 채우므로 <code>resp.headers</code>를 읽을 때 없는지 확인할 필요가 없습니다.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>변경이 아니라 새 응답</b>Glyph에는 레코드 필드 변경이 없으므로 <code>with_header(resp, "cache-control", "no-store")</code>는 응답을 바꾸지 않고 새 응답을 반환합니다.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph에서 검사됨</b>타입 검사기는 세 생성자가 모두 <code>Response</code>를 반환한다는 것을 알기 때문에, 선언된 반환 타입이 <code>Result&lt;Response, string&gt;</code>인 핸들러는 생성된 출력에 대한 <code>tsc</code>가 아니라 Glyph에서 검사됩니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>Glyph에서 검사됨</b>타입 검사기는 세 생성자가 모두 <code>Response</code>를 반환한다는 것을 압니다. 그래서 선언된 반환 타입이 <code>Result&lt;Response, string&gt;</code>인 핸들러는 Glyph에서 검사됩니다.</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">직접 하면 틀리기 쉬운 두 가지<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -575,7 +574,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code>, <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">응답 헤더는 그대로 전송되고 content type은 직접 설정하지 않았을 때만 추론</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">들어오는 쪽의 요청 헤더, 쿼리 매개변수, 경로 세그먼트, 원본 본문</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">클라이언트는 받은 응답 헤더를 알려 줍니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">클라이언트는 <code>std/fetch</code>입니다. node에서도 브라우저 페이지에서도 로드되며, 모든 요청에 기한이 있고 받은 응답 헤더를 알려 줍니다. <code>std/http</code>는 이미 그에 맞춰 작성된 프로그램을 위해 같은 클라이언트 이름을 유지합니다.</span></span></li>
           </ul>
         </section>
 
@@ -587,12 +586,12 @@
                 <p>위 코드에서 보이는 빈틈은 퍼센트 인코딩입니다. <code>form</code>은 폼 본문을 디코딩하지만 URL을 만들기 위한 <code>encode_component</code>는 없어서 단축기가 직접 구현합니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">클라이언트 쪽에서도 타임아웃, 리다이렉트 정책, <code>head</code>, 리다이렉트가 도착한 최종 URL이 빠져 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">아직 브라우저에서 <code>std/fetch</code>로 데이터를 읽는 예제 앱은 없습니다. 그렇게 할 React 참조 앱은 저장소에 없습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">정적 파일 서버와 템플릿 엔진은 없으며, 둘 다 만들 계획도 없습니다.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-11-25">2026년 11월 25일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/finance/">
           <span class="dir">&larr; 이전</span>

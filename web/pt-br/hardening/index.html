@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fhardening%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fhardening%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fhardening%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/hardening/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
         <p class="eyebrow">Como é feito o hardening do Glyph</p>
         <h1>Agentes tentam quebrá-lo, <span class="accent">e nós guardamos o que eles encontram</span>.</h1>
         <p class="lede">
-          Uma linguagem que diz que seus agentes não conseguem quebrá-la sem você perceber precisa ser testada contra isso. Rodamos agentes de IA que fazem o papel de engenheiros céticos (um dev React frustrado, um backend do contra, um adversário focado em segurança), pedimos que construam apps e tentem quebrar as garantias, e então corrigimos o que encontram ou registramos como gap em aberto. Aqui está esse ciclo, e o que ele encontrou.
+          Uma linguagem que diz que seus agentes não conseguem quebrá-la sem você perceber precisa ser testada contra isso. Rodamos agentes de IA que fazem o papel de engenheiros céticos: um dev React frustrado, um backend do contra, um adversário focado em segurança. Eles constroem apps e tentam quebrar as garantias. Nós corrigimos o que encontram ou registramos como gap em aberto. Aqui está esse ciclo, e o que ele encontrou.
         </p>
       </header>
 
@@ -432,7 +431,7 @@
       <section>
         <h2 class="group-head">Casos que passam no <code>tsc --strict</code> e não compilam em Glyph</h2>
         <p class="group-sub">
-          Cada um são dois arquivos: um <code>.ts</code> que passa limpo na checagem de tipos do <code>tsc --strict</code>, e o mesmo programa em Glyph, que não compila. Um gate de build, <code>scripts/check_catches.py</code>, roda cada um de novo e falha se qualquer das metades deixar de se comportar como esperado, então uma garantia que some sem aviso derruba o build junto. A tabela lista os 23 dos 37 casos de TypeScript da <a href="/pt-br/catches/">página do que detecta</a> que são recusados dessa forma; a página tem o resto, que o Glyph verifica quando os dados chegam, avisa ou interrompe em runtime. No total são 43 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 1 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas).
+          Cada um são dois arquivos: um <code>.ts</code> que passa limpo na checagem de tipos do <code>tsc --strict</code>, e o mesmo programa em Glyph, que não compila. Um gate de build, <code>scripts/check_catches.py</code>, roda cada um de novo e falha se qualquer das metades deixar de se comportar como esperado, então uma garantia que some sem aviso derruba o build junto. A tabela lista os 23 dos 37 casos de TypeScript da <a href="/pt-br/catches/">página do que detecta</a> que são recusados dessa forma. A página tem o resto: casos que o Glyph verifica quando os dados chegam, sobre os quais avisa, ou que interrompe em runtime. No total são 43 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 1 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas).
         </p>
         <table class="catches-table">
           <thead><tr><th>O que o Glyph diz</th><th>O que o TypeScript deixou passar</th><th>Arquivos</th></tr></thead>
@@ -464,7 +463,7 @@
         </table>
 
         <p class="group-sub" style="margin-top:24px">
-          Casos que acabaram sendo detectados pelo TypeScript também, ou cujas duas metades não eram o mesmo programa, foram apagados em vez de amenizados; <code>catches/README.md</code> lista cada um e o motivo.
+          Casos que acabaram sendo detectados pelo TypeScript também, ou cujas duas metades não eram o mesmo programa, foram apagados. <code>catches/README.md</code> lista cada um e o motivo.
         </p>
         <p class="group-sub">
           A leitura do map é recusada mesmo quando a chave está escrita certo, porque um <code>Record&lt;string, string&gt;</code> não diz nada sobre quais chaves existem. O TypeScript detecta isso com <code>noUncheckedIndexedAccess</code>, que o <code>--strict</code> não liga. O caso de union faltando também pode ser detectado em TypeScript, com o <code>switch-exhaustiveness-check</code> do typescript-eslint ou um default com <code>assertNever</code>, se o projeto adotar isso. Em Glyph nenhuma das duas checagens é opcional.
@@ -579,7 +578,7 @@
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">Atrito do primeiro contato, removido</h2>
-        <p class="group-sub">As pequenas coisas que causavam uma primeira impressão ruim, e que não serviam para nada.</p>
+        <p class="group-sub">Pequenas coisas que causavam uma primeira impressão ruim.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Corrigido</span>
@@ -607,7 +606,7 @@
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Ainda em aberto: registrado</h2>
-        <p class="group-sub">Hardening também significa dizer o que não está feito. Estes são conhecidos e acompanhados, não escondidos.</p>
+        <p class="group-sub">Estes são conhecidos, e cada um é acompanhado.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Adiados de propósito ou aguardando uma decisão de design:</strong></p>
           <p style="margin:0;">

@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/evidence/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -430,7 +429,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">Фикстуры<a class="h-anchor" href="#the-fixtures" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          В каждом каталоге внутри <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> лежат <code>ts.ts</code>, <code>glyph.glyph</code> и <code>case.toml</code>, где сказано, что делает каждый из них. <code>scripts/check_catches.py</code> работает в CI. Он требует, чтобы каждый <code>ts.ts</code> проходил <code>tsc --strict</code>, потому что программа на TypeScript, которая не компилируется, ничего не доказывает, а половину на Glyph проверяет в соответствии с видом случая. Всего проверенных случаев: 43. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 1. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5). По видам, которые проверяет гейт:
+          В каждом каталоге внутри <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> лежат <code>ts.ts</code>, <code>glyph.glyph</code> и <code>case.toml</code>, где сказано, что делает каждый из них. <code>scripts/check_catches.py</code> работает в CI. Он требует, чтобы каждый <code>ts.ts</code> проходил <code>tsc --strict</code>, потому что программа на TypeScript, которая не компилируется, ничего не доказывает. Половину на Glyph он проверяет в соответствии с видом случая. Всего проверенных случаев: 43. Из них случаев в TypeScript: 37, ловушек JavaScript, которых нет в Glyph: 5, и дыр, которые Glyph пока не закрывает: 1. При сборке Glyph отклоняет 28 из них (случаев TypeScript: 23, ловушек: 5). По видам, которые проверяет гейт:
         </p>
       </div>
 
@@ -451,12 +450,12 @@
 
       <div class="detail">
         <p>
-          Случай, который перестаёт быть доказуемым, удаляется, а не смягчается, и <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README случаев</a> перечисляет шесть удалённых и причины. Один из них, как оказалось, ловит и <code>tsc</code>; другой работал только потому, что его TypeScript принимал значение как <code>any</code>.
+          Случай, который перестаёт быть доказуемым, удаляется. <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README случаев</a> перечисляет шесть удалённых и причины. Один из них, как оказалось, ловит и <code>tsc</code>; другой работал только потому, что его TypeScript принимал значение как <code>any</code>.
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">TypeScript, с которым идёт сравнение<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          Для каждого случая также указано, поймал бы ошибку полностью настроенный проект на TypeScript или нет; отсюда метка «поймал бы это TypeScript». «Полностью настроенный» означает <code>tsc --strict</code> плюс все опции, которые делают его строже, и прогон typescript-eslint. Гейт при каждом запуске заново устанавливает пакеты (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 и последний <code>@types/node</code>) и без сети падает, а не пропускает проверку.
+          Для каждого случая также указано, поймал бы ошибку полностью настроенный проект на TypeScript или нет; отсюда метка «поймал бы это TypeScript». «Полностью настроенный» означает <code>tsc --strict</code> плюс все опции, которые делают его строже, и прогон typescript-eslint. Гейт при каждом запуске заново устанавливает пакеты (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 и последний <code>@types/node</code>). Без сети он падает.
         </p>
       </div>
 
@@ -533,17 +532,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">Фрагменты кода на этом сайте компилируются<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> работает в CI и компилирует каждый самостоятельный фрагмент Glyph на сайте (он начинается с <code>module</code> и что-то объявляет), а также фрагменты в документации и в <code>llms.txt</code>. Фрагмент, который должен падать, обязан назвать ошибку, которую вызывает, и вызывать ровно её. Фрагменты, которым нужен React или пакет из npm, компилируются с настоящими типами этих пакетов. Неполные фрагменты подсчитываются и пропускаются, а их число печатается, чтобы доля пропущенных оставалась на виду.
+          <code>scripts/check_docs_compile.py</code> работает в CI и компилирует каждый самостоятельный фрагмент Glyph на сайте (он начинается с <code>module</code> и что-то объявляет), а также фрагменты в документации и в <code>llms.txt</code>. Фрагмент, который должен падать, обязан назвать ошибку, которую вызывает, и вызывать ровно её. Фрагменты, которым нужен React или пакет из npm, компилируются с настоящими типами этих пакетов. Неполные фрагменты пропускаются, и скрипт печатает, сколько их пропущено.
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">Что он пока не ловит<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          Случаи вида <code>gap</code> (1) есть на <a href="/ru/catches/#not-yet">странице случаев</a>, у каждого свой номер gap. Каждая дыра, найденная при написании приложений на Glyph, есть в реестре <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>, где единственный живой статус это пометка в квадратных скобках (<code>[FIXED]</code>, <code>[HALF FIXED]</code> или никакой для открытых), а <code>scripts/check_gaps.py</code> валит CI, если открытая запись последний раз воспроизводилась больше пяти выпусков назад.
+          Случаи вида <code>gap</code> (1) есть на <a href="/ru/catches/#not-yet">странице случаев</a>, у каждого свой номер gap. Каждая дыра, найденная при написании приложений на Glyph, есть в реестре <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Пометка в квадратных скобках у каждой записи это её статус: <code>[FIXED]</code>, <code>[HALF FIXED]</code> или никакой для открытых. <code>scripts/check_gaps.py</code> валит CI, если открытая запись последний раз воспроизводилась больше пяти выпусков назад.
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">Как выпуск получает пометку Breaking<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия. Это решается так: пишется самая маленькая затронутая программа, она запускается под опубликованным предыдущим выпуском и под новым бинарным файлом, и сравниваются коды завершения. Из формулировок заметок это не выводится. Выпуски до 0.1.99 так никогда не проверялись, поэтому выпуск без пометки не проверен, а не безопасен. Записи есть на <a href="/versions/">странице версий</a>.
+          Выпуск помечается как Breaking, если он отклоняет программу, которую принимала предыдущая версия. Мы запускаем самую маленькую затронутую программу под обеими версиями и сравниваем коды завершения. Выпуски до 0.1.99 так не проверялись. Записи есть на <a href="/versions/">странице версий</a>.
         </p>
       </div>
       <section class="next-steps">

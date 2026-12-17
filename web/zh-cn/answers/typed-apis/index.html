@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"每个 API 都要手写校验器吗？","item":"https://glyphlang.io/zh-cn/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#article","headline":"每个 API 都要手写校验器吗？","description":"不用。在 Glyph 中，类型本身就是它的运行时校验器，所以请求体和响应体无需编写校验器就会被检查，而且类型可以来自 OpenAPI 规范或 .d.ts 文件。","url":"https://glyphlang.io/zh-cn/answers/typed-apis/","inLanguage":"zh-Hans","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"每个 API 都要手写校验器吗？","item":"https://glyphlang.io/zh-cn/answers/typed-apis/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#article","headline":"每个 API 都要手写校验器吗？","description":"不用。在 Glyph 中，类型本身就是它的运行时校验器，所以请求体和响应体无需编写校验器就会被检查，而且类型可以来自 OpenAPI 规范或 .d.ts 文件。","url":"https://glyphlang.io/zh-cn/answers/typed-apis/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/typed-apis/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/typed-apis/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/typed-apis/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Ftyped-apis%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Ftyped-apis%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftyped-apis%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/typed-apis/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -516,7 +515,7 @@
 
       <h2 class="ak-h" id="why-it-matters">为什么重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        在大多数 TypeScript 技术栈中，每个负载都要描述<em>两次</em>：一次是给编译器看的 <code>type</code>，另一次是手写的校验器，确保这个值在运行时真的是这个形状。
+        在大多数 TypeScript 技术栈中，每个负载都要描述<em>两次</em>：一次是给编译器看的 <code>type</code>，另一次是手写的校验器，在运行时检查这个值是否是这个形状。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>两者会逐渐偏离，而偏离之处正是坏数据溜进来的地方。Glyph 把它们合并成一个声明：类型<em>产生</em>校验器，所以两者不可能不一致。</p></div>
 
@@ -574,7 +573,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <div class="ak-chips"><span class="chip since">自 0.1.45 起</span><span class="chip">泛型类型：尚未支持</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">类型如何传递，以及泛型的例外</span></summary><div class="body">
         <p>
-          <code>T.parse</code> 的类型是 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，而各分支类型一致的 <code>match</code> 会带着这个类型，所以 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> 在函数的剩余部分给你一个 <code>NewTask</code>，字段名由 Glyph 检查，而不是由 <code>tsc</code> 在生成的 TypeScript 上检查。这在 0.1.45 中落地；在此之前，值一离开 <code>match</code> 就没有类型了。泛型类型的 <code>parse</code> 仍然做不到，因为它的描述符需要为每个类型参数传入一个运行时检查器。
+          <code>T.parse</code> 的类型是 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，而各分支类型一致的 <code>match</code> 会带着这个类型，所以 <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> 在函数的剩余部分给你一个 <code>NewTask</code>，字段名由 Glyph 检查。这在 0.1.45 中落地；在此之前，值一离开 <code>match</code> 就没有类型了。泛型类型的 <code>parse</code> 仍然做不到，因为它的描述符需要为每个类型参数传入一个运行时检查器。
         </p>
       </div></details>
 
@@ -676,7 +675,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
           有时你需要 <code>zod</code> 风格的组合子：把较小的校验器组合成一个校验器。TypeScript 中的陷阱是，组合子的<em>输出类型</em>和你传给它的<em>形状</em>会逐渐偏离。你写好形状，再在第二个类型参数里重复一遍，而没有任何东西检查两者是否一致。
         </p>
         <p>
-          无论组合子以什么方式返回，推导出的类型都成立。<code>infer_output</code> 需要在函数边界处做一次类型断言，因为函数体构造的值无法被类型系统证明带有由形状推导出的类型，这个类型断言由编译器替你写。在 0.1.91 及之前，它只附加在普通的 <code>return &lt;value&gt;</code> 上。如果在 <code>return</code> 和值之间放一个 <code>match</code>，或者让函数体以 <code>r?</code> 结尾，同一个函数就无法编译了：针对生成的 TypeScript 报出 <code>TS2322</code>，而对应的 Glyph 编译器早已接受。从 0.1.92 起，类型断言跟随的是 return 本身而不是它的写法，所以 <code>return match strict { ... }</code> 和同一函数体用单个 <code>return</code> 写出来的版本类型检查结果相同。
+          无论组合子以什么方式返回，推导出的类型都成立。<code>infer_output</code> 需要在函数边界处做一次类型断言，因为函数体构造的值无法被类型系统证明带有由形状推导出的类型，这个类型断言由编译器替你写。在 0.1.91 及之前，它只附加在普通的 <code>return &lt;value&gt;</code> 上。如果在 <code>return</code> 和值之间放一个 <code>match</code>，或者让函数体以 <code>r?</code> 结尾，同一个函数就无法编译了：针对生成的 TypeScript 报出 <code>TS2322</code>，而对应的 Glyph 编译器早已接受。从 0.1.92 起，无论 return 怎么写，类型断言都会跟随它，所以 <code>return match strict { ... }</code> 和同一函数体用单个 <code>return</code> 写出来的版本类型检查结果相同。
         </p>
       </div></details>
 
@@ -747,7 +746,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
 <span class="s">"2026-01-03T10:00"</span> <span class="c">// no offset</span></pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>最后一个最让人意外，而它正是重点所在。按照 ECMAScript 语法，没有 <code>Z</code> 也没有 <code>+HH:MM</code> 偏移的日期时间是本地时间，所以接受它就意味着同一个字符串会因运行程序的机器不同而指向不同的日历日。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>最后一个最让人意外。按照 ECMAScript 语法，没有 <code>Z</code> 也没有 <code>+HH:MM</code> 偏移的日期时间是本地时间，所以接受它就意味着同一个字符串会因运行程序的机器不同而指向不同的日历日。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">Date.parse 会怎么做，以及为什么用 UTC</span></summary><div class="body">
         <p>
           这比 JavaScript 的 <code>Date.parse</code> 要严格。后者接受自由格式的文本（<code>"January 5 2026"</code>），按进程碰巧所在的时区读取没有补零的日期，比如 <code>"2026-1-3"</code>，并且把不可能存在的日期向后滚动后当作成功：<code>"2026-02-31"</code> 变成 3 月 3 日，你拿到一个数字，没有任何迹象表明发生了什么。
@@ -804,7 +803,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
 
       <h2 class="ak-h" id="you-don-t-even-have-to-write-the-types">连类型都不用自己写<a class="ak-anchor" href="#you-don-t-even-have-to-write-the-types" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        如果形状已经存在于 OpenAPI 规范或 TypeScript 声明文件中，就从中生成 Glyph 类型：真实的、提交到仓库的、可以 grep 的 <code>type</code> 声明，每个都带有描述符，而不是推断出来的虚影：
+        如果形状已经存在于 OpenAPI 规范或 TypeScript 声明文件中，就从中生成 Glyph 类型：提交到仓库的、可以 grep 的 <code>type</code> 声明，每个都带有描述符：
       </p>
       <div class="two-up fit">
         <div class="code term">
@@ -849,17 +848,17 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
           把 <code>glyph gen dts</code> 指向一个 <code>.d.ts</code> 文件，或者像上面那样按名字指向一个已安装的 npm 包：它会从 <code>node_modules</code> 中解析出该包自己的声明入口，并写出供你导入的、提交到仓库的类型。
         </p>
         <p>
-          目前能生成的内容：<code>gen dts</code> 读取包导出的 <code>interface</code> 和 <code>type</code> 声明，包括 <code>declare namespace</code> 树中的声明（裸的交叉引用会通过作用域解析），以及 <code>index</code> 汇总文件重新导出的同级文件中的声明（会遍历入口 <code>.d.ts</code> 及其通过相对路径导入的每个 <code>.d.ts</code>）。泛型保持一等地位：<code>interface Page&lt;T&gt;</code> 生成为 <code>type Page&lt;T&gt;</code>，并得到一个按类型参数校验每一项的描述符，而不只是检查是否存在。带别名的重新导出和 <code>export * as</code> 重新导出通过每个文件的绑定映射解析。唯一无法保证安全的情况，即一个类型名在两个可达文件中冲突，它会<em>标记并附上说明</em>，而不是悄悄绑定到错误的形状。对于生成器处理不到的内容，就手写你在边界上用到的形状，或者使用 <code>extern_ts</code> 逃生口。
+          目前能生成的内容：<code>gen dts</code> 读取包导出的 <code>interface</code> 和 <code>type</code> 声明，包括 <code>declare namespace</code> 树中的声明（裸的交叉引用会通过作用域解析），以及 <code>index</code> 汇总文件重新导出的同级文件中的声明（会遍历入口 <code>.d.ts</code> 及其通过相对路径导入的每个 <code>.d.ts</code>）。泛型保持一等地位：<code>interface Page&lt;T&gt;</code> 生成为 <code>type Page&lt;T&gt;</code>，并得到一个按类型参数校验每一项的描述符。带别名的重新导出和 <code>export * as</code> 重新导出通过每个文件的绑定映射解析。唯一无法保证安全的情况，即一个类型名在两个可达文件中冲突，它会<em>标记并附上说明</em>。对于生成器处理不到的内容，就手写你在边界上用到的形状，或者使用 <code>extern_ts</code> 逃生口。
         </p>
         <p>
-          重新生成是幂等的，所以规范的改动会是一个干净、可审查的 diff。生成过程<strong>忠实于线上格式</strong>：字符串枚举生成为字符串字面量联合类型（<code>"free" | "pro"</code>），所以 <code>parse</code> 检查的是取值是否在其中，而不只是检查它是否为字符串，对它的 <code>match</code> 不需要 <code>else</code> 就是穷尽的。<code>integer</code> 字段变成 <code>int</code>，所以线上的 <code>3.5</code> 会让 <code>parse</code> 失败，而普通的 number 则会通过。如果某个结构没有完全对应的 Glyph 形式（比如无判别字段的联合类型），它会收窄并<em>打印一条说明</em>，而不是生成一个会拒绝真实数据的校验器。生成的记录还带有 <code>@open</code>，所以 <code>parse</code> 能容忍 API 以后新增的字段，同时仍然校验它声明的每个字段；设置了 <code>additionalProperties: false</code> 的 schema 保持严格。Glyph 中的记录默认是严格的，而这和手写记录使用的是同一个可以 grep 的声明处标记，所以记录的含义没有任何变化。
+          重新生成是幂等的，所以规范的改动会是一个干净、可审查的 diff。生成过程<strong>忠实于线上格式</strong>：字符串枚举生成为字符串字面量联合类型（<code>"free" | "pro"</code>），所以 <code>parse</code> 检查的是取值是否在其中，对它的 <code>match</code> 不需要 <code>else</code> 就是穷尽的。<code>integer</code> 字段变成 <code>int</code>，所以线上的 <code>3.5</code> 会让 <code>parse</code> 失败，而普通的 number 则会通过。如果某个结构没有完全对应的 Glyph 形式（比如无判别字段的联合类型），它会收窄并<em>打印一条说明</em>，让校验器仍然接受合法数据。生成的记录还带有 <code>@open</code>，所以 <code>parse</code> 能容忍 API 以后新增的字段，同时仍然校验它声明的每个字段；设置了 <code>additionalProperties: false</code> 的 schema 保持严格。Glyph 中的记录默认是严格的，而这和手写记录使用的是同一个可以 grep 的声明处标记，所以记录的含义没有任何变化。
         </p>
         <p>
-          泛型类型同样会被校验。<code>Paginated&lt;T&gt;</code> 得到的描述符，其 <code>parse</code> 接受类型参数：<code>Paginated.parse&lt;User&gt;(body)</code> 会把 <code>items</code> 的每一项<em>按 <code>User</code></em> 检查，而不只是检查是否存在，<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> 也以同样方式收窄。这一点跨模块边界同样成立：在一个文件中定义 <code>Paginated&lt;T&gt;</code>，在另一个文件中 <code>import</code> 它，那里的 <code>Paginated.parse&lt;User&gt;(body)</code> 和 <code>is Paginated&lt;User&gt;</code> 仍然会把每个元素按 <code>User</code> 检查。编译器在调用处根据类型参数构造逐元素检查，所以泛型类型位于哪个文件，不影响校验的内容。
+          泛型类型同样会被校验。<code>Paginated&lt;T&gt;</code> 得到的描述符，其 <code>parse</code> 接受类型参数：<code>Paginated.parse&lt;User&gt;(body)</code> 会把 <code>items</code> 的每一项<em>按 <code>User</code></em> 检查，<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> 也以同样方式收窄。这一点跨模块边界同样成立：在一个文件中定义 <code>Paginated&lt;T&gt;</code>，在另一个文件中 <code>import</code> 它，那里的 <code>Paginated.parse&lt;User&gt;(body)</code> 和 <code>is Paginated&lt;User&gt;</code> 仍然会把每个元素按 <code>User</code> 检查。编译器在调用处根据类型参数构造逐元素检查，所以泛型类型位于哪个文件，不影响校验的内容。
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-          它的边界：描述符覆盖了大多数负载所由构成的形状：对象、基本类型、数组、引用、可选和可空字段，以及现在在具体实例化下的泛型类型。不是由 Glyph 生成的类型（你只是导入的外部包或 <code>.d.ts</code>）会被类型检查，但在你把它生成出来之前没有描述符，而现在这只需要对已安装的包运行一条命令（<code>glyph gen dts &lt;package&gt;</code>，针对它导出的顶层 interface 和类型别名）。这个边界是有意的：一个不是 Glyph 生成的类型无法承诺运行时校验，所以你按包逐个选择加入，结果被提交到仓库且可以 grep，而不是每次构建时凭空变出来。</p></div>
+          描述符覆盖了大多数负载所由构成的形状：对象、基本类型、数组、引用、可选和可空字段，以及现在在具体实例化下的泛型类型。不是由 Glyph 生成的类型（你只是导入的外部包或 <code>.d.ts</code>）会被类型检查，但在你把它生成出来之前没有描述符，而现在这只需要对已安装的包运行一条命令（<code>glyph gen dts &lt;package&gt;</code>，针对它导出的顶层 interface 和类型别名）。这个边界是有意的。一个不是 Glyph 生成的类型无法承诺运行时校验，所以你按包逐个选择加入，并提交结果。</p></div>
 
       <h2 class="ak-h" id="the-database-is-a-boundary-too">数据库也是边界<a class="ak-anchor" href="#the-database-is-a-boundary-too" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -901,7 +900,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
           从数据库读出的一行，和请求体一样不可信：数据库 schema 和你的代码对这一行的理解可能不一致，而类型断言（<code>row as Task</code>）会把这种不一致掩盖掉。<code>std/sqlite</code> 是基于 Node 内置 SQLite 的数据库模块，它正是按这个思路设计的。查询返回 <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>，所以不先校验就没有办法把一行当作 <code>Task</code> 使用。
         </p>
         <p>
-          这能抓住一个人们经常上线的 bug。SQLite 没有布尔类型，所以 <code>done</code> 列返回的是整数 <code>0</code> 或 <code>1</code>。把这一行断言成带 <code>bool</code> 字段的记录，<code>task.done === true</code> 就悄无声息地永远不成立。在 Glyph 中，存储形状和领域形状是两个不同的类型，两者之间的映射是你能直接看到的一行代码：
+          这能抓住一个人们经常上线的 bug。SQLite 没有布尔类型，所以 <code>done</code> 列返回的是整数 <code>0</code> 或 <code>1</code>。把这一行断言成带 <code>bool</code> 字段的记录，<code>task.done === true</code> 就悄无声息地永远不成立。在 Glyph 中，存储形状和领域形状是两个不同的类型，两者之间的映射是你能读懂的一行代码：
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><ellipse cx="8" cy="3.8" rx="5" ry="1.9"/><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8M3 8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9"/></svg><p>
@@ -1011,13 +1010,13 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">根据规范生成类型化的客户端和服务端代码，现已提供</span> <a class="chip" href="/zh-cn/answers/codegen/">查看客户端与服务端</a></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">时间戳和时长都是 <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>在日期方面，严格性就是这个功能的全部，并且只到解析为止：<code>parse_iso</code> 返回纪元毫秒数，所以时间戳和时长都是 <code>number</code>，没有什么能阻止你把两者相加。独立的日期类型是以后的决定，而且不是一个小决定。</p>
+                <p>在日期方面，严格性只到解析为止：<code>parse_iso</code> 返回纪元毫秒数，所以时间戳和时长都是 <code>number</code>，没有什么能阻止你把两者相加。独立的日期类型是一个更大的决定，留待以后。</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-11-21">2026年11月21日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/embedding/">
           <span class="dir">&larr; 上一篇</span>

@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/catches/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -1472,7 +1471,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">Glyph には存在しない JavaScript の落とし穴 5 件</h2>
         <p class="group-sub">
-          昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph はどのプログラムも拒否しますが、ミスを見つけるからではありません。その原因となる機能が言語になく、代わりに使うものが示されるからです。
+          昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph がどのプログラムも拒否するのは、その原因となる機能が言語にないからです。エラーは代わりに使うものを示します。
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> は <code>[10, NaN, NaN]</code> になります。<code>map</code> がインデックスを基数として渡すからです。Glyph には <code>Result</code> を返す <code>number.parse</code> があります。 <a class="c-play" href="/playground/#example=trap-map-parseint">Playground で開く</a></li>
@@ -1487,7 +1486,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Glyph がまだ検出できないもの</h2>
         <p class="group-sub">
-          Glyph がまだ塞いでいない穴 1 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があり、修正が入るとゲートが失敗するので、穴が塞がった後に項目が残ることはありません。
+          Glyph がまだ塞いでいない穴 1 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があります。修正が入ると、項目を移すまでゲートが失敗します。
         </p>
       <ul class="c-gaps">
         <li>文字列に対する <code>input + 1</code> を数値として返すコードは、Glyph 自身の型検査ではなく <code>tsc</code> のステップでしか検出されないため、エディタとエージェントのツールは見逃します。 <span>G382</span></li>

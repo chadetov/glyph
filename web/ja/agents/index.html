@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"エージェントとツールの開発者向け","item":"https://glyphlang.io/ja/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/agents/#article","headline":"エージェントとツールの開発者向け","description":"エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。","url":"https://glyphlang.io/ja/agents/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/agents/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -510,7 +509,7 @@
 
         <h2 class="block-label" id="before-an-edit-what-will-it-break">編集の前に：何が壊れるか<a class="h-anchor" href="#before-an-edit-what-will-it-break" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          <code>examples/apps/csvql</code> は 11 ファイルからなる CSV クエリエンジンで、4 つのケースを持つユニオン <code>Value</code> があります。5 つ目のケースを追加するとどうなるかを聞くと、<code>glyph_impact</code> は 4 ファイルにある 10 か所の <code>match</code> を一覧します。8 か所が <code>WILL_FAIL</code>、2 か所が <code>ABSORBS</code> で、後者は catch-all のアームが新しいケースを飲み込み、コンパイルが通り続ける箇所です。実際にケースを追加すると、ちょうどその 8 か所で 8 つの <code>E0200</code> エラーが出ます。飲み込む 2 か所は何も言わないままなので、答えにはそれらが名指しされています。
+          <code>examples/apps/csvql</code> は 11 ファイルからなる CSV クエリエンジンで、4 つのケースを持つユニオン <code>Value</code> があります。5 つ目のケースを追加するとどうなるかを聞くと、<code>glyph_impact</code> は 4 ファイルにある 10 か所の <code>match</code> を挙げます。8 か所が <code>WILL_FAIL</code>、2 か所が <code>ABSORBS</code> です。後者は、catch-all のアームが新しいケースを飲み込み、コンパイルが通り続ける箇所です。実際にケースを追加すると、その 8 か所でちょうど 8 つの <code>E0200</code> エラーが出ます。飲み込む 2 か所はエラーを出しません。だから答えがそれらを名指しします。
         </p>
       </div>
 
@@ -578,7 +577,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/ja/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">影響を受ける呼び出し元はどれですか？</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、そしてフィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは検索されずに <code>unindexed</code> に挙がるので、そこが空ならすべてのファイルが読まれたということです。
+            <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、フィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは <code>unindexed</code> に挙がります。そこが空なら、すべてのファイルが読まれています。
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

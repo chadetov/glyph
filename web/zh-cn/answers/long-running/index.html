@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能写服务器吗，还是进程直接就退出了？","item":"https://glyphlang.io/zh-cn/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/long-running/#article","headline":"能写服务器吗，还是进程直接就退出了？","description":"Glyph 程序可以是长时间运行的服务器。main 完成初始化后返回；只要还有挂起的 socket 和定时器，进程就保持运行，和 Node 的做法完全一样。","url":"https://glyphlang.io/zh-cn/answers/long-running/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能写服务器吗，还是进程直接就退出了？","item":"https://glyphlang.io/zh-cn/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/long-running/#article","headline":"能写服务器吗，还是进程直接就退出了？","description":"Glyph 程序可以是长时间运行的服务器。main 完成初始化后返回；只要还有挂起的 socket 和定时器，进程就保持运行，和 Node 的做法完全一样。","url":"https://glyphlang.io/zh-cn/answers/long-running/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Flong-running%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Flong-running%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flong-running%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/long-running/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -532,13 +531,13 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.63 之前它是怎么失败的</span></summary><div class="body">
         <p>
-          在 0.1.63 之前，<code>main</code> 一返回，运行器就会结束进程，所以服务器绑定端口后在同一个 tick 内就退出了。这是最糟糕的失败方式，也就是悄无声息。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
+          在 0.1.63 之前，<code>main</code> 一返回，运行器就会结束进程，所以服务器绑定端口后在同一个 tick 内就退出了。它悄无声息地失败，这是最糟糕的失败方式。<code>glyph run app.glyph --serve 4100</code> 什么都不打印，连 <code>listen</code> 回调里的那一行都没有，然后以 0 退出。源码看起来没有任何问题，类型检查也通过了。遇到这种情况的智能体没有错误可报告，也没有理由认为有什么失败了。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="after-main-returns"><code>main</code> 返回之后<a class="ak-anchor" href="#after-main-returns" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        有两点值得了解。<code>return 0</code> 在第一个客户端连接之前就执行了：它是进程最终退出时使用的退出码，而不是说明进程何时退出。
+        <code>return 0</code> 在第一个客户端连接之前就执行了：它是进程最终退出时使用的退出码，并不说明进程何时退出。
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>另外，任何在 <code>main</code> 返回<em>之后</em>才失败的东西都必须自己设置退出码，因为 <code>main</code> 的返回值已经用掉了。<code>error</code> 处理函数就是为此而设。没有它，一个无法绑定端口的服务器会在事件循环清空后以 0 退出，报告成功。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">net 导入的类型</span></summary><div class="body">
@@ -547,7 +546,7 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">一个真实的例子<a class="ak-anchor" href="#a-real-one" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">一个聊天服务器<a class="ak-anchor" href="#a-real-one" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code> 是一个同时连接多个 TCP 客户端的聊天服务器。不涉及网络的部分保持独立、可测试：行重组、路由和聊天室引擎都是纯函数，由 <code>@example</code> 检查，只有一个文件与 socket 打交道。
       </p>
@@ -565,7 +564,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
 
       <h3 class="ak-h3" id="framing">按行重新组装<a class="ak-anchor" href="#framing" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        TCP 传递的不是消息，而是字节，所以一个数据块的末尾通常是半行。行重组是一个纯函数，棘手的情况都以示例的形式写下来，而不是通过 socket 去触发：
+        TCP 传递的不是消息，而是字节，所以一个数据块的末尾通常是半行。行重组是一个纯函数，棘手的情况都以示例的形式写下来：
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -583,7 +582,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>值得借鉴的是逻辑放在哪里。如何应对 <code>RECONNECT</code>、错过的心跳或被拒绝的令牌，是一个纯函数：输入一个会话和一个事件，输出新的会话和一组动作。由一个模块在真实的 socket 上执行这些动作。</p></div>
       <p class="ak-lede">
-        正因如此，重连逻辑这个最难写对的部分是由 <code>@example</code> 检查的，而不是靠拔网线：
+        正因如此，重连逻辑这个最难写对的部分由 <code>@example</code> 检查：
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -607,7 +606,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">只做计算的程序仍然在 <code>main</code> 返回时以同样的退出码立即退出，所以短程序的行为没有任何变化。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">像 <code>net</code> 这样的 Node 内置模块是普通导入，初始化时抛出异常仍会终止</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>像 <code>net</code> 这样的 Node 内置模块是普通导入；在初始化期间抛出异常的程序仍然会终止，而且现在会在它的诊断写入管道连接的 stderr 之后才终止，而不是可能被退出截断。</p>
+                <p>像 <code>net</code> 这样的 Node 内置模块是普通导入；在初始化期间抛出异常的程序仍然会终止，现在会在它的诊断写入管道连接的 stderr 之后才终止。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code> 负责调度工作（<code>after</code>、<code>every</code>、<code>cancel</code>、<code>unref</code>），<code>std/websocket</code> 负责打开连接，所以两者都不需要手写声明。</span></span></li>
@@ -627,7 +626,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/interactive-cli/">
           <span class="dir">&larr; 上一篇</span>

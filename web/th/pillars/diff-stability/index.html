@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"diff ที่คงที่","item":"https://glyphlang.io/th/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/pillars/diff-stability/#article","headline":"diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด","description":"เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย","url":"https://glyphlang.io/th/pillars/diff-stability/","inLanguage":"th","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"diff ที่คงที่","item":"https://glyphlang.io/th/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/pillars/diff-stability/#article","headline":"diff ที่คงที่ · แก้หนึ่งบรรทัด diff หนึ่งบรรทัด","description":"เสาหลักข้อที่สามของ Glyph: รูปแบบมาตรฐานเดียว trailing comma list ที่ไม่ถูกจัดกลุ่มใหม่ ไม่มีไฟล์ barrel และ codegen ที่รันซ้ำได้ผลเท่าเดิม diff แสดงการเปลี่ยนแปลง ไม่ใช่ความวุ่นวาย","url":"https://glyphlang.io/th/pillars/diff-stability/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/pillars/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/diff-stability/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fpillars%2Fdiff-stability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fpillars%2Fdiff-stability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fdiff-stability%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/pillars/diff-stability/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -436,7 +435,7 @@
       <h1 class="q-title">diff ที่คงที่</h1>
 
       <p class="short-answer">
-        การแก้หนึ่งบรรทัดคือ<strong>diff หนึ่งบรรทัด</strong> รูปแบบมาตรฐานเดียว trailing comma และ list ที่อยู่ในบรรทัดเดียวทั้งหมด หรือหนึ่ง element ต่อบรรทัดทั้งหมด ไม่มีการจัดกลุ่มใหม่ การรีวิวจึงแสดงการเปลี่ยนแปลงที่เกิดขึ้น ไม่ใช่ความวุ่นวายรอบๆ
+        การแก้หนึ่งบรรทัดคือ<strong>diff หนึ่งบรรทัด</strong> รูปแบบมาตรฐานเดียว trailing comma และ list ที่อยู่ในบรรทัดเดียวทั้งหมด หรือหนึ่ง element ต่อบรรทัดทั้งหมด การรีวิวแสดงการเปลี่ยนแปลงที่เกิดขึ้น
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -476,14 +475,14 @@
 
       <h2 class="ak-h" id="review-is-reading-diffs">การรีวิวคือการอ่าน diff<a class="ak-anchor" href="#review-is-reading-diffs" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        แทบทุกอย่างที่เราเชื่อถือเกี่ยวกับการเปลี่ยนแปลง (การรีวิว blame การ revert การ bisect) สร้างบน diff อัตราส่วนสัญญาณต่อสิ่งรบกวนของ diff จึงเป็นสกุลเงินจริง
+        แทบทุกอย่างที่เราเชื่อถือเกี่ยวกับการเปลี่ยนแปลง (การรีวิว blame การ revert การ bisect) สร้างบน diff อัตราส่วนสัญญาณต่อสิ่งรบกวนของ diff จึงเป็นสิ่งที่สำคัญ
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สิ่งรบกวนมาจากไหน</span></summary><div class="body">
         <p>
           ใน codebase ส่วนใหญ่มันแย่มาก: formatter จัดบรรทัดที่ตัดไว้ใหม่ ตัวเรียง import สลับทั้ง block การเปลี่ยนชื่อแตะ whitespace ของทุกจุดที่เรียก และบรรทัดเดียวที่<em>สำคัญ</em>ก็จมอยู่ในห้าสิบบรรทัดที่ไม่สำคัญ
         </p>
         <p>
-          เอเจนต์ทำให้เรื่องนี้แย่ลงมาก เมื่อได้งานเล็กๆ โมเดลยินดีเขียนทั้งฟังก์ชันหรือทั้งไฟล์ใหม่เพื่อเปลี่ยนสิ่งเดียว เพราะการสร้างใหม่ง่ายกว่าการแก้อย่างแม่นยำสำหรับมัน คนรีวิวต้องมาเทียบ diff ระหว่างของที่เขียนใหม่กับต้นฉบับ และ<em>หวัง</em>ว่าการเปลี่ยนแปลงจริงมีแค่ที่ตั้งใจ
+          เอเจนต์ทำให้เรื่องนี้แย่ลงมาก เมื่อได้งานเล็กๆ โมเดลยินดีเขียนทั้งฟังก์ชันหรือทั้งไฟล์ใหม่เพื่อเปลี่ยนสิ่งเดียว เพราะการสร้างใหม่ง่ายกว่าการแก้อย่างแม่นยำสำหรับมัน คนรีวิวต้องมาเทียบ diff ระหว่างของที่เขียนใหม่กับต้นฉบับ และ<em>หวัง</em>ว่าการเปลี่ยนแปลงมีแค่ที่ตั้งใจ
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph สร้างมาให้ layout ไม่มีอะไรให้โมเดลปั่นป่วน</p></div>
@@ -494,7 +493,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">ไม่จัดกลุ่มใหม่ มีรูปร่างที่ถูกต้องแบบเดียว</span></summary><div class="body">
         <p>
-          formatter ไม่เคยจัดกลุ่ม element ใหม่ให้เต็มบรรทัด list จึงไม่มีวันอยู่บรรทัดหนึ่งบางส่วนและบรรทัดถัดไปบางส่วน และการเพิ่ม field คือการเพิ่มหนึ่งบรรทัด เพราะมีรูปร่างที่ถูกต้องเพียงแบบเดียว จึงไม่มีอะไรให้เถียงกัน และไม่มีอะไรให้เครื่องมือแอบ "แก้" ไปด้วย
+          list ที่ถูกแตกบรรทัดจะวางแต่ละ element ไว้บรรทัดของมันเอง การเพิ่ม field จึงเพิ่มแค่หนึ่งบรรทัด เมื่อมีรูปร่างที่ถูกต้องเพียงแบบเดียว ก็ไม่มีอะไรให้เถียงกัน และไม่มีอะไรให้เครื่องมือแอบ "แก้" ไปด้วย
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>เกณฑ์ความกว้างคือต้นทุนของเรื่องนี้ เปลี่ยนชื่อ binding จนการเรียกเกิน 100 คอลัมน์ แล้วการเรียกจะขยายเป็นหนึ่ง argument ต่อบรรทัด: แก้หนึ่ง token ได้ diff สี่บรรทัด สิ่งที่แลกมาคือ layout ขึ้นกับโค้ดและคอลัมน์ที่มันเริ่มเท่านั้น เอเจนต์สองตัวที่แก้ไฟล์เดียวกันจึงได้ไบต์ที่ตรงกัน</p></div>
@@ -504,9 +503,9 @@
 
       <h2 class="ak-h" id="order-is-stable-so-history-is-legible"><span class="ex-label">02</span> ลำดับคงที่ ประวัติจึงอ่านได้<a class="ak-anchor" href="#order-is-stable-so-history-is-legible" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        หนึ่ง element ต่อบรรทัดหมายความว่าการสลับลำดับ แทรก หรือลบรายการ แตะเฉพาะบรรทัดของรายการนั้น ไม่เคยแตะเพื่อนข้างเคียง
+        หนึ่ง element ต่อบรรทัดหมายความว่าการสลับลำดับ แทรก หรือลบรายการ แตะเฉพาะบรรทัดของรายการนั้น
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> ยังมีความหมาย: commit ล่าสุดที่แตะแต่ละบรรทัดคือ commit ที่เปลี่ยน element <em>นั้น</em>จริง ไม่ใช่รอบจัดรูปแบบที่บังเอิญจัดแถวที่มันอยู่ร่วมใหม่</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> ยังมีความหมาย: commit ล่าสุดที่แตะแต่ละบรรทัดคือ commit ที่เปลี่ยน element <em>นั้น</em></p></div>
 
       <h2 class="ak-h" id="no-barrel-files-no-import-churn"><span class="ex-label">03</span> ไม่มีไฟล์ barrel: ไม่มีความวุ่นวายใน import<a class="ak-anchor" href="#no-barrel-files-no-import-churn" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -516,7 +515,7 @@
 
       <h2 class="ak-h" id="generation-is-idempotent-not-a-blob"><span class="ex-label">04</span> การ generate ให้ผลเท่าเดิมเมื่อรันซ้ำ ไม่ใช่ก้อนทึบ<a class="ak-anchor" href="#generation-is-idempotent-not-a-blob" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        วินัยเดียวกันขยายไปถึงโค้ดที่ generate <code>glyph gen</code> และ <code>glyph regen</code> พิมพ์ output ใหม่ผ่าน formatter มาตรฐาน การ generate ใหม่หลังสเปกเปลี่ยนจึงได้ diff ที่<em>เล็กที่สุด</em>ซึ่งรีวิวได้จริง เปลี่ยนไม่กี่บรรทัด ไม่ใช่แทนที่ไฟล์ที่เครื่องเขียนทั้งไฟล์
+        วินัยเดียวกันขยายไปถึงโค้ดที่ generate <code>glyph gen</code> และ <code>glyph regen</code> พิมพ์ output ใหม่ผ่าน formatter มาตรฐาน การ generate ใหม่หลังสเปกเปลี่ยนจึงได้ diff ที่<em>เล็กที่สุด</em>: ไม่กี่บรรทัดที่เปลี่ยนและรีวิวได้
       </p>
       <div class="code">
         <span class="cap">เพิ่ม field ในสเปก &rarr; diff ที่ generate ใหม่</span>
@@ -540,14 +539,14 @@
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>มีอย่างหนึ่งในรายการที่ยังไม่เสร็จ: <code>glyph fmt</code> ไม่เรียง import เอเจนต์สองตัวที่เพิ่ม import คนละตำแหน่งจึงยังได้ block ของ import ต่างกัน (G358)</p></div>
       <p class="pull-quote">
-        diff ที่คงที่คือสิ่งที่เปลี่ยน "เอเจนต์เปลี่ยนอะไรบางอย่าง" ให้เป็น "เอเจนต์เปลี่ยน<strong>สิ่งนี้พอดี</strong>" เมื่อระดับสิ่งรบกวนเป็นศูนย์ การรีวิวก็เร็วและความไว้ใจก็ได้มาง่าย
+        diff ที่คงที่คือสิ่งที่เปลี่ยน "เอเจนต์เปลี่ยนอะไรบางอย่าง" ให้เป็น "เอเจนต์เปลี่ยน<strong>สิ่งนี้พอดี</strong>"
       </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">benchmark: กำลังมา<a class="ak-anchor" href="#the-benchmark-coming" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         ตัวเลขที่จับเรื่องนี้ได้คือขนาดของ diff ต่อการเปลี่ยนแปลงเชิงตรรกะหนึ่งครั้ง: มีกี่บรรทัดที่ขยับเมื่อคุณแก้ตามที่ตั้งใจหนึ่งครั้ง ใน Glyph เทียบกับการเปลี่ยนแปลง TypeScript ที่เทียบเท่าซึ่งผ่าน formatter ทั่วไป
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph ยังไม่ได้ใช้งานจริงในโลกภายนอก กราฟด้านล่างจึงเป็นที่ว่างรอไว้ ซึ่งจะเติมด้วยการวัดจริงเมื่อมีประวัติจริงให้ดึงมา</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph ยังไม่ได้ใช้งานจริงใน production กราฟด้านล่างจึงเป็นที่ว่างรอไว้ จนกว่าจะมีประวัติของ repo ให้วัด</p></div>
 
       <div class="chart">
         <span class="label">จำนวนบรรทัดใน diff ต่อการเปลี่ยน field หนึ่งตัว &middot; ยิ่งน้อยยิ่งดี</span>
@@ -561,12 +560,12 @@
           <div class="bar-track"><div class="bar-fill pending" style="width: 58%;">รอผล</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">ยังไม่ได้วัด</span> เราจะดึงตัวเลขขนาด diff จากประวัติของ repo Glyph จริงและเผยแพร่ที่นี่ ไม่ว่าผลจะออกมาอย่างไร
+          <span class="h">ยังไม่ได้วัด</span> เราจะดึงตัวเลขขนาด diff จากประวัติของ repo Glyph ที่ใช้งานจริงใน production และเผยแพร่ที่นี่ ไม่ว่าผลจะออกมาอย่างไร
         </div>
       </div>
 
       <p class="ak-lede">
-        มันแลกอิสระไปเล็กน้อย (คุณจัดบรรทัดเองตามใจไม่ได้) และได้ความอ่านง่ายกลับมามาก นั่นคือสิ่งที่เสาหลักส่วนเสริมทุกข้อแลก: ยอมทิ้งตัวเลือกที่ไม่สำคัญ เพื่อรักษาสัญญาณที่สำคัญไว้
+        มันแลกอิสระไปเล็กน้อย เพราะคุณจัดบรรทัดเองตามใจไม่ได้ และมันทำให้ทุก diff อ่านง่าย
       </p>
 
       <p class="ak-lede">

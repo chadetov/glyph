@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/evidence/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">测试用例<a class="h-anchor" href="#the-fixtures" aria-label="链接到本节">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> 下的每个目录都包含 <code>ts.ts</code>、<code>glyph.glyph</code>，以及一个说明两者各自行为的 <code>case.toml</code>。<code>scripts/check_catches.py</code> 在 CI 中运行。它要求每个 <code>ts.ts</code> 都能通过 <code>tsc --strict</code>，因为不能编译的 TypeScript 程序什么也证明不了；然后按案例的类型检查 Glyph 那一半。共有 43 个经过检验的案例：37 个 TypeScript 案例、5 个在 Glyph 中不存在的 JavaScript 陷阱，以及 1 个 Glyph 尚未堵上的漏洞。其中 28 个在构建时就被 Glyph 拒绝（23 个 TypeScript 案例和 5 个陷阱）。 按检查的类型划分：
+          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> 下的每个目录都包含 <code>ts.ts</code>、<code>glyph.glyph</code>，以及一个说明两者各自行为的 <code>case.toml</code>。<code>scripts/check_catches.py</code> 在 CI 中运行。它要求每个 <code>ts.ts</code> 都能通过 <code>tsc --strict</code>，因为不能编译的 TypeScript 程序什么也证明不了。它按案例的类型检查 Glyph 那一半。共有 43 个经过检验的案例：37 个 TypeScript 案例、5 个在 Glyph 中不存在的 JavaScript 陷阱，以及 1 个 Glyph 尚未堵上的漏洞。其中 28 个在构建时就被 Glyph 拒绝（23 个 TypeScript 案例和 5 个陷阱）。 按检查的类型划分：
         </p>
       </div>
 
@@ -455,12 +454,12 @@
 
       <div class="detail">
         <p>
-          不再能演示的案例会被删除，而不是被弱化，<a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a> 列出了被删除的六个案例及原因。其中一个后来发现 <code>tsc</code> 也能发现；另一个之所以成立，只是因为它的 TypeScript 版把某个值当作了 <code>any</code>。
+          不再能演示的案例会被删除。<a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a> 列出了被删除的六个案例及原因。其中一个后来发现 <code>tsc</code> 也能发现；另一个之所以成立，只是因为它的 TypeScript 版把某个值当作了 <code>any</code>。
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">用来对比的 TypeScript<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="链接到本节">#</a></h2>
         <p>
-          每个案例还会说明一个配置拉满的 TypeScript 项目能否发现这个错误，“TypeScript 能否发现”这个标签就来自这里。“配置拉满”指 <code>tsc --strict</code>，加上所有能让它更严格的选项，再运行一次 typescript-eslint。检查每次运行都会重新安装这些包（TypeScript 6、eslint 9、typescript-eslint 8、tsx 4 和最新的 <code>@types/node</code>），没有网络时会失败，而不是跳过。
+          每个案例还会说明一个配置拉满的 TypeScript 项目能否发现这个错误，“TypeScript 能否发现”这个标签就来自这里。“配置拉满”指 <code>tsc --strict</code>，加上所有能让它更严格的选项，再运行一次 typescript-eslint。检查每次运行都会重新安装这些包（TypeScript 6、eslint 9、typescript-eslint 8、tsx 4 和最新的 <code>@types/node</code>）。没有网络时它会失败。
         </p>
       </div>
 
@@ -537,17 +536,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">本站的代码片段都能编译<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> 在 CI 中运行，编译本站上每个独立的 Glyph 代码片段（以 <code>module</code> 开头并声明了内容的片段），以及文档和 <code>llms.txt</code> 中的片段。本来就应该失败的片段必须注明它触发的错误，而且必须恰好触发那一个错误。需要 React 或某个 npm 包的片段会对照这些包的真实类型编译。不完整的片段会被计数并跳过，计数会打印出来，让跳过的比例一直可见。
+          <code>scripts/check_docs_compile.py</code> 在 CI 中运行，编译本站上每个独立的 Glyph 代码片段（以 <code>module</code> 开头并声明了内容的片段），以及文档和 <code>llms.txt</code> 中的片段。本来就应该失败的片段必须注明它触发的错误，而且必须恰好触发那一个错误。需要 React 或某个 npm 包的片段会对照这些包的真实类型编译。不完整的片段会被跳过，脚本会打印跳过的数量。
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">它还发现不了的问题<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="链接到本节">#</a></h2>
         <p>
-          1 个 <code>gap</code> 案例在<a href="/zh-cn/catches/#not-yet">案例页面</a>上，每个都带有 gap 编号。用 Glyph 构建应用时发现的每个漏洞都记录在清单 <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> 中，其中方括号标记是唯一有效的状态（<code>[FIXED]</code>、<code>[HALF FIXED]</code>，没有标记表示未解决）；如果某个未解决条目的最近一次复现已经是五个版本以前，<code>scripts/check_gaps.py</code> 会让 CI 失败。
+          1 个 <code>gap</code> 案例在<a href="/zh-cn/catches/#not-yet">案例页面</a>上，每个都带有 gap 编号。用 Glyph 构建应用时发现的每个漏洞都记录在清单 <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> 中。每个条目上的方括号标记表示它的状态：<code>[FIXED]</code>、<code>[HALF FIXED]</code>，没有标记表示未解决。如果某个未解决条目的最近一次复现已经是五个版本以前，<code>scripts/check_gaps.py</code> 会让 CI 失败。
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">版本如何被标记为 Breaking<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="链接到本节">#</a></h2>
         <p>
-          如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。判断方法是写出受影响的最小程序，分别用已发布的上一版本和新的二进制文件运行，然后比较退出码。不是根据说明的措辞推断出来的。0.1.99 之前的版本从未这样测试过，所以没有标记的旧版本只是未经测试，并不代表安全。记录见<a href="/versions/">版本页面</a>。
+          如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。我们用两个版本分别运行受影响的最小程序，然后比较退出码。0.1.99 之前的版本没有经过这样的测试。记录见<a href="/versions/">版本页面</a>。
         </p>
       </div>
       <section class="next-steps">

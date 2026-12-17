@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/mcp/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <div class="detail">
         <h2 class="block-label" id="why-an-agent-wants-this">エージェントにとってなぜ必要か<a class="h-anchor" href="#why-an-agent-wants-this" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          コードベースを編集するエージェントは、たいてい手探りで作業しています。ファイルを読み、型を推測し、何かを壊したかどうかはビルドした後にしかわかりません。Glyph はすでにエディタ向けにこれらの質問に答えています。<code>glyph mcp</code> は同じ答えを、ビルド出力をかき集めたり、誰が何を呼んでいるかを探すためにすべてのファイルを読んだりすることなく、コンパイラから直接エージェントに渡します。ツールのうち 2 つは、エディタが決して聞かない質問に答えます。<code>glyph_symbol</code> はユニオンのバリアントを、それぞれを構築する構文とともに返します。エージェントが <code>match</code> を書く前に必要なのはまさにこれです。<code>glyph_impact</code> は、編集が何を壊すかを、その編集が存在する前に答えます。
+          コードベースを編集するエージェントは、たいてい手探りで作業しています。ファイルを読み、型を推測し、何かを壊したかどうかはビルドした後にしかわかりません。Glyph はすでにエディタ向けにこれらの質問に答えています。<code>glyph mcp</code> は同じ答えを、コンパイラから直接エージェントに渡します。ツールのうち 2 つは、エディタが聞かない質問に答えます。<code>glyph_symbol</code> はユニオンのバリアントを、それぞれを構築する構文とともに返します。エージェントが <code>match</code> を書く前に必要なのはこれです。<code>glyph_impact</code> は、編集が何を壊すかを、その編集が存在する前に答えます。
         </p>
 
         <h2 class="block-label" id="set-it-up">セットアップ<a class="h-anchor" href="#set-it-up" aria-label="このセクションへのリンク">#</a></h2>
@@ -577,10 +576,10 @@ glyph_exports(module)</pre>
 
       <div class="detail">
         <p>
-          ファイルはプロジェクトの中で検査されるので、インポートしたレコードの誤ったフィールドや、インポートしたユニオンに対してアームの足りない <code>match</code> も、<code>glyph check</code> と同じようにここで報告されます。ツールが対象にできなかったものは、推測に任せるのではなく答えに書かれています。<code>member</code> はプロジェクトの走査がそのファイルに届くかどうかを示し、<code>unindexed</code> はパースできないプロジェクト内のファイルを挙げ、<code>not_run</code> は <code>glyph check</code> が行いこのツールが行わない 3 つの検査を挙げます。<code>tsc</code>、どのモジュールも指さないインポートに対する <code>E0104</code>（ビルドから見た <code>node_modules</code> が必要です）、失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトを実行して判定します）です。テストが 6 つのプロジェクトで両方の経路を実行し、JSON をキーごとに比較するので、両者がずれることはありません。
+          ファイルはプロジェクトの中で検査されます。そのため、インポートしたレコードの誤ったフィールドや、インポートしたユニオンに対してアームの足りない <code>match</code> も、<code>glyph check</code> と同じようにここで報告されます。ツールが対象にできなかったものも答えに書かれています。<code>member</code> はプロジェクトの走査がそのファイルに届くかどうかを示します。<code>unindexed</code> はパースできないプロジェクト内のファイルを挙げます。<code>not_run</code> は <code>glyph check</code> が行いこのツールが行わない 3 つの検査を挙げます。<code>tsc</code>、どのモジュールも指さないインポートに対する <code>E0104</code>（ビルドから見た <code>node_modules</code> が必要です）、失敗する <code>@example</code> に対する <code>E0400</code>（出力したプロジェクトを実行して判定します）です。テストが 6 つのプロジェクトで両方の経路を実行し、JSON をキーごとに比較するので、両者がずれることはありません。
         </p>
         <p>
-          <code>glyph_references</code> はワークスペース全体が対象です。シンボルについて聞くと、その宣言、すべての使用箇所、インポートする各モジュールの <code>import</code> 束縛が、すべてのファイルにわたって返ります。エディタのリネームと同じファイル横断の同一性を使うので、答えは質問したファイルだけでなくプロジェクト全体を網羅します。
+          <code>glyph_references</code> はワークスペース全体が対象です。シンボルについて聞くと、その宣言、すべての使用箇所、インポートする各モジュールの <code>import</code> 束縛が、すべてのファイルにわたって返ります。エディタのリネームと同じファイル横断の同一性を使います。
         </p>
 
         <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">MCP クライアントがない場合：コマンドラインで同じ質問をする<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="このセクションへのリンク">#</a></h2>
@@ -612,7 +611,7 @@ glyph_exports(module)</pre>
       <div class="detail">
         <h2 class="block-label" id="when-the-build-is-already-red">すでにビルドが赤いとき<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          ツールは編集の前に聞く質問に答えます。編集した後に読むべきものは <code>glyph check --agent</code> です。これは <code>check --json</code> の診断に、それぞれ 2 つのキーを加えて出力します。<code>constraints</code> は修正の編集が守るべき不変条件、<code>symbols</code> は診断が名前を挙げたすべてのシンボルに対する <code>glyph_symbol</code> の答えで、次の編集に 2 回目の呼び出しは要りません。アームの足りない <code>match</code> なら、ユニオンのバリアントがペイロードとともに、それを求めたエラーと一緒に届きます。<code>else</code> のアームを使うとその診断が守ろうとしている保証を手放すことになる、という一文も添えられています。修正が完全に決まる場合は、<code>glyph fix</code> がそれを書き込み、何を見送ったかを伝えます。実際の出力を使って<a href="/ja/answers/repair-protocol/">ループ全体を順に追った説明</a>もあります。
+          ツールは編集の前に聞く質問に答えます。編集した後に読むべきものは <code>glyph check --agent</code> です。これは <code>check --json</code> の診断に、それぞれ 2 つのキーを加えて出力します。<code>constraints</code> は修正の編集が守るべき不変条件、<code>symbols</code> は診断が名前を挙げたすべてのシンボルに対する <code>glyph_symbol</code> の答えです。そのため次の編集に 2 回目の呼び出しは要りません。アームの足りない <code>match</code> なら、ユニオンのバリアントがペイロードとともにエラーと一緒に届きます。<code>else</code> のアームを使うとその診断が守る保証を手放すことになる、という一文も届きます。修正が完全に決まる場合は、<code>glyph fix</code> がそれを書き込み、何を見送ったかを伝えます。実際の出力を使って<a href="/ja/answers/repair-protocol/">ループ全体を順に追った説明</a>もあります。
         </p>
       </div>
 
@@ -620,11 +619,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">提供中</h3>
-          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 12 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られ、ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えるので、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> で、これはリゾルバが登録するモジュールであり、エミッタがインポートを書くモジュールでもあります。そのため、それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> は欠落するのではなく、その理由とともに null になります。</p>
+          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 12 個のツール：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">予定</h3>
-          <p>ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。書き込み側は代わりにコマンドラインの <code>glyph fix</code> にあります。サーバーはキャッシュしたインデックスを持たず、呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,815 バイトに減りましたが、どのセッションも接続時にそのコンテキストを支払うことに変わりはありません。</p>
+          <p>ツールは読み取りだけです。MCP を通じてリネームしたり編集を適用したりはできません。編集はコマンドラインの <code>glyph fix</code> で行います。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 21,815 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
         </div>
       </div>
 

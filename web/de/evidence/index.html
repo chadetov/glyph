@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/evidence/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -430,7 +429,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">Die Fixtures<a class="h-anchor" href="#the-fixtures" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Jedes Verzeichnis unter <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> enthält <code>ts.ts</code>, <code>glyph.glyph</code> und eine <code>case.toml</code>, die sagt, was jedes davon tut. <code>scripts/check_catches.py</code> läuft in CI. Es verlangt, dass jede <code>ts.ts</code> <code>tsc --strict</code> besteht, denn ein TypeScript-Programm, das nicht kompiliert, beweist nichts, und prüft die Glyph-Hälfte je nach Art des Falls. Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen). Nach der Art, die das Gate prüft:
+          Jedes Verzeichnis unter <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> enthält <code>ts.ts</code>, <code>glyph.glyph</code> und eine <code>case.toml</code>, die sagt, was jedes davon tut. <code>scripts/check_catches.py</code> läuft in CI. Es verlangt, dass jede <code>ts.ts</code> <code>tsc --strict</code> besteht, denn ein TypeScript-Programm, das nicht kompiliert, beweist nichts. Die Glyph-Hälfte prüft es je nach Art des Falls. Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen). Nach der Art, die das Gate prüft:
         </p>
       </div>
 
@@ -451,12 +450,12 @@
 
       <div class="detail">
         <p>
-          Ein Fall, der sich nicht mehr vorführen lässt, wird gelöscht statt abgeschwächt, und die <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README der Fälle</a> listet die sechs gelöschten und warum. Einer davon stellte sich als auch von <code>tsc</code> gefunden heraus; ein anderer funktionierte nur, weil sein TypeScript einen Wert als <code>any</code> annahm.
+          Ein Fall, der sich nicht mehr vorführen lässt, wird gelöscht. Die <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README der Fälle</a> listet die sechs gelöschten und warum. Einer davon stellte sich als auch von <code>tsc</code> gefunden heraus; ein anderer funktionierte nur, weil sein TypeScript einen Wert als <code>any</code> annahm.
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">Das TypeScript, mit dem verglichen wird<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Jeder Fall sagt außerdem, ob ein maximal konfiguriertes TypeScript-Projekt den Fehler gefunden hätte, und daher kommt die Markierung "würde TypeScript es finden". "Maximal konfiguriert" heißt <code>tsc --strict</code> plus jede Option, die es strenger macht, und ein Lauf von typescript-eslint. Das Gate installiert die Pakete bei jedem Lauf frisch (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 und das neueste <code>@types/node</code>) und schlägt ohne Netzwerk fehl, statt zu überspringen.
+          Jeder Fall sagt außerdem, ob ein voll konfiguriertes TypeScript-Projekt den Fehler gefunden hätte, und daher kommt die Markierung "würde TypeScript es finden". "Voll konfiguriert" heißt <code>tsc --strict</code> plus jede Option, die es strenger macht, und ein Lauf von typescript-eslint. Das Gate installiert die Pakete bei jedem Lauf frisch (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 und das neueste <code>@types/node</code>). Ohne Netzwerk schlägt es fehl.
         </p>
       </div>
 
@@ -533,17 +532,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">Die Code-Schnipsel auf dieser Website kompilieren<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> läuft in CI und kompiliert jeden Glyph-Schnipsel auf der Website, der für sich allein steht (er beginnt mit <code>module</code> und deklariert etwas), dazu die in der Dokumentation und in <code>llms.txt</code>. Ein Schnipsel, der fehlschlagen soll, muss den Fehler nennen, den er auslöst, und er muss genau diesen auslösen. Schnipsel, die React oder ein npm-Paket brauchen, werden gegen die echten Typen dieser Pakete kompiliert. Fragmente werden gezählt und übersprungen, und die Zahl wird ausgegeben, damit der übersprungene Anteil sichtbar bleibt.
+          <code>scripts/check_docs_compile.py</code> läuft in CI und kompiliert jeden Glyph-Schnipsel auf der Website, der für sich allein steht (er beginnt mit <code>module</code> und deklariert etwas), dazu die in der Dokumentation und in <code>llms.txt</code>. Ein Schnipsel, der fehlschlagen soll, muss den Fehler nennen, den er auslöst, und er muss genau diesen auslösen. Schnipsel, die React oder ein npm-Paket brauchen, werden gegen die echten Typen dieser Pakete kompiliert. Fragmente werden übersprungen, und das Skript gibt aus, wie viele es übersprungen hat.
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">Was es noch nicht findet<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Die 1 <code>gap</code>-Fälle stehen auf <a href="/de/catches/#not-yet">der Seite mit den Fällen</a>, jeder mit seiner Gap-Nummer. Jede Lücke, die beim Bauen von Apps in Glyph gefunden wurde, steht in der Liste <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>, in der eine Markierung in eckigen Klammern der einzige aktuelle Status ist (<code>[FIXED]</code>, <code>[HALF FIXED]</code> oder keine für offen), und <code>scripts/check_gaps.py</code> lässt CI fehlschlagen, wenn ein offener Eintrag zuletzt vor mehr als fünf Releases reproduziert wurde.
+          Die 1 <code>gap</code>-Fälle stehen auf <a href="/de/catches/#not-yet">der Seite mit den Fällen</a>, jeder mit seiner Gap-Nummer. Jede Lücke, die beim Bauen von Apps in Glyph gefunden wurde, steht in der Liste <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Eine Markierung in eckigen Klammern an jedem Eintrag ist sein Status: <code>[FIXED]</code>, <code>[HALF FIXED]</code> oder keine für offen. <code>scripts/check_gaps.py</code> lässt CI fehlschlagen, wenn ein offener Eintrag zuletzt vor mehr als fünf Releases reproduziert wurde.
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">Wie ein Release als Breaking markiert wird<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Ein Release wird als Breaking markiert, wenn es ein Programm ablehnt, das die vorherige Version akzeptiert hat. Das wird entschieden, indem das kleinste betroffene Programm geschrieben und unter dem veröffentlichten vorherigen Release und dem neuen Binary ausgeführt wird, und dann werden die Exit-Codes verglichen. Es wird nicht aus dem Wortlaut der Release Notes abgeleitet. Releases vor 0.1.99 wurden nie so getestet, ein unmarkiertes ist also ungetestet und nicht sicher. Die Aufzeichnung steht auf <a href="/versions/">der Versionsseite</a>.
+          Ein Release wird als Breaking markiert, wenn es ein Programm ablehnt, das die vorherige Version akzeptiert hat. Wir führen das kleinste betroffene Programm unter beiden Versionen aus und vergleichen die Exit-Codes. Releases vor 0.1.99 wurden nicht getestet. Die Aufzeichnung steht auf <a href="/versions/">der Versionsseite</a>.
         </p>
       </div>
       <section class="next-steps">

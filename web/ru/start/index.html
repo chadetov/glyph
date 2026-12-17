@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Начните здесь","item":"https://glyphlang.io/ru/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/start/#article","headline":"Начните здесь · первая программа на Glyph за 10 минут","description":"Создайте проект Glyph через npx, запустите его, намеренно сломайте, прочитайте ошибку компилятора и исправьте её. Десять минут, ничего не устанавливается глобально.","url":"https://glyphlang.io/ru/start/","inLanguage":"ru","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/start/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Начните здесь","item":"https://glyphlang.io/ru/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/start/#article","headline":"Начните здесь · первая программа на Glyph за 10 минут","description":"Создайте проект Glyph через npx, запустите его, намеренно сломайте, прочитайте ошибку компилятора и исправьте её. Десять минут, ничего не устанавливается глобально.","url":"https://glyphlang.io/ru/start/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/start/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/start/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/start/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fstart%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fstart%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fstart%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/start/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -454,7 +453,7 @@
 
       <div class="detail">
         <h2 class="block-label" id="2-look-at-what-it-made">2 &middot; Посмотрите, что получилось<a class="h-anchor" href="#2-look-at-what-it-made" aria-label="Ссылка на этот раздел">#</a></h2>
-        <p><code>glyph init</code> создаёт готовую к запуску заготовку: <code>src/main.glyph</code>; <code>src/.types/README.md</code>, где объясняется, что типизированному пакету из npm там ничего не нужно, а каталог предназначен для пакетов без типов; <code>package.json</code>; <code>.gitignore</code>; и два файла, которые агенты читают сами: <code>AGENTS.md</code>, который отсылает к <code>glyph llms</code> за полным справочником по языку, и <code>.mcp.json</code>, который регистрирует <code>glyph mcp</code>, чтобы агент мог спрашивать у компилятора типы и ссылки, а не искать их. В уже существующем проекте эти два файла пишет <code>glyph agents</code>. <code>package.json</code> фиксирует компилятор, <code>typescript</code> и <code>tsx</code> в <code>devDependencies</code>, поэтому любой, кто клонирует проект, соберёт его через <code>npm install</code> без глобальной установки.</p>
+        <p><code>glyph init</code> создаёт готовую к запуску заготовку: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, <code>.vscode/extensions.json</code> и два файла, которые агенты читают сами. Каталог <code>src/.types/</code> нужен для пакета из npm, который не поставляет типы; README объясняет, что типизированному пакету там ничего не нужно. <code>.vscode/extensions.json</code> заставляет VS Code предложить расширение Glyph, когда вы открываете папку. <code>AGENTS.md</code> отсылает к <code>glyph llms</code> за полным справочником по языку, а <code>.mcp.json</code> регистрирует <code>glyph mcp</code>, чтобы агент мог спрашивать у компилятора типы и ссылки. В уже существующем проекте эти два файла пишет <code>glyph agents</code>. <code>package.json</code> фиксирует компилятор, <code>typescript</code> и <code>tsx</code> в <code>devDependencies</code>, поэтому любой, кто клонирует проект, соберёт его через <code>npm install</code> без глобальной установки.</p>
         <p>Откройте <code>src/main.glyph</code>. Это hello world:</p>
       </div>
       <div class="code">
@@ -567,7 +566,7 @@
 
       <div class="detail">
         <p>
-          Это и есть основной цикл: пишете, запускаете, а если что-то не так, компилятор точно говорит, что и как исправить, до того как код попадёт в продакшен, а не после.
+          Это и есть основной цикл: пишете и запускаете. Если что-то не так, компилятор говорит, что и как исправить, до того как код попадёт в продакшен.
         </p>
       </div>
       <section class="next-steps">

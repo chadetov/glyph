@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"추상화","item":"https://glyphlang.io/ko/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/abstraction/#article","headline":"추상화 · 작고 직교하는 핵심","description":"Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match.","url":"https://glyphlang.io/ko/pillars/abstraction/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"추상화","item":"https://glyphlang.io/ko/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/pillars/abstraction/#article","headline":"추상화 · 작고 직교하는 핵심","description":"Glyph의 네 번째 기둥: 개념마다 방법 하나. switch 사다리 대신 패턴 매칭, 예외 대신 Result, 튜플 대신 레코드, 그리고 조건문으로서의 match.","url":"https://glyphlang.io/ko/pillars/abstraction/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/pillars/abstraction/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fpillars%2Fabstraction%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fpillars%2Fabstraction%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fabstraction%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/pillars/abstraction/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -436,7 +435,7 @@
       <h1 class="q-title">추상화</h1>
 
       <p class="short-answer">
-        <strong>작고 직교하는 핵심</strong>으로 의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드. TypeScript처럼 덧붙여 쌓인 계층이 아니라, 개념마다 좋은 방법 하나입니다.
+        <strong>작고 직교하는 핵심</strong>으로 의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드. 개념마다 좋은 방법 하나입니다.
       </p>
 
       <figure class="ak-hero">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="result-over-exceptions"><span class="ex-label">03</span> 예외 대신 <code>Result</code><a class="ak-anchor" href="#result-over-exceptions" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          실패는 숨겨진 제어 흐름 점프가 아니라 값입니다. 실패할 수 있는 함수는 반환 타입(<code>Result&lt;T, E&gt;</code>)에서 그렇다고 밝히고, 호출 지점을 <code>try</code>/<code>catch</code>로 감싸고 올바른 곳에서 올바른 클래스가 던져지기를 바라는 대신 <code>?</code> 연산자로 실패를 조합합니다.
+          실패는 숨겨진 제어 흐름 점프가 아니라 값입니다. 실패할 수 있는 함수는 반환 타입(<code>Result&lt;T, E&gt;</code>)에서 그렇다고 밝히고, 실패는 <code>?</code> 연산자로 조합합니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>오류 경로가 정상 경로만큼 잘 보입니다.</p></div>
 
@@ -569,18 +568,18 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 5.5A5 5 0 103 9"/><path d="M12.8 2.5v3.2H9.6"/></svg></span><b>반복</b>반복은 <code>for x in xs</code>입니다.</li>
       </ul>
       <p class="ak-lede">
-          각각은 이름이 있고 목적에 맞게 만든 단일 기본 요소이며, 잡다한 범용 부품에서 매번 다시 끌어내다 미묘하게 틀리는 패턴이 아닙니다.
+          각각은 그 일을 위해 만든, 이름이 있는 단일 기본 요소입니다.
       </p>
 
         <p class="pull-quote">
-          여기서 추상화란 더 많은 도구가 아니라 <strong>더 적고 날카로운 도구</strong>를 뜻합니다. 모든 개념에는 자연스러운 형태가 있고, 그 자연스러운 형태가 쓰라고 만든 형태입니다.
+          여기서 추상화란 <strong>더 적고 날카로운 도구</strong>를 뜻합니다. 모든 개념에는 자연스러운 형태가 있고, 그 자연스러운 형태가 쓰라고 만든 형태입니다.
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">벤치마크: 준비 중<a class="ak-anchor" href="#the-benchmark-coming" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           이를 측정하는 방법은 표면적입니다. 프로그램을 이해하려면 독자가 개념을 몇 가지나 알고 있어야 하는지, 흔한 작업을 깔끔하게 표현하는 데 코드가 얼마나 필요한지입니다.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않으므로, 아래 차트는 비교할 실제 프로그램이 충분히 쌓이면 실제 측정값으로 채울 자리 표시입니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않습니다. 그래서 아래 차트는 비교할 Glyph 프로그램이 쌓일 때까지 자리 표시입니다.</p></div>
       <div class="chart">
         <span class="label">일반적인 모듈을 읽는 데 필요한 개념 수 &middot; 낮을수록 좋음</span>
         <h3>TypeScript와 Glyph 비교</h3>
@@ -593,12 +592,12 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
           <div class="bar-track"><div class="bar-fill pending" style="width: 62%;">대기 중</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">아직 측정하지 않음</span> 측정할 만큼 실제 프로그램이 쌓이면 개념 수와 X를 표현하는 데 필요한 줄 수 비교를 여기에 공개하겠습니다.
+          <span class="h">아직 측정하지 않음</span> 측정할 만큼 Glyph 프로그램이 쌓이면 개념 수와 X를 표현하는 데 필요한 줄 수 비교를 여기에 공개하겠습니다.
         </div>
       </div>
 
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          작은 핵심은 사람이 한 번 배우기 쉽고, 모델이 매번 올바르게 쓰기 쉽습니다. 마무리 계층 전체를 한 문장으로 말하면 이렇습니다. 위험만 더하던 선택지를 걷어 내면, 의도를 그대로 말하는 언어가 남습니다.
+          작은 핵심은 사람이 한 번 배우기 쉽고, 모델이 매번 올바르게 쓰기 쉽습니다. 마무리 계층은 위험만 더하던 선택지를 걷어 냅니다.
       </p></div>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/pillars/greppability/">

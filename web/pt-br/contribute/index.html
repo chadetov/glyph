@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fcontribute%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fcontribute%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcontribute%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/contribute/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -456,7 +455,7 @@
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>: um único layout, preserva comentários, idempotente</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">O language server e o servidor MCP, compartilhando uma camada de análise</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does">O binário <code>glyph</code> e todos os subcomandos</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">O compilador em WebAssembly, que roda o playground</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">O compilador em WebAssembly, que roda o <a href="/playground/">playground</a></td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">Um esboço; os testes rodam pelo emissor e pelo <code>tsx</code></td></tr>
           </tbody>
         </table>
@@ -469,7 +468,7 @@
 
         <h2 class="block-label" id="build-and-test">Compilar e testar<a class="h-anchor" href="#build-and-test" aria-label="Link para esta seção">#</a></h2>
         <p>
-          O Rust 1.95 está fixado em <code>rust-toolchain.toml</code>. Alguns testes chamam <code>tsc</code> e <code>tsx</code>, então instale esses também. O CI roda o clippy com warnings tratados como erros, e nem <code>cargo build</code> nem <code>cargo test</code> o rodam, então rode o script antes de dar push.
+          O Rust 1.95 está fixado em <code>rust-toolchain.toml</code>. Alguns testes chamam <code>tsc</code> e <code>tsx</code>, então instale esses também. O CI roda o clippy com warnings tratados como erros. <code>cargo build</code> e <code>cargo test</code> não o rodam, então rode o script antes de dar push.
         </p>
       </div>
 
@@ -492,12 +491,12 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
 
         <h2 class="block-label" id="what-is-planned-and-what-is-broken">O que está planejado, e o que está quebrado<a class="h-anchor" href="#what-is-planned-and-what-is-broken" aria-label="Link para esta seção">#</a></h2>
         <p>
-          O <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> é o roadmap de releases: o que cada release publicada fez e para que servem as próximas. O <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> é o registro de gaps, cada limitação encontrada ao construir aplicações reais, cada uma numerada (<code>G</code> mais um número) com um marcador de status. Um gap aberto com reprodução é um bom ponto de partida.
+          O <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> é o roadmap de releases: o que cada release publicada fez e para que servem as próximas. O <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> é o registro de gaps, cada limitação encontrada ao construir aplicações, cada uma numerada (<code>G</code> mais um número) com um marcador de status. Um gap aberto com reprodução é um bom ponto de partida.
         </p>
 
         <h2 class="block-label" id="issues-and-pull-requests">Issues e pull requests<a class="h-anchor" href="#issues-and-pull-requests" aria-label="Link para esta seção">#</a></h2>
         <p>
-          Correções de toolchain, diagnósticos, documentação e exemplos podem ir direto para um pull request. Uma mudança de sintaxe ou semântica começa com uma issue, e as maiores passam pelo processo de RFC em <code>docs/rfcs/</code>; um PR que relaxa uma regra "para ajudar" provavelmente será recusado, porque a restrição é o objetivo. Mantenha um pull request em um gap só, normalmente de um a três commits, e assine cada commit (<code>git commit -s</code>). A <code>main</code> é protegida e os merges são só por rebase. O <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> tem as regras completas, e as issues com o rótulo <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> são pensadas para uma primeira mudança.
+          Correções de toolchain, diagnósticos, documentação e exemplos podem ir direto para um pull request. Uma mudança de sintaxe ou semântica começa com uma issue, e as maiores passam pelo processo de RFC em <code>docs/rfcs/</code>. Um PR que relaxa uma regra "para ajudar" provavelmente será recusado, porque a restrição é o objetivo. Mantenha um pull request em um gap só, normalmente de um a três commits, e assine cada commit (<code>git commit -s</code>). A <code>main</code> é protegida e os merges são só por rebase. O <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> tem as regras completas, e as issues com o rótulo <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> são pensadas para uma primeira mudança.
         </p>
 
         <h2 class="block-label" id="licence">Licença<a class="h-anchor" href="#licence" aria-label="Link para esta seção">#</a></h2>

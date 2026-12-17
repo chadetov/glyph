@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fcontribute%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fcontribute%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcontribute%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/contribute/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -460,7 +459,7 @@
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>: layout เดียว รักษา comment ไว้ รันซ้ำได้ผลเท่าเดิม</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">language server และเซิร์ฟเวอร์ MCP ใช้ชั้นวิเคราะห์ร่วมกัน</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does">binary <code>glyph</code> และทุกคำสั่งย่อย</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">คอมไพเลอร์ใน WebAssembly ซึ่งรัน playground</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">คอมไพเลอร์ใน WebAssembly ซึ่งรัน <a href="/playground/">playground</a></td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">เป็น stub เทสต์รันผ่าน emitter และ <code>tsx</code> แทน</td></tr>
           </tbody>
         </table>
@@ -473,7 +472,7 @@
 
         <h2 class="block-label" id="build-and-test">build และทดสอบ<a class="h-anchor" href="#build-and-test" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          Rust 1.95 ถูก pin ไว้ใน <code>rust-toolchain.toml</code> เทสต์บางตัวเรียก <code>tsc</code> และ <code>tsx</code> จึงต้องติดตั้งด้วย CI รัน clippy โดยถือ warning เป็น error และทั้ง <code>cargo build</code> และ <code>cargo test</code> ไม่ได้รันมัน จึงควรรันสคริปต์ก่อน push
+          Rust 1.95 ถูก pin ไว้ใน <code>rust-toolchain.toml</code> เทสต์บางตัวเรียก <code>tsc</code> และ <code>tsx</code> จึงต้องติดตั้งด้วย CI รัน clippy โดยถือ warning เป็น error <code>cargo build</code> และ <code>cargo test</code> ไม่ได้รันมัน จึงควรรันสคริปต์ก่อน push
         </p>
       </div>
 
@@ -496,12 +495,12 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
 
         <h2 class="block-label" id="what-is-planned-and-what-is-broken">อะไรที่วางแผนไว้ และอะไรที่ยังพัง<a class="h-anchor" href="#what-is-planned-and-what-is-broken" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> คือ roadmap ของการออกรุ่น: แต่ละรุ่นที่ออกไปแล้วทำอะไร และรุ่นถัดๆ ไปมีไว้ทำอะไร <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> คือบัญชี gap ข้อจำกัดทุกข้อที่เจอจากการสร้างแอปจริง แต่ละข้อมีหมายเลข (<code>G</code> ตามด้วยตัวเลข) พร้อมเครื่องหมายสถานะ gap ที่ยังเปิดอยู่และมีโค้ดทำซ้ำเป็นจุดเริ่มต้นที่ดี
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> คือ roadmap ของการออกรุ่น: แต่ละรุ่นที่ออกไปแล้วทำอะไร และรุ่นถัดๆ ไปมีไว้ทำอะไร <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> คือบัญชี gap: ข้อจำกัดทุกข้อที่เจอจากการสร้างแอป แต่ละข้อมีหมายเลข (<code>G</code> ตามด้วยตัวเลข) พร้อมเครื่องหมายสถานะ gap ที่ยังเปิดอยู่และมีโค้ดทำซ้ำเป็นจุดเริ่มต้นที่ดี
         </p>
 
         <h2 class="block-label" id="issues-and-pull-requests">issue และ pull request<a class="h-anchor" href="#issues-and-pull-requests" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics ต้องเริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นต้องผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง "เพื่อให้ใช้ง่ายขึ้น" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก
+          การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics เริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง "เพื่อให้ใช้ง่ายขึ้น" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก
         </p>
 
         <h2 class="block-label" id="licence">License<a class="h-anchor" href="#licence" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>

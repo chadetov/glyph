@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"从这里开始","item":"https://glyphlang.io/zh-cn/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/start/#article","headline":"从这里开始 · 10 分钟写出第一个 Glyph 程序","description":"用 npx 创建一个 Glyph 项目并运行它，再故意把它改错，读懂编译器报错并修好。只要十分钟，不需要全局安装任何东西。","url":"https://glyphlang.io/zh-cn/start/","inLanguage":"zh-Hans","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/start/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"从这里开始","item":"https://glyphlang.io/zh-cn/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/start/#article","headline":"从这里开始 · 10 分钟写出第一个 Glyph 程序","description":"用 npx 创建一个 Glyph 项目并运行它，再故意把它改错，读懂编译器报错并修好。只要十分钟，不需要全局安装任何东西。","url":"https://glyphlang.io/zh-cn/start/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/start/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/start/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/start/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fstart%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fstart%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fstart%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/start/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -458,7 +457,7 @@
 
       <div class="detail">
         <h2 class="block-label" id="2-look-at-what-it-made">2 &middot; 看看它生成了什么<a class="h-anchor" href="#2-look-at-what-it-made" aria-label="链接到本节">#</a></h2>
-        <p><code>glyph init</code> 会创建一个可以直接运行的起始项目：<code>src/main.glyph</code>；<code>src/.types/README.md</code>，说明带类型的 npm 包在这里什么都不需要，这个目录是给不带类型的包用的；一个 <code>package.json</code>；一个 <code>.gitignore</code>；以及两个编码智能体会自己读取的文件：<code>AGENTS.md</code>，它指向 <code>glyph llms</code> 以获取完整的语言参考，和 <code>.mcp.json</code>，它注册了 <code>glyph mcp</code>，让智能体可以直接向编译器查询类型和引用，而不用自己去搜索。在已有的项目里，<code>glyph agents</code> 会写入这两个文件。<code>package.json</code> 在 <code>devDependencies</code> 中固定了编译器、<code>typescript</code> 和 <code>tsx</code> 的版本，所以任何人克隆项目后，只需 <code>npm install</code> 就能构建，不需要全局安装。</p>
+        <p><code>glyph init</code> 会创建一个可以直接运行的起始项目：<code>src/main.glyph</code>、<code>src/.types/README.md</code>、一个 <code>package.json</code>、一个 <code>.gitignore</code>、一个 <code>.vscode/extensions.json</code>，以及两个编码智能体会自己读取的文件。<code>src/.types/</code> 目录是给不带类型的 npm 包用的；README 说明带类型的包在这里什么都不需要。<code>.vscode/extensions.json</code> 让 VS Code 在你打开这个文件夹时推荐 Glyph 扩展。<code>AGENTS.md</code> 指向 <code>glyph llms</code> 以获取完整的语言参考，<code>.mcp.json</code> 注册了 <code>glyph mcp</code>，让智能体可以向编译器查询类型和引用。在已有的项目里，<code>glyph agents</code> 会写入这两个文件。<code>package.json</code> 在 <code>devDependencies</code> 中固定了编译器、<code>typescript</code> 和 <code>tsx</code> 的版本，所以任何人克隆项目后，只需 <code>npm install</code> 就能构建，不需要全局安装。</p>
         <p>打开 <code>src/main.glyph</code>。这是一个 hello-world：</p>
       </div>
       <div class="code">
@@ -571,7 +570,7 @@
 
       <div class="detail">
         <p>
-          这就是核心循环：写代码、运行，出问题时编译器会在代码上线之前，而不是之后，准确告诉你哪里错了、该怎么改。
+          这就是核心循环：写代码、运行。出问题时，编译器会在代码上线之前告诉你哪里错了、该怎么改。
         </p>
       </div>
       <section class="next-steps">

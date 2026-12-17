@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/mcp/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <div class="detail">
         <h2 class="block-label" id="why-an-agent-wants-this">智能体为什么需要它<a class="h-anchor" href="#why-an-agent-wants-this" aria-label="链接到本节">#</a></h2>
         <p>
-          在代码库里做编辑的智能体，通常是在摸黑工作。它读文件、猜类型，直到构建之后才知道有没有改坏东西。Glyph 本来就会为编辑器回答这些问题。<code>glyph mcp</code> 让智能体直接从编译器拿到同样的答案，不用去抓取构建输出，也不用为了搞清谁调用了谁而读遍每个文件。其中两个工具回答的是编辑器从不会问的问题：<code>glyph_symbol</code> 返回联合类型的各个变体以及构造每个变体的语法，这正是智能体写 <code>match</code> 之前需要的；<code>glyph_impact</code> 在编辑发生之前就回答它会破坏什么。
+          在代码库里做编辑的智能体，通常是在摸黑工作。它读文件、猜类型，直到构建之后才知道有没有改坏东西。Glyph 本来就会为编辑器回答这些问题。<code>glyph mcp</code> 让智能体直接从编译器拿到同样的答案。其中两个工具回答的是编辑器从不会问的问题：<code>glyph_symbol</code> 返回联合类型的各个变体以及构造每个变体的语法，这正是智能体写 <code>match</code> 之前需要的；<code>glyph_impact</code> 在编辑发生之前就回答它会破坏什么。
         </p>
 
         <h2 class="block-label" id="set-it-up">配置<a class="h-anchor" href="#set-it-up" aria-label="链接到本节">#</a></h2>
@@ -577,10 +576,10 @@ glyph_exports(module)</pre>
 
       <div class="detail">
         <p>
-          文件是在它所属的项目内检查的，所以导入的记录上的错误字段，以及对导入的联合类型缺少分支的 <code>match</code>，在这里的报告方式和 <code>glyph check</code> 一样。工具没能覆盖的部分会写在答案里，而不是留给你去猜：<code>member</code> 说明项目遍历是否覆盖到这个文件，<code>unindexed</code> 列出无法解析的项目文件，<code>not_run</code> 列出 <code>glyph check</code> 会做而这里不做的三项检查：<code>tsc</code>；<code>E0104</code>（导入了不存在的模块），它需要构建所看到的 <code>node_modules</code>；以及 <code>E0400</code>（<code>@example</code> 失败），它要运行生成的项目才能判定。有一个测试会在六个项目上同时运行这两种方式，并逐个键比较 JSON，所以两者不会出现偏差。
+          文件是在它所属的项目内检查的，所以导入的记录上的错误字段，以及对导入的联合类型缺少分支的 <code>match</code>，在这里的报告方式和 <code>glyph check</code> 一样。答案也会说明工具没能覆盖的部分。<code>member</code> 说明项目遍历是否覆盖到这个文件。<code>unindexed</code> 列出无法解析的项目文件。<code>not_run</code> 列出 <code>glyph check</code> 会做而这里不做的三项检查：<code>tsc</code>；<code>E0104</code>（导入了不存在的模块），它需要构建所看到的 <code>node_modules</code>；以及 <code>E0400</code>（<code>@example</code> 失败），它要运行生成的项目才能判定。有一个测试会在六个项目上同时运行这两种方式，并逐个键比较 JSON，所以两者不会出现偏差。
         </p>
         <p>
-          <code>glyph_references</code> 覆盖整个工作区：问一个符号，你会得到它的声明、每一处使用，以及每个导入它的模块的 <code>import</code> 绑定，跨越所有文件。它使用的跨文件标识和编辑器重命名用的是同一套，所以答案覆盖整个项目，而不只是你发起询问的那个文件。
+          <code>glyph_references</code> 覆盖整个工作区：问一个符号，你会得到它的声明、每一处使用，以及每个导入它的模块的 <code>import</code> 绑定，跨越所有文件。它使用的跨文件标识和编辑器重命名用的是同一套。
         </p>
 
         <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">没有 MCP 客户端？在命令行上问同样的问题<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="链接到本节">#</a></h2>
@@ -612,7 +611,7 @@ glyph_exports(module)</pre>
       <div class="detail">
         <h2 class="block-label" id="when-the-build-is-already-red">构建已经失败时<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="链接到本节">#</a></h2>
         <p>
-          这些工具回答的是编辑之前的问题。编辑之后，要读的是 <code>glyph check --agent</code>，它打印 <code>check --json</code> 的诊断，并在每条诊断上多加两个键：<code>constraints</code>，修复性编辑必须保持的不变式；<code>symbols</code>，诊断中提到的每个符号的 <code>glyph_symbol</code> 结果，所以下一次编辑不需要再调用一次。对于缺少分支的 <code>match</code>，这意味着联合类型的各个变体及其负载会随着要求它们的错误一起到达，同时附上一句说明：使用 <code>else</code> 分支就会放弃这条诊断所要保护的保证。修复方式完全确定时，<code>glyph fix</code> 会直接写入，并说明它拒绝做了哪些修改。这里有一份带真实输出的<a href="/zh-cn/answers/repair-protocol/">完整流程演练</a>。
+          这些工具回答的是编辑之前的问题。编辑之后，要读的是 <code>glyph check --agent</code>，它打印 <code>check --json</code> 的诊断，并在每条诊断上多加两个键：<code>constraints</code>，修复性编辑必须保持的不变式；<code>symbols</code>，诊断中提到的每个符号的 <code>glyph_symbol</code> 结果，所以下一次编辑不需要再调用一次。对于缺少分支的 <code>match</code>，联合类型的各个变体及其负载会随错误一起到达。同时还会附上一句说明：使用 <code>else</code> 分支就会放弃这条诊断所要保护的保证。修复方式完全确定时，<code>glyph fix</code> 会直接写入，并说明它拒绝做了哪些修改。这里有一份带真实输出的<a href="/zh-cn/answers/repair-protocol/">完整流程演练</a>。
         </p>
       </div>
 
@@ -620,11 +619,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">现已提供</h3>
-          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十二个工具：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库：prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块，所以对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null 并附上原因，而不是直接缺失。</p>
+          <p>一个通过 stdio 运行的 <code>glyph mcp [root]</code> 服务器，提供十二个工具：<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（覆盖整个工作区）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code> 和 <code>glyph_exports</code>。每个工具都有一个打印相同 JSON 的 <code>glyph query</code> 子命令。答案来自编译器自己的查询，工具不掌握的每项信息都为 null，旁边附一句 <code>&lt;key&gt;_absent</code> 说明原因。悬停信息对其他模块中声明的名字也有效，所以调用处的导入函数和从导入记录上读取的字段都有类型。实体标识能追溯到标准库。prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及生成代码时导入它的模块。对它调用 <code>glyph_symbol</code> 会得到 <code>Ok(T)</code> 和 <code>Err(E)</code>，对 <code>std/result</code> 调用 <code>glyph_exports</code> 会列出它的接口。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">正在进行</h3>
-          <p>这些工具只读：你不能通过 MCP 重命名或应用编辑。写入能力放在命令行上，即 <code>glyph fix</code>。服务器每次调用都会重新扫描项目，而不是保留缓存的索引，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 21,815 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
+          <p>这些工具只读：你不能通过 MCP 重命名或应用编辑。编辑通过命令行上的 <code>glyph fix</code> 完成。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。<code>tools/list</code> 的回复是 21,815 字节，比原来的 45,509 字节少了，但这仍然是每个会话在连接时都要付出的上下文。</p>
         </div>
       </div>
 

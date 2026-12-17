@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Was sieht die Rufbereitschaft, wenn es um 3 Uhr nachts kaputtgeht?","item":"https://glyphlang.io/de/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/debugging/#article","headline":"Was sieht die Rufbereitschaft, wenn es um 3 Uhr nachts kaputtgeht?","description":"Glyph kompiliert zu lesbarem TypeScript mit einer v3-Source-Map zurück zu jeder .glyph-Datei, also zeigen Stacktraces und tsc-Fehler auf das Glyph, das du geschrieben hast.","url":"https://glyphlang.io/de/answers/debugging/","inLanguage":"de","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/debugging/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Antworten","item":"https://glyphlang.io/de/answers/"},{"@type":"ListItem","position":3,"name":"Was sieht die Rufbereitschaft, wenn es um 3 Uhr nachts kaputtgeht?","item":"https://glyphlang.io/de/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/answers/debugging/#article","headline":"Was sieht die Rufbereitschaft, wenn es um 3 Uhr nachts kaputtgeht?","description":"Glyph kompiliert zu lesbarem TypeScript mit einer v3-Source-Map zurück zu jeder .glyph-Datei, also zeigen Stacktraces und tsc-Fehler auf das Glyph, das du geschrieben hast.","url":"https://glyphlang.io/de/answers/debugging/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/answers/debugging/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/debugging/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/debugging/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fanswers%2Fdebugging%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fanswers%2Fdebugging%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fdebugging%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/answers/debugging/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -498,18 +497,18 @@
       <p class="ak-lede">
         Glyph liefert keine undurchsichtige Laufzeit aus. Es erzeugt gewöhnliches, formatiertes TypeScript, das du committest und deployst wie jedes andere TS.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Der schlimmste Fall (eine Person in Rufbereitschaft, die Glyph nicht kennt, um 3 Uhr nachts) liest also immer noch einfaches TypeScript, keinen Dialekt. Zwischen deinem Quellcode und der Produktion gibt es keine Blackbox.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Der schlimmste Fall (eine Person in Rufbereitschaft, die Glyph nicht kennt, um 3 Uhr nachts) liest also immer noch einfaches TypeScript. Zwischen deinem Quellcode und der Produktion gibt es keine Blackbox.</p></div>
 
       <h2 class="ak-h" id="2-source-maps-back-to-glyph">2 &middot; Source Maps zurück zu <code>.glyph</code><a class="ak-anchor" href="#2-source-maps-back-to-glyph" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Jede erzeugte <code>.ts</code> bringt eine Standard-v3-Source-Map (<code>.ts.map</code>) daneben mit, mit einem <code>sourceMappingURL</code>-Kommentar und deinem eingebetteten Glyph-Quellcode (<code>sourcesContent</code>).
+        Jede erzeugte <code>.ts</code> bringt eine Standard-v3-Source-Map (<code>.ts.map</code>) daneben mit, mit einem <code>sourceMappingURL</code>-Kommentar und deinem eingebetteten Glyph-Quellcode (<code>sourcesContent</code>). Die Map nennt die <code>.glyph</code>-Datei mit ihrem Pfad relativ zur Map, <code>../src/main.glyph</code> für <code>dist/main.ts.map</code>.
       </p>
       <div class="code">
         <span class="cap">dist/main.ts (Ende)</span>
 <pre><span class="c">// ...emitted TypeScript...</span>
 <span class="c">//# sourceMappingURL=main.ts.map    </span><span class="cm">// v3 map, .glyph embedded</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Alles, was Source Maps verarbeitet (Chrome DevTools, ein Node-Debugger, ein Error-Tracker wie Sentry, dein Bundler), kann sie verketten und dir die <code>.glyph</code>-Zeile zeigen statt der erzeugten.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Alles, was Source Maps verarbeitet (Chrome DevTools, ein Node-Debugger, ein Error-Tracker wie Sentry, dein Bundler), kann sie verketten und dir die <code>.glyph</code>-Zeile zeigen.</p></div>
 
       <h2 class="ak-h" id="3-build-and-type-errors-already-point-at-glyph">3 &middot; Build- und Typfehler zeigen schon auf Glyph<a class="ak-anchor" href="#3-build-and-type-errors-already-point-at-glyph" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -542,7 +541,7 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">der Run-Cache</span></summary><div class="body">
         <p>
-          Der Run-Cache speichert sie, also sagt ein zweiter Lauf über unveränderte Quellen dasselbe wie der erste, statt zu verstummen, und ein Cache-Eintrag ohne Diagnosen zählt als Fehltreffer und wird neu gebaut.
+          Der Run-Cache speichert sie, also sagt ein zweiter Lauf über unveränderte Quellen dasselbe wie der erste. Ein Cache-Eintrag ohne Diagnosen zählt als Fehltreffer und wird neu gebaut.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">vor 0.1.40</span></summary><div class="body">
@@ -553,15 +552,15 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
 
       <h2 class="ak-h" id="two-current-limitations">Zwei aktuelle Einschränkungen<a class="ak-anchor" href="#two-current-limitations" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Der eigene Absturz-Stack von <code>glyph run</code> zeigt noch <code>.ts</code>-Zeilennummern.</b><code>glyph run</code> führt über <code>tsx</code> aus, und <code>tsx</code> verkettet die Source Map nicht durch seine eigene Transformation <code>.ts</code>&rarr;<code>.js</code>, also meldet ein nicht abgefangener Throw während <code>glyph run</code> die erzeugte Zeile. Diesen Stack umzurechnen ist ein Folgeschritt.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b><code>glyph run</code> zeigt Frames mit dem absoluten <code>.glyph</code>-Pfad.</b><code>glyph run</code> führt Node mit <code>--enable-source-maps</code> aus, also zeigt ein nicht abgefangener Throw <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. Node gibt den absoluten Pfad aus, den es aufgelöst hat, keinen relativ zu deiner Shell. Frames aus der Runtime und dem Run-Einstiegspunkt haben kein <code>.glyph</code> hinter sich und erscheinen so, wie sie sind.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Ein Fehler in einem Geschwistermodul ändert den Exit-Code von <code>glyph run</code> nicht.</b>Ein Modul, das nicht kompiliert werden konnte, lässt sich nicht importieren, und ein Programm, das es nie importiert hat, läuft trotzdem. Du siehst den Fehler jetzt, aber der Prozess endet weiterhin mit dem, was <code>main</code> zurückgegeben hat.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">Produktions-Stacks, und warum der Exit-Code bleibt</span></summary><div class="body">
         <p>
-          Es betrifft die lokale <code>run</code>-Schleife; in einem echten Deployment machst du <code>glyph build</code> zu <code>.ts</code>, bundelst es mit deiner normalen Toolchain, und die <code>.ts.map</code> wird wie üblich verkettet, also zeigt der Produktions-Stack, wegen dem du tatsächlich alarmiert wirst, zurück auf <code>.glyph</code>.
+          In einem Deployment machst du <code>glyph build</code> zu <code>.ts</code> und bundelst es mit deiner normalen Toolchain. Die <code>.ts.map</code> wird wie üblich verkettet, also zeigt der Produktions-Stack, wegen dem du alarmiert wirst, zurück auf <code>.glyph</code>.
         </p>
         <p>
-          Ihn mit einem Wert ungleich null enden zu lassen, würde Bäume scheitern lassen, die heute problemlos laufen, also ist das eine offene Entscheidung und kein Versehen. Wenn der Zustand des Baums über den Exit-Code entscheiden soll, ist das <code>glyph build</code>.
+          Ihn mit einem Wert ungleich null enden zu lassen, würde Bäume scheitern lassen, die heute problemlos laufen, also ist das eine offene Entscheidung. Wenn der Zustand des Baums über den Exit-Code entscheiden soll, ist das <code>glyph build</code>.
         </p>
       </div></details>
 
@@ -575,20 +574,20 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>tsc</code>-Fehler auf <code>.glyph</code> zurückgebildet.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Diagnosen per <code>--json</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph run</code> meldet, was <code>glyph build</code> meldet, auch mit warmem Cache.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Die Source-Map-Kette deiner Deployment-Toolchain reicht bis <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Die Source-Map-Kette deiner Deployment-Toolchain reicht bis <code>.glyph</code>, und ein Absturz-Stack von <code>glyph run</code> auch.</span></span></li>
           </ul>
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> In Arbeit</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Den Absturz-Stack von <code>glyph run</code> selbst umrechnen (damit auch die lokale Run-Schleife <code>.glyph</code>-Frames zeigt).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein CI-Job, der die Kette von Anfang bis Ende prüft: den Vite-Dev-Server, ein Produktions-Bundle und <code>glyph run</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Eine Entscheidung, ob der Fehler eines Geschwistermoduls <code>glyph run</code> mit einem Wert ungleich null enden lassen soll.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Besseres Debugging im Editor über den LSP.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.231 geprüft. Zuletzt geändert: <time datetime="2026-11-25">25. Nov. 2026</time>.</p>
+      <p class="page-stamp">Die Codebeispiele auf dieser Seite werden bei jedem Build mit Glyph 0.1.231 geprüft. Zuletzt geändert: <time datetime="2026-12-17">17. Dez. 2026</time>.</p>
       <nav class="prevnext" aria-label="Zurück und weiter">
         <a href="/de/answers/parse-errors/">
           <span class="dir">&larr; Zurück</span>

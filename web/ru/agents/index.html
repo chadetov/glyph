@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Для агентов и разработчиков инструментов","item":"https://glyphlang.io/ru/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/agents/#article","headline":"Для агентов и разработчиков инструментов","description":"Как агент работает с Glyph: MCP-сервер с двенадцатью инструментами, те же запросы в командной строке и glyph check --agent для починки красной сборки.","url":"https://glyphlang.io/ru/agents/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Для агентов и разработчиков инструментов","item":"https://glyphlang.io/ru/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/agents/#article","headline":"Для агентов и разработчиков инструментов","description":"Как агент работает с Glyph: MCP-сервер с двенадцатью инструментами, те же запросы в командной строке и glyph check --agent для починки красной сборки.","url":"https://glyphlang.io/ru/agents/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/agents/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -506,7 +505,7 @@
 
         <h2 class="block-label" id="before-an-edit-what-will-it-break">До правки: что она сломает?<a class="h-anchor" href="#before-an-edit-what-will-it-break" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          <code>examples/apps/csvql</code> это движок запросов к CSV из одиннадцати файлов с union <code>Value</code> на четыре варианта. На вопрос, что сделает добавление пятого варианта, <code>glyph_impact</code> перечисляет 10 мест с <code>match</code> в 4 файлах: 8 <code>WILL_FAIL</code> и 2 <code>ABSORBS</code>, где ветка catch-all проглотит новый вариант и код продолжит компилироваться. Реальное добавление варианта даёт ровно 8 ошибок <code>E0200</code> в этих 8 местах. Два поглощающих места молчат, поэтому ответ их и называет.
+          <code>examples/apps/csvql</code> это движок запросов к CSV из одиннадцати файлов с union <code>Value</code> на четыре варианта. На вопрос, что сделает добавление пятого варианта, <code>glyph_impact</code> перечисляет 10 мест с <code>match</code> в 4 файлах: 8 <code>WILL_FAIL</code> и 2 <code>ABSORBS</code>, где ветка catch-all проглотит новый вариант и код продолжит компилироваться. Добавление варианта даёт ровно 8 ошибок <code>E0200</code> в этих 8 местах. Два поглощающих места молчат, поэтому ответ их и называет.
         </p>
       </div>
 
@@ -574,7 +573,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/ru/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">Какие вызывающие места затронуты?</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code> делит каждое ребро к символу по отношению: <code>CALLS</code>, <code>REFERENCES</code> для использования, которое не является вызовом, и <code>FIELD_ACCESS</code>, когда спрашиваешь о поле. У <code>value::is_null</code> семь вызовов в двух файлах. Файл, который не разбирается, попадает в <code>unindexed</code>, а не в поиск, поэтому пустой список там значит, что прочитаны все файлы.
+            <code>glyph_references</code> делит каждое ребро к символу по отношению: <code>CALLS</code>, <code>REFERENCES</code> для использования, которое не является вызовом, и <code>FIELD_ACCESS</code>, когда спрашиваешь о поле. У <code>value::is_null</code> семь вызовов в двух файлах. Файл, который не разбирается, попадает в <code>unindexed</code>, поэтому пустой список там значит, что прочитаны все файлы.
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

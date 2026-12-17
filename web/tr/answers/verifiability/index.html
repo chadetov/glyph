@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bir ajanın kodumu sessizce bozmasını ne engelliyor?","item":"https://glyphlang.io/tr/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/verifiability/#article","headline":"Bir ajanın kodumu sessizce bozmasını ne engelliyor?","description":"TypeScript'te derlenip sonra bozulan değişiklikler, örneğin eksik bir durum, ele alınmamış bir hata ya da adı değiştirilmiş bir alan, Glyph'te ajanın düzeltmek zorunda olduğu derleme hatalarıdır.","url":"https://glyphlang.io/tr/answers/verifiability/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bir ajanın kodumu sessizce bozmasını ne engelliyor?","item":"https://glyphlang.io/tr/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/verifiability/#article","headline":"Bir ajanın kodumu sessizce bozmasını ne engelliyor?","description":"TypeScript'te derlenip sonra bozulan değişiklikler, örneğin eksik bir durum, ele alınmamış bir hata ya da adı değiştirilmiş bir alan, Glyph'te ajanın düzeltmek zorunda olduğu derleme hatalarıdır.","url":"https://glyphlang.io/tr/answers/verifiability/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fanswers%2Fverifiability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fanswers%2Fverifiability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fverifiability%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/answers/verifiability/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -565,7 +564,7 @@
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>
       </div>
-      <p class="ak-lede">Onu kazara değil, ancak bilerek <code>let _ = ...</code> ile susturursunuz.</p>
+      <p class="ak-lede">Onu susturmak için <code>let _ = ...</code> yazın.</p>
 
       <h2 class="ak-h" id="stdlib">Standart kütüphanenin union'ları da mühürlü<a class="ak-anchor" href="#stdlib" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -574,10 +573,10 @@
       <div class="ak-chips"><span class="chip code">E0200 eksik tür</span><span class="chip code">E0210 bilinmeyen alan</span><span class="chip code">E0218 else gerekli</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">alan yazım hataları, dönüş tipleri, number ve string match'leri</span></summary><div class="body">
         <p>
-          <code>e.mesage</code>, <code>tsc</code>'nin daha sonra yakaladığı bir şey değil, <code>E0210</code>'dur. Dönüş tipleri de taşınır: <code>string.split(text, ",")</code> bir <code>Array&lt;string&gt;</code>'dir; dolayısıyla <code>for i, part in string.split(text, ",")</code>, <code>i</code>'yi tipsiz bir yineleme kaynağından alacağınız string key yerine bir sayı olarak bağlar.
+          Glyph <code>e.mesage</code>'ı kendisi <code>E0210</code> olarak bildirir. Dönüş tipleri de taşınır: <code>string.split(text, ",")</code> bir <code>Array&lt;string&gt;</code>'dir, dolayısıyla <code>for i, part in string.split(text, ",")</code>, <code>i</code>'yi bir sayı olarak bağlar.
         </p>
         <p>
-          Kapsam kontrolü yalnızca union'lar için değil. Yalnızca literal arm'ları olan bir <code>number</code> ya da <code>string</code> üzerindeki <code>match</code> sınırsız bir değer kümesini kapsayamaz; bu yüzden Glyph, kapsanmayan değerin çalışma zamanında bir throw'a düşmesine izin vermek yerine bir <code>else</code> ister (<code>E0218</code>).
+          Kapsam kontrolü yalnızca union'lar için değil. Yalnızca literal arm'ları olan bir <code>number</code> ya da <code>string</code> üzerindeki <code>match</code> sınırsız bir değer kümesini kapsayamaz, bu yüzden Glyph bir <code>else</code> ister (<code>E0218</code>).
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Kural her yerde aynı: bir durumu hesaba katmayan bir <code>match</code> derlenmez.</p></div>
@@ -605,7 +604,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">eski Glyph'in yazım hatasıyla ne yaptığı</span></summary><div class="body">
         <p>
-          Büyük harfle başlayan bir arm başı yeni bir binding değil, <strong>bir variant'a referanstır</strong>; eski Glyph, <code>Loading</code>'i <code>Loadign</code> olarak yanlış yazarsanız bu hatalı yazımı her değeri bağlayan bir catch-all olarak okuyor ve match'i eksiksiz gösteriyordu. Artık baş, eşleştirdiğiniz union'ın gerçek bir variant'ını adlandırmak zorunda. Adlandırmadığında build <code>E0220</code> ile durur ve en yakın gerçek ismi gösterir; gerçekten atladığınız variant da hemen yanında <code>E0200</code> olarak görünmeye devam eder.
+          Büyük harfle başlayan bir arm başı yeni bir binding değil, <strong>bir variant'a referanstır</strong>. <code>Loading</code>'i <code>Loadign</code> olarak yanlış yazarsanız, eski Glyph bu hatalı yazımı her değeri bağlayan bir catch-all olarak okuyor ve match'i eksiksiz gösteriyordu. Artık baş, eşleştirdiğiniz union'ın gerçek bir variant'ını adlandırmak zorunda. Adlandırmadığında build <code>E0220</code> ile durur ve en yakın gerçek ismi gösterir. Atladığınız variant da hemen yanında <code>E0200</code> olarak görünmeye devam eder.
         </p>
       </div></details>
 
@@ -629,11 +628,11 @@
           <code>Err(e)</code>'nin yanındaki <code>Err(Blank)</code>, "boş bir satırı yok say, diğer her parse hatasını yazdır" diye okunur ve 0.1.93'e kadar dıştaki tag üzerinde iki <code>case "Err":</code> etiketine derleniyordu; bunlardan ilki payload'ın tamamını <code>Blank</code> adıyla bağlıyordu. Her hata ilk arm'a gidiyor, ikincisi ölü kod oluyordu ve bunu söyleyen hiçbir şey yoktu: Glyph hiçbir diagnostic bildirmiyordu ve <code>tsc --strict</code> yinelenen bir case etiketini kabul ediyor. Arm artık dıştaki variant ne olursa olsun payload'ın kendi tag'ine göre dallanıyor ve derleyici ismi typechecker'ın okuduğu gibi okuyor: karar payload union'ının kendi variant listesine aittir; yalnızca o listeye ulaşılamadığında ismin biçimi karar verir. Aynı dosyada tanımlanmış bir union için büyük/küçük harf artık önemli değil. Başka bir modülden import edilen bir union için variant listesine bugün ulaşılamıyor; bu yüzden büyük harfle başlayan bir variant dallanır, küçük harfle başlayan ise build'i durdurur.
         </p>
         <p>
-          Durdurur, çünkü switch artık korunuyor. Aynı <code>case</code> etiketini yazacak iki arm, ikinci etiketi asla çalışamayacak bir switch değil, <code>E0305</code>'tir. Bu sınıfı sessiz değil gürültülü yapan da bu: aynı tag'e iki kez uzanan bir dönüştürme, çalışma zamanında yanlış arm'ı seçmek yerine build'i başarısız kılar.
+          Durdurur, çünkü switch artık korunuyor. Aynı <code>case</code> etiketini yazacak iki arm <code>E0305</code>'tir. Aynı tag'e iki kez uzanan bir dönüştürme artık build'i başarısız kılar.
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="imports">Import yazımı kontrolü asla kapatmaz<a class="ak-anchor" href="#imports" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="imports">Her import yazımı kontrolü korur<a class="ak-anchor" href="#imports" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Union'ın kapsama nasıl girdiği bunların hiçbirini değiştirmez. Glyph bir variant arm'ını iki şekilde yazmanıza izin verir ve ikisi de aynı şekilde kontrol edilir: çıplak arm'larla <code>import model { Cond, Yes, No }</code> ya da <code>model.Yes(_)</code> ile <code>import model</code> (veya <code>import model as m</code>).
       </p>
@@ -668,13 +667,13 @@
           Bir string enum da sınırı geçer. <code>catalog.glyph</code> içinde tanımlanıp başka bir modüle import edilen <code>type ColType = "text" | "int" | "real" | "bool"</code> dört değerini korur; dolayısıyla dördünü de kapsayan bir match <code>else</code> olmadan derlenir, birini düşürmek ise düşürdüğünüz değeri adlandıran <code>E0200</code>'dür. 0.1.57'ye kadar bu, bir <code>else</code> arm'ı eklemenizi söyleyen yardım metniyle birlikte <code>E0218</code>'di. O yardım, önündeki kod hakkında yanlıştı ve ona uymak bir derleme hatasını çalışma zamanında bir fallthrough'a çeviriyordu. Üç import yazımı da çalışıyor: <code>import catalog { ColType }</code>, <code>catalog.ColType</code> ile <code>import catalog</code> ve <code>c.ColType</code> ile <code>import catalog as c</code>.
         </p>
         <p>
-          Bu import listesi işin çıktığı yer. Bir statechart motorunun her modülünde elle yazılmıştı ve üstünde, bir union'ın constructor'larının tipiyle birlikte gelmediğini söyleyen bir yorum vardı. Yorum sözdizimi konusunda haklı, neden konusunda haksızdı: liste oradaydı çünkü daha kısa yazım kontrolü kapatıyordu ve kimse fark etmemişti, çünkü kapanması sessizdi. Hangi biçimi seçtiğiniz artık bir tuzak değil, gerçek bir tercih. İsimli biçim, ele aldığınız her variant'ı import listesine koyar; <code>Equals</code> için bir <code>grep</code>'in bulduğu da budur. Nitelikli biçim ise her arm'da variant'ın hangi modülden geldiğini söyler. İkisi de size kontrolü kaybettirmez.
+          Bu import listesi işin çıktığı yer. Bir statechart motorunun her modülünde elle yazılmıştı ve üstünde, bir union'ın constructor'larının tipiyle birlikte gelmediğini söyleyen bir yorum vardı. Yorum sözdizimi konusunda haklı, neden konusunda haksızdı: liste oradaydı çünkü daha kısa yazım kontrolü kapatıyordu. Kimse fark etmemişti, çünkü kapanması sessizdi. Artık iki biçimi de güvenle seçebilirsiniz. İsimli biçim, ele aldığınız her variant'ı import listesine koyar; <code>Equals</code> için bir <code>grep</code>'in bulduğu da budur. Nitelikli biçim ise her arm'da variant'ın hangi modülden geldiğini söyler. İkisi de size kontrolü kaybettirmez.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="records">Import edilen record'lar alanlarını korur<a class="ak-anchor" href="#records" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Artık record'lar da sınırı geçiyor; 0.1.58'e kadar geçmiyordu. Bu nedenle bir record alan kümesini korur ve hatalı bir alan, anonim bir biçim hakkında bir <code>tsc</code> hatası değil, record'ı adlandıran bir <code>E0210</code>'dur.
+        0.1.58'den beri record'lar da sınırı geçiyor. Bir record alan kümesini korur ve hatalı bir alan, record'ı adlandıran bir <code>E0210</code>'dur.
       </p>
       <div class="code term">
         <span class="cap">glyph build, import edilen bir record'ın yanlış yazılmış alanı üzerinde</span>
@@ -703,10 +702,10 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">11. satır hatası, tsc'nin kaçırdıkları, kimliğin sınırı nasıl geçtiği</span></summary><div class="body">
         <p>
-          Bir dosyada tanımlanıp başka bir dosyada kullanılan bir tip, hakkında hiçbir şey bilinmeden geliyordu ve bu iki ayrı kontrole mal oluyordu. Üzerindeki yanlış yazılmış bir alan hiçbir Glyph hatası almıyordu; böylece <code>sheet.rowz</code> <code>tsc</code>'ye düşüyor ve hiç yazmadığınız bir biçim hakkında bir TypeScript mesajı olarak geri geliyordu. Ayrıca <code>for i, r in sheet.rows</code>, <code>rows</code>'un bir dizi olduğunu anlayamıyordu; bu yüzden <code>sheet.rows.entries()</code> yerine <code>Object.entries(sheet.rows)</code> üretiyordu. Bu da <code>i</code>'yi <code>"0"</code> string'ine bağlar. Ardından <code>i + 1</code> toplamak yerine birleştirir ve <code>line 2</code> olarak bildirilmesi gereken bir satır <code>line 11</code> olarak bildirilir.
+          Bir dosyada tanımlanıp başka bir dosyada kullanılan bir tip, hakkında hiçbir şey bilinmeden geliyordu ve bu iki ayrı kontrole mal oluyordu. Üzerindeki yanlış yazılmış bir alan hiçbir Glyph hatası almıyordu. Böylece <code>sheet.rowz</code> <code>tsc</code>'ye düşüyor ve hiç yazmadığınız bir biçim hakkında bir TypeScript mesajı olarak geri geliyordu. Ayrıca <code>for i, r in sheet.rows</code>, <code>rows</code>'un bir dizi olduğunu anlayamıyordu, bu yüzden <code>Object.entries(sheet.rows)</code> üretiyordu. Bu da <code>i</code>'yi <code>"0"</code> string'ine bağlar. Ardından <code>i + 1</code> toplamak yerine birleştirir ve <code>line 2</code> olarak bildirilmesi gereken bir satır <code>line 11</code> olarak bildirilir.
         </p>
         <p>
-          Bilinmeye değer kısım, <code>tsc</code>'nin hangi yarıyı yakaladığı. O index üzerindeki aritmetiği yakalıyor, ama hatayı Glyph'in sizin adınıza bağladığı bir değişken için üretilen TypeScript'e göre bildiriyor. Yakalayamadığı ise bir sayı kastedilen yerde bir string'in kabul edildiği her yer: string interpolasyonu, birleştirme, bir <code>record.get</code> key'i. Bunlar iki checker altında da temiz derlenir ve yanlış sayıyı yazdırır. Bu proje tam olarak bu tür hataları ortadan kaldırmak için var; dolayısıyla onları yeniden getiren bir modül sınırı, Glyph'in kendi hâline bırakabileceği bir sınır değil.
+          Önemli olan, <code>tsc</code>'nin hangi yarıyı yakaladığı. O index üzerindeki aritmetiği yakalıyor, ama hatayı Glyph'in sizin adınıza bağladığı bir değişken için üretilen TypeScript'e göre bildiriyor. Yakalayamadığı ise bir sayı kastedilen yerde bir string'in kabul edildiği her yer: string interpolasyonu, birleştirme, bir <code>record.get</code> key'i. Bunlar iki checker altında da temiz derlenir ve yanlış sayıyı yazdırır. Bu proje bu tür hataları ortadan kaldırmak için var. Dolayısıyla onları yeniden getiren bir modül sınırını Glyph kendi hâline bırakamaz.
         </p>
         <p>
           Import edilen bir tip artık sınırın ötesine bir kimlik taşıyor; bu kimlik onu tanımlayan modüle ve tanımladığı isme göre anahtarlanıyor, böylece üç import yazımı da aynı tipe çözülüyor. Tanımın kendisi ihtiyaç duyulduğunda getiriliyor ve tanımlayan modülün tarafında dönüştürülüyor; bu, bir tüketicinin yapamayacağı yarı: çözümleme span'ler üzerinde çalışır ve import edilmiş bir tanımın span'leri başka bir dosyaya aittir.
@@ -715,18 +714,18 @@
           Bunun ortaya çıktığı yer <code>examples/apps/csvql</code> içindeki sorgu motoru. Tek işi import edilmiş bir alanın tipini emitter için yeniden belirtmek olan üç <code>let</code> hoist'i taşıyordu; üstünde de onlar olmadan bir hata mesajındaki satır ve sütun numaralarının yanlış çıktığını açıklayan dört satırlık bir yorum vardı. Üçü de silindi ve uygulama on iki sorgunun tamamı için bayt bayt aynı çıktıyı yazdırıyor.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Bir şey hâlâ sınırda duruyor. Bir <code>table.Row</code> beklenen yere bir <code>catalog.Sheet</code> geçmek, iki tipi de adlandıran E0211'dir; ama bir <code>interface</code>'in üye listesi sınırı geçmiyor, dolayısıyla import edilmiş bir interface beklenen yere geçirilen bir record hiçbir şeyle karşılaştırılmıyor. Ona bir record'ın alan kümesinin gördüğü muameleyi vermek, yapısal uyumun anlamını sessizce değiştirirdi; bu bir düzeltme değil bir dil kararı.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Bir şey hâlâ sınırda duruyor. Bir <code>table.Row</code> beklenen yere bir <code>catalog.Sheet</code> geçmek, iki tipi de adlandıran E0211'dir. Ama bir <code>interface</code>'in üye listesi sınırı geçmiyor, dolayısıyla import edilmiş bir interface beklenen yere geçirilen bir record hiçbir şeyle karşılaştırılmıyor. Ona bir record'ın alan kümesinin gördüğü muameleyi vermek, yapısal uyumun anlamını sessizce değiştirirdi. Bu yüzden bir dil kararını bekliyor.</p></div>
 
       <h2 class="ak-h" id="redact">PII maskeleme tipin üzerinde yaşar<a class="ak-anchor" href="#redact" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Aynı "konvansiyon değil, tip düzeyinde yap" içgüdüsü PII'yi de kapsıyor. Bir tipin üzerine <code>@redact fields: [ssn, dob]</code> koyun; derleyici descriptor'ı üzerinde bu alanları maskeleyen bir <code>redact()</code> üretir, böylece <code>json.stringify(User.redact(u))</code> onları sızdıramaz.
+        PII maskeleme de tipin üzerinde yaşar. Bir tipin üzerine <code>@redact fields: [ssn, dob]</code> koyun; derleyici descriptor'ı üzerinde bu alanları maskeleyen bir <code>redact()</code> üretir. Böylece <code>json.stringify(User.redact(u))</code> onları sızdıramaz.
       </p>
       <div class="ak-chips"><span class="chip code">E0219 @redact içinde bilinmeyen alan</span></div>
-      <p class="ak-lede">Tipin sahip olmadığı bir alanı adlandırırsanız bu, sessizce hiçbir şey yapmayan bir maskeleme değil, bir derleme hatasıdır (<code>E0219</code>).</p>
+      <p class="ak-lede">Tipin sahip olmadığı bir alanı adlandırırsanız bu bir derleme hatasıdır (<code>E0219</code>).</p>
 
       <h2 class="ak-h" id="refinements">Refinement'lar en alta kadar kontrol edilir<a class="ak-anchor" href="#refinements" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bir descriptor ancak tipin bildirdiği kontrolü en alta kadar yapıyorsa bir işe yarar. Bir <code>where</code> refinement'ı, koşulunu yalnızca doğrudan bir <code>Instant.parse</code>'ta değil, tipin göründüğü her yerde çalıştırır: bir record alanı olarak, bir <code>Array</code> elemanı olarak, bir <code>Option</code> payload'ı olarak, bir union variant'ının içinde ve <code>json.parse&lt;T&gt;</code> üzerinden.
+        Bir descriptor ancak tipin bildirdiği kontrolü en alta kadar yapıyorsa bir işe yarar. Bir <code>where</code> refinement'ı, koşulunu tipin göründüğü her yerde çalıştırır: doğrudan bir <code>Instant.parse</code>'ta, bir record alanı olarak, bir <code>Array</code> elemanı olarak, bir <code>Option</code> payload'ı olarak, bir union variant'ının içinde ve <code>json.parse&lt;T&gt;</code> üzerinden.
       </p>
       <figure class="ak-fig">
         <ol class="ak-path" aria-label="Koşulun çalıştığı yer">
@@ -791,7 +790,7 @@
           Yanlış çıkan bir örnek, build'i bir tip hatasıyla aynı şekilde başarısız kılar ve amaç da bu: bir fonksiyon gövdesini yeniden yazan bir ajan, assertion'ı geride bırakarak build'den geçemez. <code>--no-test</code> bunu devre dışı bırakır ve kaç testi atladığını yazdırır; böylece bu atlama log'da görünür.
         </p>
         <p>
-          Ajanların okuduğu JSON çıktısı da aynı hükmü bildirir. <code>glyph build --json</code>, diagnostic'lerin yanında bir <code>examples</code> nesnesi taşır ve başarısız bir örnek <code>ok</code>'u false, çıkış kodunu sıfırdan farklı yapar. 0.1.43'e kadar örnekler yalnızca <code>--test</code> altında çalışıyordu ve JSON yolu onlar hiç çalışmadan dönüyordu; bu yüzden bir ajanın okuyabildiği tek kanal, kendi assertion'ı yanlış olan bir projede <code>"ok": true</code> yazdırıyordu. <code>tsx</code>, <code>PATH</code>'te yoksa build, hiç kontrol etmediği bir başarıyı bildirmek yerine başarısız olur.
+          Ajanların okuduğu JSON çıktısı da aynı hükmü bildirir. <code>glyph build --json</code>, diagnostic'lerin yanında bir <code>examples</code> nesnesi taşır. Başarısız bir örnek <code>ok</code>'u false, çıkış kodunu sıfırdan farklı yapar. 0.1.43'e kadar örnekler yalnızca <code>--test</code> altında çalışıyordu ve JSON yolu onlar hiç çalışmadan dönüyordu. Bu yüzden bir ajanın okuyabildiği tek kanal, kendi assertion'ı yanlış olan bir projede <code>"ok": true</code> yazdırıyordu. <code>tsx</code>, <code>PATH</code>'te yoksa build başarısız olur.
         </p>
         <p>
           Aşağıdaki bracket uygulamasında bunlardan 23 tane var. <code>seed_order</code>, standart bracket sırasını ikiye katlayarak kuruyor; incelikli biçimde yanlış yapması kolay, tam olarak tarif etmesi de kolay türden bir fonksiyon. İkiye katlama kuralını değiştirin, build durur; test dosyası, runner ya da flag olmadan.
@@ -801,7 +800,7 @@
       <p class="ak-kicker">Kullanırken bulunanlar</p>
       <h2 class="ak-h" id="four-more-found-by-building-with-it">Kullanırken bulunan dört tane daha<a class="ak-anchor" href="#four-more-found-by-building-with-it" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Bunların her biri temiz derlendi ve <code>tsc --strict</code>'ten geçti; her biri derleyiciyi okuyarak değil, bir uygulama yazarak bulundu. Üç yerde aynı başarısızlık: tipler bir şey söylüyordu, program başka bir şey yapıyordu.
+        Bunların her biri temiz derlendi ve <code>tsc --strict</code>'ten geçti. Her biri bir uygulama yazarak bulundu. Üç yerde aynı başarısızlık: tipler bir şey söylüyordu, program başka bir şey yapıyordu.
       </p>
 
       <h3 class="ak-h3" id="map-keys">Orada olmayabilecek bir key'i okumak<a class="ak-anchor" href="#map-keys" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -858,7 +857,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
   }
 }</pre>
       </div>
-      <p class="ak-lede">Artık ele almadığınız variant'ı adlandırıyor; bu, kontrolü kapatmak değil karşılamak için verilen bir tavsiye.</p>
+      <p class="ak-lede">Artık ele almadığınız variant'ı adlandırıyor.</p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">eskiden verdiği catch-all tavsiyesi</span></summary><div class="body">
         <p>
           Döngü binding'i hiçbir eleman tipi taşımıyordu; bu yüzden bir string-literal union üzerindeki <code>match</code>, <code>string</code> üzerinde bir match'e düşüyor ve derleyici bir catch-all eklemeyi tavsiye ediyordu.
@@ -913,7 +912,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Her record tipi bir çalışma zamanı descriptor'ı taşır. Derleyicinin tipinin içini göremediği bir alan için, bir socket ya da <code>extern_ts</code> üzerinden ulaşılan herhangi bir şey için, üretilen kontrol "var mı" idi, bildirilen mesaj ise <code>field `sock` must be Socket</code> diyordu. Her zaman true olan bir boolean işe yaramaz. Hiçbir şeyin kontrol etmediği bir tipi adlandıran bir mesajın altında her zaman true olan bir boolean ise daha kötüdür, çünkü bir sınıra güvenmesi söylenen şey <code>parse</code>'tır.
         </p>
         <p>
-          İstediği düzeltme, zaten yazacağınız ayrımdır: tüm alanları kontrol edilebilir bir wire tipi, ardından ondan kurduğunuz bir domain record'ı. <code>unknown</code> bununla yakalanmaz, çünkü hiçbir şey iddia etmez ve varlık gerçekten kontrolün tamamıdır.
+          İstediği düzeltme, zaten yazacağınız ayrımdır: tüm alanları kontrol edilebilir bir wire tipi, ardından ondan kurduğunuz bir domain record'ı. <code>unknown</code> bununla yakalanmaz, çünkü hiçbir şey iddia etmez ve varlık kontrolün tamamıdır.
         </p>
       </div></details>
 
@@ -1006,9 +1005,9 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Mühürlü union'lar üzerinde kapsamı tam <code>match</code>: sizin ya da kardeş bir modülün, generic olsun olmasın, ve standart kütüphanenin, örneğin <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>number</code>/<code>string</code> üzerinde kapsamı tam <code>match</code></span><span class="chip code">E0218</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yanlış yazılmış bir variant arm'ı, sessiz bir catch-all yerine en yakın variant önerisiyle derleme hatası olarak yakalanır</span><span class="chip code">E0220</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yanlış yazılmış bir variant arm'ı, en yakın variant önerisiyle derleme hatası olarak yakalanır</span><span class="chip code">E0220</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Payload konumundaki bir variant, payload'ı bağlamak yerine onun kendi tag'ine göre dallanır</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Aynı tag'e cevap verecek iki arm, birinin sessizce kazanması yerine <code>E0305</code> olarak reddedilir</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Aynı tag'e cevap verecek iki arm <code>E0305</code> olarak reddedilir</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Eleman tipini koruyan bir <code>for</code> binding'i</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Elemanın tipini taşıyan bir indeks okuması, <code>xs[i]</code>, böylece kullanımları kontrol edilir</span></span></li>
           </ul>
@@ -1059,7 +1058,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Import edilen bir union'ın kapsam kontrolü henüz bir variant'ın payload'ının içine bakmıyor</span><span class="chip">sıradaki derinleştirme</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Bir tip parametresi eskiden kontrolü kapatıyordu: 0.1.90'a kadar <code>Tree&lt;K&gt;</code> üzerindeki bir <code>match</code> bir variant'ı atlayabiliyor, temiz build oluyor, <code>tsc --strict</code>'ten geçiyor ve çalışma zamanında throw ediyordu; oysa <code>Tree</code> üzerindeki aynı match <code>E0200</code>'dü. Bu, kendi modülünüzün tanımladığı bir union için ve 0.1.95 itibarıyla bir import uzaklıktaki bir union için kapatıldı. Import yolunda hâlâ daha sığ olan şey kapı değil derinlik: import edilen bir union için çalışan kontrol hiçbir zaman bir variant'ın payload'ının içine bakmıyor; dolayısıyla payload'ı kendisi bir union olan import edilmiş bir union üzerindeki <code>B(X)</code>, eksik <code>Y</code>'yi bildirmek yerine her <code>B</code> ile eşleşiyor ve işin içinde hiçbir tip parametresi yok. Derinleştirilecek sıradaki şey bu.</p>
+                <p>Bir tip parametresi eskiden kontrolü kapatıyordu: 0.1.90'a kadar <code>Tree&lt;K&gt;</code> üzerindeki bir <code>match</code> bir variant'ı atlayabiliyor, temiz build oluyor, <code>tsc --strict</code>'ten geçiyor ve çalışma zamanında throw ediyordu. Oysa <code>Tree</code> üzerindeki aynı match <code>E0200</code>'dü. Bu, kendi modülünüzün tanımladığı bir union için ve 0.1.95 itibarıyla bir import uzaklıktaki bir union için kapatıldı. Import yolunda hâlâ daha sığ olan şey derinlik: import edilen bir union için çalışan kontrol hiçbir zaman bir variant'ın payload'ının içine bakmıyor. Dolayısıyla payload'ı kendisi bir union olan import edilmiş bir union üzerindeki <code>B(X)</code> her <code>B</code> ile eşleşiyor ve eksik <code>Y</code> bildirilmiyor. İşin içinde hiçbir tip parametresi yok. Derinleştirilecek sıradaki şey bu.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Import edilen bir union'ın küçük harfli bir payload variant'ı build'i durdurur</span><span class="chip code">E0305</span></span>
@@ -1099,7 +1098,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Düz bir <code>.d.ts</code>'ten gelen bir tipin descriptor'ı yok; onu <code>glyph gen dts</code> ile materialize edin</span><span class="chip code">E0304</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Başka bir Glyph modülünden import edilen bir tip artık kendi descriptor'ı üzerinden doğrulanıyor, alan konumundaki bir <code>where</code> refinement'ı da öyle; düz bir <code>.d.ts</code>'ten import edilen bir tipin üzerinden doğrulanacağı bir descriptor yok ve böyle bir tip tutan bir record üzerinde <code>parse</code>, kontrol etmediği bir başarıyı bildirmek yerine artık reddediliyor (<code>E0304</code>); doğrulama yapan bir tip elde etmek için onu <code>glyph gen dts</code> ile materialize edin.</p>
+                <p>Başka bir Glyph modülünden import edilen bir tip artık kendi descriptor'ı üzerinden doğrulanıyor, alan konumundaki bir <code>where</code> refinement'ı da öyle. Düz bir <code>.d.ts</code>'ten import edilen bir tipin üzerinden doğrulanacağı bir descriptor yok. Böyle bir tip tutan bir record üzerinde <code>parse</code> artık reddediliyor (<code>E0304</code>). Doğrulama yapan bir tip elde etmek için onu <code>glyph gen dts</code> ile materialize edin.</p>
               </div></details>
             </li>
           </ul>
@@ -1108,12 +1107,12 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İlkel tipler ve diziler üzerindeki üye erişiminin, <code>tsc</code>'nin çalışmadığı yerde diagnostic'i yok</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>string</code>, <code>number</code>, <code>bool</code> ve <code>Array&lt;T&gt;</code> üzerindeki üye erişimi ve çağrılar bir açık yüzünden değil, tasarım gereği <code>tsc</code>'ye bırakılıyor; Glyph orada ham JS üyelerine izin veriyor, bu yüzden <code>s.length</code> ve <code>xs.length</code> derleniyor ve <code>tsc --strict</code>'ten geçiyor. Eksik kalan, hiçbir zaman <code>tsc</code> çalıştırmayan dört yüzey için bir diagnostic: <code>glyph check --no-tsc</code>, dil sunucusu, MCP sunucusu ve playground.</p>
+                <p><code>string</code>, <code>number</code>, <code>bool</code> ve <code>Array&lt;T&gt;</code> üzerindeki üye erişimi ve çağrılar tasarım gereği <code>tsc</code>'ye bırakılıyor. Glyph orada ham JS üyelerine izin veriyor, bu yüzden <code>s.length</code> ve <code>xs.length</code> derleniyor ve <code>tsc --strict</code>'ten geçiyor. Eksik kalan, hiçbir zaman <code>tsc</code> çalıştırmayan dört yüzey için bir diagnostic: <code>glyph check --no-tsc</code>, dil sunucusu, MCP sunucusu ve playground.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Örnekleri olan çevrimdışı bir build, <code>tsx</code> ya da <code>--no-test</code> gerektirir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Örnek çalıştırıcı <code>tsx</code>'i çağırıyor; bu yüzden örnekleri olan ve <code>PATH</code>'te <code>tsx</code> bulunmayan bir proje, sessizce atlamak yerine build'i başarısız kılıyor. Bu bilinçli, ama çevrimdışı bir build'in <code>tsx</code> kurulu olmasını ya da <code>--no-test</code>'i gerektirdiği anlamına geliyor.</p>
+                <p>Örnek çalıştırıcı <code>tsx</code>'i çağırıyor, bu yüzden örnekleri olan ve <code>PATH</code>'te <code>tsx</code> bulunmayan bir proje build'i başarısız kılıyor. Bu bilinçli. Çevrimdışı bir build'in <code>tsx</code> kurulu olmasını ya da <code>--no-test</code>'i gerektirdiği anlamına geliyor.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Düz bir <code>fn</code> içindeki bir <code>await</code> kendi kaynak kodunuza göre yakalanır</span><span class="chip code">E0222</span></span>
@@ -1130,7 +1129,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Bunun neden Glyph'in dört temel ilkesinin ilki olduğu ve garantisinin nerede bittiği, <a href="/tr/pillars/verifiability/">doğrulanabilirlik ilkesi sayfasında</a> anlatılıyor.
         </p>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.231 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.231 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-17">17 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <div class="spacer"></div>
         <a href="/tr/answers/diff-stability/" class="nx cta">

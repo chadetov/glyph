@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/evidence/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">fixture<a class="h-anchor" href="#the-fixtures" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          แต่ละไดเรกทอรีใต้ <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> มี <code>ts.ts</code>, <code>glyph.glyph</code> และ <code>case.toml</code> ที่บอกว่าแต่ละตัวทำอะไร <code>scripts/check_catches.py</code> รันใน CI มันกำหนดให้ <code>ts.ts</code> ทุกตัวต้องผ่าน <code>tsc --strict</code> เพราะโปรแกรม TypeScript ที่คอมไพล์ไม่ผ่านไม่ได้พิสูจน์อะไร และตรวจฝั่ง Glyph ตามชนิดของกรณี รวมทั้งหมดมี 43 กรณีที่ตรวจแล้ว ได้แก่ กรณีของ TypeScript 37 กรณี กับดักของ JavaScript ที่ไม่มีใน Glyph 5 กรณี และช่องโหว่ที่ Glyph ยังปิดไม่ได้ 1 กรณี Glyph ปฏิเสธ 28 กรณีในจำนวนนี้ตอน build (กรณีของ TypeScript 23 กรณี และกับดัก 5 กรณี) แยกตามชนิดที่ gate ตรวจ:
+          แต่ละไดเรกทอรีใต้ <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> มี <code>ts.ts</code>, <code>glyph.glyph</code> และ <code>case.toml</code> ที่บอกว่าแต่ละตัวทำอะไร <code>scripts/check_catches.py</code> รันใน CI มันกำหนดให้ <code>ts.ts</code> ทุกตัวต้องผ่าน <code>tsc --strict</code> เพราะโปรแกรม TypeScript ที่คอมไพล์ไม่ผ่านไม่ได้พิสูจน์อะไร มันตรวจฝั่ง Glyph ตามชนิดของกรณี รวมทั้งหมดมี 43 กรณีที่ตรวจแล้ว ได้แก่ กรณีของ TypeScript 37 กรณี กับดักของ JavaScript ที่ไม่มีใน Glyph 5 กรณี และช่องโหว่ที่ Glyph ยังปิดไม่ได้ 1 กรณี Glyph ปฏิเสธ 28 กรณีในจำนวนนี้ตอน build (กรณีของ TypeScript 23 กรณี และกับดัก 5 กรณี) แยกตามชนิดที่ gate ตรวจ:
         </p>
       </div>
 
@@ -455,12 +454,12 @@
 
       <div class="detail">
         <p>
-          กรณีที่แสดงให้เห็นไม่ได้อีกต่อไปจะถูกลบทิ้ง ไม่ใช่ถูกทำให้อ่อนลง และ <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README ของ catches</a> แสดงหกกรณีที่ถูกลบพร้อมเหตุผล หนึ่งในนั้นกลายเป็นว่า <code>tsc</code> ก็จับได้ อีกกรณีใช้ได้แค่เพราะ TypeScript ของมันรับค่ามาเป็น <code>any</code>
+          กรณีที่แสดงให้เห็นไม่ได้อีกต่อไปจะถูกลบทิ้ง <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README ของ catches</a> แสดงหกกรณีที่ถูกลบพร้อมเหตุผล หนึ่งในนั้นกลายเป็นว่า <code>tsc</code> ก็จับได้ อีกกรณีใช้ได้แค่เพราะ TypeScript ของมันรับค่ามาเป็น <code>any</code>
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">TypeScript ที่ใช้เปรียบเทียบ<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          แต่ละกรณีบอกด้วยว่าโปรเจกต์ TypeScript ที่ตั้งค่าเต็มที่จะจับความผิดพลาดนั้นได้หรือไม่ ซึ่งเป็นที่มาของป้าย "TypeScript จะจับได้ไหม" "ตั้งค่าเต็มที่" หมายถึง <code>tsc --strict</code> บวกทุก option ที่ทำให้เข้มขึ้น และการรัน typescript-eslint gate ติดตั้งแพ็กเกจใหม่ทุกครั้งที่รัน (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 และ <code>@types/node</code> ล่าสุด) และจะ fail แทนที่จะข้ามเมื่อไม่มี network
+          แต่ละกรณีบอกด้วยว่าโปรเจกต์ TypeScript ที่ตั้งค่าเต็มที่จะจับความผิดพลาดนั้นได้หรือไม่ ซึ่งเป็นที่มาของป้าย "TypeScript จะจับได้ไหม" "ตั้งค่าเต็มที่" หมายถึง <code>tsc --strict</code> บวกทุก option ที่ทำให้เข้มขึ้น และการรัน typescript-eslint gate ติดตั้งแพ็กเกจใหม่ทุกครั้งที่รัน (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 และ <code>@types/node</code> ล่าสุด) ถ้าไม่มี network มันจะ fail
         </p>
       </div>
 
@@ -537,17 +536,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">โค้ดตัวอย่างบนเว็บนี้คอมไพล์ได้<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> รันใน CI และคอมไพล์โค้ดตัวอย่าง Glyph ทุกชิ้นบนเว็บที่ยืนได้ด้วยตัวเอง (เปิดด้วย <code>module</code> และประกาศอะไรบางอย่าง) รวมถึงชิ้นที่อยู่ในเอกสารและ <code>llms.txt</code> โค้ดตัวอย่างที่ตั้งใจให้ fail ต้องระบุ error ที่มันได้ และต้องได้ error นั้นพอดี โค้ดที่ต้องใช้ React หรือแพ็กเกจ npm จะคอมไพล์กับ type จริงของแพ็กเกจเหล่านั้น ชิ้นส่วนที่ไม่สมบูรณ์จะถูกนับและข้าม และจำนวนจะถูกพิมพ์ออกมา สัดส่วนที่ข้ามจึงยังมองเห็นได้
+          <code>scripts/check_docs_compile.py</code> รันใน CI และคอมไพล์โค้ดตัวอย่าง Glyph ทุกชิ้นบนเว็บที่ยืนได้ด้วยตัวเอง (เปิดด้วย <code>module</code> และประกาศอะไรบางอย่าง) รวมถึงชิ้นที่อยู่ในเอกสารและ <code>llms.txt</code> โค้ดตัวอย่างที่ตั้งใจให้ fail ต้องระบุ error ที่มันได้ และต้องได้ error นั้นพอดี โค้ดที่ต้องใช้ React หรือแพ็กเกจ npm จะคอมไพล์กับ type จริงของแพ็กเกจเหล่านั้น ชิ้นส่วนที่ไม่สมบูรณ์จะถูกข้าม และสคริปต์พิมพ์จำนวนที่ข้าม
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">สิ่งที่ยังจับไม่ได้<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          กรณี <code>gap</code> 1 กรณีอยู่ใน<a href="/th/catches/#not-yet">หน้าสิ่งที่จับได้</a> แต่ละกรณีมีหมายเลข gap ทุก gap ที่เจอจากการสร้างแอปด้วย Glyph อยู่ในบัญชี <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> ซึ่งเครื่องหมายในวงเล็บเหลี่ยมเป็นสถานะปัจจุบันเพียงอย่างเดียว (<code>[FIXED]</code>, <code>[HALF FIXED]</code> หรือไม่มีเลยสำหรับที่ยังเปิด) และ <code>scripts/check_gaps.py</code> ทำให้ CI fail เมื่อรายการที่ยังเปิดอยู่ถูกทำซ้ำครั้งล่าสุดเกินห้ารุ่นมาแล้ว
+          กรณี <code>gap</code> 1 กรณีอยู่ใน<a href="/th/catches/#not-yet">หน้าสิ่งที่จับได้</a> แต่ละกรณีมีหมายเลข gap ทุก gap ที่เจอจากการสร้างแอปด้วย Glyph อยู่ในบัญชี <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> เครื่องหมายในวงเล็บเหลี่ยมของแต่ละรายการคือสถานะ: <code>[FIXED]</code>, <code>[HALF FIXED]</code> หรือไม่มีเลยสำหรับที่ยังเปิด <code>scripts/check_gaps.py</code> ทำให้ CI fail เมื่อรายการที่ยังเปิดถูกทำซ้ำครั้งล่าสุดเกินห้ารุ่นมาแล้ว
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">รุ่นถูกทำเครื่องหมาย Breaking อย่างไร<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ การตัดสินทำโดยเขียนโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบ แล้วรันด้วยรุ่นก่อนที่เผยแพร่แล้วและ binary ใหม่ จากนั้นเทียบ exit code ไม่ได้อนุมานจากถ้อยคำในบันทึก รุ่นก่อน 0.1.99 ไม่เคยถูกทดสอบด้วยวิธีนี้ รุ่นที่ไม่มีเครื่องหมายจึงหมายถึงยังไม่ได้ทดสอบ ไม่ใช่ปลอดภัย บันทึกอยู่ใน<a href="/versions/">หน้าเวอร์ชัน</a>
+          รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ เรารันโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบด้วยทั้งสองรุ่น แล้วเทียบ exit code รุ่นก่อน 0.1.99 ไม่ได้ถูกทดสอบ บันทึกอยู่ใน<a href="/versions/">หน้าเวอร์ชัน</a>
         </p>
       </div>
       <section class="next-steps">

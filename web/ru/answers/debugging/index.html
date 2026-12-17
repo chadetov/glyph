@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Что видит дежурный, когда всё ломается в три часа ночи?","item":"https://glyphlang.io/ru/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/debugging/#article","headline":"Что видит дежурный, когда всё ломается в три часа ночи?","description":"Glyph компилируется в читаемый TypeScript с source map версии 3, ведущей к каждому файлу .glyph, так что стектрейсы и ошибки tsc указывают на написанный вами Glyph.","url":"https://glyphlang.io/ru/answers/debugging/","inLanguage":"ru","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/debugging/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Что видит дежурный, когда всё ломается в три часа ночи?","item":"https://glyphlang.io/ru/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/debugging/#article","headline":"Что видит дежурный, когда всё ломается в три часа ночи?","description":"Glyph компилируется в читаемый TypeScript с source map версии 3, ведущей к каждому файлу .glyph, так что стектрейсы и ошибки tsc указывают на написанный вами Glyph.","url":"https://glyphlang.io/ru/answers/debugging/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/debugging/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/debugging/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/debugging/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fdebugging%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fdebugging%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fdebugging%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/debugging/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -498,18 +497,18 @@
       <p class="ak-lede">
         Glyph не поставляет непрозрачный рантайм. Он генерирует обычный отформатированный TypeScript, который вы коммитите и деплоите как любой другой TS.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Поэтому даже в худшем случае (дежурный инженер, который не знает Glyph, в три часа ночи) он читает обычный TypeScript, а не диалект. Между вашим исходником и продакшеном нет чёрного ящика.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Поэтому даже в худшем случае (дежурный инженер, который не знает Glyph, в три часа ночи) он читает обычный TypeScript. Между вашим исходником и продакшеном нет чёрного ящика.</p></div>
 
       <h2 class="ak-h" id="2-source-maps-back-to-glyph">2 &middot; Source maps обратно в <code>.glyph</code><a class="ak-anchor" href="#2-source-maps-back-to-glyph" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Рядом с каждым сгенерированным <code>.ts</code> лежит стандартный source map версии 3 (<code>.ts.map</code>) с комментарием <code>sourceMappingURL</code> и встроенным исходником на Glyph (<code>sourcesContent</code>).
+        Рядом с каждым сгенерированным <code>.ts</code> лежит стандартный source map версии 3 (<code>.ts.map</code>) с комментарием <code>sourceMappingURL</code> и встроенным исходником на Glyph (<code>sourcesContent</code>). Карта называет файл <code>.glyph</code> по пути от самой карты: <code>../src/main.glyph</code> для <code>dist/main.ts.map</code>.
       </p>
       <div class="code">
         <span class="cap">dist/main.ts (конец)</span>
 <pre><span class="c">// ...emitted TypeScript...</span>
 <span class="c">//# sourceMappingURL=main.ts.map    </span><span class="cm">// v3 map, .glyph embedded</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Всё, что понимает source maps (Chrome DevTools, отладчик Node, трекер ошибок вроде Sentry, ваш бандлер), может пройти по цепочке и показать строку <code>.glyph</code>, а не сгенерированную.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Всё, что понимает source maps (Chrome DevTools, отладчик Node, трекер ошибок вроде Sentry, ваш бандлер), может пройти по цепочке и показать строку <code>.glyph</code>.</p></div>
 
       <h2 class="ak-h" id="3-build-and-type-errors-already-point-at-glyph">3 &middot; Ошибки сборки и типов уже указывают на Glyph<a class="ak-anchor" href="#3-build-and-type-errors-already-point-at-glyph" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -542,7 +541,7 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">кэш запусков</span></summary><div class="body">
         <p>
-          Кэш запусков хранит их, так что повторный запуск неизменённых исходников говорит то же, что первый, а не молчит, а запись кэша без диагностик считается промахом и пересобирается.
+          Кэш запусков хранит их, так что повторный запуск неизменённых исходников говорит то же, что первый. Запись кэша без диагностик считается промахом и пересобирается.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">до 0.1.40</span></summary><div class="body">
@@ -553,15 +552,15 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
 
       <h2 class="ak-h" id="two-current-limitations">Два текущих ограничения<a class="ak-anchor" href="#two-current-limitations" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Стек падения самого <code>glyph run</code> всё ещё показывает номера строк <code>.ts</code>.</b><code>glyph run</code> выполняет код через <code>tsx</code>, а <code>tsx</code> не проводит source map через собственное преобразование <code>.ts</code>&rarr;<code>.js</code>, поэтому непойманное исключение во время <code>glyph run</code> показывает сгенерированную строку. Переотображение этого стека запланировано отдельно.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b><code>glyph run</code> печатает кадры с абсолютным путём к <code>.glyph</code>.</b><code>glyph run</code> запускает Node с <code>--enable-source-maps</code>, поэтому непойманное исключение печатает <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. Node печатает абсолютный путь, который он разрешил, а не путь относительно вашей оболочки. За кадрами из рантайма и точки входа запуска нет <code>.glyph</code>, поэтому они печатаются как есть.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Ошибка в соседнем модуле не меняет код выхода <code>glyph run</code>.</b>Модуль, который не скомпилировался, нельзя импортировать, а программа, которая его не импортировала, всё равно запускается. Ошибку вы теперь видите, но процесс по-прежнему завершается с тем, что вернул <code>main</code>.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">продакшен-стеки и почему код выхода остаётся прежним</span></summary><div class="body">
         <p>
-          Это важно для локального цикла <code>run</code>; в настоящем деплое вы делаете <code>glyph build</code> в <code>.ts</code>, собираете его своим обычным тулчейном, и <code>.ts.map</code> работает по цепочке как обычно, так что продакшен-стек, по которому вас будят, отображается обратно в <code>.glyph</code>.
+          При деплое вы делаете <code>glyph build</code> в <code>.ts</code> и собираете его своим обычным тулчейном. <code>.ts.map</code> работает по цепочке как обычно, так что продакшен-стек, по которому вас будят, отображается обратно в <code>.glyph</code>.
         </p>
         <p>
-          Ненулевой код выхода сломал бы деревья, которые сегодня нормально работают, поэтому это открытое решение, а не недосмотр. Если вы хотите, чтобы код выхода зависел от состояния всего дерева, используйте <code>glyph build</code>.
+          Ненулевой код выхода сломал бы деревья, которые сегодня нормально работают, поэтому это открытое решение. Если вы хотите, чтобы код выхода зависел от состояния всего дерева, используйте <code>glyph build</code>.
         </p>
       </div></details>
 
@@ -575,20 +574,20 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ошибки <code>tsc</code>, отображённые на <code>.glyph</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Диагностики в <code>--json</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph run</code> сообщает то же, что <code>glyph build</code>, в том числе с тёплым кэшем.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Цепочка source maps вашего тулчейна для деплоя доходит до <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Цепочка source maps вашего тулчейна для деплоя доходит до <code>.glyph</code>, как и стек падения <code>glyph run</code>.</span></span></li>
           </ul>
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> В работе</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Переотображение стека падения самого <code>glyph run</code> (чтобы локальный цикл тоже показывал кадры <code>.glyph</code>).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Задача в CI, которая проверяет цепочку целиком: dev-сервер Vite, продакшен-бандл и <code>glyph run</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Решение о том, должна ли ошибка соседнего модуля давать ненулевой код выхода <code>glyph run</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Более богатая отладка в редакторе через LSP.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-11-25">25 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/parse-errors/">
           <span class="dir">&larr; Назад</span>

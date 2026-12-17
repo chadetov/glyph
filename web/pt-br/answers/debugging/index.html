@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O que o plantão vê quando quebra às 3 da manhã?","item":"https://glyphlang.io/pt-br/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/debugging/#article","headline":"O que o plantão vê quando quebra às 3 da manhã?","description":"O Glyph compila para TypeScript legível com um source map v3 de volta para cada arquivo .glyph, então stack traces e erros do tsc apontam para o Glyph que você escreveu.","url":"https://glyphlang.io/pt-br/answers/debugging/","inLanguage":"pt-BR","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/debugging/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/debugging/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O que o plantão vê quando quebra às 3 da manhã?","item":"https://glyphlang.io/pt-br/answers/debugging/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/debugging/#article","headline":"O que o plantão vê quando quebra às 3 da manhã?","description":"O Glyph compila para TypeScript legível com um source map v3 de volta para cada arquivo .glyph, então stack traces e erros do tsc apontam para o Glyph que você escreveu.","url":"https://glyphlang.io/pt-br/answers/debugging/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/debugging/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/debugging/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/debugging/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Fdebugging%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Fdebugging%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fdebugging%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/debugging/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -498,18 +497,18 @@
       <p class="ak-lede">
         O Glyph não traz um runtime opaco. Ele emite TypeScript comum e formatado, que você comita e faz deploy como qualquer outro TS.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então o pior caso (alguém de plantão que não conhece Glyph, às 3 da manhã) ainda está lendo TypeScript puro, não um dialeto. Não há caixa-preta entre o seu fonte e a produção.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Então o pior caso (alguém de plantão que não conhece Glyph, às 3 da manhã) ainda está lendo TypeScript puro. Não há caixa-preta entre o seu fonte e a produção.</p></div>
 
       <h2 class="ak-h" id="2-source-maps-back-to-glyph">2 &middot; Source maps de volta para <code>.glyph</code><a class="ak-anchor" href="#2-source-maps-back-to-glyph" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Todo <code>.ts</code> emitido vem com um source map v3 padrão (<code>.ts.map</code>) ao lado, com um comentário <code>sourceMappingURL</code> e o seu fonte Glyph embutido (<code>sourcesContent</code>).
+        Todo <code>.ts</code> emitido vem com um source map v3 padrão (<code>.ts.map</code>) ao lado, com um comentário <code>sourceMappingURL</code> e o seu fonte Glyph embutido (<code>sourcesContent</code>). O map nomeia o arquivo <code>.glyph</code> pelo caminho a partir do map: <code>../src/main.glyph</code> para <code>dist/main.ts.map</code>.
       </p>
       <div class="code">
         <span class="cap">dist/main.ts (final)</span>
 <pre><span class="c">// ...emitted TypeScript...</span>
 <span class="c">//# sourceMappingURL=main.ts.map    </span><span class="cm">// v3 map, .glyph embedded</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Qualquer coisa que consome source maps (Chrome DevTools, um debugger do Node, um rastreador de erros como o Sentry, o seu bundler) consegue encadear por ele e mostrar a linha do <code>.glyph</code>, não a gerada.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Qualquer coisa que consome source maps (Chrome DevTools, um debugger do Node, um rastreador de erros como o Sentry, o seu bundler) consegue encadear por ele e mostrar a linha do <code>.glyph</code>.</p></div>
 
       <h2 class="ak-h" id="3-build-and-type-errors-already-point-at-glyph">3 &middot; Erros de build e de tipo já apontam para o Glyph<a class="ak-anchor" href="#3-build-and-type-errors-already-point-at-glyph" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -542,7 +541,7 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o cache de execução</span></summary><div class="body">
         <p>
-          O cache de execução guarda os diagnósticos, então uma segunda execução de fontes inalterados diz o que a primeira disse em vez de ficar em silêncio, e uma entrada de cache sem diagnósticos conta como miss e é reconstruída.
+          O cache de execução guarda os diagnósticos, então uma segunda execução de fontes inalterados diz o que a primeira disse, e uma entrada de cache sem diagnósticos conta como miss e é reconstruída.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">antes da 0.1.40</span></summary><div class="body">
@@ -553,15 +552,15 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
 
       <h2 class="ak-h" id="two-current-limitations">Duas limitações atuais<a class="ak-anchor" href="#two-current-limitations" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>O stack de crash do próprio <code>glyph run</code> ainda mostra números de linha do <code>.ts</code>.</b>O <code>glyph run</code> executa via <code>tsx</code>, e o <code>tsx</code> não encadeia o source map pela sua própria transformação <code>.ts</code>&rarr;<code>.js</code>, então um throw não capturado durante o <code>glyph run</code> informa a linha gerada. Remapear esse stack é um trabalho futuro.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>O <code>glyph run</code> imprime frames com o caminho absoluto do <code>.glyph</code>.</b>O <code>glyph run</code> executa o Node com <code>--enable-source-maps</code>, então um throw não capturado imprime <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. O Node imprime o caminho absoluto que resolveu, não um relativo ao seu shell. Frames do runtime e do entrypoint de execução não têm <code>.glyph</code> por trás, então saem como estão.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Um erro num módulo vizinho não muda o exit code do <code>glyph run</code>.</b>Um módulo que falhou ao compilar fica indisponível para import, e um programa que nunca o importou roda mesmo assim. Agora você vê o erro, mas o processo ainda sai com o que o <code>main</code> retornou.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">stacks de produção, e por que o exit code continua igual</span></summary><div class="body">
         <p>
-          Isso afeta o ciclo local do <code>run</code>; num deploy de verdade você faz <code>glyph build</code> para <code>.ts</code>, empacota com o seu toolchain normal e o <code>.ts.map</code> encadeia como sempre, então o stack de produção que dispara o alerta é mapeado de volta para <code>.glyph</code>.
+          Num deploy você faz <code>glyph build</code> para <code>.ts</code>, empacota com o seu toolchain normal e o <code>.ts.map</code> encadeia como sempre, então o stack de produção que dispara o alerta é mapeado de volta para <code>.glyph</code>.
         </p>
         <p>
-          Fazer ele sair com código diferente de zero quebraria árvores que hoje rodam bem, então isso é uma decisão em aberto, não um descuido. Se você quer que a saúde da árvore decida o exit code, use <code>glyph build</code>.
+          Fazer ele sair com código diferente de zero quebraria árvores que hoje rodam bem, então isso é uma decisão em aberto. Se você quer que a saúde da árvore decida o exit code, use <code>glyph build</code>.
         </p>
       </div></details>
 
@@ -575,20 +574,20 @@ glyph run: 0 <span class="e">error</span>(s), 1 <span class="w">warning</span>(s
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Erros do <code>tsc</code> remapeados para <code>.glyph</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Diagnósticos em <code>--json</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph run</code> informa o que <code>glyph build</code> informa, com cache quente inclusive.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A cadeia de source maps do seu toolchain de deploy chega ao <code>.glyph</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A cadeia de source maps do seu toolchain de deploy chega ao <code>.glyph</code>, e o stack de crash do <code>glyph run</code> também.</span></span></li>
           </ul>
         </section>
 
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> A caminho</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Remapear o próprio stack de crash do <code>glyph run</code> (para que o ciclo local também mostre frames do <code>.glyph</code>).</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um job de CI que verifica a cadeia de ponta a ponta: o servidor de dev do Vite, um bundle de produção e o <code>glyph run</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Uma decisão sobre se o erro de um módulo vizinho deve fazer o <code>glyph run</code> sair com código diferente de zero.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um debugging mais rico no editor via LSP.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-11-25">25 nov 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-17">17 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/answers/parse-errors/">
           <span class="dir">&larr; Anterior</span>

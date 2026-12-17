@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Editör, debug ve hata deneyimi nasıl?","item":"https://glyphlang.io/tr/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/tooling/#article","headline":"Editör, debug ve hata deneyimi nasıl?","description":"Her editör için bir dil sunucusu, bir VS Code eklentisi, kararlı kodlu hata mesajları ve glyph --explain. Debug işlemini Glyph'in ürettiği okunabilir TypeScript üzerinde yaparsınız.","url":"https://glyphlang.io/tr/answers/tooling/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/tooling/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/tooling/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Editör, debug ve hata deneyimi nasıl?","item":"https://glyphlang.io/tr/answers/tooling/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/tooling/#article","headline":"Editör, debug ve hata deneyimi nasıl?","description":"Her editör için bir dil sunucusu, bir VS Code eklentisi, kararlı kodlu hata mesajları ve glyph --explain. Debug işlemini Glyph'in ürettiği okunabilir TypeScript üzerinde yaparsınız.","url":"https://glyphlang.io/tr/answers/tooling/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/tooling/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/tooling/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/tooling/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fanswers%2Ftooling%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fanswers%2Ftooling%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ftooling%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/answers/tooling/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -510,7 +509,7 @@
 
       <h2 class="ak-h" id="why-it-matters">Neden önemli<a class="ak-anchor" href="#why-it-matters" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Editörünüzün anlamadığı bir dilde kod düzenlemek geri adım gibi hissettirir ve başlarda bu haklı bir şikâyetti. Artık değil: editörünüz size modern kolaylıkları sunar ve hatalar yalnızca reddetmek için değil, öğretmek için yazılmıştır.
+        Editörünüzün anlamadığı bir dilde kod düzenlemek geri adım gibi hissettirir ve başlarda bu haklı bir şikâyetti. Artık değil: editörünüz size modern kolaylıkları sunar ve hatalar öğretmek için yazılmıştır.
       </p>
 
       <h2 class="ak-h" id="is-it-a-real-lsp-or-just-a-vs-code-plugin">Gerçek bir LSP mi, yoksa sadece bir VS Code eklentisi mi?<a class="ak-anchor" href="#is-it-a-real-lsp-or-just-a-vs-code-plugin" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -532,12 +531,12 @@
         Yeniden adlandırma eksiksizdir: modül seviyesindeki bir tanımı yeniden adlandırmak, workspace genelinde tanımını, her referansını ve onu import eden her modülün <code>import</code> bağlamasını düzenler ve herhangi bir şeye dokunmadan önce yeni adı kontrol eder (anahtar kelime değil, geçerli bir tanımlayıcı olmalı).
       </p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Bilinmesi gereken iki sınır var: dosyalar arası indeks önbelleğe alınmak yerine her istekte yeniden oluşturulur (normal bir proje için sorun değil, ileride hızlandırmaya değer) ve şu anda parse edilemeyen bir dosya atlanır, yani yeniden adlandırma kendisi bozuk olan bir dosyanın içindeki referanslara ulaşmaz.
+        Dosyalar arası indeks her istekte yeniden oluşturulur; normal bir proje için bu sorun değil. Parse edilemeyen bir dosya atlanır, yani yeniden adlandırma onun içindeki referanslara ulaşmaz.
       </p></div>
 
       <h2 class="ak-h" id="error-messages">Hata mesajları<a class="ak-anchor" href="#error-messages" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Mesajları tam olarak ajanların ve yeni başlayanların en çok takıldığı yerlerde sıkılaştırdık: <code>if</code> yazmak artık genel bir &ldquo;beklenmeyen token&rdquo; yerine sizi <code>match</code>'e yönlendirir; yanlış argüman sayısı, kapsamı eksik bir <code>match</code> ya da yanlış yazılmış bir variant'ın her biri kendi kodlu, düzeltilebilir hatasını alır.
+        Mesajları ajanların ve yeni başlayanların en çok takıldığı yerlerde sıkılaştırdık: <code>if</code> yazmak artık sizi <code>match</code>'e yönlendirir. Yanlış argüman sayısı, kapsamı eksik bir <code>match</code> ya da yanlış yazılmış bir variant'ın her biri kendi kodlu, düzeltilebilir hatasını alır.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Yalnızca TypeScript back-end'inin yakalayabildiği tip hataları eskiden üretilen <code>.ts</code> dosyasını gösterirdi. Artık <code>.glyph</code> dosyanıza geri eşleniyorlar (aynı ariadne işareti, aynı kararlı kod), böylece bir <code>tsc</code> hatası yerel bir Glyph hatası gibi okunur.
@@ -550,13 +549,13 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
         Her build, her <code>.ts</code> dosyasının yanında standart bir v3 source map üretir (Glyph kaynağı gömülü olarak); böylece bir debugger ya da map'leri zincirleyen bir bundler, <code>.glyph</code> satır numaralarınıza geri adımlar.
       </p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Henüz kapsamadığı bir şey var: <code>glyph run</code>'ın kendi çökme stack'i hâlâ <code>.ts</code> satırlarını yazdırır, çünkü <code>tsx</code> map'i kendi dönüşümü boyunca zincirlemez. O stack'i yeniden eşlemek sıradaki iş.
-      </p></div>
+      <p>
+        <code>glyph run</code> altında bir çökme de <code>.glyph</code> satır numaralarıyla bir stack yazdırır.
+      </p>
 
       <h2 class="ak-h" id="checking-without-running">Çalıştırmadan &ldquo;bu derleniyor mu?&rdquo; diye sormak<a class="ak-anchor" href="#checking-without-running" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph check path.glyph</code> tek bir dosyanın ya da bütün bir dizinin tip kontrolünü yapar ve çıkar. Ağacınıza hiçbir şey yazmaz; bunu <code>glyph run</code> garanti edemezdi, <code>glyph build</code> ise hiç yapmazdı (dizin olmayan her şeyi reddediyordu).
+        <code>glyph check path.glyph</code> tek bir dosyanın ya da bütün bir dizinin tip kontrolünü yapar ve çıkar. Ağacınıza hiçbir şey yazmaz.
       </p>
       <div class="ak-chips"><span class="chip code">--no-tsc</span><span class="chip code">--json</span><span class="chip code">--no-test</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">ne çalıştırdığı ve flag'ler</span></summary><div class="body">
@@ -565,7 +564,7 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="an-honest-transcript">Çıktı da size yalan söylemez<a class="ak-anchor" href="#an-honest-transcript" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="an-honest-transcript">Çıktı sonuçla eşleşir<a class="ak-anchor" href="#an-honest-transcript" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Özet artık build'i kırmızıya çevirebilecek her aşamadan sonra yazdırılır, böylece kırmızı bir build hiçbir zaman yeşil bir satır göstermez.
       </p>
@@ -583,7 +582,7 @@
 
       <h2 class="ak-h" id="for-the-agent-in-the-loop">Döngüdeki ajan için de<a class="ak-anchor" href="#for-the-agent-in-the-loop" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>glyph build --json</code> her diagnostic'i yapılandırılmış JSON olarak üretir: kararlı bir kod, önem derecesi, mesaj, dosya ve 1 tabanlı satır/sütun aralığı, artı help ve note; Glyph kaynağınıza eşlenmiş <code>tsc</code> hataları dahil. Bir ajan terminal metnini kazımak yerine bunları doğrudan okur ve uygular.
+        <code>glyph build --json</code> her diagnostic'i yapılandırılmış JSON olarak üretir: kararlı bir kod, önem derecesi, mesaj, dosya ve 1 tabanlı satır/sütun aralığı, artı help ve note. Glyph kaynağınıza eşlenmiş <code>tsc</code> hataları da dahildir. Bir ajan bunları doğrudan okur ve uygular.
       </p>
 
       <h3 class="ak-h3" id="glyph-mcp">Etkileşimli ajanlar için <code>glyph mcp</code><a class="ak-anchor" href="#glyph-mcp" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -591,7 +590,7 @@
         Etkileşimli ajanlar için toplu diagnostic'lerden fazlası var: <a href="/tr/mcp/"><code>glyph mcp</code></a>, stdio üzerinden bir Model Context Protocol sunucusu çalıştırır (aynı binary, editörün kullandığı analizin aynısı) ve dil sunucusunun sorgularını MCP araçları olarak sunar. Bir ajan tam bir build çalıştırmadan ya da her dosyayı okumadan bir dosyanın diagnostic'lerini, bir konumdaki tipi, bir ismin nerede tanımlandığını (import'ları takip ederek), bir sembolün tüm projedeki her referansını ya da bir sembol araması isteyebilir.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Aynı saf analiz katmanının üzerinde ince bir adaptördür, ikinci bir gerçekleştirim değildir; bu yüzden derleyicinin ve editörün gördüğünden sapamaz.
+        Aynı analiz katmanının üzerinde ince bir adaptördür, bu yüzden derleyicinin ve editörün gördüğünden sapamaz.
       </p></div>
 
       <h2 class="ak-h" id="warnings">Her şey kesin hata değildir<a class="ak-anchor" href="#warnings" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -600,7 +599,7 @@
       </p>
       <div class="ak-chips"><span class="chip code">E0106</span><span class="chip code">E0107</span><span class="chip code">E0108</span></div>
       <p>
-        Bunlar bir modülü dürüst tutar: ölü bir import, okuyucuyu kodun aslında sahip olmadığı bir bağımlılığı aramaya iten türden bir aranabilirlik gürültüsüdür. Uyarılar aynı işlenmiş çıktıda ve <code>--json</code> çıktısında, önem derecesiyle işaretlenmiş olarak görünür ve TypeScript yine de üretilir.
+        Ölü bir import aranabilirlik gürültüsüdür: okuyucuyu kodun sahip olmadığı bir bağımlılığı aramaya iter. Uyarılar aynı işlenmiş çıktıda ve <code>--json</code> çıktısında, önem derecesiyle işaretlenmiş olarak görünür ve TypeScript yine de üretilir.
       </p>
 
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -627,12 +626,11 @@
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Yolda olanlar</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dosyalar arası indeksi her istekte yeniden oluşturmak yerine önbelleğe almak (büyük ağaçlarda hız kazancı).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph run</code>'ın kendi çökme stack'ini yeniden eşlemek; <code>tsx</code> üretilen map'i kendi dönüşümü boyunca zincirlemediği için o stack hâlâ <code>.glyph</code> dosyanız yerine üretilen <code>.ts</code> dosyasını gösteriyor.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bugün her istekte yeniden oluşturulan dosyalar arası indeksi önbelleğe almak (büyük ağaçlarda hız kazancı).</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.231 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-12">12 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.231 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-17">17 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/answers/banned-imports/">
           <span class="dir">&larr; Önceki</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/greppability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Может ли агент (или я) найти, где что определено?","item":"https://glyphlang.io/ru/answers/greppability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/greppability/#article","headline":"Может ли агент (или я) найти, где что определено?","description":"У каждой конструкции в Glyph одна форма для поиска, поэтому grep (или поиск агента) попадает на единственное определение, а не на пятьдесят почти совпадений.","url":"https://glyphlang.io/ru/answers/greppability/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/greppability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/greppability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Может ли агент (или я) найти, где что определено?","item":"https://glyphlang.io/ru/answers/greppability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/greppability/#article","headline":"Может ли агент (или я) найти, где что определено?","description":"У каждой конструкции в Glyph одна форма для поиска, поэтому grep (или поиск агента) попадает на единственное определение, а не на пятьдесят почти совпадений.","url":"https://glyphlang.io/ru/answers/greppability/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/greppability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/greppability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/greppability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fgreppability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fgreppability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgreppability%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/greppability/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -514,7 +513,7 @@
    <span class="bx">│</span> <span class="f">Help:</span> <span class="q">`array.sort(xs, cmp)`</span> returns a sorted copy and leaves <span class="q">`xs`</span> alone</pre>
       </div>
       <p class="ak-lede">
-          <code>xs.push(4)</code> на отдельной строке получает тот же код, и <code>glyph fix</code> допишет <code>mut</code> за вас. Обратное направление — <code>E0241</code>: <code>mut xs.concat(ys)</code> ничего не меняет и выбрасывает новый массив, поэтому аудит никогда не покажет строку, которая ничего не пишет.
+          <code>xs.push(4)</code> на отдельной строке получает тот же код, и <code>glyph fix</code> допишет <code>mut</code> за вас. Обратное направление даёт <code>E0241</code>: <code>mut xs.concat(ys)</code> ничего не меняет и выбрасывает новый массив, поэтому аудит никогда не покажет строку, которая ничего не пишет.
       </p>
 
       <h2 class="ak-h" id="audits">Целые категории одним поиском<a class="ak-anchor" href="#audits" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -533,7 +532,7 @@
 <span class="f">grep</span> <span class="fl">-rn</span> <span class="add">"owned"</span> src/</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это настоящее ограничение, и в нём весь смысл: именно оно делает поиск агента и ваш поиск надёжными.
+          Нет сокращённой записи объектных литералов, нет второго способа объявить компонент, нет перегруженного синтаксиса, который нужно различать. Меньше способов что-то записать это ограничение, и оно делает поиск агента и ваш поиск надёжными.
       </p></div>
       <p class="ak-lede">
           Какие конструкции Glyph не включает, чтобы поиску можно было доверять, и почему правило линтера не даёт той же гарантии, описано на <a href="/ru/pillars/greppability/">странице принципа «Удобство поиска»</a>.
@@ -557,7 +556,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/diff-stability/">
           <span class="dir">&larr; Назад</span>

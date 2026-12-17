@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/de/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/design/#article","headline":"Design · die vier Säulen und die Entscheidungen","description":"Die Begründung hinter Glyph: vier Säulen, an denen jede Entscheidung gemessen wird, die nummerierten Entscheidungen in der Spezifikation und was die Sprache bewusst weglässt.","url":"https://glyphlang.io/de/design/","inLanguage":"de","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/de/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/de/"},{"@type":"ListItem","position":2,"name":"Design","item":"https://glyphlang.io/de/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/de/design/#article","headline":"Design · die vier Säulen und die Entscheidungen","description":"Die Begründung hinter Glyph: vier Säulen, an denen jede Entscheidung gemessen wird, die nummerierten Entscheidungen in der Spezifikation und was die Sprache bewusst weglässt.","url":"https://glyphlang.io/de/design/","inLanguage":"de","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/de/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/design/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
       <h1 class="q-title">Vier Säulen und eine dokumentierte Entscheidung für jede Regel</h1>
 
       <p class="short-answer">
-        Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache und nicht der Konfiguration eines Projekts, also kann sich ein Agent, der eine unbekannte Glyph-Codebasis öffnet, auf sie verlassen, ohne erst herauszufinden, welche Einstellungen sie gewählt hat.
+        Jede Regel in Glyph wird an vier Eigenschaften gemessen, und jede Regel ist eine nummerierte Entscheidung in der Spezifikation, mit der Säule, der sie dient. Die Säulen sind Eigenschaften der Sprache. Ein Agent, der eine unbekannte Glyph-Codebasis öffnet, kann sich auf sie verlassen, ohne erst nachzusehen, welche Einstellungen das Projekt gewählt hat.
       </p>
 
       <div class="detail">
@@ -435,10 +434,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/de/pillars/verifiability/"><span class="n">Säule 01</span><span class="q">Überprüfbarkeit</span><p>Kein <code>any</code> und kein <code>as</code>, das du schreiben könntest; <code>match</code> muss jeden Fall abdecken; und deine Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert an der Systemgrenze geprüft statt angenommen. Eine strikte Schicht über <code>tsc</code>, die sich nicht abschalten lässt. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href="/de/catches/#not-yet">noch nicht erkannt</a>.</p></a>
+        <a class="a-card" href="/de/pillars/verifiability/"><span class="n">Säule 01</span><span class="q">Überprüfbarkeit</span><p>Kein <code>any</code> und kein <code>as</code>. Ein <code>match</code> muss jeden Fall abdecken. Record- und Union-Typen erzeugen strikte Laufzeitvalidatoren, also wird ein Wert geprüft, wenn er eine Systemgrenze überquert. Die Prüfungen laufen über <code>tsc</code> und lassen sich nicht abschalten. Viele Fehler, die <code>tsc --strict</code> akzeptiert, kompilieren hier nicht; die, bei denen es noch geht, stehen unter <a href="/de/catches/#not-yet">noch nicht erkannt</a>.</p></a>
         <a class="a-card" href="/de/pillars/greppability/"><span class="n">Säule 02</span><span class="q">Durchsuchbarkeit</span><p>Ein Name, eine Stelle. Jedes Symbol hat an seiner Deklaration genau eine syntaktische Form, ohne Overloads, Decorators, implizites <code>this</code> oder zusammengeführte Namespaces. <code>grep "fn parseUser"</code> findet die Definition.</p></a>
-        <a class="a-card" href="/de/pillars/abstraction/"><span class="n">Säule 03</span><span class="q">Abstraktion</span><p>Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel, aus einem kleinen, orthogonalen Kern statt aus den angesammelten Schichten von TypeScript.</p></a>
-        <a class="a-card" href="/de/pillars/diff-stability/"><span class="n">Säule 04</span><span class="q">Stabile Diffs</span><p>Eine einzeilige Änderung ist ein einzeiliger Diff. Ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und ein Element pro Zeile, wenn nicht, wird nie neu umbrochen, mit Trailing Commas, ohne Barrel-Dateien und ohne Optionen, sodass derselbe Code in jedem Projekt gleich formatiert wird. Reviewer lesen die Änderung, nicht das Rauschen.</p></a>
+        <a class="a-card" href="/de/pillars/abstraction/"><span class="n">Säule 03</span><span class="q">Abstraktion</span><p>Sag, was du meinst: Pattern Matching statt switch-Kaskaden, <code>Result</code> statt geworfener Exceptions, benannte Records statt Tupel. Der Kern ist klein und orthogonal.</p></a>
+        <a class="a-card" href="/de/pillars/diff-stability/"><span class="n">Säule 04</span><span class="q">Stabile Diffs</span><p>Eine einzeilige Änderung ist ein einzeiliger Diff. Es gibt ein kanonisches Layout: Eine Liste steht in einer Zeile, solange sie passt, und mit einem Element pro Zeile, wenn nicht. Trailing Commas sind Pflicht, und es gibt keine Barrel-Dateien und keine Formatter-Optionen. Derselbe Code wird in jedem Projekt gleich formatiert.</p></a>
       </div>
 
       <div class="detail">
@@ -464,7 +463,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label" id="what-it-deliberately-leaves-out">Was es bewusst weglässt<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Das <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifest</a> legt die Haltung dar, und kurz gesagt muss sich jede Einschränkung gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Lästige Einschränkungen bekommen Dokumentation, keine gelockerte Regel.
+          Das <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifest</a> legt die Haltung dar: Jede Einschränkung muss sich gegenüber einer Säule rechtfertigen. Glyph hat kein <code>if</code>/<code>else</code> (<code>match</code> ist die einzige Bedingung), keine Klassen, keine Overloads oder Decorators, keine Casts, kein <code>any</code>, keine relativen Imports und keine Formatter-Optionen. Es ist auch nicht konfigurierbar: ein Formatter, eine Modulauflösung, eine Strenge. Wenn eine Einschränkung lästig ist, ist die Antwort Dokumentation, und die Regel bleibt.
         </p>
 
         <h2 class="block-label" id="comparisons">Vergleiche<a class="h-anchor" href="#comparisons" aria-label="Link zu diesem Abschnitt">#</a></h2>
@@ -483,7 +482,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          Die Hypothese hinter all dem, die noch kein Ergebnis ist: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href="/de/benchmarks/">Benchmarks</a> sagt, was bisher gemessen wird.
+          Die Hypothese hinter all dem: Ein Agent, der dieselbe Aufgabe bekommt, schreibt in Glyph zuverlässiger korrekten Code als in TypeScript, und der Reviewer braucht weniger Zeit, das zu bestätigen. Diese Studie wurde noch nicht durchgeführt, also nennt diese Website keine Zahl dafür. <a href="/de/benchmarks/">Benchmarks</a> sagt, was bisher gemessen wird.
         </p>
       </div>
       <section class="next-steps">

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"돈과 신뢰할 수 없는 입력을 맡겨도 되나요?","item":"https://glyphlang.io/ko/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/finance/#article","headline":"돈과 신뢰할 수 없는 입력을 맡겨도 되나요?","description":"돈은 정확하게 다루고(십진수, 그리고 2^53을 넘는 정수), 불변식은 경계에서 강제되는 타입이며, 신뢰할 수 없는 입력은 정제되지 않은 채 SQL이나 셸 싱크에 닿을 수 없습니다.","url":"https://glyphlang.io/ko/answers/finance/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/finance/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/finance/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"돈과 신뢰할 수 없는 입력을 맡겨도 되나요?","item":"https://glyphlang.io/ko/answers/finance/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/finance/#article","headline":"돈과 신뢰할 수 없는 입력을 맡겨도 되나요?","description":"돈은 정확하게 다루고(십진수, 그리고 2^53을 넘는 정수), 불변식은 경계에서 강제되는 타입이며, 신뢰할 수 없는 입력은 정제되지 않은 채 SQL이나 셸 싱크에 닿을 수 없습니다.","url":"https://glyphlang.io/ko/answers/finance/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/finance/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/finance/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/finance/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Ffinance%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Ffinance%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Ffinance%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/finance/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -483,7 +482,7 @@
       </nav>
 
       <p class="short-answer">
-        네. Glyph에서 금액은 <strong>정확</strong>하고, 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>이며, 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 되며, 세 함수 떨어진 곳에서 누군가 기억해야 하는 관례가 아닙니다.
+        네. Glyph에서 금액은 <strong>정확</strong>합니다. 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>입니다. 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 됩니다.
       </p>
 
       <figure class="ak-hero">
@@ -614,13 +613,13 @@ run_query(sanitize(input, escape))   <span class="cm"># ok</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">현재 <code>where</code> 정제는 원시 기본 타입을 다룹니다. 레코드와 필드 간 불변식(<code>where value.paid &lt;= value.total</code>)은 계획된 확장입니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">taint는 자동 흐름 분석이 아니라 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>taint는 자동 흐름 분석이 아니라 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제할 뿐, 프로그램 전체에 걸쳐 오염을 대신 추론하지 않습니다.</p>
+                <p>taint는 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제하며, 프로그램 전체에 걸쳐 오염을 추론하지는 않습니다.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-12">2026년 12월 12일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/language/">
           <span class="dir">&larr; 이전</span>

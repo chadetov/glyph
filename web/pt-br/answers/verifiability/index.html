@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O que impede um agente de quebrar meu código em silêncio?","item":"https://glyphlang.io/pt-br/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/verifiability/#article","headline":"O que impede um agente de quebrar meu código em silêncio?","description":"Mudanças que compilam e depois quebram em TypeScript, como um caso esquecido, um erro não tratado ou um campo renomeado, são erros de compilação em Glyph que o agente precisa corrigir.","url":"https://glyphlang.io/pt-br/answers/verifiability/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O que impede um agente de quebrar meu código em silêncio?","item":"https://glyphlang.io/pt-br/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/verifiability/#article","headline":"O que impede um agente de quebrar meu código em silêncio?","description":"Mudanças que compilam e depois quebram em TypeScript, como um caso esquecido, um erro não tratado ou um campo renomeado, são erros de compilação em Glyph que o agente precisa corrigir.","url":"https://glyphlang.io/pt-br/answers/verifiability/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Fverifiability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Fverifiability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fverifiability%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/verifiability/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -565,7 +564,7 @@
 <span class="del"><span class="e">[E0217]</span> <span class="w">Warning:</span> typecheck: this <span class="q">`Result`</span> is discarded; its <span class="q">`Err`</span> case is silently ignored</span>
     <span class="bx">│</span> <span class="f">Help:</span> Handle it with <span class="q">`match`</span>, propagate it with <span class="q">`?`</span>, or bind it (<span class="q">`let _ = ...`</span>) to say the discard is intentional.</pre>
       </div>
-      <p class="ak-lede">Você silencia o aviso de propósito com <code>let _ = ...</code>, nunca por acidente.</p>
+      <p class="ak-lede">Para silenciar o aviso, escreva <code>let _ = ...</code>.</p>
 
       <h2 class="ak-h" id="stdlib">As unions da biblioteca padrão também são seladas<a class="ak-anchor" href="#stdlib" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -574,10 +573,10 @@
       <div class="ak-chips"><span class="chip code">E0200 tipo faltando</span><span class="chip code">E0210 campo desconhecido</span><span class="chip code">E0218 precisa de else</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">erros de digitação em campos, tipos de retorno, match em números e strings</span></summary><div class="body">
         <p>
-          <code>e.mesage</code> é <code>E0210</code>, e não algo que o <code>tsc</code> pega mais adiante. Os tipos de retorno também acompanham: <code>string.split(text, ",")</code> é um <code>Array&lt;string&gt;</code>, então <code>for i, part in string.split(text, ",")</code> liga <code>i</code> como um número, e não como a chave string que você teria com um iterando sem tipo.
+          O próprio Glyph informa <code>e.mesage</code> como <code>E0210</code>. Os tipos de retorno também acompanham: <code>string.split(text, ",")</code> é um <code>Array&lt;string&gt;</code>, então <code>for i, part in string.split(text, ",")</code> liga <code>i</code> como um número.
         </p>
         <p>
-          A exaustividade não vale só para unions. Um <code>match</code> sobre um <code>number</code> ou <code>string</code> só com braços literais não tem como cobrir um domínio ilimitado, então o Glyph exige um <code>else</code> (<code>E0218</code>) em vez de deixar o valor não coberto cair num throw em runtime.
+          A exaustividade não vale só para unions. Um <code>match</code> sobre um <code>number</code> ou <code>string</code> só com braços literais não tem como cobrir um domínio ilimitado, então o Glyph exige um <code>else</code> (<code>E0218</code>).
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>A regra é a mesma em todo lugar: um <code>match</code> que não dá conta de um caso não compila.</p></div>
@@ -605,7 +604,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">o que versões antigas do Glyph faziam com o erro de digitação</span></summary><div class="body">
         <p>
-          A cabeça de um braço com letra maiúscula é uma <strong>referência a uma variante</strong>, não uma ligação nova, então se você escrevia <code>Loading</code> errado como <code>Loadign</code>, versões antigas do Glyph liam o erro como um catch-all que ligava qualquer valor e fazia o match parecer completo. Agora a cabeça precisa nomear uma variante real da union sobre a qual você faz o match. Quando não nomeia, o build para com <code>E0220</code> e aponta o nome real mais próximo, e a variante que você de fato pulou continua aparecendo como <code>E0200</code> logo ao lado.
+          A cabeça de um braço com letra maiúscula é uma <strong>referência a uma variante</strong>, não uma ligação nova, então se você escrevia <code>Loading</code> errado como <code>Loadign</code>, versões antigas do Glyph liam o erro como um catch-all que ligava qualquer valor e fazia o match parecer completo. Agora a cabeça precisa nomear uma variante real da union sobre a qual você faz o match. Quando não nomeia, o build para com <code>E0220</code> e aponta o nome real mais próximo, e a variante que você pulou continua aparecendo como <code>E0200</code> logo ao lado.
         </p>
       </div></details>
 
@@ -629,11 +628,11 @@
           <code>Err(Blank)</code> ao lado de <code>Err(e)</code> se lê como "ignore uma linha em branco, imprima todos os outros erros de parse", e até a 0.1.93 isso compilava para dois rótulos <code>case "Err":</code> na tag externa, e o primeiro ligava o payload inteiro com o nome <code>Blank</code>. Todo erro caía no primeiro braço, o segundo era código morto, e nada avisava: o Glyph não reportava nenhum diagnóstico e o <code>tsc --strict</code> aceita um rótulo de case duplicado. O braço agora despacha pela tag do próprio payload, seja qual for a variante externa, e o compilador lê o nome do mesmo jeito que o verificador de tipos: quem decide é a lista de variantes da própria union do payload, e só quando essa lista está fora de alcance é que o formato do nome decide. Para uma union declarada no mesmo arquivo, a capitalização não importa mais. Para uma importada de outro módulo, a lista de variantes hoje está fora de alcance, então uma variante com maiúscula despacha e uma com minúscula para o build.
         </p>
         <p>
-          Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>, e não um switch cujo segundo rótulo nunca roda. É isso que torna essa categoria barulhenta em vez de silenciosa: uma tradução para TypeScript que usa a mesma tag duas vezes falha o build, em vez de escolher o braço errado em tempo de execução.
+          Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>. Uma tradução para TypeScript que usa a mesma tag duas vezes agora falha o build.
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="imports">A forma do import nunca desliga a verificação<a class="ak-anchor" href="#imports" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="imports">Toda forma de import mantém a verificação<a class="ak-anchor" href="#imports" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         O jeito como a union entrou no escopo não muda nada disso. O Glyph deixa você escrever um braço de variante de duas formas, e as duas são verificadas igual: <code>import model { Cond, Yes, No }</code> com braços sem prefixo, ou <code>import model</code> (ou <code>import model as m</code>) com <code>model.Yes(_)</code>.
       </p>
@@ -668,13 +667,13 @@
           Um enum de string também cruza a fronteira. <code>type ColType = "text" | "int" | "real" | "bool"</code> declarado em <code>catalog.glyph</code> e importado em outro módulo mantém os seus quatro valores, então um match que cobre os quatro compila sem <code>else</code>, e deixar um de fora é <code>E0200</code> nomeando o valor que faltou. Até a 0.1.57 isso era <code>E0218</code>, com um texto de ajuda dizendo para adicionar um braço <code>else</code>. Essa ajuda estava errada sobre o código em questão, e segui-la transformava um erro de compilação numa queda silenciosa em runtime. As três formas de import funcionam: <code>import catalog { ColType }</code>, <code>import catalog</code> com <code>catalog.ColType</code> e <code>import catalog as c</code> com <code>c.ColType</code>.
         </p>
         <p>
-          Foi dessa lista de import que tudo isso surgiu. Ela era escrita à mão em cada módulo de um motor de statecharts, com um comentário acima dizendo que os construtores de uma union não chegam junto com o tipo dela. O comentário estava certo sobre a sintaxe e errado sobre o motivo: a lista estava lá porque a forma mais curta desligava a verificação, e ninguém tinha percebido, porque desligar é silencioso. Qual forma você escolhe agora é uma escolha de verdade, e não uma armadilha. A forma nomeada coloca na lista de import cada variante que você trata, que é o que um <code>grep</code> por <code>Equals</code> encontra. A forma qualificada diz, em cada braço, de qual módulo a variante veio. Nenhuma das duas custa a verificação.
+          Foi dessa lista de import que tudo isso surgiu. Ela era escrita à mão em cada módulo de um motor de statecharts, com um comentário acima dizendo que os construtores de uma union não chegam junto com o tipo dela. O comentário estava certo sobre a sintaxe e errado sobre o motivo: a lista estava lá porque a forma mais curta desligava a verificação, e ninguém tinha percebido, porque desligar é silencioso. Agora qualquer uma das formas é segura. A forma nomeada coloca na lista de import cada variante que você trata, que é o que um <code>grep</code> por <code>Equals</code> encontra. A forma qualificada diz, em cada braço, de qual módulo a variante veio. Nenhuma das duas custa a verificação.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="records">Records importados mantêm seus campos<a class="ak-anchor" href="#records" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Records também cruzam agora, e até a 0.1.58 não cruzavam. Por isso um record mantém o seu conjunto de campos, e um campo errado é <code>E0210</code> nomeando o record, e não um erro do <code>tsc</code> sobre um formato anônimo.
+        Records também cruzam, desde a 0.1.58. Um record mantém o seu conjunto de campos, e um campo errado é <code>E0210</code> nomeando o record.
       </p>
       <div class="code term">
         <span class="cap">glyph build, num campo digitado errado de um record importado</span>
@@ -703,10 +702,10 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o bug da linha 11, o que o tsc deixa passar, como a identidade cruza</span></summary><div class="body">
         <p>
-          Um tipo declarado num arquivo e usado em outro chegava sem nada conhecido sobre ele, e isso custava duas verificações diferentes. Um campo digitado errado nele não gerava nenhum erro do Glyph, então <code>sheet.rowz</code> caía no <code>tsc</code> e voltava como uma mensagem de TypeScript sobre um formato que você nunca escreveu. E <code>for i, r in sheet.rows</code> não conseguia saber que <code>rows</code> era um array, então emitia <code>Object.entries(sheet.rows)</code> em vez de <code>sheet.rows.entries()</code>. Isso liga <code>i</code> à string <code>"0"</code>. <code>i + 1</code> então concatena em vez de somar, e uma linha que deveria ser reportada como <code>line 2</code> aparece como <code>line 11</code>.
+          Um tipo declarado num arquivo e usado em outro chegava sem nada conhecido sobre ele, e isso custava duas verificações diferentes. Um campo digitado errado nele não gerava nenhum erro do Glyph, então <code>sheet.rowz</code> caía no <code>tsc</code> e voltava como uma mensagem de TypeScript sobre um formato que você nunca escreveu. E <code>for i, r in sheet.rows</code> não conseguia saber que <code>rows</code> era um array, então emitia <code>Object.entries(sheet.rows)</code>. Isso liga <code>i</code> à string <code>"0"</code>. <code>i + 1</code> então concatena em vez de somar, e uma linha que deveria ser reportada como <code>line 2</code> aparece como <code>line 11</code>.
         </p>
         <p>
-          O que vale saber é qual metade o <code>tsc</code> pega. A aritmética sobre esse índice ele pega, embora reporte o erro contra o TypeScript gerado, numa variável que o Glyph ligou por você. O que ele não consegue pegar é cada lugar onde uma string é aceita onde se queria um número: interpolação de string, concatenação, uma chave de <code>record.get</code>. Esses compilam sem erros nos dois verificadores e imprimem o número errado. É exatamente o tipo de bug que este projeto existe para eliminar, então uma fronteira de módulo que o traz de volta não é uma fronteira que o Glyph possa deixar como está.
+          O que importa é qual metade o <code>tsc</code> pega. A aritmética sobre esse índice ele pega, embora reporte o erro contra o TypeScript gerado, numa variável que o Glyph ligou por você. O que ele não consegue pegar é cada lugar onde uma string é aceita onde se queria um número: interpolação de string, concatenação, uma chave de <code>record.get</code>. Esses compilam sem erros nos dois verificadores e imprimem o número errado. É o tipo de bug que este projeto existe para eliminar, então uma fronteira de módulo que o traz de volta não é uma fronteira que o Glyph possa deixar como está.
         </p>
         <p>
           Um tipo importado agora carrega uma identidade através da fronteira, indexada pelo módulo que o declara e pelo nome declarado, então as três formas de import resolvem para o mesmo tipo. A própria declaração é buscada sob demanda e processada do lado do módulo que a declara, que é a metade que um consumidor não consegue fazer: a resolução trabalha sobre spans, e os spans de uma declaração importada pertencem a outro arquivo.
@@ -715,18 +714,18 @@
           Foi no motor de consultas em <code>examples/apps/csvql</code> que isso apareceu. Ele tinha três hoists de <code>let</code> cuja única função era repetir o tipo de um campo importado para o emissor, sob um comentário de quatro linhas explicando que, sem eles, os números de linha e coluna numa mensagem de erro saem errados. Os três foram apagados e o app imprime uma saída idêntica byte a byte nas doze consultas.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Uma coisa ainda para na fronteira. Passar um <code>catalog.Sheet</code> onde se espera um <code>table.Row</code> é E0211 nomeando os dois tipos, mas a lista de membros de uma <code>interface</code> não cruza, então um record passado onde se espera uma interface importada é comparado com nada. Dar a ela o mesmo tratamento que o conjunto de campos de um record recebe mudaria sem alarde o que satisfação estrutural significa, e isso é uma decisão de linguagem, não uma correção.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Uma coisa ainda para na fronteira. Passar um <code>catalog.Sheet</code> onde se espera um <code>table.Row</code> é E0211 nomeando os dois tipos, mas a lista de membros de uma <code>interface</code> não cruza, então um record passado onde se espera uma interface importada é comparado com nada. Dar a ela o mesmo tratamento que o conjunto de campos de um record recebe mudaria sem alarde o que satisfação estrutural significa, então isso espera uma decisão de linguagem.</p></div>
 
       <h2 class="ak-h" id="redact">O mascaramento de dados pessoais fica no tipo<a class="ak-anchor" href="#redact" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        O mesmo instinto de "colocar no tipo, não em convenção" cobre dados pessoais (PII). Coloque <code>@redact fields: [ssn, dob]</code> num tipo e o compilador gera um <code>redact()</code> no descritor dele que mascara esses campos, então <code>json.stringify(User.redact(u))</code> não tem como vazá-los.
+        A máscara de dados pessoais (PII) também fica no tipo. Coloque <code>@redact fields: [ssn, dob]</code> num tipo e o compilador gera um <code>redact()</code> no descritor dele que mascara esses campos, então <code>json.stringify(User.redact(u))</code> não tem como vazá-los.
       </p>
       <div class="ak-chips"><span class="chip code">E0219 campo desconhecido em @redact</span></div>
-      <p class="ak-lede">Nomeie um campo que o tipo não tem e é um erro de compilação (<code>E0219</code>), e não uma redação que em silêncio não faz nada.</p>
+      <p class="ak-lede">Nomeie um campo que o tipo não tem e é um erro de compilação (<code>E0219</code>).</p>
 
       <h2 class="ak-h" id="refinements">Refinamentos são verificados até o fundo<a class="ak-anchor" href="#refinements" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Um descritor só vale alguma coisa se for a verificação que o tipo declara, até o fundo. Um refinamento <code>where</code> roda o seu predicado em qualquer lugar onde o tipo aparece, e não só num <code>Instant.parse</code> direto: como campo de um record, como elemento de um <code>Array</code>, como payload de um <code>Option</code>, dentro de uma variante de union e através de <code>json.parse&lt;T&gt;</code>.
+        Um descritor só vale alguma coisa se for a verificação que o tipo declara, até o fundo. Um refinamento <code>where</code> roda o seu predicado em qualquer lugar onde o tipo aparece: num <code>Instant.parse</code> direto, como campo de um record, como elemento de um <code>Array</code>, como payload de um <code>Option</code>, dentro de uma variante de union e através de <code>json.parse&lt;T&gt;</code>.
       </p>
       <figure class="ak-fig">
         <ol class="ak-path" aria-label="Onde o predicado roda">
@@ -791,7 +790,7 @@
           Um exemplo falso falha o build do mesmo jeito que um erro de tipo, e é essa a ideia: um agente que reescreve o corpo de uma função não consegue passar no build deixando a asserção para trás. <code>--no-test</code> desliga e imprime quantos testes pulou, então o desvio fica visível no log.
         </p>
         <p>
-          A saída JSON que os agentes leem reporta o mesmo veredito. <code>glyph build --json</code> traz um objeto <code>examples</code> ao lado dos diagnósticos, e um exemplo que falha deixa <code>ok</code> falso e o código de saída diferente de zero. Até a 0.1.43, os exemplos só rodavam com <code>--test</code>, e o caminho JSON retornava antes de eles rodarem, então o único canal que um agente consegue ler imprimia <code>"ok": true</code> num projeto cuja própria asserção era falsa. Se o <code>tsx</code> não estiver no <code>PATH</code>, o build falha em vez de reportar uma aprovação que nunca verificou.
+          A saída JSON que os agentes leem reporta o mesmo veredito. <code>glyph build --json</code> traz um objeto <code>examples</code> ao lado dos diagnósticos, e um exemplo que falha deixa <code>ok</code> falso e o código de saída diferente de zero. Até a 0.1.43, os exemplos só rodavam com <code>--test</code>, e o caminho JSON retornava antes de eles rodarem, então o único canal que um agente consegue ler imprimia <code>"ok": true</code> num projeto cuja própria asserção era falsa. Se o <code>tsx</code> não estiver no <code>PATH</code>, o build falha.
         </p>
         <p>
           O app de chaveamento abaixo tem 23 desses. <code>seed_order</code> monta a ordem padrão do chaveamento por duplicação, que é o tipo de função fácil de errar de um jeito sutil e fácil de descrever com exatidão. Mude a regra de duplicação e o build para, sem arquivo de teste, sem runner, sem flag.
@@ -801,7 +800,7 @@
       <p class="ak-kicker">Encontrados construindo com ele</p>
       <h2 class="ak-h" id="four-more-found-by-building-with-it">Mais quatro, encontrados construindo com ele<a class="ak-anchor" href="#four-more-found-by-building-with-it" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Cada um destes compilava sem erros e passava no <code>tsc --strict</code>, e cada um foi encontrado escrevendo uma aplicação, e não lendo o compilador. São a mesma falha em três lugares: os tipos diziam uma coisa e o programa fazia outra.
+        Cada um destes compilava sem erros e passava no <code>tsc --strict</code>, e cada um foi encontrado escrevendo uma aplicação. São a mesma falha em três lugares: os tipos diziam uma coisa e o programa fazia outra.
       </p>
 
       <h3 class="ak-h3" id="map-keys">Ler uma chave que pode não existir<a class="ak-anchor" href="#map-keys" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
@@ -858,7 +857,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
   }
 }</pre>
       </div>
-      <p class="ak-lede">Agora ele nomeia a variante que você não tratou, que é um conselho para satisfazer a verificação, e não para desligá-la.</p>
+      <p class="ak-lede">Agora ele nomeia a variante que você não tratou.</p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">o conselho de catch-all que ele dava</span></summary><div class="body">
         <p>
           A variável do loop não carregava o tipo do elemento, então um <code>match</code> sobre uma union de literais de string virava um match sobre <code>string</code> e o compilador sugeria adicionar um catch-all.
@@ -913,7 +912,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Todo tipo record carrega um descritor de runtime. Para um campo cujo tipo o compilador não consegue enxergar por dentro, um socket ou qualquer coisa vinda de <code>extern_ts</code>, a verificação gerada era "está presente", enquanto a mensagem reportada dizia <code>field `sock` must be Socket</code>. Um booleano que é sempre verdadeiro é inútil. Um que é sempre verdadeiro sob uma mensagem que nomeia um tipo que nada verificou é pior, porque o <code>parse</code> é justamente aquilo em que uma fronteira é orientada a confiar.
         </p>
         <p>
-          A correção que ele pede é a separação que você escreveria de qualquer jeito: um tipo de transporte com todos os campos verificáveis, e depois um record de domínio que você monta a partir dele. <code>unknown</code> não é pego por isso, porque não afirma nada, e a presença é de fato a verificação inteira.
+          A correção que ele pede é a separação que você escreveria de qualquer jeito: um tipo de transporte com todos os campos verificáveis, e depois um record de domínio que você monta a partir dele. <code>unknown</code> não é pego por isso, porque não afirma nada, e a presença é a verificação inteira.
         </p>
       </div></details>
 
@@ -1006,9 +1005,9 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> exaustivo sobre unions seladas: as suas ou as de um módulo vizinho, genéricas ou não, e as da biblioteca padrão, como <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> exaustivo sobre <code>number</code>/<code>string</code></span><span class="chip code">E0218</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um braço de variante digitado errado vira erro de compilação com sugestão da variante mais próxima, em vez de um catch-all silencioso</span><span class="chip code">E0220</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Um braço de variante digitado errado vira erro de compilação, com sugestão da variante mais próxima</span><span class="chip code">E0220</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Uma variante na posição de payload despacha pela tag do próprio payload em vez de ligá-lo</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dois braços que responderiam à mesma tag são recusados como <code>E0305</code>, em vez de um deles vencer em silêncio</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dois braços que responderiam à mesma tag são recusados como <code>E0305</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Uma variável de <code>for</code> que mantém o tipo do elemento</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Uma leitura por índice, <code>xs[i]</code>, com o tipo do elemento, então o uso dela é verificado</span></span></li>
           </ul>
@@ -1059,7 +1058,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">A cobertura de uma union importada ainda não olha dentro do payload de uma variante</span><span class="chip">o próximo a aprofundar</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Um parâmetro de tipo costumava desligar a verificação: até a 0.1.90, um <code>match</code> sobre <code>Tree&lt;K&gt;</code> podia omitir uma variante, compilar sem erros, passar no <code>tsc --strict</code> e lançar erro em tempo de execução, enquanto o mesmo match sobre <code>Tree</code> era <code>E0200</code>. Isso está resolvido para uma union que o seu próprio módulo declara e, desde a 0.1.95, para uma que está a um import de distância. O que ainda é mais raso no caminho importado é a profundidade, e não o gate: a verificação que roda para uma union importada nunca olha dentro do payload de uma variante, então <code>B(X)</code> sobre uma union importada cujo payload também é uma union casa com todo <code>B</code>, em vez de reportar o <code>Y</code> que falta, e nenhum parâmetro de tipo está envolvido. É a próxima coisa a aprofundar.</p>
+                <p>Um parâmetro de tipo costumava desligar a verificação: até a 0.1.90, um <code>match</code> sobre <code>Tree&lt;K&gt;</code> podia omitir uma variante, compilar sem erros, passar no <code>tsc --strict</code> e lançar erro em tempo de execução, enquanto o mesmo match sobre <code>Tree</code> era <code>E0200</code>. Isso está resolvido para uma union que o seu próprio módulo declara e, desde a 0.1.95, para uma que está a um import de distância. O que ainda é mais raso no caminho importado é a profundidade: a verificação que roda para uma union importada nunca olha dentro do payload de uma variante, então <code>B(X)</code> sobre uma union importada cujo payload também é uma union casa com todo <code>B</code>, e o <code>Y</code> que falta não é reportado. Nenhum parâmetro de tipo está envolvido. É a próxima coisa a aprofundar.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Uma variante de payload com minúscula de uma union importada para o build</span><span class="chip code">E0305</span></span>
@@ -1099,7 +1098,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um tipo vindo de um <code>.d.ts</code> comum não tem descritor; materialize-o com <code>glyph gen dts</code></span><span class="chip code">E0304</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Um tipo importado de outro módulo Glyph agora valida pelo seu próprio descritor, assim como um refinamento <code>where</code> na posição de campo; um tipo importado de um <code>.d.ts</code> comum não tem descritor pelo qual validar, e <code>parse</code> num record que contém um deles agora é recusado (<code>E0304</code>), em vez de reportar um sucesso que não verificou; materialize-o com <code>glyph gen dts</code> para ter um tipo que valida.</p>
+                <p>Um tipo importado de outro módulo Glyph agora valida pelo seu próprio descritor, assim como um refinamento <code>where</code> na posição de campo; um tipo importado de um <code>.d.ts</code> comum não tem descritor pelo qual validar, e <code>parse</code> num record que contém um deles agora é recusado (<code>E0304</code>). Materialize-o com <code>glyph gen dts</code> para ter um tipo que valida.</p>
               </div></details>
             </li>
           </ul>
@@ -1108,12 +1107,12 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Acesso a membros em primitivos e arrays não tem diagnóstico onde o <code>tsc</code> não roda</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Acesso a membros e chamadas em <code>string</code>, <code>number</code>, <code>bool</code> e <code>Array&lt;T&gt;</code> ficam por conta do <code>tsc</code> por design, e não por uma brecha; o Glyph permite membros JS crus ali, então <code>s.length</code> e <code>xs.length</code> compilam e passam no <code>tsc --strict</code>, e o que continua faltando é um diagnóstico nas quatro superfícies que nunca rodam o <code>tsc</code>: <code>glyph check --no-tsc</code>, o language server, o servidor MCP e o playground.</p>
+                <p>Acesso a membros e chamadas em <code>string</code>, <code>number</code>, <code>bool</code> e <code>Array&lt;T&gt;</code> ficam por conta do <code>tsc</code> por design. O Glyph permite membros JS crus ali, então <code>s.length</code> e <code>xs.length</code> compilam e passam no <code>tsc --strict</code>, e o que continua faltando é um diagnóstico nas quatro superfícies que nunca rodam o <code>tsc</code>: <code>glyph check --no-tsc</code>, o language server, o servidor MCP e o playground.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um build offline com exemplos precisa do <code>tsx</code> ou de <code>--no-test</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O executor de exemplos chama o <code>tsx</code>, então um projeto que tem exemplos e não tem <code>tsx</code> no <code>PATH</code> falha o build em vez de pular em silêncio; isso é proposital, mas significa que um build offline precisa do <code>tsx</code> instalado ou de <code>--no-test</code>.</p>
+                <p>O executor de exemplos chama o <code>tsx</code>, então um projeto que tem exemplos e não tem <code>tsx</code> no <code>PATH</code> falha o build. Isso é proposital, e significa que um build offline precisa do <code>tsx</code> instalado ou de <code>--no-test</code>.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um <code>await</code> num <code>fn</code> comum é pego no seu próprio código-fonte</span><span class="chip code">E0222</span></span>
@@ -1130,7 +1129,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Por que este é o primeiro dos quatro pilares do Glyph, e onde a garantia dele termina, está na <a href="/pt-br/pillars/verifiability/">página do pilar da verificabilidade</a>.
         </p>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-12">12 dez 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-17">17 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <div class="spacer"></div>
         <a href="/pt-br/answers/diff-stability/" class="nx cta">

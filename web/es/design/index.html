@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Diseño","item":"https://glyphlang.io/es/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/design/#article","headline":"Diseño · los cuatro pilares y las decisiones","description":"El argumento de diseño de Glyph: cuatro pilares contra los que se prueba cada decisión, las decisiones numeradas de la especificación y lo que el lenguaje deja fuera a propósito.","url":"https://glyphlang.io/es/design/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Diseño","item":"https://glyphlang.io/es/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/design/#article","headline":"Diseño · los cuatro pilares y las decisiones","description":"El argumento de diseño de Glyph: cuatro pilares contra los que se prueba cada decisión, las decisiones numeradas de la especificación y lo que el lenguaje deja fuera a propósito.","url":"https://glyphlang.io/es/design/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/design/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
       <h1 class="q-title">Cuatro pilares, y un registro de decisión para cada regla</h1>
 
       <p class="short-answer">
-        Cada regla de Glyph se prueba contra cuatro propiedades, y cada regla es una decisión numerada de la especificación con el pilar al que sirve. Los pilares son propiedades del lenguaje y no de la configuración de un proyecto, así que un agente que abre un código Glyph que no conoce puede contar con ellos sin averiguar antes qué ajustes se eligieron.
+        Cada regla de Glyph se prueba contra cuatro propiedades, y cada regla es una decisión numerada de la especificación con el pilar al que sirve. Los pilares son propiedades del lenguaje. Un agente que abre un código Glyph que no conoce puede contar con ellos sin comprobar antes qué ajustes eligió el proyecto.
       </p>
 
       <div class="detail">
@@ -435,10 +434,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/es/pillars/verifiability/"><span class="n">Pilar 01</span><span class="q">Verificabilidad</span><p>No hay <code>any</code> ni <code>as</code> que puedas escribir; <code>match</code> tiene que cubrir todos los casos; y tus tipos record y unión generan validadores estrictos en tiempo de ejecución, así que un valor en la frontera se comprueba, no se supone. Una capa estricta sobre <code>tsc</code> que no se puede desactivar. Muchos errores que <code>tsc --strict</code> acepta no compilan aquí; los que todavía compilan aparecen en <a href="/es/catches/#not-yet">lo que aún no detecta</a>.</p></a>
+        <a class="a-card" href="/es/pillars/verifiability/"><span class="n">Pilar 01</span><span class="q">Verificabilidad</span><p>No hay <code>any</code> ni <code>as</code>. Un <code>match</code> tiene que cubrir todos los casos. Los tipos record y unión generan validadores estrictos en tiempo de ejecución, así que un valor se comprueba cuando cruza una frontera. Las comprobaciones corren sobre <code>tsc</code> y no se pueden desactivar. Muchos errores que <code>tsc --strict</code> acepta no compilan aquí; los que todavía compilan aparecen en <a href="/es/catches/#not-yet">lo que aún no detecta</a>.</p></a>
         <a class="a-card" href="/es/pillars/greppability/"><span class="n">Pilar 02</span><span class="q">Buscabilidad</span><p>Un nombre, un sitio. Cada símbolo tiene exactamente una forma sintáctica en su declaración, sin sobrecargas, decoradores, <code>this</code> implícito ni fusión de namespaces. <code>grep "fn parseUser"</code> encuentra la definición.</p></a>
-        <a class="a-card" href="/es/pillars/abstraction/"><span class="n">Pilar 03</span><span class="q">Abstracción</span><p>Di lo que quieres decir: pattern matching en lugar de escaleras de switch, <code>Result</code> en lugar de excepciones lanzadas, records con nombre en lugar de tuplas, a partir de un núcleo pequeño y ortogonal en lugar de las capas acumuladas de TypeScript.</p></a>
-        <a class="a-card" href="/es/pillars/diff-stability/"><span class="n">Pilar 04</span><span class="q">Estabilidad de los diffs</span><p>Un cambio de una línea es un diff de una línea. Un único formato canónico: una lista va en línea mientras quepa y con un elemento por línea cuando no, sin reempaquetarse nunca, con comas finales, sin barrel files y sin opciones, así que el mismo código se imprime igual en todos los proyectos. Quien revisa lee el cambio, no el ruido.</p></a>
+        <a class="a-card" href="/es/pillars/abstraction/"><span class="n">Pilar 03</span><span class="q">Abstracción</span><p>Di lo que quieres decir: pattern matching en lugar de escaleras de switch, <code>Result</code> en lugar de excepciones lanzadas, records con nombre en lugar de tuplas. El núcleo es pequeño y ortogonal.</p></a>
+        <a class="a-card" href="/es/pillars/diff-stability/"><span class="n">Pilar 04</span><span class="q">Estabilidad de los diffs</span><p>Un cambio de una línea es un diff de una línea. Hay un único formato canónico: una lista va en línea mientras quepa y con un elemento por línea cuando no. Las comas finales son obligatorias, y no hay barrel files ni opciones de formato. El mismo código se imprime igual en todos los proyectos.</p></a>
       </div>
 
       <div class="detail">
@@ -464,7 +463,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label" id="what-it-deliberately-leaves-out">Lo que deja fuera a propósito<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="Enlace a esta sección">#</a></h2>
         <p>
-          El <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">manifiesto</a> explica la postura, y la versión corta es que cada restricción se gana su sitio frente a un pilar. Glyph no tiene <code>if</code>/<code>else</code> (<code>match</code> es el único condicional), ni clases, ni sobrecargas ni decoradores, ni casts, ni <code>any</code>, ni imports relativos, ni opciones de formato. Tampoco es configurable: un formateador, una resolución de módulos, un nivel de rigor. Las restricciones molestas reciben documentación, no una regla más laxa.
+          El <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">manifiesto</a> explica la postura: cada restricción se gana su sitio frente a un pilar. Glyph no tiene <code>if</code>/<code>else</code> (<code>match</code> es el único condicional), ni clases, ni sobrecargas ni decoradores, ni casts, ni <code>any</code>, ni imports relativos, ni opciones de formato. Tampoco es configurable: un formateador, una resolución de módulos, un nivel de rigor. Cuando una restricción molesta, la respuesta es documentación y la regla se queda.
         </p>
 
         <h2 class="block-label" id="comparisons">Comparaciones<a class="h-anchor" href="#comparisons" aria-label="Enlace a esta sección">#</a></h2>
@@ -483,7 +482,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          La hipótesis detrás de todo esto, que todavía no es un resultado: un agente con la misma tarea produce código correcto de forma más fiable en Glyph que en TypeScript, y quien revisa tarda menos en confirmarlo. Ese estudio no se ha hecho, así que este sitio no le pone ninguna cifra. <a href="/es/benchmarks/">Benchmarks</a> explica qué se ha medido hasta ahora.
+          La hipótesis detrás de todo esto: un agente con la misma tarea produce código correcto de forma más fiable en Glyph que en TypeScript, y quien revisa tarda menos en confirmarlo. Ese estudio no se ha hecho, así que este sitio no le pone ninguna cifra. <a href="/es/benchmarks/">Benchmarks</a> explica qué se ha medido hasta ahora.
         </p>
       </div>
       <section class="next-steps">

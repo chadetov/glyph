@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/upgrades/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"Glyph の新しいリリースでビルドが壊れることはないか？","item":"https://glyphlang.io/ja/answers/upgrades/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/upgrades/#article","headline":"Glyph の新しいリリースでビルドが壊れることはないか？","description":"Glyph のプロジェクトはコンパイラのバージョンを厳密に固定するので、リリースが勝手に届くことはありません。glyph doctor が新しいリリースの存在を知らせ、glyph upgrade でそれに移行します。","url":"https://glyphlang.io/ja/answers/upgrades/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/upgrades/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/upgrades/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"Glyph の新しいリリースでビルドが壊れることはないか？","item":"https://glyphlang.io/ja/answers/upgrades/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/upgrades/#article","headline":"Glyph の新しいリリースでビルドが壊れることはないか？","description":"Glyph のプロジェクトはコンパイラのバージョンを厳密に固定するので、リリースが勝手に届くことはありません。glyph doctor が新しいリリースの存在を知らせ、glyph upgrade でそれに移行します。","url":"https://glyphlang.io/ja/answers/upgrades/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/upgrades/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/upgrades/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/upgrades/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fupgrades%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fupgrades%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fupgrades%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/upgrades/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -522,7 +521,7 @@
         そのため <code>glyph init</code> は <code>^</code> を書きません。<code>0.x</code> のバージョンでもキャレットはパッチを変動させるので、そこが落とし穴です。<code>^0.1.9</code> は、それ以降のすべての 0.1.x を黙って受け入れます。
       </p></div>
       <p>
-        隣にある <code>package-lock.json</code> もコミットすれば、新しくクローンしたリポジトリは、その後に出たものではなく、テストしたツールチェーンでビルドされます。
+        隣にある <code>package-lock.json</code> もコミットすれば、新しくクローンしたリポジトリは、テストしたツールチェーンでビルドされます。
       </p>
 
       <h2 class="ak-h" id="the-other-half">もう半分<a class="ak-anchor" href="#the-other-half" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -562,7 +561,7 @@ All good. <span class="q">`glyph run`</span> and <span class="q">`glyph build --
 
       <h2 class="ak-h" id="taking-the-upgrade">アップグレードを取り込む<a class="ak-anchor" href="#taking-the-upgrade" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        1 行を書き換えて <code>npm install</code> を実行します。ソースコードには触れませんし、アップグレードが完了したふりもしません。その後にビルドすることが肝心です。取り込んだばかりのリリースは、あなたのコードがまだ出会っていない判断を下してよいことになっているからです。
+        1 行を書き換えて <code>npm install</code> を実行します。ソースコードには触れません。その後にビルドしてください。取り込んだばかりのリリースは、あなたのコードがまだ出会っていない判断を下すことがあります。
       </p>
 
       <div class="code term">
@@ -588,7 +587,7 @@ glyph upgrade: build before you commit; a new release may report diagnostics
         <code>upgrade</code> が動かすのは <code>package.json</code> の中の固定バージョンです。もう半分を担うのが <code>glyph --update</code> です。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        この分担は今では偶然ではなくルールです。<code>--version</code>、<code>--help</code>、<code>--explain</code> と同じく、フラグはツールに作用し、サブコマンドはあなたのコードに作用します。
+        この分担は今ではルールです。<code>--version</code>、<code>--help</code>、<code>--explain</code> と同じく、フラグはツールに作用し、サブコマンドはあなたのコードに作用します。
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">以前 doctor が表示していたもの</span></summary><div class="body">
         <p>
@@ -615,7 +614,7 @@ npm finished. Confirm with:
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>識別できるインストールだけ</b>更新するのは、識別できるインストールだけです。<code>npx</code> 経由で使っているコンパイラ、Glyph のソースツリーからビルドしたコンパイラ、見覚えのないパスにあるコンパイラについては、コマンドを表示するだけで何も上書きしません。推測で Homebrew のバイナリや誰かの <code>cargo build</code> の成果物を置き換えると、<code>PATH</code> が誰も選んでいないものを指すことになるからです。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>成功したとは主張しない</b>また、更新が成功したとまでは主張しません。npm は取得できなかった <code>optionalDependency</code> を飛ばしたまま 0 で終了することがあり、実際に Glyph のリリースがプラットフォーム用のバイナリなしで出荷されたことがありました。そのため最後の行では成功を断言せず、確認方法として <code>glyph --version</code> を示します。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>成功したとは主張しない</b>また、更新が成功したとまでは主張しません。npm は取得できなかった <code>optionalDependency</code> を飛ばしたまま 0 で終了することがあり、実際に Glyph のリリースがプラットフォーム用のバイナリなしで出荷されたことがありました。そのため最後の行は、確認方法として <code>glyph --version</code> を示します。</li>
       </ul>
 
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -626,7 +625,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">生成されたプロジェクトはバージョンを厳密に固定するので、リリースが勝手にビルドに入り込むことはありません。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph doctor</code> は使っているコンパイラをレジストリと比較して報告し、リリースノートへのリンクを示します。終了コードに影響することはなく、<code>build</code>/<code>run</code>/<code>check</code> から呼ばれることもありません。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph upgrade</code> は固定バージョンを動かしてインストールし、古いプロジェクトのキャレット指定も読み取るので、既存のプロジェクトも厳密な固定に移行できます。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> はグローバルな npm インストールのコンパイラそのものを更新し、それ以外の方法で入ったコンパイラについては、推測せずに報告します。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> はグローバルな npm インストールのコンパイラそのものを更新し、それ以外の方法で入ったコンパイラについては実行すべきコマンドを表示します。</span></span></li>
           </ul>
         </section>
 
@@ -636,11 +635,11 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">リリースノートは 0.1 系全体で 1 ページなので、<code>glyph upgrade</code> は移行先のバージョンのエントリではなく、そのページにリンクします。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">新しいリリースのどの診断にあなたのコードが引っかかりそうかを教えてくれるものは、まだありません。それを知るにはビルドするしかなく、だからコマンドがそう促しています。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">また、複数のリリースをまたいでアップグレードしても、1 つ分と同じ 1 ステップで、その間に積み重なった変更の要約はありません。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> は npm を呼び出してその終了コードを読むので、npm が終了したことはわかっても、<code>PATH</code> 上のバイナリが求めたバージョンであることまではわかりません。そのため、成功したと言う代わりに <code>glyph --version</code> を示します。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> は npm を呼び出してその終了コードを読みます。そのため npm が終了したことはわかっても、<code>PATH</code> 上のバイナリが求めたバージョンであることまではわかりません。だから <code>glyph --version</code> を示します。</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-11-21">2026年11月21日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/ai-authoring/">
           <span class="dir">&larr; 前へ</span>

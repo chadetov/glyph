@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/state/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?","item":"https://glyphlang.io/th/answers/state/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/state/#article","headline":"จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?","description":"Glyph ไม่มีตัวแปร global ที่เปลี่ยนค่าได้ state ที่ใช้ร่วมกันอยู่ใน std/store: const ระดับ module ที่ get, set และ update เป็นช่องทางเขียนเพียงทางเดียว หาเจอได้ด้วยการค้นครั้งเดียว","url":"https://glyphlang.io/th/answers/state/","inLanguage":"th","dateModified":"2026-11-25","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/state/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/state/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?","item":"https://glyphlang.io/th/answers/state/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/state/#article","headline":"จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?","description":"Glyph ไม่มีตัวแปร global ที่เปลี่ยนค่าได้ state ที่ใช้ร่วมกันอยู่ใน std/store: const ระดับ module ที่ get, set และ update เป็นช่องทางเขียนเพียงทางเดียว หาเจอได้ด้วยการค้นครั้งเดียว","url":"https://glyphlang.io/th/answers/state/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/state/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/state/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/state/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fanswers%2Fstate%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fanswers%2Fstate%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fstate%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/answers/state/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -534,11 +533,11 @@
 
       <h2 class="ak-h" id="why-a-store-and-not-a-mutable-global">ทำไมต้องเป็น store ไม่ใช่ global ที่เปลี่ยนค่าได้<a class="ak-anchor" href="#why-a-store-and-not-a-mutable-global" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        นี่เป็นการตัดสินใจออกแบบโดยเจตนา Glyph จำกัด <code>mut</code> ไว้ที่การ assign ระดับ local และให้ binding ระดับ module เป็น <code>const</code> เพราะ global ที่เขียนได้กระจายอยู่ทั่วคือสิ่งที่ทำให้ state ยากจะเข้าใจและยากจะ<em>หาเจอ</em>
+        นี่เป็นการตัดสินใจออกแบบโดยเจตนา Glyph จำกัด <code>mut</code> ไว้ที่การ assign ระดับ local และ binding ระดับ module เป็น <code>const</code> เพราะ global ที่เขียนได้กระจายอยู่ทั่วคือสิ่งที่ทำให้ state ยากจะเข้าใจและยากจะ<em>หาเจอ</em>
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>binding ไม่เคยย้าย</b>store ไม่ต้องผ่อนกฎข้อไหนเลย: binding <code>const s</code> เปลี่ยนไม่ได้ และค่าภายในเปลี่ยนได้แค่ผ่าน <code>set</code>/<code>update</code></li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>เป็นไลบรารี ไม่ใช่ syntax</b>state ที่ใช้ร่วมกันจึงมาในรูป<strong>ไลบรารี ไม่ใช่ syntax ใหม่</strong> (ไม่มี linear type ไม่มีกฎการแก้ค่าที่อ่อนลง) และการแก้ค่าอยู่ในที่เดียวที่ตรวจสอบแล้ว แทนที่จะกระจายไปทั่วโปรแกรม</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>เป็นไลบรารี ไม่ใช่ syntax</b>state ที่ใช้ร่วมกันจึงมาในรูป<strong>ไลบรารี</strong> และการแก้ค่าอยู่ในที่เดียวที่ตรวจสอบแล้ว</li>
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
         มีมุมคมอยู่หนึ่งจุด ซึ่งเหมือนใน TypeScript: collection ว่างอนุมาน type ของ element ไม่ได้ จึงต้องใส่ type argument ให้ชัด: <code>create&lt;Array&lt;Task&gt;&gt;([])</code> store ที่เป็นค่าเดี่ยว (<code>create(0)</code>) อนุมานได้ปกติ
@@ -560,7 +559,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.231 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-11-25">25 พ.ย. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.231 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-17">17 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/answers/react-not-yet/">
           <span class="dir">&larr; ก่อนหน้า</span>

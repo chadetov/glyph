@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/design/vs-effect/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"设计","item":"https://glyphlang.io/zh-cn/design/"},{"@type":"ListItem","position":3,"name":"Glyph 与 Effect","item":"https://glyphlang.io/zh-cn/design/vs-effect/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/design/vs-effect/#article","headline":"Glyph 与 Effect · 一个库和一门语言的比较","description":"Effect 是一个带类型化错误和庞大生态的 TypeScript 库；Glyph 是一门编译到 TypeScript 的语言。各自擅长什么，附代码。","url":"https://glyphlang.io/zh-cn/design/vs-effect/","inLanguage":"zh-Hans","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/design/vs-effect/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/design/vs-effect/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"设计","item":"https://glyphlang.io/zh-cn/design/"},{"@type":"ListItem","position":3,"name":"Glyph 与 Effect","item":"https://glyphlang.io/zh-cn/design/vs-effect/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/design/vs-effect/#article","headline":"Glyph 与 Effect · 一个库和一门语言的比较","description":"Effect 是一个带类型化错误和庞大生态的 TypeScript 库；Glyph 是一门编译到 TypeScript 的语言。各自擅长什么，附代码。","url":"https://glyphlang.io/zh-cn/design/vs-effect/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/design/vs-effect/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/vs-effect/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/vs-effect/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fdesign%2Fvs-effect%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fdesign%2Fvs-effect%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2Fvs-effect%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/design/vs-effect/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -530,7 +529,7 @@ console.log(<span class="t">Effect</span>.runSyncExit(quiet)._tag, user.email)</
       <div class="detail">
         <h2 class="block-label" id="what-glyph-does-that-a-library-can-t">Glyph 能做而库做不到的事<a class="h-anchor" href="#what-glyph-does-that-a-library-can-t" aria-label="链接到本节">#</a></h2>
         <p>
-          语言决定了什么能写出来。Glyph 没有 <code>any</code>，没有类型断言，没有非空断言，也没有能屏蔽错误的注释，而且对联合类型的每个 <code>match</code> 都必须覆盖每种情况。记录和联合类型带有根据声明生成的运行时检查，所以 <code>json.parse&lt;User&gt;(body)</code> 会做校验。Effect 的 Schema 也是从一份描述推导出类型（见<a href="https://effect.website/docs/schema/introduction/">它的介绍</a>中的 <code>Schema.Schema.Type&lt;typeof Person&gt;</code>），所以在那里类型和校验器也不会出现偏差；区别在于，TypeScript 中没有任何东西强制代码库使用它。编译器还能为智能体回答关于程序的问题，比如某个改动会破坏什么，<a href="/zh-cn/agents/">通过 MCP 或命令行</a>都可以。
+          语言决定了什么能写出来。Glyph 没有 <code>any</code>，没有类型断言，没有非空断言，也没有能屏蔽错误的注释，而且对联合类型的每个 <code>match</code> 都必须覆盖每种情况。记录和联合类型带有根据声明生成的运行时检查，所以 <code>json.parse&lt;User&gt;(body)</code> 会做校验。Effect 的 Schema 也是从一份描述推导出类型（见<a href="https://effect.website/docs/schema/introduction/">它的介绍</a>中的 <code>Schema.Schema.Type&lt;typeof Person&gt;</code>），所以在那里类型和校验器也保持一致。区别在于，TypeScript 中没有任何东西强制代码库使用它。编译器还能为智能体回答关于程序的问题，比如某个改动会破坏什么，<a href="/zh-cn/agents/">通过 MCP 或命令行</a>都可以。
         </p>
         <p>
           本页没有测试过在 Glyph 模块内部使用 Effect，所以对两者结合使用不做任何断言。

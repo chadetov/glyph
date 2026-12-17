@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"설계","item":"https://glyphlang.io/ko/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/design/#article","headline":"설계 · 네 가지 기둥과 결정들","description":"Glyph의 설계 논리: 모든 결정을 검증하는 네 가지 기둥, 명세에 번호로 기록된 결정들, 그리고 언어가 일부러 넣지 않은 것.","url":"https://glyphlang.io/ko/design/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"설계","item":"https://glyphlang.io/ko/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/design/#article","headline":"설계 · 네 가지 기둥과 결정들","description":"Glyph의 설계 논리: 모든 결정을 검증하는 네 가지 기둥, 명세에 번호로 기록된 결정들, 그리고 언어가 일부러 넣지 않은 것.","url":"https://glyphlang.io/ko/design/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/design/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -428,7 +427,7 @@
       <h1 class="q-title">네 가지 기둥, 그리고 모든 규칙에 대한 결정 기록</h1>
 
       <p class="short-answer">
-        Glyph의 모든 규칙은 네 가지 속성에 비추어 검증하며, 각 규칙은 명세에 번호가 붙은 결정으로, 그것이 지키는 기둥과 함께 기록되어 있습니다. 기둥은 프로젝트 설정이 아니라 언어의 속성이므로, 낯선 Glyph 코드베이스를 연 에이전트는 어떤 설정을 골랐는지 먼저 알아보지 않고도 이에 기댈 수 있습니다.
+        Glyph의 모든 규칙은 네 가지 속성에 비추어 검증합니다. 각 규칙은 명세에 번호가 붙은 결정이며, 그것이 지키는 기둥이 함께 적혀 있습니다. 기둥은 언어의 속성입니다. 낯선 Glyph 코드베이스를 연 에이전트는 프로젝트가 어떤 설정을 골랐는지 먼저 확인하지 않고도 이에 기댈 수 있습니다.
       </p>
 
       <div class="detail">
@@ -439,10 +438,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/ko/pillars/verifiability/"><span class="n">기둥 01</span><span class="q">검증 가능성</span><p>작성할 수 있는 <code>any</code>도 <code>as</code>도 없습니다. <code>match</code>는 모든 case를 다뤄야 합니다. 레코드 타입과 유니언 타입은 엄격한 런타임 검증기를 생성하므로, 경계에서 들어오는 값은 가정하지 않고 검사합니다. 끌 수 없는, <code>tsc</code> 위의 엄격한 계층입니다. <code>tsc --strict</code>가 받아들이는 실수 중 많은 것이 여기서는 컴파일되지 않습니다. 여전히 컴파일되는 것은 <a href="/ko/catches/#not-yet">아직 잡아내지 못하는 것</a>에 나와 있습니다.</p></a>
+        <a class="a-card" href="/ko/pillars/verifiability/"><span class="n">기둥 01</span><span class="q">검증 가능성</span><p><code>any</code>도 <code>as</code>도 없습니다. <code>match</code>는 모든 case를 다뤄야 합니다. 레코드 타입과 유니언 타입은 엄격한 런타임 검증기를 생성하므로, 값은 경계를 넘을 때 검사됩니다. 이 검사는 <code>tsc</code> 위에서 실행되며 끌 수 없습니다. <code>tsc --strict</code>가 받아들이는 실수 중 많은 것이 여기서는 컴파일되지 않습니다. 여전히 컴파일되는 것은 <a href="/ko/catches/#not-yet">아직 잡아내지 못하는 것</a>에 나와 있습니다.</p></a>
         <a class="a-card" href="/ko/pillars/greppability/"><span class="n">기둥 02</span><span class="q">검색 용이성</span><p>이름 하나에 위치 하나. 모든 심볼은 선언 위치에서 정확히 한 가지 문법 형태를 가지며, 오버로드, 데코레이터, 암묵적인 <code>this</code>, 네임스페이스 병합이 없습니다. <code>grep "fn parseUser"</code>로 정의를 찾을 수 있습니다.</p></a>
-        <a class="a-card" href="/ko/pillars/abstraction/"><span class="n">기둥 03</span><span class="q">추상화</span><p>의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드를 씁니다. TypeScript처럼 덧붙여 쌓인 계층이 아니라, 작고 직교하는 핵심에서 출발합니다.</p></a>
-        <a class="a-card" href="/ko/pillars/diff-stability/"><span class="n">기둥 04</span><span class="q">diff 안정성</span><p>한 줄을 바꾸면 diff도 한 줄입니다. 정해진 레이아웃은 하나입니다. 목록은 들어가면 한 줄에, 들어가지 않으면 요소마다 한 줄에 쓰고, 다시 묶지 않으며, 후행 쉼표를 쓰고, barrel 파일도 옵션도 없습니다. 그래서 같은 코드는 어느 프로젝트에서나 같은 모양으로 출력됩니다. 리뷰어는 불필요한 변동이 아니라 변경 자체를 읽습니다.</p></a>
+        <a class="a-card" href="/ko/pillars/abstraction/"><span class="n">기둥 03</span><span class="q">추상화</span><p>의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드를 씁니다. 핵심은 작고 직교합니다.</p></a>
+        <a class="a-card" href="/ko/pillars/diff-stability/"><span class="n">기둥 04</span><span class="q">diff 안정성</span><p>한 줄을 바꾸면 diff도 한 줄입니다. 정해진 레이아웃은 하나입니다. 목록은 들어가면 한 줄에 두고, 들어가지 않으면 요소마다 한 줄에 씁니다. 후행 쉼표는 필수이고, barrel 파일도 포매터 옵션도 없습니다. 같은 코드는 어느 프로젝트에서나 같은 모양으로 출력됩니다.</p></a>
       </div>
 
       <div class="detail">
@@ -468,7 +467,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label" id="what-it-deliberately-leaves-out">일부러 넣지 않은 것<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">매니페스토</a>에 입장이 적혀 있으며, 짧게 말하면 각 제약은 기둥에 비추어 자리를 얻어야 합니다. Glyph에는 <code>if</code>/<code>else</code>(<code>match</code>가 유일한 조건문입니다), 클래스, 오버로드, 데코레이터, 캐스트, <code>any</code>, 상대 경로 import, 포매터 옵션이 없습니다. 설정할 수도 없습니다. 포매터 하나, 모듈 해석 방식 하나, 엄격도 하나입니다. 불편한 제약에는 규칙을 느슨하게 하는 대신 문서를 더합니다.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">매니페스토</a>에 입장이 적혀 있습니다. 각 제약은 기둥에 비추어 자리를 얻어야 합니다. Glyph에는 <code>if</code>/<code>else</code>(<code>match</code>가 유일한 조건문입니다), 클래스, 오버로드, 데코레이터, 캐스트, <code>any</code>, 상대 경로 import, 포매터 옵션이 없습니다. 설정할 수도 없습니다. 포매터 하나, 모듈 해석 방식 하나, 엄격도 하나입니다. 불편한 제약에는 문서를 더하고, 규칙은 그대로 둡니다.
         </p>
 
         <h2 class="block-label" id="comparisons">비교<a class="h-anchor" href="#comparisons" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
@@ -487,7 +486,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          이 모든 것의 바탕에 있는 가설이며, 아직 결과는 아닙니다. 같은 작업을 받은 에이전트가 TypeScript보다 Glyph에서 더 안정적으로 올바른 코드를 만들고, 리뷰어가 이를 확인하는 데 드는 시간도 줄어든다는 것입니다. 이 연구는 아직 진행하지 않았으므로 이 사이트는 여기에 숫자를 붙이지 않습니다. 지금까지 무엇을 측정했는지는 <a href="/ko/benchmarks/">벤치마크</a>에 있습니다.
+          이 모든 것의 바탕에 있는 가설은 이렇습니다. 같은 작업을 받은 에이전트가 TypeScript보다 Glyph에서 더 안정적으로 올바른 코드를 만들고, 리뷰어가 이를 확인하는 데 드는 시간도 줄어든다는 것입니다. 이 연구는 아직 진행하지 않았으므로 이 사이트는 여기에 숫자를 붙이지 않습니다. 지금까지 측정한 것은 <a href="/ko/benchmarks/">벤치마크</a>에 있습니다.
         </p>
       </div>
       <section class="next-steps">

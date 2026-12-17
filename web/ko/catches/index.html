@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/catches/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -1472,7 +1471,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">Glyph에는 존재하지 않는 JavaScript 함정 5건</h2>
         <p class="group-sub">
-          에이전트가 지금도 가끔 빠지는 오래된 함정들입니다. Glyph는 각 프로그램을 거부하지만, 실수를 찾아내서가 아닙니다. 그 원인이 되는 기능이 언어에 없고, 대신 쓸 것을 알려 줍니다.
+          에이전트가 지금도 가끔 빠지는 오래된 함정들입니다. 그 원인이 되는 기능이 언어에 없으므로 Glyph는 각 프로그램을 거부합니다. 오류가 대신 쓸 것을 알려 줍니다.
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code>의 결과는 <code>[10, NaN, NaN]</code>입니다. <code>map</code>이 인덱스를 진법으로 넘기기 때문입니다. Glyph에는 <code>Result</code>를 반환하는 <code>number.parse</code>가 있습니다. <a class="c-play" href="/playground/#example=trap-map-parseint">플레이그라운드에서 열기</a></li>
@@ -1487,7 +1486,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Glyph가 아직 잡아내지 못하는 것</h2>
         <p class="group-sub">
-          Glyph가 아직 막지 못한 구멍 1건입니다. 이 코드는 모두 현재 Glyph에서 컴파일되고, TypeScript에서와 똑같이 잘못 동작합니다. 각각 <code>catches/</code>에 재현 코드와 열린 gap 번호가 있고, 수정이 들어오면 게이트가 실패하므로 구멍이 막힌 뒤에도 항목이 남아 있을 수는 없습니다.
+          Glyph가 아직 막지 못한 구멍 1건입니다. 이 코드는 모두 현재 Glyph에서 컴파일되고, TypeScript에서와 똑같이 잘못 동작합니다. 각각 <code>catches/</code>에 재현 코드와 열린 gap 번호가 있습니다. 수정이 들어오면 항목을 옮길 때까지 게이트가 실패합니다.
         </p>
       <ul class="c-gaps">
         <li>문자열에 대한 <code>input + 1</code>을 숫자로 반환하는 코드는 Glyph 자체 검사기가 아니라 <code>tsc</code> 단계에서만 잡히므로, 에디터와 에이전트 도구는 이를 놓칩니다. <span>G382</span></li>

@@ -402,14 +402,11 @@
 
       <div class="breaking-note">
         <strong>A release marked Breaking rejects code an earlier version accepted.</strong>
-        Usually because the compiler started catching something it had been missing, which is
-        the point of the language, but it can turn a green build red on an upgrade. Read that
-        release's note before taking it.
+        Usually the compiler started catching something it missed, so a green build can turn
+        red on upgrade. Read that release's page before taking it.
         <br><br>
-        The marker is applied only where both versions were run and the older one
-        accepted the program. It is not inferred from how a note is worded, and an unmarked
-        release older than 0.1.99 has not been tested rather than been found safe. Every
-        release from here on states which it is.
+        We run both versions on the same program to set the marker. Releases before 0.1.99
+        were not tested.
       </div>
 
       <nav class="month-nav" aria-label="Releases by month">

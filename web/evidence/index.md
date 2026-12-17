@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/evidence/, generated from the same source as the page. Last changed 2026-12-07. -->
+<!-- Markdown copy of https://glyphlang.io/evidence/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 Evidence
 
@@ -104,7 +104,7 @@ The 1 `gap` cases are on [the catches page](https://glyphlang.io/catches/#not-ye
 
 ## How a release is marked Breaking
 
-A release is marked Breaking when it rejects a program the previous version accepted. That is decided by writing the smallest affected program and running it under the published previous release and the new binary, then comparing exit codes. It is not inferred from the wording of the notes. Releases before 0.1.99 were never tested this way, so an unmarked one is untested rather than safe. The record is on [the versions page](https://glyphlang.io/versions/).
+A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on [the versions page](https://glyphlang.io/versions/).
 
 ## The rest of the record
 

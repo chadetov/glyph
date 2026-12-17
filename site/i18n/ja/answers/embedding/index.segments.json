@@ -92,9 +92,7 @@
       "id": "h-88d1005f",
       "kind": "html",
       "en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "tr": "",
-      "was_en": "Keeping that core in Glyph gives you exhaustive <code>match</code>, no casts, and validated boundaries exactly where they pay, while the React components, the styling, and the infrastructure stay plain TypeScript.",
-      "was_tr": "その中核を Glyph にしておけば、網羅的な <code>match</code>、キャストのないコード、検証された境界を、効果のある場所にだけ導入できます。React コンポーネント、スタイル、インフラはふつうの TypeScript のままです。"
+      "tr": "その中核を Glyph にしておけば、網羅的な <code>match</code>、キャストのないコード、検証された境界を、効果のある場所で使えます。React コンポーネント、スタイル、インフラはふつうの TypeScript のままです。"
     },
     {
       "id": "h-50f65031",
@@ -124,9 +122,7 @@
       "id": "h-5c680baa",
       "kind": "html",
       "en": "An outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "tr": "",
-      "was_en": "This isn't a hypothetical: an outside engineer <a href=\"https://github.com/yildizadem/glyph-kanban\">built a React Kanban board this way</a>, with the RBAC matrix, the analytics formulas, and the status transitions in four Glyph modules under a hand-written React UI.",
-      "was_tr": "これは仮定の話ではありません。外部のエンジニアが<a href=\"https://github.com/yildizadem/glyph-kanban\">この方法で React のカンバンボードを作りました</a>。RBAC のマトリクス、分析用の計算式、ステータス遷移を 4 つの Glyph モジュールに置き、その上に手書きの React UI を載せています。"
+      "tr": "外部のエンジニアが<a href=\"https://github.com/yildizadem/glyph-kanban\">この方法で React のカンバンボードを作りました</a>。RBAC のマトリクス、分析用の計算式、ステータス遷移を 4 つの Glyph モジュールに置き、その上に手書きの React UI を載せています。"
     },
     {
       "id": "h-b55f380c",

@@ -92,9 +92,7 @@
       "id": "h-aea35755",
       "kind": "html",
       "en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time.",
-      "tr": "",
-      "was_en": "The answer is structural: Glyph isn't alien. It looks like TypeScript, so the model already knows most of it; the differences are few, enumerable, and each one fails <em>fast</em> at compile time rather than passing silently.",
-      "was_tr": "答えは構造にあります。Glyph は異質な言語ではありません。TypeScript に似ているので、モデルはすでにその大部分を知っています。違いは少なく、列挙でき、どれも黙って通過するのではなくコンパイル時に<em>すぐ</em>失敗します。"
+      "tr": "答えは構造にあります。Glyph は異質な言語ではありません。TypeScript に似ているので、モデルはすでにその大部分を知っています。違いは少なく、列挙でき、どれもコンパイル時に<em>すぐ</em>失敗します。"
     },
     {
       "id": "h-2f7de78a",
@@ -106,9 +104,7 @@
       "id": "h-5d15431a",
       "kind": "html",
       "en": "The error names the Glyph construct and shows the shape, so the fix is one edit away. That tight loop is what compensates for the missing training data.",
-      "tr": "",
-      "was_en": "The error names the Glyph construct and shows the shape, so the fix is one edit away: no source-diving, no guessing. That tight loop is what compensates for the missing training data.",
-      "was_tr": "エラーは Glyph の構文を名指しして形を示すので、修正は 1 回の編集で済みます。ソースを読み込む必要も、推測する必要もありません。この短いループが、学習データの不足を補います。"
+      "tr": "エラーは Glyph の構文を名指しして形を示すので、修正は 1 回の編集で済みます。この短いループが、学習データの不足を補います。"
     },
     {
       "id": "h-28c79279",

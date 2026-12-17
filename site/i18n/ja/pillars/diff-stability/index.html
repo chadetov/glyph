@@ -1,7 +1,7 @@
 ---
 title: 差分の安定性 · 1 行の変更は 1 行の差分 · Glyph
 description: Glyph の第 3 の柱：唯一の正規フォーマット、末尾カンマ、詰め直されないリスト、バレルファイルなし、冪等なコード生成。差分には変更そのものが表れ、無関係な書き換えは出ません。
-source_hash: efcaa38e3c37f640
+source_hash: b5f4f5d0c17d7618
 prev: /pillars/abstraction/ | &larr; 前の柱 | grep しやすさ：1 つの名前、1 つの場所
 next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交したコア
 ---
@@ -9,7 +9,7 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
       <h1 class="q-title">差分の安定性</h1>
 
       <p class="short-answer">
-        1 行の変更は <strong>1 行の差分</strong>になります。唯一の正規フォーマット、末尾カンマ、そして全体が 1 行に収まるか、1 行に 1 要素ずつ並ぶかのどちらかで、決して詰め直されないリスト。そのためレビューには、周りの書き換えではなく、実際に行われた変更が表れます。
+        1 行の変更は <strong>1 行の差分</strong>になります。唯一の正規フォーマット、末尾カンマ、そして全体が 1 行に収まるか、1 行に 1 要素ずつ並ぶかのどちらかのリスト。レビューには、行われた変更が表れます。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -49,14 +49,14 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
 
       <h2 class="ak-h" id="review-is-reading-diffs">レビューとは差分を読むこと<a class="ak-anchor" href="#review-is-reading-diffs" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        変更について私たちが信頼しているもの（レビュー、blame、revert、bisect）のほとんどは差分の上に成り立っています。だから差分の S/N 比がそのまま価値になります。
+        変更について私たちが信頼しているもの（レビュー、blame、revert、bisect）のほとんどは差分の上に成り立っています。だから大事なのは差分の S/N 比です。
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">ノイズの出どころ</span></summary><div class="body">
         <p>
           多くのコードベースではそれがひどいものです。フォーマッタが折り返した行を組み直し、インポートの並べ替えツールがブロックを入れ替え、リネームがすべての呼び出し箇所の空白に触れ、<em>重要な</em> 1 行が関係のない 50 行に埋もれます。
         </p>
         <p>
-          エージェントはこれを大幅に悪化させます。小さなタスクを与えられても、モデルは 1 つのことを変えるために関数全体やファイル全体を平気で書き直します。ピンポイントで編集するより作り直すほうが楽だからです。レビューする人は、書き直されたものを元のものと比べて、本当の変更が意図したものだけであることを<em>祈る</em>しかありません。
+          エージェントはこれを大幅に悪化させます。小さなタスクを与えられても、モデルは 1 つのことを変えるために関数全体やファイル全体を平気で書き直します。ピンポイントで編集するより作り直すほうが楽だからです。レビューする人は、書き直されたものを元のものと比べて、変更が意図したものだけであることを<em>祈る</em>しかありません。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph は、レイアウトにモデルが書き換える余地がないように作られています。</p></div>
@@ -67,7 +67,7 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">詰め直しなし、合法な形は 1 つ</span></summary><div class="body">
         <p>
-          フォーマッタは行を埋めるために要素を詰め直すことがないので、リストが一部だけ 1 行目に、一部だけ次の行にあることはなく、フィールドの追加は 1 行の追加になります。合法な形がちょうど 1 つしかないので、議論することも、ツールが横から「直す」こともありません。
+          折り返されたリストは各要素を 1 行に置くので、フィールドの追加は 1 行の追加になります。合法な形がちょうど 1 つしかないので、議論することも、ツールが横から「直す」こともありません。
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>代償は幅のしきい値です。束縛の名前を変えて呼び出しが 100 桁を超えると、呼び出しは引数ごとに 1 行に展開されます。1 トークンの編集が 4 行の差分になります。その代わり、レイアウトはコードと開始桁だけで決まり、ほかの何にも左右されないので、同じファイルを編集する 2 つのエージェントは同じバイト列にたどり着きます。</p></div>
@@ -77,9 +77,9 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
 
       <h2 class="ak-h" id="order-is-stable-so-history-is-legible"><span class="ex-label">02</span> 順序が安定しているので、履歴が読める<a class="ak-anchor" href="#order-is-stable-so-history-is-legible" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        1 行に 1 要素なので、要素の並べ替え、挿入、削除はその要素の行にしか触れず、隣の行には触れません。
+        1 行に 1 要素なので、要素の並べ替え、挿入、削除はその要素の行にしか触れません。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> は意味を保ちます。各行の最後のコミットは、たまたま同じ行を詰め直したフォーマットのコミットではなく、<em>その</em>要素を実際に変更したコミットです。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> は意味を保ちます。各行の最後のコミットは、<em>その</em>要素を変更したコミットです。</p></div>
 
       <h2 class="ak-h" id="no-barrel-files-no-import-churn"><span class="ex-label">03</span> バレルファイルなし：インポートの書き換えなし<a class="ak-anchor" href="#no-barrel-files-no-import-churn" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -89,7 +89,7 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
 
       <h2 class="ak-h" id="generation-is-idempotent-not-a-blob"><span class="ex-label">04</span> 生成は冪等で、塊ではない<a class="ak-anchor" href="#generation-is-idempotent-not-a-blob" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        同じ規律は生成コードにも及びます。<code>glyph gen</code> と <code>glyph regen</code> は出力を正規フォーマッタで出力し直すので、仕様の変更後に再生成すると、機械が書いたファイルを丸ごと置き換えるのではなく、数行が変わるだけの、実際にレビューできる<em>最小限の</em>差分になります。
+        同じ規律は生成コードにも及びます。<code>glyph gen</code> と <code>glyph regen</code> は出力を正規フォーマッタで出力し直します。そのため仕様の変更後に再生成すると、<em>最小限の</em>差分になります。レビューできる数行の変更です。
       </p>
       <div class="code">
         <span class="cap">仕様にフィールドを追加 &rarr; 再生成された差分</span>
@@ -113,14 +113,14 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>このリストのうち 1 つはまだできていません。<code>glyph fmt</code> はインポートを並べ替えないので、2 つのエージェントが別々の場所にインポートを追加すると、インポートのブロックが異なるものになります（G358）。</p></div>
       <p class="pull-quote">
-        差分の安定性があるから、「エージェントが何かを変えた」が「エージェントが<strong>まさにこれ</strong>を変えた」になります。ノイズがゼロなら、レビューは速く、信頼は安く済みます。
+        差分の安定性があるから、「エージェントが何かを変えた」が「エージェントが<strong>まさにこれ</strong>を変えた」になります。
       </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">ベンチマーク：準備中<a class="ak-anchor" href="#the-benchmark-coming" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         これを表す数値は、論理的な変更 1 つあたりの差分の大きさです。意図した編集を 1 つしたときに何行が動くかを、Glyph と、一般的なフォーマッタにかけた同等の TypeScript の変更とで比べます。
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、もとにできる実際の履歴ができたら実測値で埋まります。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていません。測定できるリポジトリの履歴ができるまで、下のグラフはプレースホルダです。</p></div>
 
       <div class="chart">
         <span class="label">フィールド 1 つの変更あたりの差分行数 &middot; 少ないほど良い</span>
@@ -134,12 +134,12 @@ next: /pillars/verifiability/ | 次の柱 &rarr; | 抽象化：小さく直交�
           <div class="bar-track"><div class="bar-fill pending" style="width: 58%;">未測定</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">まだ測定していません</span> 実際の Glyph のリポジトリの履歴から差分の大きさを集計し、結果がどうであれここに公開します。
+          <span class="h">まだ測定していません</span> 実運用されている Glyph のリポジトリの履歴から差分の大きさを集計し、結果がどうであれここに公開します。
         </div>
       </div>
 
       <p class="ak-lede">
-        代わりに少し自由がなくなります（好きなように行を手で詰めることはできません）が、その見返りに読みやすさが大きく得られます。これは仕上げの柱すべてに共通する取引です。どうでもよかった選択肢を手放して、大事な信号を守ります。
+        好きなように行を手で詰めることはできないので、少し自由がなくなります。その代わり、どの差分も読みやすく保たれます。
       </p>
 
       <p class="ak-lede">

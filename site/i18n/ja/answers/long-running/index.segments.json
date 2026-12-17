@@ -140,9 +140,7 @@
       "id": "h-3c3a80ca",
       "kind": "html",
       "en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. It failed quietly, which is the worst way to fail. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "tr": "",
-      "was_en": "Until 0.1.63 the runner tore the process down the moment <code>main</code> returned, so a server bound its port and died in the same tick. That failed in the worst possible way, which is quietly. <code>glyph run app.glyph --serve 4100</code> printed nothing, not even the line inside the <code>listen</code> callback, and exited 0. Nothing in the source looked wrong and it type-checked. An agent that hits that has no error to report and no reason to think anything failed.",
-      "was_tr": "0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていたので、サーバーはポートを開いた同じティックで死んでいました。これは最悪の失敗の仕方、つまり何も言わずに失敗していました。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。"
+      "tr": "0.1.63 までは、<code>main</code> が戻った瞬間にランナーがプロセスを終了させていました。そのためサーバーはポートを開いた同じティックで死んでいました。これは何も言わずに失敗するという、最悪の失敗の仕方です。<code>glyph run app.glyph --serve 4100</code> は何も出力せず、<code>listen</code> コールバック内の行すら出さずに、終了コード 0 で終わりました。ソースにはおかしなところがなく、型検査も通りました。これに当たったエージェントには、報告すべきエラーも、何かが失敗したと考える理由もありません。"
     },
     {
       "id": "h-80b986b7",
@@ -154,9 +152,7 @@
       "id": "h-adf63c7c",
       "kind": "html",
       "en": "The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "tr": "",
-      "was_en": "Two things worth knowing. The <code>return 0</code> runs before the first client ever connects: it is the code the process will eventually leave with, not a statement about when it leaves.",
-      "was_tr": "知っておくべきことが 2 つあります。<code>return 0</code> は最初のクライアントが接続するより前に実行されます。これはプロセスが最終的に終了するときのコードであって、いつ終了するかを表すものではありません。"
+      "tr": "<code>return 0</code> は最初のクライアントが接続するより前に実行されます。これはプロセスが最終的に終了するときのコードであって、いつ終了するかを表すものではありません。"
     },
     {
       "id": "h-6cc8c511",
@@ -180,9 +176,7 @@
       "id": "h-896b814f",
       "kind": "html",
       "en": "A chat server",
-      "tr": "",
-      "was_en": "A real one",
-      "was_tr": "実際のアプリ"
+      "tr": "チャットサーバー"
     },
     {
       "id": "h-e196848d",
@@ -206,9 +200,7 @@
       "id": "h-e260de53",
       "kind": "html",
       "en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples:",
-      "tr": "",
-      "was_en": "TCP does not deliver messages, it delivers bytes, so the tail of a chunk is usually half a line. That reassembly is a pure function with the awkward cases written down as examples rather than provoked over a socket:",
-      "was_tr": "TCP が届けるのはメッセージではなくバイトなので、チャンクの末尾はたいてい行の途中で切れています。この再組み立ては純粋関数で、扱いにくいケースはソケット越しに起こすのではなく、例として書き留めてあります："
+      "tr": "TCP が届けるのはメッセージではなくバイトなので、チャンクの末尾はたいてい行の途中で切れています。この再組み立ては純粋関数で、扱いにくいケースは例として書き留めてあります："
     },
     {
       "id": "h-02e0830c",
@@ -232,9 +224,7 @@
       "id": "h-7d0ac1d9",
       "kind": "html",
       "en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code>:",
-      "tr": "",
-      "was_en": "That is why the reconnect logic, which is the hard part to get right, is checked by <code>@example</code> rather than by unplugging a network cable:",
-      "was_tr": "だからこそ、正しく書くのが難しい再接続ロジックを、ネットワークケーブルを抜くのではなく <code>@example</code> で検査できます："
+      "tr": "だから、正しく書くのが難しい再接続ロジックを <code>@example</code> で検査できます："
     },
     {
       "id": "h-6cf75bd9",
@@ -288,9 +278,7 @@
       "id": "h-a62d3eb7",
       "kind": "html",
       "en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr.",
-      "tr": "",
-      "was_en": "Node builtins like <code>net</code> are ordinary imports, and a program that throws during setup still terminates, now after its diagnostic has reached a piped stderr rather than possibly being truncated by the exit.",
-      "was_tr": "<code>net</code> のような Node の組み込みモジュールは普通に import でき、セットアップ中に throw したプログラムは引き続き終了します。ただし今は、診断がパイプされた stderr に届いてから終了するので、終了によって途中で切れることはありません。"
+      "tr": "<code>net</code> のような Node の組み込みモジュールは普通に import できます。セットアップ中に throw したプログラムは引き続き終了し、今は診断がパイプされた stderr に届いてから終了します。"
     },
     {
       "id": "h-1eb5debc",

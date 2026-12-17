@@ -92,9 +92,7 @@
       "id": "h-200562eb",
       "kind": "html",
       "en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is what makes state hard to reason about and hard to <em>find</em>.",
-      "tr": "",
-      "was_en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is exactly what makes state hard to reason about and hard to <em>find</em>.",
-      "was_tr": "これは意図的な設計です。Glyph は <code>mut</code> をローカルの代入に限定し、モジュールの束縛を <code>const</code> にしています。書き込み可能なグローバルがあちこちにあることこそ、状態を推論しにくく、<em>見つけ</em>にくくする原因だからです。"
+      "tr": "これは意図的な設計です。Glyph は <code>mut</code> をローカルの代入に限定し、モジュールの束縛を <code>const</code> にしています。書き込み可能なグローバルがあちこちにあると、状態を推論しにくく、<em>見つけ</em>にくくなるからです。"
     },
     {
       "id": "h-b6672ed5",
@@ -106,9 +104,7 @@
       "id": "h-882cd20a",
       "kind": "html",
       "en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library</strong>, and the mutation lives in one audited place.",
-      "tr": "",
-      "was_en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library, not new syntax</strong> (no linear types, no weakened mutation rules), and the mutation lives in exactly one audited place instead of spread across your program.",
-      "was_tr": "<b>構文ではなくライブラリ</b>つまり共有状態は<strong>新しい構文ではなくライブラリ</strong>として提供されます（線形型もなく、変更のルールも弱めていません）。変更はプログラム全体に散らばらず、監査済みの 1 か所に収まります。"
+      "tr": "<b>構文ではなくライブラリ</b>つまり共有状態は<strong>ライブラリ</strong>として提供され、変更は監査済みの 1 か所に収まります。"
     },
     {
       "id": "h-90f9eefd",

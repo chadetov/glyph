@@ -50,9 +50,7 @@
       "id": "h-fd007f07",
       "kind": "html",
       "en": "Older traps that agents still hit now and then. Glyph refuses each program because the feature behind it is not in the language. The error names the replacement.",
-      "tr": "",
-      "was_en": "Older traps that agents still hit now and then. Glyph refuses each program, but not by spotting the mistake: the feature behind it is not in the language, and the replacement is named.",
-      "was_tr": "昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph はどのプログラムも拒否しますが、ミスを見つけるからではありません。その原因となる機能が言語になく、代わりに使うものが示されるからです。"
+      "tr": "昔からある落とし穴ですが、エージェントは今でもときどきはまります。Glyph がどのプログラムも拒否するのは、その原因となる機能が言語にないからです。エラーは代わりに使うものを示します。"
     },
     {
       "id": "h-2db8dfc2",
@@ -64,17 +62,13 @@
       "id": "h-4879c2fc",
       "kind": "html",
       "en": "{{catches:gap-cases}} holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as in TypeScript. Every one has a reproduction in <code>catches/</code> and an open gap number. When a fix lands, the gate fails until the entry moves.",
-      "tr": "",
-      "was_en": "{{catches:gap-cases}} holes Glyph does not close yet. Each of these compiles in Glyph today and does the same wrong thing as in TypeScript. Every one has a reproduction in <code>catches/</code> and an open gap number, and the gate fails when a fix lands so the entry cannot outlive the hole.",
-      "was_tr": "Glyph がまだ塞いでいない穴 {{catches:gap-cases}} 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があり、修正が入るとゲートが失敗するので、穴が塞がった後に項目が残ることはありません。"
+      "tr": "Glyph がまだ塞いでいない穴 {{catches:gap-cases}} 件。どれも現在の Glyph でコンパイルが通り、TypeScript と同じ誤った動作をします。それぞれに <code>catches/</code> の再現コードと未解決の gap 番号があります。修正が入ると、項目を移すまでゲートが失敗します。"
     },
     {
       "id": "h-fb852684",
       "kind": "html",
       "en": "Logic errors are the largest class in every study of agent-written code, and no type checker sees them. A wrong formula or a misread task compiles in Glyph as it does in TypeScript.",
-      "tr": "",
-      "was_en": "Logic errors are the largest class in every study of agent-written code, and no type checker sees them: a wrong formula, or a task that was misread, compiles in Glyph as it does in TypeScript.",
-      "was_tr": "エージェントが書いたコードに関するどの研究でも、最大の分類はロジックの誤りで、型検査器にはそれが見えません。式の誤りやタスクの読み違いは、TypeScript と同じく Glyph でもコンパイルが通ります。"
+      "tr": "エージェントが書いたコードに関するどの研究でも、最大の分類はロジックの誤りで、型検査器にはそれが見えません。式の誤りやタスクの読み違いは、TypeScript と同じく Glyph でもコンパイルが通ります。"
     },
     {
       "id": "h-2343e2b3",

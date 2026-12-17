@@ -1,7 +1,7 @@
 ---
 title: API ごとにバリデータを手書きする必要がありますか？ · Glyph
 description: いいえ。Glyph では型がそのまま実行時のバリデータになるので、リクエストとレスポンスのボディはバリデータを書かずに検査されます。型は OpenAPI の仕様や .d.ts から作ることもできます。
-source_hash: 46f9f9ea5d8ba7bb
+source_hash: 64d129a6fd44091b
 prev: /answers/embedding/ | &larr; 前へ | 既存のアプリの中で Glyph を導入できるか、それとも全面移行しかないのか
 next: /answers/codegen/ | 次へ &rarr; | API の仕様から型付きのクライアントとサーバーを生成できるか
 ---
@@ -42,9 +42,9 @@ next: /answers/codegen/ | 次へ &rarr; | API の仕様から型付きのクラ�
 
       <h2 class="ak-h" id="why-it-matters">なぜ重要か<a class="ak-anchor" href="#why-it-matters" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ほとんどの TypeScript のスタックでは、すべてのペイロードを<em>2 回</em>記述します。1 回はコンパイラのための <code>type</code> として、もう 1 回は、実行時に値が本当にその形であるようにするための手書きのバリデータとしてです。
+        ほとんどの TypeScript のスタックでは、すべてのペイロードを<em>2 回</em>記述します。1 回はコンパイラのための <code>type</code> として、もう 1 回は、実行時に値がその形であることを確かめる手書きのバリデータとしてです。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>この 2 つはずれていき、そのずれこそが不正なデータが入り込む場所です。Glyph はこれを 1 つの宣言にまとめます。型がバリデータを<em>生み出す</em>ので、両者が食い違うことはありません。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>この 2 つはずれていき、そのずれから不正なデータが入り込みます。Glyph はこれを 1 つの宣言にまとめます。型がバリデータを<em>生み出す</em>ので、両者が食い違うことはありません。</p></div>
 
       <h2 class="ak-h" id="see-it">実例<a class="ak-anchor" href="#see-it" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -100,7 +100,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <div class="ak-chips"><span class="chip since">0.1.45 から</span><span class="chip">ジェネリック型：未対応</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">型がどう引き継がれるか、そしてジェネリックの例外</span></summary><div class="body">
         <p>
-          <code>T.parse</code> の型は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> で、アームの型が一致する <code>match</code> はその型を持ちます。そのため <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> と書けば、関数の残りの部分で <code>NewTask</code> が得られ、フィールド名は生成された TypeScript に対する <code>tsc</code> ではなく Glyph が検査します。これは 0.1.45 で入りました。それ以前は、値は <code>match</code> を出ると型を失っていました。今もそうならないのはジェネリック型の <code>parse</code> だけです。そのディスクリプタは型パラメータごとに実行時のチェッカーを受け取るからです。
+          <code>T.parse</code> の型は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> で、アームの型が一致する <code>match</code> はその型を持ちます。そのため <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> と書けば、関数の残りの部分で <code>NewTask</code> が得られ、フィールド名は Glyph が検査します。これは 0.1.45 で入りました。それ以前は、値は <code>match</code> を出ると型を失っていました。今も型を失うのはジェネリック型の <code>parse</code> だけです。そのディスクリプタは型パラメータごとに実行時のチェッカーを受け取るからです。
         </p>
       </div></details>
 
@@ -202,7 +202,7 @@ type User = { name: string; age: number };
           <code>zod</code> 風のコンビネータ、つまり小さなバリデータを組み合わせてバリデータを作りたいこともあります。TypeScript での落とし穴は、コンビネータの<em>出力の型</em>と、渡した<em>形</em>がずれていくことです。形を書いたあと、2 つ目の型パラメータで同じことを繰り返し書きますが、両者が一致しているかを検査するものはありません。
         </p>
         <p>
-          導出された型は、コンビネータがどう返しても成り立ちます。<code>infer_output</code> には関数の境界で 1 つのキャストが必要です。本体が作る値が、形から導出された型を持つことを型システムが証明できないためで、そのキャストはコンパイラが書きます。0.1.91 までは、それは単純な <code>return &lt;value&gt;</code> に付けられていました。<code>return</code> と値の間に <code>match</code> を挟んだり、本体を <code>r?</code> で終えたりすると、同じ関数がコンパイルできなくなりました。コンパイラがすでに受け入れた Glyph に対して、生成された TypeScript で <code>TS2322</code> が出たのです。0.1.92 からは、キャストは書き方ではなく return そのものに追従するので、<code>return match strict { ... }</code> も、同じ本体を単一の <code>return</code> で書いたものと同じように型検査を通ります。
+          導出された型は、コンビネータがどう返しても成り立ちます。<code>infer_output</code> には関数の境界で 1 つのキャストが必要です。本体が作る値が、形から導出された型を持つことを型システムが証明できないためで、そのキャストはコンパイラが書きます。0.1.91 までは、それは単純な <code>return &lt;value&gt;</code> に付けられていました。<code>return</code> と値の間に <code>match</code> を挟んだり、本体を <code>r?</code> で終えたりすると、同じ関数がコンパイルできなくなりました。コンパイラがすでに受け入れた Glyph に対して、生成された TypeScript で <code>TS2322</code> が出たのです。0.1.92 からは、キャストはどの書き方でも return に追従します。<code>return match strict { ... }</code> も、同じ本体を単一の <code>return</code> で書いたものと同じように型検査を通ります。
         </p>
       </div></details>
 
@@ -273,7 +273,7 @@ type User = { name: string; age: number };
 "2026-01-03T10:00" // no offset</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>最後のものは意外に思われがちですが、これこそが要点です。<code>Z</code> も <code>+HH:MM</code> のオフセットもない日時は、ECMAScript の文法ではローカル時刻です。それを受け入れると、同じ文字列が、プログラムを実行したマシンによって違う日付を指すことになります。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>最後のものは意外に思われがちです。<code>Z</code> も <code>+HH:MM</code> のオフセットもない日時は、ECMAScript の文法ではローカル時刻です。それを受け入れると、同じ文字列が、プログラムを実行したマシンによって違う日付を指すことになります。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">Date.parse の挙動と、UTC である理由</span></summary><div class="body">
         <p>
           これは JavaScript の <code>Date.parse</code> より強い主張です。こちらは自由形式のテキスト（<code>"January 5 2026"</code>）を受け付け、<code>"2026-1-3"</code> のようなゼロ埋めのない日付をプロセスがたまたま動いているタイムゾーンで読み、存在しない日を繰り上げて成功として扱います。<code>"2026-02-31"</code> は 3 月 3 日になり、何かが起きたことを示すものは何もないまま数値が返ってきます。
@@ -330,7 +330,7 @@ fn parse_date(line: int, value: string)
 
       <h2 class="ak-h" id="you-don-t-even-have-to-write-the-types">型を書く必要すらない<a class="ak-anchor" href="#you-don-t-even-have-to-write-the-types" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        形がすでに OpenAPI の仕様や TypeScript の宣言ファイルにあるなら、そこから Glyph の型を生成します。推論された実体のないものではなく、コミットされ、grep できる実際の <code>type</code> 宣言で、それぞれにディスクリプタが付きます。
+        形がすでに OpenAPI の仕様や TypeScript の宣言ファイルにあるなら、そこから Glyph の型を生成します。コミットされ、grep できる <code>type</code> 宣言で、それぞれにディスクリプタが付きます。
       </p>
       <div class="two-up fit">
         <div class="code term">
@@ -375,21 +375,21 @@ match Customer.parse(webhook_body) {
           <code>glyph gen dts</code> には <code>.d.ts</code> ファイルを指定するか、上の例のようにインストール済みの npm パッケージを名前で指定します。<code>node_modules</code> からパッケージ自身の宣言のエントリを解決し、import して使うコミット用の型を書き出します。
         </p>
         <p>
-          現在生成されるもの：<code>gen dts</code> は、パッケージが export する <code>interface</code> と <code>type</code> の宣言を読みます。<code>declare namespace</code> の木の中にあるもの（修飾なしの相互参照はスコープを通じて解決されます）や、<code>index</code> のバレルが再 export している隣のファイルにあるもの（エントリの <code>.d.ts</code> と、相対パスで import されるすべての <code>.d.ts</code> をたどります）も含みます。ジェネリックはそのまま第一級として保たれます。<code>interface Page&lt;T&gt;</code> は <code>type Page&lt;T&gt;</code> として生成され、各要素を存在だけでなく型引数の型として検証するディスクリプタが付きます。別名付きの再 export や <code>export * as</code> による再 export は、ファイルごとの束縛マップを通じて解決されます。安全にできない唯一のケース、つまり到達可能な 2 つのファイルで型名が衝突する場合は、間違った形を黙って束縛するのではなく<em>注記で警告</em>します。生成器が届かないものについては、境界をまたぐ形を手書きするか、<code>extern_ts</code> の抜け道を使ってください。
+          現在生成されるもの：<code>gen dts</code> は、パッケージが export する <code>interface</code> と <code>type</code> の宣言を読みます。<code>declare namespace</code> の木の中にあるもの（修飾なしの相互参照はスコープを通じて解決されます）や、<code>index</code> のバレルが再 export している隣のファイルにあるもの（エントリの <code>.d.ts</code> と、相対パスで import されるすべての <code>.d.ts</code> をたどります）も含みます。ジェネリックはそのまま第一級として保たれます。<code>interface Page&lt;T&gt;</code> は <code>type Page&lt;T&gt;</code> として生成され、各要素を型引数の型として検証するディスクリプタが付きます。別名付きの再 export や <code>export * as</code> による再 export は、ファイルごとの束縛マップを通じて解決されます。安全にできない唯一のケース、つまり到達可能な 2 つのファイルで型名が衝突する場合は、<em>注記で警告</em>します。生成器が届かないものについては、境界をまたぐ形を手書きするか、<code>extern_ts</code> の抜け道を使ってください。
         </p>
         <p>
-          再生成は冪等なので、仕様の変更はきれいでレビューしやすい差分になります。生成は<strong>ワイヤに忠実</strong>です。文字列の enum は文字列リテラルユニオン（<code>"free" | "pro"</code>）として生成されるので、<code>parse</code> は値が文字列であることだけでなくメンバーかどうかを検査し、それに対する <code>match</code> は <code>else</code> なしで網羅的になります。<code>integer</code> のフィールドは <code>int</code> になるので、普通の number なら通るワイヤ上の <code>3.5</code> は <code>parse</code> で失敗します。Glyph に正確な対応形がない構文（判別子のないユニオン）は、実際のデータを拒否してしまうバリデータを出力するのではなく、絞り込んで<em>注記を出力</em>します。生成されたレコードには <code>@open</code> も付くので、<code>parse</code> は宣言されたすべてのフィールドを検証しつつ、API があとから追加したフィールドを許容します。<code>additionalProperties: false</code> を指定したスキーマは厳格なままです。Glyph のレコードはデフォルトで厳格で、これは手書きのレコードでも使う、grep できる宣言側のマーカーと同じものです。レコードの意味は何も変わりません。
+          再生成は冪等なので、仕様の変更はきれいでレビューしやすい差分になります。生成は<strong>ワイヤに忠実</strong>です。文字列の enum は文字列リテラルユニオン（<code>"free" | "pro"</code>）として生成されるので、<code>parse</code> はメンバーかどうかを検査し、それに対する <code>match</code> は <code>else</code> なしで網羅的になります。<code>integer</code> のフィールドは <code>int</code> になるので、普通の number なら通るワイヤ上の <code>3.5</code> は <code>parse</code> で失敗します。Glyph に正確な対応形がない構文（判別子のないユニオン）は、絞り込んで<em>注記を出力</em>します。そのためバリデータは正しいデータを受け付けます。生成されたレコードには <code>@open</code> も付くので、<code>parse</code> は宣言されたすべてのフィールドを検証しつつ、API があとから追加したフィールドを許容します。<code>additionalProperties: false</code> を指定したスキーマは厳格なままです。Glyph のレコードはデフォルトで厳格で、これは手書きのレコードでも使う、grep できる宣言側のマーカーと同じものです。レコードの意味は何も変わりません。
         </p>
         <p>
-          ジェネリック型も検証されます。<code>Paginated&lt;T&gt;</code> には、型引数を受け取る <code>parse</code> を持つディスクリプタが付きます。<code>Paginated.parse&lt;User&gt;(body)</code> は <code>items</code> の各エントリを、存在だけでなく<em><code>User</code> として</em>検査し、<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> も同じように絞り込みます。これはモジュールの境界をまたいでも成り立ちます。<code>Paginated&lt;T&gt;</code> をあるファイルで定義し、別のファイルに <code>import</code> しても、そこでの <code>Paginated.parse&lt;User&gt;(body)</code> と <code>is Paginated&lt;User&gt;</code> は各要素を <code>User</code> として検査します。コンパイラは呼び出し箇所の型引数から要素ごとの検査を組み立てるので、ジェネリック型がどのファイルにあっても検証内容は変わりません。
+          ジェネリック型も検証されます。<code>Paginated&lt;T&gt;</code> には、型引数を受け取る <code>parse</code> を持つディスクリプタが付きます。<code>Paginated.parse&lt;User&gt;(body)</code> は <code>items</code> の各エントリを<em><code>User</code> として</em>検査し、<code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> も同じように絞り込みます。これはモジュールの境界をまたいでも成り立ちます。<code>Paginated&lt;T&gt;</code> をあるファイルで定義し、別のファイルに <code>import</code> しても、そこでの <code>Paginated.parse&lt;User&gt;(body)</code> と <code>is Paginated&lt;User&gt;</code> は各要素を <code>User</code> として検査します。コンパイラは呼び出し箇所の型引数から要素ごとの検査を組み立てるので、ジェネリック型がどのファイルにあっても検証内容は変わりません。
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-          できないこと：ディスクリプタが対応するのは、ほとんどのペイロードを構成する形です。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと null 許容のフィールド、そして特定のインスタンス化をしたジェネリック型です。Glyph が生成していない型（import するだけの外部パッケージや <code>.d.ts</code>）は型検査されますが、生成するまではディスクリプタを持ちません。生成は今ではインストール済みのパッケージに対する 1 つのコマンド（<code>glyph gen dts &lt;package&gt;</code>。パッケージが export するトップレベルのインターフェースと型エイリアスが対象）で済みます。この境界は意図的なものです。Glyph が出力していない型は実行時の検証を約束できないので、パッケージごとにオプトインし、その結果はビルドのたびに作り出されるのではなく、コミットされて grep できます。</p></div>
+          ディスクリプタが対応するのは、ほとんどのペイロードを構成する形です。オブジェクト、プリミティブ、配列、参照、省略可能なフィールドと null 許容のフィールド、そして特定のインスタンス化をしたジェネリック型です。Glyph が生成していない型（import するだけの外部パッケージや <code>.d.ts</code>）は型検査されますが、生成するまではディスクリプタを持ちません。生成は今ではインストール済みのパッケージに対する 1 つのコマンド（<code>glyph gen dts &lt;package&gt;</code>。パッケージが export するトップレベルのインターフェースと型エイリアスが対象）で済みます。この境界は意図的なものです。Glyph が出力していない型は実行時の検証を約束できないので、パッケージごとにオプトインし、その結果をコミットします。</p></div>
 
       <h2 class="ak-h" id="the-database-is-a-boundary-too">データベースも境界<a class="ak-anchor" href="#the-database-is-a-boundary-too" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        データベースから読んだ行は、リクエストボディとまったく同じ意味で信頼できません。リクエストボディに使うのと同じ <code>.parse</code> で行を検証します。
+        データベースから読んだ行は、リクエストボディと同じ意味で信頼できません。リクエストボディに使うのと同じ <code>.parse</code> で行を検証します。
       </p>
       <div class="two-up">
         <div class="code">
@@ -424,10 +424,10 @@ if (row.done === true) { ... }   // never runs
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">std/sqlite と、0 か 1 の真偽値</span></summary><div class="body">
         <p>
-          データベースから読んだ行は、リクエストボディとまったく同じ意味で信頼できません。データベースのスキーマとコードが想定する行の形は食い違うことがあり、キャスト（<code>row as Task</code>）はそれを覆い隠します。Node 組み込みの SQLite の上に作られた DB モジュール <code>std/sqlite</code> は、この点を徹底しています。クエリは <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> を返すので、まず検証しない限り行を <code>Task</code> として扱う方法はありません。
+          データベースから読んだ行は、リクエストボディと同じ意味で信頼できません。データベースのスキーマとコードが想定する行の形は食い違うことがあり、キャスト（<code>row as Task</code>）はそれを覆い隠します。Node 組み込みの SQLite の上に作られた DB モジュール <code>std/sqlite</code> は、この点を徹底しています。クエリは <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> を返すので、まず検証しない限り行を <code>Task</code> として扱う方法はありません。
         </p>
         <p>
-          これは本番に出がちなバグを検出します。SQLite には真偽値の型がないので、<code>done</code> 列は整数の <code>0</code> か <code>1</code> として返ってきます。行を <code>bool</code> のフィールドを持つレコードにキャストすると、<code>task.done === true</code> は黙って決して true になりません。Glyph では保存用の形とドメインの形は別の型で、その間の対応付けは目に見える 1 行です。
+          これはよく本番に出てしまうバグを検出します。SQLite には真偽値の型がないので、<code>done</code> 列は整数の <code>0</code> か <code>1</code> として返ってきます。行を <code>bool</code> のフィールドを持つレコードにキャストすると、<code>task.done === true</code> は黙って決して true になりません。Glyph では保存用の形とドメインの形は別の型で、その間の対応付けは読める 1 行です。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><ellipse cx="8" cy="3.8" rx="5" ry="1.9"/><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8M3 8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9"/></svg><p>
@@ -537,7 +537,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">仕様から型付きのクライアントとサーバーのコードを生成する機能はすでに提供済み</span> <a class="chip" href="/answers/codegen/">クライアントとサーバーを見る</a></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">タイムスタンプと期間はどちらも <code>number</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>日付については、厳格さこそが機能のすべてで、それはパースの段階で終わります。<code>parse_iso</code> はエポックからのミリ秒を返すので、タイムスタンプと期間はどちらも <code>number</code> で、一方をもう一方に足すのを止めるものはありません。専用の日付型を入れるかどうかは今後の判断で、小さな判断ではありません。</p>
+                <p>日付については、厳格さはパースの段階で終わります。<code>parse_iso</code> はエポックからのミリ秒を返すので、タイムスタンプと期間はどちらも <code>number</code> で、一方をもう一方に足すのを止めるものはありません。専用の日付型はより大きな判断で、今後に残しています。</p>
               </div></details>
             </li>
           </ul>

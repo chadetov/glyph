@@ -1,7 +1,7 @@
 ---
 title: 関数の間で可変の状態をどう共有するか · Glyph
 description: Glyph には可変のグローバル変数がありません。共有状態は std/store に置きます。モジュールレベルの const で、書き込みは get、set、update だけなので、1 回の検索で見つかります。
-source_hash: 7601b7514d2c9de8
+source_hash: 01fba61f7f49edd3
 prev: /answers/react-not-yet/ | &larr; 前へ | React で Glyph がまだできないことは？
 next: /answers/language/ | 次へ &rarr; | これは本物の言語ですか。それとも穴だらけのおもちゃですか。
 ---
@@ -60,11 +60,11 @@ src/tasks.glyph:16:  tasks.update(fn(cur...
 
       <h2 class="ak-h" id="why-a-store-and-not-a-mutable-global">なぜ可変のグローバルではなくストアなのか<a class="ak-anchor" href="#why-a-store-and-not-a-mutable-global" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        これは意図的な設計です。Glyph は <code>mut</code> をローカルの代入に限定し、モジュールの束縛を <code>const</code> にしています。書き込み可能なグローバルがあちこちにあることこそ、状態を推論しにくく、<em>見つけ</em>にくくする原因だからです。
+        これは意図的な設計です。Glyph は <code>mut</code> をローカルの代入に限定し、モジュールの束縛を <code>const</code> にしています。書き込み可能なグローバルがあちこちにあると、状態を推論しにくく、<em>見つけ</em>にくくなるからです。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>束縛は動かない</b>ストアはどちらのルールも緩めません。<code>const s</code> の束縛は不変で、中の値は <code>set</code>/<code>update</code> を通じてしか変わりません。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>構文ではなくライブラリ</b>つまり共有状態は<strong>新しい構文ではなくライブラリ</strong>として提供されます（線形型もなく、変更のルールも弱めていません）。変更はプログラム全体に散らばらず、監査済みの 1 か所に収まります。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>構文ではなくライブラリ</b>つまり共有状態は<strong>ライブラリ</strong>として提供され、変更は監査済みの 1 か所に収まります。</li>
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
         TypeScript と共通の注意点が 1 つあります。空のコレクションは要素の型を推論できないので、明示的な型引数を渡してください：<code>create&lt;Array&lt;Task&gt;&gt;([])</code>。スカラーのストア（<code>create(0)</code>）は問題なく推論されます。

@@ -146,9 +146,7 @@
       "id": "h-958da8f0",
       "kind": "html",
       "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
-      "tr": "",
-      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "was_tr": "隣にある <code>package-lock.json</code> もコミットすれば、新しくクローンしたリポジトリは、その後に出たものではなく、テストしたツールチェーンでビルドされます。"
+      "tr": "隣にある <code>package-lock.json</code> もコミットすれば、新しくクローンしたリポジトリは、テストしたツールチェーンでビルドされます。"
     },
     {
       "id": "h-ff0a175d",
@@ -214,9 +212,7 @@
       "id": "h-b5f61e25",
       "kind": "html",
       "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "",
-      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "was_tr": "1 行を書き換えて <code>npm install</code> を実行します。ソースコードには触れませんし、アップグレードが完了したふりもしません。その後にビルドすることが肝心です。取り込んだばかりのリリースは、あなたのコードがまだ出会っていない判断を下してよいことになっているからです。"
+      "tr": "1 行を書き換えて <code>npm install</code> を実行します。ソースコードには触れません。その後にビルドしてください。取り込んだばかりのリリースは、あなたのコードがまだ出会っていない判断を下すことがあります。"
     },
     {
       "id": "h-3b711bf0",
@@ -252,9 +248,7 @@
       "id": "h-0dc811ec",
       "kind": "html",
       "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "",
-      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "was_tr": "この分担は今では偶然ではなくルールです。<code>--version</code>、<code>--help</code>、<code>--explain</code> と同じく、フラグはツールに作用し、サブコマンドはあなたのコードに作用します。"
+      "tr": "この分担は今ではルールです。<code>--version</code>、<code>--help</code>、<code>--explain</code> と同じく、フラグはツールに作用し、サブコマンドはあなたのコードに作用します。"
     },
     {
       "id": "h-a371bfac",
@@ -290,9 +284,7 @@
       "id": "h-2c0383b3",
       "kind": "html",
       "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
-      "tr": "",
-      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "was_tr": "<b>成功したとは主張しない</b>また、更新が成功したとまでは主張しません。npm は取得できなかった <code>optionalDependency</code> を飛ばしたまま 0 で終了することがあり、実際に Glyph のリリースがプラットフォーム用のバイナリなしで出荷されたことがありました。そのため最後の行では成功を断言せず、確認方法として <code>glyph --version</code> を示します。"
+      "tr": "<b>成功したとは主張しない</b>また、更新が成功したとまでは主張しません。npm は取得できなかった <code>optionalDependency</code> を飛ばしたまま 0 で終了することがあり、実際に Glyph のリリースがプラットフォーム用のバイナリなしで出荷されたことがありました。そのため最後の行は、確認方法として <code>glyph --version</code> を示します。"
     },
     {
       "id": "h-b55f380c",
@@ -328,9 +320,7 @@
       "id": "h-3fb574a0",
       "kind": "html",
       "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "was_tr": "<code>glyph --update</code> はグローバルな npm インストールのコンパイラそのものを更新し、それ以外の方法で入ったコンパイラについては、推測せずに報告します。"
+      "tr": "<code>glyph --update</code> はグローバルな npm インストールのコンパイラそのものを更新し、それ以外の方法で入ったコンパイラについては実行すべきコマンドを表示します。"
     },
     {
       "id": "h-5db269e9",
@@ -360,9 +350,7 @@
       "id": "h-5b953c63",
       "kind": "html",
       "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "was_tr": "<code>glyph --update</code> は npm を呼び出してその終了コードを読むので、npm が終了したことはわかっても、<code>PATH</code> 上のバイナリが求めたバージョンであることまではわかりません。そのため、成功したと言う代わりに <code>glyph --version</code> を示します。"
+      "tr": "<code>glyph --update</code> は npm を呼び出してその終了コードを読みます。そのため npm が終了したことはわかっても、<code>PATH</code> 上のバイナリが求めたバージョンであることまではわかりません。だから <code>glyph --version</code> を示します。"
     }
   ]
 }

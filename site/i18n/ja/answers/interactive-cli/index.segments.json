@@ -146,9 +146,7 @@
       "id": "h-073102aa",
       "kind": "html",
       "en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>.",
-      "tr": "",
-      "was_en": "<b>No final newline</b>Input that ends without a final newline still hands back that last line once before <code>None</code>, so the last row of a file with no trailing newline is not silently dropped.",
-      "was_tr": "<b>最後の改行なし</b>最後の改行なしで終わる入力も、<code>None</code> の前にその最後の行を一度返すので、末尾に改行のないファイルの最終行が黙って捨てられることはありません。"
+      "tr": "<b>最後の改行なし</b>最後の改行なしで終わる入力も、<code>None</code> の前にその最後の行を一度返します。"
     },
     {
       "id": "h-19f6ad49",
@@ -166,9 +164,7 @@
       "id": "h-88b61078",
       "kind": "html",
       "en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest. Called first, it still returns all of stdin.",
-      "tr": "",
-      "was_en": "<code>read_to_string</code> drains the same buffer, so the two compose: <code>read_line</code> for a header and then <code>read_to_string</code> for the body gives you the rest, not a second copy and not an empty string. Called first, it still returns all of stdin.",
-      "was_tr": "<code>read_to_string</code> は同じバッファから読み出すので、2 つは組み合わせられます。ヘッダを <code>read_line</code> で読んでからボディを <code>read_to_string</code> で読むと、2 つ目のコピーでも空文字列でもなく、残りの部分が得られます。最初に呼べば、従来どおり stdin 全体を返します。"
+      "tr": "<code>read_to_string</code> は同じバッファから読み出すので、2 つは組み合わせられます。ヘッダを <code>read_line</code> で読んでからボディを <code>read_to_string</code> で読むと、残りの部分が得られます。最初に呼べば、stdin 全体を返します。"
     },
     {
       "id": "h-dbb27136",
@@ -180,9 +176,7 @@
       "id": "h-20d0db76",
       "kind": "html",
       "en": "200,000 piped lines are counted in about 20ms, so reading a line at a time costs no throughput.",
-      "tr": "",
-      "was_en": "200,000 piped lines are counted in about 20ms, so reading a line at a time is not a throughput tradeoff.",
-      "was_tr": "パイプで渡した 200,000 行を数えるのに約 20ms しかかからないので、1 行ずつ読んでもスループットが犠牲になることはありません。"
+      "tr": "パイプで渡した 200,000 行を数えるのに約 20ms しかかかりません。1 行ずつ読んでもスループットは落ちません。"
     },
     {
       "id": "h-b55f380c",

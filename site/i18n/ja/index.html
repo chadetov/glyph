@@ -1,7 +1,7 @@
 ---
 title: Glyph: AI エージェントのための、TypeScript にコンパイルされる型付き言語
 description: Glyph は TypeScript にコンパイルされる静的型付き言語です。AI エージェントが書いたコードを、推測に頼らずに読み、検証し、変更できるように設計されています。
-source_hash: 8067686638e78b9c
+source_hash: 0945ecae6a06f71a
 head: |
   <meta name="keywords" content="glyph, glyph language, プログラミング言語, typescript, トランスパイラ, AI エージェント, llm" />
   <link rel="stylesheet" href="/catches.css" />
@@ -161,7 +161,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
           <li>
             <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">影響を受ける呼び出し元はどれですか？</a></h3>
             <p class="fq-a">
-              <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、そしてフィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは検索されずに <code>unindexed</code> に挙がるので、そこが空ならすべてのファイルが読まれたということです。
+              <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、フィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは <code>unindexed</code> に挙がります。そこが空なら、すべてのファイルが読まれています。
             </p>
             <div class="code">
               <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

@@ -1,7 +1,7 @@
 ---
 title: 根拠 · このサイトの各主張をどう検証しているか · Glyph
 description: このサイトの各主張をどう検証しているか：catches の fixture とその背後にある CI のゲート、比較対象の TypeScript の設定、そして 1 つのケースを再現する方法。
-source_hash: 22fcc8a3d8e611cf
+source_hash: 8aadc88a38a0e47d
 next_steps: |
   記録の残り
   おすすめ | /catches/ | catches | 検出できるもの | すべてのケース：TypeScript のコード、Glyph のコード、エラー、そしてツールを揃えた TypeScript なら検出できたかどうか。 | すべてのケースを見る
@@ -19,7 +19,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">fixture</h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> の下の各ディレクトリには、<code>ts.ts</code>、<code>glyph.glyph</code>、そしてそれぞれが何をするかを記した <code>case.toml</code> があります。<code>scripts/check_catches.py</code> は CI で実行されます。コンパイルできない TypeScript のプログラムでは何も証明できないので、すべての <code>ts.ts</code> が <code>tsc --strict</code> を通ることを要求し、Glyph のほうはケースの種類に応じて検査します。{{catches:breakdown}} ゲートが検査する種類ごとに見ると、次のとおりです。
+          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> の下の各ディレクトリには、<code>ts.ts</code>、<code>glyph.glyph</code>、そしてそれぞれが何をするかを記した <code>case.toml</code> があります。<code>scripts/check_catches.py</code> は CI で実行されます。コンパイルできない TypeScript のプログラムでは何も証明できないので、すべての <code>ts.ts</code> が <code>tsc --strict</code> を通ることを要求します。Glyph のほうはケースの種類に応じて検査します。{{catches:breakdown}} ゲートが検査する種類ごとに見ると、次のとおりです。
         </p>
       </div>
 
@@ -40,12 +40,12 @@ next_steps: |
 
       <div class="detail">
         <p>
-          示せなくなったケースは、手加減して残すのではなく削除します。<a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches の README</a> に、削除した 6 件とその理由が載っています。そのうち 1 件は <code>tsc</code> でも検出できると判明したもので、別の 1 件は TypeScript のほうが値を <code>any</code> として受け取っていたから成り立っていただけでした。
+          示せなくなったケースは削除します。<a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches の README</a> に、削除した 6 件とその理由が載っています。そのうち 1 件は <code>tsc</code> でも検出できると判明したもので、別の 1 件は TypeScript のほうが値を <code>any</code> として受け取っていたから成り立っていただけでした。
         </p>
 
         <h2 class="block-label">比較対象の TypeScript</h2>
         <p>
-          各ケースには、最も厳しく設定した TypeScript のプロジェクトならそのミスを検出できたかどうかも記されています。「TypeScript なら検出できるか」のタグはここから来ています。「最も厳しく設定した」とは、<code>tsc --strict</code> に、それをさらに厳しくするすべてのオプションを加え、typescript-eslint も実行する構成です。ゲートは実行のたびにパッケージを新しくインストールし（TypeScript 6、eslint 9、typescript-eslint 8、tsx 4、最新の <code>@types/node</code>）、ネットワークがなければ飛ばすのではなく失敗します。
+          各ケースには、すべて設定した TypeScript のプロジェクトならそのミスを検出できたかどうかも記されています。「TypeScript なら検出できるか」のタグはここから来ています。「すべて設定した」とは、<code>tsc --strict</code> に、それをさらに厳しくするすべてのオプションを加え、typescript-eslint も実行する構成です。ゲートは実行のたびにパッケージを新しくインストールします（TypeScript 6、eslint 9、typescript-eslint 8、tsx 4、最新の <code>@types/node</code>）。ネットワークがなければ失敗します。
         </p>
       </div>
 
@@ -122,16 +122,16 @@ glyph check: 1 error(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label">このサイトのコード例はコンパイルできる</h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> は CI で実行され、このサイトにある単独で成り立つ Glyph のコード例（<code>module</code> で始まり、何かを宣言しているもの）と、ドキュメントや <code>llms.txt</code> にあるものをすべてコンパイルします。失敗することを意図したコード例は、出すエラーの名前を書かなければならず、まさにそのエラーを出さなければなりません。React や npm パッケージが必要なコード例は、それらのパッケージの実際の型に対してコンパイルされます。断片は数えたうえで飛ばし、その件数を出力するので、飛ばした割合は見えるままです。
+          <code>scripts/check_docs_compile.py</code> は CI で実行され、このサイトにある単独で成り立つ Glyph のコード例（<code>module</code> で始まり、何かを宣言しているもの）と、ドキュメントや <code>llms.txt</code> にあるものをすべてコンパイルします。失敗することを意図したコード例は、出すエラーの名前を書かなければならず、まさにそのエラーを出さなければなりません。React や npm パッケージが必要なコード例は、それらのパッケージの実際の型に対してコンパイルされます。断片は飛ばし、スクリプトはその件数を出力します。
         </p>
 
         <h2 class="block-label">まだ検出できないもの</h2>
         <p>
-          <code>gap</code> のケース {{catches:gap-cases}} 件は、それぞれの gap 番号とともに<a href="/catches/#not-yet">検出できるもののページ</a>に載っています。Glyph でアプリを作って見つかった穴はすべて台帳 <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> にあります。そこでは角括弧の印だけが現在の状態を表し（<code>[FIXED]</code>、<code>[HALF FIXED]</code>、未解決なら印なし）、未解決の項目の最後の再現が 5 リリース以上前だと <code>scripts/check_gaps.py</code> が CI を失敗させます。
+          <code>gap</code> のケース {{catches:gap-cases}} 件は、それぞれの gap 番号とともに<a href="/catches/#not-yet">検出できるもののページ</a>に載っています。Glyph でアプリを作って見つかった穴はすべて台帳 <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> にあります。各項目の角括弧の印が状態を表します。<code>[FIXED]</code>、<code>[HALF FIXED]</code>、未解決なら印なしです。未解決の項目の最後の再現が 5 リリース以上前だと、<code>scripts/check_gaps.py</code> が CI を失敗させます。
         </p>
 
         <h2 class="block-label">リリースに Breaking の印を付ける方法</h2>
         <p>
-          前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。その判定は、影響を受ける最小のプログラムを書き、公開済みの前のリリースと新しいバイナリで実行して、終了コードを比べることで行います。リリースノートの文言から推測するのではありません。0.1.99 より前のリリースはこの方法で確認していないので、印のないものは安全なのではなく、未確認ということです。記録は<a href="/versions/">バージョンのページ</a>にあります。
+          前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。影響を受ける最小のプログラムを両方のバージョンで実行し、終了コードを比べます。0.1.99 より前のリリースは確認していません。記録は<a href="/versions/">バージョンのページ</a>にあります。
         </p>
       </div>

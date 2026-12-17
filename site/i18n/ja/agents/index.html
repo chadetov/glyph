@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。12 個のツールを持つ MCP サーバー、コマンドラインから使える同じクエリ、赤いビルドを直すための glyph check --agent。
-source_hash: 19fd0ee4816d88ea
+source_hash: feb12f373173940d
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、12 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -97,7 +97,7 @@ next_steps: |
 
         <h2 class="block-label">編集の前に：何が壊れるか</h2>
         <p>
-          <code>examples/apps/csvql</code> は 11 ファイルからなる CSV クエリエンジンで、4 つのケースを持つユニオン <code>Value</code> があります。5 つ目のケースを追加するとどうなるかを聞くと、<code>glyph_impact</code> は 4 ファイルにある 10 か所の <code>match</code> を一覧します。8 か所が <code>WILL_FAIL</code>、2 か所が <code>ABSORBS</code> で、後者は catch-all のアームが新しいケースを飲み込み、コンパイルが通り続ける箇所です。実際にケースを追加すると、ちょうどその 8 か所で 8 つの <code>E0200</code> エラーが出ます。飲み込む 2 か所は何も言わないままなので、答えにはそれらが名指しされています。
+          <code>examples/apps/csvql</code> は 11 ファイルからなる CSV クエリエンジンで、4 つのケースを持つユニオン <code>Value</code> があります。5 つ目のケースを追加するとどうなるかを聞くと、<code>glyph_impact</code> は 4 ファイルにある 10 か所の <code>match</code> を挙げます。8 か所が <code>WILL_FAIL</code>、2 か所が <code>ABSORBS</code> です。後者は、catch-all のアームが新しいケースを飲み込み、コンパイルが通り続ける箇所です。実際にケースを追加すると、その 8 か所でちょうど 8 つの <code>E0200</code> エラーが出ます。飲み込む 2 か所はエラーを出しません。だから答えがそれらを名指しします。
         </p>
       </div>
 
@@ -165,7 +165,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">影響を受ける呼び出し元はどれですか？</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、そしてフィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは検索されずに <code>unindexed</code> に挙がるので、そこが空ならすべてのファイルが読まれたということです。
+            <code>glyph_references</code> はシンボルへのすべての辺を関係ごとに分けます。<code>CALLS</code>、呼び出し以外の使用を表す <code>REFERENCES</code>、フィールドについて聞いたときの <code>FIELD_ACCESS</code> です。<code>value::is_null</code> は 2 つのファイルから 7 回呼ばれています。パースできないファイルは <code>unindexed</code> に挙がります。そこが空なら、すべてのファイルが読まれています。
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

@@ -1,7 +1,7 @@
 ---
 title: ここから始める · 10 分で書く最初の Glyph プログラム · Glyph
 description: npx で Glyph のプロジェクトを作り、実行し、わざと壊して、コンパイラのエラーを読んで直します。所要時間は 10 分で、グローバルには何もインストールしません。
-source_hash: afa9668b9f2c7e17
+source_hash: 492a960ee69f5d89
 prev: / | &larr; ホーム | エージェントが気づかれずに壊すことのできない TypeScript
 next: /answers/verifiability/ | 次へ &rarr; | エージェントがコードを気づかれずに壊すのを、何が防ぐのか
 next_steps: |
@@ -44,7 +44,7 @@ cd hello</pre>
 
       <div class="detail">
         <h2 class="block-label">2 &middot; 作られたものを見る</h2>
-        <p><code>glyph init</code> は実行できる雛形を作ります。中身は <code>src/main.glyph</code>、<code>src/.types/README.md</code>（型付きの npm パッケージならここには何も要らず、このディレクトリは型を同梱しないパッケージのためのものだと説明しています）、<code>package.json</code>、<code>.gitignore</code>、そしてコーディングエージェントが自分で読む 2 つのファイルです。<code>AGENTS.md</code> は言語リファレンスの全体として <code>glyph llms</code> を案内し、<code>.mcp.json</code> は <code>glyph mcp</code> を登録します。これでエージェントは、型や参照を検索して探す代わりにコンパイラに問い合わせられます。既存のプロジェクトでは、<code>glyph agents</code> がこの 2 つを書き出します。<code>package.json</code> はコンパイラ、<code>typescript</code>、<code>tsx</code> を <code>devDependencies</code> でバージョン固定しているので、プロジェクトを clone した人は誰でも、グローバルインストールなしに <code>npm install</code> だけでビルドできます。</p>
+        <p><code>glyph init</code> は実行できる雛形を作ります。中身は <code>src/main.glyph</code>、<code>src/.types/README.md</code>、<code>package.json</code>、<code>.gitignore</code>、<code>.vscode/extensions.json</code>、そしてコーディングエージェントが自分で読む 2 つのファイルです。<code>src/.types/</code> ディレクトリは型を同梱しない npm パッケージのためのもので、README は型付きのパッケージならここには何も要らないと説明しています。<code>.vscode/extensions.json</code> があるので、フォルダを開くと VS Code が Glyph の拡張機能を勧めます。<code>AGENTS.md</code> は言語リファレンスの全体として <code>glyph llms</code> を案内し、<code>.mcp.json</code> は <code>glyph mcp</code> を登録します。これでエージェントは型や参照をコンパイラに問い合わせられます。既存のプロジェクトでは、<code>glyph agents</code> がこの 2 つを書き出します。<code>package.json</code> はコンパイラ、<code>typescript</code>、<code>tsx</code> を <code>devDependencies</code> でバージョン固定しているので、プロジェクトを clone した人は誰でも、グローバルインストールなしに <code>npm install</code> だけでビルドできます。</p>
         <p><code>src/main.glyph</code> を開いてください。hello world です。</p>
       </div>
       <div class="code">
@@ -157,6 +157,6 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="detail">
         <p>
-          これが基本のループです。書いて、実行し、何かがおかしければ、コードを出荷した後ではなく出荷する前に、何がどうおかしいのかをコンパイラが正確に教えてくれます。
+          これが基本のループです。書いて、実行します。何かがおかしければ、コードを出荷する前に、何がどうおかしいのかをコンパイラが教えてくれます。
         </p>
       </div>

@@ -1,0 +1,449 @@
+---
+title: Warum Glyph requested || 3 und eine verirrte 0 in JSX ablehnt · Glyph
+description: In JavaScript prüfen || und ! auf Truthiness. So wird eine 0 zum Default, und ein None besteht einen Test. Warum Glyph ein bool verlangt und was das für JSX heißt.
+source_hash: f3dad55ccaa873fe
+next_steps: |
+  Wie es weitergeht
+  Empfohlen | /start/ | start | Glyph installieren und ein Programm ausführen | Installieren, Projekt anlegen, ausführen, absichtlich kaputtmachen, den Fehler lesen. Etwa zehn Minuten. | Hier anfangen
+  /diary/ | file | Mehr aus dem Tagebuch | Ein Beitrag pro Designentscheidung, neueste zuerst.
+  /versions/2026-12/#0.1.220 | file | Die Release Notes zu 0.1.220 | Die Regel, die Migrationstabelle und die Messung der Breaking Changes.
+---
+      <p class="q-eyebrow">Tagebuch &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Warum Glyph <code>requested || 3</code> und eine verirrte <code>0</code> in JSX ablehnt</h1>
+
+      <p class="short-answer">
+        In JavaScript nehmen <code>&amp;&amp;</code>, <code>||</code> und <code>!</code> jeden Wert und prüfen, ob er truthy ist. TypeScript behält diese Regel bei. Seit 0.1.220 verlangt Glyph auf jeder Seite ein <code>bool</code>, und seit 0.1.224 weiß sein Checker, dass ein Vergleich eines liefert. Dieser Beitrag zeigt die Bugs, die uns dazu gebracht haben, den Fall in JSX, in dem wir <code>&amp;&amp;</code> sogar mit einem <code>bool</code> ablehnen, was es gebrochen hat und was der Checker noch nicht sieht.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Drei Bugs, die TypeScript akzeptiert</h2>
+        <p>
+          Glyph kompiliert diese Operatoren zu denselben Operatoren in TypeScript, und bis 0.1.219 akzeptierte es jeden Operanden, den TypeScript akzeptiert. Der erste Bug ist der Default, der eine Null verschluckt. Wer null Elemente anfordert, bekommt drei:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">price.glyph</span>
+<pre data-check="expect-error E0264">module price
+
+import std/io
+
+fn quantity(requested: number) -&gt; number {
+  return requested || 3
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println("${quantity(0)}")
+  io.println("${quantity(5)}")
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.219, glyph check (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.219, glyph run (Exit 0)</span>
+<pre>3
+5</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc --strict</code> lässt es durch, weil <code>number || number</code> eine <code>number</code> ist und an den Typen nichts falsch ist. Der Fehler steckt im Wert: JavaScript liest <code>0</code> als false, also ersetzt <code>||</code> ihn.
+        </p>
+        <p>
+          Der zweite Bug ist ein Test auf einem Objekt. Glyphs <code>Option</code> ist zur Laufzeit ein Objekt, <code>{ tag, value }</code>, und jedes Objekt ist truthy, auch <code>None</code>. Also ist <code>!d</code> false, egal was <code>d</code> enthält:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">discount.glyph</span>
+<pre data-check="expect-error E0264">module discount
+
+import std/io
+import std/option { Option, Some, None }
+
+fn has_no_discount(d: Option&lt;number&gt;) -&gt; bool {
+  return !d
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let none: Option&lt;number&gt; = None
+  io.println("${has_no_discount(none)}")
+  io.println("${has_no_discount(Some(10))}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.219, glyph run (Exit 0)</span>
+<pre>false
+false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Beide Zeilen geben <code>false</code> aus, und unter 0.1.219 besteht das Programm <code>check</code> samt <code>tsc</code>. Den dritten Bug haben die meisten React-Entwickler mindestens einmal ausgeliefert. <code>count &amp;&amp; &lt;span/&gt;</code> ist <code>0</code>, wenn der Zähler null ist, und React rendert eine Zahl:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">zero.mjs, mit react 18 und react-dom 18</span>
+<pre>import React from "react";
+import { renderToString } from "react-dom/server";
+const h = React.createElement;
+for (const count of [0, 3]) {
+  console.log(renderToString(h("div", null, count &amp;&amp; h("span", null, count, " unread"))));
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ node zero.mjs</span>
+<pre>&lt;div&gt;0&lt;/div&gt;
+&lt;div&gt;&lt;span&gt;3&lt;!-- --&gt; unread&lt;/span&gt;&lt;/div&gt;</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Keiner der drei ist in TypeScript ein Typfehler, und keiner kann einer sein, ohne zu ändern, was die Operatoren akzeptieren. Genau diese Änderung hat Glyph vorgenommen.
+        </p>
+
+        <h2 class="block-label">Die Regel</h2>
+        <p>
+          Ab 0.1.220 muss jeder Operand von <code>&amp;&amp;</code> und <code>||</code>, der Operand von <code>!</code> und die <code>cond</code> eines JSX-<code>&lt;if&gt;</code> ein <code>bool</code> sein. Alles andere ist E0264. Wir hätten den Operanden ablehnen und es dabei belassen können. Wer den Fehler liest, meinte aber meist einen bestimmten Test, also schreibt die Hilfe ihn aus:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0264] Error: typecheck: `requested` is of type `number`, and `||` takes `bool` operands
+   ╭─[ price:6:10 ]
+   │
+ 6 │   return requested || 3
+   │          ────┬────  
+   │              ╰────── `requested` is of type `number`, and `||` takes `bool` operands
+   │ 
+   │ Help: Write the test out: `requested != 0`. JavaScript reads `0` as false, so `||` replaces a real `0` with its right side.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264 (or run `glyph --explain E0264`)
+───╯
+
+[E0264] Error: typecheck: `3` is of type `number`, and `||` takes `bool` operands
+   ╭─[ price:6:23 ]
+   │
+ 6 │   return requested || 3
+   │                       ┬  
+   │                       ╰── `3` is of type `number`, and `||` takes `bool` operands
+   │ 
+   │ Help: A literal is not a condition. For a default, `??` gives one to a value that can be absent (a `Nullable`); for a test, compare with `==`.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264 (or run `glyph --explain E0264`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Stand <code>||</code> für einen Default, ist der Fix, zu sagen, dass der Wert fehlen kann. Eine <code>Nullable&lt;number&gt;</code> mit <code>??</code> behält eine <code>0</code>, die der Aufrufer übergeben hat:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fixed.glyph</span>
+<pre>module fixed
+
+import std/io
+import std/nullable
+
+fn quantity(requested: Nullable&lt;number&gt;) -&gt; number {
+  return requested ?? 3
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println("${quantity(nullable.of(0))}")
+  io.println("${quantity(nullable.none())}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph run (Exit 0)</span>
+<pre>0
+3</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Die Hilfe hängt vom Typ des Operanden ab. Bei einer <code>Option</code> sagt sie, warum der Test nie funktionieren konnte, und schreibt das <code>match</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0264] Error: typecheck: `d` is of type `Option&lt;number&gt;`, and `!` takes a `bool`
+   ╭─[ discount:7:11 ]
+   │
+ 7 │   return !d
+   │           ┬  
+   │           ╰── `d` is of type `Option&lt;number&gt;`, and `!` takes a `bool`
+   │ 
+   │ Help: An `Option` is an object, which JavaScript reads as true even when it is `None`. `match` on it to test which it is: `match d { Some(v) =&gt; ..., None =&gt; ... }`.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264 (or run `glyph --explain E0264`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">discount.glyph, umgeschrieben</span>
+<pre>module discount
+
+import std/io
+import std/option { Option, Some, None }
+
+fn has_no_discount(d: Option&lt;number&gt;) -&gt; bool {
+  return match d {
+    Some(pct) =&gt; false,
+    None =&gt; true,
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let none: Option&lt;number&gt; = None
+  io.println("${has_no_discount(none)}")
+  io.println("${has_no_discount(Some(10))}")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph run (Exit 0)</span>
+<pre>true
+false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Für einen <code>string</code> schreibt die Hilfe <code>s != ""</code>, für einen <code>bigint</code> <code>b != 0n</code>. Eine Menge von String-Literalen ohne <code>""</code>, etwa <code>"read" | "write"</code>, bekommt eine andere Meldung: Jeder Wert darin ist truthy, also besteht der Test immer, und die Hilfe fragt nach dem Vergleich, der gemeint war.
+        </p>
+
+        <h2 class="block-label">Bedingtes Rendern, und der Fall, den wir trotzdem ablehnen</h2>
+        <p>
+          Die Regel gilt für JSX-Kinder. Hier ist die verirrte <code>0</code> von oben, in Glyph geschrieben:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">unread.glyph</span>
+<pre data-check="needs-react expect-error E0264">module unread
+
+pub component Unread(props: { count: number }) {
+  return &lt;div&gt;
+    {props.count &amp;&amp; &lt;span&gt;{props.count} unread&lt;/span&gt;}
+  &lt;/div&gt;
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.219, glyph check (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0264] Error: typecheck: `{props.count &amp;&amp; ...}` renders conditionally with `&amp;&amp;`; JSX in Glyph does that with `&lt;if&gt;`
+   ╭─[ unread:5:6 ]
+   │
+ 5 │     {props.count &amp;&amp; &lt;span&gt;{props.count} unread&lt;/span&gt;}
+   │      ────────────────────────┬───────────────────────  
+   │                              ╰───────────────────────── `{props.count &amp;&amp; ...}` renders conditionally with `&amp;&amp;`; JSX in Glyph does that with `&lt;if&gt;`
+   │ 
+   │ Help: Write `&lt;if cond={props.count != 0}&gt;...&lt;/if&gt;`, which renders its children when the condition holds and nothing otherwise. The condition is of type `number`, which this `&amp;&amp;` would render as `0`.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264 (or run `glyph --explain E0264`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Die naheliegende Fassung der Regel hört hier auf: <code>{n &amp;&amp; ...}</code> ablehnen, wenn <code>n</code> kein <code>bool</code> ist, und <code>{flag &amp;&amp; ...}</code> durchlassen, da ein <code>bool</code> nicht als <code>0</code> rendern kann. Das haben wir abgelehnt. Glyph hatte schon einen Weg, bedingt zu rendern, das Element <code>&lt;if&gt;</code>. <code>&amp;&amp;</code> für Booleans zu erlauben, würde zwei Schreibweisen für dieselbe Sache lassen. Mit zweien findet eine Suche nach <code>&lt;if</code> nur einen Teil des bedingten Renderns einer Komponente. Jede Stelle zu finden, die etwas tut, ist eine der Eigenschaften, um die die Sprache gebaut ist. Ein mit <code>&amp;&amp;</code> geschriebenes Kind wird also abgelehnt, egal wie seine Bedingung lautet:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flag.glyph</span>
+<pre data-check="needs-react expect-error E0264">module flag
+
+pub component Banner(props: { show: bool }) {
+  return &lt;div&gt;
+    {props.show &amp;&amp; &lt;p&gt;Saved&lt;/p&gt;}
+  &lt;/div&gt;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.220, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0264] Error: typecheck: `{props.show &amp;&amp; ...}` renders conditionally with `&amp;&amp;`; JSX in Glyph does that with `&lt;if&gt;`
+   ╭─[ flag:5:6 ]
+   │
+ 5 │     {props.show &amp;&amp; &lt;p&gt;Saved&lt;/p&gt;}
+   │      ─────────────┬────────────  
+   │                   ╰────────────── `{props.show &amp;&amp; ...}` renders conditionally with `&amp;&amp;`; JSX in Glyph does that with `&lt;if&gt;`
+   │ 
+   │ Help: Write `&lt;if cond={props.show}&gt;...&lt;/if&gt;`, which renders its children when the condition holds and nothing otherwise.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264 (or run `glyph --explain E0264`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der Wert ist hier nicht falsch, und die Meldung behauptet das auch nicht. Sie nennt die eine Schreibweise. In einem Attributwert wie <code>disabled={a &amp;&amp; b}</code> ist <code>&amp;&amp;</code> ein gewöhnlicher Operator, und nur seine Operanden werden beurteilt. Das umgeschriebene <code>Unread</code> besteht unter 0.1.220 beide Prüfungen:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">unread.glyph, umgeschrieben</span>
+<pre data-check="needs-react">module unread
+
+pub component Unread(props: { count: number }) {
+  return &lt;div&gt;
+    &lt;if cond={props.count != 0}&gt;
+      &lt;span&gt;{props.count} unread&lt;/span&gt;
+    &lt;/if&gt;
+  &lt;/div&gt;
+}</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Auch ein Vergleich muss ein <code>bool</code> sein</h2>
+        <p>
+          Die Regel in 0.1.220 hatte ein Loch, das sie nicht vergrößerte, aber auch nicht schloss. Glyphs Checker gab dem Ergebnis von <code>==</code>, <code>&lt;</code> und den anderen Vergleichen keinen Typ. Als Operand von <code>&amp;&amp;</code> war das harmlos, da ein Vergleich zur Laufzeit ein Boolean ist. Überall sonst hatte der Checker nichts, womit er vergleichen konnte, und nur <code>tsc</code> bemerkte einen Fehlgebrauch:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cmp.glyph</span>
+<pre data-check="expect-error E0204">module cmp
+
+pub fn matches(a: number, b: number) -&gt; number {
+  let n: number = a == b
+  return n
+}
+
+pub fn label(a: number, b: number) -&gt; string {
+  let same = a == b
+  return same.to_string()
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.223, glyph check (Exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'boolean' is not assignable to type 'number'.
+   ╭─[ cmp:4:3 ]
+   │
+ 4 │   let n: number = a == b
+   │   ───────────┬──────────  
+   │              ╰──────────── Type 'boolean' is not assignable to type 'number'.
+   │ 
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+[TS2339] Error: tsc: Property 'to_string' does not exist on type 'boolean'.
+    ╭─[ cmp:10:10 ]
+    │
+ 10 │   return same.to_string()
+    │          ───────┬──────  
+    │                 ╰──────── Property 'to_string' does not exist on type 'boolean'.
+    │ 
+    │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+────╯
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Das stammt aus einem vollständigen <code>check</code>. Unter <code>check --no-tsc</code>, das auch der Editor ausführt, gab 0.1.223 <code>no diagnostics</code> aus und endete mit Exit 0. 0.1.224 typisiert jeden Vergleich und jedes <code>!</code> als <code>bool</code>, und Glyphs eigener Checker lehnt dieselbe Datei ab:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.224, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `bool`
+   ╭─[ cmp:4:19 ]
+   │
+ 4 │   let n: number = a == b
+   │                   ───┬──  
+   │                      ╰──── type mismatch: expected `number`, found `bool`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+[E0210] Error: typecheck: type `bool` has no field `to_string`; did you mean `toString`?
+    ╭─[ cmp:10:10 ]
+    │
+ 10 │   return same.to_string()
+    │          ───────┬──────  
+    │                 ╰──────── type `bool` has no field `to_string`; did you mean `toString`?
+    │ 
+    │ Help: Check the member name for a typo. `bool` is a JavaScript boolean, so its members are the ones TypeScript's library declares for it and no others.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+────╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der zweite Fehler hängt an 0.1.223. Diese Version gab <code>bool</code> die Member, die TypeScripts Bibliothek für einen JavaScript-Boolean deklariert. Ein fehlender Member ist also E0210, und der knapp verfehlte Name wird vorgeschlagen.
+        </p>
+        <p>
+          Die schwierigere Frage war das Ergebnis von <code>&amp;&amp;</code> und <code>||</code>. Die einfache Antwort ist immer <code>bool</code>, und wir haben sie nach einem Versuch verworfen. <code>requested || 3</code> sind schon zwei E0264, und zur Laufzeit ist es eine <code>number</code>. Als <code>bool</code> typisiert, zog es noch einen dritten Fehler nach sich, "expected <code>number</code>, found <code>bool</code>": derselbe Fehler zweimal gemeldet, beim zweiten Mal mit einem Typ, den das Programm nie hatte. Also sind <code>a &amp;&amp; b</code> und <code>a || b</code> nur dann ein <code>bool</code>, wenn beide Operanden es sind. Andernfalls bleibt das Ergebnis offen. 0.1.224 meldet bei <code>price.glyph</code> weiterhin genau die zwei E0264.
+        </p>
+
+        <h2 class="block-label">Was es kostete</h2>
+        <p>
+          0.1.220 ist als Breaking markiert, unter <code>check --no-tsc</code> und unter dem vollständigen <code>check</code>. TypeScript akzeptiert jedes Programm, das diese Regel ablehnt, also kann ein Build, der unter 0.1.219 grün war, beim Upgrade rot werden. <code>price.glyph</code> zeigt es: Exit 0 in beiden Modi von 0.1.219, Exit 1 in beiden Modi von 0.1.220. Die Release Notes halten einen Lauf über die 404 Testprogramme fest, die das Projekt für diese Art Messung pflegt: Zwei änderten sich, und beide sind Testprogramme für genau diesen Bug. Keine der 32 Beispielanwendungen änderte sich. Die Migration ist der Hilfetext, und die Notes zu 0.1.220 enthalten eine Tabelle davon nach Operandentyp.
+        </p>
+        <p>
+          0.1.224 ist nur unter <code>--no-tsc</code> als Breaking markiert. Jede Ablehnung, die es hinzufügt, hat <code>tsc</code> schon am selben Ausdruck ausgesprochen: <code>cmp.glyph</code> endet mit 0 unter dem <code>check --no-tsc</code> von 0.1.223 und mit 1 unter dem von 0.1.224, und mit 1 unter dem vollständigen <code>check</code> in beiden. Auch 0.1.223 ist als Breaking markiert, für die <code>bool</code>-Member oben und für einen Member-Zugriff auf einem unbeschränkten Typparameter. Seine Notes listen, welche dieser Ablehnungen von TypeScript stammen und welche von Glyph selbst.
+        </p>
+
+        <h2 class="block-label">Was noch offen ist</h2>
+        <p>
+          Ein Operand, den der Checker nicht typisieren kann, wird nicht beurteilt. Das betrifft einen Wert aus einem npm-Paket, den ein vollständiger <code>check</code> an <code>tsc</code> übergibt, und das Ergebnis von Arithmetik, die Glyphs Checker noch nicht typisiert. Das JavaScript-Idiom für eine gerade Zahl kompiliert also weiterhin, unter 0.1.229, mit <code>tsc</code> oder ohne:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arith.glyph</span>
+<pre>module arith
+
+pub fn is_even(n: number) -&gt; bool {
+  return !(n % 2)
+}
+
+pub fn is_even_direct(n: number) -&gt; bool {
+  let rest = n % 2
+  return !rest
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.229, glyph check --no-tsc (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Für eine ganze Zahl liefert es die richtige Antwort. Es ist aber genau die Form, die die Regel ausgeschrieben haben will, als <code>n % 2 == 0</code>, und ein <code>let rest = n % 2</code> gefolgt von <code>!rest</code> geht ebenfalls durch. Arithmetik zu typisieren, ist in der Release-Roadmap eingeplant. Sobald der Checker weiß, dass <code>n % 2</code> eine <code>number</code> ist, gilt die Operandenregel dafür wie für jeden anderen.
+        </p>
+        <p>
+          Die Regel selbst, mit ihren Ausnahmen, ist D99 in der <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Spezifikation</a>, und E0264 steht in der <a href="https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264">Fehlerreferenz</a>. Die Release Notes zu <a href="/versions/2026-12/#0.1.220">0.1.220</a>, <a href="/versions/2026-12/#0.1.223">0.1.223</a> und <a href="/versions/2026-12/#0.1.224">0.1.224</a> sagen, was jedes Release geändert hat. Jede Ausgabe oben stammt aus dem veröffentlichten Paket, mit <code>npx -y @glyphlang/glyph@0.1.N</code> und <code>tsc</code> 6.0.3. Die JSX-Beispiele liefen gegen <code>@types/react</code> 18.3.32.
+        </p>
+      </div>

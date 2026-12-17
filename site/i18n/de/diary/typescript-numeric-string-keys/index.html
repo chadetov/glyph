@@ -1,0 +1,594 @@
+---
+title: Warum TypeScript v["1e+21"] akzeptiert und v["1e21"] ablehnt · Glyph
+description: Ein Array nimmt in TypeScript einen String-Schlüssel nur, wenn String(Number(s)) === s gilt. Wie Glyph Index-Schlüssel selbst prüft, und welche Ablehnung es verwarf.
+source_hash: efdce863a3ca1b3d
+next_steps: |
+  Wie es weitergeht
+  Empfohlen | /start/ | start | Glyph installieren und ein Programm ausführen | Installieren, Projekt anlegen, ausführen, absichtlich kaputtmachen, den Fehler lesen. Etwa zehn Minuten. | Hier anfangen
+  /diary/ | file | Mehr aus dem Tagebuch | Ein Beitrag pro Designentscheidung, neueste zuerst.
+  /versions/2026-12/#0.1.199 | file | Die Release Notes zu 0.1.199 | Was ausgeliefert wurde, mit den Proben und der Messung der Breaking Changes.
+---
+      <p class="q-eyebrow">Tagebuch &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Warum TypeScript <code>v["1e+21"]</code> akzeptiert und <code>v["1e21"]</code> ablehnt</h1>
+
+      <p class="short-answer">
+        TypeScript lässt dich ein Array nur dann mit einem String indizieren, wenn dieser String genau so aussieht, wie JavaScript die Zahl ausgibt, für die er steht. Glyph kompiliert zu TypeScript und überließ Index-Schlüssel früher <code>tsc</code>. Seit 0.1.199 prüft es jeden Index-Schlüssel selbst, beim Lesen und Schreiben, nach derselben Regel. Dieser Beitrag zeigt, wie diese Regel festgelegt wurde, eine Option, die wir verworfen haben, und den Fix am emittierten Code, der in 0.1.200 folgte.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Die Regel, die TypeScript nutzt</h2>
+        <p>
+          Hier sind neun Schreibzugriffe in ein <code>string[]</code>, geprüft mit <code>tsc</code> 6.0.3 unter <code>--strict</code>. Die ersten fünf werden akzeptiert. Die letzten vier sind TS7015.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">keys.ts</span>
+<pre>const v: string[] = ["a", "b"];
+
+v["0"] = "x";
+v["1.5"] = "x";
+v["1e+21"] = "x";
+v["NaN"] = "x";
+v["Infinity"] = "x";
+
+v["01"] = "x";
+v["1e3"] = "x";
+v["-0"] = "x";
+v["1e21"] = "x";</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 keys.ts (exit 2)</span>
+<pre>ts/keys.ts(9,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(10,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(11,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(12,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Ein String-Schlüssel auf einem Array gilt als numerischer Index, wenn er ein numerischer Name ist: Wandle ihn in eine Zahl und zurück in einen String um, und du bekommst denselben String. Im Code: <code>String(Number(s)) === s</code>. Node zeigt die Hin- und Rückumwandlung für jeden Schlüssel oben:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">jeder Schlüssel, dann String(Number(key)), dann ob sie übereinstimmen</span>
+<pre>"0"         -&gt; 0         true
+"1.5"       -&gt; 1.5       true
+"1e+21"     -&gt; 1e+21     true
+"NaN"       -&gt; NaN       true
+"Infinity"  -&gt; Infinity  true
+"01"        -&gt; 1         false
+"1e3"       -&gt; 1000      false
+"-0"        -&gt; 0         false
+"1e21"      -&gt; 1e+21     false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>"1e21"</code> scheitert, weil JavaScript diese Zahl als <code>"1e+21"</code> ausgibt. <code>"-0"</code> scheitert, weil <code>String(-0)</code> <code>"0"</code> ist. <code>"NaN"</code> und <code>"Infinity"</code> bestehen, weil JavaScript genau diese Strings für diese Werte ausgibt. Nichts davon ist ein Fehler von TypeScript: Ein Objektschlüssel ist zur Laufzeit immer ein String, und <code>v["1e+21"]</code> und <code>v[1e21]</code> benennen dieselbe Property, während <code>v["1e21"]</code> eine andere benennt.
+        </p>
+        <p>
+          Bei einer Map, deren Schlüssel eine Union von Strings sind, ist die Prüfung einfacher: Der Schlüssel muss einer davon sein.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mode.ts</span>
+<pre>type Mode = "read" | "write";
+const m: Record&lt;Mode, number&gt; = { read: 0, write: 0 };
+
+m["write"] = 1;
+m["exec"] = 1;</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 mode.ts (exit 2)</span>
+<pre>ts/mode.ts(5,1): error TS7053: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Warum Glyph den Schlüssel selbst prüft</h2>
+        <p>
+          Glyph ist eine Sprache, die zu TypeScript kompiliert. <code>glyph build</code> und <code>glyph check</code> lassen <code>tsc --strict</code> über die Ausgabe laufen, also wurde ein falscher Schlüssel am Ende immer gefangen. Hier ist derselbe Map-Schreibzugriff in Glyph unter 0.1.198, dem letzten Release, das den Schlüssel <code>tsc</code> überließ:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">perms.glyph</span>
+<pre data-check="expect-error E0204">module perms
+
+type Mode = "read" | "write"
+
+pub fn grant(m: Record&lt;Mode, number&gt;) -&gt; void {
+  mut m["exec"] = 2
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.198, glyph check (Exit 1)</span>
+<pre>[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   ╭─[ perms:6:7 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │       ┬  
+   │       ╰── Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Das ließ zwei Probleme. Das erste: Nicht jede Prüfung führt <code>tsc</code> aus. <code>glyph check --no-tsc</code> gibt es, weil es schnell ist, und auch der Language Server in deinem Editor prüft ohne <code>tsc</code>. Beide sagten hier nichts. Das zweite: <code>tsc</code> beurteilt das TypeScript, das Glyph emittiert, also beschreibt seine Meldung diesen Code. Ein Lesezugriff zeigt das deutlicher als ein Schreibzugriff:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">settings.glyph</span>
+<pre data-check="expect-error E0204">module settings
+
+type Mode = "read" | "write"
+
+pub fn lookup(u: Record&lt;Mode, unknown&gt;) -&gt; unknown {
+  return u["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.198, glyph check (Exit 1; mit --no-tsc Exit 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   ╭─[ settings:6:12 ]
+   │
+ 6 │   return u["exec"]
+   │            ───┬──  
+   │               ╰──── Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          In dieser Zeile gibt es kein Argument. Glyph kompiliert einen Index-Lesezugriff zu einem Aufruf, <code>__glyph_index(u, "exec")</code>. So wirft ein Lesezugriff hinter das Ende eines Arrays einen <code>RangeError</code>, der den Index nennt. Einfaches JavaScript würde <code>undefined</code> zurückgeben und irgendwo später scheitern. <code>tsc</code> hat recht, dass der Schlüssel falsch ist, und beschreibt den Fehler mit einer Funktion, die du nie geschrieben hast.
+        </p>
+        <p>
+          Um Schlüssel selbst zu prüfen, brauchte es zuerst eine Sache. Bis 0.1.184 kannte Glyphs eigener Checker den Typ eines Index-Lesezugriffs überhaupt nicht, also gab es nichts, womit ein Schlüssel oder ein Element verglichen werden konnte. Das hier kompilierte in 0.1.183 unter <code>--no-tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">names.glyph</span>
+<pre data-check="expect-error E0204">module names
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  return xs[0]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.183, glyph check --no-tsc (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.184, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ names:4:10 ]
+   │
+ 4 │   return xs[0]
+   │          ──┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.184 gab <code>xs[i]</code> auf einem <code>Array&lt;E&gt;</code> den Typ <code>E</code> und <code>m[k]</code> auf einem <code>Record&lt;K, V&gt;</code> den Typ <code>V</code>. Die Schlüsselprüfung in 0.1.199 baut auf demselben Code auf.
+        </p>
+
+        <h2 class="block-label">Welcher Fehler gemeldet wird</h2>
+        <p>
+          Glyph hatte schon einen Fehler zu Map-Lesezugriffen. E0224 lehnt <code>m[k]</code> auf einem <code>Record&lt;K, V&gt;</code> ab, weil der Schlüssel fehlen kann, und verweist auf <code>record.get</code>, das eine <code>Option</code> zurückgibt. Falsche Schlüssel in E0224 aufzunehmen, war die erste Option, und wir haben sie verworfen: Ein Schlüssel, der fehlen kann, und ein Schlüssel außerhalb des Schlüsseltyps der Map sind verschiedene Fehler mit verschiedenen Fixes. Ein neuer Fehlercode war die zweite Option, ebenfalls verworfen, weil der Fix derselbe ist wie bei jedem anderen Typkonflikt: Übergib einen Wert des deklarierten Typs. Ein falscher Schlüssel ist also E0204, der Fehler für Typkonflikte, am Schlüssel unterstrichen, mit einer Notiz, die den Schlüsseltyp nennt.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc perms.glyph (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ perms:6:9 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Das gilt für einen Schlüssel in einer Variablen genauso wie für ein Literal. Ein <code>string</code>, der von außen kommt, ist kein <code>Mode</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flags.glyph</span>
+<pre data-check="expect-error E0204">module flags
+
+type Mode = "read" | "write"
+
+pub fn set_from_input(m: Record&lt;Mode, number&gt;, key: string) -&gt; void {
+  mut m[key] = 1
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `string`
+   ╭─[ flags:6:9 ]
+   │
+ 6 │   mut m[key] = 1
+   │         ─┬─  
+   │          ╰─── type mismatch: expected `Mode`, found `string`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Ist ein Lesezugriff in beiderlei Hinsicht falsch, werden beide Fehler gemeldet, da zwei Fixes nötig sind:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+type Mode = "read" | "write"
+
+pub fn count(m: Record&lt;Mode, number&gt;) -&gt; number {
+  return m["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ both:6:12 ]
+   │
+ 6 │   return m["exec"]
+   │            ───┬──  
+   │               ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+[E0224] Error: typecheck: `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   ╭─[ both:6:10 ]
+   │
+ 6 │   return m["exec"]
+   │          ────┬────  
+   │              ╰────── `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   │ 
+   │ Help: Use `record.get(map, "key")`, which returns `Option&lt;V&gt;` so the absent case has somewhere to go. `record.has` tests for the key alone.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0224 (or run `glyph --explain E0224`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Mit tsc Schlüssel für Schlüssel übereinstimmen</h2>
+        <p>
+          Eine Prüfung, die vor <code>tsc</code> läuft, muss mit ihm übereinstimmen. Lehnt sie einen Schlüssel ab, den <code>tsc</code> akzeptiert, bricht sie ein korrektes Programm. Lässt sie einen Schlüssel durch, den <code>tsc</code> ablehnt, bist du wieder bei der Meldung über den Helfer. Bei Arrays war die Frage also, welche Strings als Zahlen zählen.
+        </p>
+        <p>
+          Die erste Fassung der Prüfung fragte, ob sich der String als endliche Zahl parsen lässt. Das ist in beide Richtungen falsch. Sie lehnt <code>"Infinity"</code> und <code>"NaN"</code> ab, die <code>tsc</code> akzeptiert, und lässt <code>"01"</code>, <code>"1e3"</code> und <code>"-0"</code> durch, die <code>tsc</code> ablehnt. Wir haben sie durch TypeScripts eigenen Test ersetzt, <code>String(Number(s)) === s</code>. Das im Compiler zu tun, heißt, eine Zahl exakt so zu formatieren wie JavaScript (wo der Exponent beginnt, das <code>+</code> in <code>1e+21</code>). Rusts Float-Formatierung folgt anderen Regeln, also trägt der Compiler eine eigene Kopie der JavaScript-Regeln. Ein Tabellentest hält jeden Schlüssel aus dem ersten Abschnitt neben dem Urteil, das <code>tsc</code> 6.0.3 dazu fällt.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cells.glyph</span>
+<pre data-check="expect-error E0204">module cells
+
+pub fn fill(v: Array&lt;string&gt;) -&gt; void {
+  mut v["1e+21"] = "x"
+  mut v["1e21"] = "x"
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198, glyph check --no-tsc (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check --no-tsc (Exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ cells:5:9 ]
+   │
+ 5 │   mut v["1e21"] = "x"
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Index an array with a number. To look a value up by a string, keep it in a `Record` map.
+   │ 
+   │ Note: an array is indexed by a number
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Zeile 4 besteht und Zeile 5 wird abgelehnt, dieselbe Trennung wie bei <code>tsc</code>. Ein Array akzeptiert auch einen String, der einen seiner eigenen Member nennt, etwa <code>v["length"]</code>, weil <code>tsc</code> das tut.
+        </p>
+
+        <h2 class="block-label">Ein Schlüssel, zwei Urteile</h2>
+        <p>
+          Beim Bau der Schlüsselprüfung kam ein Problem zum Vorschein, das älter ist als sie. Der Helfer, zu dem ein Lesezugriff kompiliert, ist so deklariert:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph-prelude.d.ts, wie 0.1.199 es emittiert</span>
+<pre>/// A bounds-checked read (G30). Typed to preserve exactly what `c[k]` would
+/// have, so wrapping an index changes when it fails and not what it is.
+declare function __glyph_index&lt;C, K extends keyof C&gt;(container: C, index: K): C[K];</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Der Kommentar stimmt nicht für jeden Schlüssel. <code>keyof string[]</code> enthält keine numerischen Strings, und <code>keyof Record&lt;string, V&gt;</code> ist <code>string</code> ohne <code>number</code>. Ein Lesezugriff über den Helfer lehnt also Schlüssel ab, die ein direktes <code>c[k]</code> akzeptiert. Ein Schreibzugriff wird als einfache Zuweisung emittiert und hat dieses Problem nicht. Derselbe Schlüssel auf demselben Array, geschrieben und dann gelesen:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+pub fn put(v: Array&lt;string&gt;) -&gt; void {
+  mut v["0"] = "x"
+}
+
+pub fn get(v: Array&lt;string&gt;) -&gt; unknown {
+  return v["0"]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">das TypeScript, das 0.1.199 dafür emittiert</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return __glyph_index(v, "0");
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (Exit 1; mit --no-tsc Exit 0)</span>
+<pre>[TS2345] Error: tsc: Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   ╭─[ rows:8:12 ]
+   │
+ 8 │   return v["0"]
+   │            ─┬─  
+   │             ╰─── Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Einfaches TypeScript akzeptiert beide, dazu einen Zahlenschlüssel auf einem <code>Record&lt;string, V&gt;</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">direct.ts: tsc --strict --noEmit --target es2022 direct.ts endet mit Exit 0 ohne Ausgabe</span>
+<pre>const v: string[] = ["a"];
+const rs: Record&lt;string, unknown&gt; = {};
+
+v["0"] = "x";
+const a: string = v["0"];
+rs[1] = "y";
+const b: unknown = rs[1];
+console.log(a, b);</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Es gab zwei Wege, das konsistent zu machen. Der erste war, Glyphs Checker diese Schlüssel beim Lesen ablehnen zu lassen. Dann käme der Fehler wenigstens früh, am Schlüssel, im Editor. Das ist die kleinere Änderung, und wir haben sie verworfen. Derselbe Schlüssel auf demselben Array würde dann beim Schreiben akzeptiert und beim Lesen abgelehnt, und die Ablehnung entspräche nichts, was TypeScript ablehnt. Ihr einziger Grund wäre unser eigener Helfer. Wir haben 0.1.56 und 0.1.57 damit verbracht, Prüfungen zu entfernen, deren Ergebnis davon abhing, wie man eine Union importiert hatte. Eine Regel, deren Antwort davon abhängt, ob du den Slot liest oder schreibst, ist dieselbe Art von Defekt.
+        </p>
+        <p>
+          Der zweite Weg, ausgeliefert in 0.1.200, war, den Helfer zu reparieren. Bevor wir ihn schrieben, legten wir vier Bedingungen fest, die er erfüllen musste:
+        </p>
+        <ul>
+          <li>Der emittierte Lesezugriff akzeptiert genau die Schlüssel, die <code>c[k]</code> unter <code>--strict</code> akzeptiert, und hat denselben Typ.</li>
+          <li><code>c</code> und <code>k</code> werden jeweils einmal ausgewertet, in der Reihenfolge des Quellcodes.</li>
+          <li>Die Bereichsprüfung bei Arrays läuft weiterhin.</li>
+          <li>Ein Test schickt eine Tabelle von Containern (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, ein Record-Typ) und Schlüsseln zweimal durch <code>tsc</code>, als direktes <code>c[k]</code> und als emittierten Lesezugriff, und verlangt von beiden dasselbe Urteil und denselben Typ. <code>"exec"</code> auf einem <code>Record&lt;Mode, V&gt;</code> steht in der Tabelle und muss abgelehnt bleiben.</li>
+        </ul>
+        <p>
+          Es gab zwei mögliche Implementierungen: Overloads am Helfer, oder den Schlüssel durch eine eigene Prüffunktion schicken. Overloads wurden zuerst versucht, und die Tabelle lehnte sie ab: Sie akzeptierten <code>"exec"</code> auf einem <code>Record&lt;Mode, V&gt;</code> und <code>v["01"]</code> auf einem Array, die ein direkter Lesezugriff beide ablehnt. Also emittiert 0.1.200 einen Lesezugriff als direkten Lesezugriff, und nur der Schlüssel läuft durch die Prüfung, die ihn mit seinem eigenen Typ zurückgibt. <code>tsc</code> beurteilt den Lesezugriff dann genau so wie <code>c[k]</code>, und dieselbe Datei besteht:
+        </p>
+      </div>
+
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">das TypeScript, das 0.1.200 für rows.glyph emittiert</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return v[__glyph_key(v, "0")];
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Die Tabelle wuchs auf 7 Container mal 31 Schlüssel, darunter ein Tupel und ein <code>ReadonlyArray</code>, und sie läuft in der Testsuite. Eine spätere Änderung am Helfer, die einer Zelle ein anderes Urteil gibt, lässt den Build scheitern.
+        </p>
+
+        <h2 class="block-label">Was es kostete</h2>
+        <p>
+          0.1.199 ist als Breaking markiert: Es lehnt Programme ab, die 0.1.198 akzeptiert hat. Das stellen wir fest, indem wir beide Versionen auf dieselbe Datei ansetzen. <code>perms.glyph</code> oben endet mit 0 unter dem <code>check --no-tsc</code> von 0.1.198 und mit 1 unter dem von 0.1.199. Unter dem vollständigen <code>check</code> endet es unter beiden mit 1, vorher mit TS7053 und danach mit E0204. Ein Projekt, dessen Build <code>tsc</code> ausführt, war bei diesen Programmen also schon rot. Geändert hat sich, dass die schnelle Prüfung und der Editor es jetzt sagen und der Fehler auf den Schlüssel zeigt. Die Release Notes halten einen Lauf über die 379 Testprogramme fest, die das Projekt dafür pflegt. Kein Programm änderte seinen Exit-Status zwischen den beiden Versionen.
+        </p>
+        <p>
+          0.1.184, das Index-Lesezugriffe typisierte, war auf dieselbe Weise breaking, nur unter <code>--no-tsc</code>. 0.1.200 erweiterte, was ein Lesezugriff akzeptiert, und der Lauf beider Versionen fand ein Programm, das es ablehnt und 0.1.199 akzeptiert hatte. Der alte Helfer ließ einen literalen Index hinter dem Ende eines Tupels durch, ein direkter Lesezugriff nicht:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error TS2493">module pair
+
+type Pair = extern_ts("[number, string]")
+
+pub fn third(t: Pair) -&gt; unknown {
+  return t[2]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199, glyph check (Exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200, glyph check (Exit 1)</span>
+<pre>[TS2493] Error: tsc: Tuple type 'Pair' of length '2' has no element at index '2'.
+   ╭─[ pair:6:12 ]
+   │
+ 6 │   return t[2]
+   │            ┬  
+   │            ╰── Tuple type 'Pair' of length '2' has no element at index '2'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Also ist auch 0.1.200 als Breaking markiert, nur für diesen Fall. <code>check --no-tsc</code> gibt unter beiden Versionen dieselbe Antwort.
+        </p>
+        <p>
+          Es hatte auch eine Nebenwirkung, die wir vor der Auslieferung nicht bemerkt haben. Mit dem direkt emittierten Lesezugriff lief <code>xs["push"](4)</code> als Methode und änderte <code>xs</code> ohne <code>mut</code>. Unter 0.1.199 gab der Helfer die nackte Methode zurück, und ihr Aufruf warf einen <code>TypeError</code>. Keiner der Checker sagte in einer der Versionen etwas. 0.1.202 lehnt den Aufruf einer Methode über einen String-Index ab (E0234), also hat eine Methode eine Schreibweise.
+        </p>
+
+        <h2 class="block-label">Was noch offen ist</h2>
+        <p>
+          Manche Schlüssel werden gar nicht beurteilt. Eine Map mit einem verfeinerten Typ oder einem Typparameter als Schlüssel, ein Schlüsseltyp, den der Checker nicht lesen kann, und ein Schlüssel, dessen Typ der Checker nicht kennt, bleiben <code>tsc</code> überlassen.
+        </p>
+
+        <h2 class="block-label">Probier es aus</h2>
+        <p>
+          Eine Map mit einer Union als Schlüssel, über eine Funktion und direkt beschrieben, dann ausgegeben:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/io
+
+type Mode = "read" | "write"
+
+fn grant(counts: Record&lt;Mode, number&gt;, mode: Mode) -&gt; void {
+  mut counts[mode] = 1
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let counts: Record&lt;Mode, number&gt; = { read: 0, write: 0 }
+  grant(counts, "write")
+  mut counts["read"] = 2
+  for mode, n in counts {
+    io.println("${mode} = ${n}")
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 0)</span>
+<pre>read = 2
+write = 1</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Füge <code>mut counts["exec"] = 1</code> nach der Zeile mit <code>"read"</code> ein und führe es erneut aus:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+    ╭─[ main:15:14 ]
+    │
+ 15 │   mut counts["exec"] = 1
+    │              ───┬──  
+    │                 ╰──── type mismatch: expected `Mode`, found `"exec"`
+    │ 
+    │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+    │ 
+    │ Note: `counts`'s keys are `Mode`
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph run: build failed; 1 diagnostic(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph run</code> braucht installiertes <code>tsx</code> und <code>typescript</code>. <a href="/start/">Loslegen</a> enthält die Installationsschritte. Die Release Notes zu <a href="/versions/2026-11/#0.1.184">0.1.184</a>, <a href="/versions/2026-12/#0.1.199">0.1.199</a>, <a href="/versions/2026-12/#0.1.200">0.1.200</a> und <a href="/versions/2026-12/#0.1.202">0.1.202</a> sagen, was jedes Release geändert hat. Die Regel selbst ist D79 in der <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">Spezifikation</a>.
+        </p>
+      </div>

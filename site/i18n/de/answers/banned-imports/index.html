@@ -1,0 +1,109 @@
+---
+title: Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert? · Glyph
+description: Sperre einen Importpfad in package.json und nenne das Modul, das stattdessen gilt. Der Import ist dann ein Compilerfehler, der auf deinen Wrapper zeigt, auch in extern_ts.
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; Zurück | Ist die Dokumentation, die mein Agent liest, generiert oder von Hand geschrieben und veraltet?
+next: /answers/tooling/ | Weiter &rarr; | Wie sieht es mit Editor, Debugging und Fehlermeldungen aus?
+---
+      <p class="q-eyebrow">26 &middot; Geschützte Bibliotheken</p>
+      <h1 class="q-title">Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert, wenn wir einen Wrapper dafür haben?</h1>
+
+      <p class="short-answer">
+        Ja. Trage den Importpfad unter <code>glyph.banned_imports</code> in <code>package.json</code> ein, zusammen mit dem Modul, das stattdessen gilt. Glyph lehnt dann jeden Import davon an anderer Stelle mit dem Fehler <code>E0115</code> ab. Seine Hilfe nennt deinen Wrapper. Die Prüfung läuft in <code>glyph check</code>, <code>glyph build</code>, im Editor und im MCP-Server.
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Die Regel steht im Manifest des Projekts selbst, und der Fehler sagt, was stattdessen zu schreiben ist.</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">Warum das wichtig ist<a class="ak-anchor" href="#why-it-matters" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Die meisten Codebasen haben ein paar Bibliotheken, die nur auf eine Art benutzt werden sollen. Der HTTP-Client läuft über einen Wrapper, der wiederholt und Auth anhängt. Der Datenbanktreiber läuft über die Query-Schicht. Roher Dateizugriff läuft über ein Storage-Modul, damit Tests es austauschen können.
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Ein Mensch lernt das in seinem ersten Code-Review. Ein Agent nicht. Er hat tausend Projekte gesehen, die <code>axios</code> direkt aufrufen, also schreibt er das. Das Ergebnis kompiliert, besteht die Tests und überspringt die Retry-Logik. Eine Sperre macht aus der Konvention einen Compilerfehler, den der Agent in derselben Schleife liest wie jeden anderen.</p></div>
+
+      <h2 class="ak-h" id="what-you-write">Was du schreibst<a class="ak-anchor" href="#what-you-write" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Jeder Eintrag ordnet einem gesperrten Importpfad den Ersatz zu, optional mit einer Begründung und einer Liste von Modulen, die ihn weiter benutzen dürfen.
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Ein Schlüssel deckt ab, was darunter liegt</b><code>axios</code> sperrt auch <code>axios/lib/core</code>, aber nicht <code>axios-retry</code>. Ein Schlüssel kann ein npm-Paket sein, ein <code>std/</code>-Modul oder ein eigenes Modul.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Der Wrapper darf es benutzen</b>Das Modul, das <code>use</code> nennt, darf den gesperrten Pfad immer importieren. <code>allow_in</code> fügt weitere hinzu, und ein Eintrag, der auf <code>/</code> endet, deckt ein Verzeichnis ab.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>Die Hilfe sagt, was zu tun ist</b>Sie nennt den Ersatz und die Abfrage, die auflistet, was er exportiert. <code>allow_in</code> erwähnt sie nicht. Würde sie dem Agenten erklären, wie er die Sperre aufhebt, wäre die Sperre wertlos.</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">Auch die Hintertür ist abgedeckt<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Mit <code>extern_ts</code> kann ein Modul in rohes TypeScript wechseln. Das ist der naheliegende Weg um eine Sperre herum. Derselbe Specifier in einem <code>extern_ts</code>-Body ist ebenfalls <code>E0115</code>:
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>Ist das Paket auch nicht installiert, ist <code>E0115</code> der einzige Fehler. Das übliche "unresolved import" würde dem Agenten sagen, es zu installieren. Das wäre der falsche Rat.</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">Tippfehler fallen auf<a class="ak-anchor" href="#typos-fail-loudly" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Der Schlüssel <code>glyph</code> hat ein geschlossenes Schema. Ein unbekannter Schlüssel oder ein unbekanntes Feld ist der Fehler <code>E0116</code>. Er wird in <code>package.json</code> am Schlüssel gemeldet, mit seinem JSON-Pfad. So kann <code>banned_import</code> oder <code>alow_in</code> keine Regel unbemerkt abschalten.
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p>Ein <code>use</code>, das kein Modul nennt, ein <code>use</code>, das selbst gesperrt ist, und ein <code>allow_in</code>-Eintrag mit einem Modul, das es nicht gibt, sind ebenfalls <code>E0116</code>. Die vollständige Referenz steht im <a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">Konfigurations-Guide</a>.</p>
+
+      <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>E0115</code> und <code>E0116</code> in <code>glyph check</code>, <code>glyph build</code>, im Language Server und im MCP-Tool <code>glyph_diagnostics</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Editor und MCP-Server lesen <code>package.json</code> neu ein, wenn sich die Datei ändert. Ein Neustart ist nicht nötig.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein verschachteltes Projekt mit eigenem Marker folgt seinem eigenen Schlüssel. Sperren werden nicht vererbt.</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Wo es aufhört</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ein Specifier, der in rohem TypeScript berechnet wird (<code>extern_ts("require(name)")</code>), bleibt unsichtbar. Solche Stellen findest du mit <code>grep extern_ts</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Handgeschriebene <code>.ts</code>-Dateien in einem hybriden Projekt und npm-Code, der das Paket selbst importiert, liegen außerhalb dessen, was Glyph kompiliert.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Eine <code>package.json</code>, die sich nicht parsen lässt, ist kein Projektmarker, also gelten ihre Sperren nicht. Daraus einen Fehler zu machen, ist als Aufgabe erfasst.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Noch listet keine Abfrage die Sperren eines Projekts auf. Ein Agent liest <code>package.json</code> oder trifft auf sie als <code>E0115</code>. Ein Abfrageverb ist als Aufgabe erfasst.</span></span></li>
+          </ul>
+        </section>
+      </div>

@@ -1,0 +1,362 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/react-19-context-and-custom-hooks/index.html",
+  "locale": "de",
+  "source_hash": "1e5d28ac698ca38c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph checks React 19, Context and custom hooks · Glyph",
+      "tr": "Wie Glyph React 19, Context und eigene Hooks prüft · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph knows React's hooks from a table. Why a React 19 project went unchecked, how Context got its types, and why a custom hook needs no keyword.",
+      "tr": "Glyph kennt Reacts Hooks aus einer Tabelle. Warum ein React-19-Projekt ungeprüft blieb, wie Context seine Typen bekam und warum ein eigener Hook kein Schlüsselwort braucht."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Wie es weitergeht"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Empfohlen"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Glyph installieren und ein Programm ausführen"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "Installieren, Projekt anlegen, ausführen, absichtlich kaputtmachen, den Fehler lesen. Etwa zehn Minuten."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "Hier anfangen"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "Mehr aus dem Tagebuch"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "Ein Beitrag pro Designentscheidung, neueste zuerst."
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.title",
+      "kind": "ns.title",
+      "en": "The 0.1.228 release notes",
+      "tr": "Die Release Notes zu 0.1.228"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.desc",
+      "kind": "ns.desc",
+      "en": "Context, the provider, and the breaking-change measurement.",
+      "tr": "Context, der Provider und die Messung der Breaking Changes."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "Tagebuch &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-10d4e1b4",
+      "kind": "html",
+      "en": "How Glyph checks React 19, Context and custom hooks",
+      "tr": "Wie Glyph React 19, Context und eigene Hooks prüft"
+    },
+    {
+      "id": "h-6a207b99",
+      "kind": "html",
+      "en": "Glyph's own checker does not read <code>.d.ts</code> files. It knows React's hooks from a small table, compared against <code>@types/react</code> in CI. Until 0.1.226 that table was written for React 18, so a project created with today's React 19 got its hooks checked only by <code>tsc</code>. This post covers how the table grew to cover 19 and six more hooks, how <code>createContext</code> got a type in 0.1.228, why <code>Context.Consumer</code> is left out on purpose, and why a custom hook needed no new syntax at all.",
+      "tr": "Glyphs eigener Checker liest keine <code>.d.ts</code>-Dateien. Er kennt Reacts Hooks aus einer kleinen Tabelle, die in CI mit <code>@types/react</code> verglichen wird. Bis 0.1.226 war diese Tabelle für React 18 geschrieben. Ein Projekt, das mit dem heutigen React 19 angelegt wurde, bekam seine Hooks also nur von <code>tsc</code> geprüft. Dieser Beitrag zeigt, wie die Tabelle wuchs, um 19 und sechs weitere Hooks abzudecken, wie <code>createContext</code> in 0.1.228 einen Typ bekam, warum <code>Context.Consumer</code> bewusst fehlt und warum ein eigener Hook überhaupt keine neue Syntax brauchte."
+    },
+    {
+      "id": "h-1583e5f1",
+      "kind": "html",
+      "en": "Why a table, and what falls outside it",
+      "tr": "Warum eine Tabelle, und was außerhalb liegt"
+    },
+    {
+      "id": "h-c5cf786f",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and <code>glyph check</code> runs <code>tsc --strict</code> on the output, so a wrong hook call is always caught in a full build. But a good share of checking happens without <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server in your editor, and Glyph's MCP tools. Those run on Glyph's own checker, which has no TypeScript inside it. For React, it holds a table of hook signatures, the way it holds the members of an array, and uses it when the installed <code>@types/react</code> has a major version the table covers.",
+      "tr": "Glyph kompiliert zu TypeScript, und <code>glyph check</code> lässt <code>tsc --strict</code> über die Ausgabe laufen. Ein falscher Hook-Aufruf wird in einem vollständigen Build also immer gefangen. Ein guter Teil der Prüfung läuft aber ohne <code>tsc</code>: <code>glyph check --no-tsc</code>, der Language Server in deinem Editor und Glyphs MCP-Tools. Sie laufen auf Glyphs eigenem Checker, und darin steckt kein TypeScript. Für React hält er eine Tabelle von Hook-Signaturen, so wie er die Member eines Arrays kennt. Er nutzt sie, wenn das installierte <code>@types/react</code> eine Major-Version hat, die die Tabelle abdeckt."
+    },
+    {
+      "id": "h-4d7ab864",
+      "kind": "html",
+      "en": "Any other version gets nothing from Glyph's checker. Here is a <code>useState</code> setter called with the wrong type, under <code>@types/react</code> 17 and the current release, 0.1.229:",
+      "tr": "Jede andere Version bekommt von Glyphs Checker nichts. Hier ist ein <code>useState</code>-Setter, der mit dem falschen Typ aufgerufen wird, unter <code>@types/react</code> 17 und dem aktuellen Release, 0.1.229:"
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229, glyph check --no-tsc (Exit 0)"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229, glyph check (Exit 1)"
+    },
+    {
+      "id": "h-e993f991",
+      "kind": "html",
+      "en": "Until 0.1.226, React 19 was one of those other versions. That mattered more than it sounds, because <code>npm install react</code> installs 19 today (19.3.1 as of this post), and so does any template that does not pin it. Under <code>@types/react</code> 19.3.3, the same file:",
+      "tr": "Bis 0.1.226 war React 19 eine dieser anderen Versionen. Das wog schwerer, als es klingt, denn <code>npm install react</code> installiert heute 19 (19.3.1 zum Zeitpunkt dieses Beitrags), und das tut auch jedes Template, das die Version nicht pinnt. Unter <code>@types/react</code> 19.3.3 dieselbe Datei:"
+    },
+    {
+      "id": "h-ed8bb3a5",
+      "kind": "html",
+      "en": "0.1.225, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.225, glyph check --no-tsc (Exit 0)"
+    },
+    {
+      "id": "h-700e7f14",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.226, glyph check --no-tsc (Exit 1)"
+    },
+    {
+      "id": "h-993fbae1",
+      "kind": "html",
+      "en": "Under <code>@types/react</code> 18.3.32, 0.1.225 already gave that E0211. The two projects differed only in which major version of <code>@types/react</code> they installed.",
+      "tr": "Unter <code>@types/react</code> 18.3.32 lieferte schon 0.1.225 diesen E0211. Die beiden Projekte unterschieden sich nur darin, welche Major-Version von <code>@types/react</code> sie installiert hatten."
+    },
+    {
+      "id": "h-6105eefc",
+      "kind": "html",
+      "en": "One row per major where the declarations differ",
+      "tr": "Eine Zeile pro Major-Version, wo sich die Deklarationen unterscheiden"
+    },
+    {
+      "id": "h-a235066d",
+      "kind": "html",
+      "en": "Most hooks are declared the same way in 18 and 19, so most rows list both. Where 19 changed a declaration, the table has a row per major, and each one is compared in CI with the <code>@types/react</code> version it names. Change either pinned version in a way the table does not match and the build fails, naming the row. One example of a difference: 19 no longer declares <code>useRef()</code> with no argument, so Glyph refuses it there (E0213, as <code>tsc</code> does) and accepts it under 18.",
+      "tr": "Die meisten Hooks sind in 18 und 19 gleich deklariert, also nennen die meisten Zeilen beide. Wo 19 eine Deklaration geändert hat, hat die Tabelle eine Zeile pro Major-Version, und jede wird in CI mit der <code>@types/react</code>-Version verglichen, die sie nennt. Ändert sich eine der gepinnten Versionen so, dass die Tabelle nicht mehr passt, schlägt der Build fehl und nennt die Zeile. Ein Beispiel für einen Unterschied: 19 deklariert <code>useRef()</code> nicht mehr ohne Argument. Glyph lehnt es dort also ab (E0213, wie <code>tsc</code>) und akzeptiert es unter 18."
+    },
+    {
+      "id": "h-313c26cc",
+      "kind": "html",
+      "en": "0.1.227 added six hooks that were outside the table under both majors: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>. That is thirteen per major.",
+      "tr": "0.1.227 fügte sechs Hooks hinzu, die unter beiden Major-Versionen außerhalb der Tabelle lagen: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> und <code>useImperativeHandle</code>. Das sind dreizehn pro Major-Version."
+    },
+    {
+      "id": "h-88262bf0",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.226, glyph check --no-tsc (Exit 0)"
+    },
+    {
+      "id": "h-38ef02b0",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.227, glyph check --no-tsc (Exit 1)"
+    },
+    {
+      "id": "h-a6e600a1",
+      "kind": "html",
+      "en": "Context",
+      "tr": "Context"
+    },
+    {
+      "id": "h-c1b010cb",
+      "kind": "html",
+      "en": "<code>useContext</code> in 0.1.227 could read a <code>Context&lt;T&gt;</code>, but <code>createContext</code> was not in the table, so a context made the usual way had no known type, and reading it into the wrong type passed:",
+      "tr": "<code>useContext</code> konnte in 0.1.227 einen <code>Context&lt;T&gt;</code> lesen, aber <code>createContext</code> stand nicht in der Tabelle. Ein Context, der auf dem üblichen Weg erzeugt wurde, hatte also keinen bekannten Typ, und ihn in den falschen Typ zu lesen, ging durch:"
+    },
+    {
+      "id": "h-3653b4fb",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.227, glyph check --no-tsc (Exit 0)"
+    },
+    {
+      "id": "h-fe09b6c8",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.228, glyph check --no-tsc (Exit 1)"
+    },
+    {
+      "id": "h-73837e33",
+      "kind": "html",
+      "en": "0.1.228 types <code>createContext(default)</code> as <code>Context&lt;T&gt;</code>, in a table of its own beside the hooks. It is not a hook, and the rule that keeps hook calls out of conditions must not count it as one. A literal default widens the way <code>tsc</code> widens it when it infers <code>T</code>, so <code>createContext(\"light\")</code> is a <code>Context&lt;string&gt;</code>, not a <code>Context&lt;\"light\"&gt;</code>. A written type argument decides <code>T</code> instead, and a context with no sensible default is written <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>.",
+      "tr": "0.1.228 typisiert <code>createContext(default)</code> als <code>Context&lt;T&gt;</code>, in einer eigenen Tabelle neben den Hooks. Es ist kein Hook, und die Regel, die Hook-Aufrufe aus Bedingungen heraushält, darf es nicht als einen zählen. Ein literaler Default wird so verbreitert, wie <code>tsc</code> ihn verbreitert, wenn es <code>T</code> inferiert. <code>createContext(\"light\")</code> ist also ein <code>Context&lt;string&gt;</code>, kein <code>Context&lt;\"light\"&gt;</code>. Ein geschriebenes Typargument bestimmt stattdessen <code>T</code>, und ein Context ohne sinnvollen Default wird <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code> geschrieben."
+    },
+    {
+      "id": "h-91a5656d",
+      "kind": "html",
+      "en": "A provider is judged as a component whose props are <code>{ value: T, children?: ReactNode }</code>, so a wrong <code>value</code> is an error at the value:",
+      "tr": "Ein Provider wird als Komponente mit den Props <code>{ value: T, children?: ReactNode }</code> beurteilt. Ein falsches <code>value</code> ist also ein Fehler am Wert:"
+    },
+    {
+      "id": "h-0eb7eea5",
+      "kind": "html",
+      "en": "0.1.227, glyph check (exit 1)",
+      "tr": "0.1.227, glyph check (Exit 1)"
+    },
+    {
+      "id": "h-a5329857",
+      "kind": "html",
+      "en": "Compare the two messages. <code>tsc</code> was right under 0.1.227, and the reason is on the last line of an overload dump. Under React 19, where a context can be rendered as its own provider, <code>&lt;Theme value={5}&gt;</code> is judged the same way.",
+      "tr": "Vergleiche die beiden Meldungen. <code>tsc</code> lag unter 0.1.227 richtig, und der Grund steht in der letzten Zeile eines Overload-Dumps. Unter React 19, wo ein Context als sein eigener Provider gerendert werden kann, wird <code>&lt;Theme value={5}&gt;</code> genauso beurteilt."
+    },
+    {
+      "id": "h-2bbd7fcb",
+      "kind": "html",
+      "en": "Why <code>Consumer</code> is left out",
+      "tr": "Warum <code>Consumer</code> fehlt"
+    },
+    {
+      "id": "h-5e5d5516",
+      "kind": "html",
+      "en": "React has a second way to read a context, <code>&lt;Theme.Consumer&gt;</code> with a function as its child. React's documentation describes it as the older way and recommends <code>useContext</code>. We chose not to model it. Glyph tries to keep one spelling for each thing, so that a search for <code>useContext</code> finds every place a component reads a context. Typing <code>Consumer</code> would make it a supported second spelling. So it is left to <code>tsc</code>, which still catches a mistake in a full <code>check</code>:",
+      "tr": "React hat einen zweiten Weg, einen Context zu lesen: <code>&lt;Theme.Consumer&gt;</code> mit einer Funktion als Kind. Reacts Dokumentation beschreibt ihn als den älteren Weg und empfiehlt <code>useContext</code>. Wir haben entschieden, ihn nicht zu modellieren. Glyph versucht, für jede Sache eine Schreibweise zu behalten, damit eine Suche nach <code>useContext</code> jede Stelle findet, an der eine Komponente einen Context liest. <code>Consumer</code> zu typisieren, würde ihn zu einer unterstützten zweiten Schreibweise machen. Er bleibt also <code>tsc</code> überlassen, das einen Fehler in einem vollständigen <code>check</code> weiterhin fängt:"
+    },
+    {
+      "id": "h-f22df507",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.228, glyph check --no-tsc (Exit 0)"
+    },
+    {
+      "id": "h-435ca91b",
+      "kind": "html",
+      "en": "0.1.228, glyph check (exit 1)",
+      "tr": "0.1.228, glyph check (Exit 1)"
+    },
+    {
+      "id": "h-bbab12f1",
+      "kind": "html",
+      "en": "A custom hook is a function that calls a hook",
+      "tr": "Ein eigener Hook ist eine Funktion, die einen Hook aufruft"
+    },
+    {
+      "id": "h-19465bfc",
+      "kind": "html",
+      "en": "One of the first questions a React developer asked about Glyph was how a large app full of custom hooks and contexts would work in it. The question assumed two things: that Glyph would need a way to mark a function as a hook, and that a function had to be annotated before JSX could call it. By the time we came to answer it, neither was true.",
+      "tr": "Eine der ersten Fragen eines React-Entwicklers zu Glyph war, wie eine große App voller eigener Hooks und Contexts darin funktionieren würde. Die Frage setzte zwei Dinge voraus: dass Glyph eine Möglichkeit bräuchte, eine Funktion als Hook zu markieren, und dass eine Funktion annotiert sein müsste, bevor JSX sie aufrufen kann. Als wir zur Antwort kamen, traf beides nicht mehr zu."
+    },
+    {
+      "id": "h-f52b0b6f",
+      "kind": "html",
+      "en": "React's own convention marks a hook by name: it starts with <code>use</code>. We did not adopt a naming rule, and we did not add a keyword. Glyph spells functions in <code>snake_case</code>, and a prefix would be a guess about intent. A check whose answer depends on how something is spelled is the kind of defect we have spent releases removing. The checker reads it off the calls: a <code>fn</code> whose body calls a hook is a hook, under any import spelling, across modules. That rule existed before 0.1.228, as part of the check that a hook runs exactly once per render. This file gives the same error under 0.1.227 and 0.1.228:",
+      "tr": "Reacts eigene Konvention markiert einen Hook über den Namen: Er beginnt mit <code>use</code>. Wir haben keine Namensregel übernommen und kein Schlüsselwort hinzugefügt. Glyph schreibt Funktionen in <code>snake_case</code>, und ein Präfix wäre eine Vermutung über die Absicht. Eine Prüfung, deren Antwort davon abhängt, wie etwas geschrieben wird, ist genau die Art von Defekt, die wir über Releases hinweg entfernt haben. Der Checker liest es an den Aufrufen ab: Eine <code>fn</code>, deren Body einen Hook aufruft, ist ein Hook, unter jeder Import-Schreibweise, über Module hinweg. Diese Regel gab es schon vor 0.1.228, als Teil der Prüfung, dass ein Hook genau einmal pro Render läuft. Diese Datei liefert unter 0.1.227 und 0.1.228 denselben Fehler:"
+    },
+    {
+      "id": "h-2d0744fc",
+      "kind": "html",
+      "en": "<code>counter</code> has no marker of any kind, and the error still names the hook it calls. So 0.1.228 added no code for custom hooks. It wrote the answer into the spec as D100, and removed a sentence that said a function had to be <code>@pure</code> to be called from JSX, which no rule enforced.",
+      "tr": "<code>counter</code> trägt keinerlei Markierung, und der Fehler nennt trotzdem den Hook, den sie aufruft. 0.1.228 fügte also keinen Code für eigene Hooks hinzu. Es schrieb die Antwort als D100 in die Spezifikation und entfernte einen Satz, nach dem eine Funktion <code>@pure</code> sein musste, um aus JSX aufgerufen zu werden. Keine Regel hatte das durchgesetzt."
+    },
+    {
+      "id": "h-1ef2132e",
+      "kind": "html",
+      "en": "One gap showed up on the way. A custom hook that hands back <code>useState</code>'s pair cannot say so in its return type, because Glyph has no tuple type yet. The workaround is a record, and the setter is still checked through it, under both versions:",
+      "tr": "Unterwegs zeigte sich eine Lücke. Ein eigener Hook, der das Paar von <code>useState</code> zurückgibt, kann das nicht in seinem Rückgabetyp sagen, weil Glyph noch keinen Tupeltyp hat. Der Workaround ist ein Record, und der Setter wird darüber weiterhin geprüft, unter beiden Versionen:"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "Was es kostete"
+    },
+    {
+      "id": "h-8c4888fe",
+      "kind": "html",
+      "en": "All three releases are marked Breaking, and almost every new refusal is one <code>tsc</code> already made. A project whose build runs <code>tsc</code> was red on those programs before; what changed is that the editor and <code>check --no-tsc</code> now agree with it. <code>counter.glyph</code> under React 19 exits 0 under 0.1.225's <code>check --no-tsc</code> and 1 under 0.1.226's, and 1 under full <code>check</code> on both. <code>theme.glyph</code> does the same between 0.1.227 and 0.1.228.",
+      "tr": "Alle drei Releases sind als Breaking markiert, und fast jede neue Ablehnung hat <code>tsc</code> schon vorher ausgesprochen. Ein Projekt, dessen Build <code>tsc</code> ausführt, war bei diesen Programmen schon vorher rot. Geändert hat sich, dass der Editor und <code>check --no-tsc</code> ihm jetzt zustimmen. <code>counter.glyph</code> unter React 19 endet mit Exit 0 unter dem <code>check --no-tsc</code> von 0.1.225 und mit 1 unter dem von 0.1.226, und mit 1 unter dem vollständigen <code>check</code> in beiden. <code>theme.glyph</code> verhält sich zwischen 0.1.227 und 0.1.228 genauso."
+    },
+    {
+      "id": "h-7ddbeccc",
+      "kind": "html",
+      "en": "A few refusals are Glyph's own, and those can turn a green full build red. In 0.1.226 the element ref rule reached React 19: a ref declared for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> passes <code>tsc</code>, but React writes the section into it, and code reading <code>.value</code> gets <code>undefined</code>.",
+      "tr": "Ein paar Ablehnungen kommen von Glyph selbst, und die können einen grünen vollständigen Build rot machen. In 0.1.226 erreichte die Regel für Element-Refs React 19: Eine Ref, die für ein <code>&lt;input&gt;</code> deklariert und an eine <code>&lt;section&gt;</code> gehängt wird, besteht <code>tsc</code>. React schreibt aber die Section hinein, und Code, der <code>.value</code> liest, bekommt <code>undefined</code>."
+    },
+    {
+      "id": "h-ab915659",
+      "kind": "html",
+      "en": "0.1.225, glyph check (exit 0)",
+      "tr": "0.1.225, glyph check (Exit 0)"
+    },
+    {
+      "id": "h-0135ce25",
+      "kind": "html",
+      "en": "0.1.226, glyph check (exit 1)",
+      "tr": "0.1.226, glyph check (Exit 1)"
+    },
+    {
+      "id": "h-f8198173",
+      "kind": "html",
+      "en": "The fix is to declare the ref for the tag it is attached to, or to name both tags, <code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code>. 0.1.227 applied the array rules to a hook's pair, so <code>pair.push(1)</code> without <code>mut</code> is refused. It also counted React 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> as hooks, so calling one inside a <code>match</code> arm is refused. React's <code>use</code> is not counted, because React allows it inside conditions. 0.1.228's only Glyph-only refusal is the same ref rule, for a ref made by <code>useRef&lt;T&gt;(nullable.none())</code> under React 19.",
+      "tr": "Der Fix ist, die Ref für das Tag zu deklarieren, an das sie gehängt wird, oder beide Tags zu nennen, <code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code>. 0.1.227 wandte die Array-Regeln auf das Paar eines Hooks an, also wird <code>pair.push(1)</code> ohne <code>mut</code> abgelehnt. Es zählte auch <code>useActionState</code>, <code>useOptimistic</code> und <code>useEffectEvent</code> aus React 19 als Hooks, also wird ein Aufruf davon in einem <code>match</code>-Arm abgelehnt. Reacts <code>use</code> zählt nicht, weil React es in Bedingungen erlaubt. Die einzige Ablehnung nur durch Glyph in 0.1.228 ist dieselbe Ref-Regel, für eine Ref aus <code>useRef&lt;T&gt;(nullable.none())</code> unter React 19."
+    },
+    {
+      "id": "h-6af6c02f",
+      "kind": "html",
+      "en": "For each release, the release notes record a run over the 404 test programs the project keeps for this measurement, with the same exit codes and byte-identical emitted TypeScript under both versions, and the 32 example applications passing under both.",
+      "tr": "Für jedes Release halten die Release Notes einen Lauf über die 404 Testprogramme fest, die das Projekt für diese Messung pflegt: dieselben Exit-Codes und byteidentisches emittiertes TypeScript unter beiden Versionen, und die 32 Beispielanwendungen bestehen unter beiden."
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "Was noch offen ist"
+    },
+    {
+      "id": "h-7a6aaad3",
+      "kind": "html",
+      "en": "<code>@types/react</code> 17 and older are outside the table, as the first example shows. Only <code>tsc</code> checks hooks there.",
+      "tr": "<code>@types/react</code> 17 und älter liegen außerhalb der Tabelle, wie das erste Beispiel zeigt. Dort prüft nur <code>tsc</code> die Hooks."
+    },
+    {
+      "id": "h-d28903ff",
+      "kind": "html",
+      "en": "Under React 18 a context is not a component, and <code>tsc</code> refuses <code>&lt;Theme value=\"dark\"&gt;</code>. Glyph has no error for an element whose tag is not a component, so it passes <code>--no-tsc</code>.",
+      "tr": "Unter React 18 ist ein Context keine Komponente, und <code>tsc</code> lehnt <code>&lt;Theme value=\"dark\"&gt;</code> ab. Glyph hat keinen Fehler für ein Element, dessen Tag keine Komponente ist, also besteht es <code>--no-tsc</code>."
+    },
+    {
+      "id": "h-e182106c",
+      "kind": "html",
+      "en": "A hook pair cannot be written as a return type until Glyph has a tuple type. Return a record, as above.",
+      "tr": "Ein Hook-Paar lässt sich erst als Rückgabetyp schreiben, wenn Glyph einen Tupeltyp hat. Gib einen Record zurück, wie oben."
+    },
+    {
+      "id": "h-6b407196",
+      "kind": "html",
+      "en": "With <code>const M: Mode = \"a\"</code>, <code>tsc</code> narrows <code>M</code> to <code>\"a\"</code>, so <code>createContext(M)</code> is a <code>Context&lt;\"a\"&gt;</code> to <code>tsc</code> and a <code>Context&lt;Mode&gt;</code> to Glyph. A provider value of <code>\"b\"</code> then passes <code>--no-tsc</code> and fails the full check.",
+      "tr": "Mit <code>const M: Mode = \"a\"</code> verengt <code>tsc</code> <code>M</code> auf <code>\"a\"</code>. Für <code>tsc</code> ist <code>createContext(M)</code> also ein <code>Context&lt;\"a\"&gt;</code>, für Glyph ein <code>Context&lt;Mode&gt;</code>. Ein Provider-Wert <code>\"b\"</code> besteht dann <code>--no-tsc</code> und scheitert an der vollständigen Prüfung."
+    },
+    {
+      "id": "h-fffe294b",
+      "kind": "html",
+      "en": "A hook from an npm library, such as <code>useQuery</code>, is not counted as a hook by the once-per-render rule; only React's own hooks and Glyph functions are.",
+      "tr": "Ein Hook aus einer npm-Bibliothek, etwa <code>useQuery</code>, zählt für die Einmal-pro-Render-Regel nicht als Hook. Nur Reacts eigene Hooks und Glyph-Funktionen zählen."
+    },
+    {
+      "id": "h-ecee9dc2",
+      "kind": "html",
+      "en": "The first and last are where the line is drawn for now. The middle three are bugs, and each is in the release roadmap. The rules are D82 (the table), D84 (what counts as a hook) and D100 (contexts and custom hooks) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The release notes for <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> and <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3, against <code>@types/react</code> 19.3.3 unless a caption or the text says otherwise.",
+      "tr": "Beim ersten und letzten Punkt liegt vorerst die Grenze. Die mittleren drei sind Bugs, und jeder steht in der Release-Roadmap. Die Regeln sind D82 (die Tabelle), D84 (was als Hook zählt) und D100 (Contexts und eigene Hooks) in der <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">Spezifikation</a>. Die Release Notes zu <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> und <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> sagen, was jedes Release geändert hat. Jede Ausgabe oben stammt aus dem veröffentlichten Paket, mit <code>npx -y @glyphlang/glyph@0.1.N</code> und <code>tsc</code> 6.0.3, gegen <code>@types/react</code> 19.3.3, sofern eine Bildunterschrift oder der Text nichts anderes sagt."
+    }
+  ]
+}

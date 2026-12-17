@@ -200,9 +200,7 @@
       "id": "h-4e13e489",
       "kind": "html",
       "en": "To silence it, write <code>let _ = ...</code>.",
-      "tr": "",
-      "was_en": "You silence it deliberately with <code>let _ = ...</code>, never by accident.",
-      "was_tr": "คุณปิดเสียงมันได้อย่างตั้งใจด้วย <code>let _ = ...</code> ไม่ใช่โดยบังเอิญ"
+      "tr": "ถ้าจะปิดเสียงมัน ให้เขียน <code>let _ = ...</code>"
     },
     {
       "id": "h-4faa036c",
@@ -244,17 +242,13 @@
       "id": "h-9237ffc2",
       "kind": "html",
       "en": "Glyph reports <code>e.mesage</code> as <code>E0210</code> itself. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number.",
-      "tr": "",
-      "was_en": "<code>e.mesage</code> is <code>E0210</code> rather than something <code>tsc</code> catches downstream. Return types travel too: <code>string.split(text, \",\")</code> is an <code>Array&lt;string&gt;</code>, so <code>for i, part in string.split(text, \",\")</code> binds <code>i</code> as a number instead of the string key you'd get from an untyped iterand.",
-      "was_tr": "<code>e.mesage</code> เป็น <code>E0210</code> แทนที่จะเป็นสิ่งที่ <code>tsc</code> จับได้ทีหลัง return type ก็เดินทางไปด้วย: <code>string.split(text, \",\")</code> เป็น <code>Array&lt;string&gt;</code> <code>for i, part in string.split(text, \",\")</code> จึง bind <code>i</code> เป็นตัวเลข แทนที่จะเป็น key แบบ string ที่ได้จากสิ่งที่วนซึ่งไม่มี type"
+      "tr": "Glyph รายงาน <code>e.mesage</code> เป็น <code>E0210</code> เอง return type ก็เดินทางไปด้วย: <code>string.split(text, \",\")</code> เป็น <code>Array&lt;string&gt;</code> <code>for i, part in string.split(text, \",\")</code> จึง bind <code>i</code> เป็นตัวเลข"
     },
     {
       "id": "h-d26552e8",
       "kind": "html",
       "en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>).",
-      "tr": "",
-      "was_en": "Exhaustiveness isn't just for unions. A <code>match</code> on a <code>number</code> or <code>string</code> with only literal arms can't cover an unbounded domain, so Glyph requires an <code>else</code> (<code>E0218</code>) rather than letting the uncovered value fall through to a runtime throw.",
-      "was_tr": "ความครบถ้วนไม่ได้มีไว้แค่กับ union <code>match</code> บน <code>number</code> หรือ <code>string</code> ที่มีแต่ arm แบบ literal ครอบคลุมโดเมนที่ไม่มีขอบเขตไม่ได้ Glyph จึงกำหนดให้ต้องมี <code>else</code> (<code>E0218</code>) แทนที่จะปล่อยให้ค่าที่ไม่ถูกครอบคลุมตกไปเป็น throw ตอนรัน"
+      "tr": "ความครบถ้วนไม่ได้มีไว้แค่กับ union <code>match</code> บน <code>number</code> หรือ <code>string</code> ที่มีแต่ arm แบบ literal ครอบคลุมโดเมนที่ไม่มีขอบเขตไม่ได้ Glyph จึงกำหนดให้ต้องมี <code>else</code> (<code>E0218</code>)"
     },
     {
       "id": "h-bf2adc90",
@@ -296,9 +290,7 @@
       "id": "h-bb686d86",
       "kind": "html",
       "en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you skipped still shows up as <code>E0200</code> right next to it.",
-      "tr": "",
-      "was_en": "A capitalized arm head is a <strong>reference to a variant</strong>, not a fresh binding, so if you misspell <code>Loading</code> as <code>Loadign</code>, older Glyph read the misspelling as a catch-all that bound every value and made the match look total. Now the head has to name a real variant of the union you're matching. When it doesn't, the build stops with <code>E0220</code> and points at the nearest real name, and the variant you actually skipped still shows up as <code>E0200</code> right next to it.",
-      "was_tr": "หัวของ arm ที่ขึ้นต้นด้วยตัวใหญ่คือ<strong>การอ้างถึง variant</strong> ไม่ใช่ binding ใหม่ ถ้าคุณสะกด <code>Loading</code> ผิดเป็น <code>Loadign</code> Glyph รุ่นเก่าอ่านคำผิดนั้นเป็น catch-all ที่ bind ทุกค่าและทำให้ match ดูครบ ตอนนี้หัวต้องระบุ variant จริงของ union ที่คุณกำลัง match ถ้าไม่ใช่ build จะหยุดด้วย <code>E0220</code> และชี้ไปที่ชื่อจริงที่ใกล้ที่สุด และ variant ที่คุณข้ามไปจริงๆ ยังโผล่เป็น <code>E0200</code> อยู่ข้างๆ"
+      "tr": "หัวของ arm ที่ขึ้นต้นด้วยตัวใหญ่คือ<strong>การอ้างถึง variant</strong> ไม่ใช่ binding ใหม่ ถ้าคุณสะกด <code>Loading</code> ผิดเป็น <code>Loadign</code> Glyph รุ่นเก่าอ่านคำผิดนั้นเป็น catch-all ที่ bind ทุกค่าและทำให้ match ดูครบ ตอนนี้หัวต้องระบุ variant จริงของ union ที่คุณกำลัง match ถ้าไม่ใช่ build จะหยุดด้วย <code>E0220</code> และชี้ไปที่ชื่อจริงที่ใกล้ที่สุด และ variant ที่คุณข้ามไปยังโผล่เป็น <code>E0200</code> อยู่ข้างๆ"
     },
     {
       "id": "h-e45746f9",
@@ -340,17 +332,13 @@
       "id": "h-e7f362ed",
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
-      "tr": "",
-      "was_en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>, not a switch whose second label can never run. That is what makes the class loud instead of silent: a lowering that reaches for the same tag twice fails the build rather than picking the wrong arm at run time.",
-      "was_tr": "มันหยุดเพราะตอนนี้ switch ถูกป้องกันไว้ arm สองตัวที่จะเขียน label <code>case</code> เดียวกันคือ <code>E0305</code> ไม่ใช่ switch ที่ label ตัวที่สองไม่มีวันรัน นั่นคือสิ่งที่ทำให้ปัญหาประเภทนี้ดังแทนที่จะเงียบ: การแปลงที่หยิบ tag เดียวกันสองครั้งทำให้ build fail แทนที่จะเลือก arm ผิดตอนรัน"
+      "tr": "มันหยุดเพราะตอนนี้ switch ถูกป้องกันไว้ arm สองตัวที่จะเขียน label <code>case</code> เดียวกันคือ <code>E0305</code> การแปลงที่หยิบ tag เดียวกันสองครั้งตอนนี้ทำให้ build fail"
     },
     {
       "id": "h-fe3ffd05",
       "kind": "html",
       "en": "Every import spelling keeps the check",
-      "tr": "",
-      "was_en": "Import spelling never turns the check off",
-      "was_tr": "วิธีเขียน import ไม่เคยปิดการตรวจ"
+      "tr": "การตรวจอยู่ครบทุกวิธีเขียน import"
     },
     {
       "id": "h-cf742b0d",
@@ -392,9 +380,7 @@
       "id": "h-d166a56f",
       "kind": "html",
       "en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Either form is now safe to pick. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "tr": "",
-      "was_en": "That import list is where this came from. It was written by hand in every module of a statechart engine, with a comment above it saying a union's constructors don't arrive with its type. The comment was right about the syntax and wrong about the reason: the list was there because the shorter spelling turned the check off, and nobody had noticed, because turning it off is silent. Which form you pick is now a real choice rather than a trap. The named one puts every variant you handle in the import list, which is what a <code>grep</code> for <code>Equals</code> finds. The qualified one says at each arm which module the variant came from. Neither costs you the check.",
-      "was_tr": "รายการ import นั้นคือที่มาของเรื่องนี้ มันถูกเขียนด้วยมือในทุก module ของ statechart engine พร้อม comment ข้างบนที่บอกว่า constructor ของ union ไม่ได้มาพร้อมกับ type ของมัน comment ถูกเรื่อง syntax แต่ผิดเรื่องเหตุผล: รายการนั้นมีอยู่เพราะการเขียนแบบสั้นกว่าปิดการตรวจ และไม่มีใครสังเกต เพราะการปิดนั้นเงียบ ตอนนี้แบบที่คุณเลือกเป็นตัวเลือกจริง ไม่ใช่กับดัก แบบระบุชื่อใส่ทุก variant ที่คุณจัดการไว้ในรายการ import ซึ่งเป็นสิ่งที่ <code>grep</code> หา <code>Equals</code> จะเจอ แบบระบุ module บอกที่แต่ละ arm ว่า variant มาจาก module ไหน ไม่มีแบบไหนทำให้เสียการตรวจ"
+      "tr": "รายการ import นั้นคือที่มาของเรื่องนี้ มันถูกเขียนด้วยมือในทุก module ของ statechart engine พร้อม comment ข้างบนที่บอกว่า constructor ของ union ไม่ได้มาพร้อมกับ type ของมัน comment ถูกเรื่อง syntax แต่ผิดเรื่องเหตุผล: รายการนั้นมีอยู่เพราะการเขียนแบบสั้นกว่าปิดการตรวจ และไม่มีใครสังเกต เพราะการปิดนั้นเงียบ ตอนนี้เลือกแบบไหนก็ปลอดภัย แบบระบุชื่อใส่ทุก variant ที่คุณจัดการไว้ในรายการ import ซึ่งเป็นสิ่งที่ <code>grep</code> หา <code>Equals</code> จะเจอ แบบระบุ module บอกที่แต่ละ arm ว่า variant มาจาก module ไหน ไม่มีแบบไหนทำให้เสียการตรวจ"
     },
     {
       "id": "h-5d24c15d",
@@ -406,9 +392,7 @@
       "id": "h-ad7a7839",
       "kind": "html",
       "en": "Records cross too, since 0.1.58. A record keeps its field set, and a bad field is <code>E0210</code> naming the record.",
-      "tr": "",
-      "was_en": "Records cross now too, and until 0.1.58 they did not. A record therefore keeps its field set, and a bad field is <code>E0210</code> naming the record rather than a <code>tsc</code> error about an anonymous shape.",
-      "was_tr": "ตอนนี้ record ก็ข้ามได้ และจนถึง 0.1.58 ยังข้ามไม่ได้ record จึงรักษาชุด field ไว้ และ field ที่ผิดเป็น <code>E0210</code> ที่ระบุ record แทนที่จะเป็น error ของ <code>tsc</code> เกี่ยวกับรูปร่างนิรนาม"
+      "tr": "record ก็ข้ามได้ ตั้งแต่ 0.1.58 record รักษาชุด field ไว้ และ field ที่ผิดเป็น <code>E0210</code> ที่ระบุชื่อ record"
     },
     {
       "id": "h-7282177b",
@@ -432,17 +416,13 @@
       "id": "h-5dd0def4",
       "kind": "html",
       "en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "tr": "",
-      "was_en": "A type declared in one file and used in another arrived with nothing known about it, which cost two separate checks. A misspelled field on it drew no Glyph error at all, so <code>sheet.rowz</code> fell through to <code>tsc</code> and came back as a TypeScript message about a shape you never wrote. And <code>for i, r in sheet.rows</code> could not tell that <code>rows</code> was an array, so it emitted <code>Object.entries(sheet.rows)</code> rather than <code>sheet.rows.entries()</code>. That binds <code>i</code> to the string <code>\"0\"</code>. <code>i + 1</code> then concatenates instead of adding, and a row that should be reported as <code>line 2</code> reports as <code>line 11</code>.",
-      "was_tr": "type ที่ประกาศในไฟล์หนึ่งและใช้ในอีกไฟล์มาถึงโดยไม่มีใครรู้อะไรเกี่ยวกับมัน ซึ่งทำให้เสียการตรวจสองอย่าง field ที่สะกดผิดบนมันไม่ได้ error จาก Glyph เลย <code>sheet.rowz</code> จึงตกไปถึง <code>tsc</code> และกลับมาเป็นข้อความ TypeScript เกี่ยวกับรูปร่างที่คุณไม่เคยเขียน และ <code>for i, r in sheet.rows</code> บอกไม่ได้ว่า <code>rows</code> เป็น array มันจึง emit <code>Object.entries(sheet.rows)</code> แทน <code>sheet.rows.entries()</code> ซึ่ง bind <code>i</code> กับ string <code>\"0\"</code> จากนั้น <code>i + 1</code> ก็ต่อ string แทนที่จะบวก และแถวที่ควรรายงานว่า <code>line 2</code> ก็รายงานเป็น <code>line 11</code>"
+      "tr": "type ที่ประกาศในไฟล์หนึ่งและใช้ในอีกไฟล์มาถึงโดยไม่มีใครรู้อะไรเกี่ยวกับมัน ซึ่งทำให้เสียการตรวจสองอย่าง field ที่สะกดผิดบนมันไม่ได้ error จาก Glyph เลย <code>sheet.rowz</code> จึงตกไปถึง <code>tsc</code> และกลับมาเป็นข้อความ TypeScript เกี่ยวกับรูปร่างที่คุณไม่เคยเขียน และ <code>for i, r in sheet.rows</code> บอกไม่ได้ว่า <code>rows</code> เป็น array มันจึง emit <code>Object.entries(sheet.rows)</code> ซึ่ง bind <code>i</code> กับ string <code>\"0\"</code> จากนั้น <code>i + 1</code> ก็ต่อ string แทนการบวก และแถวที่ควรรายงานว่า <code>line 2</code> ก็รายงานเป็น <code>line 11</code>"
     },
     {
       "id": "h-ed5e092e",
       "kind": "html",
       "en": "What matters is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "tr": "",
-      "was_en": "The part worth knowing is which half <code>tsc</code> catches. Arithmetic on that index it does catch, though it reports the error against generated TypeScript for a variable Glyph bound on your behalf. What it cannot catch is every place a string is accepted where a number was meant: string interpolation, concatenation, a <code>record.get</code> key. Those compile clean under both checkers and print the wrong number. That is the shape of bug this project exists to remove, so a module boundary that reintroduces it is not a boundary Glyph can leave alone.",
-      "was_tr": "ส่วนที่ควรรู้คือ <code>tsc</code> จับครึ่งไหน การคำนวณบน index นั้นมันจับได้ แม้จะรายงาน error เทียบกับ TypeScript ที่ generate สำหรับตัวแปรที่ Glyph bind แทนคุณ สิ่งที่มันจับไม่ได้คือทุกที่ที่รับ string ในที่ที่ตั้งใจให้เป็นตัวเลข: string interpolation, การต่อ string, key ของ <code>record.get</code> สิ่งเหล่านั้นคอมไพล์ผ่านสะอาดภายใต้ตัวตรวจทั้งสอง และพิมพ์ตัวเลขผิด นั่นคือรูปแบบของบั๊กที่โปรเจกต์นี้มีไว้กำจัด ขอบเขตของ module ที่นำมันกลับมาจึงไม่ใช่ขอบเขตที่ Glyph จะปล่อยไว้ได้"
+      "tr": "สิ่งที่สำคัญคือ <code>tsc</code> จับครึ่งไหน การคำนวณบน index นั้นมันจับได้ แต่รายงาน error เทียบกับ TypeScript ที่ generate สำหรับตัวแปรที่ Glyph bind แทนคุณ สิ่งที่มันจับไม่ได้คือทุกที่ที่รับ string ในที่ที่ตั้งใจให้เป็นตัวเลข: string interpolation, การต่อ string, key ของ <code>record.get</code> สิ่งเหล่านั้นคอมไพล์ผ่านสะอาดภายใต้ตัวตรวจทั้งสอง และพิมพ์ตัวเลขผิด นั่นคือรูปแบบของบั๊กที่โปรเจกต์นี้มีไว้กำจัด ขอบเขตของ module ที่นำมันกลับมาจึงไม่ใช่ขอบเขตที่ Glyph จะปล่อยไว้ได้"
     },
     {
       "id": "h-458dd926",
@@ -460,9 +440,7 @@
       "id": "h-524cbf53",
       "kind": "html",
       "en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, so it waits on a language decision.",
-      "tr": "",
-      "was_en": "One thing still stops at the boundary. Passing a <code>catalog.Sheet</code> where a <code>table.Row</code> is expected is E0211 naming both types, but an <code>interface</code>'s member list does not cross, so a record passed where an imported interface is expected is compared against nothing. Giving it the treatment a record's field set gets would quietly change what structural satisfaction means, which is a language decision rather than a fix.",
-      "was_tr": "ยังมีอย่างหนึ่งที่หยุดที่ขอบเขต การส่ง <code>catalog.Sheet</code> ในที่ที่ต้องการ <code>table.Row</code> เป็น E0211 ที่ระบุทั้งสอง type แต่รายการ member ของ <code>interface</code> ไม่ข้ามมา record ที่ส่งในที่ที่ต้องการ interface ที่ import มาจึงถูกเทียบกับความว่างเปล่า การให้มันได้การดูแลแบบที่ชุด field ของ record ได้จะเปลี่ยนความหมายของการเข้ากันได้เชิงโครงสร้างแบบเงียบๆ ซึ่งเป็นการตัดสินใจของภาษา ไม่ใช่การแก้บั๊ก"
+      "tr": "ยังมีอย่างหนึ่งที่หยุดที่ขอบเขต การส่ง <code>catalog.Sheet</code> ในที่ที่ต้องการ <code>table.Row</code> เป็น E0211 ที่ระบุทั้งสอง type แต่รายการ member ของ <code>interface</code> ไม่ข้ามมา record ที่ส่งในที่ที่ต้องการ interface ที่ import มาจึงไม่ถูกเทียบกับอะไรเลย การดูแลมันแบบที่ชุด field ของ record ได้จะเปลี่ยนความหมายของการเข้ากันได้เชิงโครงสร้างแบบเงียบๆ เรื่องนี้จึงรอการตัดสินใจของภาษา"
     },
     {
       "id": "h-6834f6ea",
@@ -474,9 +452,7 @@
       "id": "h-508912ba",
       "kind": "html",
       "en": "PII masking lives on the type too. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "tr": "",
-      "was_en": "The same \"make it type-level, not convention\" instinct covers PII. Put <code>@redact fields: [ssn, dob]</code> on a type and the compiler generates a <code>redact()</code> on its descriptor that masks those fields, so <code>json.stringify(User.redact(u))</code> can't leak them.",
-      "was_tr": "สัญชาตญาณเดียวกันคือ \"ทำให้อยู่ระดับ type ไม่ใช่ธรรมเนียม\" ครอบคลุม PII ด้วย ใส่ <code>@redact fields: [ssn, dob]</code> บน type แล้วคอมไพเลอร์จะ generate <code>redact()</code> บน descriptor ของมันที่ปิดบัง field เหล่านั้น <code>json.stringify(User.redact(u))</code> จึงทำข้อมูลรั่วไม่ได้"
+      "tr": "การปิดบัง PII ก็อยู่บน type เช่นกัน ใส่ <code>@redact fields: [ssn, dob]</code> บน type แล้วคอมไพเลอร์จะ generate <code>redact()</code> บน descriptor ของมันที่ปิดบัง field เหล่านั้น <code>json.stringify(User.redact(u))</code> จึงทำข้อมูลรั่วไม่ได้"
     },
     {
       "id": "h-13194d57",
@@ -488,9 +464,7 @@
       "id": "h-6d68b860",
       "kind": "html",
       "en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>).",
-      "tr": "",
-      "was_en": "Name a field the type doesn't have and it's a compile error (<code>E0219</code>), not a redaction that silently does nothing.",
-      "was_tr": "ระบุ field ที่ type ไม่มีแล้วจะเป็น compile error (<code>E0219</code>) ไม่ใช่การปิดบังที่ไม่ได้ทำอะไรแบบเงียบๆ"
+      "tr": "ระบุ field ที่ type ไม่มีแล้วจะเป็น compile error (<code>E0219</code>)"
     },
     {
       "id": "h-f83eef70",
@@ -502,9 +476,7 @@
       "id": "h-eb5400a0",
       "kind": "html",
       "en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears: at a direct <code>Instant.parse</code>, as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "tr": "",
-      "was_en": "A descriptor is only worth anything if it's the check the type declares, all the way down. A <code>where</code> refinement runs its predicate wherever the type appears, not just at a direct <code>Instant.parse</code>: as a record field, as an <code>Array</code> element, as an <code>Option</code> payload, inside a union variant, and through <code>json.parse&lt;T&gt;</code>.",
-      "was_tr": "descriptor มีค่าก็ต่อเมื่อมันเป็นการตรวจที่ type ประกาศไว้ ลึกจนสุด refinement แบบ <code>where</code> รัน predicate ทุกที่ที่ type ปรากฏ ไม่ใช่แค่ที่ <code>Instant.parse</code> โดยตรง: เป็น field ของ record, เป็น element ของ <code>Array</code>, เป็น payload ของ <code>Option</code>, ภายใน variant ของ union และผ่าน <code>json.parse&lt;T&gt;</code>"
+      "tr": "descriptor มีค่าก็ต่อเมื่อมันเป็นการตรวจที่ type ประกาศไว้ ลึกจนสุด refinement แบบ <code>where</code> รัน predicate ทุกที่ที่ type ปรากฏ: ที่ <code>Instant.parse</code> โดยตรง, เป็น field ของ record, เป็น element ของ <code>Array</code>, เป็น payload ของ <code>Option</code>, ภายใน variant ของ union และผ่าน <code>json.parse&lt;T&gt;</code>"
     },
     {
       "id": "a-9d24b993",
@@ -594,9 +566,7 @@
       "id": "h-5ee3b36b",
       "kind": "html",
       "en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code>, the build fails.",
-      "tr": "",
-      "was_en": "The JSON output agents read reports the same verdict. <code>glyph build --json</code> carries an <code>examples</code> object next to the diagnostics, and a failing example makes <code>ok</code> false and the exit code non-zero. Until 0.1.43 the examples ran only under <code>--test</code>, and the JSON path returned before they ran at all, so the one channel an agent can read printed <code>\"ok\": true</code> on a project whose own assertion was false. If <code>tsx</code> isn't on <code>PATH</code> the build fails instead of reporting a pass it never checked.",
-      "was_tr": "output แบบ JSON ที่เอเจนต์อ่านรายงานคำตัดสินเดียวกัน <code>glyph build --json</code> มี object <code>examples</code> ข้าง diagnostic และ example ที่ fail ทำให้ <code>ok</code> เป็น false และ exit code ไม่เป็นศูนย์ จนถึง 0.1.43 example รันเฉพาะภายใต้ <code>--test</code> และเส้นทาง JSON return ก่อนที่มันจะรันเลย ช่องทางเดียวที่เอเจนต์อ่านได้จึงพิมพ์ <code>\"ok\": true</code> บนโปรเจกต์ที่ assertion ของตัวเองเป็นเท็จ ถ้า <code>tsx</code> ไม่อยู่ใน <code>PATH</code> build จะ fail แทนที่จะรายงานว่าผ่านทั้งที่ไม่ได้ตรวจ"
+      "tr": "output แบบ JSON ที่เอเจนต์อ่านรายงานคำตัดสินเดียวกัน <code>glyph build --json</code> มี object <code>examples</code> ข้าง diagnostic และ example ที่ fail ทำให้ <code>ok</code> เป็น false และ exit code ไม่เป็นศูนย์ จนถึง 0.1.43 example รันเฉพาะภายใต้ <code>--test</code> และเส้นทาง JSON return ก่อนที่มันจะรันเลย ช่องทางเดียวที่เอเจนต์อ่านได้จึงพิมพ์ <code>\"ok\": true</code> บนโปรเจกต์ที่ assertion ของตัวเองเป็นเท็จ ถ้า <code>tsx</code> ไม่อยู่ใน <code>PATH</code> build จะ fail"
     },
     {
       "id": "h-39aaaa02",
@@ -620,9 +590,7 @@
       "id": "h-0f3fecbf",
       "kind": "html",
       "en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application. They are the same failure in three places: the types said one thing and the program did another.",
-      "tr": "",
-      "was_en": "Each of these compiled clean and passed <code>tsc --strict</code>, and each was found by writing an application rather than by reading the compiler. They are the same failure in three places: the types said one thing and the program did another.",
-      "was_tr": "แต่ละข้อคอมไพล์ผ่านสะอาดและผ่าน <code>tsc --strict</code> และแต่ละข้อถูกพบจากการเขียนแอปพลิเคชัน ไม่ใช่จากการอ่านคอมไพเลอร์ มันคือความล้มเหลวเดียวกันในสามที่: type บอกอย่างหนึ่ง และโปรแกรมทำอีกอย่าง"
+      "tr": "แต่ละข้อคอมไพล์ผ่านสะอาดและผ่าน <code>tsc --strict</code> และแต่ละข้อถูกพบจากการเขียนแอปพลิเคชัน มันคือความล้มเหลวเดียวกันในสามที่: type บอกอย่างหนึ่ง และโปรแกรมทำอีกอย่าง"
     },
     {
       "id": "h-a616a906",
@@ -730,9 +698,7 @@
       "id": "h-ccfbd9b9",
       "kind": "html",
       "en": "It now names the variant you have not handled.",
-      "tr": "",
-      "was_en": "It now names the variant you have not handled, which is advice to satisfy the check rather than to switch it off.",
-      "was_tr": "ตอนนี้มันระบุ variant ที่คุณยังไม่ได้จัดการ ซึ่งเป็นคำแนะนำให้ทำตามการตรวจ ไม่ใช่ให้ปิดมัน"
+      "tr": "ตอนนี้มันระบุ variant ที่คุณยังไม่ได้จัดการ"
     },
     {
       "id": "h-811ca57d",
@@ -840,9 +806,7 @@
       "id": "h-f823fa0c",
       "kind": "html",
       "en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence is the whole check.",
-      "tr": "",
-      "was_en": "The fix it asks for is the split you would have written anyway, a wire type whose fields are all checkable, then a domain record you build from it. <code>unknown</code> is not caught by this, because it claims nothing and presence really is the whole check.",
-      "was_tr": "การแก้ที่มันขอคือการแยกที่คุณจะเขียนอยู่แล้ว type สำหรับข้อมูลบน wire ที่ทุก field ตรวจได้ แล้วจึงสร้าง record ของโดเมนจากมัน <code>unknown</code> ไม่ถูกจับโดยสิ่งนี้ เพราะมันไม่ได้อ้างอะไร และการมีอยู่ก็คือการตรวจทั้งหมดจริงๆ"
+      "tr": "การแก้ที่มันขอคือการแยกที่คุณจะเขียนอยู่แล้ว: type สำหรับข้อมูลบน wire ที่ทุก field ตรวจได้ แล้วจึงสร้าง record ของโดเมนจากมัน <code>unknown</code> ไม่ถูกจับโดยสิ่งนี้ เพราะมันไม่ได้อ้างอะไร และการมีอยู่คือการตรวจทั้งหมด"
     },
     {
       "id": "h-ffa8c81e",
@@ -992,9 +956,7 @@
       "id": "h-1c0240b8",
       "kind": "html",
       "en": "A typo'd variant arm caught as a compile error, with a nearest-variant suggestion",
-      "tr": "",
-      "was_en": "A typo'd variant arm caught as a compile error with a nearest-variant suggestion instead of a silent catch-all",
-      "was_tr": "arm ของ variant ที่พิมพ์ผิดถูกจับเป็น compile error พร้อมแนะนำ variant ที่ใกล้ที่สุด แทนที่จะเป็น catch-all แบบเงียบๆ"
+      "tr": "arm ของ variant ที่พิมพ์ผิดถูกจับเป็น compile error พร้อมแนะนำ variant ที่ใกล้ที่สุด"
     },
     {
       "id": "h-b2819e07",
@@ -1006,9 +968,7 @@
       "id": "h-4b343aca",
       "kind": "html",
       "en": "Two arms that would answer the same tag refused as <code>E0305</code>",
-      "tr": "",
-      "was_en": "Two arms that would answer the same tag refused as <code>E0305</code> instead of one silently winning",
-      "was_tr": "arm สองตัวที่จะตอบ tag เดียวกันถูกปฏิเสธเป็น <code>E0305</code> แทนที่ตัวหนึ่งจะชนะไปเงียบๆ"
+      "tr": "arm สองตัวที่จะตอบ tag เดียวกันถูกปฏิเสธเป็น <code>E0305</code>"
     },
     {
       "id": "h-42315da3",
@@ -1194,9 +1154,7 @@
       "id": "h-59b3625d",
       "kind": "html",
       "en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code>, so the missing <code>Y</code> goes unreported. No type parameter is involved. That is the next thing to deepen.",
-      "tr": "",
-      "was_en": "A type parameter used to switch the check off: through 0.1.90 a <code>match</code> on <code>Tree&lt;K&gt;</code> could omit a variant, build clean, pass <code>tsc --strict</code>, and throw at run time, where the same match on <code>Tree</code> was <code>E0200</code>. That is closed for a union your own module declares and, as of 0.1.95, for one an import away. What is still shallower on the imported path is the depth rather than the gate: the check that runs for an imported union never looks inside a variant's payload, so <code>B(X)</code> over an imported union whose payload is itself a union matches every <code>B</code> rather than reporting the missing <code>Y</code>, and no type parameter is involved. That is the next thing to deepen.",
-      "was_tr": "type parameter เคยปิดการตรวจ: จนถึง 0.1.90 <code>match</code> บน <code>Tree&lt;K&gt;</code> ละ variant ได้ build ผ่านสะอาด ผ่าน <code>tsc --strict</code> และ throw ตอนรัน ขณะที่ match เดียวกันบน <code>Tree</code> เป็น <code>E0200</code> สิ่งนั้นปิดแล้วสำหรับ union ที่ module ของคุณประกาศ และตั้งแต่ 0.1.95 สำหรับตัวที่อยู่ห่างไปหนึ่ง import สิ่งที่ยังตื้นกว่าบนเส้นทางของ import คือความลึก ไม่ใช่ด่าน: การตรวจที่รันสำหรับ union ที่ import มาไม่เคยมองเข้าไปใน payload ของ variant <code>B(X)</code> บน union ที่ import มาซึ่ง payload เป็น union อีกตัวจึง match กับ <code>B</code> ทุกตัวแทนที่จะรายงาน <code>Y</code> ที่ขาด และไม่มี type parameter เกี่ยวข้องเลย นั่นคือสิ่งถัดไปที่จะทำให้ลึกขึ้น"
+      "tr": "type parameter เคยปิดการตรวจ: จนถึง 0.1.90 <code>match</code> บน <code>Tree&lt;K&gt;</code> ละ variant ได้ build ผ่านสะอาด ผ่าน <code>tsc --strict</code> และ throw ตอนรัน ขณะที่ match เดียวกันบน <code>Tree</code> เป็น <code>E0200</code> สิ่งนั้นปิดแล้วสำหรับ union ที่ module ของคุณประกาศ และตั้งแต่ 0.1.95 สำหรับตัวที่อยู่ห่างไปหนึ่ง import สิ่งที่ยังตื้นกว่าบนเส้นทางของ import คือความลึก: การตรวจที่รันสำหรับ union ที่ import มาไม่เคยมองเข้าไปใน payload ของ variant <code>B(X)</code> บน union ที่ import มาซึ่ง payload เป็น union อีกตัวจึง match กับ <code>B</code> ทุกตัว และ <code>Y</code> ที่ขาดก็ไม่ถูกรายงาน ไม่มี type parameter เกี่ยวข้อง นั่นคือสิ่งถัดไปที่จะทำให้ลึกขึ้น"
     },
     {
       "id": "h-8efe9560",
@@ -1280,9 +1238,7 @@
       "id": "h-deda3439",
       "kind": "html",
       "en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>). Materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "tr": "",
-      "was_en": "A type imported from another Glyph module now validates through its own descriptor, as does a <code>where</code> refinement in field position; a type imported from a plain <code>.d.ts</code> has no descriptor to validate through, and <code>parse</code> on a record holding one is now refused (<code>E0304</code>) rather than reporting a success it did not check; materialize it with <code>glyph gen dts</code> to get a type that validates.",
-      "was_tr": "ตอนนี้ type ที่ import จาก module Glyph อื่น validate ผ่าน descriptor ของตัวเอง เช่นเดียวกับ refinement แบบ <code>where</code> ในตำแหน่ง field ส่วน type ที่ import จาก <code>.d.ts</code> ธรรมดาไม่มี descriptor ให้ validate ผ่าน และ <code>parse</code> บน record ที่ถือมันตอนนี้ถูกปฏิเสธ (<code>E0304</code>) แทนที่จะรายงานความสำเร็จที่ไม่ได้ตรวจ ให้ materialize ด้วย <code>glyph gen dts</code> เพื่อให้ได้ type ที่ validate ได้"
+      "tr": "ตอนนี้ type ที่ import จาก module Glyph อื่น validate ผ่าน descriptor ของตัวเอง เช่นเดียวกับ refinement แบบ <code>where</code> ในตำแหน่ง field ส่วน type ที่ import จาก <code>.d.ts</code> ธรรมดาไม่มี descriptor ให้ validate ผ่าน และ <code>parse</code> บน record ที่ถือมันตอนนี้ถูกปฏิเสธ (<code>E0304</code>) ให้ materialize ด้วย <code>glyph gen dts</code> เพื่อให้ได้ type ที่ validate ได้"
     },
     {
       "id": "h-b99fb20b",
@@ -1300,9 +1256,7 @@
       "id": "h-944c38a1",
       "kind": "html",
       "en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design. Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "tr": "",
-      "was_en": "Member access and calls on <code>string</code>, <code>number</code>, <code>bool</code> and <code>Array&lt;T&gt;</code> are left to <code>tsc</code> by design, not by gap; Glyph permits raw JS members there, so <code>s.length</code> and <code>xs.length</code> compile and pass <code>tsc --strict</code>, and what stays missing is a diagnostic for the four surfaces that never run <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server, the MCP server, and the playground.",
-      "was_tr": "การเข้าถึง member และการเรียกบน <code>string</code>, <code>number</code>, <code>bool</code> และ <code>Array&lt;T&gt;</code> ถูกปล่อยให้ <code>tsc</code> โดยการออกแบบ ไม่ใช่เพราะเป็นช่องว่าง Glyph อนุญาต member ดิบของ JS ตรงนั้น <code>s.length</code> และ <code>xs.length</code> จึงคอมไพล์และผ่าน <code>tsc --strict</code> สิ่งที่ยังขาดคือ diagnostic สำหรับสี่ช่องทางที่ไม่เคยรัน <code>tsc</code>: <code>glyph check --no-tsc</code>, language server, เซิร์ฟเวอร์ MCP และ playground"
+      "tr": "การเข้าถึง member และการเรียกบน <code>string</code>, <code>number</code>, <code>bool</code> และ <code>Array&lt;T&gt;</code> ถูกปล่อยให้ <code>tsc</code> โดยการออกแบบ Glyph อนุญาต member ดิบของ JS ตรงนั้น <code>s.length</code> และ <code>xs.length</code> จึงคอมไพล์และผ่าน <code>tsc --strict</code> สิ่งที่ยังขาดคือ diagnostic สำหรับสี่ช่องทางที่ไม่เคยรัน <code>tsc</code>: <code>glyph check --no-tsc</code>, language server, เซิร์ฟเวอร์ MCP และ playground"
     },
     {
       "id": "h-92f64275",
@@ -1314,9 +1268,7 @@
       "id": "h-eea9e9d4",
       "kind": "html",
       "en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build. That is deliberate, and it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "tr": "",
-      "was_en": "The example runner shells out to <code>tsx</code>, so a project that has examples and no <code>tsx</code> on <code>PATH</code> fails the build rather than skipping quietly; that is deliberate, but it means an offline build needs <code>tsx</code> installed or <code>--no-test</code>.",
-      "was_tr": "ตัวรัน example เรียก <code>tsx</code> โปรเจกต์ที่มี example แต่ไม่มี <code>tsx</code> ใน <code>PATH</code> จึงทำให้ build fail แทนที่จะข้ามไปเงียบๆ นั่นเป็นความตั้งใจ แต่หมายความว่า build แบบออฟไลน์ต้องติดตั้ง <code>tsx</code> หรือใช้ <code>--no-test</code>"
+      "tr": "ตัวรัน example เรียก <code>tsx</code> โปรเจกต์ที่มี example แต่ไม่มี <code>tsx</code> ใน <code>PATH</code> จึงทำให้ build fail นั่นเป็นความตั้งใจ และหมายความว่า build แบบออฟไลน์ต้องติดตั้ง <code>tsx</code> หรือใช้ <code>--no-test</code>"
     },
     {
       "id": "h-b5f0eada",

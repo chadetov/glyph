@@ -1,7 +1,7 @@
 ---
 title: ค้นหาได้ด้วย grep · หนึ่งชื่อ หนึ่งที่ · Glyph
 description: เสาหลักข้อที่สองของ Glyph: ทุกสัญลักษณ์มีรูปแบบเดียวที่ declaration ของมัน ไม่มี overload, decorator, การ merge namespace หรือ barrel re-export grep จึงเจอมัน
-source_hash: 9c3cf289350d83ef
+source_hash: a1e5810755729a98
 prev: /pillars/verifiability/ | &larr; เสาหลักก่อนหน้า | ตรวจสอบได้: จริงตอนรันด้วย
 next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff ที่คงที่: การแก้หนึ่งบรรทัดคือ diff หนึ่งบรรทัด
 ---
@@ -9,7 +9,7 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
       <h1 class="q-title">ค้นหาได้ด้วย grep</h1>
 
       <p class="short-answer">
-        <strong>หนึ่งชื่อ หนึ่งที่</strong> ทุกสัญลักษณ์มีรูปแบบทาง syntax เพียงแบบเดียวตรงจุดที่ประกาศ <code>grep</code> ธรรมดาจึงเจอนิยามเสมอ ไม่ต้องมี index ไม่ต้องมี language server และไม่ต้องอาศัยโชค
+        <strong>หนึ่งชื่อ หนึ่งที่</strong> ทุกสัญลักษณ์มีรูปแบบทาง syntax เพียงแบบเดียวตรงจุดที่ประกาศ <code>grep</code> ธรรมดาจึงเจอนิยามได้โดยไม่ต้องมี index หรือ language server
       </p>
 
       <figure class="ak-hero">
@@ -58,7 +58,7 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
           คนรับมือได้ด้วย LSP และความเคยชิน <strong>เอเจนต์</strong> ใช้ grep: มันอ่าน repo เป็นข้อความ และทุก construct เหล่านั้นคือจุดที่ข้อความโกหกว่าโค้ดอยู่ที่ไหน
       </p></div>
       <p class="ak-lede">
-          Glyph เอาพวกมันออก ผลคือภาษาที่การค้นหาเป็น primitive ที่เชื่อถือได้ ไม่ใช่การเดาแบบ heuristic
+          Glyph เอาพวกมันออก การค้นหาใน Glyph จึงเชื่อถือได้
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> หนึ่ง declaration หนึ่งรูปแบบ<a class="ak-anchor" href="#one-declaration-one-form" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -82,7 +82,7 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>import จึงระบุ module ที่สัญลักษณ์อยู่จริง: path <em>คือ</em>ที่อยู่</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>import จึงระบุ module ที่สัญลักษณ์อยู่: path <em>คือ</em>ที่อยู่</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> ไม่มีทางแอบผูกพฤติกรรม<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -92,7 +92,7 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> แม้แต่การแก้ค่าก็ grep หาได้<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          การค้นหาด้วย grep ไม่ได้เกี่ยวแค่การหานิยาม แต่เกี่ยวกับการหา<em>ผลกระทบ</em>ด้วย state ที่ใช้ร่วมกันอยู่ใน <code>std/store</code> และทุกการเปลี่ยนแปลงคือการเรียก <code>.set(</code> หรือ <code>.update(</code> ตรงตัว
+          การค้นหาด้วย grep ครอบคลุม<em>ผลกระทบ</em>ด้วย ไม่ใช่แค่นิยาม state ที่ใช้ร่วมกันอยู่ใน <code>std/store</code> และทุกการเปลี่ยนแปลงคือการเรียก <code>.set(</code> หรือ <code>.update(</code> ตรงตัว
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -101,17 +101,17 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>การค้นหาครั้งเดียวจึงแจกแจงช่องทางเขียนทั้งหมดของ state ได้ แทนที่จะไล่หาการ assign ที่กระจายอยู่ทั่วไฟล์</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>การค้นหาครั้งเดียวจึงแจกแจงช่องทางเขียนทั้งหมดของ state ได้</p></div>
 
         <p class="pull-quote">
-          codebase ค้นหาได้ด้วย grep เมื่อ<strong>ข้อความของมันบอกความจริงเกี่ยวกับโครงสร้าง</strong> ทุกข้อจำกัดที่นี่ (รูปแบบเดียวต่อชื่อ ไม่มี re-export ไม่มีการ merge) มีไว้เพื่อให้การค้นหาได้คำตอบ ไม่ใช่แค่เบาะแส
+          codebase ค้นหาได้ด้วย grep เมื่อ<strong>ข้อความของมันบอกความจริงเกี่ยวกับโครงสร้าง</strong> ทุกข้อจำกัดที่นี่ (รูปแบบเดียวต่อชื่อ ไม่มี re-export ไม่มีการ merge) มีไว้เพื่อให้การค้นหาได้คำตอบ
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">benchmark: กำลังมา<a class="ak-anchor" href="#the-benchmark-coming" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          รูปแบบที่วัดได้ของข้อกล่าวอ้างนี้คือ precision: สำหรับสัญลักษณ์หนึ่ง ผลลัพธ์จาก grep ธรรมดากี่เปอร์เซ็นต์ที่เป็นสิ่งที่คุณตามหาจริง และเอเจนต์ต้องใช้กี่ขั้นถึงจะไปถึงนิยาม
+          รูปแบบที่วัดได้ของข้อกล่าวอ้างนี้คือ precision: สำหรับสัญลักษณ์หนึ่ง ผลลัพธ์จาก grep ธรรมดากี่เปอร์เซ็นต์ที่เป็นสิ่งที่คุณตามหา และเอเจนต์ต้องใช้กี่ขั้นถึงจะไปถึงนิยาม
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph ยังไม่ได้ใช้งานจริงในโลกภายนอก กราฟด้านล่างจึงเป็นที่ว่างรอไว้ ซึ่งจะเติมด้วยตัวเลขจริงเมื่อมี codebase จริงให้วัด</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph ยังไม่ได้ใช้งานจริงใน production กราฟด้านล่างจึงเป็นที่ว่างรอไว้ จนกว่าจะมี codebase Glyph ให้วัด</p></div>
       <div class="chart">
         <span class="label">precision ของ grep ในการหานิยาม &middot; ยิ่งสูงยิ่งดี</span>
         <h3>TypeScript เทียบกับ Glyph</h3>
@@ -124,11 +124,11 @@ next: /pillars/abstraction/ | เสาหลักถัดไป &rarr; | diff
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">รอผล</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">ยังไม่ได้วัด</span> เราจะรายงาน precision ของ grep และจำนวนขั้นที่ใช้ไปถึงนิยามจาก codebase Glyph จริงทันทีที่มี และเผยแพร่ตัวเลขที่นี่ไม่ว่าจะออกมาเป็นอย่างไร
+          <span class="h">ยังไม่ได้วัด</span> เราจะเผยแพร่ precision ของ grep และจำนวนขั้นที่ใช้ไปถึงนิยามที่นี่ เมื่อมี codebase Glyph ที่ใช้งานจริงใน production ไม่ว่าตัวเลขจะออกมาอย่างไร
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          ผลตอบแทนทวีขึ้นตามขนาดและความเป็นอิสระ คนจะเรียนรู้ที่ซ่อนของ codebase เอเจนต์ที่เริ่มจากศูนย์ไม่ได้เรียน การค้นหาได้ด้วย grep คือสิ่งที่ทำให้เครื่องมือ (หรือเพื่อนร่วมทีมคนใหม่) นำทางได้ด้วยการอ่าน ตามที่ repo เป็นจริง
+          ผลตอบแทนทวีขึ้นตามขนาดและความเป็นอิสระ คนจะเรียนรู้ที่ซ่อนของ codebase เอเจนต์ที่เริ่มจากศูนย์ไม่รู้ การค้นหาได้ด้วย grep ทำให้เครื่องมือ (หรือเพื่อนร่วมทีมคนใหม่) นำทางใน repo ได้ด้วยการอ่าน
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">"กฎ lint ห้าม overload และ decorator ได้"<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

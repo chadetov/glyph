@@ -182,9 +182,7 @@
       "id": "h-f1b30310",
       "kind": "html",
       "en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
-      "tr": "",
-      "was_en": "<code>examples/apps/csvql</code> is an eleven-file CSV query engine with a four-case union, <code>Value</code>. Asked what adding a fifth case does, <code>glyph_impact</code> lists 10 <code>match</code> sites in 4 files: 8 <code>WILL_FAIL</code> and 2 <code>ABSORBS</code>, where a catch-all arm will swallow the new case and keep compiling. Adding the case for real gives exactly 8 <code>E0200</code> errors, at those 8 sites. The 2 absorbing sites stay silent, which is why the answer names them.",
-      "was_tr": "<code>examples/apps/csvql</code> เป็น query engine สำหรับ CSV สิบเอ็ดไฟล์ ที่มี union สี่ case ชื่อ <code>Value</code> เมื่อถามว่าการเพิ่ม case ที่ห้าจะมีผลอย่างไร <code>glyph_impact</code> แสดง <code>match</code> 10 จุดใน 4 ไฟล์: <code>WILL_FAIL</code> 8 จุด และ <code>ABSORBS</code> 2 จุด ซึ่ง arm แบบ catch-all จะกลืน case ใหม่ไปและยังคอมไพล์ผ่าน เมื่อเพิ่ม case จริงๆ ได้ error <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดนั้น 2 จุดที่กลืนไปจะเงียบ ซึ่งเป็นเหตุผลที่คำตอบต้องระบุชื่อมัน"
+      "tr": "<code>examples/apps/csvql</code> เป็น query engine สำหรับ CSV สิบเอ็ดไฟล์ มี union สี่ case ชื่อ <code>Value</code> เมื่อถามว่าการเพิ่ม case ที่ห้ามีผลอย่างไร <code>glyph_impact</code> แสดง <code>match</code> 10 จุดใน 4 ไฟล์: <code>WILL_FAIL</code> 8 จุด และ <code>ABSORBS</code> 2 จุด ที่ arm แบบ catch-all จะกลืน case ใหม่และยังคอมไพล์ผ่าน เมื่อเพิ่ม case จริงได้ error <code>E0200</code> 8 ตัวพอดี ที่ 8 จุดนั้น 2 จุดที่กลืนจะเงียบ คำตอบจึงระบุชื่อมันไว้"
     },
     {
       "id": "h-1b4a94d5",
@@ -250,9 +248,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
-      "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
-      "was_tr": "<code>glyph_references</code> แยกทุกเส้นที่ชี้เข้าหาสัญลักษณ์ตามความสัมพันธ์: <code>CALLS</code>, <code>REFERENCES</code> สำหรับการใช้ที่ไม่ใช่การเรียก และ <code>FIELD_ACCESS</code> เมื่อถามถึงฟิลด์ <code>value::is_null</code> ถูกเรียกเจ็ดครั้งในสองไฟล์ ไฟล์ที่ parse ไม่ผ่านจะถูกระบุใน <code>unindexed</code> แทนที่จะถูกค้น ดังนั้นถ้ารายการนั้นว่างก็แปลว่าอ่านครบทุกไฟล์"
+      "tr": "<code>glyph_references</code> แยกทุกเส้นที่ชี้เข้าหาสัญลักษณ์ตามความสัมพันธ์: <code>CALLS</code>, <code>REFERENCES</code> สำหรับการใช้ที่ไม่ใช่การเรียก และ <code>FIELD_ACCESS</code> เมื่อถามถึงฟิลด์ <code>value::is_null</code> ถูกเรียกเจ็ดครั้งในสองไฟล์ ไฟล์ที่ parse ไม่ผ่านจะอยู่ในรายการ <code>unindexed</code> ถ้ารายการนั้นว่างก็แปลว่าอ่านครบทุกไฟล์"
     },
     {
       "id": "h-2237499e",

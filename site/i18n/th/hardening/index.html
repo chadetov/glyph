@@ -1,13 +1,13 @@
 ---
 title: การทดสอบความแข็งแรง · Glyph ถูกทดสอบหนักอย่างไร และเจออะไรบ้าง
 description: เอเจนต์ AI สวมบทวิศวกรขี้สงสัย สร้างแอปด้วย Glyph และพยายามทำลายการรับประกันของมัน loop ทั้งหมด และบั๊กที่มันเจอ
-source_hash: fff86bb3cc3ec145
+source_hash: 463c37cbca8527ce
 ---
       <header class="page-hero">
         <p class="eyebrow">Glyph ถูกทำให้แข็งแรงอย่างไร</p>
         <h1>เอเจนต์พยายามทำให้พัง <span class="accent">และเราเก็บสิ่งที่พวกมันเจอไว้</span></h1>
         <p class="lede">
-          ภาษาที่บอกว่าเอเจนต์ของคุณทำพังแบบเงียบๆ ไม่ได้ ต้องถูกทดสอบตามนั้น เรารันเอเจนต์ AI ที่สวมบทวิศวกรขี้สงสัย (นักพัฒนา React ที่หงุดหงิด คนทำ backend ที่ชอบเถียง และคนที่จ้องหาช่องโหว่ด้านความปลอดภัย) ให้สร้างแอปและพยายามทำลายการรับประกัน แล้วแก้สิ่งที่พวกมันเจอ หรือบันทึกไว้เป็น gap ที่ยังเปิดอยู่ นี่คือ loop นั้น และสิ่งที่มันเจอ
+          ภาษาที่บอกว่าเอเจนต์ของคุณทำพังแบบเงียบๆ ไม่ได้ ต้องถูกทดสอบตามนั้น เรารันเอเจนต์ AI ที่สวมบทวิศวกรขี้สงสัย: นักพัฒนา React ที่หงุดหงิด คนทำ backend ที่ชอบเถียง และคนที่จ้องหาช่องโหว่ด้านความปลอดภัย พวกมันสร้างแอปและพยายามทำลายการรับประกัน เราแก้สิ่งที่พวกมันเจอ หรือบันทึกไว้เป็น gap ที่ยังเปิดอยู่ นี่คือ loop นั้น และสิ่งที่มันเจอ
         </p>
       </header>
 
@@ -15,11 +15,11 @@ source_hash: fff86bb3cc3ec145
       <section>
         <h2 class="group-head">กรณีที่ผ่าน <code>tsc --strict</code> แต่คอมไพล์ไม่ผ่านใน Glyph</h2>
         <p class="group-sub">
-          แต่ละกรณีมีสองไฟล์: <code>.ts</code> ที่ตรวจ type ผ่านสะอาดภายใต้ <code>tsc --strict</code> และโปรแกรมเดียวกันใน Glyph ที่คอมไพล์ไม่ผ่าน build gate ชื่อ <code>scripts/check_catches.py</code> รันทุกกรณีซ้ำ และจะ fail ถ้าฝั่งใดฝั่งหนึ่งไม่ทำงานตามที่ควร การรับประกันที่หายไปเงียบๆ จึงทำให้ build พังไปด้วย ตารางแสดง {{catches:refused}} ข้อจากกรณีของ TypeScript {{catches:count}} ข้อใน<a href="/catches/">หน้าสิ่งที่จับได้</a>ที่ถูกปฏิเสธด้วยวิธีนี้ หน้านั้นมีส่วนที่เหลือ ซึ่ง Glyph ตรวจเมื่อข้อมูลเข้ามา เตือน หรือหยุดตอนรัน {{catches:breakdown}}
+          แต่ละกรณีมีสองไฟล์: <code>.ts</code> ที่ตรวจ type ผ่านสะอาดภายใต้ <code>tsc --strict</code> และโปรแกรมเดียวกันใน Glyph ที่คอมไพล์ไม่ผ่าน build gate ชื่อ <code>scripts/check_catches.py</code> รันทุกกรณีซ้ำ และจะ fail ถ้าฝั่งใดฝั่งหนึ่งไม่ทำงานตามที่ควร การรับประกันที่หายไปเงียบๆ จึงทำให้ build พังไปด้วย ตารางแสดง {{catches:refused}} ข้อจากกรณีของ TypeScript {{catches:count}} ข้อใน<a href="/catches/">หน้าสิ่งที่จับได้</a>ที่ถูกปฏิเสธด้วยวิธีนี้ หน้านั้นมีส่วนที่เหลือ: กรณีที่ Glyph ตรวจเมื่อข้อมูลเข้ามา เตือน หรือหยุดตอนรัน {{catches:breakdown}}
         </p>
 {{catches:refused-table}}
         <p class="group-sub" style="margin-top:24px">
-          กรณีที่กลายเป็นว่า TypeScript ก็จับได้ หรือที่สองฝั่งไม่ใช่โปรแกรมเดียวกัน ถูกลบทิ้งไม่ใช่ถูกทำให้อ่อนลง <code>catches/README.md</code> แสดงแต่ละกรณีพร้อมเหตุผล
+          กรณีที่กลายเป็นว่า TypeScript ก็จับได้ หรือที่สองฝั่งไม่ใช่โปรแกรมเดียวกัน ถูกลบทิ้ง <code>catches/README.md</code> แสดงแต่ละกรณีพร้อมเหตุผล
         </p>
         <p class="group-sub">
           การอ่านจาก map ถูกปฏิเสธแม้จะสะกด key ถูก เพราะ <code>Record&lt;string, string&gt;</code> ไม่ได้บอกอะไรเลยว่ามี key ไหนอยู่บ้าง TypeScript จับได้ด้วย <code>noUncheckedIndexedAccess</code> ซึ่ง <code>--strict</code> ไม่ได้เปิดให้ case ของ union ที่ขาดไปก็จับได้ใน TypeScript เช่นกัน ด้วย <code>switch-exhaustiveness-check</code> ของ typescript-eslint หรือ default แบบ <code>assertNever</code> ถ้าโปรเจกต์เลือกใช้ ใน Glyph การตรวจทั้งสองอย่างไม่ใช่ตัวเลือก
@@ -134,7 +134,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">ความติดขัดตอนใช้ครั้งแรก เอาออกแล้ว</h2>
-        <p class="group-sub">เรื่องเล็กๆ ที่ทำให้ความประทับใจแรกแย่ และไม่มีประโยชน์อะไรเลย</p>
+        <p class="group-sub">เรื่องเล็กๆ ที่ทำให้ความประทับใจแรกแย่</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">แก้แล้ว</span>
@@ -162,7 +162,7 @@ source_hash: fff86bb3cc3ec145
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">ยังเปิดอยู่: บันทึกไว้</h2>
-        <p class="group-sub">การทำให้แข็งแรงหมายถึงการระบุสิ่งที่ยังไม่เสร็จด้วย สิ่งเหล่านี้รู้แล้วและถูกติดตาม ไม่ได้ซ่อนไว้</p>
+        <p class="group-sub">สิ่งเหล่านี้รู้แล้ว และแต่ละข้อถูกติดตามอยู่</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>ตั้งใจเลื่อนออกไป หรือรอ design decision:</strong></p>
           <p style="margin:0;">

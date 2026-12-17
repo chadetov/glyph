@@ -332,9 +332,7 @@
       "id": "h-85cd3844",
       "kind": "html",
       "en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a raw key.",
-      "tr": "",
-      "was_en": "<code>std/bytes</code> is a sequence of octets, with codecs that refuse malformed input instead of skipping it, and HMACs that take a real key.",
-      "was_tr": "<code>std/bytes</code> คือลำดับของ octet พร้อม codec ที่ปฏิเสธ input ที่ผิดรูปแทนที่จะข้ามไป และ HMAC ที่ใช้ key จริง"
+      "tr": "<code>std/bytes</code> คือลำดับของ octet พร้อม codec ที่ปฏิเสธ input ที่ผิดรูป และ HMAC ที่รับ key แบบ raw"
     },
     {
       "id": "h-966247fe",
@@ -442,9 +440,7 @@
       "id": "h-34cb0f4b",
       "kind": "html",
       "en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source.",
-      "tr": "",
-      "was_en": "<code>await</code> context, a <code>match</code> arm with no value, and a missing <code>mut</code>, reported against your source instead of the emitted TypeScript.",
-      "was_tr": "บริบทของ <code>await</code>, arm ของ <code>match</code> ที่ไม่มีค่า และ <code>mut</code> ที่ขาดไป รายงานเทียบกับซอร์สของคุณแทนที่จะเป็น TypeScript ที่ emit ออกมา"
+      "tr": "บริบทของ <code>await</code>, arm ของ <code>match</code> ที่ไม่มีค่า และ <code>mut</code> ที่ขาดไป รายงานเทียบกับซอร์สของคุณ"
     },
     {
       "id": "h-f32168df",

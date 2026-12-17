@@ -206,9 +206,7 @@
       "id": "h-f58f5303",
       "kind": "html",
       "en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "tr": "",
-      "was_en": "Every key is always present. A fact the compiler does not hold arrives as an explicit <code>null</code>, never as a missing key, so absence has one spelling on every code and on both the CLI and the MCP surface.",
-      "was_tr": "ทุก key มีอยู่เสมอ ข้อเท็จจริงที่คอมไพเลอร์ไม่มีจะมาเป็น <code>null</code> อย่างชัดแจ้ง ไม่เคยเป็น key ที่หายไป การไม่มีจึงมีวิธีเขียนแบบเดียวในทุกรหัส และทั้งบน CLI และ MCP"
+      "tr": "ทุก key มีอยู่เสมอ ข้อเท็จจริงที่คอมไพเลอร์ไม่มีจะมาเป็น <code>null</code> อย่างชัดแจ้ง การไม่มีจึงเขียนได้แบบเดียวในทุกรหัส และทั้งบน CLI และ MCP"
     },
     {
       "id": "h-fc85bbcb",
@@ -286,9 +284,7 @@
       "id": "h-e6b64256",
       "kind": "html",
       "en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. When two fields are a character away from a typo, it says so and picks neither.",
-      "tr": "",
-      "was_en": "What <code>glyph fix</code> does write, it writes without guessing, and every rule that cannot settle an answer prints the decline and the reason on the same output as what it applied. Two fields a character away from a typo are two, not one, and it says so rather than picking.",
-      "was_tr": "สิ่งที่ <code>glyph fix</code> เขียน มันเขียนโดยไม่เดา และทุกกฎที่ตัดสินคำตอบไม่ได้จะพิมพ์การปฏิเสธพร้อมเหตุผลลงใน output เดียวกับสิ่งที่มันทำ field สองตัวที่ห่างจากคำผิดหนึ่งตัวอักษรคือสองตัว ไม่ใช่ตัวเดียว และมันจะบอกแบบนั้นแทนที่จะเลือกเอง"
+      "tr": "สิ่งที่ <code>glyph fix</code> เขียน มันเขียนโดยไม่เดา และทุกกฎที่ตัดสินคำตอบไม่ได้จะพิมพ์การปฏิเสธพร้อมเหตุผลลงใน output เดียวกับสิ่งที่มันทำ เมื่อ field สองตัวห่างจากคำผิดหนึ่งตัวอักษร มันจะบอกแบบนั้นและไม่เลือกตัวใด"
     },
     {
       "id": "h-e426e014",
@@ -306,9 +302,7 @@
       "id": "h-2642317e",
       "kind": "html",
       "en": "The diagnostic is compiled when you ask, so it matches what the compiler says today.",
-      "tr": "",
-      "was_en": "The diagnostic is compiled when you ask, not stored, so it cannot drift from what the compiler actually says.",
-      "was_tr": "diagnostic ถูกคอมไพล์เมื่อคุณถาม ไม่ได้เก็บไว้ มันจึงไม่เพี้ยนจากสิ่งที่คอมไพเลอร์พูดจริง"
+      "tr": "diagnostic ถูกคอมไพล์เมื่อคุณถาม มันจึงตรงกับสิ่งที่คอมไพเลอร์พูดวันนี้"
     },
     {
       "id": "h-da4c5d63",
@@ -320,9 +314,7 @@
       "id": "h-82dc4383",
       "kind": "html",
       "en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.",
-      "tr": "",
-      "was_en": "A code the corpus does not cover comes back with <code>counter_example: null</code> and a sentence saying the corpus holds no case for it, rather than a made-up example. The corpus claims what it covers and nothing about the rest.",
-      "was_tr": "รหัสที่ชุดตัวอย่างไม่ครอบคลุมจะกลับมาพร้อม <code>counter_example: null</code> และประโยคที่บอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน แทนที่จะเป็นตัวอย่างที่แต่งขึ้น ชุดตัวอย่างอ้างเฉพาะสิ่งที่มันครอบคลุม และไม่อ้างอะไรเกี่ยวกับส่วนที่เหลือ"
+      "tr": "รหัสที่ชุดตัวอย่างไม่ครอบคลุมจะกลับมาพร้อม <code>counter_example: null</code> และประโยคที่บอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน ชุดตัวอย่างอ้างเฉพาะสิ่งที่มันครอบคลุม และไม่อ้างอะไรเกี่ยวกับส่วนที่เหลือ"
     },
     {
       "id": "h-05573974",
@@ -334,9 +326,7 @@
       "id": "h-feb82068",
       "kind": "html",
       "en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "tr": "",
-      "was_en": "<code>glyph --explain</code> hands over one case per code. The whole corpus is readable too: <code>glyph llms --negative E0200</code> prints every wrong program that draws the code, each compiled when you ask, and where a second corpus pairs a program <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have none, so coverage is stated rather than inferred from what came back. That and the rest of what the compiler publishes about itself is <a href=\"/answers/generated-docs/\">its own page</a>.",
-      "was_tr": "<code>glyph --explain</code> ให้หนึ่งกรณีต่อรหัส ชุดตัวอย่างทั้งหมดก็อ่านได้: <code>glyph llms --negative E0200</code> พิมพ์ทุกโปรแกรมที่ผิดที่ได้รหัสนั้น แต่ละตัวคอมไพล์เมื่อคุณถาม และในกรณีที่ชุดที่สองจับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน ก็จะกลับมาข้างๆ ถ้าไม่ระบุรหัส มันแสดง 102 กรณีบน 46 จาก 70 รหัส และระบุชื่อ 24 รหัสที่ไม่มี ความครอบคลุมจึงถูกระบุไว้ ไม่ใช่อนุมานจากสิ่งที่กลับมา สิ่งนั้นและส่วนที่เหลือที่คอมไพเลอร์เผยแพร่เกี่ยวกับตัวเองอยู่ใน<a href=\"/answers/generated-docs/\">หน้าของมันเอง</a>"
+      "tr": "<code>glyph --explain</code> ให้หนึ่งกรณีต่อรหัส ชุดตัวอย่างทั้งหมดก็อ่านได้: <code>glyph llms --negative E0200</code> พิมพ์ทุกโปรแกรมที่ผิดที่ได้รหัสนั้น แต่ละตัวคอมไพล์เมื่อคุณถาม และในกรณีที่ชุดที่สองจับคู่โปรแกรมที่ <code>tsc --strict</code> ยอมรับกับ Glyph ที่ปฏิเสธมัน คู่นั้นก็จะกลับมาข้างๆ ถ้าไม่ระบุรหัส มันแสดง 102 กรณีบน 46 จาก 70 รหัส และระบุชื่อ 24 รหัสที่ไม่มี เรื่องนั้นและส่วนที่เหลือที่คอมไพเลอร์เผยแพร่เกี่ยวกับตัวเองอยู่ใน<a href=\"/answers/generated-docs/\">หน้าของมันเอง</a>"
     },
     {
       "id": "h-b55f380c",
@@ -366,9 +356,7 @@
       "id": "h-00caf291",
       "kind": "html",
       "en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "tr": "",
-      "was_en": "Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.",
-      "was_tr": "ทุก diagnostic มี <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (พร้อม <code>alternatives_kind</code> ที่บอกว่ามันแสดง <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> หรือ <code>exports</code> ซึ่งตั้งไว้ตรงที่ error ถูกแจ้ง), <code>related</code>, <code>module</code>, <code>file</code> และ <code>explain</code> เติมจาก error ที่คอมไพเลอร์แจ้งจริง ไม่ได้หาใหม่ และแต่ละตัวเป็น <code>null</code> อย่างชัดแจ้งเมื่อคอมไพเลอร์ไม่มีข้อเท็จจริงนั้น"
+      "tr": "ทุก diagnostic มี <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (พร้อม <code>alternatives_kind</code> ที่บอกว่ามันแสดง <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> หรือ <code>exports</code> ซึ่งตั้งไว้ตรงที่ error ถูกแจ้ง), <code>related</code>, <code>module</code>, <code>file</code> และ <code>explain</code> เติมจาก error ที่คอมไพเลอร์แจ้ง และแต่ละตัวเป็น <code>null</code> อย่างชัดแจ้งเมื่อคอมไพเลอร์ไม่มีข้อเท็จจริงนั้น"
     },
     {
       "id": "h-0e417299",
@@ -404,9 +392,7 @@
       "id": "h-a4153350",
       "kind": "html",
       "en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.",
-      "tr": "",
-      "was_en": "<code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.",
-      "was_tr": "<code>cause</code> ของ <code>E0211</code> เป็น <code>null</code>: สัญลักษณ์ที่ผิดที่ argument ของการเรียกคือ parameter และ <code>module::fn.param</code> ไม่ใช่สิ่งที่คำศัพท์ของตัวตนเขียนได้ null นั้นจึงเป็นความตั้งใจ ไม่ใช่การตกหล่น"
+      "tr": "<code>cause</code> ของ <code>E0211</code> เป็น <code>null</code>: สัญลักษณ์ที่ผิดที่ argument ของการเรียกคือ parameter และ <code>module::fn.param</code> ไม่ใช่สิ่งที่คำศัพท์ของตัวตนเขียนได้ null นั้นจึงเป็นความตั้งใจ"
     },
     {
       "id": "h-672cdb61",
@@ -418,9 +404,7 @@
       "id": "h-8d6af36d",
       "kind": "html",
       "en": "<code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "tr": "",
-      "was_en": "<code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.",
-      "was_tr": "<code>glyph fix</code> เขียนสามกฎและไม่มีอย่างอื่น และไม่เขียน arm ให้ <code>match</code> ที่ไม่ครบ: สิ่งเหล่านั้นเหลือไว้ให้คุณหรือเอเจนต์ของคุณ โดยมี case และ pattern อยู่ใน diagnostic"
+      "tr": "<code>glyph fix</code> เขียนสามกฎ มันไม่เขียน arm ให้ <code>match</code> ที่ไม่ครบ: ส่วนนั้นเหลือไว้ให้คุณหรือเอเจนต์ของคุณ โดยมี case และ pattern อยู่ใน diagnostic"
     },
     {
       "id": "h-d0d18970",

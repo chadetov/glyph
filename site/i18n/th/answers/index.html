@@ -1,7 +1,7 @@
 ---
 title: คำตอบ · สิ่งที่วิศวกรถามเกี่ยวกับ Glyph · Glyph
 description: คำตอบเจาะจงสำหรับสิ่งที่วิศวกรถามเกี่ยวกับ Glyph: อะไรกันไม่ให้พังแบบเงียบๆ, React และ npm, ทำไมไม่ใช้ TypeScript ที่ใส่เครื่องมือครบ และการดีบักบน production
-source_hash: 1265c3636f4c1daf
+source_hash: 167c9cf0dc71e92d
 ---
       <header class="page-hero">
         <p class="eyebrow">คำตอบ</p>
@@ -56,7 +56,7 @@ source_hash: 1265c3636f4c1daf
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API?</span><p>HTML, redirect, response header และ form post โดยไม่ต้องเขียน server เอง</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?</span><p><code>io.read_line</code> ตอบกลับทีละบรรทัดที่เข้ามา แทนที่จะรอให้ stdin ปิด REPL หรือ game loop จึงใช้ได้</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">เขียน server ได้ไหม หรือ process จะจบไปเลย?</span><p><code>main</code> เตรียมการแล้ว return process ยังทำงานต่อตราบที่ยังมี socket และ timer ค้างอยู่ ซึ่งเป็นกฎเดียวกับที่ Node ใช้</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">จัดการข้อมูลไบนารีได้ไหม หรือทุกอย่างเป็น string?</span><p><code>std/bytes</code> คือลำดับของ octet พร้อม codec ที่ปฏิเสธ input ที่ผิดรูปแทนที่จะข้ามไป และ HMAC ที่ใช้ key จริง</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">จัดการข้อมูลไบนารีได้ไหม หรือทุกอย่างเป็น string?</span><p><code>std/bytes</code> คือลำดับของ octet พร้อม codec ที่ปฏิเสธ input ที่ผิดรูป และ HMAC ที่รับ key แบบ raw</p></a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ source_hash: 1265c3636f4c1daf
         <p class="ans-group-sub">สิ่งที่คุณเห็นเมื่อมีอะไรผิด ตั้งแต่ใน editor จนถึงตอน on-call</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">ประสบการณ์ด้าน editor การดีบัก และ error เป็นอย่างไร?</span><p>language server สำหรับ editor ที่รองรับ LSP และ error ที่มีรหัสคงที่ซึ่งบอกวิธีแก้</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?</span><p>บริบทของ <code>await</code>, arm ของ <code>match</code> ที่ไม่มีค่า และ <code>mut</code> ที่ขาดไป รายงานเทียบกับซอร์สของคุณแทนที่จะเป็น TypeScript ที่ emit ออกมา</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?</span><p>บริบทของ <code>await</code>, arm ของ <code>match</code> ที่ไม่มีค่า และ <code>mut</code> ที่ขาดไป รายงานเทียบกับซอร์สของคุณ</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">เมื่อ parse ไม่ผ่าน ฉันจะรู้ไหมว่าเพราะอะไร?</span><p>field ไหน ผิดกฎข้อไหน ขัดกับ predicate <code>where</code> ตัวไหน และ <code>code</code> สำหรับแตก branch</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">เมื่อพังบน production ตอนตีสาม คนที่ on-call เห็นอะไร?</span><p>TS ที่อ่านได้และเป็นของคุณ source map ที่ชี้กลับไปยัง <code>.glyph</code> และ <code>run</code> ที่รายงานแบบเดียวกับ <code>build</code></p></a>
         </div>

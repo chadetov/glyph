@@ -194,17 +194,13 @@
       "id": "h-893f49e0",
       "kind": "html",
       "en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator that checks the value has that shape at runtime.",
-      "tr": "",
-      "was_en": "In most TypeScript stacks every payload is described <em>twice</em>: once as a <code>type</code> for the compiler, and again as a hand-written validator so the value is actually that shape at runtime.",
-      "was_tr": "ใน TypeScript stack ส่วนใหญ่ ทุก payload ถูกอธิบาย<em>สองครั้ง</em>: ครั้งหนึ่งเป็น <code>type</code> สำหรับคอมไพเลอร์ และอีกครั้งเป็น validator ที่เขียนเองเพื่อให้ค่ามีรูปร่างนั้นจริงตอนรัน"
+      "tr": "ใน TypeScript stack ส่วนใหญ่ ทุก payload ถูกอธิบาย<em>สองครั้ง</em>: ครั้งหนึ่งเป็น <code>type</code> สำหรับคอมไพเลอร์ และอีกครั้งเป็น validator ที่เขียนเองเพื่อตรวจว่าค่ามีรูปร่างนั้นตอนรัน"
     },
     {
       "id": "h-9100d031",
       "kind": "html",
       "en": "The two drift, and the drift is where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "tr": "",
-      "was_en": "The two drift, and the drift is exactly where bad data slips in. Glyph collapses them into one declaration: the type <em>produces</em> the validator, so they cannot disagree.",
-      "was_tr": "ทั้งสองเพี้ยนออกจากกัน และความเพี้ยนคือที่ที่ข้อมูลผิดเล็ดลอดเข้ามา Glyph รวมมันเป็น declaration เดียว: type <em>สร้าง</em> validator ทั้งสองจึงขัดแย้งกันไม่ได้"
+      "tr": "ทั้งสองเพี้ยนออกจากกัน และความเพี้ยนคือที่ที่ข้อมูลผิดเล็ดลอดเข้ามา Glyph รวมมันเป็น declaration เดียว: type <em>สร้าง</em> validator ทั้งสองจึงขัดแย้งกันไม่ได้"
     },
     {
       "id": "h-90eb7554",
@@ -264,9 +260,7 @@
       "id": "h-74b7ebd7",
       "kind": "html",
       "en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "tr": "",
-      "was_en": "<code>T.parse</code> is typed as <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> and a <code>match</code> whose arms agree carries their type, so <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> gives you a <code>NewTask</code> for the rest of the function, with field names checked by Glyph rather than by <code>tsc</code> on the generated TypeScript. That landed in 0.1.45; before it, the value went untyped once it left the <code>match</code>. A generic type's <code>parse</code> is the one that still doesn't, because its descriptor takes a runtime checker per type parameter.",
-      "was_tr": "<code>T.parse</code> มี type เป็น <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> และ <code>match</code> ที่ arm ตรงกันพา type ของมันไปด้วย <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> จึงให้ <code>NewTask</code> สำหรับส่วนที่เหลือของฟังก์ชัน โดยชื่อ field ถูกตรวจโดย Glyph แทนที่จะเป็น <code>tsc</code> บน TypeScript ที่ generate สิ่งนี้มาใน 0.1.45 ก่อนหน้านั้นค่าไม่มี type ทันทีที่ออกจาก <code>match</code> <code>parse</code> ของ type แบบ generic คือตัวที่ยังไม่ได้ เพราะ descriptor ของมันต้องรับตัวตรวจตอนรันหนึ่งตัวต่อ type parameter"
+      "tr": "<code>T.parse</code> มี type เป็น <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> และ <code>match</code> ที่ arm ตรงกันพา type ของมันไปด้วย <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> จึงให้ <code>NewTask</code> สำหรับส่วนที่เหลือของฟังก์ชัน โดยชื่อ field ถูกตรวจโดย Glyph สิ่งนี้มาใน 0.1.45 ก่อนหน้านั้นค่าไม่มี type ทันทีที่ออกจาก <code>match</code> <code>parse</code> ของ type แบบ generic คือตัวที่ยังไม่ได้ เพราะ descriptor ของมันต้องรับตัวตรวจตอนรันหนึ่งตัวต่อ type parameter"
     },
     {
       "id": "h-fcc2b50a",
@@ -338,9 +332,7 @@
       "id": "h-508bc4bb",
       "kind": "html",
       "en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return in any spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "tr": "",
-      "was_en": "The derived type holds however the combinator returns. <code>infer_output</code> needs one cast at the function's boundary, because the body builds a value the type system can't prove carries the shape-derived type, and the compiler writes that cast for you. Through 0.1.91 it was attached to a plain <code>return &lt;value&gt;</code>. Put a <code>match</code> between the <code>return</code> and the value, or end the body in <code>r?</code>, and the same function stopped compiling: a <code>TS2322</code> against generated TypeScript, over Glyph the compiler had already accepted. As of 0.1.92 the cast follows the return rather than its spelling, so <code>return match strict { ... }</code> type-checks the same as the single <code>return</code> spelling of the identical body.",
-      "was_tr": "type ที่ derive มาใช้ได้ไม่ว่า combinator จะ return อย่างไร <code>infer_output</code> ต้องมี cast หนึ่งตัวที่ขอบของฟังก์ชัน เพราะ body สร้างค่าที่ type system พิสูจน์ไม่ได้ว่ามี type ที่ derive จาก shape และคอมไพเลอร์เขียน cast นั้นให้คุณ จนถึง 0.1.91 มันถูกผูกกับ <code>return &lt;value&gt;</code> ธรรมดา ใส่ <code>match</code> ระหว่าง <code>return</code> กับค่า หรือจบ body ด้วย <code>r?</code> แล้วฟังก์ชันเดียวกันก็คอมไพล์ไม่ผ่าน: <code>TS2322</code> บน TypeScript ที่ generate ทับ Glyph ที่คอมไพเลอร์ยอมรับไปแล้ว ตั้งแต่ 0.1.92 cast ตามการ return ไม่ใช่ตามวิธีเขียน <code>return match strict { ... }</code> จึงตรวจ type ได้เหมือนการเขียน <code>return</code> แบบเดียวของ body เดียวกัน"
+      "tr": "type ที่ derive มาใช้ได้ไม่ว่า combinator จะ return อย่างไร <code>infer_output</code> ต้องมี cast หนึ่งตัวที่ขอบของฟังก์ชัน เพราะ body สร้างค่าที่ type system พิสูจน์ไม่ได้ว่ามี type ที่ derive จาก shape และคอมไพเลอร์เขียน cast นั้นให้คุณ จนถึง 0.1.91 มันถูกผูกกับ <code>return &lt;value&gt;</code> ธรรมดา ใส่ <code>match</code> ระหว่าง <code>return</code> กับค่า หรือจบ body ด้วย <code>r?</code> แล้วฟังก์ชันเดียวกันก็คอมไพล์ไม่ผ่าน: <code>TS2322</code> บน TypeScript ที่ generate ทับ Glyph ที่คอมไพเลอร์ยอมรับไปแล้ว ตั้งแต่ 0.1.92 cast ตามการ return ทุกวิธีเขียน <code>return match strict { ... }</code> จึงตรวจ type ได้เหมือนการเขียน <code>return</code> แบบเดียวของ body เดียวกัน"
     },
     {
       "id": "h-78df86c8",
@@ -514,9 +506,7 @@
       "id": "h-509d7e99",
       "kind": "html",
       "en": "The last one surprises people. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "tr": "",
-      "was_en": "The last one is the one that surprises people, and it is the whole point. A datetime with no <code>Z</code> and no <code>+HH:MM</code> offset is local time by the ECMAScript grammar, so accepting it would mean the same string names a different calendar day depending on which machine ran the program.",
-      "was_tr": "ตัวสุดท้ายคือตัวที่ทำให้คนแปลกใจ และมันคือประเด็นทั้งหมด datetime ที่ไม่มี <code>Z</code> และไม่มี offset <code>+HH:MM</code> เป็นเวลาท้องถิ่นตาม grammar ของ ECMAScript การยอมรับมันจึงหมายความว่า string เดียวกันระบุวันในปฏิทินต่างกันขึ้นกับว่าเครื่องไหนรันโปรแกรม"
+      "tr": "ตัวสุดท้ายทำให้คนแปลกใจ datetime ที่ไม่มี <code>Z</code> และไม่มี offset <code>+HH:MM</code> เป็นเวลาท้องถิ่นตาม grammar ของ ECMAScript การยอมรับมันจึงหมายความว่า string เดียวกันระบุวันในปฏิทินต่างกันขึ้นกับว่าเครื่องไหนรันโปรแกรม"
     },
     {
       "id": "h-77b099e1",
@@ -534,9 +524,7 @@
       "id": "h-db172dea",
       "kind": "html",
       "en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected, and you decide what it meant.",
-      "tr": "",
-      "was_en": "Glyph's calendar accessors (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) are UTC and say so, and a validator that quietly imports the host's timezone would make them lie. So the string is rejected instead, and you decide what it meant.",
-      "was_tr": "ตัวอ่านปฏิทินของ Glyph (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) เป็น UTC และบอกไว้ชัด validator ที่แอบนำ timezone ของ host เข้ามาจะทำให้มันโกหก string จึงถูกปฏิเสธแทน และคุณเป็นคนตัดสินว่ามันหมายถึงอะไร"
+      "tr": "ตัวอ่านปฏิทินของ Glyph (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) เป็น UTC และบอกไว้ชัด validator ที่แอบนำ timezone ของ host เข้ามาจะทำให้มันโกหก string จึงถูกปฏิเสธ และคุณเป็นคนตัดสินว่ามันหมายถึงอะไร"
     },
     {
       "id": "h-43b29fed",
@@ -590,9 +578,7 @@
       "id": "h-534aeaa7",
       "kind": "html",
       "en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: committed, greppable <code>type</code> declarations, each with its descriptor:",
-      "tr": "",
-      "was_en": "If the shape already exists in an OpenAPI spec or a TypeScript declaration file, generate the Glyph types from it: real, committed, greppable <code>type</code> declarations, each with its descriptor, not an inferred phantom:",
-      "was_tr": "ถ้ารูปร่างมีอยู่แล้วในสเปก OpenAPI หรือไฟล์ declaration ของ TypeScript ให้ generate type ของ Glyph จากมัน: declaration <code>type</code> จริงที่ commit ได้และ grep หาได้ แต่ละตัวมี descriptor ไม่ใช่สิ่งที่อนุมานขึ้นมาแบบมองไม่เห็น:"
+      "tr": "ถ้ารูปร่างมีอยู่แล้วในสเปก OpenAPI หรือไฟล์ declaration ของ TypeScript ให้ generate type ของ Glyph จากมัน: declaration <code>type</code> ที่ commit ได้และ grep หาได้ แต่ละตัวมี descriptor:"
     },
     {
       "id": "h-9b46e0d2",
@@ -712,33 +698,25 @@
       "id": "h-ab5a9ca6",
       "kind": "html",
       "en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em>. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "tr": "",
-      "was_en": "What materializes today: <code>gen dts</code> reads the <code>interface</code> and <code>type</code> declarations a package exports, including those inside a <code>declare namespace</code> tree (bare cross-references resolve through the scope) and those in sibling files an <code>index</code> barrel re-exports (the entry <code>.d.ts</code> plus every relatively-imported <code>.d.ts</code> is walked). A generic is kept first-class: <code>interface Page&lt;T&gt;</code> materializes as <code>type Page&lt;T&gt;</code> and gets a descriptor that validates each item as its type argument, not just for presence. Aliased and <code>export * as</code> re-exports resolve through a per-file binding map. The one case it can't make safe, a type name that collides across two reachable files, it <em>flags with a note</em> rather than bind the wrong shape silently. For anything the materializer can't reach, hand-write the shapes you cross the boundary with, or use the <code>extern_ts</code> escape hatch.",
-      "was_tr": "สิ่งที่ materialize ได้วันนี้: <code>gen dts</code> อ่าน declaration <code>interface</code> และ <code>type</code> ที่แพ็กเกจ export รวมถึงที่อยู่ใน tree ของ <code>declare namespace</code> (reference ข้ามกันแบบเปล่าๆ resolve ผ่าน scope) และที่อยู่ในไฟล์ข้างเคียงที่ barrel <code>index</code> re-export (เดินทั้ง <code>.d.ts</code> ที่เป็น entry และทุก <code>.d.ts</code> ที่ import แบบ relative) generic ถูกรักษาไว้เต็มที่: <code>interface Page&lt;T&gt;</code> materialize เป็น <code>type Page&lt;T&gt;</code> และได้ descriptor ที่ validate แต่ละรายการตาม type argument ไม่ใช่แค่ว่ามีอยู่ re-export แบบ alias และ <code>export * as</code> resolve ผ่าน map ของ binding ต่อไฟล์ กรณีเดียวที่มันทำให้ปลอดภัยไม่ได้ คือชื่อ type ที่ชนกันข้ามสองไฟล์ที่เข้าถึงได้ มันจะ<em>แจ้งพร้อมหมายเหตุ</em>แทนที่จะ bind รูปร่างผิดไปเงียบๆ สำหรับสิ่งที่ materializer เข้าไม่ถึง ให้เขียนรูปร่างที่คุณใช้ข้ามขอบเขตเอง หรือใช้ทางออกฉุกเฉิน <code>extern_ts</code>"
+      "tr": "สิ่งที่ materialize ได้วันนี้: <code>gen dts</code> อ่าน declaration <code>interface</code> และ <code>type</code> ที่แพ็กเกจ export รวมถึงที่อยู่ใน tree ของ <code>declare namespace</code> (reference ข้ามกันแบบเปล่าๆ resolve ผ่าน scope) และที่อยู่ในไฟล์ข้างเคียงที่ barrel <code>index</code> re-export (เดินทั้ง <code>.d.ts</code> ที่เป็น entry และทุก <code>.d.ts</code> ที่ import แบบ relative) generic ถูกรักษาไว้เต็มที่: <code>interface Page&lt;T&gt;</code> materialize เป็น <code>type Page&lt;T&gt;</code> และได้ descriptor ที่ validate แต่ละรายการตาม type argument re-export แบบ alias และ <code>export * as</code> resolve ผ่าน map ของ binding ต่อไฟล์ กรณีเดียวที่มันทำให้ปลอดภัยไม่ได้ คือชื่อ type ที่ชนกันข้ามสองไฟล์ที่เข้าถึงได้ มันจะ<em>แจ้งพร้อมหมายเหตุ</em> สำหรับสิ่งที่ materializer เข้าไม่ถึง ให้เขียนรูปร่างที่คุณใช้ข้ามขอบเขตเอง หรือใช้ทางออกฉุกเฉิน <code>extern_ts</code>"
     },
     {
       "id": "h-e798d408",
       "kind": "html",
       "en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em>, so the validator still accepts valid data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "tr": "",
-      "was_en": "Regeneration is idempotent, so a spec change is a clean, reviewable diff. Generation is <strong>wire-faithful</strong>: a string enum materializes as a string-literal union (<code>\"free\" | \"pro\"</code>), so <code>parse</code> checks membership, not just that the value is a string, and a <code>match</code> over it is exhaustive without an <code>else</code>. An <code>integer</code> field becomes <code>int</code>, so a wire <code>3.5</code> fails <code>parse</code> where a plain number would pass. Where a construct has no exact Glyph form (an undiscriminated union), it narrows and <em>prints a note</em> rather than emit a validator that would reject real data. Generated records also carry <code>@open</code>, so <code>parse</code> tolerates a field the API adds later while still validating every field it declares; a schema that sets <code>additionalProperties: false</code> stays strict. Records are strict by default in Glyph, and this is the same greppable declaration-site marker a hand-written record would use, so nothing about what a record means changes.",
-      "was_tr": "การ generate ใหม่ให้ผลเท่าเดิม การเปลี่ยนสเปกจึงเป็น diff ที่สะอาดและรีวิวได้ การ generate <strong>ซื่อตรงต่อ wire</strong>: string enum materialize เป็น union ของ string literal (<code>\"free\" | \"pro\"</code>) <code>parse</code> จึงตรวจว่าเป็นสมาชิก ไม่ใช่แค่ว่าเป็น string และ <code>match</code> บนมันครบทุกกรณีได้โดยไม่ต้องมี <code>else</code> field แบบ <code>integer</code> กลายเป็น <code>int</code> ค่า <code>3.5</code> บน wire จึงไม่ผ่าน <code>parse</code> ในขณะที่ number ธรรมดาจะผ่าน ตรงไหนที่ construct ไม่มีรูปแบบ Glyph ที่ตรงพอดี (union ที่ไม่มี discriminator) มันจะทำให้แคบลงและ<em>พิมพ์หมายเหตุ</em> แทนที่จะ emit validator ที่ปฏิเสธข้อมูลจริง record ที่ generate ยังมี <code>@open</code> <code>parse</code> จึงยอมรับ field ที่ API เพิ่มทีหลังได้ ขณะที่ยัง validate ทุก field ที่ประกาศไว้ schema ที่ตั้ง <code>additionalProperties: false</code> ยังเข้มอยู่ record ใน Glyph เข้มโดยค่าเริ่มต้น และนี่คือเครื่องหมายที่ตำแหน่งประกาศซึ่ง grep หาได้แบบเดียวกับที่ record ที่เขียนเองใช้ จึงไม่มีอะไรเปลี่ยนในความหมายของ record"
+      "tr": "การ generate ใหม่ให้ผลเท่าเดิม การเปลี่ยนสเปกจึงเป็น diff ที่สะอาดและรีวิวได้ การ generate <strong>ซื่อตรงต่อ wire</strong>: string enum materialize เป็น union ของ string literal (<code>\"free\" | \"pro\"</code>) <code>parse</code> จึงตรวจว่าเป็นสมาชิก และ <code>match</code> บนมันครบทุกกรณีได้โดยไม่ต้องมี <code>else</code> field แบบ <code>integer</code> กลายเป็น <code>int</code> ค่า <code>3.5</code> บน wire จึงไม่ผ่าน <code>parse</code> ในขณะที่ number ธรรมดาจะผ่าน ตรงไหนที่ construct ไม่มีรูปแบบ Glyph ที่ตรงพอดี (union ที่ไม่มี discriminator) มันจะทำให้แคบลงและ<em>พิมพ์หมายเหตุ</em> validator จึงยังรับข้อมูลที่ถูกต้อง record ที่ generate ยังมี <code>@open</code> <code>parse</code> จึงยอมรับ field ที่ API เพิ่มทีหลังได้ ขณะที่ยัง validate ทุก field ที่ประกาศไว้ schema ที่ตั้ง <code>additionalProperties: false</code> ยังเข้มอยู่ record ใน Glyph เข้มโดยค่าเริ่มต้น และนี่คือเครื่องหมายที่ตำแหน่งประกาศซึ่ง grep หาได้แบบเดียวกับที่ record ที่เขียนเองใช้ ความหมายของ record จึงไม่เปลี่ยน"
     },
     {
       "id": "h-bea50ab0",
       "kind": "html",
       "en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "tr": "",
-      "was_en": "Generic types validate too. A <code>Paginated&lt;T&gt;</code> gets a descriptor whose <code>parse</code> takes the type argument: <code>Paginated.parse&lt;User&gt;(body)</code> checks every <code>items</code> entry <em>as a <code>User</code></em>, not just for presence, and <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrows the same way. This holds across module boundaries: define <code>Paginated&lt;T&gt;</code> in one file, <code>import</code> it into another, and both <code>Paginated.parse&lt;User&gt;(body)</code> and <code>is Paginated&lt;User&gt;</code> there still check each element as a <code>User</code>. The compiler builds the per-element check from the type argument at the call site, so which file the generic type lives in makes no difference to what gets validated.",
-      "was_tr": "type แบบ generic ก็ validate ได้ <code>Paginated&lt;T&gt;</code> ได้ descriptor ที่ <code>parse</code> รับ type argument: <code>Paginated.parse&lt;User&gt;(body)</code> ตรวจทุกรายการใน <code>items</code> <em>ในฐานะ <code>User</code></em> ไม่ใช่แค่ว่ามีอยู่ และ <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrow แบบเดียวกัน สิ่งนี้ใช้ได้ข้ามขอบเขต module: นิยาม <code>Paginated&lt;T&gt;</code> ในไฟล์หนึ่ง <code>import</code> มันเข้าอีกไฟล์ แล้วทั้ง <code>Paginated.parse&lt;User&gt;(body)</code> และ <code>is Paginated&lt;User&gt;</code> ตรงนั้นยังตรวจแต่ละ element ในฐานะ <code>User</code> คอมไพเลอร์สร้างการตรวจต่อ element จาก type argument ที่จุดเรียก type แบบ generic อยู่ในไฟล์ไหนจึงไม่ต่างในสิ่งที่ถูก validate"
+      "tr": "type แบบ generic ก็ validate ได้ <code>Paginated&lt;T&gt;</code> ได้ descriptor ที่ <code>parse</code> รับ type argument: <code>Paginated.parse&lt;User&gt;(body)</code> ตรวจทุกรายการใน <code>items</code> <em>ในฐานะ <code>User</code></em> และ <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrow แบบเดียวกัน สิ่งนี้ใช้ได้ข้ามขอบเขต module: นิยาม <code>Paginated&lt;T&gt;</code> ในไฟล์หนึ่ง <code>import</code> มันเข้าอีกไฟล์ แล้วทั้ง <code>Paginated.parse&lt;User&gt;(body)</code> และ <code>is Paginated&lt;User&gt;</code> ตรงนั้นยังตรวจแต่ละ element ในฐานะ <code>User</code> คอมไพเลอร์สร้างการตรวจต่อ element จาก type argument ที่จุดเรียก type แบบ generic อยู่ในไฟล์ไหนจึงไม่ต่างในสิ่งที่ถูก validate"
     },
     {
       "id": "h-983d8936",
       "kind": "html",
       "en": "Descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate. A type Glyph didn't emit can't promise runtime validation, so you opt in per package and commit the result.",
-      "tr": "",
-      "was_en": "Where it stops: descriptors cover the shapes most payloads are made of: objects, primitives, arrays, references, optional and nullable fields, and now generic types at a given instantiation. A type Glyph did not generate (an external package or <code>.d.ts</code> you only import) is type-checked but carries no descriptor until you materialize it, which is now one command against the installed package (<code>glyph gen dts &lt;package&gt;</code>, for the top-level interfaces and type aliases it exports). That boundary is deliberate: a type Glyph didn't emit can't promise runtime validation, so you opt in per package and the result is committed and greppable, not conjured on every build.",
-      "was_tr": "จุดที่หยุด: descriptor ครอบคลุมรูปร่างที่ payload ส่วนใหญ่ประกอบขึ้น: object, primitive, array, reference, field ที่ไม่บังคับและ nullable และตอนนี้รวม type แบบ generic ที่ instantiation หนึ่งๆ type ที่ Glyph ไม่ได้ generate (แพ็กเกจภายนอกหรือ <code>.d.ts</code> ที่คุณแค่ import) ถูกตรวจ type แต่ไม่มี descriptor จนกว่าคุณจะ materialize ซึ่งตอนนี้ใช้คำสั่งเดียวกับแพ็กเกจที่ติดตั้งไว้ (<code>glyph gen dts &lt;package&gt;</code> สำหรับ interface และ type alias ระดับบนสุดที่มัน export) ขอบนั้นเป็นความตั้งใจ: type ที่ Glyph ไม่ได้ emit สัญญาการ validate ตอนรันไม่ได้ คุณจึงเลือกเปิดทีละแพ็กเกจ และผลลัพธ์ commit ได้และ grep หาได้ ไม่ใช่เสกขึ้นมาทุกครั้งที่ build"
+      "tr": "descriptor ครอบคลุมรูปร่างที่ payload ส่วนใหญ่ประกอบขึ้น: object, primitive, array, reference, field ที่ไม่บังคับและ nullable และตอนนี้รวม type แบบ generic ที่ instantiation หนึ่งๆ type ที่ Glyph ไม่ได้ generate (แพ็กเกจภายนอกหรือ <code>.d.ts</code> ที่คุณแค่ import) ถูกตรวจ type แต่ไม่มี descriptor จนกว่าคุณจะ materialize ซึ่งตอนนี้ใช้คำสั่งเดียวกับแพ็กเกจที่ติดตั้งไว้ (<code>glyph gen dts &lt;package&gt;</code> สำหรับ interface และ type alias ระดับบนสุดที่มัน export) ขอบนั้นเป็นความตั้งใจ type ที่ Glyph ไม่ได้ emit สัญญาการ validate ตอนรันไม่ได้ คุณจึงเลือกเปิดทีละแพ็กเกจและ commit ผลลัพธ์"
     },
     {
       "id": "h-babaa99b",
@@ -750,9 +728,7 @@
       "id": "h-8b5289f5",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "tr": "",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is. The same <code>.parse</code> you use on a request body validates a row.",
-      "was_tr": "แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body <code>.parse</code> ตัวเดียวกับที่ใช้กับ request body validate แถวได้"
+      "tr": "แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body <code>.parse</code> ตัวเดียวกับที่ใช้กับ request body ก็ validate แถวได้"
     },
     {
       "id": "h-92b13790",
@@ -770,17 +746,13 @@
       "id": "h-82de5e70",
       "kind": "html",
       "en": "A row read out of a database is untrusted in the same way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "tr": "",
-      "was_en": "A row read out of a database is untrusted in exactly the way a request body is: the database schema and your code's idea of the row can disagree, and a cast (<code>row as Task</code>) papers over it. <code>std/sqlite</code>, the DB module over Node's built-in SQLite, leans into that. A query returns <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code>, so there is no way to treat a row as a <code>Task</code> without validating it first.",
-      "was_tr": "แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body: schema ของฐานข้อมูลกับความเข้าใจของโค้ดเกี่ยวกับแถวอาจไม่ตรงกัน และ cast (<code>row as Task</code>) ก็กลบมันไว้ <code>std/sqlite</code> ซึ่งเป็น module ฐานข้อมูลบน SQLite ที่มาในตัวของ Node เน้นเรื่องนี้ query คืน <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> จึงไม่มีทางใช้แถวเป็น <code>Task</code> โดยไม่ validate ก่อน"
+      "tr": "แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body: schema ของฐานข้อมูลกับความเข้าใจของโค้ดเกี่ยวกับแถวอาจไม่ตรงกัน และ cast (<code>row as Task</code>) ก็กลบมันไว้ <code>std/sqlite</code> ซึ่งเป็น module ฐานข้อมูลบน SQLite ที่มาในตัวของ Node เน้นเรื่องนี้ query คืน <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> จึงไม่มีทางใช้แถวเป็น <code>Task</code> โดยไม่ validate ก่อน"
     },
     {
       "id": "h-8d2ae1fb",
       "kind": "html",
       "en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you can read:",
-      "tr": "",
-      "was_en": "This catches a bug people ship constantly. SQLite has no boolean type, so a <code>done</code> column comes back as the integer <code>0</code> or <code>1</code>. Cast the row to a record with a <code>bool</code> field and <code>task.done === true</code> is quietly never true. In Glyph the storage shape and the domain shape are separate types, and the mapping between them is one line you actually see:",
-      "was_tr": "สิ่งนี้จับบั๊กที่คนปล่อยออกไปอยู่ตลอด SQLite ไม่มี type boolean คอลัมน์ <code>done</code> จึงกลับมาเป็นจำนวนเต็ม <code>0</code> หรือ <code>1</code> cast แถวเป็น record ที่มี field แบบ <code>bool</code> แล้ว <code>task.done === true</code> จะไม่มีวันเป็นจริงแบบเงียบๆ ใน Glyph รูปร่างของที่เก็บกับรูปร่างของโดเมนเป็นคนละ type และการแปลงระหว่างกันคือบรรทัดเดียวที่คุณมองเห็นจริง:"
+      "tr": "สิ่งนี้จับบั๊กที่คนปล่อยออกไปอยู่ตลอด SQLite ไม่มี type boolean คอลัมน์ <code>done</code> จึงกลับมาเป็นจำนวนเต็ม <code>0</code> หรือ <code>1</code> cast แถวเป็น record ที่มี field แบบ <code>bool</code> แล้ว <code>task.done === true</code> จะไม่มีวันเป็นจริงแบบเงียบๆ ใน Glyph รูปร่างของที่เก็บกับรูปร่างของโดเมนเป็นคนละ type และการแปลงระหว่างกันคือบรรทัดเดียวที่คุณอ่านได้:"
     },
     {
       "id": "h-bdebab37",
@@ -990,9 +962,7 @@
       "id": "h-dbaace93",
       "kind": "html",
       "en": "On dates, the strictness stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a larger decision, left for later.",
-      "tr": "",
-      "was_en": "On dates, the strictness is the whole feature and it stops at the parse: <code>parse_iso</code> hands back epoch milliseconds, so a timestamp and a duration are both <code>number</code> and nothing stops you adding one to the other. A distinct date type is a later decision, not a small one.",
-      "was_tr": "เรื่องวันที่ ความเข้มงวดคือฟีเจอร์ทั้งหมด และมันหยุดที่การ parse: <code>parse_iso</code> คืนค่าเป็นมิลลิวินาทีนับจาก epoch timestamp กับ duration จึงเป็น <code>number</code> ทั้งคู่ และไม่มีอะไรห้ามคุณบวกตัวหนึ่งเข้ากับอีกตัว type วันที่แยกต่างหากเป็นการตัดสินใจในอนาคต และไม่ใช่เรื่องเล็ก"
+      "tr": "เรื่องวันที่ ความเข้มงวดหยุดที่การ parse: <code>parse_iso</code> คืนค่าเป็นมิลลิวินาทีนับจาก epoch timestamp กับ duration จึงเป็น <code>number</code> ทั้งคู่ และไม่มีอะไรห้ามคุณบวกตัวหนึ่งเข้ากับอีกตัว type วันที่แยกต่างหากเป็นการตัดสินใจที่ใหญ่กว่า และเก็บไว้ทีหลัง"
     }
   ]
 }

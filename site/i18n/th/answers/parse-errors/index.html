@@ -1,7 +1,7 @@
 ---
 title: เมื่อ parse ไม่ผ่าน ฉันจะรู้ไหมว่าเพราะอะไร? · Glyph
 description: parse ที่ล้มเหลวบอกชื่อ field บอกว่าค่าผิดกฎข้อไหน ยก predicate where ที่ถูกละเมิดมาให้ดู และติดป้ายปัญหาด้วยรหัสที่ใช้แตก branch ได้
-source_hash: 1386cb6b958a72af
+source_hash: ae40d0adf93c29b0
 prev: /answers/early-errors/ | &larr; ก่อนหน้า | ทำไม Glyph จับสิ่งที่ tsc จับได้ แต่เร็วกว่า?
 next: /answers/debugging/ | ถัดไป &rarr; | เมื่อพังบน production ตอนตีสาม คนที่ on-call เห็นอะไร?
 ---
@@ -72,7 +72,7 @@ type        []            expected Signup (an object), got an array</pre>
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">เรื่องนี้เจอที่ไหน</span></summary><div class="body">
         <p>
-          นั่นคือสิ่งที่เกิดขึ้นจริงตอนสร้าง auth API ด้วย Glyph การสมัครที่ไม่มี key <code>password</code> เลยกลับมาเป็น <code>weak_password</code> เพราะกรณีไม่มีกับกรณีสั้นเกินไปให้ string เดียวกัน
+          เรื่องนี้เกิดขึ้นตอนสร้าง auth API ด้วย Glyph การสมัครที่ไม่มี key <code>password</code> เลยกลับมาเป็น <code>weak_password</code> เพราะกรณีไม่มีกับกรณีสั้นเกินไปให้ string เดียวกัน
         </p>
       </div></details>
 
@@ -138,7 +138,7 @@ type        []            expected Signup (an object), got an array</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">type ของ module เองที่ชื่อ <code>Issue</code> ถูกปฏิเสธที่บรรทัดที่ตั้งชื่อมัน</span><span class="chip code">E0110</span><span class="chip since">ตั้งแต่ 0.1.60</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>module ที่ประกาศ type ของตัวเองชื่อ <code>Issue</code> เคยบังตัวใน prelude ภายในไฟล์ที่ emit และทำให้ทุก descriptor ใน module นั้นพัง ตั้งแต่ 0.1.60 declaration นั้นเป็น <code>E0110</code> ที่บรรทัดที่ตั้งชื่อ type คุณจึงรู้ว่าปัญหาอยู่ตรงไหน แทนที่จะต้องอ่าน error ของ <code>tsc</code> เกี่ยวกับโค้ดที่ generate</p>
+                <p>module ที่ประกาศ type ของตัวเองชื่อ <code>Issue</code> เคยบังตัวใน prelude ภายในไฟล์ที่ emit และทำให้ทุก descriptor ใน module นั้นพัง ตั้งแต่ 0.1.60 declaration นั้นเป็น <code>E0110</code> ที่บรรทัดที่ตั้งชื่อ type คุณจึงรู้ว่าปัญหาอยู่ตรงไหน</p>
               </div></details>
             </li>
           </ul>

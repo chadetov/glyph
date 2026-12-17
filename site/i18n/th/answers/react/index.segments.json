@@ -56,9 +56,7 @@
       "id": "h-1ec79603",
       "kind": "html",
       "en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>react/jsx-runtime</code> the way TSX does, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 or 19 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
-      "tr": "",
-      "was_en": "Yes. A <code>component</code> compiles to a React function component, JSX lowers to <code>createElement</code>, React's own hooks are imported by name and their pairs destructured, and reducer state gets exhaustiveness plain TypeScript does not have. With <code>@types/react</code> 18 installed, Glyph's own checker types the common hooks, so <code>set_count(\"a\")</code> on a number state is an error in the editor, not only in the build. The page itself (its title, the mount point, saved state) is reached through <code>std/dom</code> and <code>std/storage</code>.",
-      "was_tr": "ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>createElement</code>, hook ของ React เองถูก import ตามชื่อและ destructure คู่ค่าที่คืนมา และ state ของ reducer ได้การตรวจครบทุกกรณีที่ TypeScript ธรรมดาไม่มี เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph เองจะกำหนดชนิดให้ hook ที่ใช้บ่อย ดังนั้น <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขจึงเป็นข้อผิดพลาดตั้งแต่ใน editor ไม่ใช่แค่ตอน build ส่วนตัวหน้าเว็บ (ชื่อหน้า จุด mount และ state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code>"
+      "tr": "ได้ <code>component</code> คอมไพล์เป็น function component ของ React, JSX ถูกแปลงเป็น <code>react/jsx-runtime</code> แบบเดียวกับ TSX, hook ของ React เองถูก import ตามชื่อและ destructure คู่ค่าที่คืนมา และ state ของ reducer ได้การตรวจครบทุกกรณีที่ TypeScript ธรรมดาไม่มี เมื่อติดตั้ง <code>@types/react</code> 18 หรือ 19 ตัวตรวจของ Glyph เองจะกำหนดชนิดให้ hook ที่ใช้บ่อย <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขจึงเป็น error ตั้งแต่ใน editor ไม่ใช่แค่ตอน build ส่วนตัวหน้าเว็บ (ชื่อหน้า จุด mount และ state ที่บันทึกไว้) เข้าถึงผ่าน <code>std/dom</code> และ <code>std/storage</code>"
     },
     {
       "id": "h-a1d8437d",
@@ -142,17 +140,13 @@
       "id": "h-3b2bbf25",
       "kind": "html",
       "en": "A lot of the code agents write is React. Glyph treats it as a first-class target: <code>component</code> is its own keyword (so <code>grep \"^component \"</code> audits your whole UI).",
-      "tr": "",
-      "was_en": "A lot of the code agents write is React. Glyph treats it as a first-class target, not a bolt-on: <code>component</code> is its own keyword (so <code>grep \"^component \"</code> audits your whole UI).",
-      "was_tr": "โค้ดที่เอเจนต์เขียนจำนวนมากเป็น React Glyph ถือว่ามันเป็นเป้าหมายหลัก ไม่ใช่ของที่แปะเพิ่ม: <code>component</code> เป็น keyword ของตัวเอง (<code>grep \"^component \"</code> จึงตรวจ UI ทั้งหมดได้)"
+      "tr": "โค้ดที่เอเจนต์เขียนจำนวนมากเป็น React Glyph ถือว่ามันเป็นเป้าหมายหลัก: <code>component</code> เป็น keyword ของตัวเอง (<code>grep \"^component \"</code> จึงตรวจ UI ทั้งหมดได้)"
     },
     {
       "id": "h-cf73aa10",
       "kind": "html",
       "en": "React's hooks are imported from <code>react</code> and called with their real names. Thirteen of them are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3 and 19.3: <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>, <code>useLayoutEffect</code>, <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>. So <code>let n: number = useId()</code> is E0204 before <code>tsc</code> runs. Everything else from React is checked by <code>tsc</code> against React's own declarations.",
-      "tr": "",
-      "was_en": "React's hooks are imported from <code>react</code> and called with their real names. <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> and <code>useLayoutEffect</code> are typed by Glyph's checker from a table that CI holds to <code>@types/react</code> 18.3; everything else from React is checked by <code>tsc</code> against React's own declarations.",
-      "was_tr": "hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อจริงของมัน <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code> และ <code>useLayoutEffect</code> ได้ชนิดจากตัวตรวจของ Glyph ผ่านตารางที่ CI คอยเทียบกับ <code>@types/react</code> 18.3 ส่วนอื่นทั้งหมดของ React ตรวจโดย <code>tsc</code> เทียบกับการประกาศของ React เอง"
+      "tr": "hook ของ React import จาก <code>react</code> และเรียกด้วยชื่อจริงของมัน สิบสามตัวได้ชนิดจากตัวตรวจของ Glyph ผ่านตารางที่ CI คอยเทียบกับ <code>@types/react</code> 18.3 และ 19.3: <code>useState</code>, <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>, <code>useRef</code>, <code>useEffect</code>, <code>useLayoutEffect</code>, <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> และ <code>useImperativeHandle</code> ดังนั้น <code>let n: number = useId()</code> เป็น E0204 ก่อนที่ <code>tsc</code> จะทำงาน ส่วนอื่นทั้งหมดของ React ตรวจโดย <code>tsc</code> เทียบกับ declaration ของ React เอง"
     },
     {
       "id": "h-74654c54",
@@ -170,9 +164,7 @@
       "id": "h-4eccd16b",
       "kind": "html",
       "en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 or 19 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With another major, or no types, they are reported by <code>tsc</code> in the build only, and hover on the hook says so. On 19, <code>useRef(0)</code> is a <code>RefObject&lt;number&gt;</code>, as 19 declares it, and <code>useRef()</code> with no argument is refused, as <code>tsc</code> refuses it there. On 18, <code>useRef&lt;number&gt;(nullable.none())</code> is the read-only <code>RefObject</code> 18 declares, so writing its <code>current</code> is E0212; a ref the program writes is <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>.",
-      "tr": "",
-      "was_en": "A hook's pair is typed by Glyph's checker when <code>@types/react</code> 18 is installed: after <code>let [count, set_count] = useState(0)</code>, <code>set_count(\"a\")</code> and <code>dispatch(5)</code> on a reducer over <code>Act</code> are E0211 in the editor and under <code>--no-tsc</code>. With React 19's types, or none, they are reported by <code>tsc</code> in the build only, and hover on the hook says so.",
-      "was_tr": "เมื่อติดตั้ง <code>@types/react</code> 18 ตัวตรวจของ Glyph จะกำหนดชนิดให้คู่ค่าของ hook หลัง <code>let [count, set_count] = useState(0)</code> การเรียก <code>set_count(\"a\")</code> และ <code>dispatch(5)</code> บน reducer ของ <code>Act</code> เป็น E0211 ทั้งใน editor และภายใต้ <code>--no-tsc</code> ถ้าใช้ชนิดของ React 19 หรือไม่มีชนิดเลย จะมีแค่ <code>tsc</code> ที่รายงานตอน build และ hover บน hook จะบอกเรื่องนี้"
+      "tr": "เมื่อติดตั้ง <code>@types/react</code> 18 หรือ 19 ตัวตรวจของ Glyph จะกำหนดชนิดให้คู่ค่าของ hook หลัง <code>let [count, set_count] = useState(0)</code> การเรียก <code>set_count(\"a\")</code> และ <code>dispatch(5)</code> บน reducer ของ <code>Act</code> เป็น E0211 ทั้งใน editor และภายใต้ <code>--no-tsc</code> ถ้าใช้ major อื่นหรือไม่มีชนิดเลย จะมีแค่ <code>tsc</code> ที่รายงานตอน build และ hover บน hook จะบอกเรื่องนี้ บน 19 <code>useRef(0)</code> เป็น <code>RefObject&lt;number&gt;</code> ตามที่ 19 ประกาศ และ <code>useRef()</code> ที่ไม่มี argument ถูกปฏิเสธ เหมือนที่ <code>tsc</code> ปฏิเสธที่นั่น บน 18 <code>useRef&lt;number&gt;(nullable.none())</code> เป็น <code>RefObject</code> แบบอ่านอย่างเดียวที่ 18 ประกาศ การเขียน <code>current</code> ของมันจึงเป็น E0212 ref ที่โปรแกรมเขียนค่าคือ <code>useRef&lt;Nullable&lt;number&gt;&gt;(nullable.none())</code>"
     },
     {
       "id": "h-1e8f4517",
@@ -184,9 +176,7 @@
       "id": "h-46e24cdf",
       "kind": "html",
       "en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations. A pair can also be read by position. <code>p[0]</code> is the state and <code>p[1]</code> the setter, each with its own type, and <code>p[2]</code> is E0260, since the pair has two elements and <code>tsc</code> refuses the read too. The pair is an array to the rules that hold arrays to <code>mut</code>, so <code>p.push(1)</code> without <code>mut</code> is E0240, as it is on any array. <code>p[i]</code> with a <code>number</code> variable is left to <code>tsc</code>, which types it as either element.",
-      "tr": "",
-      "was_en": "The pair is destructured with <code>let [count, dispatch]</code>, and the emitted TypeScript adds <code>satisfies readonly [unknown, unknown]</code>. Glyph counts the pattern against the hook's own pair, and <code>tsc</code> proves it again from React's declarations.",
-      "was_tr": "คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่สร้างออกมาจะเติม <code>satisfies readonly [unknown, unknown]</code> Glyph นับความยาวของ pattern เทียบกับคู่ค่าของ hook เอง และ <code>tsc</code> พิสูจน์ซ้ำอีกครั้งจากการประกาศของ React"
+      "tr": "คู่ค่าถูก destructure ด้วย <code>let [count, dispatch]</code> และ TypeScript ที่ emit ออกมาจะเติม <code>satisfies readonly [unknown, unknown]</code> Glyph นับ pattern เทียบกับคู่ค่าของ hook เอง และ <code>tsc</code> พิสูจน์ซ้ำจาก declaration ของ React คู่ค่ายังอ่านตามตำแหน่งได้ <code>p[0]</code> คือ state และ <code>p[1]</code> คือ setter แต่ละตัวมี type ของตัวเอง และ <code>p[2]</code> เป็น E0260 เพราะคู่ค่ามีสอง element และ <code>tsc</code> ก็ปฏิเสธการอ่านนั้นด้วย สำหรับกฎที่บังคับ array ให้ใช้ <code>mut</code> คู่ค่าคือ array ดังนั้น <code>p.push(1)</code> ที่ไม่มี <code>mut</code> เป็น E0240 เหมือนบน array ใดๆ <code>p[i]</code> ที่ใช้ตัวแปร <code>number</code> ปล่อยให้ <code>tsc</code> ซึ่งให้ type เป็น element ตัวใดตัวหนึ่ง"
     },
     {
       "id": "h-358511c8",
@@ -216,9 +206,7 @@
       "id": "h-7da23b81",
       "kind": "html",
       "en": "The check needs <code>@types/react</code> 18 or 19, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
-      "tr": "",
-      "was_en": "The check needs <code>@types/react</code> 18, like the typed hooks. A lambda bound with <code>let</code> and then passed to <code>useEffect</code> by name is left to <code>tsc</code>.",
-      "was_tr": "การตรวจนี้ต้องใช้ <code>@types/react</code> 18 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ"
+      "tr": "การตรวจนี้ต้องใช้ <code>@types/react</code> 18 หรือ 19 เหมือน hook ที่มีชนิด lambda ที่ผูกด้วย <code>let</code> แล้วส่งให้ <code>useEffect</code> ตามชื่อจะปล่อยให้ <code>tsc</code> ตรวจ"
     },
     {
       "id": "h-f30028d7",
@@ -260,9 +248,7 @@
       "id": "h-f4b4eb60",
       "kind": "html",
       "en": "React <strong>Context</strong> is <code>createContext</code>, a provider and <code>useContext</code>, as in TypeScript, and Glyph's checker types all three under <code>@types/react</code> 18 and 19. <code>createContext(\"light\")</code> is a <code>Context&lt;string&gt;</code>, so <code>let n: number = useContext(Theme)</code> is E0204, and a provider's <code>value</code> is checked like any other prop: <code>&lt;Theme.Provider value={5}&gt;</code> is E0211. Under 19 you can render the context itself, <code>&lt;Theme value=\"dark\"&gt;</code>, and it is checked the same way. A custom hook is a plain <code>fn</code> that calls hooks, found by what it calls, with no naming rule; it returns state and setter in a record, since Glyph has no tuple type.",
-      "tr": "",
-      "was_en": "React <strong>Context</strong> works today through <code>createContext</code> / <code>useContext</code>, and member-expression element names (<code>&lt;ThemeContext.Provider&gt;</code>) work directly: no workaround.",
-      "was_tr": "React <strong>Context</strong> ใช้ได้วันนี้ผ่าน <code>createContext</code> / <code>useContext</code> และชื่อ element แบบ member expression (<code>&lt;ThemeContext.Provider&gt;</code>) ใช้ได้โดยตรง ไม่ต้องหาทางเลี่ยง"
+      "tr": "React <strong>Context</strong> คือ <code>createContext</code>, provider และ <code>useContext</code> เหมือนใน TypeScript และตัวตรวจของ Glyph กำหนดชนิดให้ทั้งสามภายใต้ <code>@types/react</code> 18 และ 19 <code>createContext(\"light\")</code> เป็น <code>Context&lt;string&gt;</code> ดังนั้น <code>let n: number = useContext(Theme)</code> เป็น E0204 และ <code>value</code> ของ provider ถูกตรวจเหมือน prop อื่น: <code>&lt;Theme.Provider value={5}&gt;</code> เป็น E0211 บน 19 คุณ render ตัว context เองได้ <code>&lt;Theme value=\"dark\"&gt;</code> และมันถูกตรวจแบบเดียวกัน custom hook คือ <code>fn</code> ธรรมดาที่เรียก hook ระบุได้จากสิ่งที่มันเรียก ไม่มีกฎการตั้งชื่อ มันคืน state และ setter ใน record เพราะ Glyph ไม่มี tuple type"
     },
     {
       "id": "h-e2a7d4d3",
@@ -274,17 +260,13 @@
       "id": "h-0ad78aa3",
       "kind": "html",
       "en": "<b>Zod types</b>Zod's value-derived types are first-class: <code>type FormData = z.infer&lt;typeof schema&gt;</code> works directly.",
-      "tr": "",
-      "was_en": "<b>Zod types</b>Zod's value-derived types are first-class: <code>type FormData = z.infer&lt;typeof schema&gt;</code> works directly, no escape hatch.",
-      "was_tr": "<b>type ของ zod</b>type ที่ derive จากค่าของ zod ใช้ได้เต็มที่: <code>type FormData = z.infer&lt;typeof schema&gt;</code> ใช้ได้โดยตรง ไม่ต้องใช้ทางออกฉุกเฉิน"
+      "tr": "<b>type ของ zod</b>type ที่ derive จากค่าของ zod ใช้ได้เต็มที่: <code>type FormData = z.infer&lt;typeof schema&gt;</code> ใช้ได้โดยตรง"
     },
     {
       "id": "h-06c661e5",
       "kind": "html",
       "en": "The one thing that differs: a component takes a single props record. See <a href=\"/answers/imports/\">using your libraries</a> and the <a href=\"/hardening/\">hardening page</a> for where that boundary is.",
-      "tr": "",
-      "was_en": "The one thing that differs: a component takes a single props record, not multiple positional params. See <a href=\"/answers/imports/\">using your libraries</a> and the <a href=\"/hardening/\">hardening page</a> for exactly where that boundary is.",
-      "was_tr": "สิ่งเดียวที่ต่าง: component รับ props record ตัวเดียว ไม่ใช่หลาย parameter ตามตำแหน่ง ดู<a href=\"/answers/imports/\">การใช้ไลบรารีของคุณ</a>และ<a href=\"/hardening/\">หน้าการทดสอบความแข็งแรง</a>ว่าขอบเขตนั้นอยู่ตรงไหนพอดี"
+      "tr": "สิ่งเดียวที่ต่าง: component รับ props record ตัวเดียว ดู<a href=\"/answers/imports/\">การใช้ไลบรารีของคุณ</a>และ<a href=\"/hardening/\">หน้าการทดสอบความแข็งแรง</a>ว่าขอบเขตนั้นอยู่ตรงไหน"
     },
     {
       "id": "h-4eb7b3bf",
@@ -320,9 +302,7 @@
       "id": "h-7342f0be",
       "kind": "html",
       "en": "<code>--json</code> carries the missing names as a <code>missing_fields</code> list, so an agent can add the props without parsing the message. A component also has to take its props as one record: <code>component Greeting(name: string)</code> is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with <code>fn</code>. Children written between the tags are the <code>children</code> prop, as in TSX. <code>&lt;Card title=\"x\"&gt;hello&lt;/Card&gt;</code> fills a required <code>children: Component</code>, a lone <code>{expr}</code> child is checked against the declared type (E0211), and a component whose props declare no <code>children</code> refuses them (E0210). A spread that carries a <code>key</code> field is E0211, on a component or a DOM element: React warns when a key arrives in spread props, and the key it uses then depends on the order of the attributes, so write <code>key={...}</code> as its own attribute.",
-      "tr": "",
-      "was_en": "<code>--json</code> carries the missing names as a <code>missing_fields</code> list, so an agent can add the props without parsing the message. A component also has to take its props as one record: <code>component Greeting(name: string)</code> is E0229 at the parameter, because React only ever passes the props object and that element could never type-check. If you call it as a function rather than render it, declare it with <code>fn</code>.",
-      "was_tr": "<code>--json</code> ส่งชื่อที่ขาดมาเป็น list <code>missing_fields</code> เอเจนต์จึงเพิ่ม props ได้โดยไม่ต้อง parse ข้อความ component ยังต้องรับ props เป็น record เดียว: <code>component Greeting(name: string)</code> เป็น E0229 ที่ parameter เพราะ React ส่งแค่ props object เสมอ และ element นั้นไม่มีวันตรวจ type ผ่าน ถ้าคุณเรียกมันเป็นฟังก์ชันแทนที่จะ render ให้ประกาศด้วย <code>fn</code>"
+      "tr": "<code>--json</code> ส่งชื่อที่ขาดมาเป็น list <code>missing_fields</code> เอเจนต์จึงเพิ่ม props ได้โดยไม่ต้อง parse ข้อความ component ยังต้องรับ props เป็น record เดียว: <code>component Greeting(name: string)</code> เป็น E0229 ที่ parameter เพราะ React ส่งแค่ props object เสมอ และ element นั้นไม่มีวันตรวจ type ผ่าน ถ้าคุณเรียกมันเป็นฟังก์ชัน ให้ประกาศด้วย <code>fn</code> children ที่เขียนระหว่าง tag คือ prop <code>children</code> เหมือนใน TSX <code>&lt;Card title=\"x\"&gt;hello&lt;/Card&gt;</code> เติม <code>children: Component</code> ที่บังคับ child <code>{expr}</code> ตัวเดียวถูกตรวจเทียบกับ type ที่ประกาศ (E0211) และ component ที่ props ไม่ได้ประกาศ <code>children</code> จะปฏิเสธมัน (E0210) spread ที่มี field <code>key</code> เป็น E0211 ทั้งบน component และ DOM element: React เตือนเมื่อ key มาใน spread props และ key ที่ใช้จะขึ้นกับลำดับของ attribute ให้เขียน <code>key={...}</code> เป็น attribute ของมันเอง"
     },
     {
       "id": "h-75e005c0",
@@ -424,17 +404,13 @@
       "id": "h-53de3b6f",
       "kind": "html",
       "en": "Props checked against the component before <code>tsc</code> under every import spelling, children written between the tags included",
-      "tr": "",
-      "was_en": "Props checked against the component before <code>tsc</code> under every import spelling",
-      "was_tr": "props ที่ถูกตรวจเทียบกับ component ก่อน <code>tsc</code> ไม่ว่าจะ import แบบไหน"
+      "tr": "props ที่ถูกตรวจเทียบกับ component ก่อน <code>tsc</code> ไม่ว่าจะ import แบบไหน รวมถึง children ที่เขียนระหว่าง tag"
     },
     {
       "id": "h-cb710e58",
       "kind": "html",
       "en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>) or read by position, and thirteen of them typed by Glyph's checker under <code>@types/react</code> 18 and 19: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs. An element ref is <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;&gt;(nullable.none())</code>, emitted as <code>useRef&lt;HTMLElementTagNameMap[\"input\"] | null&gt;(null)</code>",
-      "tr": "",
-      "was_en": "React's own hooks imported by name, their pairs destructured (<code>let [count, set_count] = useState(0)</code>), and seven of them typed by Glyph's checker under <code>@types/react</code> 18: <code>set_count(\"a\")</code> on a number state is E0211 before <code>tsc</code> runs",
-      "was_tr": "hook ของ React เอง import ตามชื่อ destructure คู่ค่าได้ (<code>let [count, set_count] = useState(0)</code>) และเจ็ดตัวในนั้นได้ชนิดจากตัวตรวจของ Glyph ภายใต้ <code>@types/react</code> 18: <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขเป็น E0211 ก่อนที่ <code>tsc</code> จะทำงาน"
+      "tr": "hook ของ React เอง import ตามชื่อ คู่ค่าของมัน destructure ได้ (<code>let [count, set_count] = useState(0)</code>) หรืออ่านตามตำแหน่ง และสิบสามตัวได้ชนิดจากตัวตรวจของ Glyph ภายใต้ <code>@types/react</code> 18 และ 19: <code>set_count(\"a\")</code> บน state ที่เป็นตัวเลขเป็น E0211 ก่อนที่ <code>tsc</code> จะทำงาน ref ของ element คือ <code>useRef&lt;Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;&gt;(nullable.none())</code> ซึ่ง emit เป็น <code>useRef&lt;HTMLElementTagNameMap[\"input\"] | null&gt;(null)</code>"
     },
     {
       "id": "h-ea8d7fbb",
@@ -446,17 +422,13 @@
       "id": "h-ce87771f",
       "kind": "html",
       "en": "An effect that returns a value other than a cleanup is <code>E0261</code> at that value",
-      "tr": "",
-      "was_en": "An effect that returns a value instead of nothing or a cleanup is <code>E0261</code> at that value",
-      "was_tr": "effect ที่คืนค่าแทนที่จะไม่คืนอะไรหรือคืน cleanup เป็น <code>E0261</code> ที่ค่านั้น"
+      "tr": "effect ที่คืนค่าอื่นนอกจาก cleanup เป็น <code>E0261</code> ที่ค่านั้น"
     },
     {
       "id": "h-4e322fe2",
       "kind": "html",
       "en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks (19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> included) and for Glyph functions that call them. React's <code>use</code> may be called conditionally and is not held to it.",
-      "tr": "",
-      "was_en": "A hook called inside a <code>match</code> arm, a loop or a lambda, or after an early return, is <code>E0262</code>, for React's hooks and for Glyph functions that call them",
-      "was_tr": "hook ที่ถูกเรียกใน arm ของ <code>match</code> ในลูป หรือใน lambda หรือหลัง return ก่อนกำหนด เป็น <code>E0262</code> ทั้ง hook ของ React และฟังก์ชันของ Glyph ที่เรียกมัน"
+      "tr": "hook ที่ถูกเรียกใน arm ของ <code>match</code> ในลูป หรือใน lambda หรือหลัง return ก่อนกำหนด เป็น <code>E0262</code> ทั้ง hook ของ React (รวม <code>useActionState</code>, <code>useOptimistic</code> และ <code>useEffectEvent</code> ของ 19) และฟังก์ชันของ Glyph ที่เรียกมัน <code>use</code> ของ React เรียกแบบมีเงื่อนไขได้ และไม่อยู่ใต้กฎนี้"
     },
     {
       "id": "h-38943cc7",
@@ -468,9 +440,7 @@
       "id": "h-3a128bf8",
       "kind": "html",
       "en": "Context typed by Glyph: <code>createContext</code>, the provider's <code>value</code> and what <code>useContext</code> reads, under both import spellings",
-      "tr": "",
-      "was_en": "Context via <code>createContext</code>/<code>useContext</code>",
-      "was_tr": "Context ผ่าน <code>createContext</code>/<code>useContext</code>"
+      "tr": "Context ที่ Glyph กำหนดชนิด: <code>createContext</code>, <code>value</code> ของ provider และสิ่งที่ <code>useContext</code> อ่าน ภายใต้การ import ทั้งสองแบบ"
     },
     {
       "id": "h-32aeed45",
@@ -512,17 +482,13 @@
       "id": "h-68eb0477",
       "kind": "html",
       "en": "<code>useDebugValue</code>, <code>useInsertionEffect</code>, the types of 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code>, <code>useState()</code> with no argument, and a hook's pair passed where an array is declared are still checked by <code>tsc</code> alone.",
-      "tr": "",
-      "was_en": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> and the other hooks outside the table, <code>useState()</code> with no argument, and reading a hook's pair by index are still checked by <code>tsc</code> alone.",
-      "was_tr": "<code>useContext</code>, <code>useId</code>, <code>useTransition</code> และ hook อื่นนอกตาราง <code>useState()</code> ที่ไม่มีอาร์กิวเมนต์ และการอ่านคู่ค่าของ hook ด้วย index ยังคงตรวจโดย <code>tsc</code> เท่านั้น"
+      "tr": "<code>useDebugValue</code>, <code>useInsertionEffect</code>, type ของ <code>useActionState</code>, <code>useOptimistic</code> และ <code>useEffectEvent</code> ของ 19, <code>useState()</code> ที่ไม่มี argument และคู่ค่าของ hook ที่ส่งไปในที่ที่ประกาศเป็น array ยังตรวจโดย <code>tsc</code> เท่านั้น"
     },
     {
       "id": "h-66632046",
       "kind": "html",
       "en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners. An element's members (<code>el.value</code>) are checked by <code>tsc</code> alone. The <code>ref</code> attribute is checked by Glyph: <code>&lt;div ref={input}&gt;</code> with an input's ref is E0211.",
-      "tr": "",
-      "was_en": "<code>std/dom</code> stops at reading the page and setting its title: React owns the DOM it renders, so there are no element setters or event listeners.",
-      "was_tr": "<code>std/dom</code> หยุดที่การอ่านหน้าเว็บและตั้ง title: React เป็นเจ้าของ DOM ที่มัน render จึงไม่มี setter ของ element หรือ event listener"
+      "tr": "<code>std/dom</code> หยุดที่การอ่านหน้าเว็บและตั้ง title: React เป็นเจ้าของ DOM ที่มัน render จึงไม่มี setter ของ element หรือ event listener member ของ element (<code>el.value</code>) ตรวจโดย <code>tsc</code> เท่านั้น attribute <code>ref</code> ตรวจโดย Glyph: <code>&lt;div ref={input}&gt;</code> ที่ใช้ ref ของ input เป็น E0211"
     },
     {
       "id": "h-b8bf0f07",

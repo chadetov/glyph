@@ -146,9 +146,7 @@
       "id": "h-958da8f0",
       "kind": "html",
       "en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested.",
-      "tr": "",
-      "was_en": "Commit the <code>package-lock.json</code> next to it and a fresh clone builds with the toolchain you tested, not with whatever shipped since.",
-      "was_tr": "commit <code>package-lock.json</code> ไว้ข้างๆ แล้ว clone ใหม่จะ build ด้วย toolchain ที่คุณทดสอบแล้ว ไม่ใช่อะไรก็ตามที่ออกมาหลังจากนั้น"
+      "tr": "commit <code>package-lock.json</code> ไว้ข้างๆ แล้ว clone ใหม่จะ build ด้วย toolchain ที่คุณทดสอบแล้ว"
     },
     {
       "id": "h-ff0a175d",
@@ -214,9 +212,7 @@
       "id": "h-b5f61e25",
       "kind": "html",
       "en": "It rewrites one line and runs <code>npm install</code>. It leaves your source alone. Build afterwards: the release you just took is allowed to have opinions your code has not met yet.",
-      "tr": "",
-      "was_en": "It rewrites one line and runs <code>npm install</code>. It does not touch your source, and it does not pretend the upgrade is finished: building afterwards is the point, because the release you just took is allowed to have opinions your code has not met yet.",
-      "was_tr": "มันเขียนบรรทัดเดียวใหม่แล้วรัน <code>npm install</code> ไม่แตะซอร์สของคุณ และไม่ทำทีว่าการอัปเกรดเสร็จแล้ว: การ build หลังจากนั้นคือประเด็น เพราะรุ่นที่คุณเพิ่งรับมาได้รับอนุญาตให้มีความเห็นที่โค้ดของคุณยังไม่เคยเจอ"
+      "tr": "มันเขียนบรรทัดเดียวใหม่แล้วรัน <code>npm install</code> ไม่แตะซอร์สของคุณ build หลังจากนั้น: รุ่นที่คุณเพิ่งรับมาอาจมีความเห็นที่โค้ดของคุณยังไม่เคยเจอ"
     },
     {
       "id": "h-3b711bf0",
@@ -252,9 +248,7 @@
       "id": "h-0dc811ec",
       "kind": "html",
       "en": "The split is a rule now: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "tr": "",
-      "was_en": "The split is a rule now rather than a coincidence: flags act on the tool, the way <code>--version</code>, <code>--help</code> and <code>--explain</code> do, and subcommands act on your code.",
-      "was_tr": "ตอนนี้การแยกเป็นกฎแล้ว ไม่ใช่เรื่องบังเอิญ: flag ทำงานกับเครื่องมือ แบบเดียวกับ <code>--version</code>, <code>--help</code> และ <code>--explain</code> และคำสั่งย่อยทำงานกับโค้ดของคุณ"
+      "tr": "ตอนนี้การแยกเป็นกฎแล้ว: flag ทำงานกับเครื่องมือ แบบเดียวกับ <code>--version</code>, <code>--help</code> และ <code>--explain</code> และคำสั่งย่อยทำงานกับโค้ดของคุณ"
     },
     {
       "id": "h-a371bfac",
@@ -290,9 +284,7 @@
       "id": "h-2c0383b3",
       "kind": "html",
       "en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check.",
-      "tr": "",
-      "was_en": "<b>No claim that it landed</b>It also stops short of claiming the update landed: npm can exit zero having skipped an <code>optionalDependency</code> it could not fetch, which is how a Glyph release once shipped with no platform binary, so the last line names <code>glyph --version</code> as the check rather than asserting success.",
-      "was_tr": "<b>ไม่อ้างว่าสำเร็จ</b>มันยังไม่อ้างว่าการอัปเดตสำเร็จ: npm อาจ exit ศูนย์ทั้งที่ข้าม <code>optionalDependency</code> ที่ดึงมาไม่ได้ ซึ่งเป็นวิธีที่ Glyph รุ่นหนึ่งเคยออกไปโดยไม่มี binary ของแพลตฟอร์ม บรรทัดสุดท้ายจึงระบุ <code>glyph --version</code> เป็นการตรวจ แทนที่จะยืนยันว่าสำเร็จ"
+      "tr": "<b>ไม่อ้างว่าสำเร็จ</b>มันไม่อ้างว่าการอัปเดตสำเร็จ: npm อาจ exit ศูนย์ทั้งที่ข้าม <code>optionalDependency</code> ที่ดึงมาไม่ได้ ซึ่งเป็นวิธีที่ Glyph รุ่นหนึ่งเคยออกไปโดยไม่มี binary ของแพลตฟอร์ม บรรทัดสุดท้ายจึงระบุ <code>glyph --version</code> เป็นการตรวจ"
     },
     {
       "id": "h-b55f380c",
@@ -328,9 +320,7 @@
       "id": "h-3fb574a0",
       "kind": "html",
       "en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and prints the command for every other kind of install.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> moves the compiler itself, for a global npm install, and reports rather than guesses for every other way it could have got there.",
-      "was_tr": "<code>glyph --update</code> ย้ายตัวคอมไพเลอร์เองสำหรับการติดตั้ง npm แบบ global และรายงานแทนที่จะเดาสำหรับวิธีอื่นๆ ที่มันอาจถูกติดตั้งมา"
+      "tr": "<code>glyph --update</code> ย้ายตัวคอมไพเลอร์เองสำหรับการติดตั้ง npm แบบ global และพิมพ์คำสั่งสำหรับการติดตั้งแบบอื่นทุกแบบ"
     },
     {
       "id": "h-5db269e9",
@@ -360,9 +350,7 @@
       "id": "h-5b953c63",
       "kind": "html",
       "en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code>.",
-      "tr": "",
-      "was_en": "<code>glyph --update</code> shells out to npm and reads its exit code, so it can tell you npm finished but not that the binary on <code>PATH</code> is the version you asked for; that is why it points at <code>glyph --version</code> instead of saying it worked.",
-      "was_tr": "<code>glyph --update</code> เรียก npm และอ่าน exit code ของมัน จึงบอกคุณได้ว่า npm ทำเสร็จ แต่บอกไม่ได้ว่า binary ใน <code>PATH</code> เป็นเวอร์ชันที่คุณขอ นั่นคือเหตุผลที่มันชี้ไปที่ <code>glyph --version</code> แทนที่จะบอกว่าสำเร็จ"
+      "tr": "<code>glyph --update</code> เรียก npm และอ่าน exit code ของมัน จึงบอกคุณได้ว่า npm ทำเสร็จ แต่บอกไม่ได้ว่า binary ใน <code>PATH</code> เป็นเวอร์ชันที่คุณขอ นั่นคือเหตุผลที่มันชี้ไปที่ <code>glyph --version</code>"
     }
   ]
 }

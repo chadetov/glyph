@@ -1,7 +1,7 @@
 ---
 title: ให้บริการหน้าเว็บได้ไหม หรือได้แค่ JSON API? · Glyph
 description: std/http ให้บริการหน้า HTML, redirect, response header แบบกำหนดเอง และ form post ไม่ใช่แค่ JSON โดยที่ type checker รู้จัก response header
-source_hash: 2b27bbc04709f35e
+source_hash: 2da5c9f5f1f193a3
 prev: /answers/finance/ | &larr; ก่อนหน้า | ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?
 next: /answers/interactive-cli/ | ถัดไป &rarr; | เขียนโปรแกรมที่ผู้ใช้พิมพ์โต้ตอบได้ไหม?
 ---
@@ -80,11 +80,11 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <h2 class="ak-h" id="every-response-carries-headers">ทุก response มี header<a class="ak-anchor" href="#every-response-carries-headers" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>Response</code> มี <code>headers: Record&lt;string, string&gt;</code> ที่บังคับ บังคับ ไม่ใช่ไม่บังคับ: ทุก constructor ใส่ให้ การอ่าน <code>resp.headers</code> จึงไม่ต้องตรวจว่ามีหรือไม่ และช่องทางนี้ถูกลืมไม่ได้
+        <code>Response</code> มี <code>headers: Record&lt;string, string&gt;</code> ที่บังคับ ทุก constructor ใส่ให้ การอ่าน <code>resp.headers</code> จึงไม่ต้องตรวจว่ามีหรือไม่
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>response ใหม่ ไม่ใช่การแก้ตัวเดิม</b><code>with_header(resp, "cache-control", "no-store")</code> คืน response ใหม่แทนที่จะแก้ตัวเดิม เพราะ Glyph ไม่มีการแก้ field ของ record</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจใน Glyph</b>type checker รู้ว่า constructor ทั้งสามคืน <code>Response</code> handler ที่ประกาศ return type ว่า <code>Result&lt;Response, string&gt;</code> จึงถูกตรวจใน Glyph ไม่ใช่โดย <code>tsc</code> บน output ที่ generate</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>ตรวจใน Glyph</b>type checker รู้ว่า constructor ทั้งสามคืน <code>Response</code> handler ที่ประกาศ return type ว่า <code>Result&lt;Response, string&gt;</code> จึงถูกตรวจใน Glyph</li>
       </ul>
 
       <h2 class="ak-h" id="two-details-you-would-otherwise-get-wrong-by-hand">สองรายละเอียดที่ถ้าทำเองมักทำผิด<a class="ak-anchor" href="#two-details-you-would-otherwise-get-wrong-by-hand" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -101,7 +101,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>html</code>, <code>redirect</code>, <code>with_header</code>, <code>json</code>, <code>text</code> และ <code>form</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">response header ถูกส่งจริงบน wire โดยอนุมาน content type เฉพาะเมื่อคุณไม่ได้ตั้งเอง</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">request header, query parameter, path segment และ body ดิบฝั่งขาเข้า</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">client รายงาน response header ที่ได้รับ</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">client คือ <code>std/fetch</code> ซึ่งโหลดได้ทั้งในหน้าเบราว์เซอร์และภายใต้ node มี deadline ทุก request และให้ response header ที่ได้รับ <code>std/http</code> ยังใช้ชื่อ client เดิมสำหรับโปรแกรมที่เขียนไว้แล้ว</span></span></li>
           </ul>
         </section>
 
@@ -113,7 +113,7 @@ async fn main(argv: Array&lt;string&gt;) -&gt; number {
                 <p>percent encoding คือช่องว่างที่โค้ดข้างบนแสดงให้เห็น: <code>form</code> ถอด body ของฟอร์มได้ แต่ไม่มี <code>encode_component</code> สำหรับสร้าง URL ตัวย่อ URL จึงเขียนเอง</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ฝั่ง client ยังขาด: timeout, นโยบาย redirect, <code>head</code> และ URL สุดท้ายที่ redirect ไปถึง</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ยังไม่มีแอปตัวอย่างที่อ่านข้อมูลผ่าน <code>std/fetch</code> ในเบราว์เซอร์ แอปอ้างอิง React ที่จะทำเช่นนั้นยังไม่อยู่ใน repository</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ไม่มี server สำหรับไฟล์ static และไม่มี template engine และไม่มีแผนจะทำทั้งสองอย่าง</span></span></li>
           </ul>
         </section>

@@ -1,7 +1,7 @@
 ---
 title: ต้องเขียน validator ด้วยมือให้ทุก API ไหม? · Glyph
 description: ไม่ต้อง ใน Glyph type คือ validator ตอนรันของตัวเอง request และ response body จึงถูกตรวจโดยไม่ต้องเขียน validator และ type อาจมาจากสเปก OpenAPI หรือ .d.ts ก็ได้
-source_hash: 46f9f9ea5d8ba7bb
+source_hash: 64d129a6fd44091b
 prev: /answers/embedding/ | &larr; ก่อนหน้า | นำ Glyph มาใช้ในแอปที่มีอยู่ได้ไหม หรือต้องเปลี่ยนทั้งหมด?
 next: /answers/codegen/ | ถัดไป &rarr; | generate client และ server ที่มี type จากสเปก API ได้ไหม?
 ---
@@ -42,7 +42,7 @@ next: /answers/codegen/ | ถัดไป &rarr; | generate client และ ser
 
       <h2 class="ak-h" id="why-it-matters">ทำไมเรื่องนี้สำคัญ<a class="ak-anchor" href="#why-it-matters" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ใน TypeScript stack ส่วนใหญ่ ทุก payload ถูกอธิบาย<em>สองครั้ง</em>: ครั้งหนึ่งเป็น <code>type</code> สำหรับคอมไพเลอร์ และอีกครั้งเป็น validator ที่เขียนเองเพื่อให้ค่ามีรูปร่างนั้นจริงตอนรัน
+        ใน TypeScript stack ส่วนใหญ่ ทุก payload ถูกอธิบาย<em>สองครั้ง</em>: ครั้งหนึ่งเป็น <code>type</code> สำหรับคอมไพเลอร์ และอีกครั้งเป็น validator ที่เขียนเองเพื่อตรวจว่าค่ามีรูปร่างนั้นตอนรัน
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ทั้งสองเพี้ยนออกจากกัน และความเพี้ยนคือที่ที่ข้อมูลผิดเล็ดลอดเข้ามา Glyph รวมมันเป็น declaration เดียว: type <em>สร้าง</em> validator ทั้งสองจึงขัดแย้งกันไม่ได้</p></div>
 
@@ -100,7 +100,7 @@ task.titel   <span class="del">// E0210: type `NewTask` has no field `titel`; di
       <div class="ak-chips"><span class="chip since">ตั้งแต่ 0.1.45</span><span class="chip">type แบบ generic: ยังไม่ได้</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">type ถูกพาไปอย่างไร และข้อยกเว้นของ generic</span></summary><div class="body">
         <p>
-          <code>T.parse</code> มี type เป็น <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> และ <code>match</code> ที่ arm ตรงกันพา type ของมันไปด้วย <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> จึงให้ <code>NewTask</code> สำหรับส่วนที่เหลือของฟังก์ชัน โดยชื่อ field ถูกตรวจโดย Glyph แทนที่จะเป็น <code>tsc</code> บน TypeScript ที่ generate สิ่งนี้มาใน 0.1.45 ก่อนหน้านั้นค่าไม่มี type ทันทีที่ออกจาก <code>match</code> <code>parse</code> ของ type แบบ generic คือตัวที่ยังไม่ได้ เพราะ descriptor ของมันต้องรับตัวตรวจตอนรันหนึ่งตัวต่อ type parameter
+          <code>T.parse</code> มี type เป็น <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> และ <code>match</code> ที่ arm ตรงกันพา type ของมันไปด้วย <code>let task = match NewTask.parse(req.body) { Ok(t) =&gt; t, Err(issues) =&gt; { return bad_request(issues) }, }</code> จึงให้ <code>NewTask</code> สำหรับส่วนที่เหลือของฟังก์ชัน โดยชื่อ field ถูกตรวจโดย Glyph สิ่งนี้มาใน 0.1.45 ก่อนหน้านั้นค่าไม่มี type ทันทีที่ออกจาก <code>match</code> <code>parse</code> ของ type แบบ generic คือตัวที่ยังไม่ได้ เพราะ descriptor ของมันต้องรับตัวตรวจตอนรันหนึ่งตัวต่อ type parameter
         </p>
       </div></details>
 
@@ -202,7 +202,7 @@ type User = { name: string; age: number };
           บางครั้งคุณต้องการ combinator แบบ <code>zod</code>: สร้าง validator โดยประกอบตัวเล็กๆ เข้าด้วยกัน กับดักใน TypeScript คือ<em>output type</em> ของ combinator กับ<em>shape</em> ที่คุณส่งให้มันเพี้ยนออกจากกัน คุณเขียน shape แล้วเขียนซ้ำใน type parameter ตัวที่สอง และไม่มีอะไรตรวจว่ามันตรงกัน
         </p>
         <p>
-          type ที่ derive มาใช้ได้ไม่ว่า combinator จะ return อย่างไร <code>infer_output</code> ต้องมี cast หนึ่งตัวที่ขอบของฟังก์ชัน เพราะ body สร้างค่าที่ type system พิสูจน์ไม่ได้ว่ามี type ที่ derive จาก shape และคอมไพเลอร์เขียน cast นั้นให้คุณ จนถึง 0.1.91 มันถูกผูกกับ <code>return &lt;value&gt;</code> ธรรมดา ใส่ <code>match</code> ระหว่าง <code>return</code> กับค่า หรือจบ body ด้วย <code>r?</code> แล้วฟังก์ชันเดียวกันก็คอมไพล์ไม่ผ่าน: <code>TS2322</code> บน TypeScript ที่ generate ทับ Glyph ที่คอมไพเลอร์ยอมรับไปแล้ว ตั้งแต่ 0.1.92 cast ตามการ return ไม่ใช่ตามวิธีเขียน <code>return match strict { ... }</code> จึงตรวจ type ได้เหมือนการเขียน <code>return</code> แบบเดียวของ body เดียวกัน
+          type ที่ derive มาใช้ได้ไม่ว่า combinator จะ return อย่างไร <code>infer_output</code> ต้องมี cast หนึ่งตัวที่ขอบของฟังก์ชัน เพราะ body สร้างค่าที่ type system พิสูจน์ไม่ได้ว่ามี type ที่ derive จาก shape และคอมไพเลอร์เขียน cast นั้นให้คุณ จนถึง 0.1.91 มันถูกผูกกับ <code>return &lt;value&gt;</code> ธรรมดา ใส่ <code>match</code> ระหว่าง <code>return</code> กับค่า หรือจบ body ด้วย <code>r?</code> แล้วฟังก์ชันเดียวกันก็คอมไพล์ไม่ผ่าน: <code>TS2322</code> บน TypeScript ที่ generate ทับ Glyph ที่คอมไพเลอร์ยอมรับไปแล้ว ตั้งแต่ 0.1.92 cast ตามการ return ทุกวิธีเขียน <code>return match strict { ... }</code> จึงตรวจ type ได้เหมือนการเขียน <code>return</code> แบบเดียวของ body เดียวกัน
         </p>
       </div></details>
 
@@ -273,13 +273,13 @@ type User = { name: string; age: number };
 "2026-01-03T10:00" // no offset</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ตัวสุดท้ายคือตัวที่ทำให้คนแปลกใจ และมันคือประเด็นทั้งหมด datetime ที่ไม่มี <code>Z</code> และไม่มี offset <code>+HH:MM</code> เป็นเวลาท้องถิ่นตาม grammar ของ ECMAScript การยอมรับมันจึงหมายความว่า string เดียวกันระบุวันในปฏิทินต่างกันขึ้นกับว่าเครื่องไหนรันโปรแกรม</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ตัวสุดท้ายทำให้คนแปลกใจ datetime ที่ไม่มี <code>Z</code> และไม่มี offset <code>+HH:MM</code> เป็นเวลาท้องถิ่นตาม grammar ของ ECMAScript การยอมรับมันจึงหมายความว่า string เดียวกันระบุวันในปฏิทินต่างกันขึ้นกับว่าเครื่องไหนรันโปรแกรม</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">Date.parse ทำอะไรแทน และทำไมต้อง UTC</span></summary><div class="body">
         <p>
           นั่นเป็นข้อกล่าวอ้างที่แข็งกว่า <code>Date.parse</code> ของ JavaScript ซึ่งรับข้อความรูปแบบอิสระ (<code>"January 5 2026"</code>) อ่านวันที่ที่ไม่เติมศูนย์อย่าง <code>"2026-1-3"</code> ตาม timezone ที่ process บังเอิญรันอยู่ และรายงานวันที่เป็นไปไม่ได้ว่าสำเร็จโดยเลื่อนไปข้างหน้า: <code>"2026-02-31"</code> กลายเป็น 3 มีนาคม และคุณได้ตัวเลขกลับมาโดยไม่มีสัญญาณว่าเกิดอะไรขึ้น
         </p>
         <p>
-          ตัวอ่านปฏิทินของ Glyph (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) เป็น UTC และบอกไว้ชัด validator ที่แอบนำ timezone ของ host เข้ามาจะทำให้มันโกหก string จึงถูกปฏิเสธแทน และคุณเป็นคนตัดสินว่ามันหมายถึงอะไร
+          ตัวอ่านปฏิทินของ Glyph (<code>time.year</code>, <code>time.month</code>, <code>time.day</code>) เป็น UTC และบอกไว้ชัด validator ที่แอบนำ timezone ของ host เข้ามาจะทำให้มันโกหก string จึงถูกปฏิเสธ และคุณเป็นคนตัดสินว่ามันหมายถึงอะไร
         </p>
       </div></details>
 
@@ -330,7 +330,7 @@ fn parse_date(line: int, value: string)
 
       <h2 class="ak-h" id="you-don-t-even-have-to-write-the-types">คุณไม่ต้องเขียน type เองด้วยซ้ำ<a class="ak-anchor" href="#you-don-t-even-have-to-write-the-types" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ถ้ารูปร่างมีอยู่แล้วในสเปก OpenAPI หรือไฟล์ declaration ของ TypeScript ให้ generate type ของ Glyph จากมัน: declaration <code>type</code> จริงที่ commit ได้และ grep หาได้ แต่ละตัวมี descriptor ไม่ใช่สิ่งที่อนุมานขึ้นมาแบบมองไม่เห็น:
+        ถ้ารูปร่างมีอยู่แล้วในสเปก OpenAPI หรือไฟล์ declaration ของ TypeScript ให้ generate type ของ Glyph จากมัน: declaration <code>type</code> ที่ commit ได้และ grep หาได้ แต่ละตัวมี descriptor:
       </p>
       <div class="two-up fit">
         <div class="code term">
@@ -375,21 +375,21 @@ match Customer.parse(webhook_body) {
           ชี้ <code>glyph gen dts</code> ไปที่ไฟล์ <code>.d.ts</code> หรือ อย่างข้างบน ไปที่แพ็กเกจ npm ที่ติดตั้งไว้ด้วยชื่อ: มัน resolve entry ของ declaration ของแพ็กเกจเองจาก <code>node_modules</code> และเขียน type ที่ commit ได้ให้คุณ import
         </p>
         <p>
-          สิ่งที่ materialize ได้วันนี้: <code>gen dts</code> อ่าน declaration <code>interface</code> และ <code>type</code> ที่แพ็กเกจ export รวมถึงที่อยู่ใน tree ของ <code>declare namespace</code> (reference ข้ามกันแบบเปล่าๆ resolve ผ่าน scope) และที่อยู่ในไฟล์ข้างเคียงที่ barrel <code>index</code> re-export (เดินทั้ง <code>.d.ts</code> ที่เป็น entry และทุก <code>.d.ts</code> ที่ import แบบ relative) generic ถูกรักษาไว้เต็มที่: <code>interface Page&lt;T&gt;</code> materialize เป็น <code>type Page&lt;T&gt;</code> และได้ descriptor ที่ validate แต่ละรายการตาม type argument ไม่ใช่แค่ว่ามีอยู่ re-export แบบ alias และ <code>export * as</code> resolve ผ่าน map ของ binding ต่อไฟล์ กรณีเดียวที่มันทำให้ปลอดภัยไม่ได้ คือชื่อ type ที่ชนกันข้ามสองไฟล์ที่เข้าถึงได้ มันจะ<em>แจ้งพร้อมหมายเหตุ</em>แทนที่จะ bind รูปร่างผิดไปเงียบๆ สำหรับสิ่งที่ materializer เข้าไม่ถึง ให้เขียนรูปร่างที่คุณใช้ข้ามขอบเขตเอง หรือใช้ทางออกฉุกเฉิน <code>extern_ts</code>
+          สิ่งที่ materialize ได้วันนี้: <code>gen dts</code> อ่าน declaration <code>interface</code> และ <code>type</code> ที่แพ็กเกจ export รวมถึงที่อยู่ใน tree ของ <code>declare namespace</code> (reference ข้ามกันแบบเปล่าๆ resolve ผ่าน scope) และที่อยู่ในไฟล์ข้างเคียงที่ barrel <code>index</code> re-export (เดินทั้ง <code>.d.ts</code> ที่เป็น entry และทุก <code>.d.ts</code> ที่ import แบบ relative) generic ถูกรักษาไว้เต็มที่: <code>interface Page&lt;T&gt;</code> materialize เป็น <code>type Page&lt;T&gt;</code> และได้ descriptor ที่ validate แต่ละรายการตาม type argument re-export แบบ alias และ <code>export * as</code> resolve ผ่าน map ของ binding ต่อไฟล์ กรณีเดียวที่มันทำให้ปลอดภัยไม่ได้ คือชื่อ type ที่ชนกันข้ามสองไฟล์ที่เข้าถึงได้ มันจะ<em>แจ้งพร้อมหมายเหตุ</em> สำหรับสิ่งที่ materializer เข้าไม่ถึง ให้เขียนรูปร่างที่คุณใช้ข้ามขอบเขตเอง หรือใช้ทางออกฉุกเฉิน <code>extern_ts</code>
         </p>
         <p>
-          การ generate ใหม่ให้ผลเท่าเดิม การเปลี่ยนสเปกจึงเป็น diff ที่สะอาดและรีวิวได้ การ generate <strong>ซื่อตรงต่อ wire</strong>: string enum materialize เป็น union ของ string literal (<code>"free" | "pro"</code>) <code>parse</code> จึงตรวจว่าเป็นสมาชิก ไม่ใช่แค่ว่าเป็น string และ <code>match</code> บนมันครบทุกกรณีได้โดยไม่ต้องมี <code>else</code> field แบบ <code>integer</code> กลายเป็น <code>int</code> ค่า <code>3.5</code> บน wire จึงไม่ผ่าน <code>parse</code> ในขณะที่ number ธรรมดาจะผ่าน ตรงไหนที่ construct ไม่มีรูปแบบ Glyph ที่ตรงพอดี (union ที่ไม่มี discriminator) มันจะทำให้แคบลงและ<em>พิมพ์หมายเหตุ</em> แทนที่จะ emit validator ที่ปฏิเสธข้อมูลจริง record ที่ generate ยังมี <code>@open</code> <code>parse</code> จึงยอมรับ field ที่ API เพิ่มทีหลังได้ ขณะที่ยัง validate ทุก field ที่ประกาศไว้ schema ที่ตั้ง <code>additionalProperties: false</code> ยังเข้มอยู่ record ใน Glyph เข้มโดยค่าเริ่มต้น และนี่คือเครื่องหมายที่ตำแหน่งประกาศซึ่ง grep หาได้แบบเดียวกับที่ record ที่เขียนเองใช้ จึงไม่มีอะไรเปลี่ยนในความหมายของ record
+          การ generate ใหม่ให้ผลเท่าเดิม การเปลี่ยนสเปกจึงเป็น diff ที่สะอาดและรีวิวได้ การ generate <strong>ซื่อตรงต่อ wire</strong>: string enum materialize เป็น union ของ string literal (<code>"free" | "pro"</code>) <code>parse</code> จึงตรวจว่าเป็นสมาชิก และ <code>match</code> บนมันครบทุกกรณีได้โดยไม่ต้องมี <code>else</code> field แบบ <code>integer</code> กลายเป็น <code>int</code> ค่า <code>3.5</code> บน wire จึงไม่ผ่าน <code>parse</code> ในขณะที่ number ธรรมดาจะผ่าน ตรงไหนที่ construct ไม่มีรูปแบบ Glyph ที่ตรงพอดี (union ที่ไม่มี discriminator) มันจะทำให้แคบลงและ<em>พิมพ์หมายเหตุ</em> validator จึงยังรับข้อมูลที่ถูกต้อง record ที่ generate ยังมี <code>@open</code> <code>parse</code> จึงยอมรับ field ที่ API เพิ่มทีหลังได้ ขณะที่ยัง validate ทุก field ที่ประกาศไว้ schema ที่ตั้ง <code>additionalProperties: false</code> ยังเข้มอยู่ record ใน Glyph เข้มโดยค่าเริ่มต้น และนี่คือเครื่องหมายที่ตำแหน่งประกาศซึ่ง grep หาได้แบบเดียวกับที่ record ที่เขียนเองใช้ ความหมายของ record จึงไม่เปลี่ยน
         </p>
         <p>
-          type แบบ generic ก็ validate ได้ <code>Paginated&lt;T&gt;</code> ได้ descriptor ที่ <code>parse</code> รับ type argument: <code>Paginated.parse&lt;User&gt;(body)</code> ตรวจทุกรายการใน <code>items</code> <em>ในฐานะ <code>User</code></em> ไม่ใช่แค่ว่ามีอยู่ และ <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrow แบบเดียวกัน สิ่งนี้ใช้ได้ข้ามขอบเขต module: นิยาม <code>Paginated&lt;T&gt;</code> ในไฟล์หนึ่ง <code>import</code> มันเข้าอีกไฟล์ แล้วทั้ง <code>Paginated.parse&lt;User&gt;(body)</code> และ <code>is Paginated&lt;User&gt;</code> ตรงนั้นยังตรวจแต่ละ element ในฐานะ <code>User</code> คอมไพเลอร์สร้างการตรวจต่อ element จาก type argument ที่จุดเรียก type แบบ generic อยู่ในไฟล์ไหนจึงไม่ต่างในสิ่งที่ถูก validate
+          type แบบ generic ก็ validate ได้ <code>Paginated&lt;T&gt;</code> ได้ descriptor ที่ <code>parse</code> รับ type argument: <code>Paginated.parse&lt;User&gt;(body)</code> ตรวจทุกรายการใน <code>items</code> <em>ในฐานะ <code>User</code></em> และ <code>match v { is Paginated&lt;User&gt; =&gt; ... }</code> narrow แบบเดียวกัน สิ่งนี้ใช้ได้ข้ามขอบเขต module: นิยาม <code>Paginated&lt;T&gt;</code> ในไฟล์หนึ่ง <code>import</code> มันเข้าอีกไฟล์ แล้วทั้ง <code>Paginated.parse&lt;User&gt;(body)</code> และ <code>is Paginated&lt;User&gt;</code> ตรงนั้นยังตรวจแต่ละ element ในฐานะ <code>User</code> คอมไพเลอร์สร้างการตรวจต่อ element จาก type argument ที่จุดเรียก type แบบ generic อยู่ในไฟล์ไหนจึงไม่ต่างในสิ่งที่ถูก validate
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-          จุดที่หยุด: descriptor ครอบคลุมรูปร่างที่ payload ส่วนใหญ่ประกอบขึ้น: object, primitive, array, reference, field ที่ไม่บังคับและ nullable และตอนนี้รวม type แบบ generic ที่ instantiation หนึ่งๆ type ที่ Glyph ไม่ได้ generate (แพ็กเกจภายนอกหรือ <code>.d.ts</code> ที่คุณแค่ import) ถูกตรวจ type แต่ไม่มี descriptor จนกว่าคุณจะ materialize ซึ่งตอนนี้ใช้คำสั่งเดียวกับแพ็กเกจที่ติดตั้งไว้ (<code>glyph gen dts &lt;package&gt;</code> สำหรับ interface และ type alias ระดับบนสุดที่มัน export) ขอบนั้นเป็นความตั้งใจ: type ที่ Glyph ไม่ได้ emit สัญญาการ validate ตอนรันไม่ได้ คุณจึงเลือกเปิดทีละแพ็กเกจ และผลลัพธ์ commit ได้และ grep หาได้ ไม่ใช่เสกขึ้นมาทุกครั้งที่ build</p></div>
+          descriptor ครอบคลุมรูปร่างที่ payload ส่วนใหญ่ประกอบขึ้น: object, primitive, array, reference, field ที่ไม่บังคับและ nullable และตอนนี้รวม type แบบ generic ที่ instantiation หนึ่งๆ type ที่ Glyph ไม่ได้ generate (แพ็กเกจภายนอกหรือ <code>.d.ts</code> ที่คุณแค่ import) ถูกตรวจ type แต่ไม่มี descriptor จนกว่าคุณจะ materialize ซึ่งตอนนี้ใช้คำสั่งเดียวกับแพ็กเกจที่ติดตั้งไว้ (<code>glyph gen dts &lt;package&gt;</code> สำหรับ interface และ type alias ระดับบนสุดที่มัน export) ขอบนั้นเป็นความตั้งใจ type ที่ Glyph ไม่ได้ emit สัญญาการ validate ตอนรันไม่ได้ คุณจึงเลือกเปิดทีละแพ็กเกจและ commit ผลลัพธ์</p></div>
 
       <h2 class="ak-h" id="the-database-is-a-boundary-too">ฐานข้อมูลก็เป็นขอบเขตเช่นกัน<a class="ak-anchor" href="#the-database-is-a-boundary-too" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body <code>.parse</code> ตัวเดียวกับที่ใช้กับ request body validate แถวได้
+        แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body <code>.parse</code> ตัวเดียวกับที่ใช้กับ request body ก็ validate แถวได้
       </p>
       <div class="two-up">
         <div class="code">
@@ -427,7 +427,7 @@ if (row.done === true) { ... }   // never runs
           แถวที่อ่านจากฐานข้อมูลไม่น่าไว้ใจแบบเดียวกับ request body: schema ของฐานข้อมูลกับความเข้าใจของโค้ดเกี่ยวกับแถวอาจไม่ตรงกัน และ cast (<code>row as Task</code>) ก็กลบมันไว้ <code>std/sqlite</code> ซึ่งเป็น module ฐานข้อมูลบน SQLite ที่มาในตัวของ Node เน้นเรื่องนี้ query คืน <code>Array&lt;Record&lt;string, unknown&gt;&gt;</code> จึงไม่มีทางใช้แถวเป็น <code>Task</code> โดยไม่ validate ก่อน
         </p>
         <p>
-          สิ่งนี้จับบั๊กที่คนปล่อยออกไปอยู่ตลอด SQLite ไม่มี type boolean คอลัมน์ <code>done</code> จึงกลับมาเป็นจำนวนเต็ม <code>0</code> หรือ <code>1</code> cast แถวเป็น record ที่มี field แบบ <code>bool</code> แล้ว <code>task.done === true</code> จะไม่มีวันเป็นจริงแบบเงียบๆ ใน Glyph รูปร่างของที่เก็บกับรูปร่างของโดเมนเป็นคนละ type และการแปลงระหว่างกันคือบรรทัดเดียวที่คุณมองเห็นจริง:
+          สิ่งนี้จับบั๊กที่คนปล่อยออกไปอยู่ตลอด SQLite ไม่มี type boolean คอลัมน์ <code>done</code> จึงกลับมาเป็นจำนวนเต็ม <code>0</code> หรือ <code>1</code> cast แถวเป็น record ที่มี field แบบ <code>bool</code> แล้ว <code>task.done === true</code> จะไม่มีวันเป็นจริงแบบเงียบๆ ใน Glyph รูปร่างของที่เก็บกับรูปร่างของโดเมนเป็นคนละ type และการแปลงระหว่างกันคือบรรทัดเดียวที่คุณอ่านได้:
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><ellipse cx="8" cy="3.8" rx="5" ry="1.9"/><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8M3 8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9"/></svg><p>
@@ -537,7 +537,7 @@ if (amount &lt; 0) throw new Error(...);
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">โค้ด client และ server ที่มี type จากสเปกมีให้ใช้แล้ว</span> <a class="chip" href="/answers/codegen/">ดู client และ server</a></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">timestamp กับ duration เป็น <code>number</code> ทั้งคู่</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>เรื่องวันที่ ความเข้มงวดคือฟีเจอร์ทั้งหมด และมันหยุดที่การ parse: <code>parse_iso</code> คืนค่าเป็นมิลลิวินาทีนับจาก epoch timestamp กับ duration จึงเป็น <code>number</code> ทั้งคู่ และไม่มีอะไรห้ามคุณบวกตัวหนึ่งเข้ากับอีกตัว type วันที่แยกต่างหากเป็นการตัดสินใจในอนาคต และไม่ใช่เรื่องเล็ก</p>
+                <p>เรื่องวันที่ ความเข้มงวดหยุดที่การ parse: <code>parse_iso</code> คืนค่าเป็นมิลลิวินาทีนับจาก epoch timestamp กับ duration จึงเป็น <code>number</code> ทั้งคู่ และไม่มีอะไรห้ามคุณบวกตัวหนึ่งเข้ากับอีกตัว type วันที่แยกต่างหากเป็นการตัดสินใจที่ใหญ่กว่า และเก็บไว้ทีหลัง</p>
               </div></details>
             </li>
           </ul>

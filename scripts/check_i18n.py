@@ -252,13 +252,20 @@ def check_catches(loc: str, errors: list[str], notes: list[str]) -> tuple[int, i
             if field not in english[slug]:
                 notes.append(f"{where}: {slug}.{field} is not a text of that case (unused)")
                 continue
+            # The case page shows its search title and description as plain,
+            # escaped text (site_catches.py), so `Record<string, string>` in
+            # them is text, not a tag.
+            kind = "text" if field in PLAIN_CASE_FIELDS else "html"
             errors += [f"{where}: {m}" for m in
-                       i18n_apply.fragment_errors(f"{slug}.{field}", "html", english[slug][field], tr)]
+                       i18n_apply.fragment_errors(f"{slug}.{field}", kind, english[slug][field], tr)]
             if entry.get("en") == english[slug][field]:
                 done += 1
             else:
                 stale += 1
     return done, stale, total
+
+
+PLAIN_CASE_FIELDS = {"search_title", "search_description"}
 
 
 def subnav_texts() -> set[str]:

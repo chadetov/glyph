@@ -713,8 +713,7 @@ impl Primitive {
         match self {
             Primitive::String => "string",
             Primitive::Number => "number",
-            // Printed as `number` until the display step of record 254.
-            Primitive::Int => "number",
+            Primitive::Int => "int",
             Primitive::BigInt => "bigint",
             Primitive::Bool => "bool",
             Primitive::Void => "void",

@@ -151,7 +151,7 @@ fn agent_carries_the_imported_union_with_its_variants() {
         .find(|v| v["name"] == "Paid")
         .expect("the Paid variant");
     assert_eq!(
-        paid["payload"], "{ transaction_id: string, amount: number }",
+        paid["payload"], "{ transaction_id: string, amount: int }",
         "the payload shape an arm's pattern has to match arrives with the variant"
     );
 

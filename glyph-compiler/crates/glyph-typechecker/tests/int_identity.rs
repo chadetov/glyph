@@ -543,3 +543,67 @@ fn a_declared_int_keeps_int_at_a_const_and_through_a_match() {
     assert_eq!(d.iter().map(|(c, _, _)| *c).collect::<Vec<_>>(), vec!["E0204"], "{d:?}");
     assert!(d[0].2.contains("expected `int`, found `number`"), "{d:?}");
 }
+
+
+// Record 257: the widening of an integer literal inside a literal survives a
+// join of elements or arms that differ in another way, reads a block arm
+// through its tail, and reads a `match` nested inside a literal. Each program
+// is accepted on 0.1.231 and by `tsc --strict`.
+
+/// Record 257, probe `str2`.
+#[test]
+fn records_that_differ_in_a_string_field_widen_their_int_literals() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\npub fn f() -> number {\n  let a = [{ n: id(1), s: \"a\", }, { n: id(2), s: \"b\", }]\n  mut a.push({ n: 0.5, s: \"c\", })\n  return 1\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `str4`.
+#[test]
+fn records_that_differ_in_a_string_field_widen_their_int_literals_at_a_const() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\nconst K = [{ n: id(1), s: \"a\", }, { n: id(2), s: \"b\", }]\n\npub fn f() -> number {\n  let k = K\n  mut k.push({ n: 0.5, s: \"c\", })\n  return 1\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `mix4`.
+#[test]
+fn a_declared_int_beside_an_int_literal_joins_to_number_in_a_literal() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\npub fn f() -> number {\n  let a = [{ n: I, }, { n: 2, }]\n  mut a.push({ n: 0.5, })\n  let b = [I, 2]\n  mut b.push(0.5)\n  return 1\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `mix2`.
+#[test]
+fn a_declared_int_arm_beside_an_int_literal_arm_joins_to_number() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\npub fn f(c: bool) -> number {\n  let o = match c { true => { n: I, }, false => { n: 2, } }\n  mut o.n = 0.5\n  return o.n\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `blk3`.
+#[test]
+fn a_block_arm_is_read_through_its_tail() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\n\npub fn f(c: bool) -> number {\n  let o = match c {\n    true => {\n      let _z = 1\n      { n: id(2), }\n    },\n    false => { n: id(3), },\n  }\n  mut o.n = 0.5\n  return o.n\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `objm a`.
+#[test]
+fn a_match_inside_a_record_literal_is_read_through_its_arms() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\npub fn f(c: bool) -> number {\n  let o = { a: match c { true => [id(1)], false => [id(2)] }, }\n  mut o.a.push(1.5)\n  return 1\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257, probe `objm b`.
+#[test]
+fn a_match_inside_an_array_literal_is_read_through_its_arms() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\npub fn f(c: bool) -> number {\n  let p = [match c { true => id(1), false => id(2) }]\n  mut p.push(1.5)\n  return 1\n}\n";
+    assert_eq!(diags(src), vec![], "{src}");
+}
+
+/// Record 257's control `ctl`: a declared `int` alone in every position
+/// keeps its type, at a `const` and in `match` record and array arms.
+#[test]
+fn a_declared_int_alone_keeps_int_through_a_const_and_match_arms() {
+    let src = "module main\n\nfn id<T>(x: T) -> T {\n  return x\n}\n\nfn one() -> int {\n  return 1\n}\n\nconst I: int = one()\nconst K = { n: I, }\n\npub fn f(c: bool) -> number {\n  let k = K\n  mut k.n = 0.5\n  let o = match c { true => { n: I, }, false => { n: I, } }\n  mut o.n = 0.5\n  let zs = match c { true => [I], false => [I] }\n  mut zs.push(1.5)\n  return k.n\n}\n";
+    let codes: Vec<&str> = diags(src).iter().map(|(c, _, _)| *c).collect();
+    assert_eq!(codes, vec!["E0204", "E0204", "E0211"]);
+}

@@ -115,7 +115,7 @@ head: |
           diagnostic names, so the agent's next edit needs no second call.</li>
       </ul>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Every key is always present. A fact the compiler does not hold arrives as an
-          explicit <code>null</code>, never as a missing key, so absence has one spelling on
+          explicit <code>null</code>, so absence has one spelling on
           every code and on both the CLI and the MCP surface.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">addresses that chain, the else constraint, symbols_absent</span></summary><div class="body">
         <p>
@@ -175,8 +175,8 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <p>
           What <code>glyph fix</code> does write, it writes without guessing, and every rule
           that cannot settle an answer prints the decline and the reason on the same output as
-          what it applied. Two fields a character away from a typo are two, not one, and it
-          says so rather than picking.
+          what it applied. When two fields are a character away from a typo, it says so
+and picks neither.
         </p>
       </div></details>
 
@@ -187,8 +187,8 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         the compiler's negative corpus paired with the diagnostic this compiler draws for
         it.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>The diagnostic is compiled when you ask, not stored, so it cannot drift from
-        what the compiler actually says.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>The diagnostic is compiled when you ask, so it matches what the compiler
+says today.</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -217,8 +217,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
 }</pre>
       </div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>A code the corpus does not cover comes back with <code>counter_example: null</code>
-          and a sentence saying the corpus holds no case for it, rather than a made-up
-          example. The corpus claims what it covers and nothing about the rest.</p></div>
+          and a sentence saying the corpus holds no case for it. The corpus claims what it covers and nothing about the rest.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the whole corpus, through glyph llms --negative</span></summary><div class="body">
         <p>
           <code>glyph --explain</code> hands over one case per code. The whole corpus is readable
@@ -226,7 +225,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           code, each compiled when you ask, and where a second corpus pairs a program
           <code>tsc --strict</code> accepts with the Glyph that refuses it, that comes back beside
           it. With no code it lists 102 cases over 46 of the 70 codes and names the 24 that have
-          none, so coverage is stated rather than inferred from what came back. That and the rest
+none. That and the rest
           of what the compiler publishes about itself is
           <a href="/answers/generated-docs/">its own page</a>.
         </p>
@@ -239,7 +238,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, each an explicit <code>null</code> when the compiler holds no such fact</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised rather than re-derived, and each is an explicit <code>null</code> when the compiler holds no such fact.</p>
+                <p>Every diagnostic carries <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (with <code>alternatives_kind</code> saying whether it lists <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> or <code>exports</code>, set where the error is raised), <code>related</code>, <code>module</code>, <code>file</code> and <code>explain</code>, populated from the error the compiler raised, and each is an explicit <code>null</code> when the compiler holds no such fact.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> is a path relative to the resolution root, and the report names that root in <code>project_root</code>, so it opens.</span></span></li>
@@ -252,9 +251,9 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Where it stops</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate rather than an omission.</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> on <code>E0211</code> is <code>null</code>: the symbol at fault at a call argument is a parameter, and <code>module::fn.param</code> is not something the identity vocabulary can spell, so the null is deliberate.</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>corrected</code> on a counter-example is always <code>null</code>, because the negative corpus pairs no repaired program with a case, and 24 of the 70 codes have no case at all.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> writes three rules and nothing else, and it writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph fix</code> writes three rules. It writes no arm for a non-exhaustive <code>match</code>: those are left for you or your agent, with the cases and their patterns in the diagnostic.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Everything it declines, it declines out loud.</span></span></li>
           </ul>
         </section>

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/ask-the-compiler/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 23 · Ask the compiler
 
@@ -52,7 +52,7 @@ That's the pattern the agent surface was built to remove: facts the compiler alr
 
 Trimmed: the answer also carries `generics`, `parameters`, `returns`, `members`, `literals`, `owner`, `async` and `examples`. Every one of them is a pair.
 
-A key is null only alongside a `<key>_absent` sentence saying why, so an agent never has to guess whether a missing answer means the symbol has none or the tool didn't look.
+A key is null only alongside a `<key>_absent` sentence saying why, so an agent can tell whether a missing answer means the symbol has none or the tool didn't look.
 
 **Details an unannotated const **
 
@@ -110,7 +110,7 @@ WILL_FAIL COMPATIBLE UNDETERMINED
 
 Each side is a `module::name` or a Glyph type spelling, read in the scope of the file you name, and the verdict says which of three things happened.
 
-The word is `COMPATIBLE`, not `SAFE`, and the difference is worth a sentence. `SAFE` is `glyph_impact`'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is `UNDETERMINED`, claimed whenever no rule covers the pairing. A function returning `void` where one returning a value is declared comes back that way, because the relation skips a `void` return. Its silence there is not an acceptance, and the tool won't report it as one. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.
+The verdict is called `COMPATIBLE` because `SAFE` already means something else. `SAFE` is `glyph_impact`'s word, and it means a particular site stays correct after a particular edit. This answer is about two types with no site and no edit in the question. The third verdict is `UNDETERMINED`, claimed whenever no rule covers the pairing. A function returning `void` where one returning a value is declared comes back that way, because the relation skips a `void` return. Two function types are otherwise compared in full since 0.1.185: by kind, by arity, by each parameter and by the return.
 
 ## Is there already a function for this?
 
@@ -148,11 +148,11 @@ The answer counts what it didn't compare under `not_searched`: the methods of `s
 
 ## The other direction: what does this depend on, and what does that module give me
 
-An agent about to write an import can ask what is on the other side instead of opening the file.
+An agent about to write an import can ask the compiler what is on the other side.
 
 - **glyph_references** `glyph_references` answers who uses a symbol.
 - **glyph_dependencies** `glyph_dependencies` is the same tables read from the other end: what one declaration depends on, every declaration its own source names, split into `CALLS`, `REFERENCES` and `FIELD_ACCESS`, each edge carrying both ends and where it sits.
-- **glyph_exports** `glyph_exports` answers what a module makes visible to an importer, from the compiler's own export query rather than from a scan: every `pub` declaration and every variant a `pub` union hoists, each as an entry with its identity, kind and signature.
+- **glyph_exports** `glyph_exports` answers what a module makes visible to an importer, from the compiler's own export query: every `pub` declaration and every variant a `pub` union hoists, each as an entry with its identity, kind and signature.
 
 **History the PROVED bug the mirror caught **
 
@@ -180,7 +180,7 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   **Details**
 
-  The identity reaches the stdlib: the prelude `Result` is `std/result::Result`, which is the module the resolver registers it under and the module the emitter writes the import from, so `glyph query symbol --entity std/result::Result` answers with `Ok(T)` and `Err(E)`, `glyph query exports --module std/result` lists the surface, and an `E0200` over it carries that identity in `cause`. There is no Glyph source behind it, so `path` and `range` are null with that reason rather than missing.
+  The identity reaches the stdlib: the prelude `Result` is `std/result::Result`, which is the module the resolver registers it under and the module the emitter writes the import from, so `glyph query symbol --entity std/result::Result` answers with `Ok(T)` and `Err(E)`, `glyph query exports --module std/result` lists the surface, and an `E0200` over it carries that identity in `cause`. There is no Glyph source behind it, so `path` and `range` are null, with that reason.
 
 - Hover answers fourteen of fourteen probed positions
 
@@ -200,12 +200,12 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 ### Where it stops
 
 - No tool here writes: no rename, no applied edit.
-- `glyph_signatures` doesn't compare built-in methods such as `s.trim()`; it counts them instead. G561
+- `glyph_signatures` counts built-in methods such as `s.trim()` without comparing them. G561
 - The write side is `glyph fix`, and it repairs three things
 
   **Details**
 
-  The write side is `glyph fix` on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.
+  The write side is `glyph fix` on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.
 
 - Some stdlib exports answer `kind: null`
 
@@ -217,6 +217,6 @@ All of that is asked before an edit. After one, the compiler answers in the othe
 
   **Details**
 
-  `glyph_diagnostics` skips three checks `glyph check` makes: `tsc`, the `E0104` check for an import naming no module, which needs the build's view of `node_modules`, and `E0400` for a failing `@example`, which needs the emitted project run. It names all three in `not_run` instead of answering as though it had.
+  `glyph_diagnostics` skips three checks `glyph check` makes: `tsc`, the `E0104` check for an import naming no module, which needs the build's view of `node_modules`, and `E0400` for a failing `@example`, which needs the emitted project run. It names all three in `not_run`.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

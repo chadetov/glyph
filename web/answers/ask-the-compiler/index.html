@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can my agent ask the compiler about a symbol first?","item":"https://glyphlang.io/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/ask-the-compiler/#article","headline":"Can my agent ask the compiler about a symbol first?","description":"glyph_symbol answers in one call: a union's variants, a record's fields, a function's signature, and whether a match over it must be exhaustive.","url":"https://glyphlang.io/answers/ask-the-compiler/","inLanguage":"en","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Can my agent ask the compiler about a symbol first?","item":"https://glyphlang.io/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/ask-the-compiler/#article","headline":"Can my agent ask the compiler about a symbol first?","description":"glyph_symbol answers in one call: a union's variants, a record's fields, a function's signature, and whether a match over it must be exhaustive.","url":"https://glyphlang.io/answers/ask-the-compiler/","inLanguage":"en","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -564,8 +564,8 @@
         <code>async</code> and <code>examples</code>. Every one of them is a pair.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>A key is null
-        only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent never
-        has to guess whether a missing answer means the symbol has none or the tool didn't look.</p></div>
+        only alongside a <code>&lt;key&gt;_absent</code> sentence saying why, so an agent can tell
+whether a missing answer means the symbol has none or the tool didn't look.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">an unannotated const</span></summary><div class="body">
         <p>
           An unannotated <code>const</code> reports the type its initializer has, which is the type
@@ -628,14 +628,13 @@
           scope of the file you name, and the verdict says which of three things happened.
         </p>
         <p>
-          The word is <code>COMPATIBLE</code>, not <code>SAFE</code>, and the difference is worth a
-          sentence. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular
+          The verdict is called <code>COMPATIBLE</code> because <code>SAFE</code> already means
+something else. <code>SAFE</code> is <code>glyph_impact</code>'s word, and it means a particular
           site stays correct after a particular edit. This answer is about two types with no site
           and no edit in the question. The third verdict is <code>UNDETERMINED</code>, claimed
           whenever no rule covers the pairing. A function returning <code>void</code> where one
           returning a value is declared comes back that way, because the relation skips a
-          <code>void</code> return. Its silence there is not an acceptance, and the tool won't
-          report it as one. Two function types are otherwise compared in full since 0.1.185: by
+          <code>void</code> return. Two function types are otherwise compared in full since 0.1.185: by
           kind, by arity, by each parameter and by the return.
         </p>
       </div></details>
@@ -694,7 +693,7 @@
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">The other direction: what does this depend on, and what does that module give me<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         An agent about to write an import can
-        ask what is on the other side instead of opening the file.
+        ask the compiler what is on the other side.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> answers who uses a symbol.</li>
@@ -704,7 +703,7 @@
           <code>REFERENCES</code> and <code>FIELD_ACCESS</code>, each edge carrying both ends and
           where it sits.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> answers what a module makes visible to an
-          importer, from the compiler's own export query rather than from a scan: every
+          importer, from the compiler's own export query: every
           <code>pub</code> declaration and every variant a <code>pub</code> union hoists, each as
           an entry with its identity, kind and signature.</li>
       </ul>
@@ -758,7 +757,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> answers by identity or by position, and every fact it doesn't hold is null beside the sentence saying why.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">The identity reaches the stdlib: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null with that reason rather than missing.</p>
+                <p>The identity reaches the stdlib: the prelude <code>Result</code> is <code>std/result::Result</code>, which is the module the resolver registers it under and the module the emitter writes the import from, so <code>glyph query symbol --entity std/result::Result</code> answers with <code>Ok(T)</code> and <code>Err(E)</code>, <code>glyph query exports --module std/result</code> lists the surface, and an <code>E0200</code> over it carries that identity in <code>cause</code>. There is no Glyph source behind it, so <code>path</code> and <code>range</code> are null, with that reason.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Hover answers fourteen of fourteen probed positions</span></span>
@@ -781,10 +780,10 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Where it stops</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">No tool here writes: no rename, no applied edit.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> doesn't compare built-in methods such as <code>s.trim()</code>; it counts them instead.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> counts built-in methods such as <code>s.trim()</code> without comparing them.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The write side is <code>glyph fix</code>, and it repairs three things</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>The write side is <code>glyph fix</code> on the command line, and it repairs three things rather than anything you ask for: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.</p>
+                <p>The write side is <code>glyph fix</code> on the command line, and it repairs three things: unused imports, an arm head the checker has exactly one suggestion for, and a field name one character from exactly one declared field.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Some stdlib exports answer <code>kind: null</code></span></span>
@@ -794,13 +793,13 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes, and names them in <code>not_run</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code> instead of answering as though it had.</p>
+                <p><code>glyph_diagnostics</code> skips three checks <code>glyph check</code> makes: <code>tsc</code>, the <code>E0104</code> check for an import naming no module, which needs the build's view of <code>node_modules</code>, and <code>E0400</code> for a failing <code>@example</code>, which needs the emitted project run. It names all three in <code>not_run</code>.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-12">12 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed <time datetime="2026-12-17">17 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/impact/">
           <span class="dir">&larr; Previous</span>

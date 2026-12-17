@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 27 · Day-to-day
 
@@ -19,7 +19,7 @@ See it: every diagnostic carries a stable code, a one-line fix, and often the de
 
 ## Why it matters
 
-Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach, not just to reject.
+Editing a language your editor doesn't understand feels like a step backward, and early on that was a fair complaint. It isn't anymore: your editor gives you the modern niceties, and the errors are written to teach.
 
 ## Is it a real LSP, or just a VS Code plugin?
 
@@ -35,11 +35,11 @@ The server implements what an editor needs: live diagnostics with the stable cod
 
 Rename is complete: renaming a module-level declaration edits its definition, every reference, and each importing module's `import` binding across the workspace, and it checks the new name (a real identifier, not a keyword) before touching anything.
 
-Two limits worth knowing: the cross-file index is rebuilt on each request rather than cached (fine for a normal project, worth speeding up later), and a file that doesn't currently parse is skipped, so a rename won't reach references inside a file that's itself broken.
+The cross-file index is rebuilt on each request, which is fine for a normal project. A file that doesn't parse is skipped, so a rename won't reach references inside it.
 
 ## Error messages
 
-We tightened the messages exactly where agents and newcomers stumble most: writing `if` now points you at `match` instead of a generic “unexpected token,” and a wrong argument count, a non-exhaustive `match`, or a mistyped variant each get their own coded, fixable error.
+We tightened the messages where agents and newcomers stumble most: writing `if` now points you at `match`, and a wrong argument count, a non-exhaustive `match`, or a mistyped variant each get their own coded, fixable error.
 
 Type errors that only the TypeScript back-end can catch used to point at the generated `.ts`. Now they're mapped back onto your `.glyph` (same ariadne caret, same stable code), so a `tsc` error reads like a native Glyph one.
 
@@ -49,11 +49,11 @@ You debug the emitted TypeScript with the tools you already use, like Node's ins
 
 Every build ships a standard v3 source map beside each `.ts` (with the Glyph source embedded), so a debugger or a bundler that chains maps steps back into your `.glyph` line numbers.
 
-One thing it doesn't cover yet: `glyph run`'s own crash stack still prints `.ts` lines, because `tsx` doesn't chain the map through its transform. Remapping that stack is next.
+`glyph run`'s own crash stack still prints `.ts` lines, because `tsx` doesn't chain the map through its transform. Remapping that stack is next.
 
 ## Asking “does this compile?” without running it
 
-`glyph check path.glyph` type-checks one file, or a whole directory, and exits. It writes nothing into your tree, which `glyph run` could not promise and `glyph build` would not do at all (it refused anything that wasn't a directory).
+`glyph check path.glyph` type-checks one file, or a whole directory, and exits. It writes nothing into your tree.
 
 --no-tsc--json--no-test
 
@@ -61,7 +61,7 @@ One thing it doesn't cover yet: `glyph run`'s own crash stack still prints `.ts`
 
 It runs the same pipeline a build runs, including `tsc --strict` over the emitted TypeScript, into a temp directory it deletes on the way out. `--no-tsc` stops after the Glyph stages when you want the fast answer; `--json` gives an agent the same diagnostic shape `glyph build --json` does. A file is checked in the context of its own directory, so a broken sibling still fails the check. Your `@example` and `@doc @run` tests run here too, the same gate `glyph build` uses, so a check cannot report a clean tree that a build would fail; `--no-test` skips them when you want an answer that executes nothing.
 
-## The transcript doesn't lie to you either
+## The transcript matches the result
 
 The summary now prints after every stage that can turn the build red, so a red build never shows a green line.
 
@@ -75,13 +75,13 @@ Flags glyph owns still bind to glyph, so put `--` in front of a program flag tha
 
 ## And for the agent in the loop
 
-`glyph build --json` emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including `tsc` errors mapped onto your Glyph source. An agent reads and acts on them directly instead of scraping terminal text.
+`glyph build --json` emits every diagnostic as structured JSON: a stable code, severity, message, file, and 1-based line/column range, plus the help and note, including `tsc` errors mapped onto your Glyph source. An agent reads and acts on them directly.
 
 ### `glyph mcp` for interactive agents
 
 For interactive agents there's more than batch diagnostics: [`glyph mcp`](https://glyphlang.io/mcp/) runs a Model Context Protocol server over stdio (the same binary, the same analysis the editor uses), exposing the language server's queries as MCP tools. An agent can ask for a file's diagnostics, the type at a position, where a name is defined (following imports), every reference to a symbol across the whole project, or a symbol search, without running a full build or reading every file.
 
-It's a thin adapter over the same pure analysis layer, not a second implementation, so it can't drift from what the compiler and editor see.
+It's a thin adapter over the same analysis layer, so it can't drift from what the compiler and editor see.
 
 ## Not everything is a hard error
 
@@ -89,7 +89,7 @@ Glyph has a warning tier that flags dead weight without failing the build: an *u
 
 E0106 E0107 E0108
 
-These keep a module honest: a dead import is exactly the kind of greppability noise that makes a reader hunt for a dependency the code doesn't really have. Warnings surface in the same rendered and `--json` output, marked by severity, and still emit TypeScript.
+A dead import is greppability noise: it sends a reader hunting for a dependency the code doesn't have. Warnings surface in the same rendered and `--json` output, marked by severity, and still emit TypeScript.
 
 ## Where it stands
 
@@ -113,7 +113,7 @@ These keep a module honest: a dead import is exactly the kind of greppability no
 
 ### On the way
 
-- Caching the cross-file index instead of rebuilding it per request (a speed win on large trees).
-- Remapping `glyph run`'s own crash stack, since `tsx` does not chain the emitted map through its transform, so that stack still names the emitted `.ts` rather than your `.glyph`.
+- Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).
+- Remapping `glyph run`'s own crash stack, since `tsx` does not chain the emitted map through its transform, so that stack still names the emitted `.ts`.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

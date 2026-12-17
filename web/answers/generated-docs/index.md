@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 25 · Docs that can't drift
 
@@ -38,7 +38,7 @@ Seven sections, each read off a table the compiler already has.
 
 ## Why it matters
 
-The question is not rhetorical, because the honest answer used to be "written by hand, and yes."
+Until recently, the answer was "written by hand, and yes."
 
 - **The tool list** The agent bootstrap said the MCP server "exposes five tools" and listed five. The server served seven. The two the server's own instructions tell an agent to reach for first appeared in it zero times.
 - **The error codes** The 58 error codes lived in three hand-maintained copies, checked only for whether the code string was present.
@@ -98,17 +98,17 @@ The prelude is the 24 names the resolver resolves against, with what each one is
 
 **Details how the exports split **
 
-The exports split three ways and never two: 155 signatures are modeled in every position, 58 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 154 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
+The exports split three ways: 155 signatures are modeled in every position, 58 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 154 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
 
 **History why `duplicate_numbers` exists **
 
-`duplicate_numbers` is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed `"duplicate_numbers": [43]`. It reports a collision rather than deduplicating it, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the `mut`-across-`await` rule and `never` is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.
+`duplicate_numbers` is there because the generator reads the spec's own list, and the first time it ran it found two different decisions both numbered D43 and printed `"duplicate_numbers": [43]`. It reports a collision, which is how anyone found out. Nothing in the compiler keys on a D number, so no program was affected; a reader following a citation was. That one is fixed: D43 is the `mut`-across-`await` rule and `never` is D47, so the list comes back empty. There are 80 decisions today, numbered between D1 and D100.
 
 ## The wrong programs are readable too
 
 The compiler's negative corpus is a set of programs that must fail, with the code each one must draw. It used to be visible only to `cargo test`.
 
-An agent learning what a rule refuses is exactly the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.
+An agent learning what a rule refuses is the reader it was written for, so it answers now, and each case is compiled when you ask so the diagnostic beside it is this compiler's.
 
 glyph llms --negative E0008
 
@@ -136,7 +136,7 @@ glyph llms --negative E0008
 
 **Details coverage, and the `catches/` corpus **
 
-With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none rather than leaving you to infer coverage from what came back. A second corpus, `catches/`, pairs a program `tsc --strict` accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.
+With no code it lists 172 cases over 65 of the 97 codes in 0.1.229, and names the 32 that have none. A second corpus, `catches/`, pairs a program `tsc --strict` accepts with the Glyph that refuses it, and those come back on the same answer where they exist. Both are embedded from the directories themselves, so a case added to either is in the answer with no second edit to remember.
 
 ## Every example compiles, including the wrong ones
 
@@ -150,13 +150,13 @@ Every Glyph fence in that document is either a complete program that compiles, o
 
 **Details two things compiling the documents found **
 
-Compiling the documents found two things reading them was never going to find. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called `http.serve`, which `std/http` does not export. The function is `listen`.
+Compiling the documents found two things that reading them had missed. An inline triple backtick had read as a fence opener, so 250 lines counted as one snippet and nothing inside them was checked. And a worked server in the stdlib reference called `http.serve`, which `std/http` does not export. The function is `listen`.
 
 ## What it costs to hand over, and what it stopped costing
 
 The eleven MCP tools used to carry their whole manual in the `tools/list` reply, which every session pays for on connect: 31,446 bytes of description in a 45,509-byte reply. The same eleven tools carry 8,627 in a 20,386-byte reply now.
 
-Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside `glyph llms --json`, so the contract you need at the moment of the call is in the description and the rest is one command away instead of in every session's first reply.
+Nothing was deleted. The previous text is held verbatim, keyed by tool name, and published inside `glyph llms --json`, so the contract you need at the moment of the call is in the description and the rest is one command away.
 
 **Details the test that holds the count **
 
@@ -201,7 +201,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   Two counts of the wrong programs appear in this document and they count different things: 57 of the 97 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
-- In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them rather than inventing one.
+- In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
 - 154 of the 367 stdlib exports come back with no signature
 
   **Details**
@@ -209,6 +209,6 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
   154 of the 367 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/result::all` or `std/bytes::concat` reports `kind: null` with that reason.
 
 - Of the 175 that do have one, 46 still carry a `?` where a parameter type belongs.
-- And the document is a snapshot you fetch, not a service: there is no retrieval layer, no embeddings, and no chat surface over it.
+- The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/parse-errors/, generated from the same source as the page. Last changed 2026-12-12. -->
+<!-- Markdown copy of https://glyphlang.io/answers/parse-errors/, generated from the same source as the page. Last changed 2026-12-17. -->
 
 29 · Parse failures
 
@@ -55,7 +55,7 @@ The handler still has to decide: is this a client that forgot a field, or a clie
 
 **History where this came up **
 
-That is exactly what happened building an auth API in Glyph. A signup with no `password` key at all came back as `weak_password`, because absent and too-short produced the same string.
+That happened building an auth API in Glyph. A signup with no `password` key at all came back as `weak_password`, because absent and too-short produced the same string.
 
 ## Nested types answer for themselves
 
@@ -115,6 +115,6 @@ fn status_for(issues: Array<Issue>) -> number {
 
   **Details**
 
-  A module that declares its own type called `Issue` used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is `E0110` at the line that names the type, so you find out where the problem is instead of reading a `tsc` error about generated code.
+  A module that declares its own type called `Issue` used to shadow the prelude one inside the emitted file and break every descriptor in that module; since 0.1.60 that declaration is `E0110` at the line that names the type, so you find out where the problem is.
 
-Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 12 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.231 on every build. Last changed 17 Dec 2026.

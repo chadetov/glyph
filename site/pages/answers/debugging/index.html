@@ -40,7 +40,7 @@ head: |
         commit and deploy like any other TS.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>So the worst case (an on-call engineer who
-        doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's
+        doesn't know Glyph, at 3am) is still reading plain TypeScript. There's
         no black box between your source and production.</p></div>
 
       <h2 class="ak-h" id="2-source-maps-back-to-glyph">2 &middot; Source maps back to <code>.glyph</code><a class="ak-anchor" href="#2-source-maps-back-to-glyph" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -57,7 +57,7 @@ head: |
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Anything that consumes source maps (Chrome DevTools, a
         Node debugger, an error tracker like Sentry, your bundler) can chain through it and
-        show you the <code>.glyph</code> line, not the generated one.</p></div>
+        show you the <code>.glyph</code> line.</p></div>
 
       <h2 class="ak-h" id="3-build-and-type-errors-already-point-at-glyph">3 &middot; Build and type errors already point at Glyph<a class="ak-anchor" href="#3-build-and-type-errors-already-point-at-glyph" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -99,8 +99,7 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">the run cache</span></summary><div class="body">
         <p>
           The
-          run cache carries them, so a second run of unchanged sources says what the first one said
-          rather than falling silent, and a cache entry whose diagnostics are missing counts as a
+          run cache carries them, so a second run of unchanged sources says what the first one said, and a cache entry whose diagnostics are missing counts as a
           miss and rebuilds.
         </p>
       </div></details>
@@ -116,7 +115,7 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b><code>glyph run</code> prints frames at the absolute <code>.glyph</code> path.</b><code>glyph run</code>
           runs Node with <code>--enable-source-maps</code>, so an uncaught throw prints
-          <code>at boom (/home/me/app/src/main.glyph:6:10)</code> rather than a line in the run cache.
+          <code>at boom (/home/me/app/src/main.glyph:6:10)</code>.
           Node prints the absolute path it resolved, not one relative to your shell, and frames
           from the runtime and the run entrypoint have no <code>.glyph</code> behind them, so they
           print as they are.</li>
@@ -128,13 +127,13 @@ glyph run: 0 error(s), 1 warning(s) in the source tree</pre>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">production stacks, and why the exit code stays</span></summary><div class="body">
         <p>
           In a
-          real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal
+deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal
           toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you
-          actually page on maps back to <code>.glyph</code>.
+page on maps back to <code>.glyph</code>.
         </p>
         <p>
           Making it exit non-zero would fail trees that run fine
-          today, so it's an open decision rather than an oversight. If you want the tree's health to
+          today, so it's an open decision. If you want the tree's health to
           decide the exit code, that's <code>glyph build</code>.
         </p>
       </div></details>

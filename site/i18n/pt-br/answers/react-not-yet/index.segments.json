@@ -1,0 +1,332 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/react-not-yet/index.html",
+  "locale": "pt-br",
+  "source_hash": "4d55e07e71b04416",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "What doesn't Glyph do for React yet? · Glyph",
+      "tr": "O que o Glyph ainda não faz com React? · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.",
+      "tr": "Os padrões de React que o Glyph ainda não trata, uma linha por número de gap, com o que escrever enquanto isso. Cada linha sai na release que a resolve."
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; Anterior"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Does it work with React: components, hooks, and Context?",
+      "tr": "Funciona com React: componentes, hooks e Context?"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "Próxima &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "How do I share mutable state between functions?",
+      "tr": "Como compartilho estado mutável entre funções?"
+    },
+    {
+      "id": "h-0b06e9df",
+      "kind": "html",
+      "en": "14 &middot; React: not yet",
+      "tr": "14 &middot; React: ainda não"
+    },
+    {
+      "id": "h-5ae77794",
+      "kind": "html",
+      "en": "What doesn't Glyph do for React yet?",
+      "tr": "O que o Glyph ainda não faz com React?"
+    },
+    {
+      "id": "h-7127cebc",
+      "kind": "html",
+      "en": "The rows below. Several of them come down to one fact: outside the hooks and <code>createContext</code>, which it models for <code>@types/react</code> 18 and 19, Glyph's own checker does not type what comes from React, so <code>tsc</code> catches those mistakes in a full build while the editor and <code>check --no-tsc</code> do not. A few patterns need a different spelling, Fast Refresh does not work yet, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.",
+      "tr": "As linhas abaixo. Várias delas se resumem a um fato: fora os hooks e o <code>createContext</code>, que ele modela para <code>@types/react</code> 18 e 19, o verificador do próprio Glyph não tipa o que vem do React. Por isso o <code>tsc</code> pega esses erros num build completo, e o editor e o <code>check --no-tsc</code> não pegam. Alguns padrões precisam ser escritos de outro jeito, o Fast Refresh ainda não funciona, e dois recursos não estão planejados. Toda linha tem um número de gap, e a release que resolve um gap remove a linha dele."
+    },
+    {
+      "id": "a-92dc7c75",
+      "kind": "attr:aria-label",
+      "en": "On this page",
+      "tr": "Nesta página"
+    },
+    {
+      "id": "h-b5658fc8",
+      "kind": "html",
+      "en": "On this page",
+      "tr": "Nesta página"
+    },
+    {
+      "id": "h-6395f941",
+      "kind": "html",
+      "en": "<a href=\"#the-list\">The list</a>",
+      "tr": "<a href=\"#the-list\">A lista</a>"
+    },
+    {
+      "id": "h-9fdeb84a",
+      "kind": "html",
+      "en": "<a href=\"#the-spellings-that-work\">The spellings that work</a>",
+      "tr": "<a href=\"#the-spellings-that-work\">As formas que funcionam</a>"
+    },
+    {
+      "id": "h-22909751",
+      "kind": "html",
+      "en": "<a href=\"#how-the-list-is-kept\">How the list is kept</a>",
+      "tr": "<a href=\"#how-the-list-is-kept\">Como a lista é mantida</a>"
+    },
+    {
+      "id": "h-f4560333",
+      "kind": "html",
+      "en": "<a href=\"#where-it-stands\">Where it stands</a>",
+      "tr": "<a href=\"#where-it-stands\">Situação atual</a>"
+    },
+    {
+      "id": "h-840178c4",
+      "kind": "html",
+      "en": "The list",
+      "tr": "A lista"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "Link para esta seção"
+    },
+    {
+      "id": "h-1189065c",
+      "kind": "html",
+      "en": "Each row was reproduced against the published compiler in a project with React 18 and <code>@types/react</code> 18. The gap entries hold the exact programs.",
+      "tr": "Cada linha foi reproduzida com o compilador publicado, num projeto com React 18 e <code>@types/react</code> 18. As entradas de gap trazem os programas exatos."
+    },
+    {
+      "id": "h-f8cf83a7",
+      "kind": "html",
+      "en": "What",
+      "tr": "O quê"
+    },
+    {
+      "id": "h-2b065c7c",
+      "kind": "html",
+      "en": "Today",
+      "tr": "Hoje"
+    },
+    {
+      "id": "h-22da70ec",
+      "kind": "html",
+      "en": "Meanwhile",
+      "tr": "Enquanto isso"
+    },
+    {
+      "id": "h-cb129306",
+      "kind": "html",
+      "en": "Gap",
+      "tr": "Gap"
+    },
+    {
+      "id": "h-f4c1b0ac",
+      "kind": "html",
+      "en": "forwardRef",
+      "tr": "forwardRef"
+    },
+    {
+      "id": "h-449bcd01",
+      "kind": "html",
+      "en": "<code>ref</code> on a <code>component</code> is E0210, which matches React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compiles, but only <code>tsc</code> checks the props of the component it returns.",
+      "tr": "<code>ref</code> num <code>component</code> é E0210, o que bate com o React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compila, mas só o <code>tsc</code> verifica as props do componente que ele devolve."
+    },
+    {
+      "id": "h-162f89ad",
+      "kind": "html",
+      "en": "Use <code>forwardRef</code> and rely on the full check for its props.",
+      "tr": "Use <code>forwardRef</code> e conte com a verificação completa para as props."
+    },
+    {
+      "id": "h-c55395ec",
+      "kind": "html",
+      "en": "Context and custom hooks",
+      "tr": "Context e hooks customizados"
+    },
+    {
+      "id": "h-1bcd4b02",
+      "kind": "html",
+      "en": "<code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> and <code>useContext</code> are typed by Glyph's checker. Under <code>@types/react</code> 18, a context rendered as itself, <code>&lt;Theme value=\"dark\"&gt;</code>, which only 19 allows, is caught by <code>tsc</code> only. <code>Theme.Consumer</code>'s render function is checked by <code>tsc</code> only. A custom hook cannot write <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> as its return type, because Glyph has no tuple type.",
+      "tr": "<code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> e <code>useContext</code> são tipados pelo verificador do Glyph. Com <code>@types/react</code> 18, um context renderizado como ele mesmo, <code>&lt;Theme value=\"dark\"&gt;</code>, que só o 19 permite, é pego apenas pelo <code>tsc</code>. A função de render do <code>Theme.Consumer</code> é verificada apenas pelo <code>tsc</code>. Um hook customizado não consegue declarar <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> como tipo de retorno, porque o Glyph não tem tipo tupla."
+    },
+    {
+      "id": "h-e6dae375",
+      "kind": "html",
+      "en": "Write <code>&lt;Theme.Provider&gt;</code> and read with <code>useContext</code>. Return a record from a custom hook, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.",
+      "tr": "Escreva <code>&lt;Theme.Provider&gt;</code> e leia com <code>useContext</code>. Devolva um record de um hook customizado, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>."
+    },
+    {
+      "id": "h-0fef9944",
+      "kind": "html",
+      "en": "Other hooks",
+      "tr": "Outros hooks"
+    },
+    {
+      "id": "h-c9daf2ed",
+      "kind": "html",
+      "en": "Glyph's checker types thirteen of React's hooks under <code>@types/react</code> 18 and 19, <code>useContext</code>, <code>useId</code> and <code>useTransition</code> among them. <code>useDebugValue</code>, <code>useInsertionEffect</code> and 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> are typed by <code>tsc</code> only, though Glyph holds them to the order of hooks (E0262). A hook's pair passed where <code>Array&lt;number&gt;</code> is declared is caught by <code>tsc</code> only.",
+      "tr": "O verificador do Glyph tipa treze hooks do React com <code>@types/react</code> 18 e 19, entre eles <code>useContext</code>, <code>useId</code> e <code>useTransition</code>. <code>useDebugValue</code>, <code>useInsertionEffect</code> e os <code>useActionState</code>, <code>useOptimistic</code> e <code>useEffectEvent</code> do 19 são tipados apenas pelo <code>tsc</code>, mas o Glyph os submete à ordem dos hooks (E0262). O par de um hook passado onde <code>Array&lt;number&gt;</code> foi declarado é pego apenas pelo <code>tsc</code>."
+    },
+    {
+      "id": "h-34e21429",
+      "kind": "html",
+      "en": "Call them as in TypeScript; the full check covers them. Destructure a pair rather than passing it on.",
+      "tr": "Chame-os como em TypeScript; a verificação completa os cobre. Desestruture o par em vez de repassá-lo."
+    },
+    {
+      "id": "h-9f0f09ca",
+      "kind": "html",
+      "en": "Fast Refresh",
+      "tr": "Fast Refresh"
+    },
+    {
+      "id": "h-2f1dfc3b",
+      "kind": "html",
+      "en": "Saving a <code>.glyph</code> file under <code>glyph build --watch</code> beside a Vite dev server reloads the page, and component state is lost, even with <code>@vitejs/plugin-react</code>. Watch mode now rewrites only the module you changed, but an emitted module does not import React's JSX runtime, which the plugin needs before it hot-swaps a <code>.ts</code> file, so that one change still reloads the page.",
+      "tr": "Salvar um arquivo <code>.glyph</code> com <code>glyph build --watch</code> ao lado de um servidor de dev do Vite recarrega a página, e o state dos componentes se perde, mesmo com <code>@vitejs/plugin-react</code>. O modo watch agora reescreve só o módulo que você alterou. Mas um módulo emitido não importa o runtime JSX do React, que o plugin exige antes de trocar um arquivo <code>.ts</code> a quente. Por isso essa única mudança ainda recarrega a página."
+    },
+    {
+      "id": "h-11fb8799",
+      "kind": "html",
+      "en": "Expect a full reload on each save. <code>vite build</code> is not affected.",
+      "tr": "Conte com um reload completo a cada salvamento. O <code>vite build</code> não é afetado."
+    },
+    {
+      "id": "h-ee508187",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (its fix files it as G609)",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (a correção o registra como G609)"
+    },
+    {
+      "id": "h-0b1190df",
+      "kind": "html",
+      "en": "Class components",
+      "tr": "Class components"
+    },
+    {
+      "id": "h-dd703a42",
+      "kind": "html",
+      "en": "Not planned. Glyph has no classes, so <code>class Old extends Component</code> is E0003.",
+      "tr": "Não planejado. O Glyph não tem classes, então <code>class Old extends Component</code> é E0003."
+    },
+    {
+      "id": "h-dd0af329",
+      "kind": "html",
+      "en": "Write function components. A class component from npm still renders: <code>react-error-boundary</code>'s <code>ErrorBoundary</code> passes a full check as an element, and covers error boundaries, which React only offers as a class.",
+      "tr": "Escreva function components. Um class component vindo do npm ainda renderiza: o <code>ErrorBoundary</code> do <code>react-error-boundary</code> passa numa verificação completa como elemento, e cobre os error boundaries, que o React só oferece como classe."
+    },
+    {
+      "id": "h-4d0f3e3b",
+      "kind": "html",
+      "en": "Server components",
+      "tr": "Server components"
+    },
+    {
+      "id": "h-db51ab39",
+      "kind": "html",
+      "en": "Not planned before 1.0. A module cannot start with <code>\"use client\"</code> (E0003), and a component cannot be <code>async</code> (E0002).",
+      "tr": "Não planejado antes da 1.0. Um módulo não pode começar com <code>\"use client\"</code> (E0003), e um componente não pode ser <code>async</code> (E0002)."
+    },
+    {
+      "id": "h-956027ea",
+      "kind": "html",
+      "en": "Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as <a href=\"/answers/embedding/\">the embedding answer</a> describes.",
+      "tr": "Mantenha em TypeScript os arquivos que precisam de uma diretiva e importe neles o Glyph emitido, como descreve <a href=\"/answers/embedding/\">a resposta sobre embutir</a>."
+    },
+    {
+      "id": "h-9430d18a",
+      "kind": "html",
+      "en": "A <code>key</code> inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, <code>tsc</code> refuses the <code>key</code> instead, as TS2769, on a component; on a DOM element such as <code>&lt;li&gt;</code> nothing refuses it, and React's development build warns about it at run time. Either way, write <code>key={...}</code> as its own attribute.",
+      "tr": "Uma <code>key</code> dentro de um spread é E0211 quando o verificador do Glyph consegue tipar o spread. Quando o spread é um valor do npm que ele não consegue tipar, quem recusa a <code>key</code> é o <code>tsc</code>, como TS2769, num componente. Num elemento DOM como <code>&lt;li&gt;</code>, ninguém recusa, e o build de desenvolvimento do React avisa em tempo de execução. Nos dois casos, escreva <code>key={...}</code> como atributo próprio."
+    },
+    {
+      "id": "h-993189ea",
+      "kind": "html",
+      "en": "The spellings that work",
+      "tr": "As formas que funcionam"
+    },
+    {
+      "id": "h-676070c2",
+      "kind": "html",
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
+      "tr": "Três formas num módulo: um <code>children</code> opcional, um effect anotado com <code>-&gt; void</code> e um callback ref. Ele passa no <code>glyph check</code> com <code>tsc --strict</code> contra o React 18, e o build do site o compila de novo a cada execução."
+    },
+    {
+      "id": "h-48de2ea1",
+      "kind": "html",
+      "en": "The element in the callback takes its type from the tag, <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>, which <code>tsc</code> reads as <code>HTMLInputElement | null</code>; that is why it goes through <code>nullable.to_option</code> before <code>focus()</code>. Glyph's checker does not type an element's members, so a misspelled method there is a <code>tsc</code> error.",
+      "tr": "O elemento no callback recebe o tipo da tag, <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>, que o <code>tsc</code> lê como <code>HTMLInputElement | null</code>. É por isso que ele passa por <code>nullable.to_option</code> antes do <code>focus()</code>. O verificador do Glyph não tipa os membros de um elemento, então um método com nome errado ali é erro do <code>tsc</code>."
+    },
+    {
+      "id": "h-a3942335",
+      "kind": "html",
+      "en": "How the list is kept",
+      "tr": "Como a lista é mantida"
+    },
+    {
+      "id": "h-e5d2596e",
+      "kind": "html",
+      "en": "A row leaves this page in the same pull request that closes its gap, so the page does not outlive the problem. The plan for each open row is in <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">the release roadmap</a>, and what works today is on <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "Uma linha sai desta página no mesmo pull request que resolve o gap dela, então a página não sobrevive ao problema. O plano de cada linha aberta está no <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">roadmap de releases</a>, e o que funciona hoje está na <a href=\"/answers/react/\">resposta sobre React</a>."
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "Situação atual"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "Disponível hoje"
+    },
+    {
+      "id": "h-ca4345ca",
+      "kind": "html",
+      "en": "Components, JSX, React's hooks imported by name, Context and prop spread, with <code>tsc</code> checking everything React declares. See <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "Componentes, JSX, os hooks do React importados pelo nome, Context e spread de props, com o <code>tsc</code> verificando tudo o que o React declara. Veja a <a href=\"/answers/react/\">resposta sobre React</a>."
+    },
+    {
+      "id": "h-b672cd76",
+      "kind": "html",
+      "en": "React 18 and React 19 both build.",
+      "tr": "React 18 e React 19 compilam."
+    },
+    {
+      "id": "h-b63a305d",
+      "kind": "html",
+      "en": "On the way",
+      "tr": "A caminho"
+    },
+    {
+      "id": "h-bd91944c",
+      "kind": "html",
+      "en": "A Vite plugin with Fast Refresh (G638).",
+      "tr": "Um plugin Vite com Fast Refresh (G638)."
+    },
+    {
+      "id": "h-18c98156",
+      "kind": "html",
+      "en": "Not planned: class components (G639), and server components before 1.0 (G640).",
+      "tr": "Não planejado: class components (G639) e server components antes da 1.0 (G640)."
+    }
+  ]
+}

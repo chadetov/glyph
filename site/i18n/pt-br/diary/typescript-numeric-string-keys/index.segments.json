@@ -1,0 +1,440 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/typescript-numeric-string-keys/index.html",
+  "locale": "pt-br",
+  "source_hash": "efdce863a3ca1b3d",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why TypeScript accepts v[\"1e+21\"] and rejects v[\"1e21\"] · Glyph",
+      "tr": "Por que o TypeScript aceita v[\"1e+21\"] e rejeita v[\"1e21\"] · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.",
+      "tr": "No TypeScript, um array só aceita chave string quando String(Number(s)) === s. Como o Glyph verifica chaves de índice, e a recusa em leituras que ele rejeitou."
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "Por onde seguir"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "Recomendado"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "Instale o Glyph e rode um programa"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos."
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "Comece aqui"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "Mais do diário"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "Um post por decisão de design, do mais novo ao mais antigo."
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.title",
+      "kind": "ns.title",
+      "en": "The 0.1.199 release notes",
+      "tr": "As notas da release 0.1.199"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "kind": "ns.desc",
+      "en": "What shipped, with the probes and the breaking-change measurement.",
+      "tr": "O que foi lançado, com os testes e a medição de breaking change."
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "Diário &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-b69632ad",
+      "kind": "html",
+      "en": "Why TypeScript accepts <code>v[\"1e+21\"]</code> and rejects <code>v[\"1e21\"]</code>",
+      "tr": "Por que o TypeScript aceita <code>v[\"1e+21\"]</code> e rejeita <code>v[\"1e21\"]</code>"
+    },
+    {
+      "id": "h-0a4f2b66",
+      "kind": "html",
+      "en": "TypeScript lets you index an array with a string only when that string is exactly how JavaScript prints the number it stands for. Glyph compiles to TypeScript and used to leave index keys for <code>tsc</code> to judge. Since 0.1.199 it checks every index key itself, on reads and writes, by the same rule. This post is about how that rule was settled, an option we turned down, and the fix to the emitted code that followed in 0.1.200.",
+      "tr": "O TypeScript deixa você indexar um array com uma string só quando essa string é exatamente como o JavaScript imprime o número que ela representa. O Glyph compila para TypeScript e deixava as chaves de índice para o <code>tsc</code> julgar. Desde a 0.1.199, ele mesmo verifica toda chave de índice, em leituras e escritas, pela mesma regra. Este post conta como essa regra foi definida, uma opção que recusamos e a correção no código emitido que veio na 0.1.200."
+    },
+    {
+      "id": "h-3c9ac1b1",
+      "kind": "html",
+      "en": "The rule TypeScript uses",
+      "tr": "A regra que o TypeScript usa"
+    },
+    {
+      "id": "h-54a2c8d6",
+      "kind": "html",
+      "en": "Here are nine writes into a <code>string[]</code>, checked with <code>tsc</code> 6.0.3 under <code>--strict</code>. The first five are accepted. The last four are TS7015.",
+      "tr": "Aqui estão nove escritas num <code>string[]</code>, verificadas com <code>tsc</code> 6.0.3 em <code>--strict</code>. As cinco primeiras são aceitas. As quatro últimas são TS7015."
+    },
+    {
+      "id": "h-be6cb5cd",
+      "kind": "html",
+      "en": "A string key on an array counts as a numeric index when it is a numeric name: turn it into a number and back into a string, and you get the same string. In code, <code>String(Number(s)) === s</code>. Node shows the round trip for each key above:",
+      "tr": "Uma chave string num array conta como índice numérico quando é um nome numérico: converta-a em número e de volta em string, e você obtém a mesma string. Em código, <code>String(Number(s)) === s</code>. O Node mostra a ida e volta de cada chave acima:"
+    },
+    {
+      "id": "h-d40f691b",
+      "kind": "html",
+      "en": "each key, then String(Number(key)), then whether they match",
+      "tr": "cada chave, depois String(Number(key)), depois se as duas batem"
+    },
+    {
+      "id": "h-ff2d75f5",
+      "kind": "html",
+      "en": "<code>\"1e21\"</code> fails because JavaScript prints that number as <code>\"1e+21\"</code>. <code>\"-0\"</code> fails because <code>String(-0)</code> is <code>\"0\"</code>. <code>\"NaN\"</code> and <code>\"Infinity\"</code> pass, because those are the strings JavaScript prints for those values. None of this is a mistake on TypeScript's part: an object key is always a string at runtime, and <code>v[\"1e+21\"]</code> and <code>v[1e21]</code> name the same property while <code>v[\"1e21\"]</code> names another one.",
+      "tr": "<code>\"1e21\"</code> falha porque o JavaScript imprime esse número como <code>\"1e+21\"</code>. <code>\"-0\"</code> falha porque <code>String(-0)</code> é <code>\"0\"</code>. <code>\"NaN\"</code> e <code>\"Infinity\"</code> passam, porque essas são as strings que o JavaScript imprime para esses valores. Nada disso é erro do TypeScript: uma chave de objeto é sempre uma string em tempo de execução, e <code>v[\"1e+21\"]</code> e <code>v[1e21]</code> nomeiam a mesma propriedade, enquanto <code>v[\"1e21\"]</code> nomeia outra."
+    },
+    {
+      "id": "h-e928f2bb",
+      "kind": "html",
+      "en": "On a map whose keys are a union of strings, the check is simpler: the key has to be one of them.",
+      "tr": "Num map cujas chaves são uma união de strings, a verificação é mais simples: a chave tem que ser uma delas."
+    },
+    {
+      "id": "h-eabaf78c",
+      "kind": "html",
+      "en": "Why Glyph checks the key itself",
+      "tr": "Por que o Glyph verifica a chave por conta própria"
+    },
+    {
+      "id": "h-da88f75b",
+      "kind": "html",
+      "en": "Glyph is a language that compiles to TypeScript. <code>glyph build</code> and <code>glyph check</code> run <code>tsc --strict</code> on the output, so a bad key was always caught in the end. Here is the same map write in Glyph under 0.1.198, the last release that left the key to <code>tsc</code>:",
+      "tr": "O Glyph é uma linguagem que compila para TypeScript. O <code>glyph build</code> e o <code>glyph check</code> rodam <code>tsc --strict</code> na saída, então uma chave errada sempre era pega no fim. Aqui está a mesma escrita em map, em Glyph, na 0.1.198, a última release que deixava a chave para o <code>tsc</code>:"
+    },
+    {
+      "id": "h-b300a79e",
+      "kind": "html",
+      "en": "0.1.198, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.198, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-4dfa637b",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1)",
+      "tr": "0.1.198, glyph check (exit 1)"
+    },
+    {
+      "id": "h-767ee469",
+      "kind": "html",
+      "en": "That left two problems. The first is that not every check runs <code>tsc</code>. <code>glyph check --no-tsc</code> exists because it is fast, and the language server in your editor checks without <code>tsc</code> too. Both said nothing here. The second is that <code>tsc</code> judges the TypeScript Glyph emits, so its message describes that code. A read shows it more plainly than a write:",
+      "tr": "Isso deixava dois problemas. O primeiro é que nem toda verificação roda o <code>tsc</code>. O <code>glyph check --no-tsc</code> existe porque é rápido, e o language server no seu editor também verifica sem <code>tsc</code>. Os dois não diziam nada aqui. O segundo é que o <code>tsc</code> julga o TypeScript que o Glyph emite, então a mensagem dele descreve esse código. Uma leitura mostra isso com mais clareza que uma escrita:"
+    },
+    {
+      "id": "h-8896dbfb",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.198, glyph check (exit 1; com --no-tsc sai com 0)"
+    },
+    {
+      "id": "h-74b5713c",
+      "kind": "html",
+      "en": "There is no argument in that line. Glyph compiles an index read to a call, <code>__glyph_index(u, \"exec\")</code>, so that a read past the end of an array throws a <code>RangeError</code> naming the index, where plain JavaScript would hand back <code>undefined</code> and fail somewhere later. <code>tsc</code> is right that the key is wrong, and it describes the mistake in terms of a function you never wrote.",
+      "tr": "Não há argumento nenhum naquela linha. O Glyph compila uma leitura de índice para uma chamada, <code>__glyph_index(u, \"exec\")</code>, para que uma leitura além do fim de um array lance um <code>RangeError</code> com o índice. O JavaScript puro devolveria <code>undefined</code> e falharia mais adiante. O <code>tsc</code> está certo de que a chave está errada, e descreve o erro em termos de uma função que você nunca escreveu."
+    },
+    {
+      "id": "h-139065e8",
+      "kind": "html",
+      "en": "Checking keys ourselves needed one thing first. Until 0.1.184, Glyph's own checker did not know the type of an index read at all, so there was nothing to compare a key or an element against. This compiled under <code>--no-tsc</code> in 0.1.183:",
+      "tr": "Verificar chaves por conta própria exigia uma coisa antes. Até a 0.1.184, o verificador do próprio Glyph não sabia o tipo de uma leitura de índice, então não havia com o que comparar uma chave ou um elemento. Isto compilava com <code>--no-tsc</code> na 0.1.183:"
+    },
+    {
+      "id": "h-b41fb138",
+      "kind": "html",
+      "en": "0.1.183, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.183, glyph check --no-tsc (exit 0)"
+    },
+    {
+      "id": "h-f18c89ee",
+      "kind": "html",
+      "en": "0.1.184, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.184, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-62d5b831",
+      "kind": "html",
+      "en": "0.1.184 gave <code>xs[i]</code> on an <code>Array&lt;E&gt;</code> the type <code>E</code>, and <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> the type <code>V</code>. The key check in 0.1.199 is built on the same code.",
+      "tr": "A 0.1.184 deu a <code>xs[i]</code> num <code>Array&lt;E&gt;</code> o tipo <code>E</code>, e a <code>m[k]</code> num <code>Record&lt;K, V&gt;</code> o tipo <code>V</code>. A verificação de chaves da 0.1.199 é construída sobre o mesmo código."
+    },
+    {
+      "id": "h-a4215270",
+      "kind": "html",
+      "en": "Which error to report",
+      "tr": "Qual erro relatar"
+    },
+    {
+      "id": "h-a624ebb0",
+      "kind": "html",
+      "en": "Glyph already had an error about map reads. E0224 refuses <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> because the key may not be there, and points you at <code>record.get</code>, which returns an <code>Option</code>. Folding wrong keys into E0224 was the first option, and we turned it down: a key that may be absent and a key outside the map's key type are different mistakes with different fixes. A new error code was the second option, also turned down, because the fix is the same as for any other type mismatch: pass a value of the declared type. So a wrong key is E0204, the type mismatch error, underlined at the key, with a note that names the key type.",
+      "tr": "O Glyph já tinha um erro sobre leituras em map. O E0224 recusa <code>m[k]</code> num <code>Record&lt;K, V&gt;</code> porque a chave pode não estar lá, e indica <code>record.get</code>, que devolve um <code>Option</code>. Juntar chaves erradas ao E0224 foi a primeira opção, e a recusamos: uma chave que pode estar ausente e uma chave fora do tipo de chave do map são erros diferentes, com correções diferentes. Um código de erro novo foi a segunda opção, também recusada, porque a correção é a mesma de qualquer outro tipo incompatível: passar um valor do tipo declarado. Então uma chave errada é E0204, o erro de tipo incompatível, sublinhado na chave, com uma nota que nomeia o tipo de chave."
+    },
+    {
+      "id": "h-09491803",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc perms.glyph (exit 1)",
+      "tr": "0.1.199, glyph check --no-tsc perms.glyph (exit 1)"
+    },
+    {
+      "id": "h-5b02577d",
+      "kind": "html",
+      "en": "It applies to a key held in a variable as well as to a literal. A <code>string</code> coming in from outside is not a <code>Mode</code>:",
+      "tr": "Isso vale para uma chave guardada numa variável tanto quanto para um literal. Uma <code>string</code> vinda de fora não é um <code>Mode</code>:"
+    },
+    {
+      "id": "h-46f2bb61",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.199, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-6e9e5f2c",
+      "kind": "html",
+      "en": "When a read is wrong both ways, both errors are reported, since there are two fixes to make:",
+      "tr": "Quando uma leitura está errada dos dois jeitos, os dois erros são relatados, já que há duas correções a fazer:"
+    },
+    {
+      "id": "h-ff208c3c",
+      "kind": "html",
+      "en": "Matching tsc key for key",
+      "tr": "Concordar com o tsc chave por chave"
+    },
+    {
+      "id": "h-001003dc",
+      "kind": "html",
+      "en": "A check that runs before <code>tsc</code> has to agree with it. If it refuses a key <code>tsc</code> accepts, it breaks a correct program. If it lets through a key <code>tsc</code> refuses, you are back to the message about the helper. So for arrays the question was which strings count as numbers.",
+      "tr": "Uma verificação que roda antes do <code>tsc</code> precisa concordar com ele. Se recusa uma chave que o <code>tsc</code> aceita, quebra um programa correto. Se deixa passar uma chave que o <code>tsc</code> recusa, você volta à mensagem sobre o helper. Então, para arrays, a pergunta era quais strings contam como números."
+    },
+    {
+      "id": "h-3b6805e1",
+      "kind": "html",
+      "en": "The first version of the check asked whether the string parses as a finite number. That is wrong in both directions. It refuses <code>\"Infinity\"</code> and <code>\"NaN\"</code>, which <code>tsc</code> accepts, and it lets through <code>\"01\"</code>, <code>\"1e3\"</code> and <code>\"-0\"</code>, which <code>tsc</code> refuses. We replaced it with TypeScript's own test, <code>String(Number(s)) === s</code>. Doing that in the compiler means formatting a number exactly the way JavaScript does (where the exponent starts, the <code>+</code> in <code>1e+21</code>). Rust's float formatting follows different rules, so the compiler carries its own copy of JavaScript's. A table test holds every key from the first section next to the verdict <code>tsc</code> 6.0.3 gives it.",
+      "tr": "A primeira versão da verificação perguntava se a string faz parse como número finito. Isso erra nos dois sentidos. Recusa <code>\"Infinity\"</code> e <code>\"NaN\"</code>, que o <code>tsc</code> aceita, e deixa passar <code>\"01\"</code>, <code>\"1e3\"</code> e <code>\"-0\"</code>, que o <code>tsc</code> recusa. Substituímos pelo teste do próprio TypeScript, <code>String(Number(s)) === s</code>. Fazer isso no compilador significa formatar um número exatamente como o JavaScript formata (onde começa o expoente, o <code>+</code> em <code>1e+21</code>). A formatação de floats do Rust segue outras regras, então o compilador carrega sua própria cópia da do JavaScript. Um teste de tabela guarda cada chave da primeira seção ao lado do veredito que o <code>tsc</code> 6.0.3 dá a ela."
+    },
+    {
+      "id": "h-e7f68082",
+      "kind": "html",
+      "en": "Line 4 passes and line 5 is refused, the same split <code>tsc</code> makes. An array also accepts a string naming one of its own members, such as <code>v[\"length\"]</code>, because <code>tsc</code> does.",
+      "tr": "A linha 4 passa e a linha 5 é recusada, a mesma divisão que o <code>tsc</code> faz. Um array também aceita uma string que nomeia um dos seus próprios membros, como <code>v[\"length\"]</code>, porque o <code>tsc</code> aceita."
+    },
+    {
+      "id": "h-8999e2a7",
+      "kind": "html",
+      "en": "One key, two verdicts",
+      "tr": "Uma chave, dois vereditos"
+    },
+    {
+      "id": "h-122c2574",
+      "kind": "html",
+      "en": "Building the key check turned up a problem that predates it. The helper a read compiles to is declared like this:",
+      "tr": "Construir a verificação de chaves revelou um problema anterior a ela. O helper para o qual uma leitura compila é declarado assim:"
+    },
+    {
+      "id": "h-984ca237",
+      "kind": "html",
+      "en": "glyph-prelude.d.ts, as emitted by 0.1.199",
+      "tr": "glyph-prelude.d.ts, como emitido pela 0.1.199"
+    },
+    {
+      "id": "h-61afcdbb",
+      "kind": "html",
+      "en": "The comment is not true for every key. <code>keyof string[]</code> holds no numeric strings, and <code>keyof Record&lt;string, V&gt;</code> is <code>string</code> with no <code>number</code> in it. So a read through the helper refuses keys that a direct <code>c[k]</code> accepts. A write is emitted as a plain assignment and has no such problem. The same key on the same array, written and then read:",
+      "tr": "O comentário não vale para toda chave. <code>keyof string[]</code> não contém strings numéricas, e <code>keyof Record&lt;string, V&gt;</code> é <code>string</code>, sem <code>number</code>. Então uma leitura através do helper recusa chaves que um <code>c[k]</code> direto aceita. Uma escrita é emitida como atribuição simples e não tem esse problema. A mesma chave no mesmo array, escrita e depois lida:"
+    },
+    {
+      "id": "h-53a6ee3a",
+      "kind": "html",
+      "en": "the TypeScript 0.1.199 emits for it",
+      "tr": "o TypeScript que a 0.1.199 emite para isso"
+    },
+    {
+      "id": "h-15440795",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.199, glyph check (exit 1; com --no-tsc sai com 0)"
+    },
+    {
+      "id": "h-e424b0f4",
+      "kind": "html",
+      "en": "Plain TypeScript accepts both, along with a number key on a <code>Record&lt;string, V&gt;</code>:",
+      "tr": "O TypeScript puro aceita as duas, além de uma chave numérica num <code>Record&lt;string, V&gt;</code>:"
+    },
+    {
+      "id": "h-4c877919",
+      "kind": "html",
+      "en": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts exits 0 with no output",
+      "tr": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts sai com 0, sem saída"
+    },
+    {
+      "id": "h-128b316c",
+      "kind": "html",
+      "en": "There were two ways to make this consistent. The first was to have Glyph's checker refuse these keys on reads, so the error would at least come early, at the key, in the editor. It is the smaller change, and we turned it down. The same key on the same array would then be accepted when written and refused when read, and the refusal would not correspond to anything TypeScript refuses; its only cause would be our own helper. We spent 0.1.56 and 0.1.57 removing checks whose result depended on how you happened to import a union. A rule whose answer depends on whether you read or write the slot is the same kind of defect.",
+      "tr": "Havia dois jeitos de tornar isso consistente. O primeiro era fazer o verificador do Glyph recusar essas chaves em leituras, para que o erro ao menos viesse cedo, na chave, no editor. É a mudança menor, e a recusamos. A mesma chave no mesmo array seria aceita na escrita e recusada na leitura, e a recusa não corresponderia a nada que o TypeScript recusa; a única causa seria o nosso próprio helper. Passamos a 0.1.56 e a 0.1.57 removendo verificações cujo resultado dependia de como você importava uma união. Uma regra cuja resposta depende de você ler ou escrever a posição é o mesmo tipo de defeito."
+    },
+    {
+      "id": "h-6b43d497",
+      "kind": "html",
+      "en": "The second way, which shipped in 0.1.200, was to fix the helper. Before writing it we set four conditions it had to meet:",
+      "tr": "O segundo jeito, lançado na 0.1.200, foi corrigir o helper. Antes de escrevê-lo, definimos quatro condições que ele tinha que cumprir:"
+    },
+    {
+      "id": "h-29473ce2",
+      "kind": "html",
+      "en": "The emitted read accepts exactly the keys <code>c[k]</code> accepts under <code>--strict</code>, and has the same type.",
+      "tr": "A leitura emitida aceita exatamente as chaves que <code>c[k]</code> aceita em <code>--strict</code>, e tem o mesmo tipo."
+    },
+    {
+      "id": "h-b0d0cd19",
+      "kind": "html",
+      "en": "<code>c</code> and <code>k</code> are each evaluated once, in source order.",
+      "tr": "<code>c</code> e <code>k</code> são avaliados uma vez cada, na ordem do código."
+    },
+    {
+      "id": "h-b351c39d",
+      "kind": "html",
+      "en": "The bounds check on arrays still runs.",
+      "tr": "A verificação de limites em arrays continua rodando."
+    },
+    {
+      "id": "h-bee1b22e",
+      "kind": "html",
+      "en": "A test runs a table of containers (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, a record type) and keys through <code>tsc</code> twice, as a direct <code>c[k]</code> and as the emitted read, and requires the same verdict and type from both. <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> is in the table and has to stay refused.",
+      "tr": "Um teste passa uma tabela de containers (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, um tipo record) e chaves pelo <code>tsc</code> duas vezes, como <code>c[k]</code> direto e como a leitura emitida, e exige o mesmo veredito e o mesmo tipo dos dois. <code>\"exec\"</code> num <code>Record&lt;Mode, V&gt;</code> está na tabela e tem que continuar recusado."
+    },
+    {
+      "id": "h-e0024f99",
+      "kind": "html",
+      "en": "There were two candidate implementations: overloads on the helper, or passing the key through a separate check function. Overloads were tried first, and the table rejected them: they accepted <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> and <code>v[\"01\"]</code> on an array, both of which a direct read refuses. So 0.1.200 emits a read as the direct read, and only the key goes through the check, which hands it back with its own type. <code>tsc</code> then judges the read exactly as it judges <code>c[k]</code>, and the same file passes:",
+      "tr": "Havia duas implementações candidatas: overloads no helper, ou passar a chave por uma função de verificação separada. Os overloads foram tentados primeiro, e a tabela os rejeitou: aceitavam <code>\"exec\"</code> num <code>Record&lt;Mode, V&gt;</code> e <code>v[\"01\"]</code> num array, que uma leitura direta recusa. Então a 0.1.200 emite uma leitura como a leitura direta, e só a chave passa pela verificação, que a devolve com seu próprio tipo. O <code>tsc</code> então julga a leitura exatamente como julga <code>c[k]</code>, e o mesmo arquivo passa:"
+    },
+    {
+      "id": "h-f23efcbe",
+      "kind": "html",
+      "en": "the TypeScript 0.1.200 emits for rows.glyph",
+      "tr": "o TypeScript que a 0.1.200 emite para rows.glyph"
+    },
+    {
+      "id": "h-0dcd9bf0",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 0)",
+      "tr": "0.1.200, glyph check (exit 0)"
+    },
+    {
+      "id": "h-815b6d38",
+      "kind": "html",
+      "en": "The table grew to 7 containers by 31 keys, a tuple and a <code>ReadonlyArray</code> among them, and it runs in the test suite, so a later change to the helper that gives any cell a different verdict fails the build.",
+      "tr": "A tabela cresceu para 7 containers por 31 chaves, entre eles uma tupla e um <code>ReadonlyArray</code>, e roda na suíte de testes. Assim, uma mudança futura no helper que dê a qualquer célula um veredito diferente quebra o build."
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "Quanto custou"
+    },
+    {
+      "id": "h-7adf366e",
+      "kind": "html",
+      "en": "0.1.199 is marked Breaking: it refuses programs that 0.1.198 accepted. We establish that by running both versions on the same file. <code>perms.glyph</code> above exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199's. Under the full <code>check</code> it exits 1 under both, TS7053 before and E0204 after. So a project whose build runs <code>tsc</code> was already red on these programs. What changed is that the fast check and the editor now say so, and the error points at the key. The release notes record a run over the 379 test programs the project keeps for this purpose, with no program changing its exit status between the two versions.",
+      "tr": "A 0.1.199 é marcada como Breaking: ela recusa programas que a 0.1.198 aceitava. Estabelecemos isso rodando as duas versões no mesmo arquivo. <code>perms.glyph</code> acima sai com 0 no <code>check --no-tsc</code> da 0.1.198 e com 1 no da 0.1.199. No <code>check</code> completo, sai com 1 nas duas, TS7053 antes e E0204 depois. Então um projeto cujo build roda <code>tsc</code> já ficava vermelho nesses programas. O que mudou é que a verificação rápida e o editor agora dizem isso, e o erro aponta para a chave. As notas da release registram uma execução sobre os 379 programas de teste que o projeto mantém para isso, sem nenhum programa mudar de exit status entre as duas versões."
+    },
+    {
+      "id": "h-774ed652",
+      "kind": "html",
+      "en": "0.1.184, which typed index reads, was breaking the same way, under <code>--no-tsc</code> only. 0.1.200 widened what a read accepts, and running both versions found one program it refuses that 0.1.199 accepted. The old helper let a literal index past the end of a tuple through, and a direct read does not:",
+      "tr": "A 0.1.184, que tipou as leituras de índice, era breaking do mesmo jeito, só no <code>--no-tsc</code>. A 0.1.200 ampliou o que uma leitura aceita, e rodar as duas versões encontrou um programa que ela recusa e que a 0.1.199 aceitava. O helper antigo deixava passar um índice literal além do fim de uma tupla, e uma leitura direta não deixa:"
+    },
+    {
+      "id": "h-0dc94b26",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 0)",
+      "tr": "0.1.199, glyph check (exit 0)"
+    },
+    {
+      "id": "h-d9ef9975",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 1)",
+      "tr": "0.1.200, glyph check (exit 1)"
+    },
+    {
+      "id": "h-8716d569",
+      "kind": "html",
+      "en": "So 0.1.200 is marked Breaking too, for that case only; <code>check --no-tsc</code> gives the same answer under both versions.",
+      "tr": "Então a 0.1.200 também é marcada como Breaking, só por esse caso; o <code>check --no-tsc</code> dá a mesma resposta nas duas versões."
+    },
+    {
+      "id": "h-6106d282",
+      "kind": "html",
+      "en": "It also had a side effect we did not catch before it shipped. With the read emitted directly, <code>xs[\"push\"](4)</code> ran as the method, so it changed <code>xs</code> with no <code>mut</code>. Under 0.1.199 the helper handed back the bare method, and calling it threw a <code>TypeError</code>. Neither checker said anything in either version. 0.1.202 refuses calling a method through a string index (E0234), so a method has one spelling.",
+      "tr": "Ela também teve um efeito colateral que não pegamos antes do lançamento. Com a leitura emitida diretamente, <code>xs[\"push\"](4)</code> rodava como o método, então alterava <code>xs</code> sem <code>mut</code>. Na 0.1.199, o helper devolvia o método solto, e chamá-lo lançava um <code>TypeError</code>. Nenhum dos verificadores disse nada em nenhuma das versões. A 0.1.202 recusa chamar um método por um índice string (E0234), então um método tem uma forma só."
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "O que ainda está em aberto"
+    },
+    {
+      "id": "h-1e64a000",
+      "kind": "html",
+      "en": "Some keys are not judged at all. A map keyed by a refined type or a type parameter, a key type the checker cannot read, and a key whose type the checker does not know are left to <code>tsc</code>.",
+      "tr": "Algumas chaves não são julgadas. Um map com chave de tipo refinado ou de parâmetro de tipo, um tipo de chave que o verificador não consegue ler e uma chave cujo tipo o verificador não conhece ficam com o <code>tsc</code>."
+    },
+    {
+      "id": "h-fe695111",
+      "kind": "html",
+      "en": "Try it",
+      "tr": "Experimente"
+    },
+    {
+      "id": "h-a666ff69",
+      "kind": "html",
+      "en": "A map keyed by a union, written through a function and directly, then printed:",
+      "tr": "Um map com chave de tipo união, escrito por uma função e diretamente, e depois impresso:"
+    },
+    {
+      "id": "h-478a6016",
+      "kind": "html",
+      "en": "Add <code>mut counts[\"exec\"] = 1</code> after the <code>\"read\"</code> line and run it again:",
+      "tr": "Acrescente <code>mut counts[\"exec\"] = 1</code> depois da linha <code>\"read\"</code> e rode de novo:"
+    },
+    {
+      "id": "h-f0e42520",
+      "kind": "html",
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "O <code>glyph run</code> precisa de <code>tsx</code> e <code>typescript</code> instalados; o <a href=\"/start/\">Comece aqui</a> tem os passos de instalação. As notas das releases <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> e <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> dizem o que cada uma mudou. A regra é a D79 na <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>."
+    }
+  ]
+}

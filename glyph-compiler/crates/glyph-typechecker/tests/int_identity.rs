@@ -201,7 +201,7 @@ fn an_integer_form_literal_is_an_int() {
                }\n";
     assert_eq!(ty_at(src, "keep_n(3)").clone(), NUMBER);
     let start = src.find("keep_n(3)").unwrap() + 7;
-    assert_eq!(ty_at(&src[..], &src[start..start + 1]), INT);
+    assert_eq!(ty_at(src, &src[start..start + 1]), INT);
     assert_eq!(ty_at(src, "-3"), INT);
     assert_eq!(ty_at(src, "1_000"), INT);
     assert_eq!(ty_at(src, "3.0"), NUMBER);

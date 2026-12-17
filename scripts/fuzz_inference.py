@@ -100,7 +100,11 @@ population first checks that row against the notes of the neighbouring key
 mismatches (`string`, an alias, a refinement, a string literal) and fails if
 it admits one. Some programs give a literal holding an integer literal
 (`[1, 2]`, `{ n: 2, }`) to a whole `T` and write `0.5` into the result,
-which D31 accepts (record 255). A non-whole literal
+which D31 accepts (record 255). About one in ten binds a whole initializer of
+record 257's shapes (rows of records that differ in a string field, a
+declared `I` beside a literal, `match` arms of literals with a block arm, a
+`match` nested inside a literal) at a `let` or a `const`, and writes `0.5`
+or `1.5` into it. A non-whole literal
 where `int` is declared (G752) is not an inference rule, so it is not
 generated; unit tests pin it.
 
@@ -367,6 +371,34 @@ INT_VALUES = {
     "lit_rec": ("{ n: 2, }", INT, "int-literal-in-literal"),
 }
 INT_SCALARS = ("int_i", "int_lit", "int_neg", "num_whole", "num_n")
+
+# Values written as a whole binding's initializer (record 257): an integer
+# literal or a literal-bound `g(..)` inside a literal, in the shapes whose
+# join once dropped the widening. Each is (Glyph lines, TypeScript, the Glyph
+# write, the TypeScript write); the write puts `0.5` or `1.5` where the
+# literal stood, which D31 accepts. Only the first Glyph line holds the value's
+# first `g(`, where hover is asked. The projection writes the TypeScript
+# value behind `extern_ts`, so the binding is undecided to Glyph there and
+# `tsc` judges the value as written.
+INT_SHAPES = {
+    "rows_str": (['[{ n: g(1), s: "a", }, { n: g(2), s: "b", }]'], '[{ n: g(1), s: "a" }, { n: g(2), s: "b" }]',
+                 'push({ n: 0.5, s: "c", })', 'push({ n: 0.5, s: "c" })'),
+    "rows_mix": (["[{ n: I, }, { n: g(2), }, { n: 3, }]"], "[{ n: I }, { n: g(2) }, { n: 3 }]",
+                 "push({ n: 0.5, })", "push({ n: 0.5 })"),
+    "rec_mix": (["{ n: I, m: g(2), k: 3, }"], "{ n: I, m: g(2), k: 3 }", "m = 0.5", "m = 0.5"),
+    "arms_rec": (["match I > 0 { true => { n: g(2), s: \"a\", }, false => { n: g(3), s: \"b\", }, }"],
+                 '(I > 0 ? { n: g(2), s: "a" } : { n: g(3), s: "b" })', "n = 0.5", "n = 0.5"),
+    "arms_arr": (["match I > 0 { true => [g(1)], false => [I, 2], }"], "(I > 0 ? [g(1)] : [I, 2])",
+                 "push(1.5)", "push(1.5)"),
+    "arms_mix": (["match I > 0 { true => { n: I, }, false => { n: g(2), }, }"], "(I > 0 ? { n: I } : { n: g(2) })",
+                 "n = 0.5", "n = 0.5"),
+    "arm_block": (["match I > 0 { false => { n: g(3), },", "    true => {", "      let _z = 1",
+                   "      { n: g(2), }", "    },", "  }"], "(I > 0 ? { n: g(2) } : { n: g(3) })", "n = 0.5", "n = 0.5"),
+    "nested_rec": (["{ a: match I > 0 { true => [g(1)], false => [g(2)], }, }"], "{ a: (I > 0 ? [g(1)] : [g(2)]) }",
+                   "a.push(1.5)", "a.push(1.5)"),
+    "nested_arr": (["[match I > 0 { true => g(1), false => g(2), }]"], "[(I > 0 ? g(1) : g(2))]",
+                   "push(1.5)", "push(1.5)"),
+}
 INT_MAPS = ("map_int", "map_num")
 ALL_VALUES = {**VALUES, **INT_VALUES}
 
@@ -555,6 +587,20 @@ def generate_int(seed: int, index: int) -> Program:
                                  else ("mut-field", "n = 0.5", NUMBER))
         prog = Program(seed, index, False, ["T"], "none", [Param("whole", "T")], "whole:T",
                        [Arg(value, "direct")], "let", follow, target, extra, population="int")
+        render(prog)
+        return prog
+    # Whole initializers in record 257's shapes, from a third stream of their
+    # own, so every earlier draw is what it was.
+    shp = random.Random(f"glyph-inference-int-shape:{seed}:{index}")
+    if shp.random() < 0.10:
+        shape = shp.choice(sorted(INT_SHAPES))
+        site = shp.choice(("let-value", "const-value"))
+        if shape == "arm_block":
+            # A block arm is emitted only where the `match` is the whole value
+            # of a `let` (G25): a module `const` is E0300 on every build.
+            site = "let-value"
+        prog = Program(seed, index, False, ["T"], "none", [Param("whole", "T")], "whole:T",
+                       [], site, "shape-write", NUMBER, shape, population="int")
         render(prog)
         return prog
     rnd = random.Random(f"glyph-inference-int:{seed}:{index}")
@@ -789,6 +835,25 @@ def render(prog: Program) -> None:
         fn: list[str] = []
         roles: dict[int, str] = {}
         site, follow, extra = prog.site, prog.follow, prog.extra
+        if site in ("let-value", "const-value"):
+            vlines, ts_value, write, _ = INT_SHAPES[extra]
+            if opaque:
+                vlines = [f'extern_ts("{esc(ts_value)}")']
+            if site == "const-value":
+                top.append(f"const K = {vlines[0]}")
+                top += vlines[1:]
+                roles[-1] = "call"
+                fn.append(f"{fkw} site() -> void {{")
+                fn.append("  let j = K")
+            else:
+                fn.append(f"{fkw} site() -> void {{")
+                fn.append(f"  let j = {vlines[0]}")
+                roles[1] = "call"
+                fn += [f"  {l}" if not l.startswith("  ") else l for l in vlines[1:]]
+            fn.append(f"  mut j.{write}")
+            roles[len(fn) - 1] = "follow"
+            fn.append("}")
+            return top, fn, roles
         if site == "const":
             if follow == "annotated":
                 top.append(f"const K: {T(prog.target)} = {call}")
@@ -899,6 +964,16 @@ def render(prog: Program) -> None:
     assert m, line
     prog.call_col = m.start() + 1
     prog.call_text = call
+    if prog.site in ("let-value", "const-value"):
+        # The value has no outer call: hover and the probe read its first
+        # `g(..)`, written out to its closing parenthesis.
+        depth, i = 0, m.start() + 1
+        while i < len(line):
+            depth += {"(": 1, ")": -1}.get(line[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        prog.call_text = line[m.start():i]
     at = prog.call_col + 1
     for a, q in zip(prog.args, prog.params):
         text = render_arg(a, q)
@@ -1007,6 +1082,14 @@ def render_plain_ts(prog: Program) -> str:
     needs_async = prog.is_async or any(ALL_VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
     site, follow, extra = prog.site, prog.follow, prog.extra
     fkw = "export async function" if needs_async else "export function"
+    if site in ("let-value", "const-value"):
+        _, ts_value, _, ts_write = INT_SHAPES[extra]
+        if site == "const-value":
+            out.append(f"const K = {ts_value};")
+            out.append(f"{fkw} site(): void {{\n  let j = K;\n  j.{ts_write};\n}}")
+        else:
+            out.append(f"{fkw} site(): void {{\n  let j = {ts_value};\n  j.{ts_write};\n}}")
+        return "\n".join(out) + "\n"
 
     def wrapret(x: str) -> str:
         return f"Promise<{x}>" if needs_async else x

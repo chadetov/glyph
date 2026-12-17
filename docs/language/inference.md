@@ -1271,6 +1271,9 @@ accepts, so no generated program can show it gone. Unit tests and record
 254's probes hold it, and the non-whole-literal refusal (G752), which is not
 an inference rule, is held by unit tests alone. The population also gives an array or record literal holding an integer
 literal to a generic and writes `0.5` into the result, which must be
-accepted (record 255). The binding probe cannot tell `{ n: int }` from `tsc`'s
+accepted (record 255), and binds whole initializers in record 257's shapes
+(rows of records that differ in a string field, a declared `int` beside a
+literal, `match` arms of literals with a block arm, a `match` inside a
+literal) and writes into them. The binding probe cannot tell `{ n: int }` from `tsc`'s
 `{ n: number }`, since it reads `int` as `number`, so unit tests hold the
 rest of that rule.

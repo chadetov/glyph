@@ -37,7 +37,7 @@
       },
       "search_description": {
         "en": "Record<string, string> types every key as string, so a misspelled field prints undefined unless noUncheckedIndexedAccess is on. Glyph reads it as a lookup.",
-        "tr": ""
+        "tr": "Record<string, string> はすべてのキーを string として型付けするため、noUncheckedIndexedAccess が無効だと綴りを誤ったフィールドは undefined を出力します。Glyph はこれを検索として読みます。"
       }
     },
     "array-covariance": {
@@ -337,11 +337,11 @@
       },
       "search_title": {
         "en": "Record<Plan, number> missing a key gives NaN",
-        "tr": ""
+        "tr": "キーが欠けた Record<Plan, number> は NaN になる"
       },
       "search_description": {
         "en": "A config cast to Record<Plan, number> with a plan missing reads undefined, and the math prints NaN. Glyph requires every key and refuses extras.",
-        "tr": ""
+        "tr": "Record<Plan, number> にキャストした設定でプランが一つ欠けると undefined を読み、計算は NaN を出力します。Glyph はすべてのキーを要求し、余分なキーを拒否します。"
       }
     },
     "connection-left-open": {
@@ -1365,7 +1365,7 @@
       },
       "search_description": {
         "en": "JSON.parse returns any, so annotating the result as User accepts a body of any shape. In Glyph json.parse<User> checks the body and returns a Result.",
-        "tr": ""
+        "tr": "JSON.parse は any を返すので、結果に User と注釈してもどんな形の本文も受け入れます。Glyph では json.parse<User> が本文を検査し、Result を返します。"
       }
     },
     "unverifiable-parse": {

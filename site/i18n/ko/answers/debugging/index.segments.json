@@ -128,7 +128,7 @@
       "id": "h-6061ec48",
       "kind": "html",
       "en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript. There's no black box between your source and production.",
-      "tr": "",
+      "tr": "그래서 최악의 경우(새벽 3시에 Glyph를 모르는 온콜 엔지니어)에도 읽는 것은 평범한 TypeScript입니다. 소스와 프로덕션 사이에 블랙박스가 없습니다.",
       "was_en": "So the worst case (an on-call engineer who doesn't know Glyph, at 3am) is still reading plain TypeScript, not a dialect. There's no black box between your source and production.",
       "was_tr": "그래서 최악의 경우(새벽 3시에 Glyph를 모르는 온콜 엔지니어)에도 읽는 것은 방언이 아니라 평범한 TypeScript입니다. 소스와 프로덕션 사이에 블랙박스가 없습니다."
     },
@@ -142,7 +142,7 @@
       "id": "h-4e9b7075",
       "kind": "html",
       "en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>). The map names the <code>.glyph</code> file by its path from the map, <code>../src/main.glyph</code> for <code>dist/main.ts.map</code>.",
-      "tr": "",
+      "tr": "생성된 모든 <code>.ts</code> 옆에는 표준 v3 소스 맵(<code>.ts.map</code>)이 있고, <code>sourceMappingURL</code> 주석과 Glyph 소스가 포함되어 있습니다(<code>sourcesContent</code>). 맵은 <code>.glyph</code> 파일을 맵 기준의 경로로 가리킵니다. <code>dist/main.ts.map</code>이라면 <code>../src/main.glyph</code>입니다.",
       "was_en": "Every emitted <code>.ts</code> ships a standard v3 source map (<code>.ts.map</code>) next to it, with a <code>sourceMappingURL</code> comment and your Glyph source embedded (<code>sourcesContent</code>).",
       "was_tr": "생성된 모든 <code>.ts</code> 옆에는 표준 v3 소스 맵(<code>.ts.map</code>)이 함께 있고, <code>sourceMappingURL</code> 주석과 Glyph 소스가 포함되어 있습니다(<code>sourcesContent</code>)."
     },
@@ -156,7 +156,7 @@
       "id": "h-b2a4f0c7",
       "kind": "html",
       "en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line.",
-      "tr": "",
+      "tr": "소스 맵을 읽는 도구(Chrome DevTools, Node 디버거, Sentry 같은 오류 추적기, 번들러)라면 이를 따라가 <code>.glyph</code> 줄을 보여 줍니다.",
       "was_en": "Anything that consumes source maps (Chrome DevTools, a Node debugger, an error tracker like Sentry, your bundler) can chain through it and show you the <code>.glyph</code> line, not the generated one.",
       "was_tr": "소스 맵을 읽는 도구(Chrome DevTools, Node 디버거, Sentry 같은 오류 추적기, 번들러)라면 이를 따라가서 생성된 줄이 아니라 <code>.glyph</code> 줄을 보여 줍니다."
     },
@@ -218,7 +218,7 @@
       "id": "h-11a11821",
       "kind": "html",
       "en": "The run cache carries them, so a second run of unchanged sources says what the first one said, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
-      "tr": "",
+      "tr": "실행 캐시가 진단을 함께 저장합니다. 그래서 바뀌지 않은 소스를 두 번째로 실행하면 첫 번째와 같은 내용을 말합니다. 진단이 빠진 캐시 항목은 캐시 미스로 취급해 다시 빌드합니다.",
       "was_en": "The run cache carries them, so a second run of unchanged sources says what the first one said rather than falling silent, and a cache entry whose diagnostics are missing counts as a miss and rebuilds.",
       "was_tr": "실행 캐시가 진단을 함께 저장하므로, 바뀌지 않은 소스를 두 번째로 실행해도 조용해지지 않고 첫 번째와 같은 내용을 말하며, 진단이 빠진 캐시 항목은 캐시 미스로 취급해 다시 빌드합니다."
     },
@@ -244,7 +244,7 @@
       "id": "h-257fe7ac",
       "kind": "html",
       "en": "<b><code>glyph run</code> prints frames at the absolute <code>.glyph</code> path.</b><code>glyph run</code> runs Node with <code>--enable-source-maps</code>, so an uncaught throw prints <code>at boom (/home/me/app/src/main.glyph:6:10)</code>. Node prints the absolute path it resolved, not one relative to your shell, and frames from the runtime and the run entrypoint have no <code>.glyph</code> behind them, so they print as they are.",
-      "tr": "",
+      "tr": "<b><code>glyph run</code>은 프레임을 절대 <code>.glyph</code> 경로로 출력합니다.</b><code>glyph run</code>은 Node를 <code>--enable-source-maps</code>로 실행하므로, 잡히지 않은 예외는 <code>at boom (/home/me/app/src/main.glyph:6:10)</code>을 출력합니다. Node는 셸 기준의 상대 경로가 아니라 자신이 해석한 절대 경로를 출력합니다. 런타임과 실행 진입점의 프레임에는 뒤에 <code>.glyph</code>가 없으므로 그대로 출력됩니다.",
       "was_en": "<b><code>glyph run</code>'s own crash stack still shows <code>.ts</code> line numbers.</b><code>glyph run</code> executes via <code>tsx</code>, and <code>tsx</code> doesn't chain the source map through its own <code>.ts</code>&rarr;<code>.js</code> transform, so an uncaught throw during <code>glyph run</code> reports the generated line. Remapping that stack is a follow-up.",
       "was_tr": "<b><code>glyph run</code> 자체의 충돌 스택은 여전히 <code>.ts</code> 줄 번호를 보여 줍니다.</b><code>glyph run</code>은 <code>tsx</code>로 실행하는데, <code>tsx</code>는 자체 <code>.ts</code>&rarr;<code>.js</code> 변환에서 소스 맵을 이어 주지 않으므로 <code>glyph run</code> 중에 잡히지 않은 예외는 생성된 줄을 보고합니다. 이 스택을 다시 매핑하는 것은 후속 작업입니다."
     },
@@ -264,7 +264,7 @@
       "id": "h-4802cc15",
       "kind": "html",
       "en": "In a deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you page on maps back to <code>.glyph</code>.",
-      "tr": "",
+      "tr": "배포에서는 <code>glyph build</code>로 <code>.ts</code>를 만들고 평소의 툴체인으로 번들합니다. <code>.ts.map</code>이 평소처럼 이어지므로, 호출을 받는 프로덕션 스택은 <code>.glyph</code>로 매핑됩니다.",
       "was_en": "It matters for the local <code>run</code> loop; in a real deployment you <code>glyph build</code> to <code>.ts</code>, bundle it with your normal toolchain, and the <code>.ts.map</code> chains as usual, so the production stack you actually page on maps back to <code>.glyph</code>.",
       "was_tr": "로컬 <code>run</code> 루프에서는 문제가 되지만, 실제 배포에서는 <code>glyph build</code>로 <code>.ts</code>를 만들고 평소의 툴체인으로 번들하며 <code>.ts.map</code>이 평소처럼 이어지므로, 실제로 호출을 받는 프로덕션 스택은 <code>.glyph</code>로 매핑됩니다."
     },
@@ -272,7 +272,7 @@
       "id": "h-2f174630",
       "kind": "html",
       "en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
-      "tr": "",
+      "tr": "0이 아닌 값으로 종료하게 만들면 지금 잘 실행되는 트리가 실패하므로, 아직 열린 결정입니다. 트리 상태가 종료 코드를 결정하게 하려면 <code>glyph build</code>를 쓰세요.",
       "was_en": "Making it exit non-zero would fail trees that run fine today, so it's an open decision rather than an oversight. If you want the tree's health to decide the exit code, that's <code>glyph build</code>.",
       "was_tr": "0이 아닌 값으로 종료하게 만들면 지금 잘 실행되는 트리가 실패하게 되므로, 실수가 아니라 아직 내리지 않은 결정입니다. 트리 상태가 종료 코드를 결정하게 하려면 <code>glyph build</code>를 쓰세요."
     },
@@ -322,7 +322,7 @@
       "id": "h-9fc01b6c",
       "kind": "html",
       "en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>, and so does a <code>glyph run</code> crash stack.",
-      "tr": "",
+      "tr": "배포 툴체인의 소스 맵 체인은 <code>.glyph</code>까지 닿고, <code>glyph run</code> 충돌 스택도 마찬가지입니다.",
       "was_en": "Your deploy toolchain's source-map chain reaches <code>.glyph</code>.",
       "was_tr": "배포 툴체인의 소스 맵 체인은 <code>.glyph</code>까지 닿습니다."
     },
@@ -336,7 +336,7 @@
       "id": "h-337170fa",
       "kind": "html",
       "en": "A CI job that checks the chain end to end: the Vite dev server, a production bundle, and <code>glyph run</code>.",
-      "tr": "",
+      "tr": "체인을 처음부터 끝까지 확인하는 CI 작업입니다. Vite 개발 서버, 프로덕션 번들, <code>glyph run</code>을 다룹니다.",
       "was_en": "Remapping the <code>glyph run</code> crash stack itself (so the local run loop shows <code>.glyph</code> frames too).",
       "was_tr": "<code>glyph run</code> 충돌 스택 자체를 다시 매핑하는 것(로컬 실행 루프에서도 <code>.glyph</code> 프레임이 보이도록)."
     },

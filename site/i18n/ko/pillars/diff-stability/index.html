@@ -1,7 +1,7 @@
 ---
 title: diff 안정성 · 한 줄 변경, 한 줄 diff · Glyph
 description: Glyph의 세 번째 기둥: 정해진 포맷 하나, 후행 쉼표, 다시 묶이지 않는 목록, barrel 파일 없음, 멱등인 코드 생성. diff는 불필요한 변동이 아니라 변경을 보여 줍니다.
-source_hash: efcaa38e3c37f640
+source_hash: b5f4f5d0c17d7618
 prev: /pillars/abstraction/ | &larr; 이전 기둥 | 검색 용이성: 이름 하나에 위치 하나
 next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교하는 핵심
 ---
@@ -9,7 +9,7 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
       <h1 class="q-title">diff 안정성</h1>
 
       <p class="short-answer">
-        한 줄을 바꾸면 <strong>diff도 한 줄</strong>입니다. 정해진 포맷 하나, 후행 쉼표, 그리고 전부 한 줄이거나 전부 요소마다 한 줄인 목록이 있고, 다시 묶이지 않으므로, 리뷰는 주변의 변동이 아니라 실제로 한 변경을 보여 줍니다.
+        한 줄을 바꾸면 <strong>diff도 한 줄</strong>입니다. 정해진 포맷 하나, 후행 쉼표, 그리고 전부 한 줄이거나 전부 요소마다 한 줄인 목록이 있습니다. 리뷰는 실제로 한 변경을 보여 줍니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -49,7 +49,7 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
 
       <h2 class="ak-h" id="review-is-reading-diffs">리뷰는 diff를 읽는 일입니다<a class="ak-anchor" href="#review-is-reading-diffs" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        변경에 대해 믿는 거의 모든 것(리뷰, blame, revert, bisect)은 diff 위에 서 있습니다. 그래서 diff의 신호 대 잡음 비가 진짜 화폐입니다.
+        변경에 대해 믿는 거의 모든 것(리뷰, blame, revert, bisect)은 diff 위에 서 있습니다. 그래서 중요한 것은 diff의 신호 대 잡음 비입니다.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">잡음이 어디서 오는가</span></summary><div class="body">
         <p>
@@ -67,7 +67,7 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">다시 묶지 않음, 허용되는 모양 하나</span></summary><div class="body">
         <p>
-          포매터는 줄을 채우려고 요소를 다시 묶지 않으므로, 목록이 일부는 한 행에, 일부는 다음 행에 있는 일이 없고, 필드를 추가하면 한 줄이 추가됩니다. 허용되는 모양이 정확히 하나이므로 논쟁할 것도, 도구가 따로 "고칠" 것도 없습니다.
+          나뉘는 목록은 요소마다 한 줄에 두므로, 필드를 추가하면 한 줄이 추가됩니다. 허용되는 모양이 정확히 하나이므로 논쟁할 것도, 도구가 따로 "고칠" 것도 없습니다.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>너비 기준이 이 방식의 비용입니다. 바인딩 이름을 바꿔서 호출이 100열을 넘으면 호출이 인자마다 한 줄로 펼쳐집니다. 토큰 하나를 바꿨는데 diff는 네 줄입니다. 그 대가로 레이아웃은 코드와 그 코드가 시작하는 열에만 의존하고 다른 것에는 의존하지 않으므로, 같은 파일을 편집하는 두 에이전트가 같은 바이트로 수렴합니다.</p></div>
@@ -77,9 +77,9 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
 
       <h2 class="ak-h" id="order-is-stable-so-history-is-legible"><span class="ex-label">02</span> 순서가 안정적이므로 이력을 읽을 수 있습니다<a class="ak-anchor" href="#order-is-stable-so-history-is-legible" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        요소마다 한 줄이므로 항목을 재정렬하거나, 삽입하거나, 제거해도 그 항목의 줄만 건드리고 이웃 줄은 건드리지 않습니다.
+        요소마다 한 줄이므로 항목을 재정렬하거나, 삽입하거나, 제거해도 그 항목의 줄만 건드립니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code>도 의미를 유지합니다. 각 줄을 마지막으로 건드린 커밋은 우연히 그 행을 다시 묶은 포맷 작업이 아니라 <em>그</em> 요소를 실제로 바꾼 커밋입니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code>도 의미를 유지합니다. 각 줄을 마지막으로 건드린 커밋은 <em>그</em> 요소를 바꾼 커밋입니다.</p></div>
 
       <h2 class="ak-h" id="no-barrel-files-no-import-churn"><span class="ex-label">03</span> barrel 파일 없음: import 변동 없음<a class="ak-anchor" href="#no-barrel-files-no-import-churn" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -89,7 +89,7 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
 
       <h2 class="ak-h" id="generation-is-idempotent-not-a-blob"><span class="ex-label">04</span> 생성은 덩어리가 아니라 멱등입니다<a class="ak-anchor" href="#generation-is-idempotent-not-a-blob" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        같은 원칙이 생성된 코드에도 적용됩니다. <code>glyph gen</code>과 <code>glyph regen</code>은 출력을 정해진 포매터로 다시 출력하므로, 명세가 바뀐 뒤 다시 생성하면 기계가 쓴 파일을 통째로 교체하는 대신 실제로 리뷰할 수 있는 <em>최소한의</em> diff, 즉 몇 줄의 변경이 나옵니다.
+        같은 원칙이 생성된 코드에도 적용됩니다. <code>glyph gen</code>과 <code>glyph regen</code>은 출력을 정해진 포매터로 다시 출력합니다. 그래서 명세가 바뀐 뒤 다시 생성하면 <em>최소한의</em> diff가 나옵니다. 리뷰할 수 있는 몇 줄의 변경입니다.
       </p>
       <div class="code">
         <span class="cap">명세에 필드 하나를 추가 &rarr; 다시 생성한 diff</span>
@@ -113,14 +113,14 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>목록 중 아직 되지 않은 것이 하나 있습니다. <code>glyph fmt</code>는 import를 정렬하지 않으므로, 서로 다른 곳에 import를 추가하는 두 에이전트는 여전히 서로 다른 import 블록을 만듭니다(G358).</p></div>
       <p class="pull-quote">
-        diff 안정성은 "에이전트가 뭔가를 바꿨다"를 "에이전트가 <strong>정확히 이것을</strong> 바꿨다"로 바꿉니다. 잡음이 0이면 리뷰는 빠르고 신뢰는 값싸집니다.
+        diff 안정성은 "에이전트가 뭔가를 바꿨다"를 "에이전트가 <strong>정확히 이것을</strong> 바꿨다"로 바꿉니다.
       </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">벤치마크: 준비 중<a class="ak-anchor" href="#the-benchmark-coming" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         이를 나타내는 숫자는 논리적 변경 하나당 diff 크기입니다. 의도한 편집 하나를 할 때 Glyph에서 몇 줄이 움직이는지를, 일반적인 포매터를 거친 같은 TypeScript 변경과 비교합니다.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않으므로 아래 차트는 자리 표시이며, 참고할 실제 이력이 생기면 실제 측정값으로 채워집니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph는 아직 실제 환경에서 쓰이지 않습니다. 그래서 아래 차트는 측정할 저장소 이력이 생길 때까지 자리 표시입니다.</p></div>
 
       <div class="chart">
         <span class="label">필드 하나 변경당 diff 줄 수 &middot; 낮을수록 좋음</span>
@@ -134,12 +134,12 @@ next: /pillars/verifiability/ | 다음 기둥 &rarr; | 추상화: 작고 직교�
           <div class="bar-track"><div class="bar-fill pending" style="width: 58%;">대기 중</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">아직 측정하지 않음</span> 실제 Glyph 저장소의 이력에서 diff 크기를 뽑아, 결과가 어떻든 여기에 공개하겠습니다.
+          <span class="h">아직 측정하지 않음</span> 실제 환경에서 쓰이는 Glyph 저장소의 이력에서 diff 크기를 뽑아, 결과가 어떻든 여기에 공개하겠습니다.
         </div>
       </div>
 
       <p class="ak-lede">
-        약간의 자유(줄을 원하는 대로 직접 묶을 수 없음)를 내주고 그 대가로 많은 가독성을 얻습니다. 모든 마무리 기둥이 하는 거래가 이것입니다. 중요하지 않은 선택을 포기하고 중요한 신호를 지킵니다.
+        줄을 원하는 대로 직접 묶을 수 없으니 약간의 자유를 내줍니다. 그 대신 모든 diff를 읽을 수 있게 유지합니다.
       </p>
 
       <p class="ak-lede">

@@ -1,7 +1,7 @@
 ---
 title: 이것은 진짜 언어인가요, 구멍 많은 장난감인가요? · Glyph
 description: 모듈 가시성, 제네릭 제약을 위한 구조적 인터페이스, defer, 구조적 동시성, 값으로서의 match, 그리고 JavaScript에서 물려받은 의미.
-source_hash: a87e5bb902e58e74
+source_hash: 66278eaa4c8c6ac7
 prev: /answers/state/ | &larr; 이전 | 함수 사이에서 변경 가능한 상태를 어떻게 공유하나요?
 next: /answers/finance/ | 다음 &rarr; | 돈을 다루거나, 내가 통제하지 못하는 입력을 맡겨도 되나요?
 ---
@@ -9,7 +9,7 @@ next: /answers/finance/ | 다음 &rarr; | 돈을 다루거나, 내가 통제하�
       <h1 class="q-title">이것은 진짜 언어인가요, 구멍 많은 장난감인가요?</h1>
 
       <p class="short-answer">
-        Glyph에는 실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, 그리고 <strong>동시성</strong> 도우미입니다. JavaScript에 기대는 곳에서는 아닌 척하지 않고 그렇다고 말합니다.
+        Glyph에는 실제 코드베이스에서 찾게 되는 것들이 있습니다. <strong>모듈 가시성</strong>, 제네릭을 제약하는 <strong>인터페이스</strong>, 정리를 위한 <strong>defer</strong>, <strong>동시성</strong> 도우미입니다. JavaScript에 기대는 곳에서는 그렇다고 말합니다.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -19,7 +19,7 @@ next: /answers/finance/ | 다음 &rarr; | 돈을 다루거나, 내가 통제하�
 
 <span class="dim">fn</span> validate(cents: int) -&gt; Result&lt;int, string&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>선언은 <code>pub</code>를 붙이기 전까지 모듈 안에서만 보이므로, 공개 표면은 검색 한 번(<code>grep '^pub'</code>)으로 나오고 헬퍼가 실수로 새어 나가는 일이 없습니다.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>선언은 <code>pub</code>를 붙이기 전까지 모듈 안에서만 보이므로, 공개 표면은 검색 한 번(<code>grep '^pub'</code>)으로 나옵니다.</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="이 페이지의 내용">
@@ -52,7 +52,7 @@ next: /answers/finance/ | 다음 &rarr; | 돈을 다루거나, 내가 통제하�
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>정리</b>모든 종료 경로에서 파일 핸들을 해제할 수 있는가?</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>동시성</b>두 가지를 동시에 실행하고 둘 다 기다릴 수 있는가?</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph는 이 네 가지에 답하며, 의도적으로 버린 표기가 많은 방향을 다시 열지 않고 그렇게 합니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph는 이 네 가지에 답합니다.</p></div>
 
       <h2 class="ak-h" id="interfaces">인터페이스로 제네릭 제약하기<a class="ak-anchor" href="#interfaces" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -71,7 +71,7 @@ pub fn label&lt;T: <span class="add">Named</span>&gt;(x: T) -&gt; string {
 
       <h2 class="ak-h" id="defer"><code>defer</code>와 구조적 동시성<a class="ak-anchor" href="#defer" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code>는 블록이 끝날 때 조기 반환이나 던진 오류를 포함한 모든 경로에서 정리 코드를 실행합니다. 그리고 <code>std/task</code>는 떨어져 나간 promise를 남기는 대신 하나의 수명으로 동시 작업을 합칩니다.
+        <code>defer</code>는 블록이 끝날 때 모든 경로에서 정리 코드를 실행합니다. 조기 반환이나 던진 오류도 포함됩니다. 그리고 <code>std/task</code>는 동시 작업을 하나의 수명 아래로 합칩니다.
       </p>
       <div class="code">
         <span class="cap">defer + 구조적 동시성</span>
@@ -87,14 +87,14 @@ let both = await task.<span class="add">all</span>([fn() { fetch_a() }, fn() { f
 
       <h2 class="ak-h" id="javascript">JavaScript에서 물려받은 것<a class="ak-anchor" href="#javascript" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph는 TypeScript로 컴파일되어 JavaScript 엔진에서 실행되므로, 평가 순서, 변경에 대한 참조 의미론, 가비지 컬렉션이 있는 단일 스레드 모델을 그대로 물려받습니다. 사양은 이것들을 나중에 알아내도록 두지 않고 보장으로 명시합니다.
+        Glyph는 TypeScript로 컴파일되어 JavaScript 엔진에서 실행됩니다. 그래서 평가 순서, 변경에 대한 참조 의미론, 가비지 컬렉션이 있는 단일 스레드 모델을 물려받습니다. 사양은 이것들을 보장으로 명시합니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>다른 점은 동등성입니다. <code>==</code>는 값을 비교하며 레코드는 필드 단위로 비교하지만, JavaScript의 <code>===</code>는 참조를 비교합니다.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>수동 메모리 관리와 GC가 없는 모델은 로드맵에 없습니다. TypeScript로 트랜스파일하는 언어의 범위를 벗어나기 때문입니다.</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything"><code>if</code>가 없으므로 <code>match</code>가 모든 것을 감당해야 합니다<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        망라성 이야기를 들은 TypeScript 개발자가 가장 먼저 묻는 것은 <code>match</code>가 정말 범용 조건문인지, 아니면 유니언을 구조 분해하는 멋진 방법일 뿐인지입니다. 전자이며, 이를 증명하는 곳은 대입입니다.
+        망라성 이야기를 들은 TypeScript 개발자가 가장 먼저 묻는 것은 <code>match</code>가 범용 조건문인지, 아니면 유니언을 구조 분해하는 편리한 방법일 뿐인지입니다. 전자이며, 이를 증명하는 곳은 대입입니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>let</code>이나 <code>mut</code>의 값 전체인 <code>match</code>는 문장이 받는 것은 무엇이든 받습니다. arm은 블록일 수 있고, <code>await</code>할 수 있고, 둘러싼 반복문을 <code>break</code>로 빠져나갈 수 있으며, 대입 중인 바인딩을 읽을 수도 있습니다. <code>if</code> 없이 반복문에서 상태를 누적하는 방법이 바로 이것입니다.</p></div>
       <div class="code">
@@ -140,20 +140,20 @@ match t {
           0.1.90까지 필드 위치에는 이름만 올 수 있었습니다. 이름을 바꿀 수는 있었지만 그게 전부였습니다. 거기서 태그를 매칭하면 컴파일 오류였고, 중첩된 생성자는 파서가 처리하지 못했습니다. 우회 방법은 모든 필드를 바인딩하고 단계마다 중첩된 <code>match</code>를 쓰는 것이었는데, 레드-블랙 트리 재균형 같은 것에서는 아예 다른 프로그램이 됩니다. arm이 case와 나란히 맞지 않게 되고, 각 단계가 위의 바인딩을 다시 이어 받아야 합니다.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>작성하기 전에 알아 둘 결과가 하나 있습니다. 값을 검사하는 필드는 실패할 수 있으므로 그 arm은 더 이상 variant를 다룬 것으로 치지 않으며, <code>Node</code> arm이 <code>Node({ color: Red, ... })</code> 하나뿐인 match는 형제 arm이나 <code>else</code>가 나머지를 받을 때까지 비망라적이라고 보고됩니다.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>값을 검사하는 필드는 실패할 수 있으므로, 그 arm은 더 이상 variant를 다룬 것으로 치지 않습니다. <code>Node</code> arm이 <code>Node({ color: Red, ... })</code> 하나뿐인 match는 형제 arm이나 <code>else</code>가 나머지를 받을 때까지 비망라적이라고 보고됩니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">catch-all을 요구하는 이유, 그리고 배열 위치</span></summary><div class="body">
         <p>
           검사기는 필드의 곱이 아니라 태그 집합에 대해 커버리지를 증명하므로, <code>Red</code> arm과 <code>Black</code> arm이 함께 <code>Node</code>를 다 다룬다는 것을 알아내지 못합니다. catch-all을 요구하는 것이 match가 런타임에 끝까지 빠져나가는 일을 막을 수 있는 해석입니다. 셀 variant가 아예 없는 곳에서도 마찬가지입니다. 모든 arm이 필드를 검사하는 평범한 레코드에 대한 match에는 뒤에 <code>else</code>가 필요합니다.
         </p>
         <p>
-          예상하지 못했을 수도 있는 곳이 배열 위치입니다. arm 전체로 쓴 <code>[Black]</code>은 예전에 요소 하나짜리 배열이면 무엇이든 매칭하는 것으로 쳤으므로, 그에 기댄 match는 망라적이라고 인정받은 뒤 <code>[Red]</code>에도 그 arm을 택했습니다. 여기서도 PascalCase 요소는 variant 참조이므로, 그런 match는 이제 길이 1인 배열에 대해 <code>E0208</code>입니다. 요소를 바인딩하고 따로 match하세요. 그 아래의 변환은 여전히 예전 것이며, 그래서 검사가 먼저 배포된 절반입니다.
+          배열 위치에도 적용됩니다. arm 전체로 쓴 <code>[Black]</code>은 예전에 요소 하나짜리 배열이면 무엇이든 매칭하는 것으로 쳤습니다. 그래서 그에 기댄 match는 망라적이라고 인정받은 뒤 <code>[Red]</code>에도 그 arm을 택했습니다. 여기서도 PascalCase 요소는 variant 참조이므로, 그런 match는 이제 길이 1인 배열에 대해 <code>E0208</code>입니다. 요소를 바인딩하고 따로 match하세요. 그 아래의 변환은 여전히 예전 것이며, 그래서 검사가 먼저 배포되었습니다.
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">그리고 컴파일러는 <code>match</code>가 무엇을 만들었는지 압니다<a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        이 모든 것이 실제로 쓸모 있는지를 가르는 다음 질문은 이것입니다. 분기에서 값을 바인딩하면 Glyph가 그 타입을 아는가, 아니면 어깨를 으쓱하고 나중에 <code>tsc</code>가 정리하게 두는가? 이제 <code>match</code>는 arm들이 일치하면 그 타입을 가지고, <code>T.parse</code>는 실제 코드 대부분이 분기하는 모양인 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>를 반환한다고 알려져 있습니다.
+        이 모든 것이 쓸모 있는지를 가르는 다음 질문은 이것입니다. 분기에서 값을 바인딩하면 Glyph가 그 타입을 아는가, 아니면 나중에 <code>tsc</code>가 정리하게 두는가? 이제 <code>match</code>는 arm들이 일치하면 그 타입을 가집니다. <code>T.parse</code>는 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>를 반환한다고 알려져 있으며, 대부분의 코드가 이 모양으로 분기합니다.
       </p>
       <div class="code">
         <span class="cap">비용 정산 앱에서: 타입 표기 없이도 <code>i</code>는 숫자</span>
@@ -175,10 +175,10 @@ for i, w in wire.expenses {        <span class="cm"># i is 0, 1, 2 ... not "0", 
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">조용히 잘못되던 것, 그리고 합치는 방식</span></summary><div class="body">
         <p>
-          두 쪽 모두 예전에는 조용히 잘못되던 것입니다. 반복문은 <code>wire.expenses.entries()</code>를 생성합니다. 반복 대상의 타입이 unknown이면 대신 <code>Object.entries(...)</code>를 생성하고 <code>i</code>는 <em>문자열</em> <code>"0"</code>이 되는데, 이는 올바른 TypeScript이므로 빌드는 깔끔했고 프로그램은 <code>1:a</code>를 의도한 곳에서 <code>01:a</code>를 출력했습니다. 그리고 <code>wire.expensez</code>는 이제 생성된 TypeScript의 <code>TS2339</code>가 아니라 <code>.glyph</code> 줄에서 Glyph가 내는 <code>[E0210] type WireLedger has no field expensez</code>입니다.
+          두 쪽 모두 예전에는 조용히 잘못되던 것입니다. 반복문은 <code>wire.expenses.entries()</code>를 생성합니다. 반복 대상의 타입이 unknown이면 대신 <code>Object.entries(...)</code>를 생성하고 <code>i</code>는 <em>문자열</em> <code>"0"</code>이 됩니다. 이는 올바른 TypeScript이므로 빌드는 깔끔했고, 프로그램은 <code>1:a</code> 대신 <code>01:a</code>를 출력했습니다. 그리고 <code>wire.expensez</code>는 이제 <code>.glyph</code> 줄에서 Glyph가 내는 <code>[E0210] type WireLedger has no field expensez</code>입니다.
         </p>
         <p>
-          합치는 규칙은 머리에서의 동등성입니다. <code>return</code>으로 끝나는 arm은 투표하지 않고, 타입이 다른 arm들은 결과를 예전처럼 unknown으로 둡니다. 한 단계 더 깊이 보는 곳은 타입 인자뿐이므로, <code>None =&gt; []</code>는 <code>match</code> 전체를 망치지 않고 <code>Array&lt;string&gt;</code> arm과 일치하며, 그 뒤의 반복문도 여전히 숫자를 바인딩합니다. <code>record.get</code>에 대한 같은 연쇄도 같은 이유로 동작합니다. <code>std/record</code> 함수 여섯 개 모두 넘긴 레코드에서 값 타입을 가져옵니다. 코드 조각은 이 변경으로 지워진 타입 표기를 갖고 있던 <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>에서 가져왔습니다.
+          합치는 규칙은 머리에서의 동등성입니다. <code>return</code>으로 끝나는 arm은 투표하지 않고, 타입이 다른 arm들은 결과를 예전처럼 unknown으로 둡니다. 한 단계 더 깊이 보는 곳은 타입 인자뿐입니다. 그래서 <code>None =&gt; []</code>는 <code>Array&lt;string&gt;</code> arm과 일치하고, 그 뒤의 반복문도 여전히 숫자를 바인딩합니다. <code>record.get</code>에 대한 같은 연쇄도 같은 이유로 동작합니다. <code>std/record</code> 함수 여섯 개 모두 넘긴 레코드에서 값 타입을 가져옵니다. 코드 조각은 <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>에서 가져왔으며, 이 변경으로 지워진 타입 표기가 이 파일에 있었습니다.
         </p>
       </div></details>
 
@@ -206,7 +206,7 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code>를 직접 작성해야 하나요?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        실제 프로그램에서 처음 부딪히는 빈틈은 타입 시스템 기능이 아닙니다. <code>string.slice</code>를 찾았는데 아무것도 없는 것입니다.
+        프로그램에서 처음 부딪히는 빈틈은 타입 시스템에 있지 않습니다. <code>string.slice</code>를 찾았는데 아무것도 없는 것입니다.
       </p>
       <div class="code">
         <span class="cap">추가된 것</span>
@@ -236,12 +236,12 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </ul>
       <h3 class="ak-h3" id="fold"><code>fold</code>가 중요한 이유<a class="ak-anchor" href="#fold" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code>는 타이핑을 줄이는 것이 아니라 기둥 하나를 지켜 주는 함수입니다. <code>mut</code>는 상태가 바뀌는 모든 곳의 grep할 수 있는 기록인데, fold가 없으면 <code>grep mut</code> 결과가 리뷰어가 신경 쓸 것은 아무것도 바꾸지 않는 카운팅 반복문으로 가득 찹니다.
+        <code>fold</code>는 기둥 하나를 지켜 주는 함수입니다. <code>mut</code>는 상태가 바뀌는 모든 곳의 grep할 수 있는 기록입니다. fold가 없으면 <code>grep mut</code> 결과가 리뷰어가 신경 쓰는 것은 아무것도 바꾸지 않는 카운팅 반복문으로 가득 찹니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>직접 만든 버전을 지우자 <code>examples/apps/</code>의 변경 위치가 192곳에서 161곳으로 줄었습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">다시 쓴 코드를 확인한 방법</span></summary><div class="body">
         <p>
-          다시 쓴 코드는 리뷰가 아니라 출력으로 확인했습니다. 앱 일곱 개를 모두 고정된 입력으로 전후에 실행했고, stdout, 종료 코드, HTTP 응답 파일 26개가 바이트 단위로 같았습니다.
+          다시 쓴 코드는 출력으로 확인했습니다. 앱 일곱 개를 모두 고정된 입력으로 전후에 실행했고, stdout, 종료 코드, HTTP 응답 파일 26개가 바이트 단위로 같았습니다.
         </p>
       </div></details>
 
@@ -262,7 +262,7 @@ io.println("${string.<span class="add">pad_end</span>(name, width)}  ${string.<s
       </div></details>
       <h3 class="ak-h3" id="fs-errors">실패에는 이름이 있습니다<a class="ak-anchor" href="#fs-errors" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        실패 쪽은 더 많이 바뀌었습니다. 이제 프로그램이 실제로 복구하는 다섯 가지 종류에는 이름이 있고, 이름이 없는 errno는 <code>Other</code> 꼬리에 그대로 담겨 도착합니다.
+        실패 쪽은 더 많이 바뀌었습니다. 이제 프로그램이 복구하는 다섯 가지 종류에는 이름이 있고, 이름이 없는 errno는 <code>Other</code> 꼬리에 그대로 담겨 도착합니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>검사기는 이 분류가 닫혀 있다는 것을 알기 때문에, <code>err.kind</code>에 대한 <code>match</code>는 직접 선언한 유니언과 같은 기준을 적용받습니다. 여섯 가지를 다루면 <code>else</code>가 필요 없고, 하나를 빠뜨리면 <code>fs.ErrorKind</code>를 짚는 <code>E0200</code>으로 빌드가 실패합니다.</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -294,7 +294,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
           <code>FsError.kind</code>는 <code>{ tag: string }</code>이었고 분류는 <code>NotFound</code>가 전부였으므로, &ldquo;그 경로는 디렉터리다&rdquo;와 &ldquo;그 경로는 없다&rdquo;를 구분하려면 errno 문자열을 비교해야 했습니다.
         </p>
         <p>
-          <code>fs.FsError</code>와 <code>fs.FileInfo</code>의 필드도 검사되므로, <code>err.mesage</code>는 생성된 TypeScript에 대한 <code>tsc</code> 오류가 아니라 Glyph 소스에 대한 <code>E0210</code>입니다.
+          <code>fs.FsError</code>와 <code>fs.FileInfo</code>의 필드도 검사되므로, <code>err.mesage</code>는 Glyph 소스에 대한 <code>E0210</code>입니다.
         </p>
         <p>
           그 검사는 실제로 동작합니다. 위의 <code>match</code>에서 <code>PermissionDenied</code> arm을 지우면 <code>glyph check --no-tsc</code>가 <code>E0200</code>으로 멈춥니다. <code>fs.ErrorKind</code>에 대한 비망라적 match, 빠진 variant <code>PermissionDenied</code>. stdlib 모델을 처음 작성했을 때는 반환 타입만 다뤘으므로, 이런 match가 깔끔하게 컴파일되고 런타임에 예외를 던졌습니다. 이제 <code>fs.FsError</code>, <code>fs.FileInfo</code>, <code>fs.ErrorKind</code>의 필드와 variant 모양이 모델링되어 있습니다.
@@ -316,7 +316,7 @@ match err.<span class="add">kind</span> {                        <span class="cm
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>배포된 라이브러리 함수와 그보다 오래 살아남은 우회 방법은 서로 다른 주장이므로, 이 네 가지를 추가한 같은 변경에서 링크 검사기의 사본을 지웠습니다. <code>readdirSync</code> import, <code>errno</code> 문자열 비교 두 개, 직접 만든 스캐너 97줄, 그리고 실패 즉시 멈추는 pool입니다. 122줄이 빠졌습니다.</p></div>
       <h3 class="ak-h3" id="measured">측정한 동작 변화 두 가지<a class="ak-anchor" href="#measured" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        그중 두 가지 삭제는 프로그램의 동작을 바꿨고, 그 차이는 논쟁이 아니라 측정으로 확인했습니다.
+        그중 두 가지 삭제는 프로그램의 동작을 바꿨고, 그 차이를 측정했습니다.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>읽을 수 없는 디렉터리</b>읽을 수 없는 디렉터리가 있는 트리를 이전 버전과 새 버전에 주면, 새 버전은 <code>permission denied</code>를 출력하고 그 경로를 읽을 수 없는 것으로 세지만, errno가 <code>EISDIR</code>인지만 물을 수 있었던 이전 버전은 보고서에서 아예 빼 버렸습니다.</li>
@@ -369,14 +369,14 @@ async fn dispatch(routes: Record&lt;string, Handler&gt;, name: string, arg: stri
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">Glyph가 평범한 함수와 async 함수를 구분하는 방식</span></summary><div class="body">
         <p>
-          Glyph는 이 둘을 <code>tsc</code>에 맡기지 않고 직접 구분합니다. async 함수가 필요한 곳의 평범한 함수는 return에서 <code>E0204</code>, 호출 인자에서 <code>E0211</code>이며, 메시지는 양쪽을 모두 짚습니다.
+          Glyph는 이 둘을 직접 구분합니다. async 함수가 필요한 곳의 평범한 함수는 return에서 <code>E0204</code>, 호출 인자에서 <code>E0211</code>이며, 메시지는 양쪽을 모두 짚습니다.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>판단하지 않는 경우는 하나, <code>void</code> 반환인데, TypeScript는 여기에 어떤 함수든 허용합니다.</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">끝까지 매칭되는 재귀 타입<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        유니언은 자신의 payload 안에서 타입 매개변수와 함께 자기 자신을 가리킬 수 있고, match arm은 생성자 패턴의 필드 안에 다른 생성자 패턴을 중첩할 수 있습니다. 둘을 합치면 레드-블랙 트리의 균형 규칙이 arm 네 개가 됩니다. 각각은 다시 쓰는 정확한 모양을 지정하고, 그 모양을 위의 주석이 주장하는 것이 아니라 컴파일러가 검사합니다.
+        유니언은 자신의 payload 안에서 타입 매개변수와 함께 자기 자신을 가리킬 수 있고, match arm은 생성자 패턴의 필드 안에 다른 생성자 패턴을 중첩할 수 있습니다. 둘을 합치면 레드-블랙 트리의 균형 규칙이 arm 네 개가 됩니다. 각 arm은 다시 쓰는 정확한 모양을 지정하고, 컴파일러가 그 모양을 검사합니다.
       </p>
       <div class="code">
         <span class="cap">회전 case 네 개 중 하나</span>
@@ -398,7 +398,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code>가 그 프로그램 전체로, 모든 점수를 트리에 두고 로그를 다시 정렬하는 대신 트리를 순회해서 순위, 상위 N개, 범위 쿼리에 답하는 리더보드입니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code>가 그 프로그램 전체입니다. 모든 점수를 트리에 두고, 트리를 순회해서 순위, 상위 N개, 범위 쿼리에 답하는 리더보드입니다.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -461,7 +461,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">네임스페이스를 통해 읽은 비공개 값은 Glyph 오류가 아니라 <code>tsc</code> 오류입니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>가시성은 타입 표기에서 검사하고, 네임스페이스를 통해 읽는 값에서는 검사하지 않습니다. <code>helper</code>가 비공개인 <code>lib.helper()</code>는 여전히 Glyph 오류가 아니라 <code>tsc</code> 오류입니다.</p>
+                <p>가시성은 타입 표기에서 검사합니다. <code>lib.helper()</code>처럼 네임스페이스를 통해 비공개 값을 읽는 것은 여전히 <code>tsc</code> 오류입니다.</p>
               </div></details>
             </li>
           </ul>
@@ -490,7 +490,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">검사기가 타입을 매길 수 없었던 값에 대한 멤버와 호출 인자 개수는 검사되지 않습니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>검사기가 타입을 매길 수 없었던 값에 대한 멤버와 호출 인자 개수는 그 경계에서 오류가 아니라 여전히 검사되지 않습니다.</p>
+                <p>검사기가 타입을 매길 수 없었던 값에 대한 멤버와 호출 인자 개수는 그 경계에서 여전히 검사되지 않습니다.</p>
               </div></details>
             </li>
           </ul>
@@ -524,7 +524,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">import한 유니언의 커버리지는 variant payload를 검사하지 않습니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>import한 유니언의 커버리지에 기대기 전에 알아 둘 것이 하나 더 있습니다. variant payload도 검사되지 않으므로, <code>X</code>가 payload 자신의 유니언의 variant인 <code>B(X)</code>는 빠진 <code>Y</code>를 보고하지 않고 모든 <code>B</code>에 매칭되며, 이는 제네릭과 아무 관계가 없습니다.</p>
+                <p>import한 유니언의 커버리지는 variant payload를 검사하지 않습니다. <code>X</code>가 payload 자신의 유니언의 variant일 때 <code>B(X)</code>는 모든 <code>B</code>에 매칭되므로, 빠진 <code>Y</code>는 보고되지 않습니다. 이는 제네릭과 관계가 없습니다.</p>
                 <p>필드를 바인딩하거나, payload가 없는 태그를 필드에서 매칭하는 것은 모든 경우에 동작합니다.</p>
               </div></details>
             </li>

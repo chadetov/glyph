@@ -1,7 +1,7 @@
 ---
 title: 답변 · 엔지니어들이 Glyph에 대해 묻는 것 · Glyph
 description: 엔지니어들이 Glyph에 대해 묻는 질문에 대한 구체적인 답: 조용한 파손을 무엇이 막는지, React와 npm, 왜 도구를 갖춘 TypeScript가 아닌지, 프로덕션에서의 디버깅.
-source_hash: 1265c3636f4c1daf
+source_hash: 167c9cf0dc71e92d
 ---
       <header class="page-hero">
         <p class="eyebrow">답변</p>
@@ -56,7 +56,7 @@ source_hash: 1265c3636f4c1daf
           <a class="a-card" href="/answers/web-serving/"><span class="n">18</span><span class="q">웹 페이지를 서빙할 수 있나요, 아니면 JSON API만 되나요?</span><p>직접 작성한 서버 없이 HTML, 리다이렉트, 응답 헤더, 폼 전송.</p></a>
           <a class="a-card" href="/answers/interactive-cli/"><span class="n">19</span><span class="q">사용자가 입력하는 프로그램을 작성할 수 있나요?</span><p><code>io.read_line</code>은 stdin이 닫힐 때까지 기다리지 않고 줄이 도착하는 대로 응답하므로, REPL이나 게임 루프가 동작합니다.</p></a>
           <a class="a-card" href="/answers/long-running/"><span class="n">20</span><span class="q">서버를 작성할 수 있나요, 아니면 프로세스가 그냥 종료되나요?</span><p><code>main</code>은 준비를 마치고 반환하며, 소켓과 타이머가 대기 중인 동안 프로세스는 살아 있습니다. Node와 같은 규칙입니다.</p></a>
-          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?</span><p><code>std/bytes</code>는 옥텟의 나열이며, 잘못된 입력을 건너뛰지 않고 거부하는 코덱과 실제 키를 받는 HMAC이 있습니다.</p></a>
+          <a class="a-card" href="/answers/binary/"><span class="n">21</span><span class="q">바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?</span><p><code>std/bytes</code>는 옥텟의 나열입니다. 잘못된 입력을 건너뛰지 않고 거부하는 코덱과, 원시 키를 받는 HMAC이 있습니다.</p></a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ source_hash: 1265c3636f4c1daf
         <p class="ans-group-sub">무언가 잘못되었을 때 에디터에서 온콜까지 보게 되는 것.</p>
         <div class="ans-cards">
           <a class="a-card" href="/answers/tooling/"><span class="n">27</span><span class="q">에디터, 디버깅, 오류 경험은 어떤가요?</span><p>모든 LSP 에디터를 위한 언어 서버와, 수정 방법을 알려 주는 고정된 코드를 가진 오류.</p></a>
-          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요?</span><p><code>await</code> 문맥, 값이 없는 <code>match</code> arm, 빠진 <code>mut</code>을 생성된 TypeScript가 아니라 여러분의 소스 기준으로 보고합니다.</p></a>
+          <a class="a-card" href="/answers/early-errors/"><span class="n">28</span><span class="q">Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요?</span><p><code>await</code> 문맥, 값이 없는 <code>match</code> arm, 빠진 <code>mut</code>을 여러분의 소스 기준으로 보고합니다.</p></a>
           <a class="a-card" href="/answers/parse-errors/"><span class="n">29</span><span class="q">파싱이 실패하면 이유를 알 수 있나요?</span><p>어떤 필드인지, 어떤 규칙을 어겼는지, 위반한 <code>where</code> 조건, 그리고 분기에 쓸 <code>code</code>.</p></a>
           <a class="a-card" href="/answers/debugging/"><span class="n">30</span><span class="q">새벽 3시에 프로덕션에서 장애가 나면 온콜 담당자는 무엇을 보나요?</span><p>직접 소유한 읽을 수 있는 TS, <code>.glyph</code>로 연결되는 소스 맵, 그리고 <code>build</code>가 보고하는 것을 똑같이 보고하는 <code>run</code>.</p></a>
         </div>

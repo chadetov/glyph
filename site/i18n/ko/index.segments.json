@@ -284,7 +284,7 @@
       "id": "h-22ae69a6",
       "kind": "html",
       "en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code>, so an empty list there means every file was read.",
-      "tr": "",
+      "tr": "<code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용인 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 <code>unindexed</code>에 올라가므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.",
       "was_en": "<code>glyph_references</code> splits every edge into a symbol by relation: <code>CALLS</code>, <code>REFERENCES</code> for a use that is not a call, and <code>FIELD_ACCESS</code> when you ask about a field. <code>value::is_null</code> has seven calls in two files. A file that does not parse is listed under <code>unindexed</code> rather than searched, so an empty list there means every file was read.",
       "was_tr": "<code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용을 뜻하는 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 검색하지 않고 <code>unindexed</code>에 올리므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다."
     },

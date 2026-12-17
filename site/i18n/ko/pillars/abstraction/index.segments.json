@@ -56,7 +56,7 @@
       "id": "h-5185dc61",
       "kind": "html",
       "en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept.",
-      "tr": "",
+      "tr": "<strong>작고 직교하는 핵심</strong>으로 의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드. 개념마다 좋은 방법 하나입니다.",
       "was_en": "Say what you mean with a <strong>small, orthogonal core</strong>: pattern matching instead of switch ladders, <code>Result</code> instead of thrown exceptions, named records instead of tuples. One good way per concept, not TypeScript's accreted layers.",
       "was_tr": "<strong>작고 직교하는 핵심</strong>으로 의도를 그대로 표현합니다. switch 사다리 대신 패턴 매칭, 던지는 예외 대신 <code>Result</code>, 튜플 대신 이름 붙은 레코드. TypeScript처럼 덧붙여 쌓인 계층이 아니라, 개념마다 좋은 방법 하나입니다."
     },
@@ -226,7 +226,7 @@
       "id": "h-3f369825",
       "kind": "html",
       "en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>), and you compose failures with the <code>?</code> operator.",
-      "tr": "",
+      "tr": "실패는 숨겨진 제어 흐름 점프가 아니라 값입니다. 실패할 수 있는 함수는 반환 타입(<code>Result&lt;T, E&gt;</code>)에서 그렇다고 밝히고, 실패는 <code>?</code> 연산자로 조합합니다.",
       "was_en": "Failure is a value, not a hidden control-flow jump. A function that can fail says so in its return type (<code>Result&lt;T, E&gt;</code>) and you compose failures with the <code>?</code> operator instead of wrapping call sites in <code>try</code>/<code>catch</code> and hoping the right thing throws the right class.",
       "was_tr": "실패는 숨겨진 제어 흐름 점프가 아니라 값입니다. 실패할 수 있는 함수는 반환 타입(<code>Result&lt;T, E&gt;</code>)에서 그렇다고 밝히고, 호출 지점을 <code>try</code>/<code>catch</code>로 감싸고 올바른 곳에서 올바른 클래스가 던져지기를 바라는 대신 <code>?</code> 연산자로 실패를 조합합니다."
     },
@@ -306,7 +306,7 @@
       "id": "h-c840b424",
       "kind": "html",
       "en": "Each is a single named primitive built for that job.",
-      "tr": "",
+      "tr": "각각은 그 일을 위해 만든, 이름이 있는 단일 기본 요소입니다.",
       "was_en": "Each is a single, named, purpose-built primitive, not a pattern you re-derive from a grab-bag of general parts and get subtly wrong.",
       "was_tr": "각각은 이름이 있고 목적에 맞게 만든 단일 기본 요소이며, 잡다한 범용 부품에서 매번 다시 끌어내다 미묘하게 틀리는 패턴이 아닙니다."
     },
@@ -314,7 +314,7 @@
       "id": "h-b5eeb21b",
       "kind": "html",
       "en": "Abstraction here means <strong>fewer, sharper tools</strong>. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
-      "tr": "",
+      "tr": "여기서 추상화란 <strong>더 적고 날카로운 도구</strong>를 뜻합니다. 모든 개념에는 자연스러운 형태가 있고, 그 자연스러운 형태가 쓰라고 만든 형태입니다.",
       "was_en": "Abstraction here means <strong>fewer, sharper tools</strong>, not more. Every concept has an obvious form, and the obvious form is the one you're meant to use.",
       "was_tr": "여기서 추상화란 더 많은 도구가 아니라 <strong>더 적고 날카로운 도구</strong>를 뜻합니다. 모든 개념에는 자연스러운 형태가 있고, 그 자연스러운 형태가 쓰라고 만든 형태입니다."
     },
@@ -334,7 +334,7 @@
       "id": "h-43496145",
       "kind": "html",
       "en": "Glyph isn't in production use yet, so the chart below is a placeholder until there is a body of Glyph programs to compare.",
-      "tr": "",
+      "tr": "Glyph는 아직 실제 환경에서 쓰이지 않습니다. 그래서 아래 차트는 비교할 Glyph 프로그램이 쌓일 때까지 자리 표시입니다.",
       "was_en": "Glyph isn't in real-world use yet, so the chart below is a placeholder that fills in with real measurements once there's a body of real programs to compare.",
       "was_tr": "Glyph는 아직 실제 환경에서 쓰이지 않으므로, 아래 차트는 비교할 실제 프로그램이 충분히 쌓이면 실제 측정값으로 채울 자리 표시입니다."
     },
@@ -372,7 +372,7 @@
       "id": "h-f11a7b04",
       "kind": "html",
       "en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from Glyph programs here as soon as there are enough to measure.",
-      "tr": "",
+      "tr": "<span class=\"h\">아직 측정하지 않음</span> 측정할 만큼 Glyph 프로그램이 쌓이면 개념 수와 X를 표현하는 데 필요한 줄 수 비교를 여기에 공개하겠습니다.",
       "was_en": "<span class=\"h\">Not measured yet</span> We'll publish concept-count and lines-to-express-X comparisons from real programs here as soon as there are enough to measure.",
       "was_tr": "<span class=\"h\">아직 측정하지 않음</span> 측정할 만큼 실제 프로그램이 쌓이면 개념 수와 X를 표현하는 데 필요한 줄 수 비교를 여기에 공개하겠습니다."
     },
@@ -380,7 +380,7 @@
       "id": "h-96c2e6f1",
       "kind": "html",
       "en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. The polish layer takes away the choices that only added risk.",
-      "tr": "",
+      "tr": "작은 핵심은 사람이 한 번 배우기 쉽고, 모델이 매번 올바르게 쓰기 쉽습니다. 마무리 계층은 위험만 더하던 선택지를 걷어 냅니다.",
       "was_en": "A smaller core is easier for a person to learn once and easier for a model to get right every time. That's the whole polish layer in one sentence: take away the choices that only added risk, and what's left is a language that says what it means.",
       "was_tr": "작은 핵심은 사람이 한 번 배우기 쉽고, 모델이 매번 올바르게 쓰기 쉽습니다. 마무리 계층 전체를 한 문장으로 말하면 이렇습니다. 위험만 더하던 선택지를 걷어 내면, 의도를 그대로 말하는 언어가 남습니다."
     }

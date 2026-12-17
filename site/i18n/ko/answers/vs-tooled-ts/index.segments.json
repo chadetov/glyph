@@ -170,7 +170,7 @@
       "id": "h-c6656970",
       "kind": "html",
       "en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or forget the <code>.exhaustive()</code>, and it still compiles and merges.",
-      "tr": "",
+      "tr": "eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호합니다. 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다.",
       "was_en": "Your eslint config only protects code the agent routes <em>through</em> it, and the agent can write <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>, or simply forget the <code>.exhaustive()</code>, and it still compiles and merges.",
       "was_tr": "eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호하며, 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 그냥 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다."
     },
@@ -196,7 +196,7 @@
       "id": "h-5e82ff31",
       "kind": "html",
       "en": "<b>Where drift comes in</b>Keeping those aligned is where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
-      "tr": "",
+      "tr": "<b>어긋남이 들어오는 곳</b>이를 맞추는 곳에서 에이전트가 어긋남을 만듭니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다.",
       "was_en": "<b>Where drift comes in</b>Keeping those aligned is exactly where an agent introduces drift: it renames a field in the type and not the schema, and both still compile.",
       "was_tr": "<b>어긋남이 들어오는 곳</b>이를 맞추는 곳이 바로 에이전트가 어긋남을 만드는 곳입니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다."
     },

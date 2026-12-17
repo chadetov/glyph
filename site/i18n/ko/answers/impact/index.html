@@ -1,7 +1,7 @@
 ---
 title: 변경이 무엇을 깨뜨릴지 컴파일러가 알려 줄 수 있나요? · Glyph
 description: glyph_impact는 바꾸려는 선언과 편집 내용을 받아, 파일을 건드리기 전에 모든 위치에 대해 판정과 이유를 답합니다.
-source_hash: b77426a8e3ddebfd
+source_hash: 17d1b41f1bc09994
 prev: /answers/binary/ | &larr; 이전 | 바이너리 데이터를 다룰 수 있나요, 아니면 모든 것이 문자열인가요?
 next: /answers/ask-the-compiler/ | 다음 &rarr; | 에이전트가 코드를 쓰기 전에 컴파일러에게 심볼이 무엇인지 물어볼 수 있나요?
 ---
@@ -76,7 +76,7 @@ next: /answers/ask-the-compiler/ | 다음 &rarr; | 에이전트가 코드를 쓰
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>같은 편집, 세 위치, 세 판정이며, 각각의 <code>because</code>는 분류 레이블이 아니라 컴파일러가 실제로 만드는 문장입니다.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>같은 편집, 세 위치, 세 판정입니다. 각각의 <code>because</code>는 컴파일러가 만드는 문장입니다.</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">이것이 반영하는 컴파일러 테스트</span></summary><div class="body">
           <p>
             이는 이 변경에 대한 컴파일러 자체 테스트(<code>glyph-cli/tests/agent_loop.rs</code>의 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>)를 그대로 반영합니다. 테스트는 이후에 실제로 편집하고, <code>WILL_FAIL</code>이라고 한 곳에 정확히 E0211이 나는지, <code>UNDETERMINED</code> 위치에서는 컴파일러가 조용한지 확인합니다. <code>NOT_INDEXED</code>로 표시된 값 읽기는 0.1.185부터 체커에게서 E0204를 받습니다. 체커는 함수 값을 그것이 저장되는 타입과 비교하지만, impact는 아직 값을 거기까지 따라가지 않습니다.
@@ -118,7 +118,7 @@ next: /answers/ask-the-compiler/ | 다음 &rarr; | 에이전트가 코드를 쓰
       </table>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">변경이 필수인 이유와 각 항목에 담기는 것</span></summary><div class="body">
         <p>
-          판정은 편집에 대한 사실이므로 변경은 필수입니다. 편집을 지정하지 않으면 모든 위치가 결과가 아니라 그저 참조로 돌아올 것입니다. 답에는 엔티티, 변경, 그리고 <code>impact</code> 목록이 있습니다. 위치마다 항목 하나이며, 각 항목에는 그 위치가 속한 선언, <code>relation</code>, <code>verdict</code>, <code>because</code>, 그리고 컴파일러가 내는 진단 코드가 정확히 하나일 때 그 코드가 들어 있습니다.
+          판정은 편집에 대한 사실이므로 변경은 필수입니다. 편집을 지정하지 않으면 모든 위치가 그저 참조로 돌아올 것입니다. 답에는 엔티티, 변경, <code>impact</code> 목록이 있습니다. 위치마다 항목 하나이며, 각 항목에는 그 위치가 속한 선언, <code>relation</code>, <code>verdict</code>, <code>because</code>가 있습니다. 컴파일러가 내는 진단 코드가 정확히 하나이면 그 코드도 들어 있습니다.
         </p>
       </div></details>
 
@@ -240,7 +240,7 @@ complete: true</pre>
         체인의 모든 고리가 컴파일러가 해석한 호출이면 <code>reach</code>는 <code>CALLED</code>이고, 함수를 값으로 넘기는 곳을 체인이 지나가면 <code>UNDETERMINED</code>입니다. 위 예의 <code>indirect</code>가 그런 경우입니다. <code>uncovered</code>는 함수의 반환값을 바꾸기 전에 읽어야 할 목록으로, 여기서는 <code>build</code>와 그 위의 모든 호출자이며 어떤 테스트도 닿지 않습니다.
       </p>
       <p class="ak-lede">
-        인덱싱되지 않는 사용도 있으며, 답은 이를 조용히 빼지 않고 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다.
+        인덱싱되지 않는 사용도 있으며, 답은 그 이름을 밝힙니다. 테스트 안의 필드 읽기나 <code>match</code>가 그중 하나입니다(G547). 필드 인덱스는 체커가 프로그램을 대상으로 쓰는데, 체커는 테스트의 타입을 검사하지 않습니다. 이름을 바꾼 필드는 빌드가 테스트를 실행할 때 여전히 테스트를 실패시킵니다. 레코드 필드에 저장한 함수, 매개변수로 넘긴 함수, 인터페이스 메서드를 통한 호출도 마찬가지이고, npm 코드에서 오는 콜백도 그렇습니다. 그 경로로만 변경 지점에 닿는 테스트는 목록에 나오지 않습니다.
       </p>
       <div class="code">
         <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
@@ -255,7 +255,7 @@ gate is what reports it (G547)."</pre>
         이 저장소에 있는 파일 열한 개짜리 CSV 쿼리 엔진 <code>examples/apps/csvql</code>에는 현재 variant 네 개를 가진 태그 유니언 <code>Value</code>가 하나 있습니다. 다섯 번째(<code>Blob</code>)를 추가하면 어떻게 되는지 <code>glyph_impact</code>에 물으면 파일 4개에 걸쳐 match 위치 10곳을 찾습니다. 8곳은 컴파일에 실패하고, 2곳에는 새 variant를 조용히 흡수할 catch-all arm이 있습니다.
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>빌드로 확인</b>실제로 variant를 추가하면 컴파일러는 정확히 그 8곳에서 <code>E0200</code> 실패 8개를 보고하고, <code>ABSORBS</code> 2곳에 대해서는 전후 모두 아무 말도 하지 않습니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>빌드로 확인</b>variant를 추가하면 컴파일러는 예측한 8곳에서 정확히 <code>E0200</code> 실패 8개를 보고합니다. <code>ABSORBS</code> 2곳에 대해서는 전후 모두 아무 말도 하지 않습니다.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg></span><b>대신 텍스트로 검색하면</b>도구 없이 하게 될 방법인, 같은 앱에서 catch-all arm을 텍스트로 검색하면 같은 실제 위치 2곳이 결과 20개 속에 묻혀 나오고(정밀도 0.10), 실패하는 8곳에 대해서는 아무것도 알려 주지 않습니다. <code>match</code>가 어떤 타입을 검사하는지 전혀 모르기 때문입니다.</li>
       </ul>
 
@@ -289,9 +289,9 @@ gate is what reports it (G547)."</pre>
                 <p>깊이는 한 단계에서 정확하고 그 너머는 비어 있습니다. Glyph는 선언의 타입을 본문에서 추론하지 않으므로 피호출자의 타입이 호출자의 시그니처에 닿을 수 없고, X에 대한 변경은 X를 언급하는 표현식만 무효화할 수 있습니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">깊이 2를 요청하면 대신 정확한 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>깊이 2를 요청하면 대신 정확한 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다. 두 번째 단계에 필요한 것은 누군가 첫 번째 위치에 하는 수정인데, 그 수정은 아직 존재하지 않기 때문입니다.</p>
+                <p>깊이 2를 요청하면 다음 질문을 짚는 <code>next_query</code>와 함께 답이 돌아옵니다. 두 번째 단계에 필요한 것은 누군가 첫 번째 위치에 하는 수정인데, 그 수정은 아직 존재하지 않기 때문입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code>와 <code>NOT_INDEXED</code>는 다른 주장입니다</span></span>
@@ -301,7 +301,7 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code>는 record 필드에 저장된 함수, 함수 타입 매개변수, 인터페이스 메서드를 통한 호출이나 npm 코드에서 오는 콜백을 보지 못합니다. 모든 검색이 이들을 <code>not_indexed</code>에 적고, 그런 방식으로만 닿는 호출자는 목록에서 빠집니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">편집기의 이름 바꾸기는 아직 테스트에 닿지 않아 <code>@example</code>에 옛 이름이 남습니다 (G546). 테스트 안의 필드 접근이나 <code>match</code>는 나열되지 않으며, 해당 검색은 이 경우를 <code>not_indexed</code>에 명시합니다 (G547).</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">주의해서 볼 것은 <code>ABSORBS</code>입니다. 그 위치는 계속 컴파일되면서도 틀렸다고 증명되며, 통과한 빌드는 이를 결코 보여 주지 않습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">주의해서 볼 것은 <code>ABSORBS</code>입니다. 그 위치는 계속 컴파일되면서도 틀렸다고 증명되며, 통과한 빌드는 이를 감춥니다.</span></span></li>
           </ul>
         </section>
       </div>

@@ -1,7 +1,7 @@
 ---
 title: 왜 도구를 갖춘 TypeScript(tsc, zod, eslint)가 아닌가요? · Glyph
 description: 도구를 갖춘 TypeScript로도 많은 것을 할 수 있지만, 각 보장은 직접 켜야 하고 에이전트가 우회할 수 있습니다. Glyph에서 엄격함은 설정 파일이 아니라 언어입니다.
-source_hash: 559287c196f5e0cc
+source_hash: 5df5217f208f18e3
 prev: /answers/why-typescript/ | &larr; 이전 | 왜 Go나 새 언어가 아니라 TypeScript인가요?
 next: /answers/human-value/ | 다음 &rarr; | AI를 쓰지 않아도 Glyph가 쓸 만한가요?
 ---
@@ -68,7 +68,7 @@ return anything as any;</pre>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>에이전트가 설정으로 끌 수 없는 엄격함은 끌 수 있는 엄격함과 강제되는 지점이 다릅니다. Glyph는 그 차이 위에 만들어졌습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">에이전트가 eslint를 지나쳐 쓸 수 있는 것</span></summary><div class="body">
         <p>
-          eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호하며, 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 그냥 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다.
+          eslint 설정은 에이전트가 그것을 <em>거쳐 가는</em> 코드만 보호합니다. 에이전트는 <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code>을 쓰거나 <code>.exhaustive()</code>를 잊을 수 있고, 그래도 컴파일되고 병합됩니다.
         </p>
       </div></details>
 
@@ -78,7 +78,7 @@ return anything as any;</pre>
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>zod: 스키마가 먼저</b>zod는 기준을 뒤집습니다. <em>스키마</em>를 작성하고 거기서 타입을 끌어낸 다음, 타입, 스키마, 직렬화 코드를 직접 맞춰 둬야 합니다.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>어긋남이 들어오는 곳</b>이를 맞추는 곳이 바로 에이전트가 어긋남을 만드는 곳입니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>어긋남이 들어오는 곳</b>이를 맞추는 곳에서 에이전트가 어긋남을 만듭니다. 타입에서는 필드 이름을 바꾸고 스키마에서는 바꾸지 않아도 둘 다 컴파일됩니다.</li>
       </ul>
 
       <h2 class="ak-h" id="greppable-mutation"><span class="ex-label">03</span> grep할 수 있는 변경<a class="ak-anchor" href="#greppable-mutation" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

@@ -92,7 +92,7 @@
       "id": "h-200562eb",
       "kind": "html",
       "en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is what makes state hard to reason about and hard to <em>find</em>.",
-      "tr": "",
+      "tr": "의도한 설계 선택입니다. Glyph는 <code>mut</code>를 로컬 대입으로 제한하고 모듈 바인딩을 <code>const</code>로 둡니다. 쓰기 가능한 전역 변수가 흩어져 있으면 상태를 추론하기도, <em>찾기도</em> 어려워지기 때문입니다.",
       "was_en": "This is a deliberate design choice. Glyph keeps <code>mut</code> restricted to local assignments and module bindings <code>const</code>, because a scattered set of writable globals is exactly what makes state hard to reason about and hard to <em>find</em>.",
       "was_tr": "의도한 설계 선택입니다. Glyph는 <code>mut</code>를 로컬 대입으로 제한하고 모듈 바인딩을 <code>const</code>로 두는데, 쓰기 가능한 전역 변수가 흩어져 있으면 상태를 추론하기도, <em>찾기도</em> 어려워지기 때문입니다."
     },
@@ -106,7 +106,7 @@
       "id": "h-882cd20a",
       "kind": "html",
       "en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library</strong>, and the mutation lives in one audited place.",
-      "tr": "",
+      "tr": "<b>문법이 아니라 라이브러리</b>그래서 공유 상태는 <strong>라이브러리</strong>로 제공되고, 변경은 감사된 한 곳에 있습니다.",
       "was_en": "<b>A library, not syntax</b>So shared state arrives as a <strong>library, not new syntax</strong> (no linear types, no weakened mutation rules), and the mutation lives in exactly one audited place instead of spread across your program.",
       "was_tr": "<b>문법이 아니라 라이브러리</b>그래서 공유 상태는 <strong>새 문법이 아니라 라이브러리</strong>로 제공되고(선형 타입도, 약해진 변경 규칙도 없습니다), 변경은 프로그램 전체에 퍼지지 않고 감사된 한 곳에만 있습니다."
     },

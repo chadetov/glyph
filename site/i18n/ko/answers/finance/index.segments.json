@@ -56,7 +56,7 @@
       "id": "h-a94fdee2",
       "kind": "html",
       "en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile or parse error if you get it wrong.",
-      "tr": "",
+      "tr": "네. Glyph에서 금액은 <strong>정확</strong>합니다. 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>입니다. 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 됩니다.",
       "was_en": "Yes. In Glyph, money is <strong>exact</strong>, an invariant like non-negative is a <strong>type the boundary enforces</strong>, and untrusted input <strong>cannot reach a SQL or shell sink</strong> without being sanitized. Each of these is a compile-or-parse error if you get it wrong, not a convention someone has to remember three functions away.",
       "was_tr": "네. Glyph에서 금액은 <strong>정확</strong>하고, 음수가 아니라는 식의 불변 조건은 <strong>경계가 강제하는 타입</strong>이며, 신뢰할 수 없는 입력은 정제되지 않으면 <strong>SQL이나 셸 싱크에 닿을 수 없습니다</strong>. 잘못하면 각각 컴파일 오류나 파싱 오류가 되며, 세 함수 떨어진 곳에서 누군가 기억해야 하는 관례가 아닙니다."
     },
@@ -298,7 +298,7 @@
       "id": "h-3d0ef1de",
       "kind": "html",
       "en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>. The compiler enforces the boundary you declare and does not infer taint across the program.",
-      "tr": "",
+      "tr": "taint는 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제하며, 프로그램 전체에 걸쳐 오염을 추론하지는 않습니다.",
       "was_en": "Taint is discipline you opt into by typing a sink <code>Trusted</code>, not automatic flow analysis: the compiler enforces the boundary you declare, it does not infer taint across the whole program for you.",
       "was_tr": "taint는 자동 흐름 분석이 아니라 싱크의 타입을 <code>Trusted</code>로 지정해서 선택하는 규율입니다. 컴파일러는 여러분이 선언한 경계를 강제할 뿐, 프로그램 전체에 걸쳐 오염을 대신 추론하지 않습니다."
     }

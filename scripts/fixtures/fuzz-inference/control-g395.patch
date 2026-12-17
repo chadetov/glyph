@@ -1,0 +1,10 @@
+--- a/glyph-compiler/crates/glyph-typechecker/src/assign.rs
++++ b/glyph-compiler/crates/glyph-typechecker/src/assign.rs
+@@ -15014,7 +15014,6 @@
+         // D31: an `int` and a `number` stand for each other in every value
+         // position. Only a `Record` key tells them apart, and that position
+         // is compared by key domain, never here.
+-        (Ty::Prim(a), Ty::Prim(b)) if a.is_numeric() && b.is_numeric() => false,
+         (Ty::Prim(a), Ty::Prim(b)) => a != b,
+         (Ty::Named { path: a, .. }, Ty::Named { path: b, .. }) => {
+             !a.is_empty() && !b.is_empty() && a != b

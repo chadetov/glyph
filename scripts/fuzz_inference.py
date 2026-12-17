@@ -360,13 +360,21 @@ INT_SCALARS = ("int_i", "int_lit", "int_neg", "num_whole", "num_n")
 INT_MAPS = ("map_int", "map_num")
 ALL_VALUES = {**VALUES, **INT_VALUES}
 
-INT_PRELUDE = '''
+# The `int` population carries this prelude in place of the main one. No
+# literal in it meets a declared type, so a compiler that breaks the `int` and
+# `number` relation (`--control g395`) still accepts the prelude and the
+# projection, and the break shows as the programs' own refusals.
+INT_PRELUDE = '''const N: number = num()
 const I: int = one_i()
 const RI: Record<int, number> = ri()
 const RN: Record<number, number> = rn()
 
+fn num() -> number {
+  return extern_ts("1")
+}
+
 fn one_i() -> int {
-  return 1
+  return extern_ts("1")
 }
 
 fn ri() -> Record<int, number> {
@@ -576,7 +584,7 @@ def generator(population: str):
 
 
 def prelude_of(prog: Program) -> str:
-    return PRELUDE + (INT_PRELUDE if prog.population == "int" else "")
+    return INT_PRELUDE if prog.population == "int" else PRELUDE
 
 
 def match_arms(rnd: random.Random, nat: Ty) -> str:
@@ -916,7 +924,9 @@ async function am(): Promise<Mode> { return "a"; }
 function jn<T>(a: T, b: T): T { return a; }
 """
 
-INT_PRELUDE_TS = """function one_i(): number { return 1; }
+INT_PRELUDE_TS = """function num(): number { return 1; }
+const N: number = num();
+function one_i(): number { return 1; }
 const I: number = one_i();
 function ri(): Record<number, number> { return {}; }
 function rn(): Record<number, number> { return {}; }
@@ -963,7 +973,7 @@ def render_plain_ts(prog: Program) -> str:
     ps = ", ".join(f"p{i}: {p.ty().ts()}" for i, p in enumerate(prog.params))
     kw = "async function" if prog.is_async else "function"
     r = f"Promise<{ret_ty}>" if prog.is_async else ret_ty
-    out = [PRELUDE_TS + (INT_PRELUDE_TS if prog.population == "int" else ""), f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
+    out = [INT_PRELUDE_TS if prog.population == "int" else PRELUDE_TS, f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
     t = prog.target.ts() if prog.target else "void"
     if prog.site == "argument":
         out.append(f"function takes(x: {t}): void {{ }}")
@@ -1152,6 +1162,8 @@ def check_batch(glyph: pathlib.Path, progs: list[Program], work: pathlib.Path,
     pending = dict((p.module, p.projection) for p in progs)
     b = work / "proj"
     for _ in range(3):
+        if not pending:
+            break
         write_project(b, pending)
         report = run_check(glyph, b, tsc=True)
         errs = errors_by_module(report)

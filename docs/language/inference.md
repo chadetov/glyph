@@ -1131,3 +1131,19 @@ timeout. `--control g659` and `--control g675` rebuild the compiler with one
 shipped binder rule reverted and require the seeded run to fail, so the gate
 is shown to see a regression. `--seed` and `--count` run longer locally, and
 `--only N` prints one program with both verdicts.
+
+A second population holds `int` against `number` (record 254):
+`--population int`, the CI step "Check int against tsc on generated
+programs", with its own seed (254), count and `known_int` rows. Its values
+are an `int` returned by a call, the literals `1`, `-1` and `3.0`, and a
+`number`, given to a whole `T`, an `Array<T>`, or a `Record<T, number>` under
+`T: number`, and read at an unannotated `let` or `const` and where `int`,
+`number`, `Record<int, number>` or `Record<number, number>` is declared. One
+allowlist row admits a refusal there, `Record<int, V>` against
+`Record<number, V>` (D30, D31), and only when its note names the two keys.
+`--control g395` removes the relation's arm that lets `int` and `number`
+stand for each other in a value position, and the seeded run must then fail.
+The key rule itself has no control: a compiler without it accepts what `tsc`
+accepts, so no generated program can show it gone. Unit tests and record
+254's probes hold it, and the non-whole-literal refusal (G752), which is not
+an inference rule, is held by unit tests alone.

@@ -81,6 +81,24 @@ Glyph leaves undecided, counted only where `tsc`'s own type for the call,
 read from the projection by assigning the call to a `never` binding, is not a
 set of string literals the arms name in full (D9).
 
+The `int` population
+--------------------
+
+A second population (`--population int`, seed 254, record 254 section 4)
+holds `int` against `number`: the values `I` (a call's `int`), `1`, `-1`,
+`3.0` and a `number`, given to a whole `T`, an `Array<T>` or, under
+`T: number`, a `Record<T, number>` (a declared `Record<int, number>` or
+`Record<number, number>`), read at an unannotated `let` or `const` and at a
+`let`, `return` or argument declared `int`, `number`, `Record<int, number>`
+or `Record<number, number>`. Its values are kept out of the main population's
+table, so the main population draws and digests exactly what it did. Hover
+prints `int`, which the probe writes as `number`, `tsc`'s type for it. Its
+known rows are the `known_int` section of the known-findings table. One
+allowlist row admits a refusal there: `Record<int, V>` against
+`Record<number, V>`, which D30 and D31 make Glyph's own. A non-whole literal
+where `int` is declared (G752) is not an inference rule, so it is not
+generated; unit tests pin it.
+
 The allowlist and the known-findings table live in
 scripts/fixtures/fuzz-inference/. Known findings are one row per program of
 the CI seed, keyed by the digest of the generated program and naming its gap,
@@ -95,6 +113,7 @@ Runs
   python3 scripts/fuzz_inference.py --seed 7 --count 5000
   python3 scripts/fuzz_inference.py --seed 7 --only 1234    one program, both outputs
   python3 scripts/fuzz_inference.py --control g659  the broken-rule control (below)
+  python3 scripts/fuzz_inference.py --population int   the `int` population: its own seed and count
 
 Program `i` of seed `s` depends on nothing but `s` and `i`, so `--only` gives
 the same program the long run saw. Every failure prints its seed, its index,
@@ -106,7 +125,9 @@ The broken-rule control
 A harness that cannot see a regression is not a gate (record 236, acceptance
 1). `--control NAME` checks out this commit into a temporary git worktree,
 applies `scripts/fixtures/fuzz-inference/control-NAME.patch` (each reverts one
-shipped binder rule: `g659` the variance order, `g675` the whole-slot arm),
+shipped binder rule: `g659` the variance order, `g675` the whole-slot arm;
+`g395` removes the relation's `int`/`number` value-position arm and runs the
+`int` population),
 builds that compiler, runs the CI seed against it and against this tree's
 compiler, and exits 0 only if some program passes on this tree and FAILS on
 the reverted one (`--control-bin` takes a compiler already built with the
@@ -114,6 +135,9 @@ patch). `control.json` names programs of the CI seed the reverted builds were
 measured failing on; the normal run checks that the CI seed still
 generates each of them, byte for byte, so a change to the generator that
 drops the control's coverage fails the gate instead of passing it quietly.
+The `int` key-domain rule has no control: a compiler without it accepts
+what `tsc` accepts, so no generated program can see it go. Unit tests and the
+record's probes hold it.
 
 Needs a built compiler (scripts/glyph_bin.py, or GLYPH_BIN) and `tsc` on PATH.
 """
@@ -149,6 +173,12 @@ CI_SEED = 236
 CI_COUNT = 5000
 BATCH = 150
 
+# The `int` population (record 254, section 4): its own seed, its own count,
+# its own known rows, so the main population's draws and digests stay as
+# they are. Sized like the CI run, measured against the CI step's timeout.
+INT_SEED = 254
+INT_COUNT = 5000
+
 # ---------------------------------------------------------------------------
 # Types, as the generator holds them. One structure renders to Glyph source,
 # to TypeScript (for the projection), and to the signature.
@@ -156,7 +186,7 @@ BATCH = 150
 
 @dataclasses.dataclass(frozen=True)
 class Ty:
-    kind: str  # prim, name, lit, param, array, option, nullable, box, thunk, cb, pending
+    kind: str  # prim, name, lit, param, array, option, nullable, box, thunk, cb, rmap, pending
     name: str = ""
     inner: "Ty | None" = None
 
@@ -172,12 +202,13 @@ class Ty:
             "box": f"Box<{i}>",
             "thunk": f"fn() -> {i}",
             "cb": f"fn({i}) -> void",
+            "rmap": f"Record<{i}, number>",
         }[k]
 
     def ts(self) -> str:
         k = self.kind
         if k == "prim":
-            return {"bool": "boolean"}.get(self.name, self.name)
+            return {"bool": "boolean", "int": "number"}.get(self.name, self.name)
         if k in ("name", "lit", "param"):
             return self.name
         i = self.inner.ts() if self.inner else ""
@@ -188,6 +219,7 @@ class Ty:
             "box": f"Box<{i}>",
             "thunk": f"() => {i}",
             "cb": f"(a0: {i}) => void",
+            "rmap": f"Record<{i}, number>",
         }[k]
 
     def ts_wrapped(self) -> str:
@@ -213,6 +245,8 @@ STRING, NUMBER, BOOL, UNKNOWN = prim("string"), prim("number"), prim("bool"), pr
 MODE, OTHER, REC, SHAPE = named("Mode"), named("Other"), named("Rec"), named("Shape")
 LOOSE, LOOSE_ARR, SEED_T = named("Loose"), named("LooseArr"), named("Seed")
 STR_ARRAY = Ty("array", inner=STRING)
+INT = prim("int")
+RMAP_INT, RMAP_NUM = Ty("rmap", inner=INT), Ty("rmap", inner=NUMBER)
 
 # ---------------------------------------------------------------------------
 # The fixed prelude every program carries. Each program is one module and
@@ -309,9 +343,44 @@ VALUES = {
 }
 VALUE_KINDS = sorted(VALUES)
 
+# The `int` population's values (record 254, section 4). Kept out of VALUES,
+# so the main population draws exactly what it drew before. `I` is a call's
+# result, so `tsc` does not narrow it to a literal; `RI` and `RN` give a
+# `Record<T, number>` slot its key from a declared map.
+INT_VALUES = {
+    "int_i": ("I", INT, "int"),
+    "int_lit": ("1", INT, "int-literal"),
+    "int_neg": ("-1", INT, "int-literal"),
+    "num_whole": ("3.0", NUMBER, "number-literal"),
+    "num_n": ("N", NUMBER, "number"),
+    "map_int": ("RI", RMAP_INT, "int-map"),
+    "map_num": ("RN", RMAP_NUM, "number-map"),
+}
+INT_SCALARS = ("int_i", "int_lit", "int_neg", "num_whole", "num_n")
+INT_MAPS = ("map_int", "map_num")
+ALL_VALUES = {**VALUES, **INT_VALUES}
+
+INT_PRELUDE = '''
+const I: int = one_i()
+const RI: Record<int, number> = ri()
+const RN: Record<number, number> = rn()
+
+fn one_i() -> int {
+  return 1
+}
+
+fn ri() -> Record<int, number> {
+  return extern_ts("({})")
+}
+
+fn rn() -> Record<number, number> {
+  return extern_ts("({})")
+}
+'''
+
 SHAPES = ("whole", "array", "option", "nullable", "box", "thunk", "cb")
 BOUNDS = ("none", "unknown", "record", "literal-set")
-BOUND_TY = {"unknown": UNKNOWN, "record": REC, "literal-set": MODE}
+BOUND_TY = {"unknown": UNKNOWN, "record": REC, "literal-set": MODE, "number": NUMBER}
 SITES = ("let", "const", "let-annotated", "return", "argument", "member", "match")
 LET_FOLLOW = ("mut", "annotated-read", "return", "member")
 MUT_VALUES = ('"d"', '"a"', "S", "M", "N")
@@ -358,6 +427,7 @@ class Program:
     needs_async: bool = False
     roles: dict[int, str] = dataclasses.field(default_factory=dict)
     proj_roles: dict[int, str] = dataclasses.field(default_factory=dict)
+    population: str = "main"  # or "int" (record 254)
 
     @property
     def module(self) -> str:
@@ -365,8 +435,8 @@ class Program:
 
     def signature(self) -> dict[str, str]:
         """The features a known-findings row matches on."""
-        groups = sorted({VALUES[a.value][2] for a in self.args})
-        return {
+        groups = sorted({ALL_VALUES[a.value][2] for a in self.args})
+        sig = {
             "callee": "async" if self.is_async else "sync",
             "bound": self.bound,
             "second_param": "U: T" if "U" in self.tps else "none",
@@ -379,6 +449,14 @@ class Program:
             "target": self.target.glyph() if self.target else "none",
             "extra": self.extra or "none",
         }
+        if self.population == "int":
+            # Only the `int` population carries these, so a main program's
+            # signature is what it was.
+            maps = any(p.shape == "rmap" for p in self.params) or self.ret.startswith("rmap:") \
+                or (self.target is not None and "Record<" in self.target.glyph())
+            sig["population"] = "int"
+            sig["domain"] = "record" if maps else "scalar"
+        return sig
 
     def signature_text(self) -> str:
         return "; ".join(f"{k}={v}" for k, v in self.signature().items())
@@ -440,6 +518,65 @@ def generate(seed: int, index: int) -> Program:
     prog = Program(seed, index, is_async, tps, bound, params, f"{ret}:{ret_tp}", args, site, follow, target, extra)
     render(prog)
     return prog
+
+
+def generate_int(seed: int, index: int) -> Program:
+    """A program of the `int` population (record 254, section 4): `int`,
+    the literals `1`, `-1` and `3.0`, and a `number`, given to a whole `T`,
+    an `Array<T>` or (under `T: number`, which `tsc` needs for a key) a
+    `Record<T, number>`, read at an unannotated `let` or `const`, at an
+    annotation, a `return` or an argument declared `int`, `number`,
+    `Record<int, number>` or `Record<number, number>`."""
+    rnd = random.Random(f"glyph-inference-int:{seed}:{index}")
+    bound = "number" if rnd.random() < 0.5 else "none"
+    shapes = ("whole", "whole", "array", "rmap") if bound == "number" else ("whole", "whole", "array")
+    params = [Param(rnd.choice(shapes), "T") for _ in range(rnd.choice((1, 2, 2, 3)))]
+    args: list[Arg] = []
+    for q in params:
+        if q.shape == "rmap":
+            args.append(Arg(rnd.choice(INT_MAPS), "direct"))
+        elif q.shape == "array":
+            args.append(Arg(rnd.choice(INT_SCALARS), "element"))
+        else:
+            args.append(Arg(rnd.choice(INT_SCALARS), "direct"))
+    ret = rnd.choice(("whole", "whole", "array") + (("rmap",) if bound == "number" else ()))
+    site = rnd.choice(("let", "const", "let-annotated", "return", "argument"))
+    if rnd.random() < 0.15:
+        # Another shape some of the time. Not a `Record` for an `Array`:
+        # `tsc` takes an array where a numeric-keyed `Record` is declared,
+        # which is a TypeScript structural rule, not inference.
+        target = rnd.choice((INT, NUMBER) if ret == "array" else (INT, NUMBER, RMAP_INT, RMAP_NUM))
+    elif ret == "rmap":
+        target = rnd.choice((RMAP_INT, RMAP_NUM))
+    else:
+        target = wrap(ret, rnd.choice((INT, NUMBER)))
+    follow = extra = ""
+    # Under `T: number`, `tsc` keeps a literal argument's literal type (`g(3)`
+    # is `3`) where Glyph has no numeric literal type, so a later write is a
+    # disagreement about literal types, not about `int`. No write follows
+    # there.
+    writes = () if bound == "number" else ("mut",)
+    if site == "let":
+        follow = rnd.choice(("annotated-read", "return") + writes)
+    elif site == "const":
+        follow = rnd.choice(("annotated", "unannotated-read") + tuple(f"unannotated-let-{w}" for w in writes))
+    if follow in ("mut", "unannotated-let-mut"):
+        # A whole value only: a non-whole literal into an `int` is G752,
+        # which is not an inference rule and is pinned by unit tests.
+        extra = rnd.choice({"whole": ("N", "I", "1"), "array": ("[N]", "[I]", "[1]"),
+                            "rmap": ("RI", "RN")}[ret])
+    prog = Program(seed, index, False, ["T"], bound, params, f"{ret}:T", args, site, follow, target, extra,
+                   population="int")
+    render(prog)
+    return prog
+
+
+def generator(population: str):
+    return generate_int if population == "int" else generate
+
+
+def prelude_of(prog: Program) -> str:
+    return PRELUDE + (INT_PRELUDE if prog.population == "int" else "")
 
 
 def match_arms(rnd: random.Random, nat: Ty) -> str:
@@ -527,7 +664,7 @@ def pick_target(rnd: random.Random, ret: str, ret_tp: str, args: list[Arg], para
 
 
 def render_arg(a: Arg, p: Param) -> str:
-    expr, annot, _ = VALUES[a.value]
+    expr, annot, _ = ALL_VALUES[a.value]
     f = a.form
     if f == "direct":
         return expr
@@ -611,7 +748,7 @@ def render(prog: Program) -> None:
     call = f"g({args})"
     if prog.is_async:
         call = f"await {call}"
-    needs_async = prog.is_async or any(VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    needs_async = prog.is_async or any(ALL_VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
     fkw = "pub async fn" if needs_async else "pub fn"
 
     def body(opaque: bool) -> tuple[list[str], list[str], dict[int, str]]:
@@ -691,7 +828,7 @@ def render(prog: Program) -> None:
 
     def assemble(opaque: bool) -> tuple[str, int, dict[int, str]]:
         lines = [f"module {prog.module}", ""]
-        lines += PRELUDE.rstrip("\n").split("\n")
+        lines += prelude_of(prog).rstrip("\n").split("\n")
         lines.append("")
         # The generic and `takes` take the same number of lines in both
         # renderings, so the site lines line up.
@@ -779,9 +916,17 @@ async function am(): Promise<Mode> { return "a"; }
 function jn<T>(a: T, b: T): T { return a; }
 """
 
+INT_PRELUDE_TS = """function one_i(): number { return 1; }
+const I: number = one_i();
+function ri(): Record<number, number> { return {}; }
+function rn(): Record<number, number> { return {}; }
+const RI: Record<number, number> = ri();
+const RN: Record<number, number> = rn();
+"""
+
 
 def render_arg_ts(a: Arg) -> str:
-    expr, annot, _ = VALUES[a.value]
+    expr, annot, _ = ALL_VALUES[a.value]
     f = a.form
     if f == "direct":
         return expr
@@ -818,14 +963,14 @@ def render_plain_ts(prog: Program) -> str:
     ps = ", ".join(f"p{i}: {p.ty().ts()}" for i, p in enumerate(prog.params))
     kw = "async function" if prog.is_async else "function"
     r = f"Promise<{ret_ty}>" if prog.is_async else ret_ty
-    out = [PRELUDE_TS, f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
+    out = [PRELUDE_TS + (INT_PRELUDE_TS if prog.population == "int" else ""), f"{kw} g<{', '.join(tps)}>({ps}): {r} {{ return undefined as any; }}"]
     t = prog.target.ts() if prog.target else "void"
     if prog.site == "argument":
         out.append(f"function takes(x: {t}): void {{ }}")
     call = "g(" + ", ".join(render_arg_ts(a) for a in prog.args) + ")"
     if prog.is_async:
         call = f"(await {call})"
-    needs_async = prog.is_async or any(VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
+    needs_async = prog.is_async or any(ALL_VALUES[a.value][2] == "await" or a.form == "async-lambda" for a in prog.args)
     site, follow, extra = prog.site, prog.follow, prog.extra
     fkw = "export async function" if needs_async else "export function"
 
@@ -926,6 +1071,7 @@ class Diag:
     line: int  # 1-based
     col: int  # 1-based
     message: str
+    note: str = ""  # the diagnostic's note, which an allowlist row's `in_note` reads
 
 
 @dataclasses.dataclass
@@ -980,7 +1126,8 @@ def errors_by_module(report: dict) -> dict[str, list[Diag]]:
             continue
         mod = x.get("module") or pathlib.Path(x.get("file") or "?").stem
         start = (x.get("range") or {}).get("start") or {}
-        d = Diag(x.get("code") or "?", x.get("stage") or "?", start.get("line", 0), start.get("col", 0), x.get("message") or "")
+        d = Diag(x.get("code") or "?", x.get("stage") or "?", start.get("line", 0), start.get("col", 0), x.get("message") or "",
+                 x.get("note") or "")
         # `tsc` reports some errors twice (once per program it is part of);
         # one copy is the fact.
         if d not in out.setdefault(mod, []):
@@ -1163,6 +1310,9 @@ def display_to_ts(h: str) -> str | None:
     if undecided(h) or leaked(h) or "fn(" in h or "\n" in h:
         return None
     t = re.sub(r"\bbool\b", "boolean", h)
+    # `int` is a `number` to `tsc` (D31); `widened` already reads `tsc`'s
+    # `1` as `number`, so the two compare equal (record 254, section 4).
+    t = re.sub(r"\bint\b", "number", t)
     while (m := re.search(r"\bNullable<", t)):
         i, depth = m.end(), 1
         while depth and i < len(t):
@@ -1327,9 +1477,11 @@ def row_matches_diags(row: dict, prog: Program, ds: list[Diag], projection: bool
 def allowed(d: Diag, prog: Program, v: "Verdict", allow: list[dict]) -> dict | None:
     """The allowlist row that names this refusal as a Glyph-only rule."""
     for row in allow:
-        if row["code"] != d.code:
+        if d.code not in row.get("codes", [row.get("code")]):
             continue
         if "message" in row and not re.search(row["message"], d.message):
+            continue
+        if "in_note" in row and not re.search(row["in_note"], d.note):
             continue
         if row.get("requires") == "binding-matches-tsc":
             # The rule judges the type Glyph bound. It is Glyph's own only
@@ -1414,7 +1566,7 @@ def classify(prog: Program, v: Verdict, allow: list[dict], known: list[dict]) ->
     if v.glyph:
         rows = [allowed(d, prog, v, allow) for d in v.glyph]
         if all(rows):
-            cites = sorted({f"{r['code']} ({r['cite']})" for r in rows})
+            cites = sorted({f"{d.code} ({r['cite']})" for d, r in zip(v.glyph, rows)})
             return Outcome(prog, v, "allowlisted", "; ".join(cites))
         for row in known:
             if row.get("outcome") == "false-refusal" and row_matches_diags(row, prog, v.glyph, False):
@@ -1812,6 +1964,10 @@ def site_excerpt(text: str, prelude_lines: int) -> str:
 PRELUDE_END = 2 + len(PRELUDE.rstrip("\n").split("\n"))
 
 
+def prelude_end(p: Program) -> int:
+    return 2 + len(prelude_of(p).rstrip("\n").split("\n"))
+
+
 def report_failure(o: Outcome, full: bool) -> str:
     p, v = o.prog, o.verdict
     out = [
@@ -1820,7 +1976,7 @@ def report_failure(o: Outcome, full: bool) -> str:
         f"  repro: python3 scripts/fuzz_inference.py --seed {p.seed} --only {p.index}",
         f"  signature: {p.signature_text()}",
         "  program" + (":" if full else " (the fixed prelude is omitted; --only prints it whole):"),
-        numbered(p.glyph) if full else site_excerpt(p.glyph, PRELUDE_END),
+        numbered(p.glyph) if full else site_excerpt(p.glyph, prelude_end(p)),
         "  Glyph (check --no-tsc):",
         show_diags(v.glyph),
         f"  tsc --strict (on the {'emitted program' if v.tsc_source == 'emitted' else 'projection, since Glyph emits nothing for a refused module'}):",
@@ -1837,7 +1993,7 @@ def report_failure(o: Outcome, full: bool) -> str:
     if v.plain_tsc is not None:
         out += ["  tsc --strict on the plain-TypeScript rendering:", show_diags(v.plain_tsc)]
     out += ["  projection (the declarations Glyph would judge, behind extern_ts):",
-            site_excerpt(p.projection, PRELUDE_END)]
+            site_excerpt(p.projection, prelude_end(p))]
     return "\n".join(out)
 
 
@@ -1846,11 +2002,12 @@ def report_failure(o: Outcome, full: bool) -> str:
 
 
 def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pathlib.Path | None,
-        cross_check: bool = False, known: list[dict] | None = None) -> list[Outcome]:
+        cross_check: bool = False, known: list[dict] | None = None, population: str = "main") -> list[Outcome]:
     allow = load_table(ALLOWLIST, "allow")
     if known is None:
-        known = load_table(KNOWN, "known")
-    progs = [generate(seed, i) for i in indexes]
+        known = load_table(KNOWN, known_key(population))
+    gen = generator(population)
+    progs = [gen(seed, i) for i in indexes]
     batches = [progs[i : i + BATCH] for i in range(0, len(progs), BATCH)]
     base = keep or pathlib.Path(tempfile.mkdtemp(prefix="glyph-inference-"))
     outcomes: list[Outcome] = []
@@ -1867,6 +2024,10 @@ def run(glyph: pathlib.Path, seed: int, indexes: list[int], jobs: int, keep: pat
     return outcomes
 
 
+def known_key(population: str) -> str:
+    return "known_int" if population == "int" else "known"
+
+
 def summarize(outcomes: list[Outcome]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for o in outcomes:
@@ -1874,21 +2035,22 @@ def summarize(outcomes: list[Outcome]) -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
-def check_control_coverage(seed: int, count: int) -> list[str]:
+def check_control_coverage(seed: int, count: int, population: str = "main") -> list[str]:
     """The control's programs are still generated by the CI seed, unchanged."""
     if not CONTROL.exists():
         return [f"{CONTROL.relative_to(ROOT)} is missing"]
     data = json.loads(CONTROL.read_text())
     problems = []
     for name, ctl in data["controls"].items():
-        if ctl["seed"] != seed:
+        if ctl["seed"] != seed or ctl.get("population", "main") != population:
             continue
+        gen = generator(population)
         for item in ctl["programs"]:
             i = item["index"]
             if i >= count:
                 problems.append(f"control {name}: program {i} is beyond --count {count}")
                 continue
-            if generate(seed, i).digest() != item["digest"]:
+            if gen(seed, i).digest() != item["digest"]:
                 problems.append(
                     f"control {name}: program {i} of seed {seed} is no longer the program the reverted "
                     f"build failed on (digest {item['digest']}); re-run --control {name} and update {CONTROL.name}"
@@ -1896,7 +2058,8 @@ def check_control_coverage(seed: int, count: int) -> list[str]:
     return problems
 
 
-def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path | None) -> int:
+def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path | None,
+            population: str = "main") -> int:
     """Run the seeded programs against a compiler with one shipped rule
     reverted, and against this tree's compiler. The control holds when some
     program the real compiler passes fails against the reverted one: the run
@@ -1924,8 +2087,8 @@ def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path 
                            cwd=tree / "glyph-compiler", check=True, env=env)
             binary = pathlib.Path(target or tree / "glyph-compiler" / "target") / "release" / "glyph"
         indexes = list(range(count))
-        base = {o.prog.index: o for o in run(real, seed, indexes, jobs, None)}
-        broken = run(binary, seed, indexes, jobs, None)
+        base = {o.prog.index: o for o in run(real, seed, indexes, jobs, None, population=population)}
+        broken = run(binary, seed, indexes, jobs, None, population=population)
         print(f"control {name}: this tree's compiler: {summarize(list(base.values()))}")
         print(f"control {name}: with {patch.name}:   {summarize(broken)}")
         new = [o for o in broken if o.fails and not base[o.prog.index].fails]
@@ -1939,7 +2102,7 @@ def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path 
             print()
         print(f"control {name}: ok. {len(new)} program(s) of seed {seed} pass against this tree's compiler "
               f"and fail against the reverted rule: {[o.prog.index for o in new]}")
-        print(json.dumps({"seed": seed, "programs": [{"index": o.prog.index, "digest": o.prog.digest()}
+        print(json.dumps({"seed": seed, "population": population, "programs": [{"index": o.prog.index, "digest": o.prog.digest()}
                                                      for o in new]}, indent=2))
         return 0
     finally:
@@ -1948,11 +2111,12 @@ def control(name: str, seed: int, count: int, jobs: int, prebuilt: pathlib.Path 
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def propose_known(seed: int, count: int, jobs: int) -> int:
+def propose_known(seed: int, count: int, jobs: int, population: str = "main") -> int:
     table = json.loads(KNOWN.read_text())
+    key = known_key(population)
     # Every row comes from a predicate (record 240), so the run sees no
     # known rows at all.
-    outcomes = run(glyph_bin.resolve(), seed, list(range(count)), jobs, None, known=[])
+    outcomes = run(glyph_bin.resolve(), seed, list(range(count)), jobs, None, known=[], population=population)
     rows, unmatched = [], []
     for o in outcomes:
         if not o.fails:
@@ -1977,26 +2141,39 @@ def propose_known(seed: int, count: int, jobs: int) -> int:
     if unmatched:
         print(f"{len(unmatched)} finding(s) match no rule. They get no row, so the run keeps failing on "
               "them until triage names their gap.")
-    if seed != CI_SEED or count != CI_COUNT:
+    if (seed, count) != ((INT_SEED, INT_COUNT) if population == "int" else (CI_SEED, CI_COUNT)):
         print("not the CI seed and count; the table was not rewritten.")
         return 1 if unmatched else 0
     lines = ",\n".join("    " + json.dumps(r) for r in rows)
-    head = {k: v for k, v in table.items() if k != "known"}
-    text = json.dumps(head, indent=2)[:-2] + ',\n  "known": [\n' + lines + "\n  ]\n}\n"
+    rest = [k for k in table if k not in ("_comment", "gaps", key)]
+    head = {k: table[k] for k in ("_comment", "gaps") if k in table}
+    text = json.dumps(head, indent=2)[:-2]
+    for k in rest:
+        text += f',\n  "{k}": [\n' + ",\n".join("    " + json.dumps(r) for r in table[k]) + ("\n  ]" if table[k] else "]")
+    text += f',\n  "{key}": [\n' + lines + ("\n  ]\n}\n" if rows else "]\n}\n")
+    if not rows:
+        text = text.replace(f'"{key}": [\n]', f'"{key}": []')
     json.loads(text)
     KNOWN.write_text(text)
     print(f"wrote {KNOWN.relative_to(ROOT)}")
     return 1 if unmatched else 0
 
 
+# A control that reverts a rule only one population exercises runs that one.
+CONTROL_POPULATION = {"g395": "int"}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--seed", type=int, default=CI_SEED)
-    ap.add_argument("--count", type=int, default=CI_COUNT)
+    ap.add_argument("--population", choices=("main", "int"), default="main",
+                    help="the main population (seed 236), or the `int` population of record 254 (seed 254)")
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--count", type=int, default=None)
     ap.add_argument("--only", type=str, help="comma-separated program indexes; prints each whole")
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     ap.add_argument("--keep", type=pathlib.Path, help="keep the generated projects in this directory")
-    ap.add_argument("--control", choices=("g659", "g675"), help="the broken-rule control: must FAIL")
+    ap.add_argument("--control", choices=("g659", "g675", "g395"),
+                    help="the broken-rule control: must FAIL (g395 runs the `int` population)")
     ap.add_argument("--control-bin", type=pathlib.Path,
                     help="with --control, a compiler already built with the control's patch applied")
     ap.add_argument("--report", type=pathlib.Path, help="write every outcome as JSON here")
@@ -2011,10 +2188,18 @@ def main() -> int:
     ap.add_argument("--print", dest="print_only", action="store_true",
                     help="print the program(s) --only names and their projections, and run nothing")
     args = ap.parse_args()
+    if args.control in CONTROL_POPULATION:
+        args.population = CONTROL_POPULATION[args.control]
+    is_int = args.population == "int"
+    if args.seed is None:
+        args.seed = INT_SEED if is_int else CI_SEED
+    if args.count is None:
+        args.count = INT_COUNT if is_int else CI_COUNT
+    gen = generator(args.population)
 
     if args.print_only:
         for i in [int(x) for x in (args.only or "0").split(",")]:
-            p = generate(args.seed, i)
+            p = gen(args.seed, i)
             print(f"// seed {args.seed}, program {i}\n// signature: {p.signature_text()}\n")
             print(p.glyph)
             print("// projection\n")
@@ -2022,10 +2207,10 @@ def main() -> int:
         return 0
 
     if args.control:
-        return control(args.control, args.seed, args.count, args.jobs, args.control_bin)
+        return control(args.control, args.seed, args.count, args.jobs, args.control_bin, args.population)
 
     if args.propose_known:
-        return propose_known(args.seed, args.count, args.jobs)
+        return propose_known(args.seed, args.count, args.jobs, args.population)
 
     if shutil.which("tsc") is None:
         print("tsc is not on PATH; this check compares Glyph with `tsc --strict` and cannot run without it.")
@@ -2037,7 +2222,7 @@ def main() -> int:
         indexes = [int(x) for x in args.only.split(",")]
     else:
         indexes = list(range(args.count))
-    outcomes = run(glyph, args.seed, indexes, args.jobs, args.keep, args.ts_cross_check)
+    outcomes = run(glyph, args.seed, indexes, args.jobs, args.keep, args.ts_cross_check, population=args.population)
     elapsed = time.time() - started
 
     failing = [o for o in outcomes if o.fails]
@@ -2053,15 +2238,16 @@ def main() -> int:
     counts = summarize(outcomes)
     agree = [o for o in outcomes if o.kind == "agree-refuse"]
     same = sum(1 for o in agree if o.detail.startswith("same-site"))
-    print(f"seed {args.seed}, {len(outcomes)} program(s) in {elapsed:.0f}s with {glyph}")
+    pop = " (int population)" if is_int else ""
+    print(f"seed {args.seed}{pop}, {len(outcomes)} program(s) in {elapsed:.0f}s with {glyph}")
     for k, n in counts.items():
         print(f"  {k:16} {n}")
     if agree:
         print(f"  both refuse at the same part of the program: {same} of {len(agree)}")
 
     problems = []
-    if not args.only and args.seed == CI_SEED:
-        problems = check_control_coverage(args.seed, args.count)
+    if not args.only and args.seed == (INT_SEED if is_int else CI_SEED):
+        problems = check_control_coverage(args.seed, args.count, args.population)
         for msg in problems:
             print(msg)
 

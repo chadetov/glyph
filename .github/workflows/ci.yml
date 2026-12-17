@@ -367,6 +367,16 @@ jobs:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
         run: python3 scripts/fuzz_inference.py
 
+      # The `int` population (record 254): `int` against `number` at whole,
+      # array and `Record` key slots, with its own seed, count and known
+      # rows. Its count is sized against this timeout: 5,000 programs ran in
+      # 0.86 of the main population's time for 5,000, measured side by side.
+      - name: Check int against tsc on generated programs
+        timeout-minutes: 5
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/fuzz_inference.py --population int
+
       # Skipped on an exact cache hit, with the save below: the restored cache
       # already is this key's cold build, so there is nothing new to save.
       #

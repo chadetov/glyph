@@ -1,5 +1,5 @@
 {
-  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule. `requires: binding-matches-tsc` holds a row to programs where Glyph's type for the call equals tsc's (record 237, choice 3). `requires: undecided-uncovered` holds a row to programs where hover on the call is undecided and tsc's own type for the call, read without the hover, is not a union of string literals the match's arms name in full (record 251).",
+  "_comment": "Glyph-only refusals scripts/fuzz_inference.py does not count as false refusals. A refusal is allowed only when every code it draws has a row here. A row names its code (`code`) or codes (`codes`), and `in_note` holds it to diagnostics whose note matches. Each row cites the decision that makes the rule Glyph's own; `when` narrows a row to programs whose signature matches (regular expressions over scripts/fuzz_inference.py's signature keys). Add a row only with the decision or Linus record that names the rule. `requires: binding-matches-tsc` holds a row to programs where Glyph's type for the call equals tsc's (record 237, choice 3). `requires: undecided-uncovered` holds a row to programs where hover on the call is undecided and tsc's own type for the call, read without the hover, is not a union of string literals the match's arms name in full (record 251).",
   "allow": [
     {
       "code": "E0218",
@@ -42,6 +42,19 @@
       "note": "A plain-dot read through the `Nullable` the callee's `-> Nullable<T>` declares, whatever `T` binds: the value may be null. tsc accepts it only where `any | null` collapses to `any`. The repair is `?.` with `??`.",
       "when": {
         "return": "nullable:.*"
+      }
+    },
+    {
+      "codes": [
+        "E0204",
+        "E0211"
+      ],
+      "in_note": "^a `Record`'s key type must match exactly\\. `(int|number)` and `(int|number)` are different key types",
+      "cite": "D30, D31, record 254",
+      "note": "`Record<int, V>` against `Record<number, V>`, in either direction: as a `Record` key, `int` and `number` are two key domains under D30's invariance rule (D31 as amended in 0.1.232). tsc accepts both, since `int` is `number` to it. Counted only in the `int` population, and only in a program with a `Record<T, number>` slot, return or declared site; the note must name `int` and `number`, so no other key mismatch is admitted.",
+      "when": {
+        "population": "int",
+        "domain": "record"
       }
     }
   ]

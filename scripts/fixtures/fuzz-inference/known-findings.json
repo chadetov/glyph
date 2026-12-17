@@ -1,5 +1,5 @@
 {
-  "_comment": "Findings scripts/fuzz_inference.py reproduces that are open gaps, one row per program of the CI seed (seed 236, 5000 programs), keyed by the digest of the generated program (record 237, section 4). A row keyed by digest cannot absorb a new failure of the same mechanism. `outcome` is `false-refusal` (Glyph refuses, tsc accepts), `disagreement` (Glyph silent with a decided type, tsc refuses) or `unbound` (Glyph silent, hover answers the callee's own parameter). The release that ships a gap deletes its rows, and the run then proves the fix. The rows are written by `scripts/fuzz_inference.py --propose-known`, which assigns each finding its gap by records 238, 239 and 240's rules and refuses to write when a finding matches none; a row naming two gaps needs both fixed. Regenerating the table after a grammar change is a triage, reviewed like records 237 to 240.",
+  "_comment": "Findings scripts/fuzz_inference.py reproduces that are open gaps, one row per program of the CI seed (seed 236, 5000 programs), keyed by the digest of the generated program (record 237, section 4). A row keyed by digest cannot absorb a new failure of the same mechanism. `outcome` is `false-refusal` (Glyph refuses, tsc accepts), `disagreement` (Glyph silent with a decided type, tsc refuses) or `unbound` (Glyph silent, hover answers the callee's own parameter). The release that ships a gap deletes its rows, and the run then proves the fix. The rows are written by `scripts/fuzz_inference.py --propose-known`, which assigns each finding its gap by records 238, 239 and 240's rules and refuses to write when a finding matches none; a row naming two gaps needs both fixed. Regenerating the table after a grammar change is a triage, reviewed like records 237 to 240. `known_int` holds the `int` population's rows (seed 254, `--population int`, record 254), keyed and written the same way.",
   "gaps": {
     "G721": "A type parameter inside the return keeps a written literal tsc widens.",
     "G724": "An object literal given to a record-alias slot (`Box<T>`) binds nothing from its fields.",
@@ -263,5 +263,6 @@
     {"gap": "G744", "outcome": "disagreement", "seed": 236, "index": 4808, "digest": "58cc4d525622c6e6"},
     {"gap": "G744, G724", "outcome": "disagreement", "seed": 236, "index": 379, "digest": "d3a13d28b32a786f"},
     {"gap": "G744, G724", "outcome": "false-refusal", "seed": 236, "index": 2992, "digest": "7ed5cb3dd4da6b87"}
-  ]
+  ],
+  "known_int": []
 }

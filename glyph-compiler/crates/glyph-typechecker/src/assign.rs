@@ -9217,6 +9217,11 @@ impl Assigner<'_> {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
+            bound_refuses: Box::new(move |key, t| {
+                let one: Subst = HashMap::from([(key.clone(), t.clone())]);
+                self.instantiated_bound(key, &one)
+                    .is_some_and(|(_, applied)| self.assign_incompatible(t, &applied))
+            }),
             fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
             accepts: Box::new(move |found, expected| {
                 found == expected
@@ -16320,6 +16325,15 @@ impl Candidates {
         if let Some(i) = supertype {
             let c = &reduced[i].0;
             if contra_undecided || contra.iter().any(|t| fits(c, t)) {
+                // G745 (D92, record 251), `getInferredType`'s constraint
+                // branch: a covariant choice its bound refuses falls back to
+                // the contravariant inference, and where every contravariant
+                // candidate is undecided that is `tsc`'s `any`, which any
+                // bound takes. The parameter is undecided, and D72 judges
+                // nothing at the call.
+                if contra.is_empty() && (reads.bound_refuses)(key, c) {
+                    return Choice::Undecided;
+                }
                 return Choice::Bound(c.clone());
             }
         }
@@ -16392,6 +16406,8 @@ struct BinderReads<'a> {
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
     nullable: Box<dyn Fn(&Ty) -> Option<Ty> + 'a>,
+    /// Whether a parameter's bound (D72) refuses a binding.
+    bound_refuses: Box<dyn Fn(&ParamKey, &Ty) -> bool + 'a>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
 }
@@ -32711,5 +32727,55 @@ pub fn f() -> number {
         assert!(diags[1].2.contains("expected `Mode`, found `Other`"), "{diags:?}");
         assert!(diags[5].2.contains("expected `string`, found `number`"), "{diags:?}");
         assert!(diags[6].2.contains("expected `string`, found `Array<string>`"), "{diags:?}");
+    }
+
+    const G745_DECLS: &str = "module x\n\
+         import std/nullable\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Rec = { name: string, }\n\
+         type Loose = extern_ts(\"any\")\n\
+         const SEED: string = \"q\"\n\
+         type Seed = typeof SEED\n\
+         fn g<T: Mode>(p0: fn(T) -> void, p1: T, p2: T) -> T {\n  return p1\n}\n\
+         fn gn<T: Mode>(p0: fn(T) -> void, p1: T, p2: T) -> Nullable<T> {\n  return nullable.of(p1)\n}\n\
+         fn g2<T: Mode>(p1: T, p2: T) -> T {\n  return p1\n}\n";
+
+    /// G745 (D92 as record 251 amends it), probes P14 to P16. A covariant
+    /// choice its bound refuses falls back to the contravariant inference,
+    /// as `tsc`'s `getInferredType` does; where every contravariant
+    /// candidate is undecided that is `tsc`'s `any`, so the parameter is
+    /// undecided and nothing at the call is refused. Each was E0211
+    /// "expected `Mode`, found `Rec`" on 0.1.230. A `typeof` callback
+    /// parameter reads as undecided too (P16), where `tsc` has `string` and
+    /// refuses, so that call is left to `tsc`.
+    #[test]
+    fn an_undecided_callback_takes_a_binding_its_bound_refuses() {
+        let src = format!(
+            "{G745_DECLS}\
+             pub fn p14(r: Rec, u: unknown) -> number {{\n  let k = gn(fn(x: Loose) {{ }}, r, u)\n  return 1\n}}\n\
+             pub fn p15(r: Rec, u: unknown) -> number {{\n  let k: number = g(fn(x: Loose) {{ }}, r, u)\n  return k\n}}\n\
+             pub fn p16(r: Rec, u: unknown) -> number {{\n  let k = g(fn(x: Seed) {{ }}, r, u)\n  return 1\n}}\n"
+        );
+        assert_eq!(r251_diags(&src), vec![], "{:?}", r251_diags(&src));
+        assert_eq!(crate::display_ty(&object_ty(&src, "gn(fn(x: Loose) { }, r, u)")), "Nullable<?>");
+    }
+
+    /// G745's controls (C9, C10). A decided contravariant candidate, a
+    /// covariant choice the bound takes, and a call with no callback keep
+    /// 0.1.230's verdicts, each one `tsc` makes.
+    #[test]
+    fn a_bound_still_refuses_where_a_callback_is_decided() {
+        let src = format!(
+            "{G745_DECLS}\
+             pub fn c9a(r: Rec, u: unknown) -> number {{\n  let k = g(fn(x: Mode) {{ }}, r, u)\n  return 1\n}}\n\
+             pub fn c9b(r: Rec, u: unknown) -> number {{\n  let k = g2(r, u)\n  return 1\n}}\n\
+             pub fn c9c(m: Mode) -> number {{\n  let k: number = g(fn(x: Loose) {{ }}, m, m)\n  return k\n}}\n\
+             pub fn c10(r: Rec, u: unknown) -> number {{\n  let k = g(fn(x: Rec) {{ }}, r, u)\n  return 1\n}}\n"
+        );
+        let codes = r251_codes(&src);
+        for needle in ["g(fn(x: Mode)", "g2(r, u)", "g(fn(x: Loose) { }, m, m)", "g(fn(x: Rec)"] {
+            assert!(codes.iter().any(|(l, _)| *l == line_of(&src, needle)), "{needle}: {:?}", r251_diags(&src));
+        }
+        assert!(codes.contains(&(line_of(&src, "g(fn(x: Loose) { }, m, m)"), "E0204")), "{:?}", r251_diags(&src));
     }
 }

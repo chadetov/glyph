@@ -128,8 +128,6 @@
     "The design": "设计",
     "The four pillars and what was left out on purpose": "四大支柱，以及有意没有做的部分",
     "Glyph vs Effect": "Glyph 与 Effect 对比",
-    "Why not ReScript, Gleam or Elm?": "为什么不用 ReScript、Gleam 或 Elm？",
-    "Three typed languages that compile to JavaScript": "三种编译为 JavaScript 的类型化语言",
     "A language and a library, compared": "一门语言和一个库的比较",
     "Glyph vs tooled TypeScript": "Glyph 与配齐工具链的 TypeScript 对比",
     "What strict tsc, zod and eslint still let through": "严格模式的 tsc、zod 和 eslint 仍会放过的问题",
@@ -142,7 +140,6 @@
     "Questions engineers ask, with worked examples": "工程师常问的问题，附完整示例",
     "Contribute": "参与贡献",
     "How the compiler is built and how to help": "编译器的实现方式，以及如何参与",
-    "Reference": "参考",
     "Language reference": "语言参考",
     "The full spec, on GitHub": "完整规范，在 GitHub 上",
     "llms.txt for agents": "面向智能体的 llms.txt",
@@ -168,7 +165,11 @@
     "Ask the compiler": "询问编译器",
     "Look up a symbol, a type or a change before editing": "编辑前先查询符号、类型或改动的影响",
     "The four pillars": "四大支柱",
-    "Verifiability, greppability, abstraction, diff stability": "可验证性、可检索性、抽象、稳定的 diff"
+    "Verifiability, greppability, abstraction, diff stability": "可验证性、可检索性、抽象、稳定的 diff",
+    "Diary": "日志",
+    "How each decision was made, and what it cost": "每个决策是怎么做出的，付出了什么代价",
+    "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc、Flow、ReScript、Elm、Dart 等，逐一对比",
+    "TypeScript alternatives compared": "TypeScript 替代方案对比"
   },
   "subnav": {
     "/answers/ai-authoring/": "AI 编写的代码",
@@ -209,6 +210,7 @@
     "/answers/vs-tooled-ts/": "为什么不用配齐工具的 TS",
     "/answers/human-value/": "不用 AI 时",
     "Working with an agent": "与智能体协作",
-    "/answers/imports/": "你的库"
+    "/answers/imports/": "你的库",
+    "/answers/banned-imports/": "受保护的库"
   }
 }

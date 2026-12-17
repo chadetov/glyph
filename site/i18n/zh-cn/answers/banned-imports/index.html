@@ -1,0 +1,109 @@
+---
+title: 能禁止智能体直接导入原始库吗？ · Glyph
+description: 在 package.json 里禁用一个导入路径，并写明应该改用的模块。导入它就是编译错误，错误会指向你的封装模块，extern_ts 里的导入也一样。
+source_hash: a03902e981f8194c
+prev: /answers/generated-docs/ | &larr; 上一篇 | 智能体读的文档是生成的，还是手写的、已经过时的？
+next: /answers/tooling/ | 下一篇 &rarr; | 编辑器、调试和报错的体验如何？
+---
+      <p class="q-eyebrow">26 &middot; 受保护的库</p>
+      <h1 class="q-title">我们已经有封装了，能阻止智能体直接导入原始库吗？</h1>
+
+      <p class="short-answer">
+        能。在 <code>package.json</code> 的 <code>glyph.banned_imports</code> 下列出这个导入路径，并写明应该改用的模块。在其他任何地方导入它，Glyph 都会报错 <code>E0115</code>，帮助信息会写出你的封装模块。这项检查在 <code>glyph check</code>、<code>glyph build</code>、编辑器和 MCP 服务器里都会运行。
+      </p>
+
+      <figure class="ak-hero" id="see-it">
+        <div class="two-up">
+        <div class="code">
+          <span class="cap">package.json</span>
+<pre>"glyph": {
+  "src": "src",
+  "banned_imports": {
+    "axios": {
+      "use": "http/client",
+      "reason": "requests go through the
+                 retry and auth wrapper"
+    }
+  }
+}</pre>
+        </div>
+        <div class="code">
+          <span class="cap">glyph check</span>
+<pre>[E0115] Error: import: `axios` is banned
+in this project: requests go through the
+retry and auth wrapper
+ 3 │ import axios { default as ax }
+   │        ──┬──
+Help: import `http/client` instead;
+`glyph query exports --module http/client`
+lists what it offers.</pre>
+        </div>
+        </div>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>规则写在项目自己的清单文件里，错误信息会告诉你应该改写成什么。</span></figcaption>
+      </figure>
+
+      <h2 class="ak-h" id="why-it-matters">为什么这很重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        大多数代码库里都有几个库只应该按一种方式使用。HTTP 客户端要经过一个负责重试和附加认证的封装。数据库驱动要经过查询层。原始文件访问要经过存储模块，这样测试才能替换它。
+      </p>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>人在第一次代码评审时就会学到这一点。智能体学不到。它见过上千个项目直接调用 <code>axios</code>，所以它也这么写。结果能编译，能通过测试，却跳过了重试逻辑。禁用规则把这条约定变成编译错误，智能体会在同一个循环里读到它，和其他错误一样。</p></div>
+
+      <h2 class="ak-h" id="what-you-write">怎么写<a class="ak-anchor" href="#what-you-write" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        每一项把一个被禁用的导入路径映射到替代模块，可以附带原因，也可以附带仍然允许使用它的模块列表。
+      </p>
+      <div class="code">
+        <span class="cap">package.json</span>
+<pre>"banned_imports": {
+  "axios":  { "use": "http/client", "reason": "requests go through the retry and auth wrapper" },
+  "std/fs": { "use": "storage", "allow_in": ["storage", "migrations/"] }
+}</pre>
+      </div>
+      <ul class="ak-cards">
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>键覆盖它下面的路径</b><code>axios</code> 同时禁用 <code>axios/lib/core</code>，但不禁用 <code>axios-retry</code>。键可以是 npm 包、<code>std/</code> 模块，也可以是你自己的模块。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>封装模块可以使用它</b><code>use</code> 指定的模块始终可以导入被禁用的路径。<code>allow_in</code> 可以再加入其他模块，以 <code>/</code> 结尾的项覆盖整个目录。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg></span><b>帮助信息告诉你该怎么做</b>它写出替代模块，以及列出该模块导出内容的查询。它不提 <code>allow_in</code>，因为告诉智能体怎么解除禁用，禁用就失去了意义。</li>
+      </ul>
+
+      <h2 class="ak-h" id="the-escape-hatch-is-covered">逃生舱也在覆盖范围内<a class="ak-anchor" href="#the-escape-hatch-is-covered" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>extern_ts</code> 让模块直接写原始 TypeScript，所以它是绕过禁用最明显的办法。在 <code>extern_ts</code> 代码体里用引号写出同一个模块说明符，同样是 <code>E0115</code>：
+      </p>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>let ax = extern_ts("require('axios')")   <span class="add">// E0115</span></pre>
+      </div>
+      <p>如果这个包也没有安装，<code>E0115</code> 是唯一的错误。通常的“无法解析导入”会让智能体去安装它，这是错误的建议。</p>
+
+      <h2 class="ak-h" id="typos-fail-loudly">拼写错误会明确报错<a class="ak-anchor" href="#typos-fail-loudly" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        <code>glyph</code> 键是封闭的 schema。未知的键或字段会报错 <code>E0116</code>，错误报在 <code>package.json</code> 里那个键的位置，并附带 JSON 路径。所以写成 <code>banned_import</code> 或 <code>alow_in</code> 不会悄悄关掉一条策略。
+      </p>
+      <div class="code">
+        <span class="cap">glyph check</span>
+<pre>[E0116] Error: config: `glyph.banned_imports.axios.alow_in` is not a field
+Glyph reads (known: `use`, `reason`, `allow_in`); did you mean `allow_in`?</pre>
+      </div>
+      <p><code>use</code> 没有指向任何模块、<code>use</code> 本身被禁用、<code>allow_in</code> 中的项指向不存在的模块，这些也都是 <code>E0116</code>。完整说明见<a href="https://github.com/chadetov/glyph/blob/main/docs/guide/configuration.md">配置指南</a>。</p>
+
+      <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <div class="ak-status">
+        <section class="ak-st today" aria-labelledby="st-today">
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>E0115</code> 和 <code>E0116</code> 在 <code>glyph check</code>、<code>glyph build</code>、语言服务器和 MCP 的 <code>glyph_diagnostics</code> 工具中都会报告。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>package.json</code> 改动后，编辑器和 MCP 服务器会重新读取它，不需要重启。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">带有自己标记的嵌套项目由它自己的键管理。禁用规则不会继承。</span></span></li>
+          </ul>
+        </section>
+
+        <section class="ak-st next" aria-labelledby="st-next">
+          <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 它的边界</h3>
+          <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在原始 TypeScript 里计算出来的模块说明符（<code>extern_ts("require(name)")</code>）检查不到。可以用 <code>grep extern_ts</code> 审查这些代码。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">混合项目中手写的 <code>.ts</code> 文件，以及 npm 代码自己导入这个包，都不在 Glyph 编译的范围内。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">无法解析的 <code>package.json</code> 不算项目标记，所以其中的禁用规则不生效。把这种情况改为报错的工作已经登记。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">目前还没有查询能列出一个项目的禁用规则。智能体要读 <code>package.json</code>，或者在遇到 <code>E0115</code> 时才知道。对应的查询命令已经登记。</span></span></li>
+          </ul>
+        </section>
+      </div>

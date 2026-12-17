@@ -1,0 +1,302 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "maintainers/index.html",
+  "locale": "zh-cn",
+  "source_hash": "6eae48f8bb3362f6",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Who maintains Glyph: governance and security · Glyph",
+      "tr": "谁在维护 Glyph：治理与安全 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Who maintains Glyph, what happens if the lead steps away, how decisions are made, how to report a security issue, and how releases and deprecations work.",
+      "tr": "谁在维护 Glyph，负责人离开后会怎样，决策如何做出，如何报告安全问题，以及版本发布和弃用如何进行。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "接下来去哪里"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "推荐"
+    },
+    {
+      "id": "ns./teams/.title",
+      "kind": "ns.title",
+      "en": "For teams",
+      "tr": "面向团队"
+    },
+    {
+      "id": "ns./teams/.desc",
+      "kind": "ns.desc",
+      "en": "What the compiler guarantees, what adopting it costs, and how you get out.",
+      "tr": "编译器保证什么，引入它的成本是什么，以及如何退出。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Read it",
+      "tr": "阅读"
+    },
+    {
+      "id": "ns./contribute/.title",
+      "kind": "ns.title",
+      "en": "Contribute",
+      "tr": "参与贡献"
+    },
+    {
+      "id": "ns./contribute/.desc",
+      "kind": "ns.desc",
+      "en": "How the compiler is built, and how issues and pull requests work.",
+      "tr": "编译器是怎么实现的，issue 和 pull request 如何处理。"
+    },
+    {
+      "id": "ns./versions/.title",
+      "kind": "ns.title",
+      "en": "Release notes",
+      "tr": "版本说明"
+    },
+    {
+      "id": "ns./versions/.desc",
+      "kind": "ns.desc",
+      "en": "Every release, with the Breaking ones marked.",
+      "tr": "每个版本，并标出哪些是 Breaking。"
+    },
+    {
+      "id": "h-01ff0f89",
+      "kind": "html",
+      "en": "Who maintains it",
+      "tr": "谁在维护"
+    },
+    {
+      "id": "h-c6dc0740",
+      "kind": "html",
+      "en": "Who maintains Glyph, and what happens if they stop",
+      "tr": "谁在维护 Glyph，如果他们停下来会怎样"
+    },
+    {
+      "id": "h-cceb46a8",
+      "kind": "html",
+      "en": "One person maintains Glyph today: the project lead, who handles the language design, the compiler and the releases. If the project stopped, the TypeScript your builds emitted would keep compiling with <code>tsc</code> and no Glyph dependency, and the MIT or Apache-2.0 licence lets anyone fork it.",
+      "tr": "目前 Glyph 由一个人维护：项目负责人，负责语言设计、编译器和版本发布。如果项目停止，你的构建生成的 TypeScript 仍然可以用 <code>tsc</code> 编译，不依赖 Glyph。MIT 或 Apache-2.0 许可证允许任何人 fork 它。"
+    },
+    {
+      "id": "h-57a69bb3",
+      "kind": "html",
+      "en": "Maintainer",
+      "tr": "维护者"
+    },
+    {
+      "id": "h-024dc204",
+      "kind": "html",
+      "en": "Area",
+      "tr": "方面"
+    },
+    {
+      "id": "h-f911e414",
+      "kind": "html",
+      "en": "GitHub",
+      "tr": "GitHub"
+    },
+    {
+      "id": "h-45532041",
+      "kind": "html",
+      "en": "Project lead",
+      "tr": "项目负责人"
+    },
+    {
+      "id": "h-afa4258b",
+      "kind": "html",
+      "en": "Language design, compiler, releases",
+      "tr": "语言设计、编译器、版本发布"
+    },
+    {
+      "id": "h-7ec4768c",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov\">@chadetov</a>",
+      "tr": "<a href=\"https://github.com/chadetov\">@chadetov</a>"
+    },
+    {
+      "id": "h-cb90af29",
+      "kind": "html",
+      "en": "That table is <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>, and this page says what it and the other project documents commit to. Maintainers review and merge pull requests, triage issues, shepherd RFCs, cut releases and uphold the <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">Code of Conduct</a>.",
+      "tr": "这张表就是 <a href=\"https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md\">MAINTAINERS.md</a>，本页说明它和其他项目文档承诺了什么。维护者负责审查和合并 pull request、分类 issue、推进 RFC、发布版本，并维护<a href=\"https://github.com/chadetov/glyph/blob/main/.github/CODE_OF_CONDUCT.md\">行为准则</a>。"
+    },
+    {
+      "id": "h-07b012fa",
+      "kind": "html",
+      "en": "The bus factor",
+      "tr": "巴士系数"
+    },
+    {
+      "id": "h-c4a9d658",
+      "kind": "html",
+      "en": "The bus factor is one. Growing the maintainer list is a stated goal, but it has not happened yet. Three things limit what a stalled project would cost you:",
+      "tr": "巴士系数是一。扩大维护者名单是明确的目标，但还没有实现。有三点限制了项目停滞会给你带来的代价："
+    },
+    {
+      "id": "h-4228b514",
+      "kind": "html",
+      "en": "The output is yours. <code>glyph build</code> writes plain TypeScript that passes <code>tsc --strict</code>, and you commit it. Without Glyph, your code keeps building with <code>tsc</code>.",
+      "tr": "输出归你所有。<code>glyph build</code> 写出能通过 <code>tsc --strict</code> 的普通 TypeScript，由你提交。没有 Glyph，你的代码仍然可以用 <code>tsc</code> 构建。"
+    },
+    {
+      "id": "h-d4fc547b",
+      "kind": "html",
+      "en": "The licence is MIT or Apache-2.0, at your option, so anyone can fork the compiler and continue it.",
+      "tr": "许可证是 MIT 或 Apache-2.0，由你选择，所以任何人都可以 fork 编译器并继续开发。"
+    },
+    {
+      "id": "h-bf5a78c0",
+      "kind": "html",
+      "en": "<code>glyph init</code> pins the compiler to an exact version, and published npm versions are never yanked, so a build you have today keeps the compiler it was tested with.",
+      "tr": "<code>glyph init</code> 把编译器固定到确切的版本，已发布的 npm 版本永远不会被撤回，所以你现在的构建会一直使用测试时的那个编译器。"
+    },
+    {
+      "id": "h-755ccd79",
+      "kind": "html",
+      "en": "If the lead steps away",
+      "tr": "如果负责人离开"
+    },
+    {
+      "id": "h-f665ce30",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> treats the repository, the <code>glyphlang.io</code> domain and the npm org as project assets rather than personal ones. Today one maintainer holds access to all three, and adding a second maintainer with access is the first step of the succession plan. Once there is more than one maintainer, the others choose a new lead by majority vote if the lead becomes unavailable. Until then, continuity rests on the emitted TypeScript, the licence, and the fact that published npm versions are never removed.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/GOVERNANCE.md\">GOVERNANCE.md</a> 把仓库、<code>glyphlang.io</code> 域名和 npm 组织视为项目资产，而非个人资产。目前一位维护者持有这三者的访问权限。继任计划的第一步是增加第二位有访问权限的维护者。有了不止一位维护者之后，如果负责人无法履职，其他维护者以多数票选出新的负责人。在那之前，延续性依靠生成的 TypeScript、许可证，以及已发布的 npm 版本永远不会被删除这一事实。"
+    },
+    {
+      "id": "h-4b96a19f",
+      "kind": "html",
+      "en": "Maintainers are added by invitation from the existing ones, on a record of good contributions and reviews and agreement with the project's direction. There is no quota. If you have been contributing and want to help maintain it, open a thread in <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a>.",
+      "tr": "新维护者由现有维护者邀请加入，依据是良好的贡献和审查记录，以及对项目方向的认同。没有名额限制。如果你一直在贡献并想参与维护，请在 <a href=\"https://github.com/chadetov/glyph/discussions\">Discussions</a> 中发起讨论。"
+    },
+    {
+      "id": "h-8ce529e1",
+      "kind": "html",
+      "en": "How decisions are made",
+      "tr": "决策如何做出"
+    },
+    {
+      "id": "h-1a0bfee0",
+      "kind": "html",
+      "en": "The model is a project lead with the final say on language design and direction, and review, triage and merging shared among the maintainers. The stated intent is to move toward a steering council as the contributor base grows.",
+      "tr": "模式是：项目负责人对语言设计和方向有最终决定权，审查、分类和合并由维护者共同承担。明确的意图是随着贡献者增多，逐步转向指导委员会。"
+    },
+    {
+      "id": "h-24283d00",
+      "kind": "html",
+      "en": "Bug fixes, docs, diagnostics, examples and tooling go through ordinary pull-request review. Three CI checks must pass before anything merges: version consistency, the test suite with the examples type-checked, and the site's links, HTML and sub-nav. Reviews are not required. GitHub does not let authors approve their own pull requests, so with one maintainer a required review would block every merge or need an admin bypass. That is the first setting to revisit when a second maintainer arrives.",
+      "tr": "bug 修复、文档、诊断信息、示例和工具走普通的 pull request 审查。合并前必须通过三项 CI 检查：版本一致性、测试套件（含示例的类型检查），以及网站的链接、HTML 和子导航。不要求审查批准。GitHub 不允许作者批准自己的 pull request，所以只有一位维护者时，强制审查会阻塞每次合并，或者需要管理员绕过。有第二位维护者加入时，这是第一个要重新考虑的设置。"
+    },
+    {
+      "id": "h-35269639",
+      "kind": "html",
+      "en": "A change to the language's syntax or semantics goes through the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC process</a>: a written proposal, public discussion, and a maintainer decision recorded on the RFC. The <a href=\"/design/\">four pillars</a> are the criteria, and \"the constraint is the point\" is a valid reason to decline. A proposal that reopens the abandoned, annotation-heavy direction starts from a presumption of no.",
+      "tr": "对语言语法或语义的改动要走 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/rfcs/README.md\">RFC 流程</a>：书面提案、公开讨论，以及记录在 RFC 上的维护者决定。<a href=\"/design/\">四大支柱</a>是评判标准，“约束本身就是目的”是拒绝提案的正当理由。重新开启已放弃的、注解繁重的方向的提案，默认答案是否定的。"
+    },
+    {
+      "id": "h-8116a2ff",
+      "kind": "html",
+      "en": "When maintainers disagree, the proposal stays open for at least a week so every objection is answered in writing. If there is still no consensus, the lead decides and records the reasoning on the issue or RFC. A contested language change defaults to not shipping, because reversing a released syntax decision is expensive.",
+      "tr": "维护者意见不一致时，提案至少保持开放一周，让每条反对意见都得到书面回复。如果仍然没有共识，由负责人决定，并在 issue 或 RFC 上记录理由。有争议的语言改动默认不发布，因为撤回已发布的语法决定代价很高。"
+    },
+    {
+      "id": "h-eab62bcf",
+      "kind": "html",
+      "en": "A change to the governance document is itself an RFC, and its history is in the repository.",
+      "tr": "对治理文档的改动本身也是一个 RFC，它的历史记录在仓库中。"
+    },
+    {
+      "id": "h-eeb107fe",
+      "kind": "html",
+      "en": "Reporting a security issue",
+      "tr": "报告安全问题"
+    },
+    {
+      "id": "h-d1c8dbf5",
+      "kind": "html",
+      "en": "Report it privately, through a <a href=\"https://github.com/chadetov/glyph/security/advisories/new\">private security advisory</a> on the repository, or by email to <code>security@glyphlang.io</code> with a description, the affected version and a reproducer if you have one. Please don't open a public issue until it has been triaged and a fix is available.",
+      "tr": "请私下报告：通过仓库上的<a href=\"https://github.com/chadetov/glyph/security/advisories/new\">私密安全公告</a>，或发邮件到 <code>security@glyphlang.io</code>，附上描述、受影响的版本，如果有的话再附上复现方法。在问题完成分类并有修复可用之前，请不要提交公开 issue。"
+    },
+    {
+      "id": "h-b3e57a84",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> promises an acknowledgement within a few days and an assessment of severity and affected versions. A fix is released as promptly as the severity warrants and named in the <a href=\"/versions/\">release notes</a>. You get credit in the advisory unless you would rather stay anonymous.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/.github/SECURITY.md\">SECURITY.md</a> 承诺在几天内确认收到，并评估严重程度和受影响的版本。修复会按严重程度尽快发布，并写进<a href=\"/versions/\">版本说明</a>。除非你希望匿名，公告中会注明你的贡献。"
+    },
+    {
+      "id": "h-85d00af1",
+      "kind": "html",
+      "en": "In scope: the compiler and CLI (<code>@glyphlang/glyph</code> and its platform packages), the bundled standard-library runtime, <code>glyph gen</code>, and any way Glyph could emit unsafe TypeScript or run untrusted input during a build. Out of scope: vulnerabilities in npm packages you install yourself, which go upstream, and issues that need an already compromised developer machine. Published npm packages carry provenance attestations, and CI fails when the Cargo version and the npm package versions disagree.",
+      "tr": "范围内：编译器和 CLI（<code>@glyphlang/glyph</code> 及其平台包）、内置的标准库运行时、<code>glyph gen</code>，以及 Glyph 可能生成不安全的 TypeScript 或在构建期间运行不可信输入的任何途径。范围外：你自己安装的 npm 包中的漏洞（应报告给上游），以及需要开发者机器已经被攻破的问题。已发布的 npm 包带有来源证明（provenance attestation），Cargo 版本与 npm 包版本不一致时 CI 会失败。"
+    },
+    {
+      "id": "h-c5371647",
+      "kind": "html",
+      "en": "Release cadence",
+      "tr": "发布节奏"
+    },
+    {
+      "id": "h-e9c92a45",
+      "kind": "html",
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "工作合入后就发布版本，0.1.x 版本线推进得很快。次版本号升级（0.2.0、0.3.0）标志着达到一个里程碑。每个版本都是一个触发发布工作流的 <code>v*</code> git 标签，所以 npm 版本和打标签的源代码始终一致。如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。<a href=\"/teams/\">团队页面</a>说明了这在实践中意味着什么，<a href=\"/versions/\">版本说明</a>列出了每个版本。"
+    },
+    {
+      "id": "h-5acfe848",
+      "kind": "html",
+      "en": "Deprecation policy",
+      "tr": "弃用策略"
+    },
+    {
+      "id": "h-cc9b4fee",
+      "kind": "html",
+      "en": "When a construct or a standard-library name is going away:",
+      "tr": "当某个语法结构或标准库名称要被移除时："
+    },
+    {
+      "id": "h-0bfea5d7",
+      "kind": "html",
+      "en": "A release marks it deprecated with a warning that names the replacement, and the release notes say so.",
+      "tr": "某个版本会把它标记为已弃用，给出写明替代项的警告，版本说明中也会写明。"
+    },
+    {
+      "id": "h-ea2e969b",
+      "kind": "html",
+      "en": "It keeps working for at least one more 0.1.x release after the warning first appears, so you can upgrade first and fix the warning afterwards.",
+      "tr": "警告首次出现后，它至少在下一个 0.1.x 版本中继续可用，所以你可以先升级，再修复警告。"
+    },
+    {
+      "id": "h-0b4e37e5",
+      "kind": "html",
+      "en": "Where the migration is mechanical, <code>glyph fmt</code> or a codemod does the rewrite.",
+      "tr": "如果迁移是机械性的，由 <code>glyph fmt</code> 或 codemod 完成改写。"
+    },
+    {
+      "id": "h-7623b119",
+      "kind": "html",
+      "en": "The policy covers names being removed. It does not cover new diagnostics: before 1.0 a release may reject code that compiled before, with no deprecation window, because catching a latent bug is usually the point of the change. After 1.0 the windows lengthen, and a breaking language change needs a major version. <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a> has the full pre-1.0 policy.",
+      "tr": "这项策略针对被移除的名称，不针对新的诊断。在 1.0 之前，一个版本可以拒绝之前能编译的代码，没有弃用期，因为发现潜在 bug 通常正是这次改动的目的。1.0 之后弃用期会延长，破坏性的语言改动需要主版本号升级。完整的 1.0 前策略见 <a href=\"https://github.com/chadetov/glyph/blob/main/docs/stability.md\">docs/stability.md</a>。"
+    },
+    {
+      "id": "h-0932a559",
+      "kind": "html",
+      "en": "Who uses it",
+      "tr": "谁在使用"
+    },
+    {
+      "id": "h-7d41a031",
+      "kind": "html",
+      "en": "No company or production deployment is documented, and there are no case studies yet. Two applications by authors with no connection to the project have been read and recorded in the repository: <a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>, a tic-tac-toe game whose engine, HTTP server and terminal client are Glyph, and <a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>, a React Kanban board whose domain core is 292 lines of Glyph imported by hand-written TSX under Vite. What each one found is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">gap log</a>.",
+      "tr": "目前没有任何公司或生产部署的记录，也还没有案例研究。有两个与项目无关的作者写的应用，已经被阅读并记录在仓库中：<a href=\"https://github.com/canpolatoral/glyph-hello\">glyph-hello</a>，一个井字棋游戏，引擎、HTTP 服务器和终端客户端都用 Glyph 写成；<a href=\"https://github.com/yildizadem/glyph-kanban\">glyph-kanban</a>，一个 React 看板，领域核心是 292 行 Glyph，由 Vite 下手写的 TSX 导入。各自发现的问题记录在<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">缺口日志</a>中。"
+    }
+  ]
+}

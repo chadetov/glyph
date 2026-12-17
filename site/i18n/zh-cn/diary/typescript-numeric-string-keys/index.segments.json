@@ -1,0 +1,440 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/typescript-numeric-string-keys/index.html",
+  "locale": "zh-cn",
+  "source_hash": "efdce863a3ca1b3d",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why TypeScript accepts v[\"1e+21\"] and rejects v[\"1e21\"] · Glyph",
+      "tr": "为什么 TypeScript 接受 v[\"1e+21\"] 却拒绝 v[\"1e21\"] · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "An array takes a string key in TypeScript only when String(Number(s)) === s. How Glyph checks index keys itself, and the read-only refusal it turned down.",
+      "tr": "在 TypeScript 中，只有当 String(Number(s)) === s 时，数组才接受字符串键。本文讲 Glyph 如何自己检查索引键，以及它否决的只读拒绝方案。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "接下来去哪里"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "推荐"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "安装 Glyph 并运行一个程序"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "安装、创建项目、运行、故意改错、读报错。大约十分钟。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "从这里开始"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日志里的更多文章"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "每个设计决策一篇文章，最新的在前。"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.title",
+      "kind": "ns.title",
+      "en": "The 0.1.199 release notes",
+      "tr": "0.1.199 版本说明"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.199.desc",
+      "kind": "ns.desc",
+      "en": "What shipped, with the probes and the breaking-change measurement.",
+      "tr": "发布的内容，附带探测程序和破坏性变更的测量。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日志 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-b69632ad",
+      "kind": "html",
+      "en": "Why TypeScript accepts <code>v[\"1e+21\"]</code> and rejects <code>v[\"1e21\"]</code>",
+      "tr": "为什么 TypeScript 接受 <code>v[\"1e+21\"]</code> 却拒绝 <code>v[\"1e21\"]</code>"
+    },
+    {
+      "id": "h-0a4f2b66",
+      "kind": "html",
+      "en": "TypeScript lets you index an array with a string only when that string is exactly how JavaScript prints the number it stands for. Glyph compiles to TypeScript and used to leave index keys for <code>tsc</code> to judge. Since 0.1.199 it checks every index key itself, on reads and writes, by the same rule. This post is about how that rule was settled, an option we turned down, and the fix to the emitted code that followed in 0.1.200.",
+      "tr": "只有当一个字符串正好是 JavaScript 打印它所代表的数字的方式时，TypeScript 才允许用它索引数组。Glyph 编译成 TypeScript，过去把索引键交给 <code>tsc</code> 判断。从 0.1.199 起，它按同一条规则自己检查每个索引键，读和写都检查。本文讲这条规则是怎么定下来的，我们否决的一个方案，以及随后在 0.1.200 中对生成代码的修复。"
+    },
+    {
+      "id": "h-3c9ac1b1",
+      "kind": "html",
+      "en": "The rule TypeScript uses",
+      "tr": "TypeScript 使用的规则"
+    },
+    {
+      "id": "h-54a2c8d6",
+      "kind": "html",
+      "en": "Here are nine writes into a <code>string[]</code>, checked with <code>tsc</code> 6.0.3 under <code>--strict</code>. The first five are accepted. The last four are TS7015.",
+      "tr": "下面是对 <code>string[]</code> 的九次写入，用 <code>tsc</code> 6.0.3 在 <code>--strict</code> 下检查。前五个被接受，后四个是 TS7015。"
+    },
+    {
+      "id": "h-be6cb5cd",
+      "kind": "html",
+      "en": "A string key on an array counts as a numeric index when it is a numeric name: turn it into a number and back into a string, and you get the same string. In code, <code>String(Number(s)) === s</code>. Node shows the round trip for each key above:",
+      "tr": "数组上的字符串键是数字名称时，才算数字索引：把它转成数字再转回字符串，得到的是同一个字符串。写成代码就是 <code>String(Number(s)) === s</code>。Node 展示了上面每个键的往返结果："
+    },
+    {
+      "id": "h-d40f691b",
+      "kind": "html",
+      "en": "each key, then String(Number(key)), then whether they match",
+      "tr": "每个键、String(Number(key)) 的结果，以及两者是否相同"
+    },
+    {
+      "id": "h-ff2d75f5",
+      "kind": "html",
+      "en": "<code>\"1e21\"</code> fails because JavaScript prints that number as <code>\"1e+21\"</code>. <code>\"-0\"</code> fails because <code>String(-0)</code> is <code>\"0\"</code>. <code>\"NaN\"</code> and <code>\"Infinity\"</code> pass, because those are the strings JavaScript prints for those values. None of this is a mistake on TypeScript's part: an object key is always a string at runtime, and <code>v[\"1e+21\"]</code> and <code>v[1e21]</code> name the same property while <code>v[\"1e21\"]</code> names another one.",
+      "tr": "<code>\"1e21\"</code> 不通过，因为 JavaScript 把这个数字打印成 <code>\"1e+21\"</code>。<code>\"-0\"</code> 不通过，因为 <code>String(-0)</code> 是 <code>\"0\"</code>。<code>\"NaN\"</code> 和 <code>\"Infinity\"</code> 通过，因为 JavaScript 对这些值打印的就是这两个字符串。这些都不是 TypeScript 的错误：对象键在运行时总是字符串，<code>v[\"1e+21\"]</code> 和 <code>v[1e21]</code> 指向同一个属性，而 <code>v[\"1e21\"]</code> 指向另一个属性。"
+    },
+    {
+      "id": "h-e928f2bb",
+      "kind": "html",
+      "en": "On a map whose keys are a union of strings, the check is simpler: the key has to be one of them.",
+      "tr": "对于键是字符串联合的映射，检查更简单：键必须是其中之一。"
+    },
+    {
+      "id": "h-eabaf78c",
+      "kind": "html",
+      "en": "Why Glyph checks the key itself",
+      "tr": "为什么 Glyph 自己检查键"
+    },
+    {
+      "id": "h-da88f75b",
+      "kind": "html",
+      "en": "Glyph is a language that compiles to TypeScript. <code>glyph build</code> and <code>glyph check</code> run <code>tsc --strict</code> on the output, so a bad key was always caught in the end. Here is the same map write in Glyph under 0.1.198, the last release that left the key to <code>tsc</code>:",
+      "tr": "Glyph 是一门编译成 TypeScript 的语言。<code>glyph build</code> 和 <code>glyph check</code> 会对输出运行 <code>tsc --strict</code>，所以错误的键最终总会被发现。下面是在 0.1.198 下用 Glyph 写的同一个映射写入，0.1.198 是最后一个把键交给 <code>tsc</code> 的版本："
+    },
+    {
+      "id": "h-b300a79e",
+      "kind": "html",
+      "en": "0.1.198, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.198，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-4dfa637b",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1)",
+      "tr": "0.1.198，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-767ee469",
+      "kind": "html",
+      "en": "That left two problems. The first is that not every check runs <code>tsc</code>. <code>glyph check --no-tsc</code> exists because it is fast, and the language server in your editor checks without <code>tsc</code> too. Both said nothing here. The second is that <code>tsc</code> judges the TypeScript Glyph emits, so its message describes that code. A read shows it more plainly than a write:",
+      "tr": "这留下了两个问题。第一，不是每次检查都运行 <code>tsc</code>。<code>glyph check --no-tsc</code> 之所以存在，是因为它快。编辑器里的语言服务器也不用 <code>tsc</code> 检查。在这里两者都没有报错。第二，<code>tsc</code> 检查的是 Glyph 生成的 TypeScript，所以它的消息描述的是那些代码。读取比写入更能说明这一点："
+    },
+    {
+      "id": "h-8896dbfb",
+      "kind": "html",
+      "en": "0.1.198, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.198，glyph check（退出码 1；加 --no-tsc 时退出码为 0）"
+    },
+    {
+      "id": "h-74b5713c",
+      "kind": "html",
+      "en": "There is no argument in that line. Glyph compiles an index read to a call, <code>__glyph_index(u, \"exec\")</code>, so that a read past the end of an array throws a <code>RangeError</code> naming the index, where plain JavaScript would hand back <code>undefined</code> and fail somewhere later. <code>tsc</code> is right that the key is wrong, and it describes the mistake in terms of a function you never wrote.",
+      "tr": "那一行里并没有参数。Glyph 把索引读取编译成一个调用 <code>__glyph_index(u, \"exec\")</code>，这样读取越过数组末尾时会抛出写明索引的 <code>RangeError</code>。普通 JavaScript 则会返回 <code>undefined</code>，然后在后面某处出错。<code>tsc</code> 说键是错的，这没错，但它用一个你从没写过的函数来描述这个错误。"
+    },
+    {
+      "id": "h-139065e8",
+      "kind": "html",
+      "en": "Checking keys ourselves needed one thing first. Until 0.1.184, Glyph's own checker did not know the type of an index read at all, so there was nothing to compare a key or an element against. This compiled under <code>--no-tsc</code> in 0.1.183:",
+      "tr": "要自己检查键，先需要一样东西。在 0.1.184 之前，Glyph 自己的检查器完全不知道索引读取的类型，所以没有东西可以和键或元素比对。下面的代码在 0.1.183 的 <code>--no-tsc</code> 下能编译："
+    },
+    {
+      "id": "h-b41fb138",
+      "kind": "html",
+      "en": "0.1.183, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.183，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-f18c89ee",
+      "kind": "html",
+      "en": "0.1.184, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.184，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-62d5b831",
+      "kind": "html",
+      "en": "0.1.184 gave <code>xs[i]</code> on an <code>Array&lt;E&gt;</code> the type <code>E</code>, and <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> the type <code>V</code>. The key check in 0.1.199 is built on the same code.",
+      "tr": "0.1.184 把 <code>Array&lt;E&gt;</code> 上的 <code>xs[i]</code> 的类型定为 <code>E</code>，把 <code>Record&lt;K, V&gt;</code> 上的 <code>m[k]</code> 的类型定为 <code>V</code>。0.1.199 的键检查建立在同一段代码上。"
+    },
+    {
+      "id": "h-a4215270",
+      "kind": "html",
+      "en": "Which error to report",
+      "tr": "报告哪个错误"
+    },
+    {
+      "id": "h-a624ebb0",
+      "kind": "html",
+      "en": "Glyph already had an error about map reads. E0224 refuses <code>m[k]</code> on a <code>Record&lt;K, V&gt;</code> because the key may not be there, and points you at <code>record.get</code>, which returns an <code>Option</code>. Folding wrong keys into E0224 was the first option, and we turned it down: a key that may be absent and a key outside the map's key type are different mistakes with different fixes. A new error code was the second option, also turned down, because the fix is the same as for any other type mismatch: pass a value of the declared type. So a wrong key is E0204, the type mismatch error, underlined at the key, with a note that names the key type.",
+      "tr": "Glyph 已经有一个关于映射读取的错误。E0224 拒绝 <code>Record&lt;K, V&gt;</code> 上的 <code>m[k]</code>，因为键可能不存在，并引导你使用返回 <code>Option</code> 的 <code>record.get</code>。第一个方案是把错误的键并入 E0224，我们否决了它：可能不存在的键和不属于映射键类型的键是不同的错误，修复方法也不同。第二个方案是新的错误码，也被否决了，因为修复方法和其他类型不匹配一样：传入声明类型的值。所以错误的键是 E0204，即类型不匹配错误，下划线标在键上，并附一条写明键类型的说明。"
+    },
+    {
+      "id": "h-09491803",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc perms.glyph (exit 1)",
+      "tr": "0.1.199，glyph check --no-tsc perms.glyph（退出码 1）"
+    },
+    {
+      "id": "h-5b02577d",
+      "kind": "html",
+      "en": "It applies to a key held in a variable as well as to a literal. A <code>string</code> coming in from outside is not a <code>Mode</code>:",
+      "tr": "它既适用于字面量，也适用于存放在变量中的键。从外部传入的 <code>string</code> 不是 <code>Mode</code>："
+    },
+    {
+      "id": "h-46f2bb61",
+      "kind": "html",
+      "en": "0.1.199, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.199，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-6e9e5f2c",
+      "kind": "html",
+      "en": "When a read is wrong both ways, both errors are reported, since there are two fixes to make:",
+      "tr": "当一个读取在两方面都有错时，两个错误都会报告，因为需要做两处修复："
+    },
+    {
+      "id": "h-ff208c3c",
+      "kind": "html",
+      "en": "Matching tsc key for key",
+      "tr": "逐个键与 tsc 保持一致"
+    },
+    {
+      "id": "h-001003dc",
+      "kind": "html",
+      "en": "A check that runs before <code>tsc</code> has to agree with it. If it refuses a key <code>tsc</code> accepts, it breaks a correct program. If it lets through a key <code>tsc</code> refuses, you are back to the message about the helper. So for arrays the question was which strings count as numbers.",
+      "tr": "在 <code>tsc</code> 之前运行的检查必须和它一致。如果它拒绝了 <code>tsc</code> 接受的键，就会破坏正确的程序。如果它放过了 <code>tsc</code> 拒绝的键，你又会看到那条关于辅助函数的消息。所以对数组来说，问题在于哪些字符串算数字。"
+    },
+    {
+      "id": "h-3b6805e1",
+      "kind": "html",
+      "en": "The first version of the check asked whether the string parses as a finite number. That is wrong in both directions. It refuses <code>\"Infinity\"</code> and <code>\"NaN\"</code>, which <code>tsc</code> accepts, and it lets through <code>\"01\"</code>, <code>\"1e3\"</code> and <code>\"-0\"</code>, which <code>tsc</code> refuses. We replaced it with TypeScript's own test, <code>String(Number(s)) === s</code>. Doing that in the compiler means formatting a number exactly the way JavaScript does (where the exponent starts, the <code>+</code> in <code>1e+21</code>). Rust's float formatting follows different rules, so the compiler carries its own copy of JavaScript's. A table test holds every key from the first section next to the verdict <code>tsc</code> 6.0.3 gives it.",
+      "tr": "检查的第一个版本判断字符串能否解析为有限数字。这在两个方向上都是错的。它拒绝 <code>tsc</code> 接受的 <code>\"Infinity\"</code> 和 <code>\"NaN\"</code>，又放过 <code>tsc</code> 拒绝的 <code>\"01\"</code>、<code>\"1e3\"</code> 和 <code>\"-0\"</code>。我们把它换成了 TypeScript 自己的测试 <code>String(Number(s)) === s</code>。在编译器里这样做，意味着要完全按 JavaScript 的方式格式化数字（指数从哪里开始，<code>1e+21</code> 中的 <code>+</code>）。Rust 的浮点数格式化遵循不同的规则，所以编译器自带一份 JavaScript 规则的实现。一个表格测试列出了第一节中的每个键，以及 <code>tsc</code> 6.0.3 对它的判定。"
+    },
+    {
+      "id": "h-e7f68082",
+      "kind": "html",
+      "en": "Line 4 passes and line 5 is refused, the same split <code>tsc</code> makes. An array also accepts a string naming one of its own members, such as <code>v[\"length\"]</code>, because <code>tsc</code> does.",
+      "tr": "第 4 行通过，第 5 行被拒绝，和 <code>tsc</code> 的划分相同。数组也接受写出其自身成员的字符串，例如 <code>v[\"length\"]</code>，因为 <code>tsc</code> 也接受。"
+    },
+    {
+      "id": "h-8999e2a7",
+      "kind": "html",
+      "en": "One key, two verdicts",
+      "tr": "一个键，两种判定"
+    },
+    {
+      "id": "h-122c2574",
+      "kind": "html",
+      "en": "Building the key check turned up a problem that predates it. The helper a read compiles to is declared like this:",
+      "tr": "实现键检查时发现了一个早已存在的问题。读取编译成的辅助函数是这样声明的："
+    },
+    {
+      "id": "h-984ca237",
+      "kind": "html",
+      "en": "glyph-prelude.d.ts, as emitted by 0.1.199",
+      "tr": "glyph-prelude.d.ts，由 0.1.199 生成"
+    },
+    {
+      "id": "h-61afcdbb",
+      "kind": "html",
+      "en": "The comment is not true for every key. <code>keyof string[]</code> holds no numeric strings, and <code>keyof Record&lt;string, V&gt;</code> is <code>string</code> with no <code>number</code> in it. So a read through the helper refuses keys that a direct <code>c[k]</code> accepts. A write is emitted as a plain assignment and has no such problem. The same key on the same array, written and then read:",
+      "tr": "这条注释并非对每个键都成立。<code>keyof string[]</code> 不包含数字字符串，<code>keyof Record&lt;string, V&gt;</code> 是 <code>string</code>，不包含 <code>number</code>。所以通过辅助函数的读取会拒绝直接 <code>c[k]</code> 能接受的键。写入生成为普通赋值，没有这个问题。同一个数组上的同一个键，先写入再读取："
+    },
+    {
+      "id": "h-53a6ee3a",
+      "kind": "html",
+      "en": "the TypeScript 0.1.199 emits for it",
+      "tr": "0.1.199 为它生成的 TypeScript"
+    },
+    {
+      "id": "h-15440795",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 1; with --no-tsc it exits 0)",
+      "tr": "0.1.199，glyph check（退出码 1；加 --no-tsc 时退出码为 0）"
+    },
+    {
+      "id": "h-e424b0f4",
+      "kind": "html",
+      "en": "Plain TypeScript accepts both, along with a number key on a <code>Record&lt;string, V&gt;</code>:",
+      "tr": "普通 TypeScript 两者都接受，<code>Record&lt;string, V&gt;</code> 上的数字键也接受："
+    },
+    {
+      "id": "h-4c877919",
+      "kind": "html",
+      "en": "direct.ts: tsc --strict --noEmit --target es2022 direct.ts exits 0 with no output",
+      "tr": "direct.ts：tsc --strict --noEmit --target es2022 direct.ts 退出码为 0，没有输出"
+    },
+    {
+      "id": "h-128b316c",
+      "kind": "html",
+      "en": "There were two ways to make this consistent. The first was to have Glyph's checker refuse these keys on reads, so the error would at least come early, at the key, in the editor. It is the smaller change, and we turned it down. The same key on the same array would then be accepted when written and refused when read, and the refusal would not correspond to anything TypeScript refuses; its only cause would be our own helper. We spent 0.1.56 and 0.1.57 removing checks whose result depended on how you happened to import a union. A rule whose answer depends on whether you read or write the slot is the same kind of defect.",
+      "tr": "有两种办法让它保持一致。第一种是让 Glyph 的检查器在读取时拒绝这些键，这样错误至少会更早出现，标在键上，出现在编辑器里。这是更小的改动，我们否决了它。那样的话，同一个数组上的同一个键，写入时被接受，读取时被拒绝，而且这个拒绝和 TypeScript 拒绝的任何东西都对不上，唯一的原因是我们自己的辅助函数。我们花了 0.1.56 和 0.1.57 两个版本，去掉那些结果取决于联合类型导入方式的检查。结果取决于读还是写同一个位置的规则，是同一类缺陷。"
+    },
+    {
+      "id": "h-6b43d497",
+      "kind": "html",
+      "en": "The second way, which shipped in 0.1.200, was to fix the helper. Before writing it we set four conditions it had to meet:",
+      "tr": "第二种办法在 0.1.200 中发布：修复辅助函数。动手之前，我们定下了它必须满足的四个条件："
+    },
+    {
+      "id": "h-29473ce2",
+      "kind": "html",
+      "en": "The emitted read accepts exactly the keys <code>c[k]</code> accepts under <code>--strict</code>, and has the same type.",
+      "tr": "生成的读取接受的键与 <code>--strict</code> 下 <code>c[k]</code> 接受的键完全相同，类型也相同。"
+    },
+    {
+      "id": "h-b0d0cd19",
+      "kind": "html",
+      "en": "<code>c</code> and <code>k</code> are each evaluated once, in source order.",
+      "tr": "<code>c</code> 和 <code>k</code> 各求值一次，按源代码顺序。"
+    },
+    {
+      "id": "h-b351c39d",
+      "kind": "html",
+      "en": "The bounds check on arrays still runs.",
+      "tr": "数组的边界检查仍然运行。"
+    },
+    {
+      "id": "h-bee1b22e",
+      "kind": "html",
+      "en": "A test runs a table of containers (<code>Array&lt;E&gt;</code>, <code>Record&lt;string, V&gt;</code>, <code>Record&lt;number, V&gt;</code>, <code>Record&lt;Mode, V&gt;</code>, a record type) and keys through <code>tsc</code> twice, as a direct <code>c[k]</code> and as the emitted read, and requires the same verdict and type from both. <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> is in the table and has to stay refused.",
+      "tr": "一个测试用一张容器表（<code>Array&lt;E&gt;</code>、<code>Record&lt;string, V&gt;</code>、<code>Record&lt;number, V&gt;</code>、<code>Record&lt;Mode, V&gt;</code>、一个记录类型）和键，经过 <code>tsc</code> 两次：一次作为直接的 <code>c[k]</code>，一次作为生成的读取，并要求两者的判定和类型相同。<code>Record&lt;Mode, V&gt;</code> 上的 <code>\"exec\"</code> 在表里，必须保持被拒绝。"
+    },
+    {
+      "id": "h-e0024f99",
+      "kind": "html",
+      "en": "There were two candidate implementations: overloads on the helper, or passing the key through a separate check function. Overloads were tried first, and the table rejected them: they accepted <code>\"exec\"</code> on a <code>Record&lt;Mode, V&gt;</code> and <code>v[\"01\"]</code> on an array, both of which a direct read refuses. So 0.1.200 emits a read as the direct read, and only the key goes through the check, which hands it back with its own type. <code>tsc</code> then judges the read exactly as it judges <code>c[k]</code>, and the same file passes:",
+      "tr": "有两种候选实现：给辅助函数加重载，或者让键经过一个单独的检查函数。先试了重载，表格测试否决了它：重载接受了 <code>Record&lt;Mode, V&gt;</code> 上的 <code>\"exec\"</code> 和数组上的 <code>v[\"01\"]</code>，而直接读取会拒绝这两者。所以 0.1.200 把读取生成为直接读取，只有键经过检查，检查后按键自己的类型返回。这样 <code>tsc</code> 检查这个读取的方式和检查 <code>c[k]</code> 完全一样，同一个文件能通过："
+    },
+    {
+      "id": "h-f23efcbe",
+      "kind": "html",
+      "en": "the TypeScript 0.1.200 emits for rows.glyph",
+      "tr": "0.1.200 为 rows.glyph 生成的 TypeScript"
+    },
+    {
+      "id": "h-0dcd9bf0",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 0)",
+      "tr": "0.1.200，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-815b6d38",
+      "kind": "html",
+      "en": "The table grew to 7 containers by 31 keys, a tuple and a <code>ReadonlyArray</code> among them, and it runs in the test suite, so a later change to the helper that gives any cell a different verdict fails the build.",
+      "tr": "这张表扩展到 7 种容器乘 31 个键，其中有一个元组和一个 <code>ReadonlyArray</code>。它在测试套件中运行，所以以后对辅助函数的改动只要让任何一格的判定变化，构建就会失败。"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "代价"
+    },
+    {
+      "id": "h-7adf366e",
+      "kind": "html",
+      "en": "0.1.199 is marked Breaking: it refuses programs that 0.1.198 accepted. We establish that by running both versions on the same file. <code>perms.glyph</code> above exits 0 under 0.1.198's <code>check --no-tsc</code> and 1 under 0.1.199's. Under the full <code>check</code> it exits 1 under both, TS7053 before and E0204 after. So a project whose build runs <code>tsc</code> was already red on these programs. What changed is that the fast check and the editor now say so, and the error points at the key. The release notes record a run over the 379 test programs the project keeps for this purpose, with no program changing its exit status between the two versions.",
+      "tr": "0.1.199 标记为 Breaking：它拒绝了 0.1.198 接受的程序。我们通过在同一个文件上运行两个版本来确认这一点。上面的 <code>perms.glyph</code> 在 0.1.198 的 <code>check --no-tsc</code> 下退出码为 0，在 0.1.199 下为 1。在完整 <code>check</code> 下两个版本都是 1，之前是 TS7053，之后是 E0204。所以构建中运行 <code>tsc</code> 的项目，在这些程序上本来就是红的。变化在于快速检查和编辑器现在也会报出来，而且错误指向键。版本说明记录了一次运行，覆盖项目为此保留的 379 个测试程序，没有一个程序的退出状态在两个版本之间发生变化。"
+    },
+    {
+      "id": "h-774ed652",
+      "kind": "html",
+      "en": "0.1.184, which typed index reads, was breaking the same way, under <code>--no-tsc</code> only. 0.1.200 widened what a read accepts, and running both versions found one program it refuses that 0.1.199 accepted. The old helper let a literal index past the end of a tuple through, and a direct read does not:",
+      "tr": "为索引读取推断类型的 0.1.184 也以同样方式是破坏性的，只在 <code>--no-tsc</code> 下。0.1.200 放宽了读取接受的键，运行两个版本后发现有一个程序被它拒绝，而 0.1.199 接受。旧的辅助函数放过了越过元组末尾的字面量索引，直接读取则不会："
+    },
+    {
+      "id": "h-0dc94b26",
+      "kind": "html",
+      "en": "0.1.199, glyph check (exit 0)",
+      "tr": "0.1.199，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-d9ef9975",
+      "kind": "html",
+      "en": "0.1.200, glyph check (exit 1)",
+      "tr": "0.1.200，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-8716d569",
+      "kind": "html",
+      "en": "So 0.1.200 is marked Breaking too, for that case only; <code>check --no-tsc</code> gives the same answer under both versions.",
+      "tr": "所以 0.1.200 也标记为 Breaking，只针对这种情况。<code>check --no-tsc</code> 在两个版本下给出相同的结果。"
+    },
+    {
+      "id": "h-6106d282",
+      "kind": "html",
+      "en": "It also had a side effect we did not catch before it shipped. With the read emitted directly, <code>xs[\"push\"](4)</code> ran as the method, so it changed <code>xs</code> with no <code>mut</code>. Under 0.1.199 the helper handed back the bare method, and calling it threw a <code>TypeError</code>. Neither checker said anything in either version. 0.1.202 refuses calling a method through a string index (E0234), so a method has one spelling.",
+      "tr": "它还有一个发布前没有发现的副作用。读取直接生成后，<code>xs[\"push\"](4)</code> 会作为方法运行，于是在没有 <code>mut</code> 的情况下改变了 <code>xs</code>。在 0.1.199 下，辅助函数返回的是裸方法，调用它会抛出 <code>TypeError</code>。两个版本中两个检查器都没有报错。0.1.202 拒绝通过字符串索引调用方法（E0234），所以方法只有一种写法。"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "还没有解决的问题"
+    },
+    {
+      "id": "h-1e64a000",
+      "kind": "html",
+      "en": "Some keys are not judged at all. A map keyed by a refined type or a type parameter, a key type the checker cannot read, and a key whose type the checker does not know are left to <code>tsc</code>.",
+      "tr": "有些键完全不检查。键是细化类型或类型参数的映射、检查器读不懂的键类型，以及检查器不知道类型的键，都交给 <code>tsc</code>。"
+    },
+    {
+      "id": "h-fe695111",
+      "kind": "html",
+      "en": "Try it",
+      "tr": "试一试"
+    },
+    {
+      "id": "h-a666ff69",
+      "kind": "html",
+      "en": "A map keyed by a union, written through a function and directly, then printed:",
+      "tr": "一个以联合类型为键的映射，分别通过函数和直接写入，然后打印："
+    },
+    {
+      "id": "h-478a6016",
+      "kind": "html",
+      "en": "Add <code>mut counts[\"exec\"] = 1</code> after the <code>\"read\"</code> line and run it again:",
+      "tr": "在 <code>\"read\"</code> 那一行后面加上 <code>mut counts[\"exec\"] = 1</code>，再运行一次："
+    },
+    {
+      "id": "h-f0e42520",
+      "kind": "html",
+      "en": "<code>glyph run</code> needs <code>tsx</code> and <code>typescript</code> installed; <a href=\"/start/\">Start here</a> has the install steps. The release notes for <a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>, <a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>, <a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> and <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> say what each release changed. The rule itself is D79 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>.",
+      "tr": "<code>glyph run</code> 需要安装 <code>tsx</code> 和 <code>typescript</code>，安装步骤见<a href=\"/start/\">从这里开始</a>。<a href=\"/versions/2026-11/#0.1.184\">0.1.184</a>、<a href=\"/versions/2026-12/#0.1.199\">0.1.199</a>、<a href=\"/versions/2026-12/#0.1.200\">0.1.200</a> 和 <a href=\"/versions/2026-12/#0.1.202\">0.1.202</a> 的版本说明写明了每个版本的改动。规则本身是<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">规范</a>中的 D79。"
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "answers/react-not-yet/index.html",
+  "locale": "zh-cn",
+  "source_hash": "4d55e07e71b04416",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "What doesn't Glyph do for React yet? · Glyph",
+      "tr": "Glyph 在 React 上还有哪些做不到？ · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "The React patterns Glyph does not handle yet, one row per gap number, with what to write meanwhile. Each row is removed in the release that closes it.",
+      "tr": "Glyph 目前还不支持的 React 写法，每个缺口编号一行，并写明在此期间怎么写。关闭缺口的那个版本会删掉对应的行。"
+    },
+    {
+      "id": "prev.label",
+      "kind": "prev.label",
+      "en": "&larr; Previous",
+      "tr": "&larr; 上一篇"
+    },
+    {
+      "id": "prev.title",
+      "kind": "prev.title",
+      "en": "Does it work with React: components, hooks, and Context?",
+      "tr": "能和 React 一起用吗：组件、hooks 和 Context？"
+    },
+    {
+      "id": "next.label",
+      "kind": "next.label",
+      "en": "Next &rarr;",
+      "tr": "下一篇 &rarr;"
+    },
+    {
+      "id": "next.title",
+      "kind": "next.title",
+      "en": "How do I share mutable state between functions?",
+      "tr": "怎样在函数之间共享可变状态？"
+    },
+    {
+      "id": "h-0b06e9df",
+      "kind": "html",
+      "en": "14 &middot; React: not yet",
+      "tr": "14 &middot; React：尚未支持"
+    },
+    {
+      "id": "h-5ae77794",
+      "kind": "html",
+      "en": "What doesn't Glyph do for React yet?",
+      "tr": "Glyph 在 React 上还有哪些做不到？"
+    },
+    {
+      "id": "h-7127cebc",
+      "kind": "html",
+      "en": "The rows below. Several of them come down to one fact: outside the hooks and <code>createContext</code>, which it models for <code>@types/react</code> 18 and 19, Glyph's own checker does not type what comes from React, so <code>tsc</code> catches those mistakes in a full build while the editor and <code>check --no-tsc</code> do not. A few patterns need a different spelling, Fast Refresh does not work yet, and two features are not planned. Every row has a gap number, and the release that closes a gap removes its row.",
+      "tr": "见下面各行。其中几行归结为同一个事实：除了 hooks 和 <code>createContext</code>（Glyph 针对 <code>@types/react</code> 18 和 19 对它们建模），Glyph 自己的检查器不会为来自 React 的东西推断类型。所以这些错误在完整构建中由 <code>tsc</code> 发现，编辑器和 <code>check --no-tsc</code> 发现不了。有几种写法需要换个写法，Fast Refresh 目前还不能用，有两个特性不在计划中。每一行都有缺口编号，关闭缺口的版本会删掉对应的行。"
+    },
+    {
+      "id": "a-92dc7c75",
+      "kind": "attr:aria-label",
+      "en": "On this page",
+      "tr": "本页内容"
+    },
+    {
+      "id": "h-b5658fc8",
+      "kind": "html",
+      "en": "On this page",
+      "tr": "本页内容"
+    },
+    {
+      "id": "h-6395f941",
+      "kind": "html",
+      "en": "<a href=\"#the-list\">The list</a>",
+      "tr": "<a href=\"#the-list\">清单</a>"
+    },
+    {
+      "id": "h-9fdeb84a",
+      "kind": "html",
+      "en": "<a href=\"#the-spellings-that-work\">The spellings that work</a>",
+      "tr": "<a href=\"#the-spellings-that-work\">可行的写法</a>"
+    },
+    {
+      "id": "h-22909751",
+      "kind": "html",
+      "en": "<a href=\"#how-the-list-is-kept\">How the list is kept</a>",
+      "tr": "<a href=\"#how-the-list-is-kept\">清单如何维护</a>"
+    },
+    {
+      "id": "h-f4560333",
+      "kind": "html",
+      "en": "<a href=\"#where-it-stands\">Where it stands</a>",
+      "tr": "<a href=\"#where-it-stands\">当前状态</a>"
+    },
+    {
+      "id": "h-840178c4",
+      "kind": "html",
+      "en": "The list",
+      "tr": "清单"
+    },
+    {
+      "id": "a-1878a025",
+      "kind": "attr:aria-label",
+      "en": "Link to this section",
+      "tr": "链接到本节"
+    },
+    {
+      "id": "h-1189065c",
+      "kind": "html",
+      "en": "Each row was reproduced against the published compiler in a project with React 18 and <code>@types/react</code> 18. The gap entries hold the exact programs.",
+      "tr": "每一行都在一个使用 React 18 和 <code>@types/react</code> 18 的项目里，用已发布的编译器复现过。缺口条目里有完整的程序。"
+    },
+    {
+      "id": "h-f8cf83a7",
+      "kind": "html",
+      "en": "What",
+      "tr": "内容"
+    },
+    {
+      "id": "h-2b065c7c",
+      "kind": "html",
+      "en": "Today",
+      "tr": "现状"
+    },
+    {
+      "id": "h-22da70ec",
+      "kind": "html",
+      "en": "Meanwhile",
+      "tr": "在此期间"
+    },
+    {
+      "id": "h-cb129306",
+      "kind": "html",
+      "en": "Gap",
+      "tr": "缺口"
+    },
+    {
+      "id": "h-f4c1b0ac",
+      "kind": "html",
+      "en": "forwardRef",
+      "tr": "forwardRef"
+    },
+    {
+      "id": "h-449bcd01",
+      "kind": "html",
+      "en": "<code>ref</code> on a <code>component</code> is E0210, which matches React 18. <code>forwardRef(fn(props: { label: string }, ref) { ... })</code> compiles, but only <code>tsc</code> checks the props of the component it returns.",
+      "tr": "在 <code>component</code> 上写 <code>ref</code> 是 E0210，这与 React 18 一致。<code>forwardRef(fn(props: { label: string }, ref) { ... })</code> 能编译，但它返回的组件的 props 只有 <code>tsc</code> 检查。"
+    },
+    {
+      "id": "h-162f89ad",
+      "kind": "html",
+      "en": "Use <code>forwardRef</code> and rely on the full check for its props.",
+      "tr": "使用 <code>forwardRef</code>，它的 props 交给完整检查。"
+    },
+    {
+      "id": "h-c55395ec",
+      "kind": "html",
+      "en": "Context and custom hooks",
+      "tr": "Context 和自定义 hooks"
+    },
+    {
+      "id": "h-1bcd4b02",
+      "kind": "html",
+      "en": "<code>createContext</code>, <code>&lt;Theme.Provider&gt;</code> and <code>useContext</code> are typed by Glyph's checker. Under <code>@types/react</code> 18, a context rendered as itself, <code>&lt;Theme value=\"dark\"&gt;</code>, which only 19 allows, is caught by <code>tsc</code> only. <code>Theme.Consumer</code>'s render function is checked by <code>tsc</code> only. A custom hook cannot write <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code> as its return type, because Glyph has no tuple type.",
+      "tr": "<code>createContext</code>、<code>&lt;Theme.Provider&gt;</code> 和 <code>useContext</code> 由 Glyph 的检查器推断类型。在 <code>@types/react</code> 18 下，把 context 本身当作组件渲染（<code>&lt;Theme value=\"dark\"&gt;</code>，只有 19 允许）只有 <code>tsc</code> 能发现。<code>Theme.Consumer</code> 的渲染函数只由 <code>tsc</code> 检查。自定义 hook 不能把返回类型写成 <code>[number, Dispatch&lt;SetStateAction&lt;number&gt;&gt;]</code>，因为 Glyph 没有元组类型。"
+    },
+    {
+      "id": "h-e6dae375",
+      "kind": "html",
+      "en": "Write <code>&lt;Theme.Provider&gt;</code> and read with <code>useContext</code>. Return a record from a custom hook, <code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>.",
+      "tr": "写 <code>&lt;Theme.Provider&gt;</code>，用 <code>useContext</code> 读取。自定义 hook 返回一个记录：<code>{ count: number, set_count: Dispatch&lt;SetStateAction&lt;number&gt;&gt;, }</code>。"
+    },
+    {
+      "id": "h-0fef9944",
+      "kind": "html",
+      "en": "Other hooks",
+      "tr": "其他 hooks"
+    },
+    {
+      "id": "h-c9daf2ed",
+      "kind": "html",
+      "en": "Glyph's checker types thirteen of React's hooks under <code>@types/react</code> 18 and 19, <code>useContext</code>, <code>useId</code> and <code>useTransition</code> among them. <code>useDebugValue</code>, <code>useInsertionEffect</code> and 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> are typed by <code>tsc</code> only, though Glyph holds them to the order of hooks (E0262). A hook's pair passed where <code>Array&lt;number&gt;</code> is declared is caught by <code>tsc</code> only.",
+      "tr": "在 <code>@types/react</code> 18 和 19 下，Glyph 的检查器为 React 的十三个 hooks 推断类型，包括 <code>useContext</code>、<code>useId</code> 和 <code>useTransition</code>。<code>useDebugValue</code>、<code>useInsertionEffect</code> 以及 19 的 <code>useActionState</code>、<code>useOptimistic</code> 和 <code>useEffectEvent</code> 只由 <code>tsc</code> 推断类型，不过 Glyph 会要求它们遵守 hooks 的调用顺序（E0262）。把 hook 返回的二元组传到声明为 <code>Array&lt;number&gt;</code> 的地方，只有 <code>tsc</code> 能发现。"
+    },
+    {
+      "id": "h-34e21429",
+      "kind": "html",
+      "en": "Call them as in TypeScript; the full check covers them. Destructure a pair rather than passing it on.",
+      "tr": "像在 TypeScript 里一样调用它们，完整检查会覆盖它们。二元组要解构后再用，不要整体传下去。"
+    },
+    {
+      "id": "h-9f0f09ca",
+      "kind": "html",
+      "en": "Fast Refresh",
+      "tr": "Fast Refresh"
+    },
+    {
+      "id": "h-2f1dfc3b",
+      "kind": "html",
+      "en": "Saving a <code>.glyph</code> file under <code>glyph build --watch</code> beside a Vite dev server reloads the page, and component state is lost, even with <code>@vitejs/plugin-react</code>. Watch mode now rewrites only the module you changed, but an emitted module does not import React's JSX runtime, which the plugin needs before it hot-swaps a <code>.ts</code> file, so that one change still reloads the page.",
+      "tr": "在 Vite 开发服务器旁运行 <code>glyph build --watch</code> 时，保存 <code>.glyph</code> 文件会重新加载页面，组件状态会丢失，即使用了 <code>@vitejs/plugin-react</code> 也一样。监听模式现在只重写你改动的模块。但生成的模块不导入 React 的 JSX 运行时，而插件在热替换 <code>.ts</code> 文件之前需要它，所以这一处改动仍然会重新加载页面。"
+    },
+    {
+      "id": "h-11fb8799",
+      "kind": "html",
+      "en": "Expect a full reload on each save. <code>vite build</code> is not affected.",
+      "tr": "每次保存都会完整重新加载。<code>vite build</code> 不受影响。"
+    },
+    {
+      "id": "h-ee508187",
+      "kind": "html",
+      "en": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a> (its fix files it as G609)",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md\">G638</a>（修复登记为 G609）"
+    },
+    {
+      "id": "h-0b1190df",
+      "kind": "html",
+      "en": "Class components",
+      "tr": "类组件"
+    },
+    {
+      "id": "h-dd703a42",
+      "kind": "html",
+      "en": "Not planned. Glyph has no classes, so <code>class Old extends Component</code> is E0003.",
+      "tr": "不在计划中。Glyph 没有类，所以 <code>class Old extends Component</code> 是 E0003。"
+    },
+    {
+      "id": "h-dd0af329",
+      "kind": "html",
+      "en": "Write function components. A class component from npm still renders: <code>react-error-boundary</code>'s <code>ErrorBoundary</code> passes a full check as an element, and covers error boundaries, which React only offers as a class.",
+      "tr": "写函数组件。来自 npm 的类组件仍然可以渲染：<code>react-error-boundary</code> 的 <code>ErrorBoundary</code> 作为元素能通过完整检查，它也覆盖了错误边界，而 React 只以类的形式提供错误边界。"
+    },
+    {
+      "id": "h-4d0f3e3b",
+      "kind": "html",
+      "en": "Server components",
+      "tr": "服务端组件"
+    },
+    {
+      "id": "h-db51ab39",
+      "kind": "html",
+      "en": "Not planned before 1.0. A module cannot start with <code>\"use client\"</code> (E0003), and a component cannot be <code>async</code> (E0002).",
+      "tr": "1.0 之前不在计划中。模块不能以 <code>\"use client\"</code> 开头（E0003），组件不能是 <code>async</code>（E0002）。"
+    },
+    {
+      "id": "h-956027ea",
+      "kind": "html",
+      "en": "Keep the files that need a directive in TypeScript and import the emitted Glyph from them, as <a href=\"/answers/embedding/\">the embedding answer</a> describes.",
+      "tr": "需要指令的文件保留为 TypeScript，在其中导入生成的 Glyph 代码，做法见<a href=\"/answers/embedding/\">嵌入那篇问答</a>。"
+    },
+    {
+      "id": "h-9430d18a",
+      "kind": "html",
+      "en": "A <code>key</code> inside a spread is E0211 when Glyph's checker can type the spread. When the spread is a value from npm that it cannot type, <code>tsc</code> refuses the <code>key</code> instead, as TS2769, on a component; on a DOM element such as <code>&lt;li&gt;</code> nothing refuses it, and React's development build warns about it at run time. Either way, write <code>key={...}</code> as its own attribute.",
+      "tr": "当 Glyph 的检查器能推断展开对象的类型时，展开中的 <code>key</code> 是 E0211。如果展开的是来自 npm、它无法推断类型的值，在组件上由 <code>tsc</code> 拒绝这个 <code>key</code>，错误是 TS2769。在 <code>&lt;li&gt;</code> 这样的 DOM 元素上没有任何检查会拒绝它，React 的开发构建会在运行时给出警告。无论哪种情况，都把 <code>key={...}</code> 写成单独的属性。"
+    },
+    {
+      "id": "h-993189ea",
+      "kind": "html",
+      "en": "The spellings that work",
+      "tr": "可行的写法"
+    },
+    {
+      "id": "h-676070c2",
+      "kind": "html",
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
+      "tr": "一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 18 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。"
+    },
+    {
+      "id": "h-48de2ea1",
+      "kind": "html",
+      "en": "The element in the callback takes its type from the tag, <code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>, which <code>tsc</code> reads as <code>HTMLInputElement | null</code>; that is why it goes through <code>nullable.to_option</code> before <code>focus()</code>. Glyph's checker does not type an element's members, so a misspelled method there is a <code>tsc</code> error.",
+      "tr": "回调中的元素从标签获得类型，<code>Nullable&lt;dom.HtmlElement&lt;\"input\"&gt;&gt;</code>，<code>tsc</code> 把它读作 <code>HTMLInputElement | null</code>。所以要先经过 <code>nullable.to_option</code> 再调用 <code>focus()</code>。Glyph 的检查器不推断元素成员的类型，所以那里拼错的方法是 <code>tsc</code> 错误。"
+    },
+    {
+      "id": "h-a3942335",
+      "kind": "html",
+      "en": "How the list is kept",
+      "tr": "清单如何维护"
+    },
+    {
+      "id": "h-e5d2596e",
+      "kind": "html",
+      "en": "A row leaves this page in the same pull request that closes its gap, so the page does not outlive the problem. The plan for each open row is in <a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">the release roadmap</a>, and what works today is on <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "某一行会在关闭其缺口的同一个 pull request 中从本页删除，所以本页不会比问题存在得更久。每个未关闭行的计划在<a href=\"https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md\">版本路线图</a>里，目前能用的功能见<a href=\"/answers/react/\">React 那篇问答</a>。"
+    },
+    {
+      "id": "h-b55f380c",
+      "kind": "html",
+      "en": "Where it stands",
+      "tr": "当前状态"
+    },
+    {
+      "id": "h-c16590d1",
+      "kind": "html",
+      "en": "Shipping today",
+      "tr": "现已提供"
+    },
+    {
+      "id": "h-ca4345ca",
+      "kind": "html",
+      "en": "Components, JSX, React's hooks imported by name, Context and prop spread, with <code>tsc</code> checking everything React declares. See <a href=\"/answers/react/\">the React answer</a>.",
+      "tr": "组件、JSX、按名字导入的 React hooks、Context 和 prop 展开，React 声明的一切都由 <code>tsc</code> 检查。见<a href=\"/answers/react/\">React 那篇问答</a>。"
+    },
+    {
+      "id": "h-b672cd76",
+      "kind": "html",
+      "en": "React 18 and React 19 both build.",
+      "tr": "React 18 和 React 19 都能构建。"
+    },
+    {
+      "id": "h-b63a305d",
+      "kind": "html",
+      "en": "On the way",
+      "tr": "正在进行"
+    },
+    {
+      "id": "h-bd91944c",
+      "kind": "html",
+      "en": "A Vite plugin with Fast Refresh (G638).",
+      "tr": "支持 Fast Refresh 的 Vite 插件（G638）。"
+    },
+    {
+      "id": "h-18c98156",
+      "kind": "html",
+      "en": "Not planned: class components (G639), and server components before 1.0 (G640).",
+      "tr": "不在计划中：类组件（G639），以及 1.0 之前的服务端组件（G640）。"
+    }
+  ]
+}

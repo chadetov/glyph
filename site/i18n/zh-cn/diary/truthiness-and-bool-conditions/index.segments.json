@@ -1,0 +1,314 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/truthiness-and-bool-conditions/index.html",
+  "locale": "zh-cn",
+  "source_hash": "f3dad55ccaa873fe",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "Why Glyph refuses requested || 3 and a stray 0 in JSX · Glyph",
+      "tr": "为什么 Glyph 拒绝 requested || 3 和 JSX 里多出来的 0 · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "In JavaScript, || and ! test truthiness, so a 0 becomes a default and a None passes a test. Why Glyph requires a bool, and what that means in JSX.",
+      "tr": "在 JavaScript 中，|| 和 ! 判断的是真值性，所以 0 会被替换成默认值，None 会通过测试。本文讲 Glyph 为什么要求 bool，以及这对 JSX 意味着什么。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "接下来去哪里"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "推荐"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "安装 Glyph 并运行一个程序"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "安装、创建项目、运行、故意改错、读报错。大约十分钟。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "从这里开始"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日志里的更多文章"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "每个设计决策一篇文章，最新的在前。"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.title",
+      "kind": "ns.title",
+      "en": "The 0.1.220 release notes",
+      "tr": "0.1.220 版本说明"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.220.desc",
+      "kind": "ns.desc",
+      "en": "The rule, the migration table and the breaking-change measurement.",
+      "tr": "这条规则、迁移对照表，以及破坏性变更的测量。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日志 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-1dd181a6",
+      "kind": "html",
+      "en": "Why Glyph refuses <code>requested || 3</code> and a stray <code>0</code> in JSX",
+      "tr": "为什么 Glyph 拒绝 <code>requested || 3</code> 和 JSX 里多出来的 <code>0</code>"
+    },
+    {
+      "id": "h-42a9bfc7",
+      "kind": "html",
+      "en": "In JavaScript, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> take any value and test whether it is truthy. TypeScript keeps that rule. Since 0.1.220, Glyph requires a <code>bool</code> on each side, and since 0.1.224 its checker knows that a comparison gives one. This post covers the bugs that made us do it, the case in JSX where we refuse <code>&amp;&amp;</code> even with a <code>bool</code>, what it broke, and what the checker still cannot see.",
+      "tr": "在 JavaScript 中，<code>&amp;&amp;</code>、<code>||</code> 和 <code>!</code> 接受任何值，并判断它是否为真值。TypeScript 保留了这条规则。从 0.1.220 起，Glyph 要求两边都是 <code>bool</code>；从 0.1.224 起，它的检查器知道比较的结果就是这种类型。本文讲促使我们这样做的 bug，JSX 中即使是 <code>bool</code> 我们也拒绝 <code>&amp;&amp;</code> 的情况，这项改动破坏了什么，以及检查器还看不到什么。"
+    },
+    {
+      "id": "h-742cd672",
+      "kind": "html",
+      "en": "Three bugs TypeScript accepts",
+      "tr": "TypeScript 接受的三个 bug"
+    },
+    {
+      "id": "h-fa1b3057",
+      "kind": "html",
+      "en": "Glyph compiles these operators to the same operators in TypeScript, and through 0.1.219 it accepted any operand TypeScript accepts. The first bug is the default that eats a zero. A caller who asks for zero items gets three:",
+      "tr": "Glyph 把这些运算符编译成 TypeScript 中相同的运算符，直到 0.1.219 都接受 TypeScript 接受的任何操作数。第一个 bug 是吞掉零的默认值。调用方要零个条目，却得到三个："
+    },
+    {
+      "id": "h-32470e99",
+      "kind": "html",
+      "en": "0.1.219, glyph check (exit 0)",
+      "tr": "0.1.219，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-064af91d",
+      "kind": "html",
+      "en": "0.1.219, glyph run (exit 0)",
+      "tr": "0.1.219，glyph run（退出码 0）"
+    },
+    {
+      "id": "h-1012587d",
+      "kind": "html",
+      "en": "<code>tsc --strict</code> passes it, because <code>number || number</code> is a <code>number</code> and nothing about the types is wrong. The mistake is in the value: JavaScript reads <code>0</code> as false, so <code>||</code> replaces it.",
+      "tr": "<code>tsc --strict</code> 能通过，因为 <code>number || number</code> 是 <code>number</code>，类型上没有任何问题。错误出在值上：JavaScript 把 <code>0</code> 读作假，所以 <code>||</code> 替换了它。"
+    },
+    {
+      "id": "h-2f4f42c4",
+      "kind": "html",
+      "en": "The second bug is a test on an object. Glyph's <code>Option</code> is an object at run time, <code>{ tag, value }</code>, and every object is truthy, <code>None</code> included. So <code>!d</code> is false whatever <code>d</code> holds:",
+      "tr": "第二个 bug 是对对象做测试。Glyph 的 <code>Option</code> 在运行时是一个对象 <code>{ tag, value }</code>，而所有对象都是真值，<code>None</code> 也不例外。所以无论 <code>d</code> 里是什么，<code>!d</code> 都是 false："
+    },
+    {
+      "id": "h-a17dfcbc",
+      "kind": "html",
+      "en": "Both lines print <code>false</code>, and under 0.1.219 the program passes <code>check</code> with <code>tsc</code> included. The third bug is the one most React developers have shipped at least once. <code>count &amp;&amp; &lt;span/&gt;</code> is <code>0</code> when the count is zero, and React renders a number:",
+      "tr": "两行都打印 <code>false</code>，在 0.1.219 下这个程序能通过包含 <code>tsc</code> 的 <code>check</code>。第三个 bug 是大多数 React 开发者至少上线过一次的那个。count 为零时，<code>count &amp;&amp; &lt;span/&gt;</code> 的值是 <code>0</code>，React 会把数字渲染出来："
+    },
+    {
+      "id": "h-4f40c94a",
+      "kind": "html",
+      "en": "zero.mjs, with react 18 and react-dom 18",
+      "tr": "zero.mjs，使用 react 18 和 react-dom 18"
+    },
+    {
+      "id": "h-770a0bdc",
+      "kind": "html",
+      "en": "None of the three is a type error in TypeScript, and none of them can be one without changing what the operators accept. That is the change Glyph made.",
+      "tr": "这三个在 TypeScript 中都不是类型错误。不改变这些运算符接受的值，它们也不可能成为类型错误。Glyph 做的就是这项改变。"
+    },
+    {
+      "id": "h-4d88e08f",
+      "kind": "html",
+      "en": "The rule",
+      "tr": "规则"
+    },
+    {
+      "id": "h-b4cfd52a",
+      "kind": "html",
+      "en": "From 0.1.220, each operand of <code>&amp;&amp;</code> and <code>||</code>, the operand of <code>!</code>, and the <code>cond</code> of a JSX <code>&lt;if&gt;</code> must be a <code>bool</code>. Anything else is E0264. We could have refused the operand and left it there, but the person reading the error usually meant one specific test, so the help writes it out:",
+      "tr": "从 0.1.220 起，<code>&amp;&amp;</code> 和 <code>||</code> 的每个操作数、<code>!</code> 的操作数，以及 JSX <code>&lt;if&gt;</code> 的 <code>cond</code>，都必须是 <code>bool</code>。其他类型都是 E0264。我们本可以只拒绝操作数就到此为止。但读错误的人通常想写的是某一种具体的测试，所以帮助信息会把它写出来："
+    },
+    {
+      "id": "h-77ecd4b4",
+      "kind": "html",
+      "en": "0.1.220, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.220，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-fd5a024a",
+      "kind": "html",
+      "en": "When <code>||</code> was standing in for a default, the fix is to say the value can be absent. A <code>Nullable&lt;number&gt;</code> with <code>??</code> keeps a <code>0</code> the caller passed:",
+      "tr": "如果 <code>||</code> 是在充当默认值，修复办法是写明这个值可能不存在。使用 <code>Nullable&lt;number&gt;</code> 和 <code>??</code>，调用方传入的 <code>0</code> 会被保留："
+    },
+    {
+      "id": "h-749f2be3",
+      "kind": "html",
+      "en": "0.1.220, glyph run (exit 0)",
+      "tr": "0.1.220，glyph run（退出码 0）"
+    },
+    {
+      "id": "h-d8b6d2b6",
+      "kind": "html",
+      "en": "The help depends on the operand's type. On an <code>Option</code> it says why the test could never work and writes the <code>match</code>:",
+      "tr": "帮助信息取决于操作数的类型。对于 <code>Option</code>，它会说明这个测试为什么永远不可能起作用，并写出 <code>match</code>："
+    },
+    {
+      "id": "h-f5b7c5e4",
+      "kind": "html",
+      "en": "discount.glyph, rewritten",
+      "tr": "discount.glyph，改写后"
+    },
+    {
+      "id": "h-5d8b2f39",
+      "kind": "html",
+      "en": "For a <code>string</code> the help writes <code>s != \"\"</code>, for a <code>bigint</code> <code>b != 0n</code>. A set of string literals that does not include <code>\"\"</code>, such as <code>\"read\" | \"write\"</code>, gets a different message: every value in it is truthy, so the test always passes, and the help asks for the comparison that was meant.",
+      "tr": "对于 <code>string</code>，帮助信息写 <code>s != \"\"</code>；对于 <code>bigint</code>，写 <code>b != 0n</code>。不包含 <code>\"\"</code> 的字符串字面量集合（例如 <code>\"read\" | \"write\"</code>）会得到另一条消息：其中每个值都是真值，所以测试总是通过，帮助信息会要求写出本来想要的比较。"
+    },
+    {
+      "id": "h-ce5f6196",
+      "kind": "html",
+      "en": "Conditional rendering, and the case we refuse anyway",
+      "tr": "条件渲染，以及我们照样拒绝的情况"
+    },
+    {
+      "id": "h-26a0b416",
+      "kind": "html",
+      "en": "The rule covers JSX children. Here is the stray <code>0</code> from above, written in Glyph:",
+      "tr": "这条规则覆盖 JSX 子元素。下面是上文那个多出来的 <code>0</code>，用 Glyph 写："
+    },
+    {
+      "id": "h-5d574696",
+      "kind": "html",
+      "en": "The obvious version of the rule stops there: refuse <code>{n &amp;&amp; ...}</code> when <code>n</code> is not a <code>bool</code>, and let <code>{flag &amp;&amp; ...}</code> through, since a <code>bool</code> cannot render as <code>0</code>. We turned that down. Glyph already had a way to render conditionally, the <code>&lt;if&gt;</code> element, and allowing <code>&amp;&amp;</code> for booleans would leave two spellings for the same thing. With two, a search for <code>&lt;if</code> finds only some of a component's conditional rendering. Finding every place that does a thing is one of the properties the language is built around. So a child written with <code>&amp;&amp;</code> is refused whatever its condition is:",
+      "tr": "最直接的规则到这里就结束了：当 <code>n</code> 不是 <code>bool</code> 时拒绝 <code>{n &amp;&amp; ...}</code>，放行 <code>{flag &amp;&amp; ...}</code>，因为 <code>bool</code> 不可能渲染成 <code>0</code>。我们否决了这个方案。Glyph 已经有条件渲染的方式，就是 <code>&lt;if&gt;</code> 元素。允许对布尔值使用 <code>&amp;&amp;</code>，同一件事就会有两种写法。有了两种写法，搜索 <code>&lt;if</code> 只能找到组件中一部分条件渲染。能找到做某件事的每一处，是这门语言围绕的特性之一。所以用 <code>&amp;&amp;</code> 写的子元素无论条件是什么都会被拒绝："
+    },
+    {
+      "id": "h-47e54513",
+      "kind": "html",
+      "en": "The value is not wrong here, and the message does not say it is; it names the one spelling. Inside an attribute value, such as <code>disabled={a &amp;&amp; b}</code>, <code>&amp;&amp;</code> is an ordinary operator and only its operands are judged. The rewritten <code>Unread</code> passes both checks under 0.1.220:",
+      "tr": "这里的值没有错，消息也没有说它错。消息写出的是唯一的写法。在属性值中，例如 <code>disabled={a &amp;&amp; b}</code>，<code>&amp;&amp;</code> 是普通运算符，只检查它的操作数。改写后的 <code>Unread</code> 在 0.1.220 下能通过两种检查："
+    },
+    {
+      "id": "h-2e2c7964",
+      "kind": "html",
+      "en": "unread.glyph, rewritten",
+      "tr": "unread.glyph，改写后"
+    },
+    {
+      "id": "h-daef3d90",
+      "kind": "html",
+      "en": "A comparison has to be a <code>bool</code> too",
+      "tr": "比较的结果也必须是 <code>bool</code>"
+    },
+    {
+      "id": "h-bd403e36",
+      "kind": "html",
+      "en": "The rule in 0.1.220 had a hole it did not make worse but did not close. Glyph's checker gave no type to the result of <code>==</code>, <code>&lt;</code> and the other comparisons. As an operand of <code>&amp;&amp;</code> that was harmless, since a comparison is a boolean at run time. Anywhere else, it meant the checker had nothing to compare against, and only <code>tsc</code> noticed a misuse:",
+      "tr": "0.1.220 的规则有一个漏洞，它没有让漏洞变大，但也没有堵上。Glyph 的检查器不为 <code>==</code>、<code>&lt;</code> 和其他比较的结果推断类型。作为 <code>&amp;&amp;</code> 的操作数这无害，因为比较在运行时是布尔值。在其他任何地方，这意味着检查器没有可比对的类型，只有 <code>tsc</code> 能发现误用："
+    },
+    {
+      "id": "h-2ac58625",
+      "kind": "html",
+      "en": "0.1.223, glyph check (exit 1)",
+      "tr": "0.1.223，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-14ed878e",
+      "kind": "html",
+      "en": "That is from a full <code>check</code>. Under <code>check --no-tsc</code>, which is also what the editor runs, 0.1.223 printed <code>no diagnostics</code> and exited 0. 0.1.224 types every comparison and every <code>!</code> as <code>bool</code>, and the same file is refused by Glyph's own checker:",
+      "tr": "这是完整 <code>check</code> 的结果。在 <code>check --no-tsc</code> 下（编辑器运行的也是它），0.1.223 打印 <code>no diagnostics</code>，退出码为 0。0.1.224 把每个比较和每个 <code>!</code> 的类型推断为 <code>bool</code>，同一个文件被 Glyph 自己的检查器拒绝："
+    },
+    {
+      "id": "h-eaa31811",
+      "kind": "html",
+      "en": "0.1.224, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.224，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-ea535d4a",
+      "kind": "html",
+      "en": "The second error depends on 0.1.223, which gave <code>bool</code> the members TypeScript's library declares for a JavaScript boolean, so a member it lacks is E0210 and the near miss is suggested.",
+      "tr": "第二个错误依赖于 0.1.223：它给 <code>bool</code> 加上了 TypeScript 库为 JavaScript 布尔值声明的成员，所以访问不存在的成员是 E0210，并会给出相近的建议。"
+    },
+    {
+      "id": "h-2a9fc8f3",
+      "kind": "html",
+      "en": "The harder question was the result of <code>&amp;&amp;</code> and <code>||</code>. The simple answer is <code>bool</code>, always, and we turned it down after trying it. <code>requested || 3</code> is already two E0264s, and it is a <code>number</code> at run time. Typed as <code>bool</code>, it drew a third error as well, \"expected <code>number</code>, found <code>bool</code>\": the same mistake reported twice, the second time in terms of a type the program never had. So <code>a &amp;&amp; b</code> and <code>a || b</code> are a <code>bool</code> only when both operands are, and otherwise the result is left undecided. 0.1.224 still reports exactly the two E0264s on <code>price.glyph</code>.",
+      "tr": "更难的问题是 <code>&amp;&amp;</code> 和 <code>||</code> 的结果类型。简单的答案是始终为 <code>bool</code>，我们试过之后否决了它。<code>requested || 3</code> 已经是两个 E0264，而它在运行时是 <code>number</code>。如果类型是 <code>bool</code>，它还会引出第三个错误“expected <code>number</code>, found <code>bool</code>”：同一个错误报了两次，第二次用的还是程序中从未有过的类型。所以只有两个操作数都是布尔值时，<code>a &amp;&amp; b</code> 和 <code>a || b</code> 才是 <code>bool</code>，否则结果类型不确定。0.1.224 在 <code>price.glyph</code> 上仍然只报那两个 E0264。"
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "代价"
+    },
+    {
+      "id": "h-185dd9a8",
+      "kind": "html",
+      "en": "0.1.220 is marked Breaking, under <code>check --no-tsc</code> and under full <code>check</code>. TypeScript accepts every program this rule refuses, so a build that was green under 0.1.219 can go red on upgrade. <code>price.glyph</code> shows it, exit 0 under both modes of 0.1.219 and exit 1 under both modes of 0.1.220. The release notes record a run over the 404 test programs the project keeps for this kind of measurement: two changed, and both are test programs for this exact bug. None of the 32 example applications changed. The migration is the help text, and the 0.1.220 notes have a table of it by operand type.",
+      "tr": "0.1.220 在 <code>check --no-tsc</code> 和完整 <code>check</code> 下都标记为 Breaking。这条规则拒绝的每个程序 TypeScript 都接受，所以在 0.1.219 下通过的构建升级后可能会变红。<code>price.glyph</code> 就是例子：在 0.1.219 的两种模式下退出码都是 0，在 0.1.220 的两种模式下都是 1。版本说明记录了一次运行，覆盖项目为这类测量保留的 404 个测试程序：有两个发生了变化，两个都是针对这个 bug 的测试程序。32 个示例应用都没有变化。迁移方法就是帮助信息，0.1.220 的版本说明有一张按操作数类型列出的对照表。"
+    },
+    {
+      "id": "h-a7c8b890",
+      "kind": "html",
+      "en": "0.1.224 is marked Breaking under <code>--no-tsc</code> only. Every refusal it adds is one <code>tsc</code> already made at the same expression: <code>cmp.glyph</code> exits 0 under 0.1.223's <code>check --no-tsc</code> and 1 under 0.1.224's, and exits 1 under full <code>check</code> on both. 0.1.223 is marked Breaking as well, for the <code>bool</code> members above and for a member read on an unbounded type parameter; its notes list which of those refusals are TypeScript's and which one is Glyph's own.",
+      "tr": "0.1.224 只在 <code>--no-tsc</code> 下标记为 Breaking。它新增的每一个拒绝，<code>tsc</code> 原本就会在同一个表达式上报出：<code>cmp.glyph</code> 在 0.1.223 的 <code>check --no-tsc</code> 下退出码为 0，在 0.1.224 下为 1，两个版本的完整 <code>check</code> 都是 1。0.1.223 也标记为 Breaking，原因是上面的 <code>bool</code> 成员，以及在无约束类型参数上读取成员。它的版本说明列出了这些拒绝中哪些来自 TypeScript，哪一个是 Glyph 独有的。"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "还没有解决的问题"
+    },
+    {
+      "id": "h-99f96ad2",
+      "kind": "html",
+      "en": "An operand the checker cannot type is not judged. That covers a value from an npm package, which a full <code>check</code> hands to <code>tsc</code>, and the result of arithmetic, which Glyph's checker does not type yet. So the JavaScript idiom for an even number still compiles, under 0.1.229, with <code>tsc</code> or without:",
+      "tr": "检查器无法推断类型的操作数不会被检查。这包括来自 npm 包的值（完整 <code>check</code> 会交给 <code>tsc</code>），以及算术运算的结果（Glyph 的检查器还不推断它的类型）。所以判断偶数的 JavaScript 惯用写法在 0.1.229 下仍然能编译，有没有 <code>tsc</code> 都一样："
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-0a422d6b",
+      "kind": "html",
+      "en": "For an integer it gives the right answer. But it is the shape the rule exists to spell out, as <code>n % 2 == 0</code>, and a <code>let rest = n % 2</code> followed by <code>!rest</code> passes as well. Typing arithmetic is scheduled in the release roadmap. Once the checker knows that <code>n % 2</code> is a <code>number</code>, the operand rule applies to it like any other.",
+      "tr": "对整数来说它给出的答案是对的。但这条规则正是要把这种写法明确写成 <code>n % 2 == 0</code>。先写 <code>let rest = n % 2</code> 再写 <code>!rest</code>，也能通过。为算术运算推断类型已经排进版本路线图。一旦检查器知道 <code>n % 2</code> 是 <code>number</code>，操作数规则就会像对其他值一样作用于它。"
+    },
+    {
+      "id": "h-1ae2027b",
+      "kind": "html",
+      "en": "The rule itself, with its exceptions, is D99 in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>, and E0264 is in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">error reference</a>. The release notes for <a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>, <a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> and <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3; the JSX examples ran against <code>@types/react</code> 18.3.32.",
+      "tr": "规则本身及其例外是<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">规范</a>中的 D99，E0264 见<a href=\"https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0264\">错误参考</a>。<a href=\"/versions/2026-12/#0.1.220\">0.1.220</a>、<a href=\"/versions/2026-12/#0.1.223\">0.1.223</a> 和 <a href=\"/versions/2026-12/#0.1.224\">0.1.224</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3。JSX 示例针对 <code>@types/react</code> 18.3.32 运行。"
+    }
+  ]
+}

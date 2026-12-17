@@ -1,0 +1,594 @@
+---
+title: 为什么 TypeScript 接受 v["1e+21"] 却拒绝 v["1e21"] · Glyph
+description: 在 TypeScript 中，只有当 String(Number(s)) === s 时，数组才接受字符串键。本文讲 Glyph 如何自己检查索引键，以及它否决的只读拒绝方案。
+source_hash: efdce863a3ca1b3d
+next_steps: |
+  接下来去哪里
+  推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
+  /diary/ | file | 日志里的更多文章 | 每个设计决策一篇文章，最新的在前。
+  /versions/2026-12/#0.1.199 | file | 0.1.199 版本说明 | 发布的内容，附带探测程序和破坏性变更的测量。
+---
+      <p class="q-eyebrow">日志 &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">为什么 TypeScript 接受 <code>v["1e+21"]</code> 却拒绝 <code>v["1e21"]</code></h1>
+
+      <p class="short-answer">
+        只有当一个字符串正好是 JavaScript 打印它所代表的数字的方式时，TypeScript 才允许用它索引数组。Glyph 编译成 TypeScript，过去把索引键交给 <code>tsc</code> 判断。从 0.1.199 起，它按同一条规则自己检查每个索引键，读和写都检查。本文讲这条规则是怎么定下来的，我们否决的一个方案，以及随后在 0.1.200 中对生成代码的修复。
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">TypeScript 使用的规则</h2>
+        <p>
+          下面是对 <code>string[]</code> 的九次写入，用 <code>tsc</code> 6.0.3 在 <code>--strict</code> 下检查。前五个被接受，后四个是 TS7015。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">keys.ts</span>
+<pre>const v: string[] = ["a", "b"];
+
+v["0"] = "x";
+v["1.5"] = "x";
+v["1e+21"] = "x";
+v["NaN"] = "x";
+v["Infinity"] = "x";
+
+v["01"] = "x";
+v["1e3"] = "x";
+v["-0"] = "x";
+v["1e21"] = "x";</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 keys.ts (exit 2)</span>
+<pre>ts/keys.ts(9,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(10,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(11,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+ts/keys.ts(12,3): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          数组上的字符串键是数字名称时，才算数字索引：把它转成数字再转回字符串，得到的是同一个字符串。写成代码就是 <code>String(Number(s)) === s</code>。Node 展示了上面每个键的往返结果：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">每个键、String(Number(key)) 的结果，以及两者是否相同</span>
+<pre>"0"         -&gt; 0         true
+"1.5"       -&gt; 1.5       true
+"1e+21"     -&gt; 1e+21     true
+"NaN"       -&gt; NaN       true
+"Infinity"  -&gt; Infinity  true
+"01"        -&gt; 1         false
+"1e3"       -&gt; 1000      false
+"-0"        -&gt; 0         false
+"1e21"      -&gt; 1e+21     false</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>"1e21"</code> 不通过，因为 JavaScript 把这个数字打印成 <code>"1e+21"</code>。<code>"-0"</code> 不通过，因为 <code>String(-0)</code> 是 <code>"0"</code>。<code>"NaN"</code> 和 <code>"Infinity"</code> 通过，因为 JavaScript 对这些值打印的就是这两个字符串。这些都不是 TypeScript 的错误：对象键在运行时总是字符串，<code>v["1e+21"]</code> 和 <code>v[1e21]</code> 指向同一个属性，而 <code>v["1e21"]</code> 指向另一个属性。
+        </p>
+        <p>
+          对于键是字符串联合的映射，检查更简单：键必须是其中之一。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mode.ts</span>
+<pre>type Mode = "read" | "write";
+const m: Record&lt;Mode, number&gt; = { read: 0, write: 0 };
+
+m["write"] = 1;
+m["exec"] = 1;</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit --target es2022 mode.ts (exit 2)</span>
+<pre>ts/mode.ts(5,1): error TS7053: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">为什么 Glyph 自己检查键</h2>
+        <p>
+          Glyph 是一门编译成 TypeScript 的语言。<code>glyph build</code> 和 <code>glyph check</code> 会对输出运行 <code>tsc --strict</code>，所以错误的键最终总会被发现。下面是在 0.1.198 下用 Glyph 写的同一个映射写入，0.1.198 是最后一个把键交给 <code>tsc</code> 的版本：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">perms.glyph</span>
+<pre data-check="expect-error E0204">module perms
+
+type Mode = "read" | "write"
+
+pub fn grant(m: Record&lt;Mode, number&gt;) -&gt; void {
+  mut m["exec"] = 2
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198，glyph check --no-tsc（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.198，glyph check（退出码 1）</span>
+<pre>[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   ╭─[ perms:6:7 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │       ┬  
+   │       ╰── Element implicitly has an 'any' type because expression of type '"exec"' can't be used to index type 'Record&lt;Mode, number&gt;'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'exec' does not exist on type 'Record&lt;Mode, number&gt;'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          这留下了两个问题。第一，不是每次检查都运行 <code>tsc</code>。<code>glyph check --no-tsc</code> 之所以存在，是因为它快。编辑器里的语言服务器也不用 <code>tsc</code> 检查。在这里两者都没有报错。第二，<code>tsc</code> 检查的是 Glyph 生成的 TypeScript，所以它的消息描述的是那些代码。读取比写入更能说明这一点：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">settings.glyph</span>
+<pre data-check="expect-error E0204">module settings
+
+type Mode = "read" | "write"
+
+pub fn lookup(u: Record&lt;Mode, unknown&gt;) -&gt; unknown {
+  return u["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.198，glyph check（退出码 1；加 --no-tsc 时退出码为 0）</span>
+<pre>[TS2345] Error: tsc: Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   ╭─[ settings:6:12 ]
+   │
+ 6 │   return u["exec"]
+   │            ───┬──  
+   │               ╰──── Argument of type '"exec"' is not assignable to parameter of type 'Mode'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          那一行里并没有参数。Glyph 把索引读取编译成一个调用 <code>__glyph_index(u, "exec")</code>，这样读取越过数组末尾时会抛出写明索引的 <code>RangeError</code>。普通 JavaScript 则会返回 <code>undefined</code>，然后在后面某处出错。<code>tsc</code> 说键是错的，这没错，但它用一个你从没写过的函数来描述这个错误。
+        </p>
+        <p>
+          要自己检查键，先需要一样东西。在 0.1.184 之前，Glyph 自己的检查器完全不知道索引读取的类型，所以没有东西可以和键或元素比对。下面的代码在 0.1.183 的 <code>--no-tsc</code> 下能编译：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">names.glyph</span>
+<pre data-check="expect-error E0204">module names
+
+pub fn first(xs: Array&lt;string&gt;) -&gt; number {
+  return xs[0]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.183，glyph check --no-tsc（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.184，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ names:4:10 ]
+   │
+ 4 │   return xs[0]
+   │          ──┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Change the value, or the declared type, so the two agree.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.184 把 <code>Array&lt;E&gt;</code> 上的 <code>xs[i]</code> 的类型定为 <code>E</code>，把 <code>Record&lt;K, V&gt;</code> 上的 <code>m[k]</code> 的类型定为 <code>V</code>。0.1.199 的键检查建立在同一段代码上。
+        </p>
+
+        <h2 class="block-label">报告哪个错误</h2>
+        <p>
+          Glyph 已经有一个关于映射读取的错误。E0224 拒绝 <code>Record&lt;K, V&gt;</code> 上的 <code>m[k]</code>，因为键可能不存在，并引导你使用返回 <code>Option</code> 的 <code>record.get</code>。第一个方案是把错误的键并入 E0224，我们否决了它：可能不存在的键和不属于映射键类型的键是不同的错误，修复方法也不同。第二个方案是新的错误码，也被否决了，因为修复方法和其他类型不匹配一样：传入声明类型的值。所以错误的键是 E0204，即类型不匹配错误，下划线标在键上，并附一条写明键类型的说明。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.199，glyph check --no-tsc perms.glyph（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ perms:6:9 ]
+   │
+ 6 │   mut m["exec"] = 2
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          它既适用于字面量，也适用于存放在变量中的键。从外部传入的 <code>string</code> 不是 <code>Mode</code>：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flags.glyph</span>
+<pre data-check="expect-error E0204">module flags
+
+type Mode = "read" | "write"
+
+pub fn set_from_input(m: Record&lt;Mode, number&gt;, key: string) -&gt; void {
+  mut m[key] = 1
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `string`
+   ╭─[ flags:6:9 ]
+   │
+ 6 │   mut m[key] = 1
+   │         ─┬─  
+   │          ╰─── type mismatch: expected `Mode`, found `string`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          当一个读取在两方面都有错时，两个错误都会报告，因为需要做两处修复：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">both.glyph</span>
+<pre data-check="expect-error E0204">module both
+
+type Mode = "read" | "write"
+
+pub fn count(m: Record&lt;Mode, number&gt;) -&gt; number {
+  return m["exec"]
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.199，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+   ╭─[ both:6:12 ]
+   │
+ 6 │   return m["exec"]
+   │            ───┬──  
+   │               ╰──── type mismatch: expected `Mode`, found `"exec"`
+   │ 
+   │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+   │ 
+   │ Note: `m`'s keys are `Mode`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+[E0224] Error: typecheck: `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   ╭─[ both:6:10 ]
+   │
+ 6 │   return m["exec"]
+   │          ────┬────  
+   │              ╰────── `Record&lt;Mode, number&gt;` is a map, so `exec` may not be there
+   │ 
+   │ Help: Use `record.get(map, "key")`, which returns `Option&lt;V&gt;` so the absent case has somewhere to go. `record.has` tests for the key alone.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0224 (or run `glyph --explain E0224`)
+───╯
+
+glyph check: 2 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">逐个键与 tsc 保持一致</h2>
+        <p>
+          在 <code>tsc</code> 之前运行的检查必须和它一致。如果它拒绝了 <code>tsc</code> 接受的键，就会破坏正确的程序。如果它放过了 <code>tsc</code> 拒绝的键，你又会看到那条关于辅助函数的消息。所以对数组来说，问题在于哪些字符串算数字。
+        </p>
+        <p>
+          检查的第一个版本判断字符串能否解析为有限数字。这在两个方向上都是错的。它拒绝 <code>tsc</code> 接受的 <code>"Infinity"</code> 和 <code>"NaN"</code>，又放过 <code>tsc</code> 拒绝的 <code>"01"</code>、<code>"1e3"</code> 和 <code>"-0"</code>。我们把它换成了 TypeScript 自己的测试 <code>String(Number(s)) === s</code>。在编译器里这样做，意味着要完全按 JavaScript 的方式格式化数字（指数从哪里开始，<code>1e+21</code> 中的 <code>+</code>）。Rust 的浮点数格式化遵循不同的规则，所以编译器自带一份 JavaScript 规则的实现。一个表格测试列出了第一节中的每个键，以及 <code>tsc</code> 6.0.3 对它的判定。
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">cells.glyph</span>
+<pre data-check="expect-error E0204">module cells
+
+pub fn fill(v: Array&lt;string&gt;) -&gt; void {
+  mut v["1e+21"] = "x"
+  mut v["1e21"] = "x"
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.198，glyph check --no-tsc（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199，glyph check --no-tsc（退出码 1）</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+   ╭─[ cells:5:9 ]
+   │
+ 5 │   mut v["1e21"] = "x"
+   │         ───┬──  
+   │            ╰──── type mismatch: expected `number`, found `string`
+   │ 
+   │ Help: Index an array with a number. To look a value up by a string, keep it in a `Record` map.
+   │ 
+   │ Note: an array is indexed by a number
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          第 4 行通过，第 5 行被拒绝，和 <code>tsc</code> 的划分相同。数组也接受写出其自身成员的字符串，例如 <code>v["length"]</code>，因为 <code>tsc</code> 也接受。
+        </p>
+
+        <h2 class="block-label">一个键，两种判定</h2>
+        <p>
+          实现键检查时发现了一个早已存在的问题。读取编译成的辅助函数是这样声明的：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">glyph-prelude.d.ts，由 0.1.199 生成</span>
+<pre>/// A bounds-checked read (G30). Typed to preserve exactly what `c[k]` would
+/// have, so wrapping an index changes when it fails and not what it is.
+declare function __glyph_index&lt;C, K extends keyof C&gt;(container: C, index: K): C[K];</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          这条注释并非对每个键都成立。<code>keyof string[]</code> 不包含数字字符串，<code>keyof Record&lt;string, V&gt;</code> 是 <code>string</code>，不包含 <code>number</code>。所以通过辅助函数的读取会拒绝直接 <code>c[k]</code> 能接受的键。写入生成为普通赋值，没有这个问题。同一个数组上的同一个键，先写入再读取：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rows.glyph</span>
+<pre>module rows
+
+pub fn put(v: Array&lt;string&gt;) -&gt; void {
+  mut v["0"] = "x"
+}
+
+pub fn get(v: Array&lt;string&gt;) -&gt; unknown {
+  return v["0"]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199 为它生成的 TypeScript</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return __glyph_index(v, "0");
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.199，glyph check（退出码 1；加 --no-tsc 时退出码为 0）</span>
+<pre>[TS2345] Error: tsc: Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   ╭─[ rows:8:12 ]
+   │
+ 8 │   return v["0"]
+   │            ─┬─  
+   │             ╰─── Argument of type '"0"' is not assignable to parameter of type 'keyof string[]'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          普通 TypeScript 两者都接受，<code>Record&lt;string, V&gt;</code> 上的数字键也接受：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">direct.ts：tsc --strict --noEmit --target es2022 direct.ts 退出码为 0，没有输出</span>
+<pre>const v: string[] = ["a"];
+const rs: Record&lt;string, unknown&gt; = {};
+
+v["0"] = "x";
+const a: string = v["0"];
+rs[1] = "y";
+const b: unknown = rs[1];
+console.log(a, b);</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          有两种办法让它保持一致。第一种是让 Glyph 的检查器在读取时拒绝这些键，这样错误至少会更早出现，标在键上，出现在编辑器里。这是更小的改动，我们否决了它。那样的话，同一个数组上的同一个键，写入时被接受，读取时被拒绝，而且这个拒绝和 TypeScript 拒绝的任何东西都对不上，唯一的原因是我们自己的辅助函数。我们花了 0.1.56 和 0.1.57 两个版本，去掉那些结果取决于联合类型导入方式的检查。结果取决于读还是写同一个位置的规则，是同一类缺陷。
+        </p>
+        <p>
+          第二种办法在 0.1.200 中发布：修复辅助函数。动手之前，我们定下了它必须满足的四个条件：
+        </p>
+        <ul>
+          <li>生成的读取接受的键与 <code>--strict</code> 下 <code>c[k]</code> 接受的键完全相同，类型也相同。</li>
+          <li><code>c</code> 和 <code>k</code> 各求值一次，按源代码顺序。</li>
+          <li>数组的边界检查仍然运行。</li>
+          <li>一个测试用一张容器表（<code>Array&lt;E&gt;</code>、<code>Record&lt;string, V&gt;</code>、<code>Record&lt;number, V&gt;</code>、<code>Record&lt;Mode, V&gt;</code>、一个记录类型）和键，经过 <code>tsc</code> 两次：一次作为直接的 <code>c[k]</code>，一次作为生成的读取，并要求两者的判定和类型相同。<code>Record&lt;Mode, V&gt;</code> 上的 <code>"exec"</code> 在表里，必须保持被拒绝。</li>
+        </ul>
+        <p>
+          有两种候选实现：给辅助函数加重载，或者让键经过一个单独的检查函数。先试了重载，表格测试否决了它：重载接受了 <code>Record&lt;Mode, V&gt;</code> 上的 <code>"exec"</code> 和数组上的 <code>v["01"]</code>，而直接读取会拒绝这两者。所以 0.1.200 把读取生成为直接读取，只有键经过检查，检查后按键自己的类型返回。这样 <code>tsc</code> 检查这个读取的方式和检查 <code>c[k]</code> 完全一样，同一个文件能通过：
+        </p>
+      </div>
+
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.200 为 rows.glyph 生成的 TypeScript</span>
+<pre>import "./.glyph-runtime/glyph-bootstrap";
+
+export function put(v: Array&lt;string&gt;): void {
+  v["0"] = "x";
+}
+
+export function get(v: Array&lt;string&gt;): unknown {
+  return v[__glyph_key(v, "0")];
+}
+
+//# sourceMappingURL=rows.ts.map</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          这张表扩展到 7 种容器乘 31 个键，其中有一个元组和一个 <code>ReadonlyArray</code>。它在测试套件中运行，所以以后对辅助函数的改动只要让任何一格的判定变化，构建就会失败。
+        </p>
+
+        <h2 class="block-label">代价</h2>
+        <p>
+          0.1.199 标记为 Breaking：它拒绝了 0.1.198 接受的程序。我们通过在同一个文件上运行两个版本来确认这一点。上面的 <code>perms.glyph</code> 在 0.1.198 的 <code>check --no-tsc</code> 下退出码为 0，在 0.1.199 下为 1。在完整 <code>check</code> 下两个版本都是 1，之前是 TS7053，之后是 E0204。所以构建中运行 <code>tsc</code> 的项目，在这些程序上本来就是红的。变化在于快速检查和编辑器现在也会报出来，而且错误指向键。版本说明记录了一次运行，覆盖项目为此保留的 379 个测试程序，没有一个程序的退出状态在两个版本之间发生变化。
+        </p>
+        <p>
+          为索引读取推断类型的 0.1.184 也以同样方式是破坏性的，只在 <code>--no-tsc</code> 下。0.1.200 放宽了读取接受的键，运行两个版本后发现有一个程序被它拒绝，而 0.1.199 接受。旧的辅助函数放过了越过元组末尾的字面量索引，直接读取则不会：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error TS2493">module pair
+
+type Pair = extern_ts("[number, string]")
+
+pub fn third(t: Pair) -&gt; unknown {
+  return t[2]
+}</pre>
+      </div>
+      <div class="two-up">
+        <div class="code">
+          <span class="cap">0.1.199，glyph check（退出码 0）</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+        </div>
+        <div class="code">
+          <span class="cap">0.1.200，glyph check（退出码 1）</span>
+<pre>[TS2493] Error: tsc: Tuple type 'Pair' of length '2' has no element at index '2'.
+   ╭─[ pair:6:12 ]
+   │
+ 6 │   return t[2]
+   │            ┬  
+   │            ╰── Tuple type 'Pair' of length '2' has no element at index '2'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+        </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          所以 0.1.200 也标记为 Breaking，只针对这种情况。<code>check --no-tsc</code> 在两个版本下给出相同的结果。
+        </p>
+        <p>
+          它还有一个发布前没有发现的副作用。读取直接生成后，<code>xs["push"](4)</code> 会作为方法运行，于是在没有 <code>mut</code> 的情况下改变了 <code>xs</code>。在 0.1.199 下，辅助函数返回的是裸方法，调用它会抛出 <code>TypeError</code>。两个版本中两个检查器都没有报错。0.1.202 拒绝通过字符串索引调用方法（E0234），所以方法只有一种写法。
+        </p>
+
+        <h2 class="block-label">还没有解决的问题</h2>
+        <p>
+          有些键完全不检查。键是细化类型或类型参数的映射、检查器读不懂的键类型，以及检查器不知道类型的键，都交给 <code>tsc</code>。
+        </p>
+
+        <h2 class="block-label">试一试</h2>
+        <p>
+          一个以联合类型为键的映射，分别通过函数和直接写入，然后打印：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/io
+
+type Mode = "read" | "write"
+
+fn grant(counts: Record&lt;Mode, number&gt;, mode: Mode) -&gt; void {
+  mut counts[mode] = 1
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let counts: Record&lt;Mode, number&gt; = { read: 0, write: 0 }
+  grant(counts, "write")
+  mut counts["read"] = 2
+  for mode, n in counts {
+    io.println("${mode} = ${n}")
+  }
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 0)</span>
+<pre>read = 2
+write = 1</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          在 <code>"read"</code> 那一行后面加上 <code>mut counts["exec"] = 1</code>，再运行一次：
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">$ npx -y @glyphlang/glyph@0.1.199 run main.glyph (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Mode`, found `"exec"`
+    ╭─[ main:15:14 ]
+    │
+ 15 │   mut counts["exec"] = 1
+    │              ───┬──  
+    │                 ╰──── type mismatch: expected `Mode`, found `"exec"`
+    │ 
+    │ Help: Index with one of the map's keys, or change the map's key type if it should hold this one.
+    │ 
+    │ Note: `counts`'s keys are `Mode`
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph run: build failed; 1 diagnostic(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph run</code> 需要安装 <code>tsx</code> 和 <code>typescript</code>，安装步骤见<a href="/start/">从这里开始</a>。<a href="/versions/2026-11/#0.1.184">0.1.184</a>、<a href="/versions/2026-12/#0.1.199">0.1.199</a>、<a href="/versions/2026-12/#0.1.200">0.1.200</a> 和 <a href="/versions/2026-12/#0.1.202">0.1.202</a> 的版本说明写明了每个版本的改动。规则本身是<a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">规范</a>中的 D79。
+        </p>
+      </div>

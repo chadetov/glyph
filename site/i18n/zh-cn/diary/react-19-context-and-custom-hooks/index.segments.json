@@ -1,0 +1,362 @@
+{
+  "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
+  "page": "diary/react-19-context-and-custom-hooks/index.html",
+  "locale": "zh-cn",
+  "source_hash": "1e5d28ac698ca38c",
+  "segments": [
+    {
+      "id": "title",
+      "kind": "title",
+      "en": "How Glyph checks React 19, Context and custom hooks · Glyph",
+      "tr": "Glyph 如何检查 React 19、Context 和自定义 hooks · Glyph"
+    },
+    {
+      "id": "description",
+      "kind": "description",
+      "en": "Glyph knows React's hooks from a table. Why a React 19 project went unchecked, how Context got its types, and why a custom hook needs no keyword.",
+      "tr": "Glyph 通过一张表了解 React 的 hooks。为什么一个 React 19 项目没有得到检查，Context 怎么有了类型，以及为什么自定义 hook 不需要关键字。"
+    },
+    {
+      "id": "ns.heading",
+      "kind": "ns.heading",
+      "en": "Where to go next",
+      "tr": "接下来去哪里"
+    },
+    {
+      "id": "ns.label",
+      "kind": "ns.label",
+      "en": "Recommended",
+      "tr": "推荐"
+    },
+    {
+      "id": "ns./start/.title",
+      "kind": "ns.title",
+      "en": "Install Glyph and run a program",
+      "tr": "安装 Glyph 并运行一个程序"
+    },
+    {
+      "id": "ns./start/.desc",
+      "kind": "ns.desc",
+      "en": "Install, scaffold, run, break it on purpose, read the error. About ten minutes.",
+      "tr": "安装、创建项目、运行、故意改错、读报错。大约十分钟。"
+    },
+    {
+      "id": "ns.cta",
+      "kind": "ns.cta",
+      "en": "Start here",
+      "tr": "从这里开始"
+    },
+    {
+      "id": "ns./diary/.title",
+      "kind": "ns.title",
+      "en": "More from the diary",
+      "tr": "日志里的更多文章"
+    },
+    {
+      "id": "ns./diary/.desc",
+      "kind": "ns.desc",
+      "en": "One post per design decision, newest first.",
+      "tr": "每个设计决策一篇文章，最新的在前。"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.title",
+      "kind": "ns.title",
+      "en": "The 0.1.228 release notes",
+      "tr": "0.1.228 版本说明"
+    },
+    {
+      "id": "ns./versions/2026-12/#0.1.228.desc",
+      "kind": "ns.desc",
+      "en": "Context, the provider, and the breaking-change measurement.",
+      "tr": "Context、provider，以及破坏性变更的测量。"
+    },
+    {
+      "id": "h-15fbce93",
+      "kind": "html",
+      "en": "Diary &middot; {{diary:dateline}}",
+      "tr": "日志 &middot; {{diary:dateline}}"
+    },
+    {
+      "id": "h-10d4e1b4",
+      "kind": "html",
+      "en": "How Glyph checks React 19, Context and custom hooks",
+      "tr": "Glyph 如何检查 React 19、Context 和自定义 hooks"
+    },
+    {
+      "id": "h-6a207b99",
+      "kind": "html",
+      "en": "Glyph's own checker does not read <code>.d.ts</code> files. It knows React's hooks from a small table, compared against <code>@types/react</code> in CI. Until 0.1.226 that table was written for React 18, so a project created with today's React 19 got its hooks checked only by <code>tsc</code>. This post covers how the table grew to cover 19 and six more hooks, how <code>createContext</code> got a type in 0.1.228, why <code>Context.Consumer</code> is left out on purpose, and why a custom hook needed no new syntax at all.",
+      "tr": "Glyph 自己的检查器不读 <code>.d.ts</code> 文件。它通过一张小表了解 React 的 hooks，CI 会把这张表和 <code>@types/react</code> 对照。在 0.1.226 之前，这张表是按 React 18 写的，所以用现在的 React 19 创建的项目，hooks 只由 <code>tsc</code> 检查。本文讲这张表怎么扩展到覆盖 19 和另外六个 hooks，<code>createContext</code> 怎么在 0.1.228 有了类型，为什么有意不支持 <code>Context.Consumer</code>，以及为什么自定义 hook 完全不需要新语法。"
+    },
+    {
+      "id": "h-1583e5f1",
+      "kind": "html",
+      "en": "Why a table, and what falls outside it",
+      "tr": "为什么用一张表，以及表外的部分"
+    },
+    {
+      "id": "h-c5cf786f",
+      "kind": "html",
+      "en": "Glyph compiles to TypeScript, and <code>glyph check</code> runs <code>tsc --strict</code> on the output, so a wrong hook call is always caught in a full build. But a good share of checking happens without <code>tsc</code>: <code>glyph check --no-tsc</code>, the language server in your editor, and Glyph's MCP tools. Those run on Glyph's own checker, which has no TypeScript inside it. For React, it holds a table of hook signatures, the way it holds the members of an array, and uses it when the installed <code>@types/react</code> has a major version the table covers.",
+      "tr": "Glyph 编译成 TypeScript，<code>glyph check</code> 会对输出运行 <code>tsc --strict</code>，所以错误的 hook 调用在完整构建中一定会被发现。但相当一部分检查不经过 <code>tsc</code>：<code>glyph check --no-tsc</code>、编辑器里的语言服务器，以及 Glyph 的 MCP 工具。它们运行在 Glyph 自己的检查器上，里面没有 TypeScript。对于 React，检查器保存一张 hook 签名表，就像它保存数组的成员一样。当安装的 <code>@types/react</code> 的主版本在表的覆盖范围内时，它就使用这张表。"
+    },
+    {
+      "id": "h-4d7ab864",
+      "kind": "html",
+      "en": "Any other version gets nothing from Glyph's checker. Here is a <code>useState</code> setter called with the wrong type, under <code>@types/react</code> 17 and the current release, 0.1.229:",
+      "tr": "其他版本从 Glyph 的检查器得不到任何检查。下面是用错误类型调用 <code>useState</code> 的 setter，使用 <code>@types/react</code> 17 和当前版本 0.1.229："
+    },
+    {
+      "id": "h-58657db7",
+      "kind": "html",
+      "en": "0.1.229, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.229，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-932194c3",
+      "kind": "html",
+      "en": "0.1.229, glyph check (exit 1)",
+      "tr": "0.1.229，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-e993f991",
+      "kind": "html",
+      "en": "Until 0.1.226, React 19 was one of those other versions. That mattered more than it sounds, because <code>npm install react</code> installs 19 today (19.3.1 as of this post), and so does any template that does not pin it. Under <code>@types/react</code> 19.3.3, the same file:",
+      "tr": "在 0.1.226 之前，React 19 就属于这些其他版本。这比听起来更重要，因为现在 <code>npm install react</code> 装的是 19（写这篇文章时是 19.3.1），没有固定版本的模板也一样。在 <code>@types/react</code> 19.3.3 下，同一个文件："
+    },
+    {
+      "id": "h-ed8bb3a5",
+      "kind": "html",
+      "en": "0.1.225, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.225，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-700e7f14",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.226，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-993fbae1",
+      "kind": "html",
+      "en": "Under <code>@types/react</code> 18.3.32, 0.1.225 already gave that E0211. The two projects differed only in which major version of <code>@types/react</code> they installed.",
+      "tr": "在 <code>@types/react</code> 18.3.32 下，0.1.225 已经会报这个 E0211。两个项目唯一的区别是安装的 <code>@types/react</code> 主版本。"
+    },
+    {
+      "id": "h-6105eefc",
+      "kind": "html",
+      "en": "One row per major where the declarations differ",
+      "tr": "声明有差异的地方，每个主版本一行"
+    },
+    {
+      "id": "h-a235066d",
+      "kind": "html",
+      "en": "Most hooks are declared the same way in 18 and 19, so most rows list both. Where 19 changed a declaration, the table has a row per major, and each one is compared in CI with the <code>@types/react</code> version it names. Change either pinned version in a way the table does not match and the build fails, naming the row. One example of a difference: 19 no longer declares <code>useRef()</code> with no argument, so Glyph refuses it there (E0213, as <code>tsc</code> does) and accepts it under 18.",
+      "tr": "大多数 hooks 在 18 和 19 中的声明相同，所以大多数行同时列出两个版本。19 改了声明的地方，表里每个主版本一行，CI 会把每一行和它指定的 <code>@types/react</code> 版本对照。如果任一固定版本的变化与表不符，构建就会失败，并指出是哪一行。举一个差异的例子：19 不再声明无参数的 <code>useRef()</code>，所以 Glyph 在 19 下拒绝它（E0213，和 <code>tsc</code> 一样），在 18 下接受它。"
+    },
+    {
+      "id": "h-313c26cc",
+      "kind": "html",
+      "en": "0.1.227 added six hooks that were outside the table under both majors: <code>useContext</code>, <code>useId</code>, <code>useTransition</code>, <code>useDeferredValue</code>, <code>useSyncExternalStore</code> and <code>useImperativeHandle</code>. That is thirteen per major.",
+      "tr": "0.1.227 加入了六个在两个主版本下都不在表里的 hooks：<code>useContext</code>、<code>useId</code>、<code>useTransition</code>、<code>useDeferredValue</code>、<code>useSyncExternalStore</code> 和 <code>useImperativeHandle</code>。这样每个主版本有十三个。"
+    },
+    {
+      "id": "h-88262bf0",
+      "kind": "html",
+      "en": "0.1.226, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.226，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-38ef02b0",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.227，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-a6e600a1",
+      "kind": "html",
+      "en": "Context",
+      "tr": "Context"
+    },
+    {
+      "id": "h-c1b010cb",
+      "kind": "html",
+      "en": "<code>useContext</code> in 0.1.227 could read a <code>Context&lt;T&gt;</code>, but <code>createContext</code> was not in the table, so a context made the usual way had no known type, and reading it into the wrong type passed:",
+      "tr": "0.1.227 中的 <code>useContext</code> 能读取 <code>Context&lt;T&gt;</code>，但 <code>createContext</code> 不在表里。所以按常规方式创建的 context 没有已知类型，把它读进错误的类型也能通过："
+    },
+    {
+      "id": "h-3653b4fb",
+      "kind": "html",
+      "en": "0.1.227, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.227，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-fe09b6c8",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.228，glyph check --no-tsc（退出码 1）"
+    },
+    {
+      "id": "h-73837e33",
+      "kind": "html",
+      "en": "0.1.228 types <code>createContext(default)</code> as <code>Context&lt;T&gt;</code>, in a table of its own beside the hooks. It is not a hook, and the rule that keeps hook calls out of conditions must not count it as one. A literal default widens the way <code>tsc</code> widens it when it infers <code>T</code>, so <code>createContext(\"light\")</code> is a <code>Context&lt;string&gt;</code>, not a <code>Context&lt;\"light\"&gt;</code>. A written type argument decides <code>T</code> instead, and a context with no sensible default is written <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>.",
+      "tr": "0.1.228 把 <code>createContext(default)</code> 的类型推断为 <code>Context&lt;T&gt;</code>，它在 hooks 旁边有一张自己的表。它不是 hook，禁止在条件中调用 hook 的规则不能把它算作 hook。字面量默认值的拓宽方式和 <code>tsc</code> 推断 <code>T</code> 时一样，所以 <code>createContext(\"light\")</code> 是 <code>Context&lt;string&gt;</code>，不是 <code>Context&lt;\"light\"&gt;</code>。如果写了类型参数，就由它决定 <code>T</code>。没有合理默认值的 context 写成 <code>createContext&lt;Nullable&lt;User&gt;&gt;(nullable.none())</code>。"
+    },
+    {
+      "id": "h-91a5656d",
+      "kind": "html",
+      "en": "A provider is judged as a component whose props are <code>{ value: T, children?: ReactNode }</code>, so a wrong <code>value</code> is an error at the value:",
+      "tr": "provider 被当作 props 为 <code>{ value: T, children?: ReactNode }</code> 的组件来检查，所以错误的 <code>value</code> 会在值的位置报错："
+    },
+    {
+      "id": "h-0eb7eea5",
+      "kind": "html",
+      "en": "0.1.227, glyph check (exit 1)",
+      "tr": "0.1.227，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-a5329857",
+      "kind": "html",
+      "en": "Compare the two messages. <code>tsc</code> was right under 0.1.227, and the reason is on the last line of an overload dump. Under React 19, where a context can be rendered as its own provider, <code>&lt;Theme value={5}&gt;</code> is judged the same way.",
+      "tr": "比较这两条消息。在 0.1.227 下 <code>tsc</code> 是对的，原因写在一大段重载列表的最后一行。在 React 19 下，context 可以作为自己的 provider 渲染，<code>&lt;Theme value={5}&gt;</code> 也按同样的方式检查。"
+    },
+    {
+      "id": "h-2bbd7fcb",
+      "kind": "html",
+      "en": "Why <code>Consumer</code> is left out",
+      "tr": "为什么不支持 <code>Consumer</code>"
+    },
+    {
+      "id": "h-5e5d5516",
+      "kind": "html",
+      "en": "React has a second way to read a context, <code>&lt;Theme.Consumer&gt;</code> with a function as its child. React's documentation describes it as the older way and recommends <code>useContext</code>. We chose not to model it. Glyph tries to keep one spelling for each thing, so that a search for <code>useContext</code> finds every place a component reads a context. Typing <code>Consumer</code> would make it a supported second spelling. So it is left to <code>tsc</code>, which still catches a mistake in a full <code>check</code>:",
+      "tr": "React 还有第二种读取 context 的方式：<code>&lt;Theme.Consumer&gt;</code>，子元素是一个函数。React 的文档称它是旧方式，并推荐 <code>useContext</code>。我们选择不对它建模。Glyph 力求每件事只有一种写法，这样搜索 <code>useContext</code> 就能找到所有读取 context 的组件。为 <code>Consumer</code> 推断类型，会让它成为受支持的第二种写法。所以它交给 <code>tsc</code>，完整的 <code>check</code> 仍然能发现错误："
+    },
+    {
+      "id": "h-f22df507",
+      "kind": "html",
+      "en": "0.1.228, glyph check --no-tsc (exit 0)",
+      "tr": "0.1.228，glyph check --no-tsc（退出码 0）"
+    },
+    {
+      "id": "h-435ca91b",
+      "kind": "html",
+      "en": "0.1.228, glyph check (exit 1)",
+      "tr": "0.1.228，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-bbab12f1",
+      "kind": "html",
+      "en": "A custom hook is a function that calls a hook",
+      "tr": "自定义 hook 就是调用了 hook 的函数"
+    },
+    {
+      "id": "h-19465bfc",
+      "kind": "html",
+      "en": "One of the first questions a React developer asked about Glyph was how a large app full of custom hooks and contexts would work in it. The question assumed two things: that Glyph would need a way to mark a function as a hook, and that a function had to be annotated before JSX could call it. By the time we came to answer it, neither was true.",
+      "tr": "React 开发者最早问 Glyph 的问题之一是：一个满是自定义 hooks 和 contexts 的大型应用在 Glyph 里怎么写。这个问题有两个前提：Glyph 需要某种方式把函数标记为 hook，以及函数必须先加标注，JSX 才能调用它。等我们来回答时，两个前提都已经不成立了。"
+    },
+    {
+      "id": "h-f52b0b6f",
+      "kind": "html",
+      "en": "React's own convention marks a hook by name: it starts with <code>use</code>. We did not adopt a naming rule, and we did not add a keyword. Glyph spells functions in <code>snake_case</code>, and a prefix would be a guess about intent. A check whose answer depends on how something is spelled is the kind of defect we have spent releases removing. The checker reads it off the calls: a <code>fn</code> whose body calls a hook is a hook, under any import spelling, across modules. That rule existed before 0.1.228, as part of the check that a hook runs exactly once per render. This file gives the same error under 0.1.227 and 0.1.228:",
+      "tr": "React 自己的约定按名字标记 hook：以 <code>use</code> 开头。我们没有采用命名规则，也没有加关键字。Glyph 的函数用 <code>snake_case</code> 命名，前缀只是对意图的猜测。结果取决于写法的检查，正是我们花了好几个版本去清除的那类缺陷。检查器从调用中判断：函数体调用了 hook 的 <code>fn</code> 就是 hook，不管用哪种导入写法，跨模块也一样。这条规则在 0.1.228 之前就有了，属于“每次渲染 hook 只运行一次”这项检查。下面这个文件在 0.1.227 和 0.1.228 下报同样的错误："
+    },
+    {
+      "id": "h-2d0744fc",
+      "kind": "html",
+      "en": "<code>counter</code> has no marker of any kind, and the error still names the hook it calls. So 0.1.228 added no code for custom hooks. It wrote the answer into the spec as D100, and removed a sentence that said a function had to be <code>@pure</code> to be called from JSX, which no rule enforced.",
+      "tr": "<code>counter</code> 没有任何标记，错误仍然写出了它调用的 hook。所以 0.1.228 没有为自定义 hook 增加任何代码。它把答案作为 D100 写进了规范，并删掉了一句话：那句话说函数必须是 <code>@pure</code> 才能在 JSX 中调用，而没有任何规则执行它。"
+    },
+    {
+      "id": "h-1ef2132e",
+      "kind": "html",
+      "en": "One gap showed up on the way. A custom hook that hands back <code>useState</code>'s pair cannot say so in its return type, because Glyph has no tuple type yet. The workaround is a record, and the setter is still checked through it, under both versions:",
+      "tr": "过程中发现了一个缺口。返回 <code>useState</code> 二元组的自定义 hook 无法在返回类型中写出来，因为 Glyph 还没有元组类型。变通办法是返回记录，setter 通过记录仍然会被检查，两个版本都是："
+    },
+    {
+      "id": "h-7e238231",
+      "kind": "html",
+      "en": "What it cost",
+      "tr": "代价"
+    },
+    {
+      "id": "h-8c4888fe",
+      "kind": "html",
+      "en": "All three releases are marked Breaking, and almost every new refusal is one <code>tsc</code> already made. A project whose build runs <code>tsc</code> was red on those programs before; what changed is that the editor and <code>check --no-tsc</code> now agree with it. <code>counter.glyph</code> under React 19 exits 0 under 0.1.225's <code>check --no-tsc</code> and 1 under 0.1.226's, and 1 under full <code>check</code> on both. <code>theme.glyph</code> does the same between 0.1.227 and 0.1.228.",
+      "tr": "三个版本都标记为 Breaking，而几乎每一个新的拒绝都是 <code>tsc</code> 原本就会报的。构建中运行 <code>tsc</code> 的项目，在这些程序上本来就是红的。变化在于编辑器和 <code>check --no-tsc</code> 现在和它一致了。React 19 下的 <code>counter.glyph</code>，在 0.1.225 的 <code>check --no-tsc</code> 下退出码为 0，在 0.1.226 下为 1，两个版本的完整 <code>check</code> 都是 1。<code>theme.glyph</code> 在 0.1.227 和 0.1.228 之间也是一样。"
+    },
+    {
+      "id": "h-7ddbeccc",
+      "kind": "html",
+      "en": "A few refusals are Glyph's own, and those can turn a green full build red. In 0.1.226 the element ref rule reached React 19: a ref declared for an <code>&lt;input&gt;</code> and attached to a <code>&lt;section&gt;</code> passes <code>tsc</code>, but React writes the section into it, and code reading <code>.value</code> gets <code>undefined</code>.",
+      "tr": "少数拒绝是 Glyph 独有的，它们可能让原本通过的完整构建变红。0.1.226 中，元素 ref 规则扩展到了 React 19：为 <code>&lt;input&gt;</code> 声明的 ref 挂到 <code>&lt;section&gt;</code> 上能通过 <code>tsc</code>，但 React 会把 section 写进去，读取 <code>.value</code> 的代码得到的是 <code>undefined</code>。"
+    },
+    {
+      "id": "h-ab915659",
+      "kind": "html",
+      "en": "0.1.225, glyph check (exit 0)",
+      "tr": "0.1.225，glyph check（退出码 0）"
+    },
+    {
+      "id": "h-0135ce25",
+      "kind": "html",
+      "en": "0.1.226, glyph check (exit 1)",
+      "tr": "0.1.226，glyph check（退出码 1）"
+    },
+    {
+      "id": "h-f8198173",
+      "kind": "html",
+      "en": "The fix is to declare the ref for the tag it is attached to, or to name both tags, <code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code>. 0.1.227 applied the array rules to a hook's pair, so <code>pair.push(1)</code> without <code>mut</code> is refused. It also counted React 19's <code>useActionState</code>, <code>useOptimistic</code> and <code>useEffectEvent</code> as hooks, so calling one inside a <code>match</code> arm is refused. React's <code>use</code> is not counted, because React allows it inside conditions. 0.1.228's only Glyph-only refusal is the same ref rule, for a ref made by <code>useRef&lt;T&gt;(nullable.none())</code> under React 19.",
+      "tr": "修复办法是按它挂载的标签声明 ref，或者同时写出两个标签：<code>dom.HtmlElement&lt;\"input\" | \"section\"&gt;</code>。0.1.227 把数组规则应用到 hook 的二元组上，所以没有 <code>mut</code> 的 <code>pair.push(1)</code> 会被拒绝。它还把 React 19 的 <code>useActionState</code>、<code>useOptimistic</code> 和 <code>useEffectEvent</code> 算作 hooks，所以在 <code>match</code> 分支里调用它们会被拒绝。React 的 <code>use</code> 不算，因为 React 允许在条件中使用它。0.1.228 唯一的 Glyph 独有拒绝是同一条 ref 规则，针对 React 19 下由 <code>useRef&lt;T&gt;(nullable.none())</code> 创建的 ref。"
+    },
+    {
+      "id": "h-6af6c02f",
+      "kind": "html",
+      "en": "For each release, the release notes record a run over the 404 test programs the project keeps for this measurement, with the same exit codes and byte-identical emitted TypeScript under both versions, and the 32 example applications passing under both.",
+      "tr": "每个版本的版本说明都记录了一次运行：项目为这项测量保留的 404 个测试程序，在两个版本下退出码相同，生成的 TypeScript 逐字节一致，32 个示例应用在两个版本下都通过。"
+    },
+    {
+      "id": "h-282e3719",
+      "kind": "html",
+      "en": "What is still open",
+      "tr": "还没有解决的问题"
+    },
+    {
+      "id": "h-7a6aaad3",
+      "kind": "html",
+      "en": "<code>@types/react</code> 17 and older are outside the table, as the first example shows. Only <code>tsc</code> checks hooks there.",
+      "tr": "<code>@types/react</code> 17 及更早版本不在表里，如第一个例子所示。在那些版本下只有 <code>tsc</code> 检查 hooks。"
+    },
+    {
+      "id": "h-d28903ff",
+      "kind": "html",
+      "en": "Under React 18 a context is not a component, and <code>tsc</code> refuses <code>&lt;Theme value=\"dark\"&gt;</code>. Glyph has no error for an element whose tag is not a component, so it passes <code>--no-tsc</code>.",
+      "tr": "在 React 18 下，context 不是组件，<code>tsc</code> 会拒绝 <code>&lt;Theme value=\"dark\"&gt;</code>。Glyph 对标签不是组件的元素没有对应的错误，所以它能通过 <code>--no-tsc</code>。"
+    },
+    {
+      "id": "h-e182106c",
+      "kind": "html",
+      "en": "A hook pair cannot be written as a return type until Glyph has a tuple type. Return a record, as above.",
+      "tr": "在 Glyph 有元组类型之前，hook 的二元组无法写成返回类型。按上面的方法返回记录。"
+    },
+    {
+      "id": "h-6b407196",
+      "kind": "html",
+      "en": "With <code>const M: Mode = \"a\"</code>, <code>tsc</code> narrows <code>M</code> to <code>\"a\"</code>, so <code>createContext(M)</code> is a <code>Context&lt;\"a\"&gt;</code> to <code>tsc</code> and a <code>Context&lt;Mode&gt;</code> to Glyph. A provider value of <code>\"b\"</code> then passes <code>--no-tsc</code> and fails the full check.",
+      "tr": "写 <code>const M: Mode = \"a\"</code> 时，<code>tsc</code> 把 <code>M</code> 收窄为 <code>\"a\"</code>，所以 <code>createContext(M)</code> 对 <code>tsc</code> 来说是 <code>Context&lt;\"a\"&gt;</code>，对 Glyph 来说是 <code>Context&lt;Mode&gt;</code>。这时 provider 的值写 <code>\"b\"</code> 能通过 <code>--no-tsc</code>，但完整检查会失败。"
+    },
+    {
+      "id": "h-fffe294b",
+      "kind": "html",
+      "en": "A hook from an npm library, such as <code>useQuery</code>, is not counted as a hook by the once-per-render rule; only React's own hooks and Glyph functions are.",
+      "tr": "来自 npm 库的 hook，例如 <code>useQuery</code>，不会被“每次渲染只运行一次”规则算作 hook。只有 React 自己的 hooks 和 Glyph 函数算。"
+    },
+    {
+      "id": "h-ecee9dc2",
+      "kind": "html",
+      "en": "The first and last are where the line is drawn for now. The middle three are bugs, and each is in the release roadmap. The rules are D82 (the table), D84 (what counts as a hook) and D100 (contexts and custom hooks) in the <a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">spec</a>. The release notes for <a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>, <a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> and <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> say what each release changed. Every output above was produced by the published package, with <code>npx -y @glyphlang/glyph@0.1.N</code> and <code>tsc</code> 6.0.3, against <code>@types/react</code> 19.3.3 unless a caption or the text says otherwise.",
+      "tr": "第一条和最后一条是目前划定的界线。中间三条是 bug，每一条都在版本路线图里。相关规则是<a href=\"https://github.com/chadetov/glyph/blob/main/docs/language/spec.md\">规范</a>中的 D82（这张表）、D84（什么算 hook）和 D100（contexts 和自定义 hooks）。<a href=\"/versions/2026-12/#0.1.226\">0.1.226</a>、<a href=\"/versions/2026-12/#0.1.227\">0.1.227</a> 和 <a href=\"/versions/2026-12/#0.1.228\">0.1.228</a> 的版本说明写明了每个版本的改动。上面所有输出都由已发布的包生成，使用 <code>npx -y @glyphlang/glyph@0.1.N</code> 和 <code>tsc</code> 6.0.3，除非标题或正文另有说明，都针对 <code>@types/react</code> 19.3.3。"
+    }
+  ]
+}

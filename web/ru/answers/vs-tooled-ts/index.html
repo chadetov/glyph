@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Почему не TypeScript с инструментами: tsc, zod, eslint?","item":"https://glyphlang.io/ru/answers/vs-tooled-ts/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#article","headline":"Почему не TypeScript с инструментами: tsc, zod, eslint?","description":"TypeScript с инструментами заходит далеко, но каждая гарантия включается по желанию, и агент может её обойти. В Glyph строгость это сам язык, а не конфигурационный файл.","url":"https://glyphlang.io/ru/answers/vs-tooled-ts/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Почему не TypeScript с инструментами: tsc, zod, eslint?","item":"https://glyphlang.io/ru/answers/vs-tooled-ts/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#article","headline":"Почему не TypeScript с инструментами: tsc, zod, eslint?","description":"TypeScript с инструментами заходит далеко, но каждая гарантия включается по желанию, и агент может её обойти. В Glyph строгость это сам язык, а не конфигурационный файл.","url":"https://glyphlang.io/ru/answers/vs-tooled-ts/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/vs-tooled-ts/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/vs-tooled-ts/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/vs-tooled-ts/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fvs-tooled-ts%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fvs-tooled-ts%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fvs-tooled-ts%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/vs-tooled-ts/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -538,7 +537,7 @@ doThing(user.mispelled);
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Строгость, которую агент не может отключить конфигурацией, находится в другой точке контроля, чем строгость, которую может. На этой разнице и построен Glyph.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что агент может написать в обход eslint</span></summary><div class="body">
         <p>
-          Конфигурация eslint защищает только тот код, который агент пропускает <em>через</em> неё, а агент может написать <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> или просто забыть <code>.exhaustive()</code>, и это всё равно скомпилируется и будет смёржено.
+          Конфигурация eslint защищает только тот код, который агент пропускает <em>через</em> неё, а агент может написать <code>as unknown as User</code>, <code>@ts-ignore</code>, <code>// eslint-disable-next-line</code> или забыть <code>.exhaustive()</code>, и это всё равно скомпилируется и будет смёржено.
         </p>
       </div></details>
 
@@ -548,7 +547,7 @@ doThing(user.mispelled);
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>zod: сначала схема</b>zod переворачивает источник истины: вы пишете <em>схему</em>, выводите из неё тип, а потом вручную синхронизируете тип, схему и любой сериализатор.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Откуда берётся расхождение</b>Именно при поддержании этого соответствия агент и вносит расхождение: переименовывает поле в типе, но не в схеме, и оба продолжают компилироваться.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg></span><b>Откуда берётся расхождение</b>При поддержании этого соответствия агент и вносит расхождение: переименовывает поле в типе, но не в схеме, и оба продолжают компилироваться.</li>
       </ul>
 
       <h2 class="ak-h" id="greppable-mutation"><span class="ex-label">03</span> Мутации, которые находит grep<a class="ak-anchor" href="#greppable-mutation" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -626,7 +625,7 @@ doThing(user.mispelled);
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/why-typescript/">
           <span class="dir">&larr; Назад</span>

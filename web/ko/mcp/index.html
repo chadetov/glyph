@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fmcp%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fmcp%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fmcp%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/mcp/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <div class="detail">
         <h2 class="block-label" id="why-an-agent-wants-this">에이전트에게 이것이 필요한 이유<a class="h-anchor" href="#why-an-agent-wants-this" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          코드베이스를 편집하는 에이전트는 보통 눈을 가린 채 일합니다. 파일을 읽고, 타입을 추측하고, 무언가를 깨뜨렸는지는 빌드한 뒤에야 알게 됩니다. Glyph는 에디터를 위해 이미 이 질문들에 답하고 있습니다. <code>glyph mcp</code>는 빌드 출력을 긁어 오거나 누가 무엇을 호출하는지 찾으려고 모든 파일을 읽지 않아도, 같은 답을 컴파일러에서 바로 에이전트에게 줍니다. 도구 중 두 개는 에디터가 결코 묻지 않는 질문에 답합니다. <code>glyph_symbol</code>은 유니언의 variant와 각각을 생성하는 문법을 반환하는데, 에이전트가 <code>match</code>를 작성하기 전에 필요한 것이 바로 이것입니다. <code>glyph_impact</code>는 편집이 존재하기도 전에 그 편집이 무엇을 깨뜨리는지 답합니다.
+          코드베이스를 편집하는 에이전트는 보통 눈을 가린 채 일합니다. 파일을 읽고, 타입을 추측하고, 무언가를 깨뜨렸는지는 빌드한 뒤에야 알게 됩니다. Glyph는 에디터를 위해 이미 이 질문들에 답하고 있습니다. <code>glyph mcp</code>는 같은 답을 컴파일러에서 바로 에이전트에게 줍니다. 도구 중 두 개는 에디터가 묻지 않는 질문에 답합니다. <code>glyph_symbol</code>은 유니언의 variant와 각각을 생성하는 문법을 반환합니다. 에이전트가 <code>match</code>를 작성하기 전에 필요한 것이 이것입니다. <code>glyph_impact</code>는 편집이 존재하기도 전에 그 편집이 무엇을 깨뜨리는지 답합니다.
         </p>
 
         <h2 class="block-label" id="set-it-up">설정하기<a class="h-anchor" href="#set-it-up" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
@@ -577,10 +576,10 @@ glyph_exports(module)</pre>
 
       <div class="detail">
         <p>
-          파일은 프로젝트 안에서 검사되므로, import한 레코드의 잘못된 필드나 import한 유니언에 대해 arm이 빠진 <code>match</code>도 <code>glyph check</code>와 똑같이 여기서 보고됩니다. 도구가 다루지 못한 것은 여러분이 추측하게 두지 않고 응답에 담깁니다. <code>member</code>는 프로젝트 탐색이 그 파일에 닿는지 알려 주고, <code>unindexed</code>는 파싱되지 않는 프로젝트 파일을 알려 주며, <code>not_run</code>은 <code>glyph check</code>는 하지만 이 도구는 하지 않는 검사 세 가지를 알려 줍니다. <code>tsc</code>, 빌드가 보는 <code>node_modules</code>가 필요한, 존재하지 않는 모듈을 import할 때의 <code>E0104</code>, 그리고 생성된 프로젝트를 실행해야 판정할 수 있는, 실패하는 <code>@example</code>에 대한 <code>E0400</code>입니다. 테스트가 프로젝트 여섯 개에서 두 경로를 모두 실행하고 JSON을 키 단위로 비교하므로 둘이 어긋날 수 없습니다.
+          파일은 프로젝트 안에서 검사됩니다. 그래서 import한 레코드의 잘못된 필드나, import한 유니언에 대해 arm이 빠진 <code>match</code>도 <code>glyph check</code>와 똑같이 여기서 보고됩니다. 답에는 도구가 다루지 못한 것도 적혀 있습니다. <code>member</code>는 프로젝트 탐색이 그 파일에 닿는지 알려 줍니다. <code>unindexed</code>는 파싱되지 않는 프로젝트 파일을 짚습니다. <code>not_run</code>은 <code>glyph check</code>는 하지만 이 도구는 하지 않는 검사 세 가지를 짚습니다. <code>tsc</code>, 존재하지 않는 모듈을 import할 때의 <code>E0104</code>(빌드가 보는 <code>node_modules</code>가 필요합니다), 실패하는 <code>@example</code>에 대한 <code>E0400</code>(생성된 프로젝트를 실행해야 판정합니다)입니다. 테스트가 프로젝트 여섯 개에서 두 경로를 모두 실행하고 JSON을 키 단위로 비교하므로 둘이 어긋날 수 없습니다.
         </p>
         <p>
-          <code>glyph_references</code>는 워크스페이스 전체를 대상으로 합니다. 심볼에 대해 물으면 모든 파일에 걸쳐 그 선언, 모든 사용처, 그리고 그것을 import하는 각 모듈의 <code>import</code> 바인딩을 받습니다. 에디터의 이름 바꾸기와 같은 파일 간 식별 방식을 쓰므로, 질문한 파일만이 아니라 프로젝트 전체를 다룹니다.
+          <code>glyph_references</code>는 워크스페이스 전체를 대상으로 합니다. 심볼에 대해 물으면 모든 파일에 걸쳐 그 선언, 모든 사용처, 그것을 import하는 각 모듈의 <code>import</code> 바인딩을 받습니다. 에디터의 이름 바꾸기와 같은 파일 간 식별 방식을 씁니다.
         </p>
 
         <h2 class="block-label" id="no-mcp-client-same-questions-on-the-command-line">MCP 클라이언트가 없나요? 명령줄에서 같은 질문하기<a class="h-anchor" href="#no-mcp-client-same-questions-on-the-command-line" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
@@ -612,7 +611,7 @@ glyph_exports(module)</pre>
       <div class="detail">
         <h2 class="block-label" id="when-the-build-is-already-red">빌드가 이미 실패했을 때<a class="h-anchor" href="#when-the-build-is-already-red" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          도구는 편집하기 전에 묻는 질문에 답합니다. 편집한 뒤에 읽을 것은 <code>glyph check --agent</code>입니다. 이 명령은 <code>check --json</code>의 진단에 키 두 개를 더해 출력합니다. 수정하는 편집이 지켜야 할 불변식인 <code>constraints</code>와, 진단이 언급한 모든 심볼에 대한 <code>glyph_symbol</code> 응답인 <code>symbols</code>입니다. 그래서 다음 편집에 두 번째 호출이 필요 없습니다. arm이 빠진 <code>match</code>라면, 유니언의 variant와 그 payload가 그것을 요구한 오류와 함께 도착하고, <code>else</code> arm을 쓰면 이 진단이 지키려는 보장을 잃는다는 문장도 함께 옵니다. 수정 방법이 완전히 정해지는 경우에는 <code>glyph fix</code>가 직접 수정하고 하지 않은 것을 알려 줍니다. 실제 출력으로 <a href="/ko/answers/repair-protocol/">전체 루프를 따라가는 안내</a>가 있습니다.
+          도구는 편집하기 전에 묻는 질문에 답합니다. 편집한 뒤에 읽을 것은 <code>glyph check --agent</code>입니다. 이 명령은 <code>check --json</code>의 진단에 키 두 개를 더해 출력합니다. 수정하는 편집이 지켜야 할 불변식인 <code>constraints</code>와, 진단이 언급한 모든 심볼에 대한 <code>glyph_symbol</code> 응답인 <code>symbols</code>입니다. 그래서 다음 편집에 두 번째 호출이 필요 없습니다. arm이 빠진 <code>match</code>라면 유니언의 variant와 그 payload가 오류와 함께 도착합니다. <code>else</code> arm을 쓰면 이 진단이 지키려는 보장을 잃는다는 문장도 함께 옵니다. 수정 방법이 완전히 정해지는 경우에는 <code>glyph fix</code>가 수정을 쓰고, 하지 않은 것을 알려 줍니다. 실제 출력으로 <a href="/ko/answers/repair-protocol/">전체 루프를 따라가는 안내</a>가 있습니다.
         </p>
       </div>
 
@@ -620,11 +619,11 @@ glyph_exports(module)</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">지금 제공되는 것</h3>
-          <p>stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열두 개: <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나오고, 도구가 갖고 있지 않은 사실은 모두 null이며 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 이어집니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, 이는 resolver가 등록하는 모듈이자 emitter가 import를 쓰는 모듈입니다. 그래서 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 그 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 빠지는 대신 그 이유와 함께 null입니다.</p>
+          <p>stdio로 동작하는 <code>glyph mcp [root]</code> 서버와 도구 열두 개입니다. <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_diagnostics</code>, <code>glyph_hover</code>, <code>glyph_definition</code>, <code>glyph_references</code>(워크스페이스 전체), <code>glyph_variants</code>, <code>glyph_symbols</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>. 각 도구에는 같은 JSON을 출력하는 <code>glyph query</code> 동사가 있습니다. 답은 컴파일러 자체 쿼리에서 나옵니다. 도구가 갖고 있지 않은 사실은 모두 null이며, 그 옆의 <code>&lt;key&gt;_absent</code> 문장이 이유를 알려 줍니다. hover는 다른 모듈에서 선언된 이름에서도 답하므로, 호출 위치의 import한 함수와 import한 레코드에서 읽은 필드 모두 타입을 가집니다. 엔티티 식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, resolver가 이를 등록하는 모듈이자 emitter가 이를 import하는 모듈입니다. 여기에 <code>glyph_symbol</code>을 호출하면 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>std/result</code>에 <code>glyph_exports</code>를 호출하면 공개 표면을 나열합니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 그 이유와 함께 null입니다.</p>
         </div>
         <div class="status-card next">
           <h3 class="h">앞으로 할 것</h3>
-          <p>도구는 읽기만 합니다. MCP를 통해 이름을 바꾸거나 편집을 적용할 수는 없습니다. 쓰기 쪽은 대신 명령줄의 <code>glyph fix</code>에 있습니다. 서버는 캐시된 인덱스를 유지하지 않고 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 21,815바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다.</p>
+          <p>도구는 읽기만 합니다. MCP를 통해 이름을 바꾸거나 편집을 적용할 수는 없습니다. 편집은 명령줄의 <code>glyph fix</code>로 합니다. 서버는 호출할 때마다 프로젝트를 다시 탐색하며, 파싱되지 않는 파일은 건너뜁니다. <code>tools/list</code> 응답은 45,509바이트에서 줄어든 21,815바이트이고, 여전히 모든 세션이 연결할 때 치르는 컨텍스트 비용입니다.</p>
         </div>
       </div>
 

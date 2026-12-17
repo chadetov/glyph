@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"手元の TypeScript、JavaScript、npm のコードは使えるか","item":"https://glyphlang.io/ja/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/imports/#article","headline":"手元の TypeScript、JavaScript、npm のコードは使えるか","description":"Glyph は普通の TypeScript にコンパイルされ、npm の上で動きます。.glyph モジュールはどのパッケージでも import でき、既存の .ts からも import できます。1 ファイルずつ導入できます。","url":"https://glyphlang.io/ja/answers/imports/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"手元の TypeScript、JavaScript、npm のコードは使えるか","item":"https://glyphlang.io/ja/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/imports/#article","headline":"手元の TypeScript、JavaScript、npm のコードは使えるか","description":"Glyph は普通の TypeScript にコンパイルされ、npm の上で動きます。.glyph モジュールはどのパッケージでも import でき、既存の .ts からも import できます。1 ファイルずつ導入できます。","url":"https://glyphlang.io/ja/answers/imports/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fimports%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fimports%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimports%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/imports/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -525,13 +524,13 @@
       <p class="ak-lede">
         言語を試すためにコードベースを書き直す人はいません。Glyph の出力は TypeScript <em>そのもの</em>なので、<code>.glyph</code> ファイルは既存の TS/React/Node プロジェクトの片隅に置けて、同じパッケージを import し、周りの <code>.ts</code> に向けて export できます。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>新しいランタイムを出すのではなく TypeScript をターゲットにする理由は、この段階的な導入経路にあります。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph が TypeScript をターゲットにする理由は、この段階的な導入経路にあります。</p></div>
 
       <h2 class="ak-h" id="installed-packages">インストール済みのパッケージは自前の型を持ち込む<a class="ak-anchor" href="#installed-packages" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         パッケージがインストール済みで、自前の型を同梱している（または <code>@types/...</code> がある）なら、やることはそれだけです。スタブもアダプタファイルも要りません。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> がプロジェクトの <code>node_modules</code> を見つけて型チェッカーに渡すので、パッケージの本物の型があなたのコードを検査し、誤った呼び出しはちゃんとエラーになります。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> がプロジェクトの <code>node_modules</code> を見つけて型チェッカーに渡します。そのためパッケージ自身の型があなたのコードを検査し、誤った呼び出しはエラーになります。</p></div>
       <p>次の例では zod をそのまま使っていて、手書きのものは何もありません。</p>
       <div class="two-up">
         <div class="code">
@@ -562,14 +561,14 @@ print(user.name)</pre>
 <span class="c">//   mapped back onto main.glyph:7</span></pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> は同じプログラムをインストール済みの zod に対して実行するので、型チェックだけで終わりません。型チェッカーのためにパッケージを解決する設定項目 1 つが、ランタイムのための解決も兼ねています。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> は同じプログラムをインストール済みの zod に対して実行します。型チェッカーのためにパッケージを解決する設定項目 1 つが、ランタイムのための解決も兼ねています。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>型を<em>同梱せず</em> <code>@types/...</code> もないパッケージには、やはり自分で書く宣言が必要で、そのための場所が <code>.types/</code> フォルダです（TypeScript がすでに使っている <code>.d.ts</code> と同じ仕組みです）。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">サブパスの import と、<code>.d.ts</code> から作る検証される型</span></summary><div class="body">
         <p>
           サブパスの import（<code>pkg/sub</code>）もパッケージの <code>exports</code> マップを通して解決されるので、サブパス自身の型も検査されます。
         </p>
         <p>
-          また、型だけの import ではなく、ライブラリの形を Glyph のファーストクラスの<em>検証される</em>型として扱いたい場合は、<code>glyph gen dts</code> が <code>.d.ts</code> から記述子付きの本物の型を生成します。<a href="/ja/answers/typed-apis/">API ごとにバリデータを手書きする必要があるか</a>を参照してください。
+          ライブラリの形を Glyph のファーストクラスの<em>検証される</em>型として扱いたい場合は、<code>glyph gen dts</code> が <code>.d.ts</code> から記述子付きの型を生成します。<a href="/ja/answers/typed-apis/">API ごとにバリデータを手書きする必要があるか</a>を参照してください。
         </p>
       </div></details>
 
@@ -578,16 +577,16 @@ print(user.name)</pre>
         値から導かれる型もファーストクラスです。JSX の props スプレッド（<code>&lt;input {...register()} /&gt;</code>）もファーストクラスです。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>そのため、ライブラリのせいでアダプタファイルを手書きさせられることはありません。</p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph がまだ書けないまれな TypeScript のイディオムには、範囲が限定され grep で見つけられる抜け道として <code>extern_ts("...")</code> があります。<code>tsc</code> は検査しますが、正確に言えば、これは信頼の境界であって実行時に検証される境界ではありません（Glyph からは中身が見えず、値は <code>unknown</code> で返るので絞り込みが必要です）。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph がまだ書けないまれな TypeScript のイディオムには、範囲が限定され grep で見つけられる抜け道として <code>extern_ts("...")</code> があります。<code>tsc</code> は検査しますが、実行時には何も検証しません。値は <code>unknown</code> で返るので、自分で絞り込みます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint"><code>z.infer&lt;typeof s&gt;</code> の解決のされ方</span></summary><div class="body">
         <p>
-          <code>type User = z.infer&lt;typeof user_schema&gt;</code> はそのまま動きます。<code>typeof user_schema</code> は実在する値の参照に対する型クエリで（タイプミスは未解決の名前のエラーになります）、<code>z.infer&lt;...&gt;</code> は普通のメンバージェネリック型です。そのまま出力されて <code>tsc</code> が簡約するので、<code>u.name</code> は <code>string</code> になります。検証はスキーマ自身の <code>parse</code> が行い、これは zod 本来の動き方です。
+          <code>type User = z.infer&lt;typeof user_schema&gt;</code> はそのまま動きます。<code>typeof user_schema</code> は値の参照に対する型クエリで（タイプミスは未解決の名前のエラーになります）、<code>z.infer&lt;...&gt;</code> は普通のメンバージェネリック型です。そのまま出力されて <code>tsc</code> が簡約するので、<code>u.name</code> は <code>string</code> になります。検証はスキーマ自身の <code>parse</code> が行い、これは zod 本来の動き方です。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="when-you-need-whole-hand-written-typescript">TypeScript を丸ごと手書きしたいとき<a class="ak-anchor" href="#when-you-need-whole-hand-written-typescript" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          抜け道として必要なのが型や式ではなく、実際のランタイムコードのこともあります。node のストリームのループ、<code>new Promise</code>、ワーカースレッドなどです。その <code>.ts</code> を <code>&lt;src&gt;/extern/</code> の下に置き、<code>import extern/&lt;name&gt;</code> で参照します。
+          抜け道がランタイムコードでなければならないこともあります。node のストリームのループ、<code>new Promise</code>、ワーカースレッドなどです。その <code>.ts</code> を <code>&lt;src&gt;/extern/</code> の下に置き、<code>import extern/&lt;name&gt;</code> で参照します。
       </p>
       <div class="code">
 <pre><span class="c">// src/extern/raw_server.ts   (hand-written TypeScript)</span>
@@ -608,7 +607,7 @@ print(user.name)</pre>
 
       <h2 class="ak-h" id="watching-a-subprocess-with-nothing-installed">何もインストールせずにサブプロセスを監視する<a class="ak-anchor" href="#watching-a-subprocess-with-nothing-installed" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          同梱の node 宣言には、ブロッキングな方だけでなく <code>child_process</code> の非同期な方も含まれています。そのため、長いコマンドの出力を実行中に表示するツールは、extern ではなく Glyph で書けます。
+          同梱の node 宣言には <code>child_process</code> の非同期な方も含まれています。そのため、長いコマンドの出力を実行中に表示するツールを Glyph で書けます。
       </p>
       <div class="code">
 <pre><span class="k">module</span> main
@@ -633,7 +632,7 @@ print(user.name)</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>io.println</code> ではなく <code>io.print</code> を使います。チャンクはストリームの一部であって行ではなく、1 行が 2 つのチャンクにまたがって届くこともあるからです。</p></div>
       <p>
-          オーバーロードは <code>@types/node</code> に従うので、単純な <code>spawn(command, args)</code> ではパイプが非 null で返り、<code>stdio</code> を渡すと null になりうる型になります。<code>stdio: "inherit"</code> の後で <code>child.stdout</code> を読むと、ここでは <code>TS18047</code>、本物の型定義でも <code>TS18047</code> になります。同じ値について 2 つの異なる説明が出ることはありません。
+          オーバーロードは <code>@types/node</code> に従います。そのため、単純な <code>spawn(command, args)</code> ではパイプが非 null で返り、<code>stdio</code> を渡すと null になりうる型になります。<code>stdio: "inherit"</code> の後で <code>child.stdout</code> を読むと、ここでは <code>TS18047</code>、本物の型定義でも <code>TS18047</code> になります。
       </p>
       <div class="code">
 <pre data-check="expect-error TS18047"><span class="k">module</span> main
@@ -654,11 +653,11 @@ print(user.name)</pre>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> はビルドをソースのフィンガープリントでキャッシュしますが、このフィンガープリントは <code>extern/</code> の下にあるすべての <code>.ts</code> と <code>.tsx</code> を、内容だけでなくパスも含めて対象にします。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">再ビルドのきっかけになるもの</span></summary><div class="body">
         <p>
-          1 つ編集しても、名前を変えても、追加しても、削除しても、次の実行で再ビルドされ <code>tsc</code> が再実行されます。シンボリックリンクのシムはたどられるので、ソースツリーの外に置いた <code>.ts</code> も実際の内容でハッシュされます。
+          1 つ編集しても、名前を変えても、追加しても、削除しても、次の実行で再ビルドされ <code>tsc</code> が再実行されます。シンボリックリンクのシムはたどられるので、ソースツリーの外に置いた <code>.ts</code> もその内容でハッシュされます。
         </p>
       </div></details>
       <p>
-          これがあるので、両方のファイルがそれぞれ型のコピーを宣言するのではなく、シムが型を持てます。シムから形を export し、Glyph モジュールでそれを import すれば、コンパイラが実行のたびに両者を一致させます。
+          これがあるので、両方のファイルが共有する型をシムが持てます。シムから形を export し、Glyph モジュールでそれを import すれば、コンパイラが実行のたびに両者を一致させます。
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -690,7 +689,7 @@ exist in type 'WebResponse'.
 
       <h2 class="ak-h" id="class-based-clients-the-database-and-messaging-ones">クラスベースのクライアント：データベースやメッセージング<a class="ak-anchor" href="#class-based-clients-the-database-and-messaging-ones" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          データベースやメッセージングのクライアントの多くはクラスベースです。<code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code> のように書きます。Glyph の <code>new</code> はまさにこのためにあります。
+          データベースやメッセージングのクライアントの多くはクラスベースです。<code>new Kafka(...)</code>、<code>new MongoClient(url)</code>、<code>new Redis()</code>、<code>new Pool(cfg)</code> のように書きます。Glyph にはこのための <code>new</code> があります。
       </p>
       <div class="two-up">
         <div class="code">
@@ -715,7 +714,7 @@ exist in type 'WebResponse'.
 <span class="k">await</span> client.set(<span class="s">"k"</span>, <span class="s">"v"</span>)</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>TypeScript の <code>new</code> をそのまま出力し、<code>tsc</code> がパッケージの本物のコンストラクタに対して検査するので、誤った引数はちゃんとエラーになり、未定義の呼び出し先は名前で検出されます。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>TypeScript の <code>new</code> をそのまま出力し、<code>tsc</code> がパッケージ自身のコンストラクタに対して検査します。そのため誤った引数はエラーになり、未定義の呼び出し先は名前で検出されます。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>用途は相互運用に限られます。Glyph 自体には <code>class</code> がなく、<code>new</code> で生成できるのは、パッケージ、<code>.types</code> の宣言、<code>extern_ts</code> のいずれかから来た型だけです。</p></div>
 
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -760,7 +759,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-11-21">2026年11月21日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/upgrades/">
           <span class="dir">&larr; 前へ</span>

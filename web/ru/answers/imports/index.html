@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли использовать мой код на TypeScript, JavaScript и из npm?","item":"https://glyphlang.io/ru/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/imports/#article","headline":"Можно ли использовать мой код на TypeScript, JavaScript и из npm?","description":"Glyph компилируется в обычный TypeScript и работает поверх npm: модуль .glyph импортирует любой пакет и сам импортируется из ваших .ts. Внедряйте его пофайлово.","url":"https://glyphlang.io/ru/answers/imports/","inLanguage":"ru","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли использовать мой код на TypeScript, JavaScript и из npm?","item":"https://glyphlang.io/ru/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/imports/#article","headline":"Можно ли использовать мой код на TypeScript, JavaScript и из npm?","description":"Glyph компилируется в обычный TypeScript и работает поверх npm: модуль .glyph импортирует любой пакет и сам импортируется из ваших .ts. Внедряйте его пофайлово.","url":"https://glyphlang.io/ru/answers/imports/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fimports%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fimports%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimports%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/imports/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -521,13 +520,13 @@
       <p class="ak-lede">
         Никто не переписывает кодовую базу, чтобы попробовать язык. Поскольку результат работы Glyph <em>и есть</em> TypeScript, файл <code>.glyph</code> встаёт в уголок существующего проекта на TS/React/Node, импортирует те же пакеты и экспортирует обратно в окружающие его <code>.ts</code>.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Этот постепенный путь и есть причина целиться в TypeScript, а не выпускать новую среду выполнения.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Этот постепенный путь и есть причина, по которой Glyph целится в TypeScript.</p></div>
 
       <h2 class="ak-h" id="installed-packages">Установленные пакеты приносят свои типы<a class="ak-anchor" href="#installed-packages" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Если пакет установлен и поставляется со своими типами (или для него есть <code>@types/...</code>), больше ничего делать не нужно. Ни заглушки, ни файла-адаптера.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> находит <code>node_modules</code> вашего проекта и направляет на него проверку типов, так что настоящие типы пакета проверяют ваш код, а неправильный вызов становится настоящей ошибкой.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph build</code> находит <code>node_modules</code> вашего проекта и направляет на него проверку типов, так что собственные типы пакета проверяют ваш код, а неправильный вызов становится ошибкой.</p></div>
       <p>Вот zod, используемый напрямую, без единой рукописной строки:</p>
       <div class="two-up">
         <div class="code">
@@ -558,14 +557,14 @@ print(user.name)</pre>
 <span class="c">//   mapped back onto main.glyph:7</span></pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> выполняет ту же программу с установленным zod, так что это не только проверка типов: одна запись в конфигурации, которая разрешает пакет для проверки типов, разрешает его и для среды выполнения.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> выполняет ту же программу с установленным zod. Одна запись в конфигурации, которая разрешает пакет для проверки типов, разрешает его и для среды выполнения.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Пакету, у которого <em>нет</em> типов и нет <code>@types/...</code>, по-прежнему нужно объявление, которое пишете вы, и для этого есть папка <code>.types/</code> (тот же механизм <code>.d.ts</code>, который уже использует TypeScript).</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">импорты подпутей и типы с валидацией из <code>.d.ts</code></span></summary><div class="body">
         <p>
           Импорты подпутей (<code>pkg/sub</code>) тоже разрешаются через карту <code>exports</code> пакета, поэтому собственные типы подпути проверяются.
         </p>
         <p>
-          А если форма библиотеки нужна вам как полноценный тип Glyph <em>с валидацией</em>, а не как импорт только типов, <code>glyph gen dts</code> превращает <code>.d.ts</code> в настоящие типы с дескрипторами: см. <a href="/ru/answers/typed-apis/">нужно ли писать валидатор для каждого API вручную?</a>
+          А если форма библиотеки нужна вам как полноценный тип Glyph <em>с валидацией</em>, <code>glyph gen dts</code> превращает <code>.d.ts</code> в типы с дескрипторами: см. <a href="/ru/answers/typed-apis/">нужно ли писать валидатор для каждого API вручную?</a>
         </p>
       </div></details>
 
@@ -574,16 +573,16 @@ print(user.name)</pre>
         Типы, выведенные из значений, поддерживаются полноценно. Spread пропсов в JSX (<code>&lt;input {...register()} /&gt;</code>) тоже поддерживается полноценно.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Так что библиотека никогда не вынуждает писать файл-адаптер вручную.</p></div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Для редкой идиомы TypeScript, которую Glyph пока не может записать, есть <code>extern_ts("...")</code>, ограниченная лазейка, которую легко найти поиском: <code>tsc</code> её проверяет, но тут важно быть точным, это граница доверия, а не граница с проверкой во время выполнения (для Glyph она непрозрачна, значение возвращается как <code>unknown</code>, которое надо сузить).</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Для редкой идиомы TypeScript, которую Glyph пока не может записать, есть <code>extern_ts("...")</code>, ограниченная лазейка, которую легко найти поиском: <code>tsc</code> её проверяет, но во время выполнения её никто не проверяет. Значение возвращается как <code>unknown</code>, которое вы сужаете.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как разрешается <code>z.infer&lt;typeof s&gt;</code></span></summary><div class="body">
         <p>
-          <code>type User = z.infer&lt;typeof user_schema&gt;</code> работает напрямую: <code>typeof user_schema</code> это запрос типа по ссылке на настоящее значение (опечатка даёт ошибку неразрешённого имени), а <code>z.infer&lt;...&gt;</code> это обычный обобщённый тип-член. Он генерируется дословно, а <code>tsc</code> его сводит, так что <code>u.name</code> имеет тип <code>string</code>; валидацию обеспечивает собственный <code>parse</code> схемы, как zod и так работает.
+          <code>type User = z.infer&lt;typeof user_schema&gt;</code> работает напрямую: <code>typeof user_schema</code> это запрос типа по ссылке на значение (опечатка даёт ошибку неразрешённого имени), а <code>z.infer&lt;...&gt;</code> это обычный обобщённый тип-член. Он генерируется дословно, а <code>tsc</code> его сводит, так что <code>u.name</code> имеет тип <code>string</code>. Валидацию обеспечивает собственный <code>parse</code> схемы, как zod и так работает.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="when-you-need-whole-hand-written-typescript">Когда нужен целый рукописный TypeScript<a class="ak-anchor" href="#when-you-need-whole-hand-written-typescript" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Иногда лазейка нужна не для типа или выражения, а для настоящего кода времени выполнения: цикла по потоку node, <code>new Promise</code>, рабочего потока. Положите <code>.ts</code> в <code>&lt;src&gt;/extern/</code> и обращайтесь к нему через <code>import extern/&lt;name&gt;</code>.
+          Иногда лазейка должна быть кодом времени выполнения: циклом по потоку node, <code>new Promise</code>, рабочим потоком. Положите <code>.ts</code> в <code>&lt;src&gt;/extern/</code> и обращайтесь к нему через <code>import extern/&lt;name&gt;</code>.
       </p>
       <div class="code">
 <pre><span class="c">// src/extern/raw_server.ts   (hand-written TypeScript)</span>
@@ -604,7 +603,7 @@ print(user.name)</pre>
 
       <h2 class="ak-h" id="watching-a-subprocess-with-nothing-installed">Наблюдение за подпроцессом без установки чего-либо<a class="ak-anchor" href="#watching-a-subprocess-with-nothing-installed" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Встроенные объявления node включают асинхронную половину <code>child_process</code>, а не только блокирующую, так что инструмент, который показывает вывод долгой команды во время её работы, пишется на Glyph, а не через extern:
+          Встроенные объявления node включают и асинхронную половину <code>child_process</code>, так что инструмент, который показывает вывод долгой команды во время её работы, можно написать на Glyph:
       </p>
       <div class="code">
 <pre><span class="k">module</span> main
@@ -629,7 +628,7 @@ print(user.name)</pre>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>io.print</code>, а не <code>io.println</code>: фрагмент это кусок потока, а не строка, и одна строка может прийти в двух фрагментах.</p></div>
       <p>
-          Перегрузки следуют <code>@types/node</code>, так что каналы возвращаются ненулевыми при простом <code>spawn(command, args)</code> и допускающими null, как только вы передаёте <code>stdio</code>. Чтение <code>child.stdout</code> после <code>stdio: "inherit"</code> даёт <code>TS18047</code> здесь и <code>TS18047</code> с настоящими типами, а не две разные истории об одном и том же значении:
+          Перегрузки следуют <code>@types/node</code>, так что каналы возвращаются ненулевыми при простом <code>spawn(command, args)</code> и допускающими null, как только вы передаёте <code>stdio</code>. Чтение <code>child.stdout</code> после <code>stdio: "inherit"</code> даёт <code>TS18047</code> здесь и <code>TS18047</code> с настоящими типами:
       </p>
       <div class="code">
 <pre data-check="expect-error TS18047"><span class="k">module</span> main
@@ -650,11 +649,11 @@ print(user.name)</pre>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>glyph run</code> кэширует сборку под отпечатком ваших исходников, и этот отпечаток охватывает каждый <code>.ts</code> и <code>.tsx</code> в <code>extern/</code>, и по пути, и по содержимому.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что вызывает пересборку</span></summary><div class="body">
         <p>
-          Отредактируйте один, переименуйте, добавьте или удалите, и следующий запуск пересоберёт проект и заново запустит <code>tsc</code>. Прослойка-симлинк разыменовывается, так что <code>.ts</code>, лежащий вне дерева исходников, хэшируется по тому, что он на самом деле содержит.
+          Отредактируйте один, переименуйте, добавьте или удалите, и следующий запуск пересоберёт проект и заново запустит <code>tsc</code>. Прослойка-симлинк разыменовывается, так что <code>.ts</code>, лежащий вне дерева исходников, хэшируется по содержимому.
         </p>
       </div></details>
       <p>
-          Именно это позволяет прослойке владеть типом, вместо того чтобы оба файла объявляли свою копию. Экспортируйте форму из прослойки, импортируйте её в модуле Glyph, и компилятор держит их согласованными при каждом запуске:
+          Так прослойка может владеть типом, общим для обоих файлов. Экспортируйте форму из прослойки, импортируйте её в модуле Glyph, и компилятор держит их согласованными при каждом запуске:
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -686,7 +685,7 @@ exist in type 'WebResponse'.
 
       <h2 class="ak-h" id="class-based-clients-the-database-and-messaging-ones">Клиенты на классах: базы данных и очереди сообщений<a class="ak-anchor" href="#class-based-clients-the-database-and-messaging-ones" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          Большинство клиентов баз данных и систем сообщений построены на классах: вы пишете <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Именно для этого в Glyph есть <code>new</code>.
+          Большинство клиентов баз данных и систем сообщений построены на классах: вы пишете <code>new Kafka(...)</code>, <code>new MongoClient(url)</code>, <code>new Redis()</code>, <code>new Pool(cfg)</code>. Для этого в Glyph есть <code>new</code>.
       </p>
       <div class="two-up">
         <div class="code">
@@ -711,7 +710,7 @@ exist in type 'WebResponse'.
 <span class="k">await</span> client.set(<span class="s">"k"</span>, <span class="s">"v"</span>)</pre>
         </div>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Он генерирует дословный <code>new</code> на TypeScript, а <code>tsc</code> проверяет его против настоящего конструктора пакета, так что неправильный аргумент становится настоящей ошибкой, а неопределённый вызываемый объект ловится по имени.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Он генерирует дословный <code>new</code> на TypeScript, а <code>tsc</code> проверяет его против собственного конструктора пакета, так что неправильный аргумент становится ошибкой, а неопределённый вызываемый объект ловится по имени.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Это остаётся только для взаимодействия: своего <code>class</code> в Glyph нет, а <code>new</code> создаёт только тип, который пришёл из пакета, из объявления в <code>.types</code> или из <code>extern_ts</code>.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -756,7 +755,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-11-21">21 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/upgrades/">
           <span class="dir">&larr; Назад</span>

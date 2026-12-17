@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/evidence/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -430,7 +429,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">As fixtures<a class="h-anchor" href="#the-fixtures" aria-label="Link para esta seção">#</a></h2>
         <p>
-          Cada diretório em <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> contém <code>ts.ts</code>, <code>glyph.glyph</code> e um <code>case.toml</code> dizendo o que cada um faz. <code>scripts/check_catches.py</code> roda na CI. Ele exige que todo <code>ts.ts</code> passe no <code>tsc --strict</code>, já que um programa TypeScript que não compila não prova nada, e verifica a metade Glyph de acordo com o tipo do caso. No total são 43 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 1 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas). Pelo tipo que o gate verifica:
+          Cada diretório em <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> contém <code>ts.ts</code>, <code>glyph.glyph</code> e um <code>case.toml</code> dizendo o que cada um faz. <code>scripts/check_catches.py</code> roda na CI. Ele exige que todo <code>ts.ts</code> passe no <code>tsc --strict</code>, já que um programa TypeScript que não compila não prova nada. Ele verifica a metade Glyph de acordo com o tipo do caso. No total são 43 casos verificados: 37 casos de TypeScript, 5 armadilhas de JavaScript que não existem em Glyph e 1 brechas que o Glyph ainda não fecha. O Glyph recusa 28 deles no build (23 casos de TypeScript e 5 armadilhas). Pelo tipo que o gate verifica:
         </p>
       </div>
 
@@ -451,12 +450,12 @@
 
       <div class="detail">
         <p>
-          Um caso que deixa de ser demonstrável é apagado, não amenizado, e o <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README dos casos</a> lista os seis que foram apagados e por quê. Descobriu-se que um deles também era detectado pelo <code>tsc</code>; outro só funcionava porque o TypeScript dele recebia um valor como <code>any</code>.
+          Um caso que deixa de ser demonstrável é apagado. O <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">README dos casos</a> lista os seis que foram apagados e por quê. Descobriu-se que um deles também era detectado pelo <code>tsc</code>; outro só funcionava porque o TypeScript dele recebia um valor como <code>any</code>.
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">O TypeScript com que é comparado<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="Link para esta seção">#</a></h2>
         <p>
-          Cada caso também diz se um projeto TypeScript configurado por completo teria detectado o erro, e é daí que vem a etiqueta "o TypeScript detectaria?". "Configurado por completo" é <code>tsc --strict</code> mais todas as opções que o deixam mais rígido, e uma execução do typescript-eslint. O gate instala os pacotes do zero a cada execução (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 e o <code>@types/node</code> mais recente) e, sem rede, falha em vez de pular.
+          Cada caso também diz se um projeto TypeScript configurado por completo teria detectado o erro, e é daí que vem a etiqueta "o TypeScript detectaria?". "Configurado por completo" é <code>tsc --strict</code> mais todas as opções que o deixam mais rígido, e uma execução do typescript-eslint. O gate instala os pacotes do zero a cada execução (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 e o <code>@types/node</code> mais recente). Sem rede, ele falha.
         </p>
       </div>
 
@@ -533,17 +532,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">Os trechos de código deste site compilam<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="Link para esta seção">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> roda na CI e compila todo trecho Glyph do site que se sustenta sozinho (começa com <code>module</code> e declara algo), mais os da documentação e do <code>llms.txt</code>. Um trecho que deve falhar precisa nomear o erro que provoca, e precisa provocar exatamente esse. Trechos que precisam de React ou de um pacote npm são compilados contra os tipos reais desses pacotes. Fragmentos são contados e pulados, e a contagem é impressa para que a parcela pulada continue visível.
+          <code>scripts/check_docs_compile.py</code> roda na CI e compila todo trecho Glyph do site que se sustenta sozinho (começa com <code>module</code> e declara algo), mais os da documentação e do <code>llms.txt</code>. Um trecho que deve falhar precisa nomear o erro que provoca, e precisa provocar exatamente esse. Trechos que precisam de React ou de um pacote npm são compilados contra os tipos reais desses pacotes. Fragmentos são pulados, e o script imprime quantos pulou.
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">O que ele ainda não detecta<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="Link para esta seção">#</a></h2>
         <p>
-          Os 1 casos <code>gap</code> estão na <a href="/pt-br/catches/#not-yet">página de casos</a>, cada um com seu número de gap. Todo gap encontrado construindo apps em Glyph está no registro, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>, onde um marcador entre colchetes é o único status vivo (<code>[FIXED]</code>, <code>[HALF FIXED]</code>, ou nenhum para os abertos) e <code>scripts/check_gaps.py</code> falha a CI quando uma entrada aberta foi reproduzida pela última vez há mais de cinco releases.
+          Os 1 casos <code>gap</code> estão na <a href="/pt-br/catches/#not-yet">página de casos</a>, cada um com seu número de gap. Todo gap encontrado construindo apps em Glyph está no registro, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Um marcador entre colchetes em cada entrada é o seu status: <code>[FIXED]</code>, <code>[HALF FIXED]</code>, ou nenhum para os abertos. <code>scripts/check_gaps.py</code> falha a CI quando uma entrada aberta foi reproduzida pela última vez há mais de cinco releases.
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">Como uma release é marcada como Breaking<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="Link para esta seção">#</a></h2>
         <p>
-          Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. Isso é decidido escrevendo o menor programa afetado e rodando-o com a release anterior publicada e com o binário novo, e depois comparando os códigos de saída. Não é deduzido do texto das notas. As releases anteriores à 0.1.99 nunca foram testadas assim, então uma sem marca não foi testada, o que não quer dizer que seja segura. O registro está na <a href="/versions/">página de versões</a>.
+          Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. Rodamos o menor programa afetado nas duas versões e comparamos os códigos de saída. As releases anteriores à 0.1.99 não foram testadas. O registro está na <a href="/versions/">página de versões</a>.
         </p>
       </div>
       <section class="next-steps">

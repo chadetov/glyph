@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","item":"https://glyphlang.io/ko/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#article","headline":"에이전트가 먼저 컴파일러에게 심볼에 대해 물어볼 수 있나요?","description":"glyph_symbol은 한 번의 호출로 답합니다. 유니언의 variant, 레코드의 필드, 함수의 시그니처, 그리고 그에 대한 match가 망라적이어야 하는지.","url":"https://glyphlang.io/ko/answers/ask-the-compiler/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -547,7 +546,7 @@
       <p class="ak-lede">
         줄인 것입니다. 답에는 <code>generics</code>, <code>parameters</code>, <code>returns</code>, <code>members</code>, <code>literals</code>, <code>owner</code>, <code>async</code>, <code>examples</code>도 들어 있습니다. 모두 쌍으로 되어 있습니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>키가 null이면 반드시 그 이유를 말하는 <code>&lt;key&gt;_absent</code> 문장이 함께 있으므로, 에이전트는 빠진 답이 심볼에 그것이 없다는 뜻인지 도구가 보지 않았다는 뜻인지 추측할 필요가 없습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>키가 null이면 반드시 그 이유를 말하는 <code>&lt;key&gt;_absent</code> 문장이 함께 옵니다. 그래서 에이전트는 빠진 답이 심볼에 그것이 없다는 뜻인지, 도구가 보지 않았다는 뜻인지 구분할 수 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">타입 표기가 없는 const</span></summary><div class="body">
         <p>
           타입 표기가 없는 <code>const</code>는 초기값의 타입을 보고합니다. 그 이름의 모든 사용은 이 타입에 대해 검사됩니다. 검사기가 초기값의 타입을 정할 수 없으면(npm 값, <code>extern_ts</code> 결과) 키는 null이고, 이유에 그렇게 적힙니다.
@@ -604,7 +603,7 @@
           양쪽은 각각 <code>module::name</code>이나 Glyph 타입 표기이고, 지정한 파일의 스코프에서 읽히며, 판정은 세 가지 중 무엇이 일어났는지 알려 줍니다.
         </p>
         <p>
-          단어는 <code>SAFE</code>가 아니라 <code>COMPATIBLE</code>이며, 그 차이는 한 문장으로 설명할 만합니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르게 유지된다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서의 두 타입에 관한 것입니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 이렇게 답합니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이렇게 돌아오는데, 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 거기서의 침묵은 허용이 아니며, 도구는 이를 허용으로 보고하지 않습니다. 그 밖에는 0.1.185부터 두 함수 타입을 종류, 매개변수 개수, 각 매개변수, 반환값까지 모두 비교합니다.
+          판정 이름이 <code>COMPATIBLE</code>인 이유는 <code>SAFE</code>가 이미 다른 뜻이기 때문입니다. <code>SAFE</code>는 <code>glyph_impact</code>의 단어로, 특정 위치가 특정 편집 뒤에도 올바르다는 뜻입니다. 이 답은 위치도 편집도 없는 질문에서 두 타입을 다룹니다. 세 번째 판정은 <code>UNDETERMINED</code>이며, 그 짝을 다루는 규칙이 없을 때마다 나옵니다. 값을 반환하는 함수가 선언된 곳에 <code>void</code>를 반환하는 함수가 오면 이 판정이 나옵니다. 관계가 <code>void</code> 반환을 건너뛰기 때문입니다. 그 밖에는 0.1.185부터 두 함수 타입을 모두 비교합니다. 종류, 매개변수 개수, 각 매개변수, 반환값입니다.
         </p>
       </div></details>
 
@@ -644,12 +643,12 @@
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">반대 방향: 이것은 무엇에 의존하고, 저 모듈은 무엇을 주는가<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        import를 쓰려는 에이전트는 파일을 여는 대신 반대편에 무엇이 있는지 물어볼 수 있습니다.
+        import를 쓰려는 에이전트는 반대편에 무엇이 있는지 컴파일러에 물어볼 수 있습니다.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code>는 누가 심볼을 쓰는지 답합니다.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code>는 같은 테이블을 반대쪽에서 읽은 것입니다. 선언 하나가 무엇에 의존하는지, 즉 그 소스가 언급하는 모든 선언을 <code>CALLS</code>, <code>REFERENCES</code>, <code>FIELD_ACCESS</code>로 나누고, 각 간선에 양 끝과 위치를 담습니다.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code>는 모듈이 import하는 쪽에 무엇을 보여 주는지를 스캔이 아니라 컴파일러 자체의 export 쿼리로 답합니다. 모든 <code>pub</code> 선언과 <code>pub</code> 유니언이 끌어올리는 모든 variant가 식별자, 종류, 시그니처를 가진 항목으로 나옵니다.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code>는 모듈이 import하는 쪽에 무엇을 보여 주는지 컴파일러 자체의 export 쿼리로 답합니다. 모든 <code>pub</code> 선언과 <code>pub</code> 유니언이 끌어올리는 모든 variant가 나오며, 각 항목에는 식별자, 종류, 시그니처가 있습니다.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint">반대 방향 구현이 잡아낸 PROVED 버그</span></summary><div class="body">
         <p>
@@ -680,7 +679,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code>은 식별자나 위치로 답하고, 갖고 있지 않은 사실은 모두 null이며 그 옆에 이유를 말하는 문장이 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">식별은 stdlib까지 닿습니다: <code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>이며, 이는 resolver가 등록하는 모듈이자 emitter가 import를 쓰는 모듈입니다. 그래서 <code>glyph query symbol --entity std/result::Result</code>는 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>glyph query exports --module std/result</code>는 그 공개 표면을 나열하며, 이에 대한 <code>E0200</code>은 <code>cause</code>에 그 식별자를 담습니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 빠지는 대신 그 이유와 함께 null입니다.</p>
+                <p>식별은 stdlib까지 닿습니다. prelude의 <code>Result</code>는 <code>std/result::Result</code>입니다. resolver가 이를 등록하는 모듈이고, emitter가 import를 쓰는 모듈입니다. 그래서 <code>glyph query symbol --entity std/result::Result</code>는 <code>Ok(T)</code>와 <code>Err(E)</code>로 답하고, <code>glyph query exports --module std/result</code>는 공개 표면을 나열합니다. 이에 대한 <code>E0200</code>은 <code>cause</code>에 그 식별자를 담습니다. 그 뒤에는 Glyph 소스가 없으므로 <code>path</code>와 <code>range</code>는 그 이유와 함께 null입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">hover는 확인한 위치 열네 곳 중 열네 곳 모두에 답합니다</span></span>
@@ -703,10 +702,10 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 한계</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">여기 있는 어떤 도구도 쓰지 않습니다. 이름 바꾸기도, 편집 적용도 없습니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고, 대신 개수를 셉니다.</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code>는 <code>s.trim()</code> 같은 내장 메서드를 비교하지 않고 개수만 셉니다.</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">쓰기 쪽은 <code>glyph fix</code>이며, 세 가지를 고칩니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 요청하는 무엇이든이 아니라 세 가지만 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 그리고 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다.</p>
+                <p>쓰기 쪽은 명령줄의 <code>glyph fix</code>이며, 세 가지를 고칩니다. 사용하지 않는 import, 검사기가 정확히 하나의 제안을 가진 arm 머리, 선언된 필드 중 정확히 하나와 한 글자 차이인 필드 이름입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">일부 stdlib export는 <code>kind: null</code>로 답합니다</span></span>
@@ -716,13 +715,13 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code>는 <code>glyph check</code>가 하는 검사 세 가지를 건너뛰고, <code>not_run</code>에 그것을 적습니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>glyph_diagnostics</code>는 <code>glyph check</code>가 하는 검사 세 가지를 건너뜁니다. <code>tsc</code>, 빌드가 보는 <code>node_modules</code>가 필요한, 존재하지 않는 모듈을 import할 때의 <code>E0104</code> 검사, 그리고 생성된 프로젝트를 실행해야 하는, 실패하는 <code>@example</code>에 대한 <code>E0400</code>입니다. 이를 실행한 것처럼 답하지 않고 <code>not_run</code>에 세 가지를 모두 적습니다.</p>
+                <p><code>glyph_diagnostics</code>는 <code>glyph check</code>가 하는 검사 세 가지를 건너뜁니다. <code>tsc</code>, 존재하지 않는 모듈을 import할 때의 <code>E0104</code> 검사(빌드가 보는 <code>node_modules</code>가 필요합니다), 실패하는 <code>@example</code>에 대한 <code>E0400</code>(생성된 프로젝트를 실행해야 합니다)입니다. 세 가지 모두 <code>not_run</code>에 적습니다.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-12">2026년 12월 12일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/impact/">
           <span class="dir">&larr; 이전</span>

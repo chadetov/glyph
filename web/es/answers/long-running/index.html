@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo escribir un servidor, o el proceso simplemente termina?","item":"https://glyphlang.io/es/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/long-running/#article","headline":"¿Puedo escribir un servidor, o el proceso simplemente termina?","description":"Un programa en Glyph puede ser un servidor que se ejecuta indefinidamente. main prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, exactamente como hace Node.","url":"https://glyphlang.io/es/answers/long-running/","inLanguage":"es","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo escribir un servidor, o el proceso simplemente termina?","item":"https://glyphlang.io/es/answers/long-running/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/long-running/#article","headline":"¿Puedo escribir un servidor, o el proceso simplemente termina?","description":"Un programa en Glyph puede ser un servidor que se ejecuta indefinidamente. main prepara todo y retorna; el proceso sigue vivo mientras haya sockets y timers pendientes, exactamente como hace Node.","url":"https://glyphlang.io/es/answers/long-running/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/long-running/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/long-running/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/long-running/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Flong-running%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Flong-running%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flong-running%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/long-running/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -528,13 +527,13 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">cómo fallaba antes de la 0.1.63</span></summary><div class="body">
         <p>
-          Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Eso fallaba de la peor manera posible, que es en silencio. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
+          Hasta la 0.1.63, el runner cerraba el proceso en cuanto <code>main</code> devolvía, así que un servidor abría su puerto y moría en el mismo tick. Fallaba en silencio, que es la peor manera de fallar. <code>glyph run app.glyph --serve 4100</code> no imprimía nada, ni siquiera la línea dentro del callback de <code>listen</code>, y salía con 0. Nada en el código parecía incorrecto y pasaba la comprobación de tipos. Un agente que se topa con eso no tiene ningún error que informar ni motivo para pensar que algo ha fallado.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="after-main-returns">Después de que <code>main</code> retorne<a class="ak-anchor" href="#after-main-returns" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Dos cosas que conviene saber. El <code>return 0</code> se ejecuta antes de que se conecte el primer cliente: es el código con el que acabará saliendo el proceso, no una indicación de cuándo sale.
+        El <code>return 0</code> se ejecuta antes de que se conecte el primer cliente: es el código con el que acabará saliendo el proceso, no una indicación de cuándo sale.
       </p>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Y cualquier cosa que falle <em>después</em> de que <code>main</code> haya retornado tiene que fijar su propio código de salida, porque el valor de retorno de <code>main</code> ya se ha usado. Para eso está el handler de <code>error</code>. Sin él, un servidor que no puede abrir su puerto vacía su bucle de eventos y sale con 0, informando de éxito.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">los tipos del import de net</span></summary><div class="body">
@@ -543,7 +542,7 @@
         </p>
       </div></details>
 
-      <h2 class="ak-h" id="a-real-one">Uno de verdad<a class="ak-anchor" href="#a-real-one" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <h2 class="ak-h" id="a-real-one">Un servidor de chat<a class="ak-anchor" href="#a-real-one" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         <code>examples/apps/chat</code> es un servidor de chat que mantiene varios clientes TCP a la vez. Las partes que no tocan la red se mantienen separadas y se pueden probar: el reensamblado de líneas, el enrutado y el motor de salas son funciones puras comprobadas con <code>@example</code>, y un solo archivo habla con los sockets.
       </p>
@@ -561,7 +560,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
 
       <h3 class="ak-h3" id="framing">Reensamblado de líneas<a class="ak-anchor" href="#framing" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        TCP no entrega mensajes, entrega bytes, así que el final de un bloque suele ser media línea. Ese reensamblado es una función pura con los casos complicados escritos como ejemplos en lugar de provocados a través de un socket:
+        TCP no entrega mensajes, entrega bytes, así que el final de un bloque suele ser media línea. Ese reensamblado es una función pura con los casos complicados escritos como ejemplos:
       </p>
       <div class="code">
         <span class="cap">examples/apps/chat/framing.glyph</span>
@@ -579,7 +578,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Lo que merece la pena copiar es dónde vive la lógica. Decidir qué hacer ante un <code>RECONNECT</code>, un heartbeat perdido o un token rechazado es una función pura que va de una sesión y un evento a una sesión nueva y una lista de acciones. Un módulo ejecuta esas acciones sobre un socket real.</p></div>
       <p class="ak-lede">
-        Por eso la lógica de reconexión, que es la parte difícil de acertar, se comprueba con <code>@example</code> en lugar de desenchufando un cable de red:
+        Por eso la lógica de reconexión, que es la parte difícil de acertar, se comprueba con <code>@example</code>:
       </p>
       <div class="code">
         <span class="cap">examples/apps/discord/session.glyph</span>
@@ -603,7 +602,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Un programa que solo calcula sigue saliendo en cuanto <code>main</code> retorna, con el mismo código, así que nada cambió para los programas cortos.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Los módulos nativos de Node como <code>net</code> son imports normales, y una excepción durante la preparación sigue terminando el programa</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>Los módulos nativos de Node como <code>net</code> son imports normales, y un programa que lanza una excepción durante la preparación sigue terminando, ahora después de que su diagnóstico haya llegado a un stderr redirigido en lugar de arriesgarse a quedar cortado por la salida.</p>
+                <p>Los módulos nativos de Node como <code>net</code> son imports normales, y un programa que lanza una excepción durante la preparación sigue terminando, ahora después de que su diagnóstico haya llegado a un stderr redirigido.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/timers</code> programa trabajo (<code>after</code>, <code>every</code>, <code>cancel</code>, <code>unref</code>) y <code>std/websocket</code> abre una conexión, así que ninguno necesita una declaración escrita a mano.</span></span></li>
@@ -623,7 +622,7 @@ carol sees:  <span class="cm">(nothing: she is in #random)</span></pre>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.231 en cada build. Último cambio: <time datetime="2026-12-12">12 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.231 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/interactive-cli/">
           <span class="dir">&larr; Anterior</span>

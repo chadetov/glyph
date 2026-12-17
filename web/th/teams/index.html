@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fteams%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fteams%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fteams%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/teams/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -501,7 +500,7 @@
 
         <h2 class="block-label" id="release-cadence-and-the-breaking-marker">ความถี่ในการออกรุ่น และเครื่องหมาย Breaking<a class="h-anchor" href="#release-cadence-and-the-breaking-marker" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          <a href="/versions/">หน้าเวอร์ชัน</a> มีรายการของทุกรุ่นตั้งแต่ 0.1.0 ถึง 0.1.231 รวม 230 รุ่น และ 33 รุ่นในนั้นออกระหว่าง 1 ธ.ค. 2026 ถึง 17 ธ.ค. 2026 รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ ซึ่งเป็นวิธีที่การแก้ความถูกต้องส่วนใหญ่ลงมา มี 97 รายการที่มีเครื่องหมายนี้ เครื่องหมายได้มาจากการรันโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบด้วยทั้งสองรุ่น ไม่ใช่จากการอ่าน diff และรุ่นก่อน 0.1.99 ไม่ได้ทดสอบด้วยวิธีนี้ รุ่นเก่าที่ไม่มีเครื่องหมายจึงหมายถึงยังไม่ได้ทดสอบ ไม่ใช่ปลอดภัย
+          <a href="/versions/">หน้าเวอร์ชัน</a> มีรายการของทุกรุ่นตั้งแต่ 0.1.0 ถึง 0.1.231 รวม 230 รุ่น และ 33 รุ่นในนั้นออกระหว่าง 1 ธ.ค. 2026 ถึง 17 ธ.ค. 2026 รุ่นจะถูกทำเครื่องหมาย Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนยอมรับ ซึ่งการแก้ความถูกต้องส่วนใหญ่เป็นแบบนี้ มี 97 รายการที่มีเครื่องหมายนี้ เราตั้งเครื่องหมายโดยรันโปรแกรมที่เล็กที่สุดที่ได้รับผลกระทบด้วยทั้งสองรุ่น รุ่นก่อน 0.1.99 ไม่ได้ถูกทดสอบ
         </p>
         <p>
           รุ่น Breaking มีต้นทุนจริงแค่ไหน: บันทึกของรุ่นล่าสุดแต่ละรุ่นบอกว่าเกิดอะไรขึ้นเมื่อรันรุ่นเก่าและรุ่นใหม่กับแอปตัวอย่างใน repository นี่คือรุ่น Breaking ล่าสุด ยกมาจากบันทึกของแต่ละรุ่น:
@@ -521,7 +520,7 @@
 
         <h2 class="block-label" id="status">สถานะ<a class="h-anchor" href="#status" aria-label="ลิงก์มายังหัวข้อนี้">#</a></h2>
         <p>
-          Glyph ยังไม่ถึง 1.0 ก่อน 1.0 syntax, standard library และรูปร่างของ TypeScript ที่ emit ออกมาอาจเปลี่ยน และรุ่นใหม่อาจปฏิเสธโค้ดที่เคยคอมไพล์ผ่าน <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a> บอกว่าอะไรอาจเปลี่ยนและอะไรถูกรักษาให้คงที่ <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a> บอกตรงๆ ว่าตอนนี้โปรเจกต์ดูแลหลักๆ โดยคนคนเดียว <a href="/maintainers/">ใครดูแล Glyph</a> อธิบายว่าจะเกิดอะไรขึ้นถ้าคนคนนั้นหยุดทำ การตัดสินใจทำกันอย่างไร และจะรายงานปัญหาด้านความปลอดภัยได้อย่างไร
+          Glyph ยังไม่ถึง 1.0 ก่อน 1.0 syntax, standard library และรูปร่างของ TypeScript ที่ emit ออกมาอาจเปลี่ยน และรุ่นใหม่อาจปฏิเสธโค้ดที่เคยคอมไพล์ผ่าน <a href="https://github.com/chadetov/glyph/blob/main/docs/stability.md">docs/stability.md</a> บอกว่าอะไรอาจเปลี่ยนและอะไรถูกรักษาให้คงที่ <a href="https://github.com/chadetov/glyph/blob/main/.github/MAINTAINERS.md">MAINTAINERS.md</a> บอกว่าตอนนี้โปรเจกต์ดูแลหลักๆ โดยคนคนเดียว <a href="/maintainers/">ใครดูแล Glyph</a> อธิบายว่าจะเกิดอะไรขึ้นถ้าคนคนนั้นหยุดทำ การตัดสินใจทำกันอย่างไร และจะรายงานปัญหาด้านความปลอดภัยได้อย่างไร
         </p>
       </div>
 

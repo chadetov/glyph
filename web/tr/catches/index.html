@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/catches/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -1468,7 +1467,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">Glyph'te var olmayan 5 JavaScript tuzağı</h2>
         <p class="group-sub">
-          Ajanların hâlâ ara sıra düştüğü eski tuzaklar. Glyph bu programların her birini reddeder, ama hatayı fark ettiği için değil: arkasındaki özellik dilde yoktur ve yerine ne kullanılacağı söylenir.
+          Ajanların hâlâ ara sıra düştüğü eski tuzaklar. Glyph bu programların her birini reddeder, çünkü arkasındaki özellik dilde yoktur. Hata, yerine ne kullanılacağını söyler.
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> <code>[10, NaN, NaN]</code> olur, çünkü <code>map</code> indeksi sayı tabanı olarak geçirir. Glyph'te bir <code>Result</code> döndüren <code>number.parse</code> vardır. <a class="c-play" href="/playground/#example=trap-map-parseint">Playground'da aç</a></li>
@@ -1483,14 +1482,14 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Glyph'in henüz yakalamadıkları</h2>
         <p class="group-sub">
-          Glyph'in henüz kapatmadığı 1 açık. Bunların her biri bugün Glyph'te derlenir ve TypeScript'teki aynı yanlış şeyi yapar. Her birinin <code>catches/</code> içinde bir reprodüksiyonu ve açık bir gap numarası vardır; bir düzeltme geldiğinde kontrol başarısız olur, böylece girdi açıktan daha uzun yaşayamaz.
+          Glyph'in henüz kapatmadığı 1 açık. Bunların her biri bugün Glyph'te derlenir ve TypeScript'teki aynı yanlış şeyi yapar. Her birinin <code>catches/</code> içinde bir reprodüksiyonu ve açık bir gap numarası vardır. Bir düzeltme geldiğinde, girdi taşınana kadar kontrol başarısız olur.
         </p>
       <ul class="c-gaps">
         <li>Bir string üzerinde <code>input + 1</code>, sayı olarak döndürüldüğünde yalnızca <code>tsc</code> adımında yakalanır, Glyph'in kendi checker'ında değil; bu yüzden editör ve ajan araçları bunu kaçırır. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">
-          Ajanların yazdığı kod üzerine yapılan her çalışmada en büyük sınıf mantık hatalarıdır ve hiçbir tip denetleyicisi onları görmez: yanlış bir formül ya da yanlış anlaşılmış bir görev, TypeScript'te olduğu gibi Glyph'te de derlenir.
+          Ajanların yazdığı kod üzerine yapılan her çalışmada en büyük sınıf mantık hatalarıdır ve hiçbir tip denetleyicisi onları görmez. Yanlış bir formül ya da yanlış anlaşılmış bir görev, TypeScript'te olduğu gibi Glyph'te de derlenir.
         </p>
         <p class="group-sub">
           Glyph'in, ifade edemediği TypeScript için tek bir kaçış yolu vardır: <code>extern_ts</code>. Sabit bir anahtar kelime olduğu için <code>grep extern_ts</code>, kuralların askıya alındığı her yeri listeler.

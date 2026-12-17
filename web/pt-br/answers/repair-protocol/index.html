@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O compilador diz ao meu agente como consertar?","item":"https://glyphlang.io/pt-br/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#article","headline":"O compilador diz ao meu agente como consertar?","description":"Cada diagnóstico traz os tipos, o símbolo culpado e as alternativas válidas, e o glyph fix escreve os reparos que o compilador consegue decidir sozinho.","url":"https://glyphlang.io/pt-br/answers/repair-protocol/","inLanguage":"pt-BR","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"O compilador diz ao meu agente como consertar?","item":"https://glyphlang.io/pt-br/answers/repair-protocol/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#article","headline":"O compilador diz ao meu agente como consertar?","description":"Cada diagnóstico traz os tipos, o símbolo culpado e as alternativas válidas, e o glyph fix escreve os reparos que o compilador consegue decidir sozinho.","url":"https://glyphlang.io/pt-br/answers/repair-protocol/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/repair-protocol/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/repair-protocol/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/repair-protocol/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Frepair-protocol%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Frepair-protocol%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Frepair-protocol%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/repair-protocol/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -558,7 +557,7 @@
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b><code>constraints</code></b><code>constraints</code> não são o reparo. Cada uma é algo que o compilador já impõe, escrito por extenso para que a edição que resolve o diagnóstico não quebre a garantia por trás dele.</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b><code>symbols</code></b><code>symbols</code> é a resposta de <code>glyph_symbol</code> para cada símbolo que o diagnóstico cita, então a próxima edição do agente não precisa de uma segunda chamada.</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Toda chave está sempre presente. Um fato que o compilador não tem chega como um <code>null</code> explícito, nunca como uma chave ausente, então a ausência tem uma única forma em todos os códigos, tanto na CLI quanto no MCP.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Toda chave está sempre presente. Um fato que o compilador não tem chega como um <code>null</code> explícito, então a ausência tem uma única forma em todos os códigos, tanto na CLI quanto no MCP.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">endereços que se encadeiam, a restrição do else, symbols_absent</span></summary><div class="body">
         <p>
           Os dois são endereços que as outras ferramentas aceitam, então uma resposta se encadeia na próxima sem recalcular nada.
@@ -596,7 +595,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           Por isso a regra recusa, e nomeia os casos. Tudo o que é preciso para escrever os braços já está na resposta do <code>--agent</code> acima: <code>missing_variants</code>, e a forma <code>construct</code> de cada variante em <code>symbols</code>. Escrever os braços cabe a você ou ao seu agente, como qualquer outro código cujo comportamento o compilador não consegue inferir.
         </p>
         <p>
-          O que o <code>glyph fix</code> escreve, ele escreve sem chutar, e cada regra que não consegue decidir uma resposta imprime a recusa e o motivo na mesma saída do que foi aplicado. Dois campos a um caractere de um erro de digitação são dois, não um, e ele diz isso em vez de escolher.
+          O que o <code>glyph fix</code> escreve, ele escreve sem chutar, e cada regra que não consegue decidir uma resposta imprime a recusa e o motivo na mesma saída do que foi aplicado. Quando dois campos estão a um caractere de um erro de digitação, ele diz isso e não escolhe nenhum.
         </p>
       </div></details>
 
@@ -604,7 +603,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
       <p class="ak-lede">
         O <code>glyph --explain &lt;CODE&gt; --json</code> responde com a explicação completa, o <code>help</code> de uma linha, a URL da documentação e um programa errado do corpus negativo do compilador, junto com o diagnóstico que este compilador gera para ele.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>O diagnóstico é compilado na hora em que você pede, não armazenado, então não pode divergir do que o compilador realmente diz.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>O diagnóstico é compilado na hora em que você pede, então corresponde ao que o compilador diz hoje.</p></div>
       <div class="code term">
         <span class="cap">glyph --explain E0200 --json</span>
 <pre>{
@@ -632,10 +631,10 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
   }
 }</pre>
       </div>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Um código que o corpus não cobre volta com <code>counter_example: null</code> e uma frase dizendo que o corpus não tem caso para ele, em vez de um exemplo inventado. O corpus afirma o que cobre e nada sobre o resto.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Um código que o corpus não cobre volta com <code>counter_example: null</code> e uma frase dizendo que o corpus não tem caso para ele. O corpus afirma o que cobre e nada sobre o resto.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">o corpus inteiro, pelo glyph llms --negative</span></summary><div class="body">
         <p>
-          O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 102 casos em 46 dos 70 códigos e nomeia os 24 que não têm nenhum, então a cobertura é declarada, não deduzida do que voltou. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href="/pt-br/answers/generated-docs/">uma página própria</a>.
+          O <code>glyph --explain</code> entrega um caso por código. O corpus inteiro também pode ser lido: <code>glyph llms --negative E0200</code> imprime todos os programas errados que geram o código, cada um compilado na hora, e quando um segundo corpus pareia um programa que o <code>tsc --strict</code> aceita com o Glyph que o recusa, ele vem junto. Sem código, lista 172 casos em 65 dos 97 códigos e nomeia os 32 que não têm nenhum. Isso e o resto do que o compilador publica sobre si mesmo estão em <a href="/pt-br/answers/generated-docs/">uma página própria</a>.
         </p>
       </div></details>
 
@@ -646,7 +645,7 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Todo diagnóstico traz <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code>, <code>related</code>, <code>module</code>, <code>file</code> e <code>explain</code>, cada um como <code>null</code> explícito quando o compilador não tem esse fato</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Todo diagnóstico traz <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (com <code>alternatives_kind</code> dizendo se lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ou <code>exports</code>, definido onde o erro é gerado), <code>related</code>, <code>module</code>, <code>file</code> e <code>explain</code>, preenchidos a partir do erro que o compilador gerou em vez de recalculados, e cada um é um <code>null</code> explícito quando o compilador não tem esse fato.</p>
+                <p>Todo diagnóstico traz <code>expected</code>, <code>actual</code>, <code>cause</code>, <code>alternatives</code> (com <code>alternatives_kind</code> dizendo se lista <code>fields</code>, <code>members</code>, <code>variants</code>, <code>literals</code> ou <code>exports</code>, definido onde o erro é gerado), <code>related</code>, <code>module</code>, <code>file</code> e <code>explain</code>, preenchidos a partir do erro que o compilador gerou, e cada um é um <code>null</code> explícito quando o compilador não tem esse fato.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>file</code> é um caminho relativo à raiz de resolução, e o relatório nomeia essa raiz em <code>project_root</code>, então o caminho abre.</span></span></li>
@@ -659,14 +658,14 @@ glyph fix: declined E0200 in src/main.glyph: the compiler does not
         <section class="ak-st next" aria-labelledby="st-next">
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> Onde para</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> no <code>E0211</code> é <code>null</code>: o símbolo culpado em um argumento de chamada é um parâmetro, e <code>module::fn.param</code> não é algo que o vocabulário de identidade consiga expressar, então o null é proposital, não um esquecimento.</span><span class="chip code">E0211</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>cause</code> no <code>E0211</code> é <code>null</code>: o símbolo culpado em um argumento de chamada é um parâmetro, e <code>module::fn.param</code> não é algo que o vocabulário de identidade consiga expressar, então o null é proposital.</span><span class="chip code">E0211</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>corrected</code> em um contraexemplo é sempre <code>null</code>, porque o corpus negativo não pareia nenhum programa reparado com um caso, e 24 dos 70 códigos não têm caso algum.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>glyph fix</code> escreve três regras e nada mais, e não escreve braço nenhum para um <code>match</code> não exaustivo: esses ficam para você ou seu agente, com os casos e seus padrões no diagnóstico.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O <code>glyph fix</code> escreve três regras. Ele não escreve braço nenhum para um <code>match</code> não exaustivo: esses ficam para você ou seu agente, com os casos e seus padrões no diagnóstico.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Tudo o que ele recusa, recusa em voz alta.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-12">12 dez 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-17">17 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/answers/ask-the-compiler/">
           <span class="dir">&larr; Anterior</span>

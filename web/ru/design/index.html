@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Дизайн","item":"https://glyphlang.io/ru/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/design/#article","headline":"Дизайн · четыре принципа и решения","description":"Аргументы в пользу дизайна Glyph: четыре принципа, которыми проверяется каждое решение, пронумерованные решения в спецификации и то, что язык намеренно не включает.","url":"https://glyphlang.io/ru/design/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Дизайн","item":"https://glyphlang.io/ru/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/design/#article","headline":"Дизайн · четыре принципа и решения","description":"Аргументы в пользу дизайна Glyph: четыре принципа, которыми проверяется каждое решение, пронумерованные решения в спецификации и то, что язык намеренно не включает.","url":"https://glyphlang.io/ru/design/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/design/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
       <h1 class="q-title">Четыре принципа и запись решения для каждого правила</h1>
 
       <p class="short-answer">
-        Каждое правило в Glyph проверяется на соответствие четырём свойствам, и каждое правило это пронумерованное решение в спецификации с указанием принципа, которому оно служит. Принципы это свойства языка, а не конфигурации проекта, поэтому агент, открывший незнакомую кодовую базу на Glyph, может на них полагаться, не выясняя сначала, какие настройки там выбраны.
+        Каждое правило в Glyph проверяется на соответствие четырём свойствам, и каждое правило это пронумерованное решение в спецификации с указанием принципа, которому оно служит. Принципы это свойства языка. Агент, открывший незнакомую кодовую базу на Glyph, может на них полагаться, не выясняя сначала, какие настройки выбрал проект.
       </p>
 
       <div class="detail">
@@ -435,10 +434,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/ru/pillars/verifiability/"><span class="n">Принцип 01</span><span class="q">Проверяемость</span><p>Нет <code>any</code> и нет <code>as</code>, который можно написать; <code>match</code> обязан покрыть все варианты; а типы записей и union порождают строгие валидаторы для времени выполнения, так что значение на границе проверяется, а не предполагается. Строгий слой поверх <code>tsc</code>, который нельзя выключить. Многие ошибки, которые принимает <code>tsc --strict</code>, здесь не компилируются; те, что всё ещё проходят, перечислены в разделе <a href="/ru/catches/#not-yet">что пока не ловится</a>.</p></a>
+        <a class="a-card" href="/ru/pillars/verifiability/"><span class="n">Принцип 01</span><span class="q">Проверяемость</span><p>Нет <code>any</code> и нет <code>as</code>. <code>match</code> обязан покрыть все варианты. Типы записей и union порождают строгие валидаторы для времени выполнения, так что значение проверяется, когда пересекает границу. Проверки работают поверх <code>tsc</code>, и их нельзя выключить. Многие ошибки, которые принимает <code>tsc --strict</code>, здесь не компилируются; те, что всё ещё проходят, перечислены в разделе <a href="/ru/catches/#not-yet">что пока не ловится</a>.</p></a>
         <a class="a-card" href="/ru/pillars/greppability/"><span class="n">Принцип 02</span><span class="q">Удобство поиска</span><p>Одно имя, одно место. У каждого символа ровно одна синтаксическая форма в месте объявления: нет перегрузок, декораторов, неявного <code>this</code> и слияния namespace. <code>grep "fn parseUser"</code> находит определение.</p></a>
-        <a class="a-card" href="/ru/pillars/abstraction/"><span class="n">Принцип 03</span><span class="q">Абстракция</span><p>Говорите, что имеете в виду: сопоставление с образцом вместо лестниц switch, <code>Result</code> вместо брошенных исключений, именованные записи вместо кортежей, на основе маленького ортогонального ядра, а не наслоений TypeScript.</p></a>
-        <a class="a-card" href="/ru/pillars/diff-stability/"><span class="n">Принцип 04</span><span class="q">Стабильность диффов</span><p>Изменение в одну строку даёт дифф в одну строку. Одна каноническая раскладка: список пишется в строку, пока помещается, и по элементу на строке, когда не помещается, без переупаковки, с завершающими запятыми, без barrel-файлов и без опций, так что один и тот же код печатается одинаково в любом проекте. Ревьюеры читают изменение, а не шум.</p></a>
+        <a class="a-card" href="/ru/pillars/abstraction/"><span class="n">Принцип 03</span><span class="q">Абстракция</span><p>Говорите, что имеете в виду: сопоставление с образцом вместо лестниц switch, <code>Result</code> вместо брошенных исключений, именованные записи вместо кортежей. Ядро маленькое и ортогональное.</p></a>
+        <a class="a-card" href="/ru/pillars/diff-stability/"><span class="n">Принцип 04</span><span class="q">Стабильность диффов</span><p>Изменение в одну строку даёт дифф в одну строку. Раскладка одна, каноническая: список пишется в строку, пока помещается, и по элементу на строке, когда не помещается. Завершающие запятые обязательны, barrel-файлов и опций форматтера нет. Один и тот же код печатается одинаково в любом проекте.</p></a>
       </div>
 
       <div class="detail">
@@ -464,7 +463,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label" id="what-it-deliberately-leaves-out">Что намеренно не включено<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="Ссылка на этот раздел">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Манифест</a> излагает позицию, а если коротко, каждое ограничение оправдывает своё место перед одним из принципов. В Glyph нет <code>if</code>/<code>else</code> (<code>match</code> единственная условная конструкция), нет классов, перегрузок и декораторов, нет приведений типов, нет <code>any</code>, нет относительных импортов и нет опций форматтера. Его также нельзя настраивать: один форматтер, одно разрешение модулей, один уровень строгости. Неудобные ограничения получают документацию, а не ослабление правила.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Манифест</a> излагает позицию: каждое ограничение оправдывает своё место перед одним из принципов. В Glyph нет <code>if</code>/<code>else</code> (<code>match</code> единственная условная конструкция), нет классов, перегрузок и декораторов, нет приведений типов, нет <code>any</code>, нет относительных импортов и нет опций форматтера. Его также нельзя настраивать: один форматтер, одно разрешение модулей, один уровень строгости. Если ограничение неудобно, ответ это документация, а правило остаётся.
         </p>
 
         <h2 class="block-label" id="comparisons">Сравнения<a class="h-anchor" href="#comparisons" aria-label="Ссылка на этот раздел">#</a></h2>
@@ -483,7 +482,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          Гипотеза, на которой всё построено, пока не является результатом: агент, получивший одну и ту же задачу, пишет корректный код надёжнее на Glyph, чем на TypeScript, а ревьюер тратит меньше времени на проверку. Это исследование не проводилось, поэтому на этом сайте нет никакой цифры. В разделе <a href="/ru/benchmarks/">Бенчмарки</a> сказано, что измерено на сегодня.
+          Гипотеза, на которой всё построено: агент, получивший одну и ту же задачу, пишет корректный код надёжнее на Glyph, чем на TypeScript, а ревьюер тратит меньше времени на проверку. Это исследование не проводилось, поэтому на этом сайте нет никакой цифры. В разделе <a href="/ru/benchmarks/">Бенчмарки</a> сказано, что измерено на сегодня.
         </p>
       </div>
       <section class="next-steps">

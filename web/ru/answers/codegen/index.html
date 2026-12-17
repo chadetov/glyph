@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли сгенерировать типизированный клиент из спецификации API?","item":"https://glyphlang.io/ru/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/codegen/#article","headline":"Можно ли сгенерировать типизированный клиент из спецификации API?","description":"Да. glyph gen openapi превращает спецификацию в типизированный HTTP-клиент или в серверные заготовки с роутером, а gen zod работает со схемами zod. На выходе обычный Glyph.","url":"https://glyphlang.io/ru/answers/codegen/","inLanguage":"ru","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/codegen/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Можно ли сгенерировать типизированный клиент из спецификации API?","item":"https://glyphlang.io/ru/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/codegen/#article","headline":"Можно ли сгенерировать типизированный клиент из спецификации API?","description":"Да. glyph gen openapi превращает спецификацию в типизированный HTTP-клиент или в серверные заготовки с роутером, а gen zod работает со схемами zod. На выходе обычный Glyph.","url":"https://glyphlang.io/ru/answers/codegen/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/codegen/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/codegen/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/codegen/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fcodegen%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fcodegen%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fcodegen%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/codegen/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Да. Направьте <code>glyph gen openapi</code> на спецификацию OpenAPI: <code>--client</code> генерирует типизированный HTTP-клиент, по одной функции на операцию; <code>--handlers</code> генерирует серверные заготовки и работающий диспетчер <code>route</code>. Если источник истины у вас это схема <code>zod</code>, то же самое делает <code>glyph gen zod</code>. Всё получается в виде <strong>закоммиченного Glyph, который можно искать grep</strong>, который принадлежит вам и который вы правите, а не скрытого шага кодогенерации.
+        Да. Направьте <code>glyph gen openapi</code> на спецификацию OpenAPI: <code>--client</code> генерирует типизированный HTTP-клиент, по одной функции на операцию; <code>--handlers</code> генерирует серверные заготовки и работающий диспетчер <code>route</code>. Если источник истины у вас это схема <code>zod</code>, то же самое делает <code>glyph gen zod</code>. Всё получается в виде <strong>закоммиченного Glyph, который можно искать grep</strong>, который принадлежит вам и который вы правите.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -541,7 +540,7 @@
         Рукописные API-клиенты и их DTO расходятся со спецификацией, и такое расхождение это класс багов, который никто не любит.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Поскольку Glyph генерирует <em>настоящий</em> код (типизированные функции, настоящие объявления <code>type</code> с дескрипторами для проверки во время выполнения), спецификация остаётся источником истины, а повторная генерация даёт идемпотентный дифф, который можно ревьюить, а не чёрный ящик.
+        Glyph генерирует <em>обычный</em> код: типизированные функции и объявления <code>type</code> с дескрипторами для проверки во время выполнения. Спецификация остаётся источником истины, а повторная генерация даёт идемпотентный дифф, который можно ревьюить.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router">Роутер из <code>--handlers</code><a class="ak-anchor" href="#the-handlers-router" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -585,7 +584,7 @@
 
       <h2 class="ak-h" id="what-it-maps">Что отображается<a class="ak-anchor" href="#what-it-maps" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Полиморфное <strong>размеченное объединение</strong> (<code>discriminator</code> в OpenAPI) превращается в настоящее размеченное объединение Glyph и сгенерированную функцию <code>parse_&lt;Name&gt;</code>, которая читает свойство-дискриминатор и проверяет значение как нужный вариант.
+        Полиморфное <strong>размеченное объединение</strong> (<code>discriminator</code> в OpenAPI) превращается в размеченное объединение Glyph и сгенерированную функцию <code>parse_&lt;Name&gt;</code>, которая читает свойство-дискриминатор и проверяет значение как нужный вариант.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">зачем генерируется диспетчер</span></summary><div class="body">
         <p>
@@ -595,11 +594,11 @@
 
       <h3 class="ak-h3" id="where-it-falls-short">Где он не дотягивает<a class="ak-anchor" href="#where-it-falls-short" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        Генерация следует формату данных в сети, поэтому покрывает частые 80%: объекты, примитивы, массивы, ссылки, необязательные и nullable-поля (они различаются: nullable-поле становится <code>Nullable&lt;T&gt;</code>, а поле, которое схема не требует, получает <code>?</code>, и такое поле не принимает <code>null</code>) и размеченные объединения. То, что нельзя представить точно (строковый enum, <em>не</em>размеченный union), сужается с выведенным примечанием, а не превращается в валидатор, который отклонял бы настоящие данные. Следующими будут более богатые enum.
+        Генерация следует формату данных в сети, поэтому покрывает частые 80%: объекты, примитивы, массивы, ссылки, необязательные и nullable-поля (они различаются: nullable-поле становится <code>Nullable&lt;T&gt;</code>, а поле, которое схема не требует, получает <code>?</code>, и такое поле не принимает <code>null</code>) и размеченные объединения. То, что нельзя представить точно (строковый enum, <em>не</em>размеченный union), сужается с выведенным примечанием, так что валидатор по-прежнему принимает корректные данные. Следующими будут более богатые enum.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что нужно установить для генераторов</span></summary><div class="body">
         <p>
-          И у инструментов есть реальные зависимости: <code>gen dts</code>/<code>gen zod</code> нужны Node и <code>typescript</code>/<code>zod</code>. <code>gen dts</code> работает с любым TypeScript (5, 6 или нативным портом 7.x), который сначала ищется в вашем проекте, и если чего-то не хватает, они точно говорят, что установить.
+          У генераторов есть зависимости: <code>gen dts</code>/<code>gen zod</code> нужны Node и <code>typescript</code>/<code>zod</code>. <code>gen dts</code> работает с любым TypeScript (5, 6 или нативным портом 7.x), который сначала ищется в вашем проекте. Если чего-то не хватает, они говорят, что установить.
         </p>
       </div></details>
 
@@ -616,8 +615,8 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (типы, <code>--client</code>, <code>--handlers</code> с настоящим роутером), <code>glyph gen dts</code>, <code>glyph gen zod</code> и <code>glyph regen</code>, чтобы обновить всё из исходников: каждая команда выдаёт закоммиченный Glyph с дескрипторами, который идемпотентно перегенерируется.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Два типа, которые получили бы одно и то же имя в Glyph, останавливают генератор, а не порождают файл, который не скомпилируется: он называет каждый конфликтующий источник, ничего не пишет, а <code>--rename Source=GlyphName</code> разрешает конфликт.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (типы, <code>--client</code>, <code>--handlers</code> с работающим роутером), <code>glyph gen dts</code>, <code>glyph gen zod</code> и <code>glyph regen</code>, чтобы обновить всё из исходников: каждая команда выдаёт закоммиченный Glyph с дескрипторами, который идемпотентно перегенерируется.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Два типа, которые получили бы одно и то же имя в Glyph, останавливают генератор: он называет каждый конфликтующий источник и ничего не пишет. Конфликт разрешает <code>--rename Source=GlyphName</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Этот выбор записывается в сгенерированный заголовок, так что <code>glyph regen</code> его повторяет.</span></span></li>
           </ul>
         </section>
@@ -631,7 +630,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-11-21">21 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/typed-apis/">
           <span class="dir">&larr; Назад</span>

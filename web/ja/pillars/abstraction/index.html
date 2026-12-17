@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"抽象化","item":"https://glyphlang.io/ja/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/pillars/abstraction/#article","headline":"抽象化 · 小さく直交したコア","description":"Glyph の第 4 の柱：1 つの概念に 1 つのやり方。switch の連なりの代わりにパターンマッチ、例外の代わりに Result、タプルの代わりにレコード、そして条件分岐としての match。","url":"https://glyphlang.io/ja/pillars/abstraction/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/pillars/abstraction/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"抽象化","item":"https://glyphlang.io/ja/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/pillars/abstraction/#article","headline":"抽象化 · 小さく直交したコア","description":"Glyph の第 4 の柱：1 つの概念に 1 つのやり方。switch の連なりの代わりにパターンマッチ、例外の代わりに Result、タプルの代わりにレコード、そして条件分岐としての match。","url":"https://glyphlang.io/ja/pillars/abstraction/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/pillars/abstraction/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fpillars%2Fabstraction%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fpillars%2Fabstraction%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fabstraction%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/pillars/abstraction/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -436,7 +435,7 @@
       <h1 class="q-title">抽象化</h1>
 
       <p class="short-answer">
-        <strong>小さく直交したコア</strong>で、意図をそのまま書きます。switch の連なりの代わりにパターンマッチ、throw される例外の代わりに <code>Result</code>、タプルの代わりに名前付きレコード。TypeScript のように積み重なった層ではなく、1 つの概念に 1 つの良いやり方です。
+        <strong>小さく直交したコア</strong>で、意図をそのまま書きます。switch の連なりの代わりにパターンマッチ、throw される例外の代わりに <code>Result</code>、タプルの代わりに名前付きレコード。1 つの概念に 1 つの良いやり方です。
       </p>
 
       <figure class="ak-hero">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="result-over-exceptions"><span class="ex-label">03</span> 例外より <code>Result</code><a class="ak-anchor" href="#result-over-exceptions" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          失敗は隠れた制御フローのジャンプではなく値です。失敗しうる関数はそのことを戻り値の型（<code>Result&lt;T, E&gt;</code>）で示し、呼び出し箇所を <code>try</code>/<code>catch</code> で囲んで正しいものが正しいクラスを throw することを祈る代わりに、<code>?</code> 演算子で失敗を合成します。
+          失敗は隠れた制御フローのジャンプではなく値です。失敗しうる関数はそのことを戻り値の型（<code>Result&lt;T, E&gt;</code>）で示し、失敗は <code>?</code> 演算子で合成します。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>エラーの経路は正常な経路と同じくらいよく見えます。</p></div>
 
@@ -569,18 +568,18 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 5.5A5 5 0 103 9"/><path d="M12.8 2.5v3.2H9.6"/></svg></span><b>反復</b>反復は <code>for x in xs</code> です。</li>
       </ul>
       <p class="ak-lede">
-          どれも名前の付いた専用のプリミティブで、汎用部品の寄せ集めから毎回組み立て直して微妙に間違えるパターンではありません。
+          どれもその用途のために作られた、名前の付いた 1 つのプリミティブです。
       </p>
 
         <p class="pull-quote">
-          ここでの抽象化とは、道具を増やすことではなく<strong>少なく鋭くすること</strong>です。どの概念にもわかりやすい形があり、そのわかりやすい形こそが使うべきものです。
+          ここでの抽象化とは、<strong>少なく鋭い道具</strong>のことです。どの概念にもわかりやすい形があり、そのわかりやすい形が使うべきものです。
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">ベンチマーク：準備中<a class="ak-anchor" href="#the-benchmark-coming" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           これを測る方法は表面積です。プログラムを理解するために読む人が頭に置いておくべき概念がいくつあるか、よくあるタスクをきれいに表現するのにどれだけのコードが必要か、です。
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダで、比較できる実際のプログラムがそろったら実測値で埋まります。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていません。比較できる Glyph のプログラムがそろうまで、下のグラフはプレースホルダです。</p></div>
       <div class="chart">
         <span class="label">典型的なモジュールを読むのに必要な概念の数 &middot; 少ないほど良い</span>
         <h3>TypeScript と Glyph</h3>
@@ -593,12 +592,12 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
           <div class="bar-track"><div class="bar-fill pending" style="width: 62%;">未測定</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">まだ測定していません</span> 測定できるだけの実際のプログラムがそろい次第、概念の数と、X を表現するのに必要な行数の比較をここに公開します。
+          <span class="h">まだ測定していません</span> 測定できるだけの Glyph のプログラムがそろい次第、概念の数と、X を表現するのに必要な行数の比較をここに公開します。
         </div>
       </div>
 
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          コアが小さければ、人は一度で覚えやすく、モデルは毎回正しく書きやすくなります。仕上げの層を一言で言えばこうなります。リスクを増やすだけだった選択肢を取り除けば、意図をそのまま表す言語が残ります。
+          コアが小さければ、人は一度で覚えやすく、モデルは毎回正しく書きやすくなります。仕上げの層は、リスクを増やすだけだった選択肢を取り除きます。
       </p></div>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/pillars/greppability/">

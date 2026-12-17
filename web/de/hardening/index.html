@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fhardening%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fhardening%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fhardening%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/hardening/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
         <p class="eyebrow">Wie Glyph gehärtet wird</p>
         <h1>Agenten versuchen, es kaputtzumachen, <span class="accent">und wir behalten, was sie finden</span>.</h1>
         <p class="lede">
-          Eine Sprache, die verspricht, dass deine Agenten sie nicht unbemerkt kaputtmachen können, muss genau daran getestet werden. Wir lassen KI-Agenten skeptische Entwickler spielen (einen frustrierten React-Entwickler, einen Backend-Querdenker, einen Sicherheits-Gegenspieler), lassen sie Apps bauen und versuchen, die Garantien zu brechen, und beheben dann, was sie finden, oder erfassen es als offene Lücke. Hier ist diese Schleife und was sie gefunden hat.
+          Eine Sprache, die sagt, dass deine Agenten sie nicht unbemerkt kaputtmachen können, muss daran getestet werden. Wir lassen KI-Agenten skeptische Entwickler spielen: einen frustrierten React-Entwickler, einen Backend-Querdenker, einen Sicherheits-Gegenspieler. Sie bauen Apps und versuchen, die Garantien zu brechen. Was sie finden, beheben wir oder erfassen es als offene Lücke. Hier ist diese Schleife und was sie gefunden hat.
         </p>
       </header>
 
@@ -432,7 +431,7 @@
       <section>
         <h2 class="group-head">Fälle, die <code>tsc --strict</code> bestehen und in Glyph nicht kompilieren</h2>
         <p class="group-sub">
-          Jeder besteht aus zwei Dateien: einer <code>.ts</code>, die unter <code>tsc --strict</code> sauber durch die Typprüfung kommt, und demselben Programm in Glyph, das nicht kompiliert. Ein Build-Gate, <code>scripts/check_catches.py</code>, führt jeden erneut aus und schlägt fehl, wenn sich eine der beiden Hälften anders verhält, also reißt eine Garantie, die stillschweigend verschwindet, den Build mit. Die Tabelle listet die 23 der 37 TypeScript-Fälle auf <a href="/de/catches/">der Seite mit den Fällen</a>, die so abgelehnt werden; die Seite hat den Rest, den Glyph beim Eintreffen der Daten prüft, mit einer Warnung meldet oder zur Laufzeit stoppt. Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen).
+          Jeder besteht aus zwei Dateien: einer <code>.ts</code>, die unter <code>tsc --strict</code> sauber durch die Typprüfung kommt, und demselben Programm in Glyph, das nicht kompiliert. Ein Build-Gate, <code>scripts/check_catches.py</code>, führt jeden erneut aus und schlägt fehl, wenn sich eine der beiden Hälften anders verhält. Eine Garantie, die stillschweigend verschwindet, reißt also den Build mit. Die Tabelle listet die 23 der 37 TypeScript-Fälle auf <a href="/de/catches/">der Seite mit den Fällen</a>, die so abgelehnt werden. Die Seite hat den Rest: Fälle, die Glyph beim Eintreffen der Daten prüft, mit einer Warnung meldet oder zur Laufzeit stoppt. Insgesamt gibt es 43 geprüfte Fälle: 37 TypeScript-Fälle, 5 JavaScript-Fallen, die es in Glyph nicht gibt, und 1 Lücken, die Glyph noch nicht schließt. Glyph lehnt 28 davon beim Build ab (23 TypeScript-Fälle und 5 Fallen).
         </p>
         <table class="catches-table">
           <thead><tr><th>Was Glyph sagt</th><th>Was TypeScript durchgelassen hat</th><th>Dateien</th></tr></thead>
@@ -464,7 +463,7 @@
         </table>
 
         <p class="group-sub" style="margin-top:24px">
-          Fälle, die sich als auch von TypeScript gefunden herausstellten oder deren zwei Hälften nicht dasselbe Programm waren, wurden gelöscht statt abgeschwächt; <code>catches/README.md</code> listet jeden davon und warum.
+          Fälle, die sich als auch von TypeScript gefunden herausstellten oder deren zwei Hälften nicht dasselbe Programm waren, wurden gelöscht. <code>catches/README.md</code> listet jeden davon und warum.
         </p>
         <p class="group-sub">
           Der Lesezugriff auf die Map wird auch abgelehnt, wenn der Schlüssel richtig geschrieben ist, weil ein <code>Record&lt;string, string&gt;</code> nichts darüber sagt, welche Schlüssel existieren. TypeScript findet es mit <code>noUncheckedIndexedAccess</code>, das <code>--strict</code> nicht einschaltet. Der fehlende Union-Fall lässt sich in TypeScript ebenfalls finden, mit <code>switch-exhaustiveness-check</code> von typescript-eslint oder einem <code>assertNever</code>-Default, wenn das Projekt sie einsetzt. In Glyph ist keine der beiden Prüfungen optional.
@@ -579,7 +578,7 @@
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">Reibung beim ersten Kontakt, beseitigt</h2>
-        <p class="group-sub">Die Kleinigkeiten, die einen schlechten ersten Eindruck machten und keinem Zweck dienten.</p>
+        <p class="group-sub">Kleinigkeiten, die einen schlechten ersten Eindruck machten.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Behoben</span>
@@ -607,7 +606,7 @@
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Noch offen: offiziell festgehalten</h2>
-        <p class="group-sub">Härtung heißt auch, zu benennen, was nicht fertig ist. Diese Punkte sind bekannt und werden verfolgt, nicht versteckt.</p>
+        <p class="group-sub">Diese Punkte sind bekannt, und jeder wird verfolgt.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Bewusst zurückgestellt oder wartet auf eine Design-Entscheidung:</strong></p>
           <p style="margin:0;">

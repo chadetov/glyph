@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/catches/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -1468,7 +1467,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">5 JavaScript-Fallen, die es in Glyph nicht gibt</h2>
         <p class="group-sub">
-          Ältere Fallen, in die Agenten immer noch ab und zu tappen. Glyph lehnt jedes dieser Programme ab, aber nicht, weil es den Fehler erkennt: Das Feature dahinter gibt es in der Sprache nicht, und der Ersatz wird genannt.
+          Ältere Fallen, in die Agenten immer noch ab und zu tappen. Glyph lehnt jedes dieser Programme ab, weil es das Feature dahinter in der Sprache nicht gibt. Der Fehler nennt den Ersatz.
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> ergibt <code>[10, NaN, NaN]</code>, weil <code>map</code> den Index als Zahlenbasis übergibt. Glyph hat <code>number.parse</code>, das ein <code>Result</code> zurückgibt. <a class="c-play" href="/playground/#example=trap-map-parseint">Im Playground öffnen</a></li>
@@ -1483,14 +1482,14 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Was Glyph noch nicht findet</h2>
         <p class="group-sub">
-          1 Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer, und das Gate schlägt fehl, sobald ein Fix landet, damit der Eintrag die Lücke nicht überlebt.
+          1 Lücken, die Glyph noch nicht schließt. Jede davon kompiliert heute in Glyph und macht dasselbe Falsche wie in TypeScript. Jede hat eine Reproduktion in <code>catches/</code> und eine offene Gap-Nummer. Sobald ein Fix landet, schlägt das Gate fehl, bis der Eintrag verschoben ist.
         </p>
       <ul class="c-gaps">
         <li><code>input + 1</code> auf einem String, als Zahl zurückgegeben, wird nur vom <code>tsc</code>-Schritt gefunden, nicht von Glyphs eigenem Checker, also übersehen es der Editor und die Agenten-Tools. <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">
-          Logikfehler sind in jeder Studie zu Code von Agenten die größte Klasse, und kein Typchecker sieht sie: Eine falsche Formel oder eine falsch verstandene Aufgabe kompiliert in Glyph genauso wie in TypeScript.
+          Logikfehler sind in jeder Studie zu Code von Agenten die größte Klasse, und kein Typchecker sieht sie. Eine falsche Formel oder eine falsch verstandene Aufgabe kompiliert in Glyph genauso wie in TypeScript.
         </p>
         <p class="group-sub">
           Glyph hat eine einzige Hintertür, <code>extern_ts</code>, für TypeScript, das es nicht ausdrücken kann. Es ist ein festes Schlüsselwort, also listet <code>grep extern_ts</code> jede Stelle, an der die Regeln ausgesetzt sind.

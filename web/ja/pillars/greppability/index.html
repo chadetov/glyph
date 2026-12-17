@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/pillars/greppability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"grep しやすさ","item":"https://glyphlang.io/ja/pillars/greppability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/pillars/greppability/#article","headline":"grep しやすさ · 1 つの名前、1 つの場所","description":"Glyph の第 2 の柱：すべてのシンボルは宣言の場所で 1 つの形を持ちます。オーバーロード、デコレータ、namespace のマージ、バレルファイルでの再エクスポートがないので、grep で見つかります。","url":"https://glyphlang.io/ja/pillars/greppability/","inLanguage":"ja","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/pillars/greppability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/pillars/greppability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"grep しやすさ","item":"https://glyphlang.io/ja/pillars/greppability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/pillars/greppability/#article","headline":"grep しやすさ · 1 つの名前、1 つの場所","description":"Glyph の第 2 の柱：すべてのシンボルは宣言の場所で 1 つの形を持ちます。オーバーロード、デコレータ、namespace のマージ、バレルファイルでの再エクスポートがないので、grep で見つかります。","url":"https://glyphlang.io/ja/pillars/greppability/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/pillars/greppability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/greppability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/greppability/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fpillars%2Fgreppability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fpillars%2Fgreppability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fgreppability%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/pillars/greppability/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -436,7 +435,7 @@
       <h1 class="q-title">grep しやすさ</h1>
 
       <p class="short-answer">
-        <strong>1 つの名前、1 つの場所。</strong>すべてのシンボルは、宣言された場所でちょうど 1 つの構文上の形を持ちます。そのため、インデックスも言語サーバーも運も必要なく、普通の <code>grep</code> で必ず定義が見つかります。
+        <strong>1 つの名前、1 つの場所。</strong>すべてのシンボルは、宣言された場所でちょうど 1 つの構文上の形を持ちます。そのため、インデックスも言語サーバーもなしに、普通の <code>grep</code> で定義が見つかります。
       </p>
 
       <figure class="ak-hero">
@@ -478,14 +477,14 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">オーバーロード、デコレータ、マージ、拡張、バレル</span></summary><div class="body">
         <p>
-          この言語には、1 つのシンボルを多くの場所に散らばらせる方法がいくつもあります。オーバーロードは関数を複数のシグネチャに分け、デコレータは関数を別の何かで包み、<code>namespace</code> と <code>interface</code> のマージは型を複数のファイルに散らし、<code>declare module</code> は自分のものではないコードを拡張し、バレルファイルの <code>index.ts</code> はすべてを再エクスポートするので、インポート元のパスに実体があるとは限りません。
+          この言語には、1 つのシンボルを多くの場所に散らばらせる方法がいくつもあります。オーバーロードは関数を複数のシグネチャに分けます。デコレータは関数を別の何かで包みます。<code>namespace</code> と <code>interface</code> のマージは型を複数のファイルに散らします。<code>declare module</code> は自分のものではないコードを拡張します。バレルファイルの <code>index.ts</code> はすべてを再エクスポートするので、インポート元のパスに実体はありません。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
           人間は LSP と慣れで対処します。<strong>エージェント</strong>は grep します。リポジトリをテキストとして読むので、これらの構文はどれも、コードの場所についてテキストが嘘をつく箇所になります。
       </p></div>
       <p class="ak-lede">
-          Glyph はこれらを取り除きます。その結果、検索が経験則ではなく信頼できる基本操作になる言語になります。
+          Glyph はこれらを取り除くので、Glyph での検索は信頼できます。
       </p>
 
       <h2 class="ak-h" id="one-declaration-one-form"><span class="ex-label">01</span> 1 つの宣言、1 つの形<a class="ak-anchor" href="#one-declaration-one-form" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -509,7 +508,7 @@
 <span class="cm">//     not a re-export of a re-export of a barrel.</span></pre>
       </div>
       <div class="ak-chips"><span class="chip code">E0102</span></div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>そのためインポートは、シンボルが実際にあるモジュールを指します。パスが<em>そのまま</em>アドレスです。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>そのためインポートは、シンボルがあるモジュールを指します。パスが<em>そのまま</em>アドレスです。</p></div>
 
       <h2 class="ak-h" id="no-hidden-ways-to-attach-behavior"><span class="ex-label">03</span> 振る舞いを付け加える隠れた方法はない<a class="ak-anchor" href="#no-hidden-ways-to-attach-behavior" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -519,7 +518,7 @@
 
       <h2 class="ak-h" id="even-mutation-is-greppable"><span class="ex-label">04</span> 変更も grep できる<a class="ak-anchor" href="#even-mutation-is-greppable" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          grep しやすさは定義を見つけることだけではなく、<em>作用</em>を見つけることでもあります。共有状態は <code>std/store</code> に置かれ、それへの変更はすべて文字どおりの <code>.set(</code> か <code>.update(</code> の呼び出しです。
+          grep しやすさは定義だけでなく<em>作用</em>にも及びます。共有状態は <code>std/store</code> に置かれ、それへの変更はすべて文字どおりの <code>.set(</code> か <code>.update(</code> の呼び出しです。
       </p>
       <div class="code term">
         <span class="cap">$ grep -rn 'tasks\.\(set\|update\)' src/</span>
@@ -528,17 +527,17 @@
 <span class="cm"># every place the task list can change, enumerated.</span>
 <span class="cm"># nothing hides in an ordinary `x = ...` elsewhere.</span></pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>そのため、ファイル中に散らばった代入を探し回る代わりに、1 回の検索でその状態に書き込む箇所をすべて列挙できます。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>そのため、1 回の検索でその状態に書き込む箇所をすべて列挙できます。</p></div>
 
         <p class="pull-quote">
-          コードベースが grep しやすいのは、<strong>テキストがその構造について真実を語っているとき</strong>です。ここでの制約（名前ごとに 1 つの形、再エクスポートなし、マージなし）はすべて、検索が手がかりではなく答えを返すためにあります。
+          コードベースが grep しやすいのは、<strong>テキストがその構造について真実を語っているとき</strong>です。ここでの制約（名前ごとに 1 つの形、再エクスポートなし、マージなし）はすべて、検索が答えを返すためにあります。
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">ベンチマーク：準備中<a class="ak-anchor" href="#the-benchmark-coming" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          この主張を測れる形にすると、精度になります。あるシンボルについて、普通の grep のヒットのうち本当に探していたものの割合はどれくらいか、エージェントが定義にたどり着くまでに何ステップかかるか、です。
+          この主張を測れる形にすると、精度になります。あるシンボルについて、普通の grep のヒットのうち探していたものの割合はどれくらいか、エージェントが定義にたどり着くまでに何ステップかかるか、です。
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていないので、下のグラフはプレースホルダです。測定できる実際のコードベースができたら、実際の数値で埋まります。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph はまだ実運用で使われていません。測定できる Glyph のコードベースができるまで、下のグラフはプレースホルダです。</p></div>
       <div class="chart">
         <span class="label">定義に対する grep の精度 &middot; 高いほど良い</span>
         <h3>TypeScript と Glyph</h3>
@@ -551,11 +550,11 @@
           <div class="bar-track"><div class="bar-fill pending" style="width: 38%;">未測定</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">まだ測定していません</span> 実際の Glyph のコードベースができ次第、grep の精度と定義までのステップ数を報告し、結果がどうであれ数値をここに公開します。
+          <span class="h">まだ測定していません</span> 実運用されている Glyph のコードベースができ次第、grep の精度と定義までのステップ数をここに公開します。数値がどうであれ公開します。
         </div>
       </div>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          この効果は、規模と自律性が増すほど大きくなります。人間はコードベースの隠れ場所を覚えていきますが、何も知らずに始めるエージェントはそうではありません。grep しやすさがあるから、ツール（や新しいチームメンバー）は、リポジトリの実際の姿のとおりに読んで移動できます。
+          この効果は、規模と自律性が増すほど大きくなります。人間はコードベースの隠れ場所を覚えていきますが、何も知らずに始めるエージェントはそうではありません。grep しやすさがあるから、ツール（や新しいチームメンバー）はリポジトリを読んで移動できます。
       </p></div>
 
       <h2 class="ak-h" id="a-lint-rule-can-ban-overloads-and-decorators">「lint ルールでオーバーロードやデコレータは禁止できる」<a class="ak-anchor" href="#a-lint-rule-can-ban-overloads-and-decorators" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/language/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -483,7 +482,7 @@
       </nav>
 
       <p class="short-answer">
-        Glyph 具备你在真实代码库中会用到的东西：<strong>模块可见性</strong>、约束泛型的<strong>接口</strong>、用于清理的 <strong>defer</strong>，以及<strong>并发</strong>辅助工具。凡是依赖 JavaScript 的地方，它都直说，而不是假装不是这样。
+        Glyph 具备你在真实代码库中会用到的东西：<strong>模块可见性</strong>、约束泛型的<strong>接口</strong>、用于清理的 <strong>defer</strong>，以及<strong>并发</strong>辅助工具。凡是依赖 JavaScript 的地方，它都会说明。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -493,7 +492,7 @@
 
 <span class="dim">fn</span> validate(cents: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">int</span>, <span class="t">string</span>&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>声明在被标记为 <code>pub</code> 之前都是模块私有的，所以公开接口只需一次搜索（<code>grep '^pub'</code>）就能找到，辅助函数也不会意外泄露出去。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>声明在被标记为 <code>pub</code> 之前都是模块私有的，所以公开接口只需一次搜索（<code>grep '^pub'</code>）就能找到。</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="本页内容">
@@ -526,7 +525,7 @@
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>清理</b>能不能在每条退出路径上释放文件句柄？</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>并发</b>能不能同时运行两件事并等待两者完成？</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph 回答了这四个问题，而且没有重新走回它有意放弃的大量注解的方向。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph 回答了这四个问题。</p></div>
 
       <h2 class="ak-h" id="interfaces">接口约束泛型<a class="ak-anchor" href="#interfaces" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -545,7 +544,7 @@
 
       <h2 class="ak-h" id="defer"><code>defer</code> 与结构化并发<a class="ak-anchor" href="#defer" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code> 在代码块退出时运行清理，覆盖每条路径，包括提前返回和抛出错误。<code>std/task</code> 让并发任务共享同一个生命周期并汇合，而不是留下游离的 promise。
+        <code>defer</code> 在代码块退出时运行清理，覆盖每条路径，包括提前返回和抛出错误。<code>std/task</code> 让并发任务在同一个生命周期内汇合。
       </p>
       <div class="code">
         <span class="cap">defer + 结构化并发</span>
@@ -561,14 +560,14 @@
 
       <h2 class="ak-h" id="javascript">它从 JavaScript 继承了什么<a class="ak-anchor" href="#javascript" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph 编译为 TypeScript 并运行在 JavaScript 引擎上，因此继承了求值顺序、可变操作的引用语义，以及单线程、带垃圾回收的模型。规范把这些写成保证，而不是让你事后才发现。
+        Glyph 编译为 TypeScript 并运行在 JavaScript 引擎上，因此继承了求值顺序、可变操作的引用语义，以及单线程、带垃圾回收的模型。规范把这些写成保证。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>不同之处在于相等性：<code>==</code> 比较的是值，record 逐字段比较；而 JavaScript 的 <code>===</code> 比较的是引用。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>手动内存管理和无 GC 的模型不在路线图上，它们超出了一门编译为 TypeScript 的语言的范围。</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything">没有 <code>if</code>，所以 <code>match</code> 必须承担一切<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        听完穷尽性的介绍之后，TypeScript 开发者问的第一个问题是：<code>match</code> 真的是一个通用条件结构，还是只是解构联合类型的一种好看写法？答案是前者，而最能证明这一点的地方是赋值。
+        听完穷尽性的介绍之后，TypeScript 开发者问的第一个问题是：<code>match</code> 是一个通用条件结构，还是只是解构联合类型的一种好看写法？答案是前者，最能证明这一点的地方是赋值。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>作为 <code>let</code> 或 <code>mut</code> 完整值的 <code>match</code> 可以接受语句能接受的任何东西：分支可以是代码块，分支可以 <code>await</code>，分支可以 <code>break</code> 跳出外层循环，分支还可以读取它正在赋值的那个绑定，这就是在没有 <code>if</code> 的情况下在循环中累积状态的方法。</p></div>
       <div class="code">
@@ -614,20 +613,20 @@
           在 0.1.90 之前，字段位置只能写一个名字：你可以给它改名，仅此而已。在那里匹配标签是编译错误，嵌套的构造函数会让解析器失败。变通做法是绑定每个字段，然后每一层写一个嵌套的 <code>match</code>，而对于红黑树再平衡这样的代码，这就成了另一个程序：分支不再与各种情况一一对应，每一层都要重新传递上一层的绑定。
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>写之前有一个后果值得了解。检测值的字段可能匹配失败，所以这个分支不再被算作覆盖了它的变体；如果一个 match 中唯一的 <code>Node</code> 分支是 <code>Node({ color: Red, ... })</code>，它会被报告为不穷尽，直到有兄弟分支或 <code>else</code> 处理其余情况。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>检测值的字段可能匹配失败，所以这个分支不再被算作覆盖了它的变体；如果一个 match 中唯一的 <code>Node</code> 分支是 <code>Node({ color: Red, ... })</code>，它会被报告为不穷尽，直到有兄弟分支或 <code>else</code> 处理其余情况。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">为什么要求兜底分支，以及数组位置</span></summary><div class="body">
         <p>
           检查器证明的是对一组标签的覆盖，而不是对字段乘积的覆盖，所以它不会推断出一个 <code>Red</code> 分支和一个 <code>Black</code> 分支合起来穷尽了 <code>Node</code>。要求兜底分支，是唯一不会让 match 在运行时从末尾掉出去的解读。在根本没有变体可数的地方也一样：对一个普通记录做 match，如果每个分支都检测某个字段，后面就需要一个 <code>else</code>。
         </p>
         <p>
-          它延伸到的一个可能出乎意料的地方是数组位置。以前 <code>[Black]</code> 作为整个分支会被当作匹配任意单元素数组，所以依赖它的 match 被认证为穷尽，然后对 <code>[Red]</code> 也走了这个分支。PascalCase 的元素在这里同样是变体引用，所以这样的 match 现在在长度为 1 的数组上报告 <code>E0208</code>。先绑定元素，再单独对它做匹配。底层的降级实现仍然是旧的，这也是为什么检查是先发布的那一半。
+          它也延伸到数组位置。以前 <code>[Black]</code> 作为整个分支会被当作匹配任意单元素数组，所以依赖它的 match 被认证为穷尽，然后对 <code>[Red]</code> 也走了这个分支。PascalCase 的元素在这里同样是变体引用，所以这样的 match 现在在长度为 1 的数组上报告 <code>E0208</code>。先绑定元素，再单独对它做匹配。底层的降级实现仍然是旧的，所以检查是先发布的那一半。
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">编译器也知道 <code>match</code> 产生了什么<a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        接下来的问题决定了这一切是否真的起作用：一旦你从某个分支中绑定出一个值，Glyph 知道它的类型吗，还是耸耸肩，让 <code>tsc</code> 以后再处理？现在当各分支的类型一致时，<code>match</code> 就采用这个类型，并且已知 <code>T.parse</code> 返回 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，这正是大多数真实代码会据以分支的形态。
+        接下来的问题决定了这一切是否起作用：一旦你从某个分支中绑定出一个值，Glyph 知道它的类型吗，还是耸耸肩，让 <code>tsc</code> 以后再处理？现在当各分支的类型一致时，<code>match</code> 就采用这个类型，并且已知 <code>T.parse</code> 返回 <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>，这正是大多数代码会据以分支的形态。
       </p>
       <div class="code">
         <span class="cap">来自费用分摊应用：没有注解，<code>i</code> 也是 number</span>
@@ -649,10 +648,10 @@
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">什么会悄悄出错，以及合并规则如何工作</span></summary><div class="body">
         <p>
-          这两部分以前都会悄无声息地出错。这个循环生成的是 <code>wire.expenses.entries()</code>；当被迭代对象的类型未知时，它会改为生成 <code>Object.entries(...)</code>，<code>i</code> 就成了<em>字符串</em> <code>"0"</code>，这在 TypeScript 中是合法的，所以构建是干净的，而程序在本该打印 <code>1:a</code> 的地方打印了 <code>01:a</code>。而 <code>wire.expensez</code> 现在由 Glyph 在 <code>.glyph</code> 那一行报告为 <code>[E0210] type WireLedger has no field expensez</code>，而不是生成的 TypeScript 上的 <code>TS2339</code>。
+          这两部分以前都会悄无声息地出错。这个循环生成的是 <code>wire.expenses.entries()</code>；当被迭代对象的类型未知时，它会改为生成 <code>Object.entries(...)</code>，<code>i</code> 就成了<em>字符串</em> <code>"0"</code>，这在 TypeScript 中是合法的，所以构建是干净的，而程序在本该打印 <code>1:a</code> 的地方打印了 <code>01:a</code>。而 <code>wire.expensez</code> 现在由 Glyph 在 <code>.glyph</code> 那一行报告为 <code>[E0210] type WireLedger has no field expensez</code>。
         </p>
         <p>
-          合并规则是比较类型头部是否相等：以 <code>return</code> 结束的分支不参与，类型不一致的分支会让结果和以前一样是 unknown。它只在类型参数处多看一层，所以 <code>None =&gt; []</code> 与一个 <code>Array&lt;string&gt;</code> 分支是一致的，而不会拖垮整个 <code>match</code>，之后的循环仍然绑定一个 number。基于 <code>record.get</code> 的同样链条也出于同样的原因能工作：<code>std/record</code> 的全部六个函数都会从你传入的记录上带出值的类型。这段代码来自 <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>，它原本带着这次删掉的那个注解。
+          合并规则是比较类型头部是否相等：以 <code>return</code> 结束的分支不参与，类型不一致的分支会让结果和以前一样是 unknown。它只在类型参数处多看一层，所以 <code>None =&gt; []</code> 与一个 <code>Array&lt;string&gt;</code> 分支是一致的，之后的循环仍然绑定一个 number。基于 <code>record.get</code> 的同样链条也出于同样的原因能工作：<code>std/record</code> 的全部六个函数都会从你传入的记录上带出值的类型。这段代码来自 <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>，它原本带着这次删掉的那个注解。
         </p>
       </div></details>
 
@@ -680,7 +679,7 @@
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code> 要我自己写吗？<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        在真实程序中最先碰到的缺口不是类型系统特性，而是想用 <code>string.slice</code> 却发现什么也没有。
+        在程序中最先碰到的缺口不在类型系统里，而是想用 <code>string.slice</code> 却发现什么也没有。
       </p>
       <div class="code">
         <span class="cap">新增内容</span>
@@ -710,12 +709,12 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </ul>
       <h3 class="ak-h3" id="fold"><code>fold</code> 为什么重要<a class="ak-anchor" href="#fold" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code> 换来的是一个支柱，而不只是少打几个字。<code>mut</code> 是每个状态变化位置的可检索记录，没有 fold 的话，<code>grep mut</code> 返回的结果里满是计数循环，它们修改的东西审查者根本不关心。
+        <code>fold</code> 是为一个支柱服务的。<code>mut</code> 是每个状态变化位置的可检索记录，没有 fold 的话，<code>grep mut</code> 返回的结果里满是计数循环，它们修改的东西审查者并不关心。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>删掉手写版本后，<code>examples/apps/</code> 中的修改位置从 192 个减少到 161 个。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">改写是怎么验证的</span></summary><div class="body">
         <p>
-          这次改写是通过输出验证的，而不是靠审查：七个应用在改写前后都用固定输入运行，26 个文件的 stdout、退出码和 HTTP 响应，全部逐字节相同。
+          这次改写是通过输出验证的：七个应用在改写前后都用固定输入运行，26 个文件的 stdout、退出码和 HTTP 响应，全部逐字节相同。
         </p>
       </div></details>
 
@@ -736,7 +735,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </div></details>
       <h3 class="ak-h3" id="fs-errors">失败有了名字<a class="ak-anchor" href="#fs-errors" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        失败这一侧的变化更大。现在程序真正会从中恢复的五种错误都有了名字，没有名字的 errno 会完整地放在 <code>Other</code> 这个兜底变体上。
+        失败这一侧的变化更大。现在程序会从中恢复的五种错误都有了名字，没有名字的 errno 会完整地放在 <code>Other</code> 这个兜底变体上。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>检查器知道这个分类是封闭的，所以对 <code>err.kind</code> 的 <code>match</code> 和对你自己声明的联合类型要求一样：覆盖全部六种就不需要 <code>else</code>，漏掉一种，构建就会失败，报告指出 <code>fs.ErrorKind</code> 的 <code>E0200</code>。</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -768,7 +767,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
           <code>FsError.kind</code> 以前是 <code>{ tag: string }</code>，整个分类只有 <code>NotFound</code>，所以要区分 &ldquo;该路径是目录&rdquo; 和 &ldquo;该路径不存在&rdquo;，就得比较 errno 字符串。
         </p>
         <p>
-          <code>fs.FsError</code> 和 <code>fs.FileInfo</code> 的字段也会被检查，所以 <code>err.mesage</code> 是针对你的 Glyph 源码的 <code>E0210</code>，而不是针对生成的 TypeScript 的 <code>tsc</code> 错误。
+          <code>fs.FsError</code> 和 <code>fs.FileInfo</code> 的字段也会被检查，所以 <code>err.mesage</code> 是针对你的 Glyph 源码的 <code>E0210</code>。
         </p>
         <p>
           这项检查是生效的。把上面 <code>match</code> 中的 <code>PermissionDenied</code> 分支删掉，<code>glyph check --no-tsc</code> 就会以 <code>E0200</code> 停下：对 <code>fs.ErrorKind</code> 的 match 不穷尽，缺少变体 <code>PermissionDenied</code>。标准库模型最初编写时只覆盖返回类型，像这样的 match 能干净地编译，却在运行时抛出异常；现在 <code>fs.FsError</code>、<code>fs.FileInfo</code> 和 <code>fs.ErrorKind</code> 的字段和变体形态都已建模。
@@ -790,7 +789,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一个库函数发布了，和一个变通写法在它发布后仍然存在，是两回事，所以加入这四个函数的同一次改动也删掉了链接检查器里的副本：<code>readdirSync</code> 导入、两处 <code>errno</code> 字符串比较、97 行手写的扫描器，以及遇错即停的任务池。一共删掉了 122 行。</p></div>
       <h3 class="ak-h3" id="measured">两处行为变化，经过测量<a class="ak-anchor" href="#measured" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        其中两处删除改变了程序的行为，而这种差别是测量出来的，而不是争论出来的。
+        其中两处删除改变了程序的行为，我们测量了这种差别。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>不可读的目录</b>把新旧两个版本指向一个包含不可读目录的目录树：新版本打印 <code>permission denied</code>，并把该路径计为不可读；旧版本只能判断 errno 是否为 <code>EISDIR</code>，于是把它完全排除在报告之外。</li>
@@ -843,14 +842,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">Glyph 如何区分普通函数和 async 函数</span></summary><div class="body">
         <p>
-          Glyph 自己区分这两者，而不是留给 <code>tsc</code>：在需要 async 函数的地方给出普通函数，在 return 处是 <code>E0204</code>，在调用参数处是 <code>E0211</code>，报错会同时指出两边的类型。
+          Glyph 自己区分这两者：在需要 async 函数的地方给出普通函数，在 return 处是 <code>E0204</code>，在调用参数处是 <code>E0211</code>，报错会同时指出两边。
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>它唯一不判断的情况是 <code>void</code> 返回，在那里 TypeScript 允许任何函数。</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">递归类型，一直匹配到底<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        联合类型可以在自己的负载中连同类型参数引用自身，match 分支可以在一个构造函数模式的字段中嵌套另一个构造函数模式。把这两点结合起来，红黑树的平衡规则就是四个分支：每个分支都写出它要改写的确切形态，由编译器检查这个形态，而不是由上方的一段注释声称它是什么。
+        联合类型可以在自己的负载中连同类型参数引用自身，match 分支可以在一个构造函数模式的字段中嵌套另一个构造函数模式。把这两点结合起来，红黑树的平衡规则就是四个分支：每个分支都写出它要改写的确切形态，由编译器检查这个形态。
       </p>
       <div class="code">
         <span class="cap">四种旋转情况之一</span>
@@ -872,7 +871,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> 是完整程序，一个把所有分数保存在树中的排行榜，通过遍历树来回答排名、前 N 名和区间查询，而不是重新排序一份日志。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> 是完整程序，一个把所有分数保存在树中的排行榜，通过遍历树来回答排名、前 N 名和区间查询。</p></div>
 
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -935,7 +934,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">通过命名空间读取私有值是 <code>tsc</code> 错误，而不是 Glyph 错误</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>可见性在类型注解上检查，而不检查通过命名空间读取的值：<code>helper</code> 是私有的时候，<code>lib.helper()</code> 仍然是 <code>tsc</code> 错误，而不是 Glyph 错误。</p>
+                <p>可见性在类型注解上检查。通过命名空间读取私有值，例如 <code>lib.helper()</code>，仍然是 <code>tsc</code> 错误。</p>
               </div></details>
             </li>
           </ul>
@@ -964,16 +963,16 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">对检查器无法确定类型的值，成员和调用参数个数不检查</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>对检查器无法确定类型的值，成员和调用参数个数在这个边界上仍不检查，而不是报错。</p>
+                <p>对检查器无法确定类型的值，成员和调用参数个数在这个边界上仍不检查。</p>
               </div></details>
             </li>
           </ul>
 
           <p class="ak-st-group">库</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> 按 UTF-16 码元索引，不打算提供 <code>chars</code> 或 <code>char_at</code></span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> 按 UTF-16 码元索引，没有 <code>chars</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>在库这一侧，<code>string</code> 按 UTF-16 码元索引，和 <code>len</code> 与 <code>split</code> 一直以来的做法一样，这一点已经定下来：没有 <code>chars</code> 或 <code>char_at</code>，也不打算提供，因为返回的半个代理对在被写出之前看起来都像一个字符。用 <code>encoding.hex_encode</code> 编码，然后每次读取两个十六进制数字。</p>
+                <p>在库这一侧，<code>string</code> 按 UTF-16 码元索引，和 <code>len</code> 与 <code>split</code> 一直以来的做法一样。<code>string.char_at</code> 和 <code>string.code_point_at</code> 返回从某个索引开始的完整码点；如果索引落在代理对中间，则返回 <code>None</code>。所以没有任何访问函数会返回半个代理对。用 <code>encoding.hex_encode</code> 编码，然后每次读取两个十六进制数字。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> 不返回偏移量；<code>fs.read_dir</code> 保留操作系统的顺序</span></span>
@@ -998,14 +997,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">对导入联合类型的覆盖检查从不检查其变体负载</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>关于导入的联合类型的覆盖检查，在依赖它之前还有一点值得了解：它的变体负载也从不检查，所以当 <code>X</code> 是负载自身联合类型的一个变体时，<code>B(X)</code> 会匹配每个 <code>B</code>，而不是报告缺少 <code>Y</code>，这一点与泛型无关。</p>
+                <p>导入的联合类型的覆盖检查不会检查它的变体负载。当 <code>X</code> 是负载自身联合类型的一个变体时，<code>B(X)</code> 会匹配每个 <code>B</code>，所以缺少的 <code>Y</code> 不会被报告。这一点与泛型无关。</p>
                 <p>绑定字段，或者在字段中匹配不带负载的标签，在所有情况下都能工作。</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/state/">
           <span class="dir">&larr; 上一篇</span>

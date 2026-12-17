@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/language/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        В Glyph есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки и помощники для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит, а не делает вид, что это не так.
+        В Glyph есть то, что нужно в настоящей кодовой базе: <strong>видимость модулей</strong>, <strong>интерфейсы</strong> для ограничения дженериков, <strong>defer</strong> для очистки и помощники для <strong>конкурентности</strong>. Там, где он опирается на JavaScript, он так и говорит.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -489,7 +488,7 @@
 
 <span class="dim">fn</span> validate(cents: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">int</span>, <span class="t">string</span>&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Объявления приватны в своём модуле, пока вы не пометите их <code>pub</code>, так что публичная поверхность находится одним поиском (<code>grep '^pub'</code>), а хелпер никогда не утекает случайно.</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>Объявления приватны в своём модуле, пока вы не пометите их <code>pub</code>, так что публичная поверхность находится одним поиском (<code>grep '^pub'</code>).</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="На этой странице">
@@ -522,7 +521,7 @@
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>Очистка</b>Можно ли освободить файловый дескриптор на каждом пути выхода?</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>Конкурентность</b>Можно ли запустить две вещи одновременно и дождаться обеих?</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph отвечает на все четыре вопроса и не возвращается при этом к перегруженному аннотациями направлению, от которого сознательно отказался.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph отвечает на все четыре.</p></div>
 
       <h2 class="ak-h" id="interfaces">Интерфейсы ограничивают дженерики<a class="ak-anchor" href="#interfaces" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -541,7 +540,7 @@
 
       <h2 class="ak-h" id="defer"><code>defer</code> и структурированная конкурентность<a class="ak-anchor" href="#defer" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code> выполняет очистку при выходе из блока на любом пути, включая ранний return и выброшенную ошибку. А <code>std/task</code> объединяет конкурентную работу с одним временем жизни, вместо того чтобы оставлять висящие промисы.
+        <code>defer</code> выполняет очистку при выходе из блока на любом пути, включая ранний return и выброшенную ошибку. А <code>std/task</code> объединяет конкурентную работу под одним временем жизни.
       </p>
       <div class="code">
         <span class="cap">defer + структурированная конкурентность</span>
@@ -557,14 +556,14 @@
 
       <h2 class="ak-h" id="javascript">Что унаследовано от JavaScript<a class="ak-anchor" href="#javascript" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph компилируется в TypeScript и работает на движке JavaScript, поэтому наследует порядок вычислений, ссылочную семантику при изменении данных и однопоточную модель со сборкой мусора. Спецификация описывает это как гарантии, а не оставляет вам выяснять самим.
+        Glyph компилируется в TypeScript и работает на движке JavaScript, поэтому наследует порядок вычислений, ссылочную семантику при изменении данных и однопоточную модель со сборкой мусора. Спецификация описывает это как гарантии.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Отличается он в сравнении: <code>==</code> сравнивает значения, записи поле за полем, а <code>===</code> в JavaScript сравнивает ссылки.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Ручного управления памятью и модели без сборки мусора в планах нет: это за пределами того, чем является язык, транспилируемый в TypeScript.</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything"><code>if</code> нет, поэтому <code>match</code> должен нести всё<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Первое, что спрашивает разработчик на TypeScript после рассказа про исчерпывающую проверку: <code>match</code> это настоящая условная конструкция общего назначения или просто удобный способ разобрать union? Первое, и лучше всего это видно на присваивании.
+        Первое, что спрашивает разработчик на TypeScript после рассказа про исчерпывающую проверку: <code>match</code> это условная конструкция общего назначения или просто удобный способ разобрать union? Первое, и лучше всего это видно на присваивании.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>match</code>, который целиком является значением <code>let</code> или <code>mut</code>, принимает всё, что принимает оператор: ветка может быть блоком, ветка может делать <code>await</code>, ветка может выполнить <code>break</code> из окружающего цикла, и ветка может читать привязку, которой присваивает значение. Так состояние протаскивается через цикл без <code>if</code>.</p></div>
       <div class="code">
@@ -610,20 +609,20 @@
           До 0.1.90 на месте поля можно было написать только имя: его можно было переименовать, и всё. Сопоставление с тегом там было ошибкой компиляции, а вложенный конструктор парсер не понимал. Обходной путь состоял в том, чтобы привязать каждое поле и написать вложенный <code>match</code> на каждый уровень, а для чего-то вроде балансировки красно-чёрного дерева это уже другая программа: ветки перестают совпадать со случаями, и каждый уровень заново протаскивает привязки верхних.
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>У этого есть следствие, о котором стоит знать заранее. Поле, которое проверяет значение, может не совпасть, поэтому такая ветка больше не считается покрывающей свой вариант, и match, где единственная ветка <code>Node</code> это <code>Node({ color: Red, ... })</code>, считается неполным, пока остальное не заберёт соседняя ветка или <code>else</code>.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Поле, которое проверяет значение, может не совпасть, поэтому такая ветка больше не считается покрывающей свой вариант. Match, где единственная ветка <code>Node</code> это <code>Node({ color: Red, ... })</code>, считается неполным, пока остальное не заберёт соседняя ветка или <code>else</code>.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">почему требуется catch-all, и позиция массива</span></summary><div class="body">
         <p>
           Проверка доказывает покрытие по множеству тегов, а не по произведению полей, поэтому она не выяснит, что ветки <code>Red</code> и <code>Black</code> вместе исчерпывают <code>Node</code>. Требовать ветку catch-all значит выбрать прочтение, при котором match не может проскочить свой конец во время выполнения. То же самое там, где вариантов для подсчёта нет вообще: match по обычной записи, в котором каждая ветка проверяет поле, требует <code>else</code> в конце.
         </p>
         <p>
-          Одно место, куда это доходит и где вы этого можете не ждать, это позиция массива. <code>[Black]</code> как целая ветка раньше считался совпадающим с любым одноэлементным массивом, так что match, полагавшийся на это, признавался исчерпывающим, а потом уходил в эту же ветку и для <code>[Red]</code>. Элемент в PascalCase здесь тоже ссылка на вариант, поэтому такой match теперь даёт <code>E0208</code> на массивах длины 1. Привяжите элемент и сопоставляйте его отдельно. Понижение под этим всё ещё старое, поэтому проверка и стала той половиной, которая вышла первой.
+          Это доходит и до позиции массива. <code>[Black]</code> как целая ветка раньше считался совпадающим с любым одноэлементным массивом, так что match, полагавшийся на это, признавался исчерпывающим, а потом уходил в эту же ветку и для <code>[Red]</code>. Элемент в PascalCase здесь тоже ссылка на вариант, поэтому такой match теперь даёт <code>E0208</code> на массивах длины 1. Привяжите элемент и сопоставляйте его отдельно. Понижение под этим всё ещё старое, поэтому проверка и стала той половиной, которая вышла первой.
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">И компилятор знает, что вернул <code>match</code><a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Следующий вопрос решает, есть ли во всём этом реальный смысл: когда вы получаете значение из ветки, знает ли Glyph его тип, или пожимает плечами и оставляет это <code>tsc</code> на потом? Теперь <code>match</code> получает тип своих веток, когда они согласны, а про <code>T.parse</code> известно, что он возвращает <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>, и именно по такой форме ветвится большая часть реального кода.
+        Следующий вопрос решает, несёт ли всё это нагрузку: когда вы получаете значение из ветки, знает ли Glyph его тип, или пожимает плечами и оставляет это <code>tsc</code> на потом? Теперь <code>match</code> получает тип своих веток, когда они согласны, а про <code>T.parse</code> известно, что он возвращает <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code>. По такой форме ветвится большая часть кода.
       </p>
       <div class="code">
         <span class="cap">из делителя расходов: без аннотации, и <code>i</code> это число</span>
@@ -645,10 +644,10 @@
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что ломалось тихо и как работает объединение</span></summary><div class="body">
         <p>
-          Обе половины этого раньше ломались тихо. Цикл генерирует <code>wire.expenses.entries()</code>; когда тип итерируемого значения неизвестен, вместо этого генерируется <code>Object.entries(...)</code>, и <code>i</code> оказывается <em>строкой</em> <code>"0"</code>. Это корректный TypeScript, поэтому сборка проходила чисто, а программа печатала <code>01:a</code> там, где имелось в виду <code>1:a</code>. А <code>wire.expensez</code> теперь даёт <code>[E0210] type WireLedger has no field expensez</code> от Glyph, на строке <code>.glyph</code>, а не <code>TS2339</code> в сгенерированном TypeScript.
+          Обе половины этого раньше ломались тихо. Цикл генерирует <code>wire.expenses.entries()</code>; когда тип итерируемого значения неизвестен, вместо этого генерируется <code>Object.entries(...)</code>, и <code>i</code> оказывается <em>строкой</em> <code>"0"</code>. Это корректный TypeScript, поэтому сборка проходила чисто, а программа печатала <code>01:a</code> там, где имелось в виду <code>1:a</code>. А <code>wire.expensez</code> теперь даёт <code>[E0210] type WireLedger has no field expensez</code> от Glyph, на строке <code>.glyph</code>.
         </p>
         <p>
-          Объединение работает как равенство по голове типа: ветка, которая заканчивается <code>return</code>, не голосует, а ветки, чьи типы расходятся, оставляют результат неизвестным, как было раньше. На уровень глубже оно смотрит только в аргументе типа, поэтому <code>None =&gt; []</code> согласуется с веткой <code>Array&lt;string&gt;</code>, а не топит весь <code>match</code>, и цикл после него по-прежнему привязывает число. Та же цепочка поверх <code>record.get</code> работает по той же причине: все шесть функций <code>std/record</code> берут тип значения из записи, которую вы передаёте. Фрагмент взят из <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>, где была аннотация, которую это изменение удалило.
+          Объединение работает как равенство по голове типа: ветка, которая заканчивается <code>return</code>, не голосует, а ветки, чьи типы расходятся, оставляют результат неизвестным, как было раньше. На уровень глубже оно смотрит только в аргументе типа, поэтому <code>None =&gt; []</code> согласуется с веткой <code>Array&lt;string&gt;</code>, и цикл после него по-прежнему привязывает число. Та же цепочка поверх <code>record.get</code> работает по той же причине: все шесть функций <code>std/record</code> берут тип значения из записи, которую вы передаёте. Фрагмент взят из <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a>, где была аннотация, которую это изменение удалило.
         </p>
       </div></details>
 
@@ -676,7 +675,7 @@
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Придётся ли писать <code>pad_start</code> самому?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Первый пробел, на который натыкаешься в реальной программе, это не возможность системы типов. Это когда тянешься за <code>string.slice</code> и ничего там не находишь.
+        Первый пробел, на который натыкаешься в программе, находится не в системе типов. Это когда тянешься за <code>string.slice</code> и ничего там не находишь.
       </p>
       <div class="code">
         <span class="cap">что появилось</span>
@@ -706,12 +705,12 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </ul>
       <h3 class="ak-h3" id="fold">Почему важен <code>fold</code><a class="ak-anchor" href="#fold" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code> единственный из них, который даёт выигрыш по принципу, а не просто экономит набор текста. <code>mut</code> это находимая grep запись каждого места, где меняется состояние, а без fold <code>grep mut</code> возвращает кучу циклов-счётчиков, которые не меняют ничего, что интересно ревьюеру.
+        <code>fold</code> единственный из них, который служит принципу. <code>mut</code> это находимая grep запись каждого места, где меняется состояние, а без fold <code>grep mut</code> возвращает кучу циклов-счётчиков, которые не меняют ничего, что интересно ревьюеру.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Удаление самописных версий уменьшило число мест мутации в <code>examples/apps/</code> со 192 до 161.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как проверяли переписанное</span></summary><div class="body">
         <p>
-          Переписанное проверяли по выводу, а не на ревью: все семь приложений запускались на фиксированных входных данных до и после, 26 файлов stdout, кодов выхода и HTTP-ответов, все совпали побайтно.
+          Переписанное проверяли по выводу: все семь приложений запускались на фиксированных входных данных до и после, 26 файлов stdout, кодов выхода и HTTP-ответов, все совпали побайтно.
         </p>
       </div></details>
 
@@ -732,7 +731,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </div></details>
       <h3 class="ak-h3" id="fs-errors">У ошибок есть имена<a class="ak-anchor" href="#fs-errors" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Сторона ошибок изменилась сильнее. Теперь у пяти видов ошибок, после которых программа реально восстанавливается, есть имена, а errno без имени приходит без потерь в хвосте <code>Other</code>.
+        Сторона ошибок изменилась сильнее. Теперь у пяти видов ошибок, после которых программа восстанавливается, есть имена, а errno без имени приходит без потерь в хвосте <code>Other</code>.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Проверка типов знает, что эта таксономия закрыта, поэтому к <code>match</code> по <code>err.kind</code> предъявляются те же требования, что и к union, который вы объявили сами: покройте все шесть, и <code>else</code> не нужен, пропустите один, и сборка падает с <code>E0200</code>, называющей <code>fs.ErrorKind</code>.</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -764,7 +763,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
           <code>FsError.kind</code> был <code>{ tag: string }</code>, и вся таксономия состояла из <code>NotFound</code>, так что отличить «этот путь каталог» от «этого пути нет» можно было только сравнением строки errno.
         </p>
         <p>
-          У <code>fs.FsError</code> и <code>fs.FileInfo</code> поля тоже проверяются, так что <code>err.mesage</code> это <code>E0210</code> по вашему исходнику на Glyph, а не ошибка <code>tsc</code> по сгенерированному TypeScript.
+          У <code>fs.FsError</code> и <code>fs.FileInfo</code> поля тоже проверяются, так что <code>err.mesage</code> это <code>E0210</code> по вашему исходнику на Glyph.
         </p>
         <p>
           Эта проверка работает. Удалите ветку <code>PermissionDenied</code> из <code>match</code> выше, и <code>glyph check --no-tsc</code> остановится с <code>E0200</code>: неполный match по <code>fs.ErrorKind</code>, не хватает вариантов <code>PermissionDenied</code>. Когда модель стандартной библиотеки только писалась, она покрывала одни возвращаемые типы, и такой match компилировался чисто и падал во время выполнения; формы полей и вариантов <code>fs.FsError</code>, <code>fs.FileInfo</code> и <code>fs.ErrorKind</code> теперь смоделированы.
@@ -786,7 +785,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Библиотечная функция, которая вышла, и обходной путь, который её пережил, это разные утверждения, поэтому то же изменение, что добавило эти четыре функции, удалило их копии из проверки ссылок: импорт <code>readdirSync</code>, оба сравнения строк <code>errno</code>, 97 строк самописного сканера и пул, падающий при первой ошибке. Ушло 122 строки.</p></div>
       <h3 class="ak-h3" id="measured">Два изменения поведения, измеренные<a class="ak-anchor" href="#measured" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        Два из этих удалений изменили поведение программы, и разницу измерили, а не обсуждали.
+        Два из этих удалений изменили поведение программы, и мы измерили разницу.
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>Нечитаемый каталог</b>Запустите старую и новую версии на дереве, где есть каталог, который нельзя прочитать: новая печатает <code>permission denied</code> и считает путь нечитаемым, а старая, которая могла только спросить, равен ли errno <code>EISDIR</code>, вообще не включала его в отчёт.</li>
@@ -839,14 +838,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как Glyph различает обычные и async-функции</span></summary><div class="body">
         <p>
-          Glyph сам различает эти два типа, а не оставляет это <code>tsc</code>: обычная функция там, где ожидается async, это <code>E0204</code> в return и <code>E0211</code> в аргументе вызова, и сообщение называет обе стороны.
+          Glyph сам различает эти два типа: обычная функция там, где ожидается async, это <code>E0204</code> в return и <code>E0211</code> в аргументе вызова, и сообщение называет обе стороны.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Единственный случай, который он не оценивает, это возвращаемый тип <code>void</code>, где TypeScript принимает любую функцию.</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">Рекурсивный тип, сопоставленный до самого низа<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Union может называть сам себя внутри своей полезной нагрузки, со своими параметрами типа, а ветка match может вкладывать паттерн конструктора в поле другого паттерна конструктора. Вместе это даёт правила балансировки красно-чёрного дерева в четыре ветки: каждая называет ровно ту форму, которую переписывает, и форму проверяет компилятор, а не комментарий над ней, который это утверждает.
+        Union может называть сам себя внутри своей полезной нагрузки, со своими параметрами типа, а ветка match может вкладывать паттерн конструктора в поле другого паттерна конструктора. Вместе это даёт правила балансировки красно-чёрного дерева в четыре ветки: каждая называет ровно ту форму, которую переписывает, и форму проверяет компилятор.
       </p>
       <div class="code">
         <span class="cap">один из четырёх случаев поворота</span>
@@ -868,7 +867,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> это вся программа: таблица лидеров, которая хранит все результаты в дереве и отвечает на запросы ранга, топ-N и диапазона обходом дерева, а не пересортировкой журнала.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> это вся программа: таблица лидеров, которая хранит все результаты в дереве и отвечает на запросы ранга, топ-N и диапазона обходом дерева.</p></div>
 
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -931,7 +930,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Приватное значение, прочитанное через пространство имён, это ошибка <code>tsc</code>, а не Glyph</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Видимость проверяется в аннотациях типов, но не для значений, прочитанных через пространство имён: <code>lib.helper()</code>, где <code>helper</code> приватный, по-прежнему ошибка <code>tsc</code>, а не Glyph.</p>
+                <p>Видимость проверяется в аннотациях типов. Чтение приватного значения через пространство имён, как в <code>lib.helper()</code>, по-прежнему ошибка <code>tsc</code>.</p>
               </div></details>
             </li>
           </ul>
@@ -960,16 +959,16 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Члены и арность вызова у значения, тип которого проверка не смогла определить, не проверяются</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Члены и арность вызова у значения, тип которого проверка не смогла определить, на этой границе по-прежнему не проверяются, а не считаются ошибкой.</p>
+                <p>Члены и арность вызова у значения, тип которого проверка не смогла определить, на этой границе по-прежнему не проверяются.</p>
               </div></details>
             </li>
           </ul>
 
           <p class="ak-st-group">Библиотека</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> индексирует единицы кода UTF-16, и <code>chars</code> или <code>char_at</code> не планируется</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> индексирует единицы кода UTF-16, и <code>chars</code> нет</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Со стороны библиотеки <code>string</code> индексирует единицы кода UTF-16, как всегда делали <code>len</code> и <code>split</code>, и это решено окончательно: <code>chars</code> или <code>char_at</code> нет и не планируется, потому что возвращённая половинка суррогатной пары выглядит как символ ровно до того момента, когда её выводят. Кодируйте через <code>encoding.hex_encode</code> и читайте по две шестнадцатеричные цифры.</p>
+                <p>Со стороны библиотеки <code>string</code> индексирует единицы кода UTF-16, как всегда делали <code>len</code> и <code>split</code>. <code>string.char_at</code> и <code>string.code_point_at</code> возвращают весь code point, который начинается с индекса, или <code>None</code>, если индекс попадает внутрь суррогатной пары. Поэтому ни один метод доступа не вернёт половину пары. Кодируйте через <code>encoding.hex_encode</code> и читайте по две шестнадцатеричные цифры.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> не даёт смещений; <code>fs.read_dir</code> сохраняет порядок ОС</span></span>
@@ -994,14 +993,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Покрытие импортированного union никогда не проверяет полезные нагрузки его вариантов</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Об одном свойстве покрытия импортированного union стоит знать, прежде чем на него полагаться: полезные нагрузки его вариантов тоже никогда не проверяются, поэтому <code>B(X)</code>, где <code>X</code> вариант собственного union полезной нагрузки, совпадает с каждым <code>B</code>, вместо того чтобы сообщить о пропущенном <code>Y</code>, и к дженерикам это отношения не имеет.</p>
+                <p>Покрытие импортированного union не проверяет полезные нагрузки его вариантов. <code>B(X)</code>, где <code>X</code> вариант собственного union полезной нагрузки, совпадает с каждым <code>B</code>, поэтому о пропущенном <code>Y</code> никто не сообщает. К дженерикам это отношения не имеет.</p>
                 <p>Привязка поля или сопоставление с тегом без полезной нагрузки в поле работают во всех случаях.</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-12">12 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/state/">
           <span class="dir">&larr; Назад</span>

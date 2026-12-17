@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"抽象","item":"https://glyphlang.io/zh-cn/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#article","headline":"抽象 · 小而正交的核心","description":"Glyph 的第四个支柱：每个概念一种写法。用模式匹配代替一长串 switch，用 Result 代替异常，用记录代替元组，match 作为条件结构。","url":"https://glyphlang.io/zh-cn/pillars/abstraction/","inLanguage":"zh-Hans","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"抽象","item":"https://glyphlang.io/zh-cn/pillars/abstraction/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#article","headline":"抽象 · 小而正交的核心","description":"Glyph 的第四个支柱：每个概念一种写法。用模式匹配代替一长串 switch，用 Result 代替异常，用记录代替元组，match 作为条件结构。","url":"https://glyphlang.io/zh-cn/pillars/abstraction/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/pillars/abstraction/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/abstraction/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/abstraction/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fpillars%2Fabstraction%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fpillars%2Fabstraction%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fabstraction%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/pillars/abstraction/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -436,7 +435,7 @@
       <h1 class="q-title">抽象</h1>
 
       <p class="short-answer">
-        用一个<strong>小而正交的核心</strong>表达你的本意：用模式匹配代替一长串 switch，用 <code>Result</code> 代替抛出异常，用具名记录代替元组。每个概念一种好的写法，而不是 TypeScript 那样层层堆积的特性。
+        用一个<strong>小而正交的核心</strong>表达你的本意：用模式匹配代替一长串 switch，用 <code>Result</code> 代替抛出异常，用具名记录代替元组。每个概念一种好的写法。
       </p>
 
       <figure class="ak-hero">
@@ -525,7 +524,7 @@
 
       <h2 class="ak-h" id="result-over-exceptions"><span class="ex-label">03</span> 用 <code>Result</code> 代替异常<a class="ak-anchor" href="#result-over-exceptions" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-          失败是一个值，而不是隐藏的控制流跳转。可能失败的函数会在返回类型中写明（<code>Result&lt;T, E&gt;</code>），你用 <code>?</code> 运算符组合各种失败，而不是把调用处包进 <code>try</code>/<code>catch</code>，然后指望正确的地方抛出正确的类。
+          失败是一个值，不是隐藏的控制流跳转。可能失败的函数会在返回类型中写明（<code>Result&lt;T, E&gt;</code>），你用 <code>?</code> 运算符组合各种失败。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>出错路径和正常路径一样清晰可见。</p></div>
 
@@ -569,18 +568,18 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 5.5A5 5 0 103 9"/><path d="M12.8 2.5v3.2H9.6"/></svg></span><b>迭代</b>迭代用 <code>for x in xs</code>。</li>
       </ul>
       <p class="ak-lede">
-          每一个都是单一、具名、专门设计的基础构件，而不是一种要从一堆通用零件里重新拼凑、又容易出细微错误的模式。
+          每一个都是专为这项工作设计的单一具名基础构件。
       </p>
 
         <p class="pull-quote">
-          这里的抽象指的是<strong>更少、更趁手的工具</strong>，而不是更多。每个概念都有一种直观的形式，而这种直观的形式就是你应该用的那种。
+          这里的抽象指的是<strong>更少、更趁手的工具</strong>。每个概念都有一种直观的形式，而这种直观的形式就是你应该用的那种。
         </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">基准测试：即将进行<a class="ak-anchor" href="#the-benchmark-coming" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
           衡量这一点的方法是看接口的大小：读者要掌握多少个不同的概念才能理解一个程序，以及干净地表达一个常见任务需要多少代码。
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 还没有在实际项目中使用，所以下面的图表是占位，一旦有足够多的真实程序可供比较，就会填入真实的测量结果。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph 还没有在实际项目中使用，所以在有足够多的 Glyph 程序可供比较之前，下面的图表只是占位。</p></div>
       <div class="chart">
         <span class="label">读懂一个典型模块需要的不同概念数 &middot; 越低越好</span>
         <h3>TypeScript 对比 Glyph</h3>
@@ -593,12 +592,12 @@ p[<span class="n">0</span>]; p[<span class="n">1</span>];  <span class="cm">// x
           <div class="bar-track"><div class="bar-fill pending" style="width: 62%;">待定</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">尚未测量</span> 一旦有足够多的真实程序可以测量，我们就会在这里公布概念数量以及表达某项任务所需行数的比较。
+          <span class="h">尚未测量</span> 一旦有足够多的 Glyph 程序可以测量，我们就会在这里公布概念数量以及表达某项任务所需行数的比较。
         </div>
       </div>
 
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-          更小的核心，人学一次就更容易掌握，模型每次也更容易写对。整个打磨层用一句话概括就是：去掉那些只会增加风险的选择，剩下的就是一门能表达本意的语言。
+          更小的核心，人学一次就更容易掌握，模型每次也更容易写对。打磨层去掉了那些只会增加风险的选择。
       </p></div>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/pillars/greppability/">

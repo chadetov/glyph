@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"As edições do agente ficam limpas, ou reformatam meu arquivo?","item":"https://glyphlang.io/pt-br/answers/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/diff-stability/#article","headline":"As edições do agente ficam limpas, ou reformatam meu arquivo?","description":"O Glyph tem um layout canônico e exige vírgulas finais, então uma mudança de uma linha é um diff de uma linha. Agentes não conseguem esconder uma mudança real sob ruído de reformatação.","url":"https://glyphlang.io/pt-br/answers/diff-stability/","inLanguage":"pt-BR","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/answers/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Respostas","item":"https://glyphlang.io/pt-br/answers/"},{"@type":"ListItem","position":3,"name":"As edições do agente ficam limpas, ou reformatam meu arquivo?","item":"https://glyphlang.io/pt-br/answers/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/answers/diff-stability/#article","headline":"As edições do agente ficam limpas, ou reformatam meu arquivo?","description":"O Glyph tem um layout canônico e exige vírgulas finais, então uma mudança de uma linha é um diff de uma linha. Agentes não conseguem esconder uma mudança real sob ruído de reformatação.","url":"https://glyphlang.io/pt-br/answers/diff-stability/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/answers/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/diff-stability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fanswers%2Fdiff-stability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fanswers%2Fdiff-stability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fdiff-stability%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/answers/diff-stability/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Uma mudança de uma linha é um <strong>diff de uma linha</strong>, sempre. O Glyph tem um único layout canônico, então um agente <strong>não consegue esconder uma mudança real sob uma parede de reformatação</strong>.
+        Uma mudança de uma linha é um <strong>diff de uma linha</strong>, sempre. O Glyph tem um único layout canônico, então um agente <strong>não consegue esconder uma mudança sob uma parede de reformatação</strong>.
       </p>
 
       <figure class="ak-hero" id="example-1-trailing-commas-one-item-per-line">
@@ -521,14 +520,14 @@
 
       <h2 class="ak-h" id="why-it-matters">Por que isso importa<a class="ak-anchor" href="#why-it-matters" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Quando um agente abre um pull request, o diff <em>é</em> o review. Se uma correção legítima de uma linha chega como uma reformatação de 200 linhas, ninguém consegue ver o que mudou de fato, e é nesse ruído que um bug passa.
+        Quando um agente abre um pull request, o diff <em>é</em> o review. Se uma correção de uma linha chega como uma reformatação de 200 linhas, ninguém consegue ver o que mudou, e um bug passa no meio do ruído.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Estabilidade dos diffs significa que o diff mostra a mudança e <strong>nada além da mudança</strong>.</p></div>
       <p class="ak-lede">Duas regras fazem a maior parte do trabalho. Veja cada uma como o diff que você revisaria.</p>
 
       <h2 class="ak-h" id="trailing-commas">Vírgulas finais, um item por linha<a class="ak-anchor" href="#trailing-commas" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Vírgulas finais são <strong>obrigatórias</strong>, e uma lista que não cabe numa linha fica com um elemento por linha em vez de ser reempacotada, então inserir, remover ou reordenar uma entrada nunca mexe nas vizinhas.
+        Vírgulas finais são <strong>obrigatórias</strong>, e uma lista que não cabe numa linha fica com um elemento por linha, então inserir, remover ou reordenar uma entrada nunca mexe nas vizinhas.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>O mesmo vale para campos de record, parâmetros, braços de match e imports.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>O limite tem um custo: um rename que empurra uma chamada para além de 100 colunas expande a lista de argumentos inteira para um por linha.</p></div>
@@ -546,11 +545,11 @@
    email: <span class="t">string</span>,
  }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Como o layout é fixo, dois agentes diferentes editando o mesmo arquivo produzem formatação <strong>idêntica byte a byte</strong>, sem ruído de reflow, sem &ldquo;o meu formatter contra o seu&rdquo;, e um <code>git blame</code> limpo que aponta para o commit que de fato mudou uma linha, não para o que a reformatou.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Como o layout é fixo, dois agentes diferentes editando o mesmo arquivo produzem formatação <strong>idêntica byte a byte</strong>, e o <code>git blame</code> aponta para o commit que mudou uma linha.</p></div>
 
       <h2 class="ak-h" id="one-canonical-layout-so-does-the-formatter-move-my-comments">Um layout canônico: então o formatter mexe nos meus comentários?<a class="ak-anchor" href="#one-canonical-layout-so-does-the-formatter-move-my-comments" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Mexia, e isso era um bug que vale nomear. A regra agora: um comentário é reemitido acima do item sobre o qual foi escrito, dentro do corpo de um record, da lista de variantes de uma union, de um literal de array ou objeto, de uma lista de argumentos ou parâmetros, e de um <code>match</code>.
+        Mexia, e isso era um bug. A regra agora: um comentário é reemitido acima do item sobre o qual foi escrito, dentro do corpo de um record, da lista de variantes de uma union, de um literal de array ou objeto, de uma lista de argumentos ou parâmetros, e de um <code>match</code>.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">como os comentários escorregavam, e o app que revelou isso</span></summary><div class="body">
         <p>
@@ -596,7 +595,7 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>E uma construção que contém um comentário interno sempre fica na forma de um elemento por linha, de qualquer tamanho, para que o comentário tenha um item acima do qual ficar. Então <code>type Shape = { w: int, h: int }</code> ainda vira uma linha só, e no momento em que você documenta <code>h</code> o record fica expandido.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">por que isso conta como bug de correção</span></summary><div class="body">
         <p>
-          Por que isso conta como bug de correção e não cosmético: nada falhou. O build saiu com 0, o <code>tsc</code> passou, e a saída estragada era ela mesma um ponto fixo, então o <code>glyph fmt --check</code> no CI ficou verde num arquivo cujos comentários agora diziam algo falso. É a mesma classe de falha que o Glyph existe para eliminar, só que no formatter em vez do sistema de tipos.
+          Isso conta como bug de correção porque nada falhou. O build saiu com 0, o <code>tsc</code> passou, e a saída estragada era ela mesma um ponto fixo, então o <code>glyph fmt --check</code> no CI ficou verde num arquivo cujos comentários agora diziam algo falso. É a classe de falha que o Glyph existe para eliminar, desta vez no formatter.
         </p>
       </div></details>
 
@@ -606,7 +605,7 @@
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3C3.8 4.5 3 6.2 3 8s.8 3.5 2.5 5M10.5 3c1.7 1.5 2.5 3.2 2.5 5s-.8 3.5-2.5 5"/></svg></span><b>Corpos de braço</b>O printer agora põe entre parênteses um corpo de braço cujo token mais à esquerda é um <code>{</code> que seria reinterpretado como bloco, ou seja, o objeto vazio e qualquer coisa construída em cima dele (<code>({}).size</code> volta como <code>({}.size)</code>).</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>O fuzzer</b>O fuzzer agora faz o parse do arquivo formatado e compara a árvore com a do original, então um layout que muda o significado de um arquivo falha na primeira passada em vez de esperar alguém perceber.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>O fuzzer</b>O fuzzer agora faz o parse do arquivo formatado e compara a árvore com a do original, então um layout que muda o significado de um arquivo falha na primeira passada.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">o record vazio que parou de compilar</span></summary><div class="body">
         <p>
@@ -629,7 +628,7 @@
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponível hoje</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Vírgulas finais obrigatórias, listas com um item por linha e o layout canônico único do <code>glyph fmt</code>, com round-trip e idempotente, com format-on-save no editor.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph fmt</code> nunca move um comentário para um lugar onde ele não pertence.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph fmt</code> mantém cada comentário no lugar a que ele pertence.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Os comentários ficam acima do item sobre o qual foram escritos</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
                 <p>Os comentários ficam acima do item sobre o qual foram escritos, inclusive dentro de um record, de um literal, de uma lista de argumentos, de um <code>match</code>, entre os operandos de um operador e entre os passos de uma cadeia de métodos, que então fica com um passo por linha, com o ponto na frente.</p>
@@ -648,7 +647,7 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um comentário que o layout não tem onde colocar é recusado, não movido</span><span class="chip code">E0500</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Um comentário onde o layout não tem onde colocá-lo, como dentro de um índice, depois dos argumentos de uma chamada no meio de uma cadeia, ou antes de um operando de <code>!</code> ou <code>await</code>, não é mais movido: o <code>glyph fmt</code> recusa o arquivo, deixa como estava e diz a linha e onde pôr o comentário, e o <code>glyph check</code> reporta a mesma coisa como warning E0500.</p>
+                <p>Um comentário onde o layout não tem onde colocá-lo, como dentro de um índice, depois dos argumentos de uma chamada no meio de uma cadeia, ou antes de um operando de <code>!</code> ou <code>await</code>, para o <code>glyph fmt</code>: ele recusa o arquivo, deixa como estava e diz a linha e onde pôr o comentário, e o <code>glyph check</code> reporta a mesma coisa como warning E0500.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Um comentário entre atributos JSX ou entre os campos de um object pattern também é recusado, em casos em que um layout de um por linha poderia acomodá-lo; esses layouts estão na lista.</span></span></li>
@@ -657,7 +656,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-11-21">21 nov 2026</time>.</p>
+      <p class="page-stamp">Os exemplos de código desta página são verificados com o Glyph 0.1.231 a cada build. Última alteração: <time datetime="2026-12-17">17 dez 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior e próxima">
         <a href="/pt-br/answers/verifiability/">
           <span class="dir">&larr; Anterior</span>

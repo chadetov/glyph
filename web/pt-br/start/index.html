@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Comece aqui","item":"https://glyphlang.io/pt-br/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/start/#article","headline":"Comece aqui · seu primeiro programa em Glyph em 10 minutos","description":"Crie um projeto Glyph com npx, rode, quebre de propósito, leia o erro do compilador e corrija. Dez minutos, sem instalar nada globalmente.","url":"https://glyphlang.io/pt-br/start/","inLanguage":"pt-BR","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/start/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/pt-br/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/pt-br/"},{"@type":"ListItem","position":2,"name":"Comece aqui","item":"https://glyphlang.io/pt-br/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/pt-br/start/#article","headline":"Comece aqui · seu primeiro programa em Glyph em 10 minutos","description":"Crie um projeto Glyph com npx, rode, quebre de propósito, leia o erro do compilador e corrija. Dez minutos, sem instalar nada globalmente.","url":"https://glyphlang.io/pt-br/start/","inLanguage":"pt-BR","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/pt-br/start/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/start/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/start/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fstart%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fstart%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fstart%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">A versão em inglês desta página mudou desde que esta tradução foi feita. <a href="/start/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -454,7 +453,7 @@
 
       <div class="detail">
         <h2 class="block-label" id="2-look-at-what-it-made">2 &middot; Veja o que foi criado<a class="h-anchor" href="#2-look-at-what-it-made" aria-label="Link para esta seção">#</a></h2>
-        <p>O <code>glyph init</code> cria um projeto inicial que já roda: <code>src/main.glyph</code>, <code>src/.types/README.md</code> explicando que um pacote npm tipado não precisa de nada ali e que o diretório é para um pacote que não traz tipos, um <code>package.json</code>, um <code>.gitignore</code> e dois arquivos que agentes de código leem sozinhos: <code>AGENTS.md</code>, que aponta para <code>glyph llms</code> com a referência completa da linguagem, e <code>.mcp.json</code>, que registra <code>glyph mcp</code> para que um agente possa perguntar tipos e referências ao compilador em vez de procurá-los. Num projeto que você já tem, <code>glyph agents</code> escreve esses dois. O <code>package.json</code> fixa o compilador, <code>typescript</code> e <code>tsx</code> em <code>devDependencies</code>, então qualquer pessoa que clonar o projeto consegue fazer o build com <code>npm install</code>, sem instalação global.</p>
+        <p>O <code>glyph init</code> cria um projeto inicial que já roda: <code>src/main.glyph</code>, <code>src/.types/README.md</code>, um <code>package.json</code>, um <code>.gitignore</code>, um <code>.vscode/extensions.json</code> e dois arquivos que agentes de código leem sozinhos. O diretório <code>src/.types/</code> é para um pacote npm que não traz tipos; o README explica que um pacote tipado não precisa de nada ali. O <code>.vscode/extensions.json</code> faz o VS Code oferecer a extensão do Glyph quando você abre a pasta. O <code>AGENTS.md</code> aponta para <code>glyph llms</code> com a referência completa da linguagem, e o <code>.mcp.json</code> registra <code>glyph mcp</code> para que um agente possa perguntar tipos e referências ao compilador. Num projeto que você já tem, <code>glyph agents</code> escreve esses dois. O <code>package.json</code> fixa o compilador, <code>typescript</code> e <code>tsx</code> em <code>devDependencies</code>, então qualquer pessoa que clonar o projeto consegue fazer o build com <code>npm install</code>, sem instalação global.</p>
         <p>Abra <code>src/main.glyph</code>. É um hello-world:</p>
       </div>
       <div class="code">
@@ -567,7 +566,7 @@
 
       <div class="detail">
         <p>
-          Esse é o ciclo principal: escrever, rodar e, quando algo está errado, o compilador diz exatamente o quê e como, antes de o código ir para produção, não depois.
+          Esse é o ciclo principal: escrever e rodar. Quando algo está errado, o compilador diz o quê e como, antes de o código ir para produção.
         </p>
       </div>
       <section class="next-steps">

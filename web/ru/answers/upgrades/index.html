@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/upgrades/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Сломает ли новый выпуск Glyph мою сборку?","item":"https://glyphlang.io/ru/answers/upgrades/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/upgrades/#article","headline":"Сломает ли новый выпуск Glyph мою сборку?","description":"Проект на Glyph фиксирует точную версию компилятора, поэтому выпуск никогда не приходит к вам случайно. glyph doctor сообщает, что он вышел, а glyph upgrade на него переводит.","url":"https://glyphlang.io/ru/answers/upgrades/","inLanguage":"ru","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/upgrades/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/upgrades/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Сломает ли новый выпуск Glyph мою сборку?","item":"https://glyphlang.io/ru/answers/upgrades/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/upgrades/#article","headline":"Сломает ли новый выпуск Glyph мою сборку?","description":"Проект на Glyph фиксирует точную версию компилятора, поэтому выпуск никогда не приходит к вам случайно. glyph doctor сообщает, что он вышел, а glyph upgrade на него переводит.","url":"https://glyphlang.io/ru/answers/upgrades/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/upgrades/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/upgrades/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/upgrades/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fupgrades%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fupgrades%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fupgrades%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/upgrades/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -518,7 +517,7 @@
         Поэтому <code>glyph init</code> не пишет <code>^</code>. На версии <code>0.x</code> caret всё равно пропускает патчи, и в этом ловушка: <code>^0.1.9</code> тихо принимает любой более поздний 0.1.x.
       </p></div>
       <p>
-        Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали, а не тем, что вышло с тех пор.
+        Закоммитьте рядом <code>package-lock.json</code>, и свежий клон будет собираться тем набором инструментов, который вы тестировали.
       </p>
 
       <h2 class="ak-h" id="the-other-half">Вторая половина<a class="ak-anchor" href="#the-other-half" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -558,7 +557,7 @@ All good. <span class="q">`glyph run`</span> and <span class="q">`glyph build --
 
       <h2 class="ak-h" id="taking-the-upgrade">Как обновиться<a class="ak-anchor" href="#taking-the-upgrade" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает и не делает вид, что обновление завершено: собрать проект после этого и есть суть, потому что только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался.
+        Команда переписывает одну строку и запускает <code>npm install</code>. Ваш исходный код она не трогает. После этого соберите проект: только что взятый выпуск вправе иметь мнения, с которыми ваш код ещё не встречался.
       </p>
 
       <div class="code term">
@@ -584,7 +583,7 @@ glyph upgrade: build before you commit; a new release may report diagnostics
         <code>upgrade</code> переносит фиксацию в <code>package.json</code>. <code>glyph --update</code> это вторая половина.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Теперь это правило, а не совпадение: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код.
+        Теперь это правило: флаги действуют на инструмент, как <code>--version</code>, <code>--help</code> и <code>--explain</code>, а подкоманды действуют на ваш код.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">что раньше печатал doctor</span></summary><div class="body">
         <p>
@@ -611,7 +610,7 @@ npm finished. Confirm with:
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><b>Только установка, которую он может распознать</b>Он обновляет только установку, которую может распознать. Для компилятора, запущенного через <code>npx</code>, собранного из исходников Glyph или лежащего по пути, который он не узнаёт, команда только печатается, и ничего не перезаписывается, потому что заменить наугад бинарник из Homebrew или чей-то <code>cargo build</code> значит оставить <code>PATH</code> указывать на то, что никто не выбирал.</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать, и именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>, а не заявляет об успехе.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.8 6.5l2 1.5-2 1.5M8.5 10h3"/></svg></span><b>Без заявлений об успехе</b>Он также не утверждает, что обновление прошло: npm может завершиться с кодом ноль, пропустив <code>optionalDependency</code>, которую не смог скачать. Именно так однажды вышел выпуск Glyph без бинарника для платформы, поэтому последняя строка называет проверкой <code>glyph --version</code>.</li>
       </ul>
 
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -622,7 +621,7 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Проекты из шаблона фиксируют точную версию, поэтому ни один выпуск не попадает в сборку случайно.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph doctor</code> сравнивает ваш компилятор с реестром и даёт ссылку на заметки к выпуску, никогда не влияя на свой код выхода и не вызываясь из <code>build</code>/<code>run</code>/<code>check</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph upgrade</code> переносит фиксацию, устанавливает версию и понимает caret из более старого проекта, так что существующие проекты тоже можно перевести на точную фиксацию.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а при любом другом способе установки сообщает, что делать, а не угадывает.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph --update</code> обновляет сам компилятор при глобальной установке через npm, а для любого другого способа установки печатает нужную команду.</span></span></li>
           </ul>
         </section>
 
@@ -632,11 +631,11 @@ npm finished. Confirm with:
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Заметки к выпускам это одна страница на всю линейку, поэтому <code>glyph upgrade</code> даёт ссылку на страницу, а не на запись о версии, на которую вы переходите.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Пока ничто не говорит, какие из диагностик нового выпуска сработают на вашем коде: чтобы узнать, нужно собрать проект, поэтому команда так и советует.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">А обновление сразу через несколько выпусков делается тем же одним шагом, что и через один, без сводки о том, что накопилось между ними.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> вызывает npm и читает его код выхода, поэтому может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию; поэтому он отсылает к <code>glyph --version</code>, а не говорит, что всё получилось.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph --update</code> вызывает npm и читает его код выхода. Поэтому он может сказать, что npm закончил, но не что бинарник в <code>PATH</code> имеет запрошенную версию. Вот почему он отсылает к <code>glyph --version</code>.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-11-21">21 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/ai-authoring/">
           <span class="dir">&larr; Назад</span>

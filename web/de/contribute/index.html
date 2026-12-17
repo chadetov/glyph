@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Diese Seite ist eine Übersetzung. Maßgeblich ist die englische Version. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28de%29%3A+%2Fde%2Fcontribute%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fde%2Fcontribute%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcontribute%2F%0A%0AWhat+is+wrong%3A%0A">Ein Problem mit der Übersetzung melden</a></p>
-      <p class="i18n-stale">Die englische Version dieser Seite hat sich seit dieser Übersetzung geändert. <a href="/contribute/" hreflang="en" data-lang="en">Aktuelle englische Version lesen</a></p>
     </div>
     <script>
       (function () {
@@ -456,7 +455,7 @@
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>: ein Layout, erhält Kommentare, idempotent</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">Der Language Server und der MCP-Server, die sich eine Analyseschicht teilen</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does">Das <code>glyph</code>-Binary und jeder Unterbefehl</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">Der Compiler in WebAssembly, auf dem der Playground läuft</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">Der Compiler in WebAssembly, auf dem der <a href="/playground/">Playground</a> läuft</td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">Ein Stub; Tests laufen stattdessen über den Emitter und <code>tsx</code></td></tr>
           </tbody>
         </table>
@@ -469,7 +468,7 @@
 
         <h2 class="block-label" id="build-and-test">Bauen und testen<a class="h-anchor" href="#build-and-test" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Rust 1.95 ist in <code>rust-toolchain.toml</code> gepinnt. Einige Tests rufen <code>tsc</code> und <code>tsx</code> auf, also installiere die ebenfalls. CI führt clippy mit Warnungen als Fehler aus, und weder <code>cargo build</code> noch <code>cargo test</code> tun das, also führ das Skript aus, bevor du pushst.
+          Rust 1.95 ist in <code>rust-toolchain.toml</code> gepinnt. Einige Tests rufen <code>tsc</code> und <code>tsx</code> auf, also installiere die ebenfalls. CI führt clippy mit Warnungen als Fehler aus. <code>cargo build</code> und <code>cargo test</code> tun das nicht, also führ das Skript aus, bevor du pushst.
         </p>
       </div>
 
@@ -492,12 +491,12 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
 
         <h2 class="block-label" id="what-is-planned-and-what-is-broken">Was geplant ist und was kaputt ist<a class="h-anchor" href="#what-is-planned-and-what-is-broken" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> ist die Release-Roadmap: was jedes veröffentlichte Release gemacht hat und wofür die nächsten gedacht sind. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> ist die Liste der Lücken, jede Einschränkung, die beim Bauen echter Apps gefunden wurde, jede nummeriert (<code>G</code> plus eine Zahl) und mit einer Statusmarkierung. Eine offene Lücke mit Reproduktion ist ein guter Einstieg.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> ist die Release-Roadmap: was jedes veröffentlichte Release gemacht hat und wofür die nächsten gedacht sind. <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> ist die Liste der Lücken: jede Einschränkung, die beim Bauen von Apps gefunden wurde, jede nummeriert (<code>G</code> plus eine Zahl) und mit einer Statusmarkierung. Eine offene Lücke mit Reproduktion ist ein guter Einstieg.
         </p>
 
         <h2 class="block-label" id="issues-and-pull-requests">Issues und Pull Requests<a class="h-anchor" href="#issues-and-pull-requests" aria-label="Link zu diesem Abschnitt">#</a></h2>
         <p>
-          Fixes an der Toolchain, Diagnosen, Dokumentation und Beispiele können direkt als Pull Request kommen. Eine Änderung an Syntax oder Semantik beginnt mit einem Issue, und größere gehen durch den RFC-Prozess in <code>docs/rfcs/</code>; ein PR, der eine Regel lockert, "um hilfreich zu sein", wird wahrscheinlich abgelehnt, weil die Einschränkung der Sinn der Sache ist. Beschränke einen Pull Request auf eine Lücke, meist ein bis drei Commits, und signiere jeden Commit (<code>git commit -s</code>). <code>main</code> ist geschützt, und gemergt wird nur per Rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> enthält alle Regeln, und Issues mit dem Label <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> sind für eine erste Änderung zugeschnitten.
+          Fixes an der Toolchain, Diagnosen, Dokumentation und Beispiele können direkt als Pull Request kommen. Eine Änderung an Syntax oder Semantik beginnt mit einem Issue, und größere gehen durch den RFC-Prozess in <code>docs/rfcs/</code>. Ein PR, der eine Regel lockert, "um hilfreich zu sein", wird wahrscheinlich abgelehnt, weil die Einschränkung der Sinn der Sache ist. Beschränke einen Pull Request auf eine Lücke, meist ein bis drei Commits, und signiere jeden Commit (<code>git commit -s</code>). <code>main</code> ist geschützt, und gemergt wird nur per Rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> enthält alle Regeln, und Issues mit dem Label <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> sind für eine erste Änderung zugeschnitten.
         </p>
 
         <h2 class="block-label" id="licence">Lizenz<a class="h-anchor" href="#licence" aria-label="Link zu diesem Abschnitt">#</a></h2>

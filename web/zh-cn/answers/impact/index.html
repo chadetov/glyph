@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器能告诉我改动会破坏什么吗？","item":"https://glyphlang.io/zh-cn/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/impact/#article","headline":"编译器能告诉我改动会破坏什么吗？","description":"glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。","url":"https://glyphlang.io/zh-cn/answers/impact/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"编译器能告诉我改动会破坏什么吗？","item":"https://glyphlang.io/zh-cn/answers/impact/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/impact/#article","headline":"编译器能告诉我改动会破坏什么吗？","description":"glyph_impact 接受你将要修改的声明和这次编辑，在你动文件之前，为每个位置给出一个结论和原因。","url":"https://glyphlang.io/zh-cn/answers/impact/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/impact/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/impact/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/impact/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fimpact%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fimpact%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fimpact%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/impact/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -550,7 +549,7 @@
 }</pre>
           </div>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器实际生成的那句话，而不是一个分类标签。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>同一次编辑，三个位置，三个结论，每个位置上的 <code>because</code> 就是编译器生成的那句话。</span></figcaption>
         <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">与之对应的编译器测试</span></summary><div class="body">
           <p>
             这与编译器针对这种修改的测试一致（<code>glyph-cli/tests/agent_loop.rs</code> 中的 <code>a_signature_type_change_gets_one_verdict_per_kind_of_site</code>）：测试随后真正做出这次编辑，检查 E0211 恰好出现在 <code>WILL_FAIL</code> 所说的位置，并且编译器在 <code>UNDETERMINED</code> 的位置不报错。从 0.1.185 起，标为 <code>NOT_INDEXED</code> 的值读取会得到检查器的 E0204，检查器会把函数值与它被存入的类型比较；impact 目前还不会把这个值追踪到那里。
@@ -592,7 +591,7 @@
       </table>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">为什么修改是必填的，以及每条记录包含什么</span></summary><div class="body">
         <p>
-          修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用，而不是一个后果。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。
+          修改是必填的，因为结论是关于某次编辑的事实；如果不指定编辑，每个位置返回的都只能是一个单纯的引用。答案会给出实体、修改，以及一个 <code>impact</code> 列表：每个位置一条，每条包含它所在的声明、一个 <code>relation</code>、一个 <code>verdict</code>、一个 <code>because</code>，以及恰好只有一个诊断码时编译器会报出的那个诊断码。
         </p>
       </div></details>
 
@@ -714,7 +713,7 @@ complete: true</pre>
         如果链上的每一环都是编译器解析过的调用，<code>reach</code> 就是 <code>CALLED</code>；如果链经过一个把函数当作值传出去的地方，就是 <code>UNDETERMINED</code>，就像上面例子里的 <code>indirect</code>。<code>uncovered</code> 是在修改函数返回值之前要读的列表：这里是 <code>build</code> 及其上方的所有调用方，没有任何测试到达它们。
       </p>
       <p class="ak-lede">
-        有些用法不会被索引，答案会把它们列出来，而不是悄悄略过。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。
+        有些用法不会被索引，答案会把它们列出来。测试里的字段读取或 <code>match</code> 就是其中之一（G547）：字段索引由检查器在程序上写出，而检查器不对测试做类型检查。改名后的字段在构建运行测试时仍然会让测试失败。通过存放在 record 字段里的函数、作为参数传入的函数或接口方法进行的调用也是如此，来自 npm 代码的回调同样如此。只能通过这些途径到达修改处的测试不会出现在列表里。
       </p>
       <div class="code">
         <span class="cap">$ glyph query references --path csv.glyph --name Sheet.header, the first not_indexed entry</span>
@@ -729,7 +728,7 @@ gate is what reports it (G547)."</pre>
         <code>examples/apps/csvql</code> 是本仓库中一个由十一个文件组成的 CSV 查询引擎，它有一个标签联合 <code>Value</code>，目前有四个变体。询问 <code>glyph_impact</code> 添加第五个变体（<code>Blob</code>）会怎样，会在 4 个文件中找到 10 个 match 位置：8 个会编译失败，2 个包含会悄悄吸收新变体的兜底分支。
       </p>
       <ul class="ak-cards">
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>由构建验证</b>真正添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></span><b>由构建验证</b>添加这个变体后，编译器报告了恰好 8 个 <code>E0200</code> 失败，位置恰好是预测的那 8 个，并且在 2 个 <code>ABSORBS</code> 位置上，无论添加前后都不报错。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg></span><b>改用文本搜索</b>在同一个应用中用文本搜索兜底分支，也就是没有这个工具时你会做的事，会在 20 个结果中找到同样那 2 个真正的位置（精确率 0.10），而对那 8 个会失败的位置什么也说不出来，因为它不知道一个 <code>match</code> 匹配的是哪个类型。</li>
       </ul>
 
@@ -763,9 +762,9 @@ gate is what reports it (G547)."</pre>
                 <p>深度为一跳时是精确的，超过一跳则为空：Glyph 从不根据函数体推断声明的类型，所以被调用方的类型无法影响调用方的签名，对 X 的修改只会让直接提到 X 的表达式失效。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>如果要求深度 2，答案会返回一个 <code>next_query</code>，给出需要提出的确切问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。</p>
+                <p>如果要求深度 2，答案会返回一个 <code>next_query</code>，指出下一个问题，因为第二跳需要的是有人对第一个位置做出的修复，而这个修复还不存在。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>UNDETERMINED</code> 和 <code>NOT_INDEXED</code> 是不同的判断</span></span>
@@ -775,11 +774,11 @@ gate is what reports it (G547)."</pre>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>change_behavior</code> 看不到通过保存在 record 字段里的函数、函数类型参数或接口方法进行的调用，也看不到 npm 代码的回调。每次搜索都在 <code>not_indexed</code> 下列出这些情况，只能这样到达的调用者不会出现在列表里。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">编辑器的重命名还不会处理测试，因此 <code>@example</code> 中会留下旧名称 (G546)。测试中的字段访问或 <code>match</code> 不会被列出；这些搜索会在 <code>not_indexed</code> 中注明这种情况 (G547)。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，而通过的构建永远不会让你看到这一点。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">最需要留意的是 <code>ABSORBS</code>：这个位置会继续编译通过，却已被证明是错的，通过的构建会把它藏起来。</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/binary/">
           <span class="dir">&larr; 上一篇</span>

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Estabilidad de los diffs","item":"https://glyphlang.io/es/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/pillars/diff-stability/#article","headline":"Estabilidad de los diffs · cambio de una línea, diff de una línea","description":"El tercer pilar de Glyph: un formato canónico, comas finales, listas que nunca se reempaquetan, sin barrel files y generación de código idempotente. El diff muestra el cambio, no ruido.","url":"https://glyphlang.io/es/pillars/diff-stability/","inLanguage":"es","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/pillars/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/pillars/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Estabilidad de los diffs","item":"https://glyphlang.io/es/pillars/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/pillars/diff-stability/#article","headline":"Estabilidad de los diffs · cambio de una línea, diff de una línea","description":"El tercer pilar de Glyph: un formato canónico, comas finales, listas que nunca se reempaquetan, sin barrel files y generación de código idempotente. El diff muestra el cambio, no ruido.","url":"https://glyphlang.io/es/pillars/diff-stability/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/pillars/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/pillars/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/pillars/diff-stability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fpillars%2Fdiff-stability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fpillars%2Fdiff-stability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fpillars%2Fdiff-stability%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/pillars/diff-stability/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -432,7 +431,7 @@
       <h1 class="q-title">Estabilidad de los diffs</h1>
 
       <p class="short-answer">
-        Un cambio de una línea es un <strong>diff de una línea</strong>. Un formato canónico, comas finales y una lista que va o entera en línea o entera con un elemento por línea, sin reempaquetarse nunca, así que una revisión muestra el cambio que se hizo, no el ruido a su alrededor.
+        Un cambio de una línea es un <strong>diff de una línea</strong>. Un formato canónico, comas finales y una lista que va o entera en línea o entera con un elemento por línea. Una revisión muestra el cambio que se hizo.
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -472,14 +471,14 @@
 
       <h2 class="ak-h" id="review-is-reading-diffs">Revisar es leer diffs<a class="ak-anchor" href="#review-is-reading-diffs" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Casi todo lo que nos da confianza en un cambio (la revisión, el blame, el revert, el bisect) se basa en el diff. Así que la relación señal/ruido del diff es lo que cuenta de verdad.
+        Casi todo lo que nos da confianza en un cambio (la revisión, el blame, el revert, el bisect) se basa en el diff. Así que lo que cuenta es la relación señal/ruido del diff.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">de dónde viene el ruido</span></summary><div class="body">
         <p>
           En la mayoría de los códigos es terrible: un formateador recoloca una línea partida, un ordenador de imports baraja un bloque, un renombrado toca los espacios de cada llamada, y la única línea que <em>importa</em> queda enterrada entre cincuenta que no.
         </p>
         <p>
-          Los agentes lo empeoran mucho. Ante una tarea pequeña, un modelo reescribe sin problema una función entera, o un archivo entero, para cambiar una cosa, porque regenerar le resulta más fácil que editar con precisión. A quien revisa le toca comparar una reescritura con el original y <em>esperar</em> que el único cambio real sea el que se pidió.
+          Los agentes lo empeoran mucho. Ante una tarea pequeña, un modelo reescribe sin problema una función entera, o un archivo entero, para cambiar una cosa, porque regenerar le resulta más fácil que editar con precisión. A quien revisa le toca comparar una reescritura con el original y <em>esperar</em> que el único cambio sea el que se pidió.
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph está hecho para que el formato no le dé al modelo nada que remover.</p></div>
@@ -490,7 +489,7 @@
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">sin reempaquetar, una sola forma legal</span></summary><div class="body">
         <p>
-          El formateador nunca reempaqueta tus elementos para llenar una línea, así que una lista nunca está en parte en una fila y en parte en la siguiente, y añadir un campo es una sola línea añadida. Como hay exactamente una forma legal, no hay nada que discutir ni nada que una herramienta pueda "arreglar" por su cuenta.
+          Una lista que se parte pone cada elemento en su propia línea, así que añadir un campo añade una sola línea. Como hay exactamente una forma legal, no hay nada que discutir ni nada que una herramienta pueda "arreglar" por su cuenta.
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>El límite de ancho es lo que cuesta esto. Renombra un binding de forma que una llamada pase de 100 columnas y la llamada se expande a un argumento por línea: una edición de un token, un diff de cuatro líneas. A cambio, el formato depende del código y de la columna en la que empieza y de nada más, así que dos agentes que editan el mismo archivo llegan a los mismos bytes.</p></div>
@@ -500,9 +499,9 @@
 
       <h2 class="ak-h" id="order-is-stable-so-history-is-legible"><span class="ex-label">02</span> El orden es estable, así que el historial se entiende<a class="ak-anchor" href="#order-is-stable-so-history-is-legible" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Un elemento por línea significa que reordenar, insertar o quitar un elemento solo toca las líneas de ese elemento, nunca las de sus vecinos.
+        Un elemento por línea significa que reordenar, insertar o quitar un elemento solo toca las líneas de ese elemento.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> sigue teniendo sentido: el último commit que tocó cada línea es el commit que de verdad cambió <em>ese</em> elemento, no la pasada de formato que reempaquetó la fila que compartía.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>git blame</code> sigue teniendo sentido: el último commit que tocó cada línea es el commit que cambió <em>ese</em> elemento.</p></div>
 
       <h2 class="ak-h" id="no-barrel-files-no-import-churn"><span class="ex-label">03</span> Sin barrel files: sin ruido en los imports<a class="ak-anchor" href="#no-barrel-files-no-import-churn" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -512,7 +511,7 @@
 
       <h2 class="ak-h" id="generation-is-idempotent-not-a-blob"><span class="ex-label">04</span> La generación es idempotente, no un bloque opaco<a class="ak-anchor" href="#generation-is-idempotent-not-a-blob" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        La misma disciplina se extiende al código generado. <code>glyph gen</code> y <code>glyph regen</code> reimprimen su salida con el formateador canónico, así que regenerar tras un cambio en la especificación produce un diff <em>mínimo</em> que de verdad puedes revisar, un par de líneas cambiadas, no la sustitución completa de un archivo escrito por una máquina.
+        La misma disciplina se extiende al código generado. <code>glyph gen</code> y <code>glyph regen</code> reimprimen su salida con el formateador canónico, así que regenerar tras un cambio en la especificación produce un diff <em>mínimo</em>: un par de líneas cambiadas que puedes revisar.
       </p>
       <div class="code">
         <span class="cap">un campo añadido a la especificación &rarr; el diff regenerado</span>
@@ -536,14 +535,14 @@
       </ul>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Hay una cosa de la lista que todavía no está hecha: <code>glyph fmt</code> no ordena los imports, así que dos agentes que añaden un import en sitios distintos siguen produciendo bloques de imports distintos (G358).</p></div>
       <p class="pull-quote">
-        La estabilidad de los diffs es lo que convierte "el agente cambió algo" en "el agente cambió <strong>exactamente esto</strong>". Cuando el ruido de fondo es cero, revisar es rápido y la confianza sale barata.
+        La estabilidad de los diffs es lo que convierte "el agente cambió algo" en "el agente cambió <strong>exactamente esto</strong>".
       </p>
 
       <h2 class="ak-h" id="the-benchmark-coming">El benchmark: en camino<a class="ak-anchor" href="#the-benchmark-coming" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         La cifra que lo recoge es el tamaño del diff por cambio lógico: cuántas líneas se mueven al hacer una edición intencionada, en Glyph frente a un cambio equivalente en TypeScript pasado por un formateador típico.
       </p>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph todavía no se usa en el mundo real, así que el gráfico de abajo es un marcador de posición que se rellenará con mediciones reales cuando haya un historial real del que sacarlas.</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>Glyph todavía no se usa en producción, así que el gráfico de abajo es un marcador de posición hasta que haya un historial de repositorio que medir.</p></div>
 
       <div class="chart">
         <span class="label">Líneas de diff por cambio de un campo &middot; menos es mejor</span>
@@ -557,12 +556,12 @@
           <div class="bar-track"><div class="bar-fill pending" style="width: 58%;">pendiente</div></div>
         </div>
         <div class="pending-note">
-          <span class="h">Todavía sin medir</span> Sacaremos cifras de tamaño de diff del historial de un repositorio Glyph real y las publicaremos aquí, muestren lo que muestren.
+          <span class="h">Todavía sin medir</span> Sacaremos cifras de tamaño de diff del historial de un repositorio Glyph en producción y las publicaremos aquí, muestren lo que muestren.
         </div>
       </div>
 
       <p class="ak-lede">
-        Cuesta un poco de libertad (no puedes empaquetar una línea a mano como te guste) y a cambio da mucha legibilidad. Es el intercambio que hace cada pilar de pulido: renunciar a una elección que no importaba para conservar una señal que sí importa.
+        Cuesta un poco de libertad, porque no puedes empaquetar una línea a mano como te guste, y mantiene cada diff legible.
       </p>
 
       <p class="ak-lede">

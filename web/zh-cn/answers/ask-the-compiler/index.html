@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我的智能体能先向编译器询问某个符号吗？","item":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#article","headline":"我的智能体能先向编译器询问某个符号吗？","description":"glyph_symbol 一次调用就能回答：联合类型的各个变体、记录的字段、函数的签名，以及对它的 match 是否必须穷尽。","url":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/ask-the-compiler/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/ask-the-compiler/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/ask-the-compiler/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fask-the-compiler%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fask-the-compiler%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/ask-the-compiler/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -547,7 +546,7 @@
       <p class="ak-lede">
         这里做了删减：答案还包含 <code>generics</code>、<code>parameters</code>、<code>returns</code>、<code>members</code>、<code>literals</code>、<code>owner</code>、<code>async</code> 和 <code>examples</code>。它们每一个都是成对出现的。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一个键只有在旁边附有说明原因的 <code>&lt;key&gt;_absent</code> 句子时才会为 null，所以智能体永远不必猜测缺失的答案是表示符号没有这项信息，还是工具没有去查。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>一个键只有在旁边附有说明原因的 <code>&lt;key&gt;_absent</code> 句子时才会为 null，所以智能体能分辨缺失的答案是表示符号没有这项信息，还是工具没有去查。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">没有类型标注的 const</span></summary><div class="body">
         <p>
           没有类型标注的 <code>const</code> 报告其初始化表达式的类型，这个名字的每一处使用都针对这个类型检查。如果检查器无法确定初始化表达式的类型（npm 值、<code>extern_ts</code> 的结果），该键为 null，原因里会说明这一点。
@@ -604,7 +603,7 @@
           两边各是一个 <code>module::name</code> 或一个 Glyph 类型写法，在你指定的文件的作用域中解读，结论会说明发生的是三种情况中的哪一种。
         </p>
         <p>
-          这里用的词是 <code>COMPATIBLE</code>，而不是 <code>SAFE</code>，这个区别值得解释一句。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出。在声明为返回值的函数的位置放一个返回 <code>void</code> 的函数，就会得到这个结论，因为该关系会跳过 <code>void</code> 返回。它在这一点上的沉默并不是接受，工具也不会把它报告成接受。除此之外，从 0.1.185 起，两个函数类型会被完整比较：比较种类、参数个数、每个参数以及返回值。
+          这个结论叫 <code>COMPATIBLE</code>，因为 <code>SAFE</code> 已经有别的意思。<code>SAFE</code> 是 <code>glyph_impact</code> 的用词，意思是某个具体位置在某次具体编辑之后仍然正确。而这个答案讨论的是两个类型，问题里既没有位置也没有编辑。第三种结论是 <code>UNDETERMINED</code>，只要没有规则覆盖这一组类型就会给出。在声明为返回值的函数的位置放一个返回 <code>void</code> 的函数，就会得到这个结论，因为该关系会跳过 <code>void</code> 返回。除此之外，从 0.1.185 起，两个函数类型会被完整比较：比较种类、参数个数、每个参数以及返回值。
         </p>
       </div></details>
 
@@ -644,12 +643,12 @@
 
       <h2 class="ak-h" id="the-other-direction-what-does-this-depend-on-and-what-does">另一个方向：它依赖什么，那个模块又提供了什么<a class="ak-anchor" href="#the-other-direction-what-does-this-depend-on-and-what-does" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        准备写 import 的智能体可以直接问另一边有什么，而不用打开文件。
+        准备写 import 的智能体可以问编译器另一边有什么。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8h-9M7.5 4.5L4 8l3.5 3.5"/></svg></span><b>glyph_references</b><code>glyph_references</code> 回答谁在使用一个符号。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></span><b>glyph_dependencies</b><code>glyph_dependencies</code> 是从另一端读同一批表：一个声明依赖什么，也就是它自己的源码中提到的每一个声明，分为 <code>CALLS</code>、<code>REFERENCES</code> 和 <code>FIELD_ACCESS</code>，每条边都带有两端以及它所在的位置。</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> 回答一个模块对导入方可见的内容，来自编译器自己的导出查询，而不是扫描：每个 <code>pub</code> 声明，以及每个 <code>pub</code> 联合类型提升出来的变体，每一项都带有它的标识、种类和签名。</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>glyph_exports</b><code>glyph_exports</code> 回答一个模块对导入方可见的内容，来自编译器自己的导出查询：每个 <code>pub</code> 声明，以及每个 <code>pub</code> 联合类型提升出来的变体，每一项都带有它的标识、种类和签名。</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">构建反向关系时发现的 PROVED bug</span></summary><div class="body">
         <p>
@@ -680,7 +679,7 @@
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph_symbol</code> 可以按标识或按位置回答，它不掌握的每项事实都为 null，旁边附一句说明原因。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">标识能追溯到标准库：<code>std/result::Result</code></span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>标识能追溯到标准库：prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及代码生成器生成导入时引用的模块，所以 <code>glyph query symbol --entity std/result::Result</code> 会回答 <code>Ok(T)</code> 和 <code>Err(E)</code>，<code>glyph query exports --module std/result</code> 会列出它的接口，而针对它的 <code>E0200</code> 会在 <code>cause</code> 中带上这个标识。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null 并附上原因，而不是直接缺失。</p>
+                <p>标识能追溯到标准库：prelude 中的 <code>Result</code> 是 <code>std/result::Result</code>，也就是解析器注册它所用的模块，以及代码生成器生成导入时引用的模块，所以 <code>glyph query symbol --entity std/result::Result</code> 会回答 <code>Ok(T)</code> 和 <code>Err(E)</code>，<code>glyph query exports --module std/result</code> 会列出它的接口，而针对它的 <code>E0200</code> 会在 <code>cause</code> 中带上这个标识。它背后没有 Glyph 源码，所以 <code>path</code> 和 <code>range</code> 为 null，并附上这个原因。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">探测的十四个位置，悬停信息全部能回答</span></span>
@@ -703,10 +702,10 @@
           <h3 class="ak-st-h" id="st-next"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg> 它的边界</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这里的工具都不写入：不能重命名，也不能应用编辑。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> 不比较 <code>s.trim()</code> 这样的内置方法，而是统计它们的数量。</span><span class="chip gap">G561</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_signatures</code> 会统计 <code>s.trim()</code> 这样的内置方法的数量，但不比较它们。</span><span class="chip gap">G561</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">写入功能是 <code>glyph fix</code>，它只修复三类问题</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>写入功能是命令行上的 <code>glyph fix</code>，它只修复三类问题，而不是你要求的任何修改：未使用的导入；检查器恰好只有一个建议的分支头；以及与恰好一个已声明字段只差一个字符的字段名。</p>
+                <p>写入功能是命令行上的 <code>glyph fix</code>，它修复三类问题：未使用的导入；检查器恰好只有一个建议的分支头；以及与恰好一个已声明字段只差一个字符的字段名。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">部分标准库导出回答 <code>kind: null</code></span></span>
@@ -716,13 +715,13 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>glyph_diagnostics</code> 跳过 <code>glyph check</code> 做的三项检查，并在 <code>not_run</code> 中列出</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>glyph_diagnostics</code> 会跳过 <code>glyph check</code> 做的三项检查：<code>tsc</code>；<code>E0104</code> 检查（导入了不存在的模块），它需要构建所看到的 <code>node_modules</code>；以及针对失败的 <code>@example</code> 的 <code>E0400</code>，它需要运行生成的项目。它会在 <code>not_run</code> 中列出这三项，而不是假装做过。</p>
+                <p><code>glyph_diagnostics</code> 会跳过 <code>glyph check</code> 做的三项检查：<code>tsc</code>；<code>E0104</code> 检查（导入了不存在的模块），它需要构建所看到的 <code>node_modules</code>；以及针对失败的 <code>@example</code> 的 <code>E0400</code>，它需要运行生成的项目。它会在 <code>not_run</code> 中列出这三项。</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/impact/">
           <span class="dir">&larr; 上一篇</span>

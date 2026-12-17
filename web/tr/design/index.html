@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Tasarım","item":"https://glyphlang.io/tr/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/design/#article","headline":"Tasarım · dört temel ilke ve kararlar","description":"Glyph'in tasarım gerekçesi: her kararın sınandığı dört temel ilke, spesifikasyondaki numaralı kararlar ve dilin bilerek dışarıda bıraktıkları.","url":"https://glyphlang.io/tr/design/","inLanguage":"tr","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/design/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/design/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Tasarım","item":"https://glyphlang.io/tr/design/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/design/#article","headline":"Tasarım · dört temel ilke ve kararlar","description":"Glyph'in tasarım gerekçesi: her kararın sınandığı dört temel ilke, spesifikasyondaki numaralı kararlar ve dilin bilerek dışarıda bıraktıkları.","url":"https://glyphlang.io/tr/design/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/design/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/design/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/design/" />
@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fdesign%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fdesign%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fdesign%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/design/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
       <h1 class="q-title">Dört temel ilke ve her kural için bir karar kaydı</h1>
 
       <p class="short-answer">
-        Glyph'teki her kural dört özelliğe karşı sınanır ve her kural, spesifikasyonda hizmet ettiği ilkeyle birlikte numaralı bir karardır. İlkeler bir projenin yapılandırmasının değil dilin özellikleridir; bu yüzden tanımadığı bir Glyph kod tabanını açan bir ajan, önce hangi ayarların seçildiğini öğrenmek zorunda kalmadan onlara güvenebilir.
+        Glyph'teki her kural dört özelliğe karşı sınanır ve her kural, spesifikasyonda hizmet ettiği ilkeyle birlikte numaralı bir karardır. İlkeler dilin özellikleridir. Tanımadığı bir Glyph kod tabanını açan bir ajan, projenin hangi ayarları seçtiğine önce bakmadan onlara güvenebilir.
       </p>
 
       <div class="detail">
@@ -435,10 +434,10 @@
       </div>
 
       <div class="ans-cards">
-        <a class="a-card" href="/tr/pillars/verifiability/"><span class="n">İlke 01</span><span class="q">Doğrulanabilirlik</span><p>Yazabileceğiniz bir <code>any</code> ya da <code>as</code> yok; <code>match</code> her durumu kapsamak zorunda; record ve union tipleriniz katı çalışma zamanı validator'ları üretir, böylece sınırdan gelen bir değer varsayılmaz, kontrol edilir. <code>tsc</code>'nin üzerinde kapatılamayan katı bir katman. <code>tsc --strict</code>'in kabul ettiği birçok hata burada derlenmez; hâlâ derlenenler <a href="/tr/catches/#not-yet">henüz yakalanmayanlar</a> altında listelenir.</p></a>
+        <a class="a-card" href="/tr/pillars/verifiability/"><span class="n">İlke 01</span><span class="q">Doğrulanabilirlik</span><p><code>any</code> yok, <code>as</code> yok. Bir <code>match</code> her durumu kapsamak zorunda. Record ve union tipleri katı çalışma zamanı validator'ları üretir, böylece bir değer bir sınırı geçerken kontrol edilir. Kontroller <code>tsc</code>'nin üzerinde çalışır ve kapatılamaz. <code>tsc --strict</code>'in kabul ettiği birçok hata burada derlenmez; hâlâ derlenenler <a href="/tr/catches/#not-yet">henüz yakalanmayanlar</a> altında listelenir.</p></a>
         <a class="a-card" href="/tr/pillars/greppability/"><span class="n">İlke 02</span><span class="q">Aranabilirlik</span><p>Tek isim, tek yer. Her sembolün tanımında tam olarak tek bir sözdizimsel biçimi vardır; overload, decorator, örtük <code>this</code> ya da namespace birleştirme yoktur. <code>grep "fn parseUser"</code> tanımı bulur.</p></a>
-        <a class="a-card" href="/tr/pillars/abstraction/"><span class="n">İlke 03</span><span class="q">Soyutlama</span><p>Ne demek istiyorsanız onu söyleyin: switch merdivenleri yerine pattern matching, fırlatılan exception'lar yerine <code>Result</code>, tuple'lar yerine isimli record'lar; TypeScript'in üst üste birikmiş katmanları yerine küçük ve birbirinden bağımsız bir çekirdekten.</p></a>
-        <a class="a-card" href="/tr/pillars/diff-stability/"><span class="n">İlke 04</span><span class="q">Kararlı diff</span><p>Tek satırlık bir değişiklik tek satırlık bir diff'tir. Tek bir kanonik düzen: bir liste sığdığı sürece tek satırdadır, sığmadığında her satırda bir eleman olur, asla yeniden paketlenmez; sondaki virgüller zorunludur, barrel dosyaları ve seçenekler yoktur. Böylece aynı kod her projede aynı şekilde yazdırılır. İnceleyenler gürültüyü değil değişikliği okur.</p></a>
+        <a class="a-card" href="/tr/pillars/abstraction/"><span class="n">İlke 03</span><span class="q">Soyutlama</span><p>Ne demek istiyorsanız onu söyleyin: switch merdivenleri yerine pattern matching, fırlatılan exception'lar yerine <code>Result</code>, tuple'lar yerine isimli record'lar. Çekirdek küçük ve birbirinden bağımsızdır.</p></a>
+        <a class="a-card" href="/tr/pillars/diff-stability/"><span class="n">İlke 04</span><span class="q">Kararlı diff</span><p>Tek satırlık bir değişiklik tek satırlık bir diff'tir. Tek bir kanonik düzen var: bir liste sığdığı sürece tek satırdadır, sığmadığında her satırda bir eleman olur. Sondaki virgüller zorunludur. Barrel dosyaları ve formatter seçenekleri yoktur. Aynı kod her projede aynı şekilde yazdırılır.</p></a>
       </div>
 
       <div class="detail">
@@ -464,7 +463,7 @@ misroute values at runtime. ...
       <div class="detail">
         <h2 class="block-label" id="what-it-deliberately-leaves-out">Bilerek dışarıda bıraktıkları<a class="h-anchor" href="#what-it-deliberately-leaves-out" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifesto</a> duruşu ortaya koyar; kısaca, her kısıtlama yerini bir ilkeye karşı hak eder. Glyph'te <code>if</code>/<code>else</code> (tek koşul yapısı <code>match</code>'tir), class, overload ya da decorator, cast, <code>any</code>, relative import ve formatter seçeneği yoktur. Ayrıca yapılandırılabilir de değildir: tek formatter, tek modül çözümleme, tek katılık seviyesi. Can sıkan kısıtlamalara gevşetilmiş bir kural değil, dokümantasyon yazılır.
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/manifesto.md">Manifesto</a> duruşu ortaya koyar: her kısıtlama yerini bir ilkeye karşı hak eder. Glyph'te <code>if</code>/<code>else</code> (tek koşul yapısı <code>match</code>'tir), class, overload ya da decorator, cast, <code>any</code>, relative import ve formatter seçeneği yoktur. Ayrıca yapılandırılabilir de değildir: tek formatter, tek modül çözümleme, tek katılık seviyesi. Bir kısıtlama can sıktığında yanıt dokümantasyondur ve kural kalır.
         </p>
 
         <h2 class="block-label" id="comparisons">Karşılaştırmalar<a class="h-anchor" href="#comparisons" aria-label="Bu bölümün bağlantısı">#</a></h2>
@@ -483,7 +482,7 @@ misroute values at runtime. ...
 
       <div class="detail">
         <p>
-          Hepsinin arkasındaki hipotez, ki henüz bir sonuç değil: aynı görev verilen bir ajan, Glyph'te TypeScript'e göre daha güvenilir şekilde doğru kod üretir ve inceleyen kişi bunu doğrulamak için daha az zaman harcar. Bu çalışma henüz yapılmadı, bu yüzden bu site ona bir sayı vermiyor. Şu ana kadar neyin ölçüldüğünü <a href="/tr/benchmarks/">Benchmark'lar</a> sayfası söylüyor.
+          Hepsinin arkasındaki hipotez: aynı görev verilen bir ajan, Glyph'te TypeScript'e göre daha güvenilir şekilde doğru kod üretir ve inceleyen kişi bunu doğrulamak için daha az zaman harcar. Bu çalışma henüz yapılmadı, bu yüzden bu site ona bir sayı vermiyor. Şu ana kadar neyin ölçüldüğünü <a href="/tr/benchmarks/">Benchmark'lar</a> sayfası söylüyor.
         </p>
       </div>
       <section class="next-steps">

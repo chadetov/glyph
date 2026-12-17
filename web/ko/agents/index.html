@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"에이전트와 도구 개발자를 위한 안내","item":"https://glyphlang.io/ko/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/agents/#article","headline":"에이전트와 도구 개발자를 위한 안내","description":"에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.","url":"https://glyphlang.io/ko/agents/","inLanguage":"ko","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/agents/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/agents/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"에이전트와 도구 개발자를 위한 안내","item":"https://glyphlang.io/ko/agents/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/agents/#article","headline":"에이전트와 도구 개발자를 위한 안내","description":"에이전트가 Glyph와 함께 일하는 방법: 도구 열두 개를 갖춘 MCP 서버, 명령줄에서 쓰는 같은 쿼리, 실패한 빌드를 고치기 위한 glyph check --agent.","url":"https://glyphlang.io/ko/agents/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/agents/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/agents/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/agents/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/agents/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -510,7 +509,7 @@
 
         <h2 class="block-label" id="before-an-edit-what-will-it-break">편집하기 전에: 무엇이 깨질까?<a class="h-anchor" href="#before-an-edit-what-will-it-break" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
         <p>
-          <code>examples/apps/csvql</code>은 case 네 개짜리 유니언 <code>Value</code>를 가진, 파일 열한 개로 된 CSV 쿼리 엔진입니다. 다섯 번째 case를 추가하면 어떻게 되는지 물으면 <code>glyph_impact</code>는 파일 4개에 걸친 <code>match</code> 위치 10곳을 나열합니다. <code>WILL_FAIL</code> 8곳과, catch-all arm이 새 case를 삼키고 계속 컴파일되는 <code>ABSORBS</code> 2곳입니다. 실제로 case를 추가하면 정확히 그 8곳에서 <code>E0200</code> 오류 8개가 납니다. 흡수하는 2곳은 아무 말도 하지 않으므로, 답에서 그 위치를 짚어 줍니다.
+          <code>examples/apps/csvql</code>은 파일 열한 개로 된 CSV 쿼리 엔진이며, case 네 개짜리 유니언 <code>Value</code>를 가집니다. 다섯 번째 case를 추가하면 어떻게 되는지 물으면 <code>glyph_impact</code>는 파일 4개에서 <code>match</code> 위치 10곳을 나열합니다. <code>WILL_FAIL</code> 8곳과 <code>ABSORBS</code> 2곳입니다. 흡수하는 곳은 catch-all arm이 새 case를 삼키고 계속 컴파일되는 곳입니다. case를 추가하면 정확히 그 8곳에서 <code>E0200</code> 오류 8개가 납니다. 흡수하는 2곳은 조용하므로 답이 그 위치를 짚어 줍니다.
         </p>
       </div>
 
@@ -578,7 +577,7 @@ totals: {"ASSIGNABLE": 0, "EXACT": 13, "UNDETERMINED": 2}</pre>
         <li>
           <h3 class="fq-q"><a href="/ko/answers/ask-the-compiler/#the-other-direction-what-does-this-depend-on-and-what-does">영향을 받는 호출자는 어디인가요?</a></h3>
           <p class="fq-a">
-            <code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용을 뜻하는 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 검색하지 않고 <code>unindexed</code>에 올리므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.
+            <code>glyph_references</code>는 심볼로 들어오는 모든 간선을 관계별로 나눕니다. <code>CALLS</code>, 호출이 아닌 사용인 <code>REFERENCES</code>, 필드를 물었을 때의 <code>FIELD_ACCESS</code>입니다. <code>value::is_null</code>은 두 파일에서 일곱 번 호출됩니다. 파싱되지 않는 파일은 <code>unindexed</code>에 올라가므로, 그 목록이 비어 있으면 모든 파일을 읽었다는 뜻입니다.
           </p>
           <div class="code">
             <span class="cap">$ glyph query references --path value.glyph --name is_null</span>

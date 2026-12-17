@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fevidence%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fevidence%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fevidence%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/evidence/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -430,7 +429,7 @@
       <div class="detail">
         <h2 class="block-label" id="the-fixtures">Fixture'lar<a class="h-anchor" href="#the-fixtures" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> altındaki her dizin <code>ts.ts</code>, <code>glyph.glyph</code> ve her birinin ne yaptığını söyleyen bir <code>case.toml</code> içerir. <code>scripts/check_catches.py</code> CI'da çalışır. Her <code>ts.ts</code>'in <code>tsc --strict</code>'ten geçmesini şart koşar, çünkü derlenmeyen bir TypeScript programı hiçbir şey kanıtlamaz; Glyph tarafını ise vakanın türüne göre kontrol eder. Toplam 43 doğrulanmış vaka var: 37 TypeScript vakası, Glyph'te var olmayan 5 JavaScript tuzağı ve Glyph'in henüz kapatmadığı 1 açık. Glyph bunların 28 tanesini derleme sırasında reddeder (23 TypeScript vakası ve 5 tuzak). Kontrolün baktığı türe göre:
+          <a href="https://github.com/chadetov/glyph/tree/main/catches">catches/</a> altındaki her dizin <code>ts.ts</code>, <code>glyph.glyph</code> ve her birinin ne yaptığını söyleyen bir <code>case.toml</code> içerir. <code>scripts/check_catches.py</code> CI'da çalışır. Her <code>ts.ts</code>'in <code>tsc --strict</code>'ten geçmesini şart koşar, çünkü derlenmeyen bir TypeScript programı hiçbir şey kanıtlamaz. Glyph tarafını vakanın türüne göre kontrol eder. Toplam 43 doğrulanmış vaka var: 37 TypeScript vakası, Glyph'te var olmayan 5 JavaScript tuzağı ve Glyph'in henüz kapatmadığı 1 açık. Glyph bunların 28 tanesini derleme sırasında reddeder (23 TypeScript vakası ve 5 tuzak). Kontrolün baktığı türe göre:
         </p>
       </div>
 
@@ -451,12 +450,12 @@
 
       <div class="detail">
         <p>
-          Artık gösterilemeyen bir vaka yumuşatılmaz, silinir; <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a>'si silinen altı vakayı ve nedenlerini listeler. Bunlardan birinin <code>tsc</code> tarafından da yakalandığı ortaya çıktı; bir diğeri yalnızca TypeScript tarafı bir değeri <code>any</code> olarak aldığı için çalışıyordu.
+          Artık gösterilemeyen bir vaka silinir. <a href="https://github.com/chadetov/glyph/blob/main/catches/README.md">catches README</a>'si silinen altı vakayı ve nedenlerini listeler. Bunlardan birinin <code>tsc</code> tarafından da yakalandığı ortaya çıktı; bir diğeri yalnızca TypeScript tarafı bir değeri <code>any</code> olarak aldığı için çalışıyordu.
         </p>
 
         <h2 class="block-label" id="the-typescript-it-is-compared-against">Karşılaştırıldığı TypeScript<a class="h-anchor" href="#the-typescript-it-is-compared-against" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          Her vaka ayrıca tamamen yapılandırılmış bir TypeScript projesinin hatayı yakalayıp yakalamayacağını da söyler; "TypeScript bunu yakalar mı" etiketi buradan gelir. "Tamamen yapılandırılmış", <code>tsc --strict</code> artı onu daha katı yapan her seçenek ve bir typescript-eslint çalıştırması demektir. Kontrol, paketleri her çalıştırmada sıfırdan kurar (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 ve en güncel <code>@types/node</code>) ve ağ yoksa atlamak yerine başarısız olur.
+          Her vaka ayrıca tamamen yapılandırılmış bir TypeScript projesinin hatayı yakalayıp yakalamayacağını da söyler; "TypeScript bunu yakalar mı" etiketi buradan gelir. "Tamamen yapılandırılmış", <code>tsc --strict</code> artı onu daha katı yapan her seçenek ve bir typescript-eslint çalıştırması demektir. Kontrol, paketleri her çalıştırmada sıfırdan kurar (TypeScript 6, eslint 9, typescript-eslint 8, tsx 4 ve en güncel <code>@types/node</code>). Ağ yoksa başarısız olur.
         </p>
       </div>
 
@@ -533,17 +532,17 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
       <div class="detail">
         <h2 class="block-label" id="the-snippets-on-this-site-compile">Bu sitedeki kod parçaları derlenir<a class="h-anchor" href="#the-snippets-on-this-site-compile" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <code>scripts/check_docs_compile.py</code> CI'da çalışır ve sitedeki tek başına durabilen her Glyph kod parçasını (<code>module</code> ile açılan ve bir şey tanımlayan) ve dokümanlardaki ile <code>llms.txt</code>'deki parçaları derler. Başarısız olması amaçlanan bir parça, tetiklediği hatayı adıyla belirtmek ve tam olarak o hatayı tetiklemek zorundadır. React ya da bir npm paketi gerektiren parçalar o paketlerin gerçek tiplerine karşı derlenir. Parça niteliğindeki kodlar sayılır ve atlanır; sayı yazdırılır, böylece atlanan oran görünür kalır.
+          <code>scripts/check_docs_compile.py</code> CI'da çalışır ve sitedeki tek başına durabilen her Glyph kod parçasını (<code>module</code> ile açılan ve bir şey tanımlayan) derler. Dokümanlardaki ve <code>llms.txt</code>'deki parçaları da derler. Başarısız olması amaçlanan bir parça, tetiklediği hatayı adıyla belirtmek ve tam olarak o hatayı tetiklemek zorundadır. React ya da bir npm paketi gerektiren parçalar o paketlerin gerçek tiplerine karşı derlenir. Parça niteliğindeki kodlar atlanır ve script kaç tanesini atladığını yazdırır.
         </p>
 
         <h2 class="block-label" id="what-it-does-not-catch-yet">Henüz yakalamadıkları<a class="h-anchor" href="#what-it-does-not-catch-yet" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          1 <code>gap</code> vakası, her biri gap numarasıyla, <a href="/tr/catches/#not-yet">yakaladıkları sayfasında</a>. Glyph'te uygulama geliştirirken bulunan her gap, kayıt defterinde, <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>'dedir; orada tek geçerli durum köşeli parantez içindeki işarettir (<code>[FIXED]</code>, <code>[HALF FIXED]</code> ya da açık olanlar için hiçbiri) ve <code>scripts/check_gaps.py</code>, açık bir girdi en son beş sürümden daha önce yeniden üretildiyse CI'ı başarısız kılar.
+          1 <code>gap</code> vakası, her biri gap numarasıyla, <a href="/tr/catches/#not-yet">yakaladıkları sayfasında</a>. Glyph'te uygulama geliştirirken bulunan her gap kayıt defterindedir: <a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a>. Her girdideki köşeli parantezli işaret onun durumudur: <code>[FIXED]</code>, <code>[HALF FIXED]</code> ya da açık olanlar için hiçbiri. <code>scripts/check_gaps.py</code>, açık bir girdi en son beş sürümden daha önce yeniden üretildiyse CI'ı başarısız kılar.
         </p>
 
         <h2 class="block-label" id="how-a-release-is-marked-breaking">Bir sürüm nasıl Breaking olarak işaretlenir<a class="h-anchor" href="#how-a-release-is-marked-breaking" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. Buna, etkilenen en küçük program yazılıp yayımlanmış önceki sürüm ve yeni binary altında çalıştırılarak ve çıkış kodları karşılaştırılarak karar verilir. Notların ifadesinden çıkarılmaz. 0.1.99'dan önceki sürümler hiç bu şekilde test edilmedi, yani işaretsiz bir sürüm güvenli değil, test edilmemiştir. Kayıt <a href="/versions/">sürümler sayfasında</a>.
+          Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. Etkilenen en küçük programı iki sürüm altında da çalıştırır ve çıkış kodlarını karşılaştırırız. 0.1.99'dan önceki sürümler test edilmedi. Kayıt <a href="/versions/">sürümler sayfasında</a>.
         </p>
       </div>
       <section class="next-steps">

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"여기서 시작하기","item":"https://glyphlang.io/ko/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/start/#article","headline":"여기서 시작하기 · 10분 만에 작성하는 첫 Glyph 프로그램","description":"npx로 Glyph 프로젝트를 만들고, 실행하고, 일부러 깨뜨린 뒤 컴파일러 오류를 읽고 고쳐 봅니다. 10분이면 되고, 전역으로 설치하는 것은 없습니다.","url":"https://glyphlang.io/ko/start/","inLanguage":"ko","dateModified":"2026-11-20","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/start/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/start/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"여기서 시작하기","item":"https://glyphlang.io/ko/start/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/start/#article","headline":"여기서 시작하기 · 10분 만에 작성하는 첫 Glyph 프로그램","description":"npx로 Glyph 프로젝트를 만들고, 실행하고, 일부러 깨뜨린 뒤 컴파일러 오류를 읽고 고쳐 봅니다. 10분이면 되고, 전역으로 설치하는 것은 없습니다.","url":"https://glyphlang.io/ko/start/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/start/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/start/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/start/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fstart%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fstart%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fstart%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/start/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -458,7 +457,7 @@
 
       <div class="detail">
         <h2 class="block-label" id="2-look-at-what-it-made">2 &middot; 생성된 파일 살펴보기<a class="h-anchor" href="#2-look-at-what-it-made" aria-label="이 섹션으로 연결되는 링크">#</a></h2>
-        <p><code>glyph init</code>은 바로 실행할 수 있는 시작 프로젝트를 만듭니다. <code>src/main.glyph</code>, 타입이 있는 npm 패키지는 여기에 아무것도 필요 없고 이 디렉터리는 타입을 제공하지 않는 패키지를 위한 곳이라고 설명하는 <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, 그리고 코딩 에이전트가 스스로 읽는 파일 두 개입니다. 전체 언어 레퍼런스를 위해 <code>glyph llms</code>를 가리키는 <code>AGENTS.md</code>와, 에이전트가 타입과 참조를 검색하는 대신 컴파일러에 물어볼 수 있도록 <code>glyph mcp</code>를 등록하는 <code>.mcp.json</code>입니다. 이미 있는 프로젝트에서는 <code>glyph agents</code>가 이 두 파일을 작성합니다. <code>package.json</code>은 컴파일러, <code>typescript</code>, <code>tsx</code>를 <code>devDependencies</code>에 고정하므로, 프로젝트를 클론한 사람은 누구나 전역 설치 없이 <code>npm install</code>만으로 빌드할 수 있습니다.</p>
+        <p><code>glyph init</code>은 바로 실행할 수 있는 시작 프로젝트를 만듭니다. <code>src/main.glyph</code>, <code>src/.types/README.md</code>, <code>package.json</code>, <code>.gitignore</code>, <code>.vscode/extensions.json</code>, 그리고 코딩 에이전트가 스스로 읽는 파일 두 개입니다. <code>src/.types/</code> 디렉터리는 타입을 제공하지 않는 npm 패키지를 위한 곳이며, 타입이 있는 패키지는 여기에 아무것도 필요 없다고 README가 설명합니다. <code>.vscode/extensions.json</code>이 있으면 폴더를 열 때 VS Code가 Glyph 확장을 제안합니다. <code>AGENTS.md</code>는 전체 언어 레퍼런스로 <code>glyph llms</code>를 가리키고, <code>.mcp.json</code>은 <code>glyph mcp</code>를 등록해서 에이전트가 타입과 참조를 컴파일러에 물어볼 수 있게 합니다. 이미 있는 프로젝트에서는 <code>glyph agents</code>가 이 두 파일을 작성합니다. <code>package.json</code>은 컴파일러, <code>typescript</code>, <code>tsx</code>를 <code>devDependencies</code>에 고정합니다. 그래서 프로젝트를 클론한 사람은 누구나 전역 설치 없이 <code>npm install</code>만으로 빌드할 수 있습니다.</p>
         <p><code>src/main.glyph</code>를 열어 보세요. hello-world 프로그램입니다.</p>
       </div>
       <div class="code">
@@ -571,7 +570,7 @@
 
       <div class="detail">
         <p>
-          이것이 핵심 루프입니다. 작성하고, 실행하고, 무언가 잘못되면 코드가 배포되기 전에 컴파일러가 무엇이 잘못됐고 어떻게 고치는지 정확히 알려 줍니다.
+          이것이 핵심 루프입니다. 작성하고 실행합니다. 무언가 잘못되면 코드가 배포되기 전에 컴파일러가 무엇이 잘못됐고 어떻게 고치는지 알려 줍니다.
         </p>
       </div>
       <section class="next-steps">

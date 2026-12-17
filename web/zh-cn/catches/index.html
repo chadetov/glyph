@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/catches/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -1472,7 +1471,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">5 个在 Glyph 中不存在的 JavaScript 陷阱</h2>
         <p class="group-sub">
-          一些老陷阱，智能体仍然时不时会踩到。Glyph 会拒绝每个这样的程序，但不是因为发现了错误：导致错误的特性根本不在语言里，并且会给出替代写法。
+          一些老陷阱，智能体仍然时不时会踩到。Glyph 会拒绝每个这样的程序，因为导致错误的特性不在语言里。报错会给出替代写法。
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> 的结果是 <code>[10, NaN, NaN]</code>，因为 <code>map</code> 把下标当作进制传了进去。Glyph 有 <code>number.parse</code>，它返回 <code>Result</code>。 <a class="c-play" href="/playground/#example=trap-map-parseint">在 Playground 中打开</a></li>
@@ -1487,14 +1486,14 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">Glyph 还发现不了的问题</h2>
         <p class="group-sub">
-          1 个 Glyph 尚未堵上的漏洞。这些程序今天在 Glyph 中都能编译，并且和在 TypeScript 中一样出错。每个都在 <code>catches/</code> 中有复现，并有一个未关闭的 gap 编号；修复落地时检查会失败，所以条目不会比漏洞活得更久。
+          1 个 Glyph 尚未堵上的漏洞。这些程序今天在 Glyph 中都能编译，并且和在 TypeScript 中一样出错。每个都在 <code>catches/</code> 中有复现，并有一个未关闭的 gap 编号。修复落地时，检查会一直失败，直到条目被移走。
         </p>
       <ul class="c-gaps">
         <li>对字符串做 <code>input + 1</code> 并作为数字返回，只有 <code>tsc</code> 步骤能发现，Glyph 自己的检查器发现不了，所以编辑器和智能体工具会漏掉它。 <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">
-          在每一项关于智能体所写代码的研究中，逻辑错误都是最大的一类，而任何类型检查器都看不到它们：写错的公式、理解错的任务，在 Glyph 中和在 TypeScript 中一样能编译。
+          在每一项关于智能体所写代码的研究中，逻辑错误都是最大的一类，而任何类型检查器都看不到它们。写错的公式、理解错的任务，在 Glyph 中和在 TypeScript 中一样能编译。
         </p>
         <p class="group-sub">
           Glyph 有一个逃生口 <code>extern_ts</code>，用于它无法表达的 TypeScript。它是固定的关键字，所以 <code>grep extern_ts</code> 能列出每一处规则被暂停的地方。

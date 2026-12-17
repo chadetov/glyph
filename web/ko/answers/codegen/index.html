@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"API 명세에서 타입이 있는 클라이언트를 생성할 수 있나요?","item":"https://glyphlang.io/ko/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/codegen/#article","headline":"API 명세에서 타입이 있는 클라이언트를 생성할 수 있나요?","description":"네. glyph gen openapi는 명세를 타입이 있는 HTTP 클라이언트나 라우터를 갖춘 서버 스텁으로 바꾸고, gen zod는 zod 스키마에서 같은 일을 합니다. 출력은 평범한 Glyph입니다.","url":"https://glyphlang.io/ko/answers/codegen/","inLanguage":"ko","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/codegen/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"API 명세에서 타입이 있는 클라이언트를 생성할 수 있나요?","item":"https://glyphlang.io/ko/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/codegen/#article","headline":"API 명세에서 타입이 있는 클라이언트를 생성할 수 있나요?","description":"네. glyph gen openapi는 명세를 타입이 있는 HTTP 클라이언트나 라우터를 갖춘 서버 스텁으로 바꾸고, gen zod는 zod 스키마에서 같은 일을 합니다. 출력은 평범한 Glyph입니다.","url":"https://glyphlang.io/ko/answers/codegen/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/codegen/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/codegen/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/codegen/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>이 페이지는 번역본입니다. 기준은 영어판입니다. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ko%29%3A+%2Fko%2Fanswers%2Fcodegen%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fko%2Fanswers%2Fcodegen%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fcodegen%2F%0A%0AWhat+is+wrong%3A%0A">번역 문제 신고하기</a></p>
-      <p class="i18n-stale">이 번역 이후 이 페이지의 영어판이 변경되었습니다. <a href="/answers/codegen/" hreflang="en" data-lang="en">최신 영어판 읽기</a></p>
     </div>
     <script>
       (function () {
@@ -483,7 +482,7 @@
       </nav>
 
       <p class="short-answer">
-        네. <code>glyph gen openapi</code>에 OpenAPI 명세를 주면 됩니다. <code>--client</code>는 작업마다 함수 하나씩, 타입이 있는 HTTP 클라이언트를 생성하고, <code>--handlers</code>는 서버 스텁과 동작하는 <code>route</code> 디스패처를 생성합니다. 기준이 <code>zod</code> 스키마라면 <code>glyph gen zod</code>가 같은 일을 합니다. 모든 결과는 숨겨진 코드 생성 단계가 아니라, 직접 소유하고 편집하는 <strong>커밋되고 grep할 수 있는 Glyph</strong>로 나옵니다.
+        네. <code>glyph gen openapi</code>에 OpenAPI 명세를 주면 됩니다. <code>--client</code>는 작업마다 함수 하나씩, 타입이 있는 HTTP 클라이언트를 생성합니다. <code>--handlers</code>는 서버 스텁과 동작하는 <code>route</code> 디스패처를 생성합니다. 기준이 <code>zod</code> 스키마라면 <code>glyph gen zod</code>가 같은 일을 합니다. 모든 결과는 직접 소유하고 편집하는 <strong>커밋되고 grep할 수 있는 Glyph</strong>로 나옵니다.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -545,7 +544,7 @@
         직접 작성한 API 클라이언트와 DTO는 명세와 어긋나며, 그 어긋남은 아무도 반기지 않는 종류의 버그입니다.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Glyph는 <em>실제</em> 코드(타입이 있는 함수, 런타임 디스크립터를 가진 실제 <code>type</code> 선언)를 생성하므로 명세가 기준으로 남고, 다시 생성하는 것은 블랙박스가 아니라 멱등이고 리뷰할 수 있는 diff입니다.
+        Glyph는 <em>평범한</em> 코드를 생성합니다. 타입이 있는 함수와 런타임 디스크립터를 가진 <code>type</code> 선언입니다. 명세가 기준으로 남고, 다시 생성하면 멱등이고 리뷰할 수 있는 diff가 나옵니다.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router"><code>--handlers</code> 라우터<a class="ak-anchor" href="#the-handlers-router" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -589,7 +588,7 @@
 
       <h2 class="ak-h" id="what-it-maps">매핑하는 것<a class="ak-anchor" href="#what-it-maps" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        다형적인 <strong>판별 유니언</strong>(OpenAPI <code>discriminator</code>)은 실제 Glyph 태그 유니언과, 판별 속성을 읽어 올바른 variant로 검증하는 생성된 <code>parse_&lt;Name&gt;</code>으로 나옵니다.
+        다형적인 <strong>판별 유니언</strong>(OpenAPI <code>discriminator</code>)은 Glyph 태그 유니언과 생성된 <code>parse_&lt;Name&gt;</code>으로 나옵니다. 이 함수는 판별 속성을 읽어 올바른 variant로 검증합니다.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">디스패처를 생성하는 이유</span></summary><div class="body">
         <p>
@@ -599,11 +598,11 @@
 
       <h3 class="ak-h3" id="where-it-falls-short">부족한 점<a class="ak-anchor" href="#where-it-falls-short" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        생성은 전송 형식에 충실하므로 흔한 80%를 매핑합니다. 객체, 원시 타입, 배열, 참조, 선택 및 nullable 필드(둘은 구분됩니다. nullable 필드는 <code>Nullable&lt;T&gt;</code>가 되고, 스키마가 요구하지 않는 필드는 <code>null</code>을 받지 않는 <code>?</code>가 됩니다), 판별 유니언입니다. 정확히 표현할 수 없는 것(문자열 enum, 판별자가 <em>없는</em> 유니언)은 실제 데이터를 거부할 검증기를 만드는 대신 출력되는 안내와 함께 좁혀서 표현합니다. 더 풍부한 enum이 다음 차례입니다.
+        생성은 전송 형식에 충실하며, 흔한 80%를 매핑합니다. 객체, 원시 타입, 배열, 참조, 선택 및 nullable 필드(둘은 구분됩니다. nullable 필드는 <code>Nullable&lt;T&gt;</code>가 되고, 스키마가 요구하지 않는 필드는 <code>null</code>을 받지 않는 <code>?</code>가 됩니다), 판별 유니언입니다. 정확히 표현할 수 없는 것(문자열 enum, 판별자가 <em>없는</em> 유니언)은 안내를 출력하고 좁혀서 표현하므로, 검증기는 올바른 데이터를 계속 받아들입니다. 더 풍부한 enum이 다음 차례입니다.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">생성기에 설치가 필요한 것</span></summary><div class="body">
         <p>
-          그리고 도구에는 실제 의존성이 있습니다. <code>gen dts</code>/<code>gen zod</code>에는 Node와 <code>typescript</code>/<code>zod</code>가 필요합니다. <code>gen dts</code>는 프로젝트에서 먼저 찾은 어떤 TypeScript(5, 6, 7.x 네이티브 포트)와도 동작하며, 빠져 있으면 무엇을 설치해야 하는지 정확히 알려 줍니다.
+          생성기에는 의존성이 있습니다. <code>gen dts</code>/<code>gen zod</code>에는 Node와 <code>typescript</code>/<code>zod</code>가 필요합니다. <code>gen dts</code>는 어떤 TypeScript(5, 6, 7.x 네이티브 포트)와도 동작하며, 프로젝트에서 먼저 찾습니다. 빠져 있으면 무엇을 설치해야 하는지 알려 줍니다.
         </p>
       </div></details>
 
@@ -620,8 +619,8 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code>(타입, <code>--client</code>, 실제 라우터를 갖춘 <code>--handlers</code>), <code>glyph gen dts</code>, <code>glyph gen zod</code>, 그리고 소스에서 전부 새로 고치는 <code>glyph regen</code>: 모든 명령이 커밋되고, 디스크립터를 가지며, 멱등하게 다시 생성되는 Glyph를 출력합니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">하나의 Glyph 이름으로 작성될 두 타입이 있으면 생성기는 컴파일할 수 없는 파일을 만드는 대신 멈춥니다. 충돌하는 모든 원본을 짚고, 아무것도 쓰지 않으며, <code>--rename Source=GlyphName</code>으로 해결합니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code>(타입, <code>--client</code>, 동작하는 라우터를 갖춘 <code>--handlers</code>), <code>glyph gen dts</code>, <code>glyph gen zod</code>, 그리고 소스에서 전부 새로 고치는 <code>glyph regen</code>입니다. 모든 명령이 커밋되고, 디스크립터를 가지며, 멱등하게 다시 생성되는 Glyph를 출력합니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">하나의 Glyph 이름으로 작성될 타입이 둘 있으면 생성기는 멈춥니다. 충돌하는 모든 원본을 짚고, 아무것도 쓰지 않습니다. <code>--rename Source=GlyphName</code>으로 해결합니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">이 선택은 생성된 헤더에 기록되므로 <code>glyph regen</code>이 이를 재현합니다.</span></span></li>
           </ul>
         </section>
@@ -635,7 +634,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-11-21">2026년 11월 21일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.231으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/typed-apis/">
           <span class="dir">&larr; 이전</span>

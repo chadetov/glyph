@@ -402,7 +402,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fhardening%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fhardening%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fhardening%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu sayfanın İngilizce sürümü, bu çeviri yapıldıktan sonra değişti. <a href="/hardening/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -424,7 +423,7 @@
         <p class="eyebrow">Glyph nasıl sağlamlaştırılıyor</p>
         <h1>Ajanlar onu bozmaya çalışıyor, <span class="accent">biz de buldukları her şeyi kayda geçiriyoruz</span>.</h1>
         <p class="lede">
-          Ajanlarınızın onu siz fark etmeden bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz (bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan); uygulamalar geliştirip garantileri bozmaya çalışıyorlar, biz de bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada.
+          Ajanlarınızın onu sessizce bozamayacağını söyleyen bir dilin buna karşı test edilmesi gerekir. Şüpheci mühendis rolüne giren yapay zekâ ajanları çalıştırıyoruz: bıkmış bir React geliştiricisi, her şeye itiraz eden bir backend geliştiricisi, güvenlik odaklı bir saldırgan. Uygulamalar geliştirip garantileri bozmaya çalışıyorlar. Bulduklarını düzeltiyoruz ya da açık bir gap olarak kaydediyoruz. Döngü ve bulduğu şeyler burada.
         </p>
       </header>
 
@@ -432,7 +431,7 @@
       <section>
         <h2 class="group-head"><code>tsc --strict</code>'ten geçen ve Glyph'te derlenmeyen vakalar</h2>
         <p class="group-sub">
-          Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur; böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href="/tr/catches/">yakaladıkları sayfasındaki</a> 37 TypeScript vakasından bu şekilde reddedilen 23 tanesini listeler; Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu geri kalanlar o sayfada. Toplam 43 doğrulanmış vaka var: 37 TypeScript vakası, Glyph'te var olmayan 5 JavaScript tuzağı ve Glyph'in henüz kapatmadığı 1 açık. Glyph bunların 28 tanesini derleme sırasında reddeder (23 TypeScript vakası ve 5 tuzak).
+          Her biri iki dosyadan oluşur: <code>tsc --strict</code> altında temiz tip kontrolünden geçen bir <code>.ts</code> ve aynı programın derlenmeyen Glyph hâli. Bir build kontrolü, <code>scripts/check_catches.py</code>, her birini yeniden çalıştırır ve iki yarıdan biri beklenen davranışı bırakırsa başarısız olur. Böylece sessizce kaybolan bir garanti build'i de beraberinde götürür. Tablo, <a href="/tr/catches/">yakaladıkları sayfasındaki</a> 37 TypeScript vakasından bu şekilde reddedilen 23 tanesini listeler. Geri kalanlar o sayfada: Glyph'in veri geldiğinde kontrol ettiği, uyardığı ya da çalışırken durdurduğu vakalar. Toplam 43 doğrulanmış vaka var: 37 TypeScript vakası, Glyph'te var olmayan 5 JavaScript tuzağı ve Glyph'in henüz kapatmadığı 1 açık. Glyph bunların 28 tanesini derleme sırasında reddeder (23 TypeScript vakası ve 5 tuzak).
         </p>
         <table class="catches-table">
           <thead><tr><th>Glyph'in söyledikleri</th><th>TypeScript'in geçirdikleri</th><th>Dosyalar</th></tr></thead>
@@ -464,7 +463,7 @@
         </table>
 
         <p class="group-sub" style="margin-top:24px">
-          TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar yumuşatılmadı, silindi; <code>catches/README.md</code> her birini ve nedenini listeler.
+          TypeScript tarafından da yakalandığı ortaya çıkan ya da iki yarısı aynı program olmayan vakalar silindi. <code>catches/README.md</code> her birini ve nedenini listeler.
         </p>
         <p class="group-sub">
           Map okuması, anahtar doğru yazılmış olsa bile reddedilir, çünkü bir <code>Record&lt;string, string&gt;</code> hangi anahtarların var olduğu hakkında hiçbir şey söylemez. TypeScript bunu <code>--strict</code>'in açmadığı <code>noUncheckedIndexedAccess</code> ile yakalar. Eksik union durumu da proje benimserse TypeScript'te typescript-eslint'in <code>switch-exhaustiveness-check</code> kuralıyla ya da bir <code>assertNever</code> default'uyla yakalanabilir. Glyph'te bu kontrollerin hiçbiri isteğe bağlı değildir.
@@ -579,7 +578,7 @@
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">İlk temastaki sürtünmeler giderildi</h2>
-        <p class="group-sub">Kötü bir ilk izlenim bırakan ve hiçbir işe yaramayan küçük şeyler.</p>
+        <p class="group-sub">Kötü bir ilk izlenim bırakan küçük şeyler.</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">Düzeltildi</span>
@@ -607,7 +606,7 @@
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">Hâlâ açık olanlar: kayıtta</h2>
-        <p class="group-sub">Sağlamlaştırma, yapılmamış olanı adıyla belirtmek demektir. Bunlar biliniyor ve takip ediliyor, gizlenmiyor.</p>
+        <p class="group-sub">Bunlar biliniyor ve her biri takip ediliyor.</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>Bilerek ertelenen ya da bir tasarım kararı bekleyenler:</strong></p>
           <p style="margin:0;">

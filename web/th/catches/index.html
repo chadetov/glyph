@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>หน้านี้เป็นฉบับแปล ฉบับภาษาอังกฤษคือฉบับอ้างอิง <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28th%29%3A+%2Fth%2Fcatches%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fth%2Fcatches%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcatches%2F%0A%0AWhat+is+wrong%3A%0A">แจ้งปัญหาเกี่ยวกับคำแปล</a></p>
-      <p class="i18n-stale">ฉบับภาษาอังกฤษของหน้านี้มีการเปลี่ยนแปลงหลังจากที่แปลไว้ <a href="/catches/" hreflang="en" data-lang="en">อ่านฉบับภาษาอังกฤษล่าสุด</a></p>
     </div>
     <script>
       (function () {
@@ -1472,7 +1471,7 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="traps">
         <h2 class="group-head">กับดักของ JavaScript 5 ข้อที่ไม่มีใน Glyph</h2>
         <p class="group-sub">
-          กับดักเก่าๆ ที่เอเจนต์ยังเจออยู่เป็นครั้งคราว Glyph ปฏิเสธทุกโปรแกรมในกลุ่มนี้ แต่ไม่ใช่เพราะจับความผิดพลาดได้ ฟีเจอร์ที่เป็นต้นเหตุไม่มีอยู่ในภาษา และมีการบอกชื่อสิ่งที่ใช้แทน
+          กับดักเก่าๆ ที่เอเจนต์ยังเจออยู่เป็นครั้งคราว Glyph ปฏิเสธแต่ละโปรแกรม เพราะฟีเจอร์ที่เป็นต้นเหตุไม่มีอยู่ในภาษา error ระบุสิ่งที่ใช้แทน
         </p>
       <ul class="c-traps">
         <li id="trap-map-parseint"><code>"10,20,30".split(",").map(parseInt)</code> ได้ <code>[10, NaN, NaN]</code> เพราะ <code>map</code> ส่ง index ไปเป็นฐานของตัวเลข Glyph มี <code>number.parse</code> ซึ่งคืนค่าเป็น <code>Result</code> <a class="c-play" href="/playground/#example=trap-map-parseint">เปิดใน Playground</a></li>
@@ -1487,14 +1486,14 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
       <section class="c-section" id="not-yet">
         <h2 class="group-head">สิ่งที่ Glyph ยังจับไม่ได้</h2>
         <p class="group-sub">
-          ช่องโหว่ 1 ข้อที่ Glyph ยังปิดไม่ได้ แต่ละข้อคอมไพล์ผ่านใน Glyph วันนี้ และทำสิ่งที่ผิดแบบเดียวกับใน TypeScript ทุกข้อมีโค้ดสำหรับทำซ้ำอยู่ใน <code>catches/</code> และมีหมายเลข gap ที่ยังเปิดอยู่ gate จะ fail เมื่อมีการแก้ลงมา รายการจึงอยู่นานกว่าช่องโหว่ไม่ได้
+          ช่องโหว่ 1 ข้อที่ Glyph ยังไม่ได้ปิด แต่ละข้อคอมไพล์ผ่านใน Glyph วันนี้ และทำสิ่งที่ผิดแบบเดียวกับใน TypeScript ทุกข้อมีโค้ดสำหรับทำซ้ำอยู่ใน <code>catches/</code> และมีหมายเลข gap ที่ยังเปิดอยู่ เมื่อมีการแก้ลงมา gate จะ fail จนกว่ารายการจะย้าย
         </p>
       <ul class="c-gaps">
         <li><code>input + 1</code> บนสตริงที่คืนค่าเป็นตัวเลข ถูกจับได้เฉพาะในขั้นตอน <code>tsc</code> ไม่ใช่โดยตัวตรวจของ Glyph เอง เอดิเตอร์และเครื่องมือของเอเจนต์จึงพลาดไป <span>G382</span></li>
       </ul>
 
         <p class="group-sub c-after">
-          logic error เป็นกลุ่มที่ใหญ่ที่สุดในทุกงานศึกษาเกี่ยวกับโค้ดที่เอเจนต์เขียน และไม่มี type checker ตัวไหนมองเห็น: สูตรที่ผิด หรืองานที่อ่านโจทย์ผิด คอมไพล์ผ่านใน Glyph เหมือนที่ผ่านใน TypeScript
+          logic error เป็นกลุ่มที่ใหญ่ที่สุดในทุกงานศึกษาเกี่ยวกับโค้ดที่เอเจนต์เขียน และไม่มี type checker ตัวไหนมองเห็น สูตรที่ผิดหรืองานที่อ่านโจทย์ผิดคอมไพล์ผ่านใน Glyph เหมือนที่ผ่านใน TypeScript
         </p>
         <p class="group-sub">
           Glyph มีทางออกฉุกเฉินอยู่ทางเดียวคือ <code>extern_ts</code> สำหรับ TypeScript ที่ Glyph เขียนแทนไม่ได้ มันเป็น keyword ตายตัว <code>grep extern_ts</code> จึงแสดงทุกจุดที่กฎถูกยกเว้น

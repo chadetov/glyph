@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Останутся ли правки агента чистыми, или он переформатирует файл?","item":"https://glyphlang.io/ru/answers/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/diff-stability/#article","headline":"Останутся ли правки агента чистыми, или он переформатирует файл?","description":"В Glyph одна каноническая раскладка и обязательные завершающие запятые, поэтому изменение в одну строку даёт дифф в одну строку. Агент не может спрятать настоящее изменение под шумом переформатирования.","url":"https://glyphlang.io/ru/answers/diff-stability/","inLanguage":"ru","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/diff-stability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/diff-stability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Останутся ли правки агента чистыми, или он переформатирует файл?","item":"https://glyphlang.io/ru/answers/diff-stability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/diff-stability/#article","headline":"Останутся ли правки агента чистыми, или он переформатирует файл?","description":"В Glyph одна каноническая раскладка и обязательные завершающие запятые, поэтому изменение в одну строку даёт дифф в одну строку. Агент не может спрятать настоящее изменение под шумом переформатирования.","url":"https://glyphlang.io/ru/answers/diff-stability/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/diff-stability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/diff-stability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/diff-stability/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Эта страница является переводом. Основной считается английская версия. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ru%29%3A+%2Fru%2Fanswers%2Fdiff-stability%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fru%2Fanswers%2Fdiff-stability%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fdiff-stability%2F%0A%0AWhat+is+wrong%3A%0A">Сообщить о проблеме с переводом</a></p>
-      <p class="i18n-stale">Английская версия этой страницы изменилась после перевода. <a href="/answers/diff-stability/" hreflang="en" data-lang="en">Читать актуальную английскую версию</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Изменение в одну строку всегда даёт <strong>дифф в одну строку</strong>. В Glyph одна каноническая раскладка, поэтому агент <strong>не может похоронить настоящее изменение под стеной переформатирования</strong>.
+        Изменение в одну строку всегда даёт <strong>дифф в одну строку</strong>. В Glyph одна каноническая раскладка, поэтому агент <strong>не может похоронить изменение под стеной переформатирования</strong>.
       </p>
 
       <figure class="ak-hero" id="example-1-trailing-commas-one-item-per-line">
@@ -521,14 +520,14 @@
 
       <h2 class="ak-h" id="why-it-matters">Почему это важно<a class="ak-anchor" href="#why-it-matters" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Когда агент открывает pull request, дифф <em>и есть</em> ревью. Если настоящее исправление в одну строку приходит как переформатирование на 200 строк, никто не видит, что на самом деле изменилось, и именно в этом шуме проскакивает баг.
+        Когда агент открывает pull request, дифф <em>и есть</em> ревью. Если исправление в одну строку приходит как переформатирование на 200 строк, никто не видит, что изменилось, и баг проскакивает в шуме.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Стабильность диффов значит, что дифф показывает изменение и <strong>ничего, кроме изменения</strong>.</p></div>
       <p class="ak-lede">Основную работу делают два правила. Вот каждое из них в виде диффа, который вы бы проверяли.</p>
 
       <h2 class="ak-h" id="trailing-commas">Завершающие запятые, один элемент на строку<a class="ak-anchor" href="#trailing-commas" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Завершающие запятые <strong>обязательны</strong>, а список, который не помещается в одну строку, раскладывается по одному элементу на строку, а не переупаковывается, поэтому вставка, удаление или перестановка элемента никогда не задевают соседей.
+        Завершающие запятые <strong>обязательны</strong>, а список, который не помещается в одну строку, раскладывается по одному элементу на строку. Поэтому вставка, удаление или перестановка элемента никогда не задевают соседей.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>То же верно для полей записей, параметров, веток match и импортов.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>У порога есть цена: переименование, из-за которого вызов вылезает за 100 столбцов, разворачивает весь список аргументов по одному на строку.</p></div>
@@ -546,11 +545,11 @@
    email: <span class="t">string</span>,
  }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Поскольку раскладка фиксирована, два разных агента, правящих один файл, дают <strong>побайтно одинаковое</strong> форматирование: никакой переразбивки, никакого шума «мой форматтер против твоего» и чистый <code>git blame</code>, который указывает на коммит, действительно изменивший строку, а не на тот, что её переформатировал.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Поскольку раскладка фиксирована, два разных агента, правящих один файл, дают <strong>побайтно одинаковое</strong> форматирование, а <code>git blame</code> указывает на коммит, который изменил строку.</p></div>
 
       <h2 class="ak-h" id="one-canonical-layout-so-does-the-formatter-move-my-comments">Раскладка одна, но не двигает ли форматтер мои комментарии?<a class="ak-anchor" href="#one-canonical-layout-so-does-the-formatter-move-my-comments" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Раньше двигал, и это был баг, который стоит назвать. Теперь правило такое: комментарий выводится над тем элементом, над которым был написан, внутри тела записи, списка вариантов union, литерала массива или объекта, списка аргументов или параметров и <code>match</code>.
+        Раньше двигал, и это был баг. Теперь правило такое: комментарий выводится над тем элементом, над которым был написан, внутри тела записи, списка вариантов union, литерала массива или объекта, списка аргументов или параметров и <code>match</code>.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">как сползали комментарии и приложение, на котором это выяснилось</span></summary><div class="body">
         <p>
@@ -596,7 +595,7 @@
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>А конструкция с комментарием внутри всегда принимает форму «один элемент на строку» при любом размере, чтобы комментарию было над чем стоять. Так что <code>type Shape = { w: int, h: int }</code> по-прежнему сворачивается в одну строку, но как только вы документируете <code>h</code>, запись остаётся развёрнутой.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">почему это считается ошибкой корректности</span></summary><div class="body">
         <p>
-          Почему это считается ошибкой корректности, а не косметикой: ничего не падало. Сборка завершалась с кодом 0, <code>tsc</code> проходил, а испорченный вывод сам был неподвижной точкой, так что <code>glyph fmt --check</code> в CI был зелёным на файле, комментарии которого теперь утверждали неправду. Это тот же класс сбоев, ради устранения которого существует Glyph, только в форматтере, а не в системе типов.
+          Это считается ошибкой корректности, потому что ничего не падало. Сборка завершалась с кодом 0, <code>tsc</code> проходил, а испорченный вывод сам был неподвижной точкой, так что <code>glyph fmt --check</code> в CI был зелёным на файле, комментарии которого теперь утверждали неправду. Это тот класс сбоев, ради устранения которого существует Glyph, на этот раз в форматтере.
         </p>
       </div></details>
 
@@ -606,7 +605,7 @@
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3C3.8 4.5 3 6.2 3 8s.8 3.5 2.5 5M10.5 3c1.7 1.5 2.5 3.2 2.5 5s-.8 3.5-2.5 5"/></svg></span><b>Тела веток</b>Теперь принтер берёт в скобки тело ветки, чей самый левый токен это <code>{</code>, который при повторном разборе стал бы блоком, то есть пустой объект и всё, что на нём построено (<code>({}).size</code> возвращается как <code>({}.size)</code>).</li>
-        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Фаззер</b>Теперь фаззер разбирает отформатированный файл и сравнивает дерево с исходным, так что раскладка, меняющая смысл файла, падает на первом же проходе, а не ждёт, пока кто-то заметит.</li>
+        <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.1l1.6 1.6 2.9-3.1"/></svg></span><b>Фаззер</b>Теперь фаззер разбирает отформатированный файл и сравнивает дерево с исходным, так что раскладка, меняющая смысл файла, падает на первом же проходе.</li>
       </ul>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">пустая запись, из-за которой сборка перестала проходить</span></summary><div class="body">
         <p>
@@ -629,7 +628,7 @@
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает</h3>
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Обязательные завершающие запятые, списки по одному элементу на строку и единственная каноническая раскладка <code>glyph fmt</code>, без потерь при круговом преобразовании и идемпотентная, с форматированием при сохранении в редакторе.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph fmt</code> никогда не переносит комментарий туда, где ему не место.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph fmt</code> оставляет каждый комментарий на своём месте.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Комментарии остаются над тем элементом, над которым были написаны</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
                 <p>Комментарии остаются над тем элементом, над которым были написаны, в том числе внутри записи, литерала, списка аргументов, <code>match</code>, между операндами оператора и между шагами цепочки методов, которая тогда раскладывается по одному шагу на строку с точкой в начале.</p>
@@ -648,16 +647,16 @@
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Комментарий, которому в раскладке негде стоять, отклоняется, а не переносится</span><span class="chip code">E0500</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>Комментарий там, где раскладке некуда его поставить, например внутри индекса, после аргументов вызова посреди цепочки или перед операндом <code>!</code> или <code>await</code>, больше не переносится: <code>glyph fmt</code> отказывается форматировать файл, оставляет его как был и называет строку и место, куда поставить комментарий, а <code>glyph check</code> сообщает то же самое как предупреждение E0500.</p>
+                <p>Комментарий там, где раскладке некуда его поставить (внутри индекса, после аргументов вызова посреди цепочки или перед операндом <code>!</code> или <code>await</code>), останавливает <code>glyph fmt</code>. Он отказывается форматировать файл, оставляет его как был и называет строку и место, куда поставить комментарий. <code>glyph check</code> сообщает то же самое как предупреждение E0500.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Комментарий между атрибутами JSX или между полями паттерна объекта тоже отклоняется, хотя раскладка по одному на строку могла бы его разместить; эти раскладки в списке задач.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кроме того, у принтера пока нет правила для разбивки длинной цепочки методов или <code>+</code>, поэтому слишком длинная цепочка вместо этого разбивает самый внутренний список аргументов, а это неправильное место.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Кроме того, у принтера пока нет правила для разбивки длинной цепочки методов или <code>+</code>, поэтому слишком длинная цепочка разбивает самый внутренний список аргументов. Это неправильное место.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Ещё мы строим бенчмарк размера диффов на тех же правках в TypeScript, чтобы этот принцип стал числом, которое можно проверить.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-11-21">21 ноя 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.231 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/verifiability/">
           <span class="dir">&larr; Назад</span>

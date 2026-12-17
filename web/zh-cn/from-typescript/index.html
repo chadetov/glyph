@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/from-typescript/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"从 TypeScript 迁移过来","item":"https://glyphlang.io/zh-cn/from-typescript/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/from-typescript/#article","headline":"从 TypeScript 迁移过来 · Glyph 里有哪些变化","description":"Glyph 读起来几乎和 TypeScript 一样，并编译成 TypeScript。变化在于：少量语法差异，没有 any、as 和 !，只有一个可以 grep 到的逃生口，以及 npm 的用法。","url":"https://glyphlang.io/zh-cn/from-typescript/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/from-typescript/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/from-typescript/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"从 TypeScript 迁移过来","item":"https://glyphlang.io/zh-cn/from-typescript/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/from-typescript/#article","headline":"从 TypeScript 迁移过来 · Glyph 里有哪些变化","description":"Glyph 读起来几乎和 TypeScript 一样，并编译成 TypeScript。变化在于：少量语法差异，没有 any、as 和 !，只有一个可以 grep 到的逃生口，以及 npm 的用法。","url":"https://glyphlang.io/zh-cn/from-typescript/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/from-typescript/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/from-typescript/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/from-typescript/" />
@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Ffrom-typescript%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Ffrom-typescript%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Ffrom-typescript%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/from-typescript/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -538,7 +537,7 @@
           Glyph 这一半更长，主要因为每个分支都是一个单独的元素。<code>&lt;match&gt;</code> 必须覆盖所有值：在这里去掉 <code>&lt;case else&gt;</code>，构建就会以 <code>E0218</code> 停下。对 union 来说，它必须覆盖每个变体（<code>E0200</code>），多出来的行数正是在这里值回成本：<a href="/zh-cn/answers/react/">能和 React 一起用吗？</a> 里有一个例子，包括 hooks 和 Context。
         </p>
         <p>
-          编辑器支持和调试各有专门的回答：<a href="/zh-cn/answers/tooling/">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href="/zh-cn/answers/debugging/">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>glyph build --watch</code> 会在你每次保存 <code>.glyph</code> 文件时重新构建 TypeScript。导入这份输出的 Vite 开发服务器在每次重新构建后会整页刷新，而不是热替换组件，所以组件状态会重置；你自己的 <code>.tsx</code> 文件仍然有 Vite 的热重载。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。
+          编辑器支持和调试各有专门的回答：<a href="/zh-cn/answers/tooling/">工具的回答</a> 介绍语言服务器和 VS Code 扩展，<a href="/zh-cn/answers/debugging/">调试的回答</a> 介绍映射回 <code>.glyph</code> 文件的 source map。开发时，<code>glyph build --watch</code> 会在你每次保存 <code>.glyph</code> 文件时重新构建 TypeScript。导入这份输出的 Vite 开发服务器在每次重新构建后会整页刷新，所以组件状态会重置。你自己的 <code>.tsx</code> 文件仍然有 Vite 的热重载。请把输出写到 Vite 的构建目录（默认是 <code>dist/</code>）之外，因为它的开发服务器不监视那个目录。
         </p>
       </div>
 
@@ -582,10 +581,10 @@
 
       <div class="detail">
         <p>
-          原因是规范中的决策 D3：对值做分支只用一种结构，所以读、写、搜索时都只有一种形式。从分支中得出的值总是来自 <code>match</code>，其结果类型由 Glyph 自己的检查器推导，而不是交给 <code>tsc</code>。对联合类型来说，正是这个结构必须覆盖每一种情况（<code>E0200</code>）。对布尔值来说收益不大，因为 <code>false =&gt; {}</code> 和省略 <code>else</code> 表达的意思一样。
+          原因是规范中的决策 D3：对值做分支只用一种结构，所以读、写、搜索时都只有一种形式。从分支中得出的值总是来自 <code>match</code>，其结果类型由 Glyph 自己的检查器推导。对联合类型来说，正是这个结构必须覆盖每一种情况（<code>E0200</code>）。对布尔值来说收益不大，因为 <code>false =&gt; {}</code> 和省略 <code>else</code> 表达的意思一样。
         </p>
         <p>
-          这是有代价的。一行三元表达式会变成四行 <code>match</code>，按条件提前返回会变成带一个空分支的 <code>match</code>，而这也是 TypeScript 读者第一眼会觉得别扭的地方。规范把这种啰嗦记为一项可接受的代价。硬要写 <code>if</code> 会得到错误 <code>E0006</code>，其帮助信息会给出 <code>match</code> 写法；三元运算符是 <code>E0013</code>，帮助信息相同。
+          这是有代价的。一行三元表达式会变成四行 <code>match</code>。按条件提前返回是带一个空分支的 <code>match</code>。这也是 TypeScript 读者第一眼会觉得别扭的地方。规范把这种啰嗦记为一项可接受的代价。硬要写 <code>if</code> 会得到错误 <code>E0006</code>，其帮助信息会给出 <code>match</code> 写法；三元运算符是 <code>E0013</code>，帮助信息相同。
         </p>
 
         <h2 class="block-label" id="the-tax-you-already-pay">你已经在付的代价<a class="h-anchor" href="#the-tax-you-already-pay" aria-label="链接到本节">#</a></h2>

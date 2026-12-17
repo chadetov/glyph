@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能处理二进制数据吗，还是一切都是字符串？","item":"https://glyphlang.io/zh-cn/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/binary/#article","headline":"能处理二进制数据吗，还是一切都是字符串？","description":"std/bytes 为 Glyph 提供不可变的字节序列，以及会拒绝格式错误输入的 hex、base64 和 base32 编解码器，还有基于字节的文件 I/O 和 HMAC。","url":"https://glyphlang.io/zh-cn/answers/binary/","inLanguage":"zh-Hans","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"能处理二进制数据吗，还是一切都是字符串？","item":"https://glyphlang.io/zh-cn/answers/binary/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/binary/#article","headline":"能处理二进制数据吗，还是一切都是字符串？","description":"std/bytes 为 Glyph 提供不可变的字节序列，以及会拒绝格式错误输入的 hex、base64 和 base32 编解码器，还有基于字节的文件 I/O 和 HMAC。","url":"https://glyphlang.io/zh-cn/answers/binary/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/binary/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/binary/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/binary/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fbinary%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fbinary%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fbinary%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/answers/binary/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -535,7 +534,7 @@
 
       <h2 class="ak-h" id="why-it-matters">为什么这很重要<a class="ak-anchor" href="#why-it-matters" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        在 0.1.78 之前，标准库的每个边界都是字符串进、字符串出，所以既读不了 PNG，也没法给 HMAC 一个真正的密钥。两个各自独立编写的应用，一个 PNG 读取器和一个身份验证器，在同一周卡在了这里。两者都无法在语言内部绕过去。
+        在 0.1.78 之前，标准库的每个边界都是字符串进、字符串出，所以既读不了 PNG，也没法给 HMAC 一个原始密钥。两个各自独立编写的应用，一个 PNG 读取器和一个身份验证器，在同一周卡在了这里。两者都无法在语言内部绕过去。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>当作文本读取的文件</b>PNG 的第一个字节是 <code>0x89</code>，它单独出现时不是合法的 UTF-8。把这个文件当文本读取，解码器无法理解的每个字节都会变成 U+FFFD，所以文件在你的程序看到之前就已经损坏了，而且没有任何报错。</li>
@@ -581,11 +580,11 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
 
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">每个编解码器拒绝什么</span></summary><div class="body">
         <p>
-          每个编解码器都是自己实现的，而不是委托给 <code>Buffer</code>，所以 hex、base64、base64url 和 base32 都会拒绝字母表之外的字符、短到无法编码一个完整字节的末尾分组，以及携带了超出数据末尾的位的最后一个字符。<code>to_text</code> 会扫描找出第一个不可能属于合法 UTF-8 序列的字节，所以你得到的是一个位置，而不只是一个结论。<code>from_array</code> 出于同样的原因拒绝 0..255 之外的任何值：悄悄执行 <code>&amp; 0xff</code> 会把 256 变成 0，把笔误变成数据。
+          每个编解码器都是手写的，所以 hex、base64、base64url 和 base32 都会拒绝字母表之外的字符、短到无法编码一个完整字节的末尾分组，以及携带了超出数据末尾的位的最后一个字符。<code>to_text</code> 会扫描找出第一个不可能属于合法 UTF-8 序列的字节，所以你会得到一个位置。<code>from_array</code> 出于同样的原因拒绝 0..255 之外的任何值：悄悄执行 <code>&amp; 0xff</code> 会把 256 变成 0，把笔误变成数据。
         </p>
       </div></details>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        自己实现编解码器还带来了一个原本没打算要的好处。这个模块完全不使用任何宿主 API，只用 <code>Uint8Array</code>、<code>TextEncoder</code> 和 <code>TextDecoder</code>，所以只用到 <code>std/bytes</code> 的打包产物也能在 Web Worker 中运行。
+        手写编解码器还带来一个附带的好处。这个模块完全不使用任何宿主 API，只用 <code>Uint8Array</code>、<code>TextEncoder</code> 和 <code>TextDecoder</code>，所以只用到 <code>std/bytes</code> 的打包产物也能在 Web Worker 中运行。
       </p></div>
 
       <h2 class="ak-h" id="which-hmac-you-pick-changes-the-answer">选哪种 HMAC 会改变结果<a class="ak-anchor" href="#which-hmac-you-pick-changes-the-answer" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -622,12 +621,12 @@ buf.toString(<span class="s">"utf8"</span>)            <span class="c">// U+FFFD
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">十六进制字面量仍然无法解析，这让用十进制写的 256 项 CRC32 表很难读。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/websocket</code> 仍然把二进制帧解码为 UTF-8 文本；它需要的类型现在已经有了，接下来就处理帧。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>std/encoding</code> 中较早的六个字符串到字符串的函数遇到格式错误的输入仍然不报错，所以凡是必须正确的地方，都请使用 <code>std/bytes</code> 的编解码器。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这些编解码器用 TypeScript 编写，而不是委托给 Node 的 <code>Buffer</code>，正因如此它们才能在 Web Worker 中运行；处理 1 MB 数据时，它们比平台实现慢 1 到 35 倍。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这些编解码器用 TypeScript 编写，不依赖 Node 的 <code>Buffer</code>，因此能在 Web Worker 中运行。处理 1 MB 数据时，它们比平台实现慢 1 到 35 倍。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">编码一个密钥或令牌，两者的开销都小到无法测量；如果你要处理几十 MB 的数据，性能指南里有对比表。</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.231 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/long-running/">
           <span class="dir">&larr; 上一篇</span>

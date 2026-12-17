@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"これは本物の言語か、それとも穴だらけのおもちゃか","item":"https://glyphlang.io/ja/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/language/#article","headline":"これは本物の言語か、それとも穴だらけのおもちゃか","description":"モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。","url":"https://glyphlang.io/ja/answers/language/","inLanguage":"ja","dateModified":"2026-12-12","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"これは本物の言語か、それとも穴だらけのおもちゃか","item":"https://glyphlang.io/ja/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/language/#article","headline":"これは本物の言語か、それとも穴だらけのおもちゃか","description":"モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。","url":"https://glyphlang.io/ja/answers/language/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -414,7 +414,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Flanguage%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Flanguage%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Flanguage%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">このページの英語版は、翻訳後に更新されています。 <a href="/answers/language/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -483,7 +482,7 @@
       </nav>
 
       <p class="short-answer">
-        Glyph には、実際のコードベースで必要になるものがあります。<strong>モジュールの可視性</strong>、ジェネリクスを制約する<strong>インターフェース</strong>、後始末のための <strong>defer</strong>、そして<strong>並行処理</strong>のヘルパーです。JavaScript に頼っている部分は、そうでないふりをせずにそう書いてあります。
+        Glyph には、実際のコードベースで必要になるものがあります。<strong>モジュールの可視性</strong>、ジェネリクスを制約する<strong>インターフェース</strong>、後始末のための <strong>defer</strong>、そして<strong>並行処理</strong>のヘルパーです。JavaScript に頼っている部分は、そう明記しています。
       </p>
 
       <figure class="ak-hero" id="see-it">
@@ -493,7 +492,7 @@
 
 <span class="dim">fn</span> validate(cents: <span class="t">int</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">int</span>, <span class="t">string</span>&gt; { ... }  <span class="cm"># module-private; importing it elsewhere is an error</span></pre>
         </div>
-        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>宣言は <code>pub</code> を付けるまでモジュール内で非公開です。そのため公開されている面は一度の検索（<code>grep '^pub'</code>）でわかり、ヘルパーがうっかり漏れることはありません。</span></figcaption>
+        <figcaption><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><span>宣言は <code>pub</code> を付けるまでモジュール内で非公開です。そのため公開されている面は一度の検索（<code>grep '^pub'</code>）でわかります。</span></figcaption>
       </figure>
 
       <nav class="ak-toc" aria-label="このページの内容">
@@ -526,7 +525,7 @@
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span><b>後始末</b>どの終了経路でもファイルハンドルを解放できるか。</li>
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5l5.5 3L8 8.5 2.5 5.5z"/><path d="M2.5 8.5L8 11.5l5.5-3"/></svg></span><b>並行性</b>2 つの処理を同時に走らせて両方を待てるか。</li>
       </ul>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph はこの 4 つに答えています。しかも、意図的に捨てたアノテーション中心の方向を蒸し返すことなく答えています。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Glyph はこの 4 つに答えています。</p></div>
 
       <h2 class="ak-h" id="interfaces">インターフェースでジェネリクスを制約する<a class="ak-anchor" href="#interfaces" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
@@ -545,7 +544,7 @@
 
       <h2 class="ak-h" id="defer"><code>defer</code> と構造化並行性<a class="ak-anchor" href="#defer" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        <code>defer</code> は、ブロックを抜けるときにどの経路でも後始末を実行します。早期 return でも、エラーが投げられた場合でもです。また <code>std/task</code> は、切り離された Promise を放置するのではなく、並行処理を 1 つのライフタイムにまとめて待ち合わせます。
+        <code>defer</code> は、ブロックを抜けるときにどの経路でも後始末を実行します。早期 return でも、エラーが投げられた場合でもです。また <code>std/task</code> は、並行処理を 1 つのライフタイムにまとめて待ち合わせます。
       </p>
       <div class="code">
         <span class="cap">defer と構造化並行性</span>
@@ -561,14 +560,14 @@
 
       <h2 class="ak-h" id="javascript">JavaScript から受け継ぐもの<a class="ak-anchor" href="#javascript" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Glyph は TypeScript にコンパイルされ JavaScript エンジンで動くため、評価順序、ミューテーションにおける参照のセマンティクス、シングルスレッドでガベージコレクションのあるモデルを引き継ぎます。仕様はこれらを、あとで気づくものではなく保証として明記しています。
+        Glyph は TypeScript にコンパイルされ JavaScript エンジンで動くため、評価順序、ミューテーションにおける参照のセマンティクス、シングルスレッドでガベージコレクションのあるモデルを引き継ぎます。仕様はこれらを保証として明記しています。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>違うのは等価性です。<code>==</code> は値を比較し、レコードはフィールドごとに比べます。一方 JavaScript の <code>===</code> は参照を比較します。</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>手動メモリ管理や GC のないモデルはロードマップにありません。TypeScript にトランスパイルする言語の範囲外です。</p></div>
 
       <h2 class="ak-h" id="there-s-no-if-so-match-has-to-carry-everything"><code>if</code> がないので、<code>match</code> がすべてを担う<a class="ak-anchor" href="#there-s-no-if-so-match-has-to-carry-everything" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        網羅性の話を聞いた TypeScript 開発者が最初に聞くのは、<code>match</code> が本当に汎用の条件分岐なのか、それともユニオンを分解する便利な書き方にすぎないのか、ということです。答えは前者で、それを示すのが代入です。
+        網羅性の話を聞いた TypeScript 開発者が最初に聞くのは、<code>match</code> が汎用の条件分岐なのか、それともユニオンを分解する便利な書き方にすぎないのか、ということです。答えは前者で、それを示すのが代入です。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>let</code> や <code>mut</code> の値全体になっている <code>match</code> は、文が受け取れるものなら何でも受け取れます。アームはブロックにでき、<code>await</code> でき、外側のループから <code>break</code> でき、代入先の束縛を読むこともできます。最後のものを使えば、<code>if</code> なしでループを通して状態を畳み込めます。</p></div>
       <div class="code">
@@ -614,20 +613,20 @@
           0.1.90 までは、フィールドの位置には名前しか書けませんでした。名前を変えることはできても、それだけでした。そこでタグをマッチさせるとコンパイルエラーになり、入れ子のコンストラクタはパーサーが扱えませんでした。回避策はすべてのフィールドを束縛して、階層ごとに入れ子の <code>match</code> を書くことで、赤黒木のリバランスのようなものでは別のプログラムになってしまいます。アームがケースと対応しなくなり、各階層で上の束縛を引き回すことになります。
         </p>
       </div></details>
-      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>書く前に知っておくべき帰結が 1 つあります。値を検査するフィールドは失敗しうるので、そのアームはもうバリアントを網羅したとは数えられません。<code>Node</code> のアームが <code>Node({ color: Red, ... })</code> だけの match は、兄弟のアームか <code>else</code> が残りを引き受けるまで、網羅的でないと報告されます。</p></div>
+      <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>値を検査するフィールドは失敗しうるので、そのアームはもうバリアントを網羅したとは数えられません。<code>Node</code> のアームが <code>Node({ color: Red, ... })</code> だけの match は、兄弟のアームか <code>else</code> が残りを引き受けるまで、網羅的でないと報告されます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">なぜ catch-all を求めるのか、そして配列の位置</span></summary><div class="body">
         <p>
           チェッカーが網羅性を証明するのはタグの集合についてであって、フィールドの直積についてではないので、<code>Red</code> のアームと <code>Black</code> のアームを合わせれば <code>Node</code> を網羅する、とは判断しません。catch-all を求めるのは、実行時に match が末尾から抜け落ちることを許さない解釈です。数えるバリアントがまったくない場合も同じです。どのアームもフィールドを検査する、素のレコードに対する match には、後ろに <code>else</code> が必要です。
         </p>
         <p>
-          意外かもしれない影響が 1 つ、配列の位置に及びます。以前はアーム全体としての <code>[Black]</code> が任意の 1 要素配列にマッチするとみなされていたので、それに頼った match は網羅的と認定され、<code>[Red]</code> でもそのアームに入っていました。ここでも PascalCase の要素はバリアントの参照なので、そうした match は今、長さ 1 の配列に対して <code>E0208</code> になります。要素を束縛して、それ自体を match してください。下の変換処理はまだ古いままで、検査の側が先に提供されたのはそのためです。
+          これは配列の位置にも及びます。以前はアーム全体としての <code>[Black]</code> が任意の 1 要素配列にマッチするとみなされていました。そのため、それに頼った match は網羅的と認定され、<code>[Red]</code> でもそのアームに入っていました。ここでも PascalCase の要素はバリアントの参照なので、そうした match は今、長さ 1 の配列に対して <code>E0208</code> になります。要素を束縛して、それ自体を match してください。下の変換処理はまだ古いままです。検査の側が先に出荷されたのはそのためです。
         </p>
       </div></details>
       <div class="ak-chips"><span class="chip code">E0208</span></div>
 
       <h2 class="ak-h" id="and-the-compiler-knows-what-the-match-produced">そしてコンパイラは <code>match</code> が何を生んだかを知っている<a class="ak-anchor" href="#and-the-compiler-knows-what-the-match-produced" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        次の質問が、これが本当に役に立つかどうかを決めます。分岐から値を束縛したとき、Glyph はその型を知っているのか、それとも肩をすくめて後で <code>tsc</code> に任せるのか。今は <code>match</code> はアームの型が一致すればその型を取り、<code>T.parse</code> は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> を返すと分かっています。これは実際のコードの多くが分岐する形です。
+        次の質問が、これが本当に役に立つかどうかを決めます。分岐から値を束縛したとき、Glyph はその型を知っているのか、それとも肩をすくめて後で <code>tsc</code> に任せるのか。今は <code>match</code> はアームの型が一致すればその型を取ります。<code>T.parse</code> は <code>Result&lt;T, Array&lt;Issue&gt;&gt;</code> を返すと分かっています。これは多くのコードが分岐する形です。
       </p>
       <div class="code">
         <span class="cap">割り勘アプリより：アノテーションなしで、<code>i</code> は number</span>
@@ -649,10 +648,10 @@
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">気づかれずにおかしくなっていたことと、型の合流の仕組み</span></summary><div class="body">
         <p>
-          どちらの半分も、以前は気づかれずにおかしくなっていたものです。このループは <code>wire.expenses.entries()</code> を出力します。反復対象の型が unknown のときは代わりに <code>Object.entries(...)</code> を出力し、<code>i</code> は<em>文字列</em> <code>"0"</code> になります。これは正しい TypeScript なのでビルドはきれいに通り、プログラムは <code>1:a</code> のつもりで <code>01:a</code> と出力していました。また <code>wire.expensez</code> は今、生成された TypeScript 上の <code>TS2339</code> ではなく、<code>.glyph</code> の行で Glyph から <code>[E0210] type WireLedger has no field expensez</code> として報告されます。
+          どちらの半分も、以前は気づかれずにおかしくなっていたものです。このループは <code>wire.expenses.entries()</code> を出力します。反復対象の型が unknown のときは代わりに <code>Object.entries(...)</code> を出力し、<code>i</code> は<em>文字列</em> <code>"0"</code> になります。これは正しい TypeScript なのでビルドはきれいに通り、プログラムは <code>1:a</code> のつもりで <code>01:a</code> と出力していました。また <code>wire.expensez</code> は今、<code>.glyph</code> の行で Glyph から <code>[E0210] type WireLedger has no field expensez</code> として報告されます。
         </p>
         <p>
-          型の合流は先頭での等価性です。<code>return</code> で終わるアームは投票せず、型が食い違うアームがあれば結果は以前と同じく unknown のままです。1 段深く見るのは型引数だけなので、<code>None =&gt; []</code> は <code>match</code> 全体を台無しにせず <code>Array&lt;string&gt;</code> のアームと一致し、その後のループも number を束縛します。<code>record.get</code> に対する同じ連鎖も同じ理由で動きます。<code>std/record</code> の 6 つの関数はすべて、渡したレコードから値の型を引き継ぎます。このスニペットは <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a> からのもので、この変更で不要になったアノテーションが付いていました。
+          型の合流は先頭での等価性です。<code>return</code> で終わるアームは投票しません。型が食い違うアームがあれば、結果は以前と同じく unknown のままです。1 段深く見るのは型引数だけなので、<code>None =&gt; []</code> は <code>Array&lt;string&gt;</code> のアームと一致し、その後のループも number を束縛します。<code>record.get</code> に対する同じ連鎖も同じ理由で動きます。<code>std/record</code> の 6 つの関数はすべて、渡したレコードから値の型を引き継ぎます。このスニペットは <a href="https://github.com/chadetov/glyph/blob/main/examples/apps/settle/main.glyph"><code>examples/apps/settle/main.glyph</code></a> からのもので、この変更で不要になったアノテーションが付いていました。
         </p>
       </div></details>
 
@@ -680,7 +679,7 @@
 
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code> は自分で書く必要があるか<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        実際のプログラムで最初にぶつかる穴は、型システムの機能ではありません。<code>string.slice</code> を使おうとしたら何もない、というものです。
+        プログラムで最初にぶつかる穴は、型システムにはありません。<code>string.slice</code> を使おうとしたら何もない、というものです。
       </p>
       <div class="code">
         <span class="cap">追加されたもの</span>
@@ -710,12 +709,12 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </ul>
       <h3 class="ak-h3" id="fold"><code>fold</code> が重要な理由<a class="ak-anchor" href="#fold" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        <code>fold</code> は、タイプ量を減らすのではなく柱の 1 つを支えるものです。<code>mut</code> は状態が変わるすべての場所を grep できる形で記録したものですが、fold がないと、<code>grep mut</code> はレビュアーが気にするものを何も変更しない数え上げのループだらけになります。
+        <code>fold</code> は柱の 1 つを支えるものです。<code>mut</code> は状態が変わるすべての場所を grep できる形で記録したものです。fold がないと、<code>grep mut</code> はレビュアーが気にするものを何も変更しない数え上げのループだらけになります。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>手書きの実装を削除したことで、<code>examples/apps/</code> の変更箇所は 192 から 161 になりました。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">書き換えをどう確認したか</span></summary><div class="body">
         <p>
-          この書き換えはレビューではなく出力で確認しました。7 つのアプリすべてを固定の入力で書き換えの前後に実行し、標準出力、終了コード、HTTP レスポンスの 26 ファイルがすべてバイト単位で一致しました。
+          この書き換えは出力で確認しました。7 つのアプリすべてを固定の入力で書き換えの前後に実行し、標準出力、終了コード、HTTP レスポンスの 26 ファイルがすべてバイト単位で一致しました。
         </p>
       </div></details>
 
@@ -736,7 +735,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       </div></details>
       <h3 class="ak-h3" id="fs-errors">失敗には名前がある<a class="ak-anchor" href="#fs-errors" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        失敗の側はもっと大きく変わりました。今は、プログラムが実際に回復処理を行う 5 種類に名前があり、名前のない errno は <code>Other</code> の末尾にそのまま入ります。
+        失敗の側はもっと大きく変わりました。今は、プログラムが回復処理を行う 5 種類に名前があり、名前のない errno は <code>Other</code> の末尾にそのまま入ります。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>チェッカーはこの分類が閉じていることを知っているので、<code>err.kind</code> に対する <code>match</code> は、自分で宣言したユニオンと同じ基準で検査されます。6 つすべてを扱えば <code>else</code> は要らず、1 つ漏らせば <code>fs.ErrorKind</code> を名指しした <code>E0200</code> でビルドが失敗します。</p></div>
       <div class="ak-chips"><span class="chip code">E0200</span><span class="chip code">E0210</span></div>
@@ -768,7 +767,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
           <code>FsError.kind</code> は <code>{ tag: string }</code> で、分類は <code>NotFound</code> だけでした。そのため「そのパスはディレクトリだ」と「そのパスが存在しない」を区別するには errno の文字列を比較する必要がありました。
         </p>
         <p>
-          <code>fs.FsError</code> と <code>fs.FileInfo</code> のフィールドも検査されるので、<code>err.mesage</code> は生成された TypeScript に対する <code>tsc</code> のエラーではなく、Glyph のソースに対する <code>E0210</code> になります。
+          <code>fs.FsError</code> と <code>fs.FileInfo</code> のフィールドも検査されるので、<code>err.mesage</code> は Glyph のソースに対する <code>E0210</code> になります。
         </p>
         <p>
           この検査は実際に動いています。上の <code>match</code> から <code>PermissionDenied</code> のアームを消すと、<code>glyph check --no-tsc</code> は <code>E0200</code> で止まります。<code>fs.ErrorKind</code> に対する網羅的でない match で、欠けているバリアントは <code>PermissionDenied</code> です。stdlib のモデルを最初に書いたときは戻り値の型しか扱っていなかったので、このような match はきれいにコンパイルされ、実行時に例外を投げていました。今は <code>fs.FsError</code>、<code>fs.FileInfo</code>、<code>fs.ErrorKind</code> のフィールドとバリアントの形もモデル化されています。
@@ -790,7 +789,7 @@ io.println(<span class="s">"</span><span class="ip">${</span><span class="t">str
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ライブラリ関数を提供することと、回避策がそれより長生きすることは別の話です。そこで、この 4 つを追加した変更で、リンクチェッカーにあったコピーも削除しました。<code>readdirSync</code> の import、2 つの <code>errno</code> 文字列の比較、97 行の手書きスキャナ、そして最初の失敗で止まるプールです。合計 122 行が消えました。</p></div>
       <h3 class="ak-h3" id="measured">測定した 2 つの動作の変化<a class="ak-anchor" href="#measured" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <p class="ak-lede">
-        そのうち 2 つの削除はプログラムの動作を変えたので、その違いは議論ではなく測定で確かめました。
+        そのうち 2 つの削除はプログラムの動作を変えたので、その違いを測定しました。
       </p>
       <ul class="ak-cards">
         <li><span class="ic"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg></span><b>読み取れないディレクトリ</b>読み取れないディレクトリを含むツリーに旧版と新版を向けると、新版は <code>permission denied</code> と出力してそのパスを読めないものとして数えます。旧版は errno が <code>EISDIR</code> かどうかしか聞けなかったので、そのパスをレポートからまるごと落としていました。</li>
@@ -843,14 +842,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">Glyph が普通の関数と非同期関数をどう区別するか</span></summary><div class="body">
         <p>
-          Glyph は <code>tsc</code> に任せず、自分で両者を区別します。非同期関数が期待される場所に普通の関数を渡すと、return では <code>E0204</code>、呼び出しの引数では <code>E0211</code> になり、メッセージには両方の側が示されます。
+          Glyph は自分で両者を区別します。非同期関数が期待される場所に普通の関数を渡すと、return では <code>E0204</code>、呼び出しの引数では <code>E0211</code> になり、メッセージには両方の側が示されます。
         </p>
       </div></details>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>判定しないのは戻り値が <code>void</code> の場合だけで、TypeScript ではそこにどんな関数でも置けます。</p></div>
 
       <h2 class="ak-h" id="a-recursive-type-matched-all-the-way-down">再帰的な型を、最後までマッチする<a class="ak-anchor" href="#a-recursive-type-matched-all-the-way-down" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        ユニオンは自身のペイロードの中で、型パラメータ付きで自分自身を指定でき、match のアームはコンストラクタパターンのフィールドの中に別のコンストラクタパターンを入れ子にできます。この 2 つを組み合わせると、赤黒木のバランス規則は 4 つのアームになります。各アームが書き換える形を正確に示し、その形を検査するのは、上に書かれたコメントではなくコンパイラです。
+        ユニオンは自身のペイロードの中で、型パラメータ付きで自分自身を指定できます。match のアームはコンストラクタパターンのフィールドの中に別のコンストラクタパターンを入れ子にできます。この 2 つを組み合わせると、赤黒木のバランス規則は 4 つのアームになります。各アームは書き換える形を正確に示し、コンパイラがその形を検査します。
       </p>
       <div class="code">
         <span class="cap">4 つの回転ケースのうちの 1 つ</span>
@@ -872,7 +871,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
   }
 }</pre>
       </div>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> がプログラム全体で、すべてのスコアを木に保持し、ログを並べ直すのではなく木を走査して順位、上位 N 件、範囲のクエリに答えるリーダーボードです。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p><code>examples/apps/leaderboard/main.glyph</code> がプログラム全体です。すべてのスコアを木に保持し、木を走査して順位、上位 N 件、範囲のクエリに答えるリーダーボードです。</p></div>
 
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
@@ -935,7 +934,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">名前空間を通して読む非公開の値は、Glyph ではなく <code>tsc</code> のエラーになる</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>可視性が検査されるのは型アノテーションで、名前空間を通して読む値ではありません。<code>helper</code> が非公開のときの <code>lib.helper()</code> は、今も Glyph ではなく <code>tsc</code> のエラーです。</p>
+                <p>可視性は型アノテーションで検査されます。<code>lib.helper()</code> のように名前空間を通して非公開の値を読むのは、今も <code>tsc</code> のエラーです。</p>
               </div></details>
             </li>
           </ul>
@@ -964,16 +963,16 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">チェッカーが型付けできなかった値に対するメンバーや引数の個数は検査されない</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>チェッカーが型付けできなかった値に対するメンバーや呼び出しの引数の個数は、その境界ではまだエラーにならず検査されません。</p>
+                <p>チェッカーが型付けできなかった値に対するメンバーや呼び出しの引数の個数は、その境界ではまだ検査されません。</p>
               </div></details>
             </li>
           </ul>
 
           <p class="ak-st-group">ライブラリ</p>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> や <code>char_at</code> の予定はない</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>string</code> は UTF-16 のコード単位でインデックスし、<code>chars</code> はない</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。これは確定事項です。<code>chars</code> や <code>char_at</code> はなく、追加の予定もありません。返されたサロゲートペアの片割れは、書き出されるその瞬間まで文字のように見えるからです。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。</p>
+                <p>ライブラリの側では、<code>string</code> は <code>len</code> や <code>split</code> が以前からそうであるように UTF-16 のコード単位でインデックスします。<code>string.char_at</code> と <code>string.code_point_at</code> は、あるインデックスから始まるコードポイント全体を返します。インデックスがサロゲートペアの途中にあるときは <code>None</code> を返します。そのため、ペアの片割れを返すアクセサはありません。<code>encoding.hex_encode</code> でエンコードし、16 進数を 2 桁ずつ読んでください。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl"><code>captures_all</code> はオフセットを返さず、<code>fs.read_dir</code> は OS の順序のまま</span></span>
@@ -998,14 +997,14 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">import したユニオンの網羅性検査は、バリアントのペイロードを検査しない</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>import したユニオンの網羅性について、頼る前に知っておくべきことがもう 1 つあります。そのバリアントのペイロードも検査されないので、<code>X</code> がペイロード自身のユニオンのバリアントであるとき、<code>B(X)</code> は欠けている <code>Y</code> を報告せずにすべての <code>B</code> にマッチします。これはジェネリクスとは関係ありません。</p>
+                <p>import したユニオンの網羅性は、そのバリアントのペイロードを検査しません。<code>X</code> がペイロード自身のユニオンのバリアントであるとき、<code>B(X)</code> はすべての <code>B</code> にマッチするので、欠けている <code>Y</code> は報告されません。これはジェネリクスとは関係ありません。</p>
                 <p>フィールドを束縛すること、あるいはペイロードのないタグをフィールドでマッチすることは、どの場合でも動きます。</p>
               </div></details>
             </li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-12">2026年12月12日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.231 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/state/">
           <span class="dir">&larr; 前へ</span>

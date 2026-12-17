@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fhardening%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fhardening%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fhardening%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/hardening/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -428,7 +427,7 @@
         <p class="eyebrow">Glyph 如何加固</p>
         <h1>智能体尝试攻破它，<span class="accent">我们记下它们的发现</span>。</h1>
         <p class="lede">
-          一门声称智能体没法悄悄改坏它的语言，必须经受这方面的检验。我们让 AI 智能体扮演多疑的工程师（一个受够了的 React 开发者、一个爱唱反调的后端工程师、一个专挑安全漏洞的对手），让它们构建应用并尝试打破这些保证，然后修复它们的发现，或者记为未解决的 gap。下面是这个循环，以及它的发现。
+          一门声称智能体没法悄悄改坏它的语言，必须经受这方面的检验。我们让 AI 智能体扮演多疑的工程师：一个受够了的 React 开发者、一个爱唱反调的后端工程师、一个专挑安全漏洞的对手。它们构建应用并尝试打破这些保证。我们修复它们的发现，或者记为未解决的 gap。下面是这个循环，以及它的发现。
         </p>
       </header>
 
@@ -436,7 +435,7 @@
       <section>
         <h2 class="group-head">能通过 <code>tsc --strict</code>、在 Glyph 中却无法编译的案例</h2>
         <p class="group-sub">
-          每个案例都是两个文件：一个在 <code>tsc --strict</code> 下类型检查干净的 <code>.ts</code>，以及同一个程序的 Glyph 版本，它无法编译。构建检查 <code>scripts/check_catches.py</code> 会重新运行每个案例，只要任何一半的行为变了就会失败，所以一项悄悄消失的保证会连带让构建失败。下表列出了<a href="/zh-cn/catches/">案例页面</a>上 37 个 TypeScript 案例中以这种方式被拒绝的 23 个；其余的见那个页面，Glyph 会在数据到达时检查它们、给出警告，或者在运行时拦下。共有 43 个经过检验的案例：37 个 TypeScript 案例、5 个在 Glyph 中不存在的 JavaScript 陷阱，以及 1 个 Glyph 尚未堵上的漏洞。其中 28 个在构建时就被 Glyph 拒绝（23 个 TypeScript 案例和 5 个陷阱）。
+          每个案例都是两个文件：一个在 <code>tsc --strict</code> 下类型检查干净的 <code>.ts</code>，以及同一个程序的 Glyph 版本，它无法编译。构建检查 <code>scripts/check_catches.py</code> 会重新运行每个案例，只要任何一半的行为变了就会失败，所以一项悄悄消失的保证会连带让构建失败。下表列出了<a href="/zh-cn/catches/">案例页面</a>上 37 个 TypeScript 案例中以这种方式被拒绝的 23 个。其余的见那个页面：Glyph 会在数据到达时检查它们、给出警告，或者在运行时拦下。共有 43 个经过检验的案例：37 个 TypeScript 案例、5 个在 Glyph 中不存在的 JavaScript 陷阱，以及 1 个 Glyph 尚未堵上的漏洞。其中 28 个在构建时就被 Glyph 拒绝（23 个 TypeScript 案例和 5 个陷阱）。
         </p>
         <table class="catches-table">
           <thead><tr><th>Glyph 的报错</th><th>TypeScript 放过的问题</th><th>文件</th></tr></thead>
@@ -468,7 +467,7 @@
         </table>
 
         <p class="group-sub" style="margin-top:24px">
-          后来发现 TypeScript 也能发现的案例，或者两半其实不是同一个程序的案例，都被删除了，而不是被弱化；<code>catches/README.md</code> 列出了每一个及其原因。
+          后来发现 TypeScript 也能发现的案例，或者两半其实不是同一个程序的案例，都被删除了。<code>catches/README.md</code> 列出了每一个及其原因。
         </p>
         <p class="group-sub">
           即使键拼写正确，map 读取也会被拒绝，因为 <code>Record&lt;string, string&gt;</code> 并没有说明哪些键存在。TypeScript 可以用 <code>noUncheckedIndexedAccess</code> 发现它，但 <code>--strict</code> 不会打开这个选项。缺失的联合类型情况在 TypeScript 中也能发现，只要项目采用 typescript-eslint 的 <code>switch-exhaustiveness-check</code> 或 <code>assertNever</code> 默认分支。在 Glyph 中，这两项检查都不是可选的。
@@ -583,7 +582,7 @@
       <!-- ============ FIRST CONTACT ============ -->
       <section>
         <h2 class="group-head">初次使用时的阻碍，已移除</h2>
-        <p class="group-sub">那些给人留下糟糕第一印象、又毫无用处的小问题。</p>
+        <p class="group-sub">那些给人留下糟糕第一印象的小问题。</p>
         <div class="fixgrid">
           <div class="fix">
             <span class="sev">已修复</span>
@@ -611,7 +610,7 @@
       <!-- ============ STILL OPEN ============ -->
       <section>
         <h2 class="group-head">仍未解决：记录在案</h2>
-        <p class="group-sub">加固也意味着说清楚哪些还没做。下面这些都是已知并在跟踪的问题，没有隐瞒。</p>
+        <p class="group-sub">下面这些都是已知问题，每一个都在跟踪。</p>
         <div class="callout">
           <p style="margin:0 0 10px;"><strong>有意推迟，或者在等待设计决策：</strong></p>
           <p style="margin:0;">

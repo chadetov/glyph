@@ -406,7 +406,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fcontribute%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fcontribute%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fcontribute%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本页翻译之后，英文版已有更新。 <a href="/contribute/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -460,7 +459,7 @@
             <tr><td data-label="Crate"><code>glyph-formatter</code></td><td data-label="What it does"><code>glyph fmt</code>：一种排版，保留注释，幂等</td></tr>
             <tr><td data-label="Crate"><code>glyph-lsp</code></td><td data-label="What it does">语言服务器和 MCP 服务器，共用一个分析层</td></tr>
             <tr><td data-label="Crate"><code>glyph-cli</code></td><td data-label="What it does"><code>glyph</code> 可执行文件和所有子命令</td></tr>
-            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">编译成 WebAssembly 的编译器，用于运行 Playground</td></tr>
+            <tr><td data-label="Crate"><code>glyph-wasm</code></td><td data-label="What it does">编译成 WebAssembly 的编译器，用于运行 <a href="/playground/">Playground</a></td></tr>
             <tr><td data-label="Crate"><code>glyph-runtime</code></td><td data-label="What it does">一个占位 crate；测试改为通过代码生成器和 <code>tsx</code> 运行</td></tr>
           </tbody>
         </table>
@@ -473,7 +472,7 @@
 
         <h2 class="block-label" id="build-and-test">构建和测试<a class="h-anchor" href="#build-and-test" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>rust-toolchain.toml</code> 固定了 Rust 1.95。有些测试会调用 <code>tsc</code> 和 <code>tsx</code>，所以也要安装它们。CI 会以“警告即错误”的方式运行 clippy，而 <code>cargo build</code> 和 <code>cargo test</code> 都不会运行它，所以推送之前请先运行这个脚本。
+          <code>rust-toolchain.toml</code> 固定了 Rust 1.95。有些测试会调用 <code>tsc</code> 和 <code>tsx</code>，所以也要安装它们。CI 会以“警告即错误”的方式运行 clippy。<code>cargo build</code> 和 <code>cargo test</code> 都不会运行它，所以推送之前请先运行这个脚本。
         </p>
       </div>
 
@@ -496,12 +495,12 @@ INSTA_UPDATE=always <span class="f">cargo</span> test <span class="fl">-p</span>
 
         <h2 class="block-label" id="what-is-planned-and-what-is-broken">计划了什么，哪些还有问题<a class="h-anchor" href="#what-is-planned-and-what-is-broken" aria-label="链接到本节">#</a></h2>
         <p>
-          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> 是发布路线图：每个已发布版本做了什么，接下来的版本要做什么。<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> 是 gap 清单，记录了构建真实应用时发现的每项限制，每项都有编号（<code>G</code> 加数字）和状态标记。一个带复现的未解决 gap 是很好的切入点。
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">docs/roadmap/releases.md</a> 是发布路线图：每个已发布版本做了什么，接下来的版本要做什么。<a href="https://github.com/chadetov/glyph/blob/main/docs/dogfooding-gaps.md">docs/dogfooding-gaps.md</a> 是 gap 清单，记录了构建应用时发现的每项限制，每项都有编号（<code>G</code> 加数字）和状态标记。一个带复现的未解决 gap 是很好的切入点。
         </p>
 
         <h2 class="block-label" id="issues-and-pull-requests">Issue 和 pull request<a class="h-anchor" href="#issues-and-pull-requests" aria-label="链接到本节">#</a></h2>
         <p>
-          工具链修复、诊断、文档和示例可以直接提 pull request。对语法或语义的改动要从 issue 开始，较大的改动要走 <code>docs/rfcs/</code> 中的 RFC 流程；为了“方便”而放宽某条规则的 PR 很可能会被拒绝，因为限制本身就是目的。一个 pull request 只处理一个 gap，通常一到三个提交，并给每个提交签名（<code>git commit -s</code>）。<code>main</code> 是受保护分支，只允许 rebase 合并。完整规则见 <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>，标有 <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> 的 issue 适合作为第一次贡献。
+          工具链修复、诊断、文档和示例可以直接提 pull request。对语法或语义的改动要从 issue 开始，较大的改动要走 <code>docs/rfcs/</code> 中的 RFC 流程。为了“方便”而放宽某条规则的 PR 很可能会被拒绝，因为限制本身就是目的。一个 pull request 只处理一个 gap，通常一到三个提交，并给每个提交签名（<code>git commit -s</code>）。<code>main</code> 是受保护分支，只允许 rebase 合并。完整规则见 <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>，标有 <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> 的 issue 适合作为第一次贡献。
         </p>
 
         <h2 class="block-label" id="licence">许可证<a class="h-anchor" href="#licence" aria-label="链接到本节">#</a></h2>

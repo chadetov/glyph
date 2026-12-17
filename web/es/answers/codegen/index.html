@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo generar un cliente tipado a partir de la especificación de mi API?","item":"https://glyphlang.io/es/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/codegen/#article","headline":"¿Puedo generar un cliente tipado a partir de la especificación de mi API?","description":"Sí. glyph gen openapi convierte una especificación en un cliente HTTP tipado o en stubs de servidor con un router, y gen zod funciona a partir de esquemas de zod. La salida es Glyph normal.","url":"https://glyphlang.io/es/answers/codegen/","inLanguage":"es","dateModified":"2026-11-21","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/codegen/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/codegen/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Puedo generar un cliente tipado a partir de la especificación de mi API?","item":"https://glyphlang.io/es/answers/codegen/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/codegen/#article","headline":"¿Puedo generar un cliente tipado a partir de la especificación de mi API?","description":"Sí. glyph gen openapi convierte una especificación en un cliente HTTP tipado o en stubs de servidor con un router, y gen zod funciona a partir de esquemas de zod. La salida es Glyph normal.","url":"https://glyphlang.io/es/answers/codegen/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/codegen/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/codegen/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/codegen/" />
@@ -410,7 +410,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página es una traducción. La versión en inglés es la de referencia. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28es%29%3A+%2Fes%2Fanswers%2Fcodegen%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fes%2Fanswers%2Fcodegen%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fcodegen%2F%0A%0AWhat+is+wrong%3A%0A">Informar de un problema con la traducción</a></p>
-      <p class="i18n-stale">La versión en inglés de esta página ha cambiado desde que se tradujo. <a href="/answers/codegen/" hreflang="en" data-lang="en">Leer la versión actual en inglés</a></p>
     </div>
     <script>
       (function () {
@@ -479,7 +478,7 @@
       </nav>
 
       <p class="short-answer">
-        Sí. Apunta <code>glyph gen openapi</code> a una especificación OpenAPI: <code>--client</code> genera un cliente HTTP tipado, una función por operación; <code>--handlers</code> genera stubs de servidor y un dispatcher <code>route</code> que funciona. Si tu fuente de verdad es un esquema de <code>zod</code>, <code>glyph gen zod</code> hace lo mismo. Todo sale como <strong>Glyph que se commitea y se puede buscar con grep</strong>, tuyo para editar, nunca un paso de generación de código oculto.
+        Sí. Apunta <code>glyph gen openapi</code> a una especificación OpenAPI: <code>--client</code> genera un cliente HTTP tipado, una función por operación; <code>--handlers</code> genera stubs de servidor y un dispatcher <code>route</code> que funciona. Si tu fuente de verdad es un esquema de <code>zod</code>, <code>glyph gen zod</code> hace lo mismo. Todo sale como <strong>Glyph que se commitea y se puede buscar con grep</strong>, tuyo para editar.
       </p>
 
       <figure class="ak-hero" id="see-it-the-client">
@@ -541,7 +540,7 @@
         Los clientes de API escritos a mano y sus DTOs se desvían de la especificación, y esa desviación es un tipo de bug que no le gusta a nadie.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>
-        Como Glyph genera código <em>de verdad</em> (funciones tipadas, declaraciones <code>type</code> reales con descriptores de runtime), la especificación sigue siendo la fuente de verdad, y regenerar es un diff idempotente y revisable, no una caja negra.
+        Glyph genera código <em>normal</em>: funciones tipadas y declaraciones <code>type</code> con descriptores de runtime. La especificación sigue siendo la fuente de verdad, y regenerar es un diff idempotente y revisable.
       </p></div>
 
       <h2 class="ak-h" id="the-handlers-router">El router de <code>--handlers</code><a class="ak-anchor" href="#the-handlers-router" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
@@ -585,7 +584,7 @@
 
       <h2 class="ak-h" id="what-it-maps">Qué traduce<a class="ak-anchor" href="#what-it-maps" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Una <strong>unión discriminada</strong> polimórfica (un <code>discriminator</code> de OpenAPI) sale como una unión etiquetada de Glyph de verdad más un <code>parse_&lt;Name&gt;</code> generado que lee la propiedad discriminante y valida hacia la variante correcta.
+        Una <strong>unión discriminada</strong> polimórfica (un <code>discriminator</code> de OpenAPI) sale como una unión etiquetada de Glyph más un <code>parse_&lt;Name&gt;</code> generado que lee la propiedad discriminante y valida hacia la variante correcta.
       </p>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">por qué se genera un dispatcher</span></summary><div class="body">
         <p>
@@ -595,11 +594,11 @@
 
       <h3 class="ak-h3" id="where-it-falls-short">Dónde se queda corto<a class="ak-anchor" href="#where-it-falls-short" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p>
-        La generación es fiel al formato de la red, así que cubre el 80% habitual: objetos, primitivos, arrays, referencias, campos opcionales y nullable (por separado: un campo nullable se convierte en <code>Nullable&lt;T&gt;</code>, y un campo que el schema no exige recibe <code>?</code>, que no acepta <code>null</code>), y uniones discriminadas. Lo que no puede representar con exactitud (un enum de strings, una unión <em>no</em> discriminada) lo estrecha con una nota impresa en lugar de con un validador que rechazaría datos reales. Los enums más ricos son lo siguiente.
+        La generación es fiel al formato de la red, así que cubre el 80% habitual: objetos, primitivos, arrays, referencias, campos opcionales y nullable (por separado: un campo nullable se convierte en <code>Nullable&lt;T&gt;</code>, y un campo que el schema no exige recibe <code>?</code>, que no acepta <code>null</code>), y uniones discriminadas. Lo que no puede representar con exactitud (un enum de strings, una unión <em>no</em> discriminada) lo estrecha con una nota impresa, así que el validador sigue aceptando datos válidos. Los enums más ricos son lo siguiente.
       </p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">qué necesitan tener instalado los generadores</span></summary><div class="body">
         <p>
-          Y las herramientas tienen dependencias reales: <code>gen dts</code>/<code>gen zod</code> necesitan Node más <code>typescript</code>/<code>zod</code>. <code>gen dts</code> funciona con cualquier TypeScript (5, 6, o el port nativo 7.x), resuelto primero desde tu proyecto, y te dicen exactamente qué instalar si falta.
+          Los generadores tienen dependencias: <code>gen dts</code>/<code>gen zod</code> necesitan Node más <code>typescript</code>/<code>zod</code>. <code>gen dts</code> funciona con cualquier TypeScript (5, 6, o el port nativo 7.x), resuelto primero desde tu proyecto, y te dicen qué instalar si falta.
         </p>
       </div></details>
 
@@ -616,8 +615,8 @@
         <section class="ak-st today" aria-labelledby="st-today">
           <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy</h3>
           <ul class="ak-list">
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> con un router de verdad), <code>glyph gen dts</code>, <code>glyph gen zod</code> y <code>glyph regen</code> para refrescarlo todo desde el origen: cada comando genera Glyph que se commitea, lleva descriptores y se regenera de forma idempotente.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dos tipos que se escribirían con un mismo nombre de Glyph detienen el generador en lugar de producir un archivo que no puede compilar: nombra cada origen en conflicto, no escribe nada, y <code>--rename Source=GlyphName</code> lo resuelve.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph gen openapi</code> (tipos, <code>--client</code>, <code>--handlers</code> con un router que funciona), <code>glyph gen dts</code>, <code>glyph gen zod</code> y <code>glyph regen</code> para refrescarlo todo desde el origen: cada comando genera Glyph que se commitea, lleva descriptores y se regenera de forma idempotente.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Dos tipos que se escribirían con un mismo nombre de Glyph detienen el generador: nombra cada origen en conflicto, no escribe nada, y <code>--rename Source=GlyphName</code> lo resuelve.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Esa elección queda registrada en la cabecera generada, así que <code>glyph regen</code> la repite.</span></span></li>
           </ul>
         </section>
@@ -631,7 +630,7 @@
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.231 en cada build. Último cambio: <time datetime="2026-11-21">21 nov 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.231 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/typed-apis/">
           <span class="dir">&larr; Anterior</span>

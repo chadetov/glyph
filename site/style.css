@@ -3050,6 +3050,9 @@ h4 code,
   margin: 0 0 var(--s6);
   padding: 0;
   display: grid;
+  /* One column that may shrink below its content, so a wide code block
+     scrolls inside its box instead of widening the page on a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s6);
 }
 .fq-q {

@@ -198,7 +198,7 @@ impl Assigner<'_> {
                 return TextForm::TextLike;
             }
             let next = match &current {
-                Ty::Prim(Primitive::String | Primitive::Number | Primitive::BigInt | Primitive::Bool)
+                Ty::Prim(Primitive::String | Primitive::Number | Primitive::Int | Primitive::BigInt | Primitive::Bool)
                 | Ty::StringLiteralUnion(_)
                 | Ty::Never => return TextForm::TextLike,
                 Ty::Unknown => return TextForm::NotJudged,
@@ -303,7 +303,7 @@ impl Assigner<'_> {
                 Ty::Prim(Primitive::String) | Ty::StringLiteralUnion(_) => {
                     return Some(Scalar::String)
                 }
-                Ty::Prim(Primitive::Number) => return Some(Scalar::Number),
+                Ty::Prim(Primitive::Number | Primitive::Int) => return Some(Scalar::Number),
                 Ty::Prim(Primitive::BigInt) => return Some(Scalar::BigInt),
                 Ty::Prim(Primitive::Bool) => return Some(Scalar::Bool),
                 Ty::Named { .. } if stdlib_type_path(&current) == Some(("sqlite", "Sql")) => {

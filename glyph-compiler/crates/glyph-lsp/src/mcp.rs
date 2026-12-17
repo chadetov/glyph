@@ -7045,7 +7045,7 @@ fn classify_parameter(ty: &Ty, scope: &CellScope<'_>) -> ParamKind {
 /// (a declared union or record, a structural record or function) are stated
 /// against. `void` is left out of them, as it is in the checker.
 fn is_concrete_scalar(p: Primitive) -> bool {
-    matches!(p, Primitive::String | Primitive::Number | Primitive::BigInt | Primitive::Bool)
+    matches!(p, Primitive::String | Primitive::Number | Primitive::Int | Primitive::BigInt | Primitive::Bool)
 }
 
 /// One cell of the `change_signature_type` table: what the checker does with

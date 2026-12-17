@@ -139,7 +139,32 @@ const SAME_SIDE_PROGRAMS: &[&str] = &[
      fn keyed<K: string>(k: K) -> Record<K, number> {\n  let r: Record<K, number> = {}\n  return record.set(r, k, 1)\n}\n\
      pub fn f() -> number {\n  let r: Record<string, number> = keyed(\"a\")\n  let q = keyed(\"a\")\n  let w: Record<string, number> = q\n  return 1\n}\n",
     "module m\npub fn f(a: int, r: Record<int, int>) -> Record<number, string> {\n  let b = a\n  return r\n}\n",
+    // Record 254, rows 11a to 11c: the two key domains, whose refusal would
+    // read "expected `Record<number, number>`, found `Record<number, number>`"
+    // with `int` erased.
+    RK_NI,
+    RK_IN,
+    KEYED3,
 ];
+
+const RK_NI: &str = "module m\npub fn f(r: Record<number, int>) -> Record<int, int> {\n  return r\n}\n";
+const RK_IN: &str = "module m\n\
+                     fn take(r: Record<number, int>) -> int {\n  return 1\n}\n\
+                     pub fn f(r: Record<int, int>) -> Record<number, int> {\n\
+                     \x20 let wide: Record<number, int> = r\n\
+                     \x20 mut wide[1.5] = 7\n\
+                     \x20 let n = take(r)\n\
+                     \x20 return r\n\
+                     }\n";
+const KEYED3: &str = "module m\n\
+                      fn keyed<K: number>(k: K) -> Record<K, number> {\n  return extern_ts(\"{}\")\n}\n\
+                      pub fn wide(a: int) -> Record<number, number> {\n\
+                      \x20 let ok: Record<int, number> = keyed(3)\n\
+                      \x20 let ok2: Record<int, number> = keyed(a)\n\
+                      \x20 let typed: Record<number, number> = keyed<number>(3)\n\
+                      \x20 let w: Record<number, number> = keyed(3)\n\
+                      \x20 return w\n\
+                      }\n";
 
 /// No E0204 or E0211 headline names the same type as expected and found.
 #[test]
@@ -230,4 +255,44 @@ fn a_literal_joins_with_int_and_number_candidates() {
                }\n";
     assert_eq!(ty_at(src, "pair(a, 3)"), INT);
     assert_eq!(ty_at(src, "pair(3, n)"), NUMBER);
+}
+
+
+/// Record 254, rows 11a and 11b (D30, D31): as a `Record` key, `int` and
+/// `number` are two domains, in both directions and at every position; the
+/// value stays covariant (row 11d), and an index key is a value position.
+#[test]
+fn int_and_number_are_two_key_domains() {
+    let d = diags(RK_NI);
+    assert_eq!(d.len(), 1, "{d:?}");
+    assert_eq!(d[0].0, "E0204");
+    assert!(d[0].2.contains("expected `Record<int, int>`, found `Record<number, int>`"), "{d:?}");
+
+    let d = diags(RK_IN);
+    let at: Vec<(&str, usize)> = d.iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0204", 6), ("E0211", 8), ("E0204", 9)], "{d:?}");
+
+    let accepted = "module m\n\
+                    pub fn f(r: Record<string, number>, n: number, m: Record<int, int>) -> Record<string, int> {\n\
+                    \x20 mut m[n] = 8\n\
+                    \x20 return r\n\
+                    }\n";
+    assert_eq!(diags(accepted), vec![]);
+}
+
+/// The note names both keys, and the help says what to write.
+#[test]
+fn the_key_refusal_says_what_to_write() {
+    let (_, errs) = check(RK_NI);
+    let e = &errs[0];
+    assert!(e.note().unwrap_or_default().contains("`number` and `int` are different key types"), "{e:?}");
+    assert_eq!(e.help().unwrap(), "Check it with `is Record<int, int>` or `json.parse<Record<int, int>>`.");
+
+    let (_, errs) = check(KEYED3);
+    let errs: Vec<_> = errs.iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+    assert_eq!(errs.len(), 1, "{errs:?}");
+    assert_eq!(
+        errs[0].help().unwrap(),
+        "Keep the key `int`: declare this position `Record<int, number>`, or write the type argument: `keyed<number>(3)`."
+    );
 }

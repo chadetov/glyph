@@ -84,7 +84,7 @@ impl Assigner<'_> {
                             return;
                         }
                     }
-                    KeyDomain::Number => {
+                    KeyDomain::Number | KeyDomain::Int => {
                         if is_numeric_name_type(&found_canon) {
                             return;
                         }
